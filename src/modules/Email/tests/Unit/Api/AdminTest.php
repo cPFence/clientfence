@@ -153,6 +153,19 @@ test('send keeps a whole HTML page as it is, outside the layout', function (): v
     expect($adminApi->send(['to' => 'to@example.com', 'to_name' => 'Recipient Name', 'from' => 'from@example.com', 'from_name' => 'Sender Name', 'subject' => 'Subject', 'content' => $page]))->toBeTrue();
 });
 
+// GitHub #98: HTML fragments with <strong> stay HTML (not the plain-text escape path).
+test('send keeps HTML fragments with strong tags in the HTML path', function (): void {
+    $adminApi = apiEndpoint(new ClientFence\Mod\Email\Api\Admin());
+    $content = 'A new invoice (<strong>#RG-1022</strong>) has been generated for your account. Please find the summary below.';
+    $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class)->makePartial();
+    $emailService->shouldReceive('renderHtmlInLayout')->once()->with($content, 'client', ['c' => ['email' => 'to@example.com']])->andReturn('<html>' . $content . '</html>');
+    $emailService->shouldReceive('sendMail')->once()->andReturn(true);
+    $adminApi->setDi(container());
+    $adminApi->setService($emailService);
+
+    expect($adminApi->send(['to' => 'to@example.com', 'to_name' => 'R', 'from' => 'from@example.com', 'from_name' => 'S', 'subject' => 'S', 'content' => $content]))->toBeTrue();
+});
+
 test('resend', function (): void {
     $adminApi = apiEndpoint(new ClientFence\Mod\Email\Api\Admin());
 
