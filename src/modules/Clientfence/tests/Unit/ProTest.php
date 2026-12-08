@@ -286,6 +286,14 @@ test('a key the licence server does not answer Active for is not saved', functio
     'an answer to another check' => ['stale', 'could not be reached'],
 ]);
 
+test('the install names the lock file it cannot open', function (): void {
+    $world = $this->world;
+    $lockFile = $world->root . '/site/data/update.flock';
+    mkdir($lockFile);
+
+    expect(fn () => $world->pro->install())->toThrow(InformationException::class, 'cannot write ' . $lockFile);
+});
+
 test('the install refuses and changes nothing', function (Closure $break, string $message): void {
     $world = $this->world;
     mkdir($world->root . '/site/modules/Foo');

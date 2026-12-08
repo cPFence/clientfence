@@ -214,8 +214,12 @@ class Pro
      */
     private function locked(callable $fn): mixed
     {
-        $lock = @fopen($this->root . '/data/update.flock', 'c');
-        if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
+        $lockFile = $this->root . '/data/update.flock';
+        $lock = @fopen($lockFile, 'c');
+        if ($lock === false) {
+            throw new InformationException('The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again.', [':file' => $lockFile]);
+        }
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
             throw new InformationException('Another update appears to already be in progress. Please wait for it to finish before trying again.');
         }
 
@@ -565,6 +569,9 @@ class Pro
         }
         $handle = @fopen($lockFile, 'x');
         if ($handle === false) {
+            if (!is_file($lockFile)) {
+                throw new InformationException('The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again.', [':file' => $lockFile]);
+            }
             throw new InformationException('Another update appears to already be in progress. Please wait for it to finish before trying again.');
         }
         fclose($handle);

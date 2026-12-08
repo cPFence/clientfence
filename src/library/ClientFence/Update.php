@@ -247,8 +247,13 @@ class Update implements InjectionAwareInterface
     {
         // ClientFence core patch: concurrent updates must not prune each other's rollback backup.
         // ClientFence core patch: the lock lives outside the cache folder, which Clear cache and the update itself delete.
-        $this->updateLock = @fopen(Path::join(PATH_ROOT, 'data', 'update.flock'), 'c');
-        if ($this->updateLock === false || !flock($this->updateLock, LOCK_EX | LOCK_NB)) {
+        $updateLockFile = Path::join(PATH_ROOT, 'data', 'update.flock');
+        $this->updateLock = @fopen($updateLockFile, 'c');
+        // ClientFence core patch: report the lock file path when the web server cannot write it.
+        if ($this->updateLock === false) {
+            throw new InformationException('The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again.', [':file' => $updateLockFile]);
+        }
+        if (!flock($this->updateLock, LOCK_EX | LOCK_NB)) {
             throw new InformationException('Another update appears to already be in progress. Please wait for it to finish before trying again.');
         }
 
@@ -380,6 +385,10 @@ class Update implements InjectionAwareInterface
         // this a real mutex against two updates racing each other below.
         $lockHandle = @fopen($lockFile, 'x');
         if ($lockHandle === false) {
+            // ClientFence core patch: report the lock file path when the web server cannot write it.
+            if (!$this->filesystem->exists($lockFile)) {
+                throw new InformationException('The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again.', [':file' => $lockFile]);
+            }
             throw new InformationException('Another update appears to already be in progress. Please wait for it to finish before trying again.');
         }
         fclose($lockHandle);

@@ -195,6 +195,26 @@ test('performUpdate refuses a concurrent update before checking finalization', f
     }
 });
 
+test('performUpdate names the lock file it cannot open', function (): void {
+    $requests = [];
+    $di = updateTestDi('0.1.0', $requests);
+    $finalization = Mockery::mock(UpdateFinalization::class);
+    $finalization->shouldNotReceive('isRequired');
+    $di['update_finalization'] = $finalization;
+    $update = new Update();
+    $update->setDi($di);
+    $lockFile = PATH_ROOT . '/data/update.flock';
+    if (is_file($lockFile)) {
+        unlink($lockFile);
+    }
+    mkdir($lockFile);
+    try {
+        expect(fn () => $update->performUpdate())->toThrow(InformationException::class, 'cannot write ' . $lockFile);
+    } finally {
+        rmdir($lockFile);
+    }
+});
+
 // ClientFence: an install is updated by installing the new ClientFence release, never by a download.
 test('performUpdate refuses when the feed has no newer release, before touching any file', function (): void {
     $requests = [];
