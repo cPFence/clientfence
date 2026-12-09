@@ -21,7 +21,8 @@ declare(strict_types=1);
  * grouped invoice is on it too (ClientFence\Site).
  * An unpaid grouped invoice sets aside what it has received (CF-357: a part payment is not free credit another invoice could
  * take before the rest comes in), gets no reminders or saved-card charge and is not on the statement; the invoices keep
- * their own. Refund and Reverse payment treat it as Add funds: refused once its credit has paid the invoices.
+ * their own. One that received a payment and can no longer be paid is cancelled, so that payment is free credit again
+ * (CF-365, release()). Refund and Reverse payment treat it as Add funds: refused once its credit has paid the invoices.
  */
 
 namespace ClientFence\Mod\Invoice;
@@ -185,17 +186,52 @@ final class MassPay
         return count(array_filter($keys, static fn (?string $key): bool => self::siteOf($di, $key) === $here)) > 1;
     }
 
-    /** Refuses to start paying a grouped invoice whose invoices were paid or changed since: the client chooses them again. */
+    /**
+     * Refuses to start paying a grouped invoice whose invoices were paid or changed since: the client chooses them again. Also
+     * one release() cancelled (a page left open or reloaded): its payment is free credit now.
+     */
     public static function check(\Pimple\Container $di, \Model_Invoice $invoice): void
     {
+        if (self::release($di, $invoice) || ($invoice->status === \Model_Invoice::STATUS_CANCELED && self::is($di, (int) $invoice->id))) {
+            throw new InformationException('An invoice in this payment was paid or changed since. Choose the invoices to pay again on your invoice list.');
+        }
+    }
+
+    /**
+     * Whether the unpaid grouped invoice can no longer be paid: an invoice it lists was paid, cancelled or changed since, or
+     * has a payment clearing. CF-365: one that received a payment is then cancelled as staff cancel it, so that payment is
+     * free credit again (Service::getReservedCredit() sets aside an unpaid one's only); not while a payment of its own clears.
+     */
+    public static function release(\Pimple\Container $di, \Model_Invoice $invoice): bool
+    {
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
-            return;
+            return false;
         }
         foreach (self::lines($di, (int) $invoice->id) as $id => $amount) {
             $original = $di['db']->load('Invoice', $id);
             if (!$original instanceof \Model_Invoice || !$original->id || $original->status !== \Model_Invoice::STATUS_UNPAID
                 || PendingPayments::forInvoice($di, $id) !== null || abs(GatewayFees::base($di, $original) - $amount) >= 0.005) {
-                throw new InformationException('An invoice in this payment was paid or changed since. Choose the invoices to pay again on your invoice list.');
+                if (PendingPayments::forInvoice($di, (int) $invoice->id) === null
+                    && $di['dbal']->fetchOne("SELECT 1 FROM `transaction` WHERE invoice_id = ? AND status = 'processed'", [(int) $invoice->id]) !== false) {
+                    $di['mod_service']('Invoice')->updateInvoice($invoice, ['id' => (int) $invoice->id, 'status' => \Model_Invoice::STATUS_CANCELED]);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Cron: release() for every unpaid grouped invoice that received a payment (the client may never open it again). */
+    public static function releaseAll(\Pimple\Container $di): void
+    {
+        foreach ($di['dbal']->fetchFirstColumn("SELECT m.id FROM invoice m WHERE m.status = 'unpaid' AND " . self::sql('m.id')
+            . " AND EXISTS (SELECT 1 FROM `transaction` tx WHERE tx.invoice_id = m.id AND tx.status = 'processed') ORDER BY m.id") as $id) {
+            try {
+                self::release($di, $di['db']->getExistingModelById('Invoice', (int) $id, 'Invoice not found'));
+            } catch (\Throwable $e) {
+                $di['logger']->error('Invoice: releasing the payment of Mass Pay invoice #%s failed: %s', $id, $e->getMessage());
             }
         }
     }

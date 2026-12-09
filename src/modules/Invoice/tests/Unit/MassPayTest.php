@@ -166,6 +166,65 @@ function massPayByGateway(object $world, Model_Invoice $group): void
     MassPay::settle($world->di, ($world->invoice)((int) $group->id));
 }
 
+/**
+ * CF-357: the real account-credit code (Service::getFreeCredit(), applyCredit(), tryPayWithCredits()) on the world's rows, as
+ * the invoice service of $world->di.
+ */
+function massPayCreditService(object $world): Mockery\MockInterface
+{
+    $db = $world->db;
+    $native = $db->getNativeConnection();
+    $native->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $native->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $native->sqliteCreateFunction('IF', fn ($test, $then, $else) => $test ? $then : $else, 3);
+    $native->sqliteCreateFunction('LEAST', fn ($a, $b) => min($a, $b), 2);
+
+    $service = Mockery::mock(ClientFence\Mod\Invoice\Service::class)->makePartial();
+    $service->allows('getTotalWithTax')->andReturnUsing(fn (Model_Invoice $invoice): float => round((float) $db->fetchOne('SELECT COALESCE(SUM(price * quantity), 0) FROM invoice_item WHERE invoice_id = ?', [$invoice->id]), 2));
+    $service->allows('isInvoiceTypeDeposit')->andReturnUsing(fn (Model_Invoice $invoice): bool => $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$invoice->id]) !== false);
+    // The paid status, as markAsPaid() writes it.
+    $service->allows('markAsPaid')->andReturnUsing(function (Model_Invoice $invoice) use ($db): bool {
+        $db->update('invoice', ['status' => 'paid'], ['id' => $invoice->id]);
+        $invoice->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $service->allows('addNote')->andReturnTrue();
+    $balance = new class($world) {
+        public function __construct(private $world)
+        {
+        }
+
+        public function getClientBalance(Model_Client $client): float
+        {
+            return ($this->world->balance)();
+        }
+    };
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $module, string $sub = ''): object => match (true) {
+        $module === 'Client' && $sub === 'Balance' => $balance,
+        strtolower($module) === 'invoice' && $sub === '' => $service,
+        default => $services($module, $sub),
+    });
+    $client = $world->client;
+    $world->di['db'] = Mockery::mock(ClientFence\Database::class);
+    $world->di['db']->allows('load')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
+    $world->di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
+    // No gateway fee lines; no tasks to run once paid.
+    $world->di['db']->allows('findOne')->andReturnNull();
+    $world->di['db']->allows('find')->andReturn([]);
+    $world->di['db']->allows('dispense')->andReturnUsing(function (): Model_ClientBalance {
+        $row = new Model_ClientBalance();
+        $row->loadBean(new Tests\Helpers\DummyBean());
+
+        return $row;
+    });
+    $world->di['db']->allows('store')->andReturnUsing(fn (Model_ClientBalance $row): int => $db->insert('client_balance', ['client_id' => $row->client_id, 'amount' => $row->amount, 'description' => $row->description]));
+    $service->setDi($world->di);
+
+    return $service;
+}
+
 test('grouping refuses invoices that cannot be paid together, and fewer than two', function (callable $setup, array $ids, string $error): void {
     $world = massPayWorld($setup);
 
@@ -354,54 +413,7 @@ test('a part payment of the grouped invoice is not free credit another invoice c
     });
     $group = MassPay::create($world->di, $world->client, [1, 2]);
     $db = $world->db;
-    $native = $db->getNativeConnection();
-    $native->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
-    $native->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
-    $native->sqliteCreateFunction('IF', fn ($test, $then, $else) => $test ? $then : $else, 3);
-    $native->sqliteCreateFunction('LEAST', fn ($a, $b) => min($a, $b), 2);
-
-    $service = Mockery::mock(ClientFence\Mod\Invoice\Service::class)->makePartial();
-    $service->allows('getTotalWithTax')->andReturnUsing(fn (Model_Invoice $invoice): float => round((float) $db->fetchOne('SELECT COALESCE(SUM(price * quantity), 0) FROM invoice_item WHERE invoice_id = ?', [$invoice->id]), 2));
-    $service->allows('isInvoiceTypeDeposit')->andReturnUsing(fn (Model_Invoice $invoice): bool => $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$invoice->id]) !== false);
-    // The paid status, as markAsPaid() writes it.
-    $service->allows('markAsPaid')->andReturnUsing(function (Model_Invoice $invoice) use ($db): bool {
-        $db->update('invoice', ['status' => 'paid'], ['id' => $invoice->id]);
-        $invoice->status = Model_Invoice::STATUS_PAID;
-
-        return true;
-    });
-    $service->allows('addNote')->andReturnTrue();
-    $balance = new class($world) {
-        public function __construct(private $world)
-        {
-        }
-
-        public function getClientBalance(Model_Client $client): float
-        {
-            return ($this->world->balance)();
-        }
-    };
-    $services = $world->di['mod_service'];
-    $world->di['mod_service'] = $world->di->protect(fn (string $module, string $sub = ''): object => match (true) {
-        $module === 'Client' && $sub === 'Balance' => $balance,
-        strtolower($module) === 'invoice' && $sub === '' => $service,
-        default => $services($module, $sub),
-    });
-    $client = $world->client;
-    $world->di['db'] = Mockery::mock(ClientFence\Database::class);
-    $world->di['db']->allows('load')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
-    $world->di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
-    // No gateway fee lines; no tasks to run once paid.
-    $world->di['db']->allows('findOne')->andReturnNull();
-    $world->di['db']->allows('find')->andReturn([]);
-    $world->di['db']->allows('dispense')->andReturnUsing(function (): Model_ClientBalance {
-        $row = new Model_ClientBalance();
-        $row->loadBean(new Tests\Helpers\DummyBean());
-
-        return $row;
-    });
-    $world->di['db']->allows('store')->andReturnUsing(fn (Model_ClientBalance $row): int => $db->insert('client_balance', ['client_id' => $row->client_id, 'amount' => $row->amount, 'description' => $row->description]));
-    $service->setDi($world->di);
+    $service = massPayCreditService($world);
     // As the bank transfer adapter: the amount staff record goes to the balance, a processed transaction on the grouped invoice.
     $transfer = function (float $amount) use ($db, $group): void {
         $db->insert('client_balance', ['client_id' => 7, 'amount' => $amount, 'description' => 'Bank transfer']);
@@ -431,4 +443,50 @@ test('a part payment of the grouped invoice is not free credit another invoice c
 })->with([
     'no debt' => [0.0],
     'an old debt of 10.00' => [-10.0],
+]);
+
+// CF-365: staff record 40.00 of the grouped invoice by bank transfer, then cancel an invoice it lists, so it can no longer be
+// paid. Once the client starts paying the rest (refused) or the cron runs, it is cancelled as staff cancel it and the 40.00
+// is free credit again; not while a payment of its own clears, which pays the invoices still unpaid.
+test('a grouped invoice that can no longer be paid gives its part payment back as free credit; a payable one keeps it set aside', function (callable $after, bool $ownPaymentClears, string $status, float $free): void {
+    $world = massPayWorld();
+    $group = MassPay::create($world->di, $world->client, [1, 2]);
+    $db = $world->db;
+    $service = massPayCreditService($world);
+    // As Admin API update(): the status staff choose.
+    $service->allows('updateInvoice')->andReturnUsing(function (Model_Invoice $invoice, array $data) use ($db): bool {
+        $db->update('invoice', ['status' => $data['status']], ['id' => $data['id']]);
+        $invoice->status = $data['status'];
+
+        return true;
+    });
+    $db->insert('client_balance', ['client_id' => 7, 'amount' => 40, 'description' => 'Bank transfer']);
+    $db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => 40, 'currency' => 'USD', 'status' => 'processed']);
+    if ($ownPaymentClears) {
+        $db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => 110, 'currency' => 'USD', 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]);
+    }
+
+    // Still payable: the cron leaves it, and its 40.00 waits for it (CF-357).
+    MassPay::releaseAll($world->di);
+    if (!$ownPaymentClears) {
+        MassPay::check($world->di, ($world->invoice)((int) $group->id));
+    }
+
+    expect($db->fetchOne('SELECT status FROM invoice WHERE id = ?', [$group->id]))->toBe('unpaid')
+        ->and($service->getFreeCredit(7))->toBe(0.0);
+
+    $db->update('invoice', ['status' => 'canceled'], ['id' => 2]);
+    $after($world, ($world->invoice)((int) $group->id));
+
+    expect($db->fetchOne('SELECT status FROM invoice WHERE id = ?', [$group->id]))->toBe($status)
+        ->and($service->getFreeCredit(7))->toBe($free)
+        ->and(($world->balance)())->toBe(40.0);
+    // A page left open or reloaded does not start paying the cancelled one.
+    if ($status === 'canceled') {
+        expect(fn () => MassPay::check($world->di, ($world->invoice)((int) $group->id)))->toThrow(ClientFence\InformationException::class, 'was paid or changed since');
+    }
+})->with([
+    'the client starts paying the rest' => [fn (object $world, Model_Invoice $group) => expect(fn () => MassPay::check($world->di, $group))->toThrow(ClientFence\InformationException::class, 'was paid or changed since'), false, 'canceled', 40.0],
+    'the cron runs' => [fn (object $world) => MassPay::releaseAll($world->di), false, 'canceled', 40.0],
+    'the cron runs while a payment of its own clears' => [fn (object $world) => MassPay::releaseAll($world->di), true, 'unpaid', 0.0],
 ]);

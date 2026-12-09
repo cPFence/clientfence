@@ -774,6 +774,12 @@ class Service implements InjectionAwareInterface
                 break;
             }
         }
+        // ClientFence core patch (CF-365): a Mass Pay invoice that can no longer be paid gives its payment back as free credit.
+        try {
+            MassPay::releaseAll($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('Invoice: releasing Mass Pay payments failed: %s', $e->getMessage());
+        }
         // ClientFence core patch: EU VAT numbers VIES did not answer for are checked again daily (Invoice/EuVat.php).
         try {
             EuVat::recheck($di);
