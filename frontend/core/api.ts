@@ -486,6 +486,8 @@ const API = {
             data,
             (result) => {
               toggleButtons(false);
+              // ClientFence core patch (CF-366): a sent form's drafts are dropped; a failed send keeps them.
+              ClientFence.drafts?.clear(formElement);
               API._afterComplete(formElement, result);
               return result;
             },

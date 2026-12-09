@@ -153,8 +153,9 @@
                         <input type="hidden" name="id" value="{{ ticket.id }}">
                     {% endif %}
                     <label class="form-label fw-semibold" for="ticket-reply-text">{{ 'Reply'|trans }}</label>
+                    {# ClientFence core patch (CF-366): an unsent reply is kept as a draft in the browser (data-draft-key, frontend/core/clientfence.ts). #}
                     <textarea name="content" cols="5" rows="10" class="form-control" dir="auto" required="required"
-                              id="ticket-reply-text"></textarea>
+                              id="ticket-reply-text" data-draft-key="ticket-{{ ticket.id }}"></textarea>
                     {% if not is_guest_ticket %}
                         {% include 'partials/ticket_upload.html.twig' with { ticket_id: ticket.id } %}
                     {% endif %}
@@ -202,6 +203,7 @@
                 reply.content = keepLineBreaks(reply.content);
                 supportApi.post('support/ticket_reply', reply,
                     () => {
+                        ClientFence.drafts?.clear(ticketReplyForm);
                         flashMessage({
                             message: {{ 'Posted reply'|trans|json_encode|raw }},
                             reload: true

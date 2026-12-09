@@ -41,6 +41,8 @@ import { formatCurrencyAmount } from './currency-format.mts';
   };
 
   document.addEventListener('DOMContentLoaded', function () {
+    // ClientFence: before the ready callbacks start the editors, so an editor opens with the draft (CF-366).
+    restoreDrafts();
     while (readyCallbacks.length > 0) {
       runReadyCallback(readyCallbacks.shift());
     }
@@ -158,6 +160,112 @@ import { formatCurrencyAmount } from './currency-format.mts';
 
   ClientFence.initTimezone = initTimezone;
 
+  // ClientFence core patch (CF-366): ticket reply drafts. A text box with data-draft-key keeps what was typed in this
+  // browser until it is sent, under the signed-in user that the layout names (data-cf-draft-user), so a page refresh
+  // loses nothing and another user of the browser never sees it. Signing out (data-cf-draft-clear) drops the user's drafts.
+  const draftTimers = new Map();
+
+  function draftUser() {
+    return document.querySelector('[data-cf-draft-user]');
+  }
+
+  function draftStorageKey(element) {
+    const user = draftUser()?.dataset.cfDraftUser;
+    return user && element.dataset.draftKey ? `cf-draft:${user}:${element.dataset.draftKey}` : null;
+  }
+
+  function writeDraft(element, value) {
+    clearTimeout(draftTimers.get(element));
+    draftTimers.delete(element);
+    const key = draftStorageKey(element);
+    if (!key) {
+      return;
+    }
+    try {
+      if (value.trim() !== '') {
+        localStorage.setItem(key, value);
+      } else {
+        localStorage.removeItem(key);
+      }
+    } catch {
+      // No storage (private mode, full): the box works without drafts.
+    }
+  }
+
+  function scheduleDraftSave(element) {
+    if (!element?.dataset?.draftKey) {
+      return;
+    }
+    clearTimeout(draftTimers.get(element));
+    // An editor keeps its box's value in step (syncElementData), so the value is the text for both kinds of box.
+    draftTimers.set(element, setTimeout(() => writeDraft(element, element.value), 500));
+  }
+
+  function restoreDrafts() {
+    document.querySelectorAll('textarea[data-draft-key]').forEach((element) => {
+      const key = draftStorageKey(element);
+      let draft = null;
+      try {
+        draft = key ? localStorage.getItem(key) : null;
+      } catch {
+        return;
+      }
+      if (!draft) {
+        return;
+      }
+      // The draft takes the place of what the page put in the box (the staff greeting and signature).
+      const original = element.value;
+      element.value = draft;
+      const user = draftUser();
+      const hint = document.createElement('div');
+      hint.className = 'form-text';
+      hint.textContent = `${user.dataset.cfDraftRestored || ''} `;
+      const discard = document.createElement('a');
+      discard.href = '#';
+      discard.setAttribute('role', 'button');
+      discard.textContent = user.dataset.cfDraftDiscard || '';
+      discard.addEventListener('click', (event) => {
+        event.preventDefault();
+        const editor = editorsByElement.get(element);
+        if (editor) {
+          editor.setData(original);
+        } else {
+          element.value = original;
+        }
+        writeDraft(element, '');
+        hint.remove();
+      });
+      hint.append(discard);
+      // An editor shows right after its box, so the hint stays under it.
+      element.after(hint);
+    });
+  }
+
+  // Capture: a page's own input event (the client Quote button) does not bubble.
+  document.addEventListener('input', (event) => scheduleDraftSave(event.target), true);
+  // What was typed in the last half second before a refresh is kept too.
+  window.addEventListener('pagehide', () => draftTimers.forEach((timer, element) => writeDraft(element, element.value)));
+  document.addEventListener('click', (event) => {
+    const user = draftUser()?.dataset.cfDraftUser;
+    if (!user || !event.target.closest?.('[data-cf-draft-clear]')) {
+      return;
+    }
+    draftTimers.forEach((timer) => clearTimeout(timer));
+    draftTimers.clear();
+    try {
+      Object.keys(localStorage).filter((key) => key.startsWith(`cf-draft:${user}:`)).forEach((key) => localStorage.removeItem(key));
+    } catch {
+      // No storage: nothing was kept.
+    }
+  });
+
+  ClientFence.drafts = {
+    // After a successful send: the form's drafts are done with.
+    clear(form) {
+      form?.querySelectorAll('[data-draft-key]').forEach((element) => writeDraft(element, ''));
+    },
+  };
+
   function getEditorName(element) {
     return element.getAttribute('name') || element.id || null;
   }
@@ -241,7 +349,11 @@ import { formatCurrencyAmount } from './currency-format.mts';
       const editor = normalizeEditor(element, rawEditor);
 
       syncElementData(element, editor);
-      editor.onChange(() => syncElementData(element, editor));
+      // ClientFence: an editor's text (typed, a canned response, an inserted AI draft) is kept as a draft too (CF-366).
+      editor.onChange(() => {
+        syncElementData(element, editor);
+        scheduleDraftSave(element);
+      });
 
       editorsByElement.set(element, editor);
       // ClientFence: the first editor keeps its name (a page's reply editor, not the New Client Ticket popup's).

@@ -39,7 +39,8 @@
     {% block head %}{% endblock %}
 </head>
 
-<body data-bf-saved="{{ 'Changes saved'|trans }}" data-bf-done="{{ 'Done'|trans }}" data-cf-signed-out="{{ 'Your session has ended. Copy anything you typed, then sign in again.'|trans }}">
+{# ClientFence core patch (CF-366): ticket reply drafts are kept per staff member (frontend/core/clientfence.ts). #}
+<body data-bf-saved="{{ 'Changes saved'|trans }}" data-bf-done="{{ 'Done'|trans }}" data-cf-signed-out="{{ 'Your session has ended. Copy anything you typed, then sign in again.'|trans }}" data-cf-draft-user="admin:{{ profile.id }}" data-cf-draft-restored="{{ 'Draft restored.'|trans }}" data-cf-draft-discard="{{ 'Discard'|trans }}">
 {# ClientFence core patch: Cloudflare leaves emails alone here; its email decode script has no CSP nonce, so obfuscated emails would never show. #}
 <!--email_off-->
     <script nonce="{{ csp_nonce }}">
@@ -148,7 +149,7 @@
                         <a class="dropdown-item" href="{{ 'staff/profile'|url }}">{{ 'Profile'|trans }}</a>
                         {% if has_permission('system') %}<a class="dropdown-item" href="{{ 'system'|url }}">{{ 'Settings'|trans }}</a>{% endif %}
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="{{ 'profile/logout'|api_url }}" {{ fb_api_link({ redirect: 'staff/login'|url, message: '' }) }}>{{ 'Logout'|trans }}</a>
+                        <a class="dropdown-item" href="{{ 'profile/logout'|api_url }}" data-cf-draft-clear {{ fb_api_link({ redirect: 'staff/login'|url, message: '' }) }}>{{ 'Logout'|trans }}</a>
                     </div>
                 </div>
             </header>

@@ -86,7 +86,8 @@
                             </div>
                             <div class="col-12">
                                 <label for="message" class="form-label">{{ 'Message'|trans }}</label>
-                                <textarea name="content" class="form-control" id="message" rows="10" dir="auto" required>{{ request.content|e }}</textarea>
+                                {# ClientFence core patch (CF-366): an unsent message is kept as a draft in the browser (data-draft-key, frontend/core/clientfence.ts). #}
+                                <textarea name="content" class="form-control" id="message" rows="10" dir="auto" required data-draft-key="ticket-new">{{ request.content|e }}</textarea>
                                 {% include 'partials/ticket_upload.html.twig' %}
                             </div>
                             {# ClientFence: optional server access or another secret, added once the ticket exists (Support/TicketSecrets.php). #}
@@ -174,6 +175,7 @@
                 const secret = secretBox && window.ClientFenceSecrets ? ClientFenceSecrets.collect(secretBox) : null;
                 ClientFence.api.client.post('support/ticket_create', ticket,
                     (res) => {
+                        ClientFence.drafts?.clear(submitTicket);
                         const open = (hash) => { window.location = "{{ 'support/ticket'|url }}" + '/' + res + hash; };
                         if (!secret) return open('');
                         // The ticket exists either way; a refused secret is shown and can be added again there.

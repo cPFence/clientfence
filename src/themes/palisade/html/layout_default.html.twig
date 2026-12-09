@@ -37,7 +37,8 @@
 {% endif %}
 {% set show_logo = settings.show_company_logo|default('1') %}
 {% set show_sidebar = client or not settings.hide_menu|default('1') %}
-<div class="app-shell">
+{# ClientFence core patch (CF-366): ticket reply drafts are kept per account and authorized user (frontend/core/clientfence.ts). #}
+<div class="app-shell"{% if client and profile %} data-cf-draft-user="client:{{ profile.id }}{{ clientfence_user ? 'u' ~ clientfence_user.user.id }}" data-cf-draft-restored="{{ 'Draft restored.'|trans }}" data-cf-draft-discard="{{ 'Discard'|trans }}"{% endif %}>
     {% if show_sidebar %}
     <div class="app-sidebar">
         <aside class="sidebar-panel offcanvas-lg offcanvas-start" id="appSidebar" tabindex="-1" aria-label="{{ 'Main menu'|trans }}">
@@ -210,7 +211,7 @@
                         {% if not clientfence_user or clientfence_user.owner or 'contacts' in clientfence_user.permissions %}
                             <li><a class="dropdown-item" href="{{ 'contacts'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#address-book"/></svg>{{ 'Contacts'|trans }}</a></li>
                         {% endif %}
-                        <li><a class="dropdown-item" href="{{ 'client/logout'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#logout"/></svg>{{ 'Sign Out'|trans }}</a></li>
+                        <li><a class="dropdown-item" href="{{ 'client/logout'|url }}" data-cf-draft-clear><svg class="icon icon-sm" aria-hidden="true"><use href="#logout"/></svg>{{ 'Sign Out'|trans }}</a></li>
                     </ul>
                 </div>
                 {% endif %}

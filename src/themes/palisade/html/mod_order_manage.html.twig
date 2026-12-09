@@ -325,7 +325,8 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="content" class="form-label">{{ 'Message'|trans }}</label>
-                                    <textarea class="editor-textarea form-control" id="content" name="content" rows="5" required>{{ request.content|e }}</textarea>
+                                    {# ClientFence core patch (CF-366): an unsent ticket about this service is kept as a draft in the browser (data-draft-key, frontend/core/clientfence.ts). #}
+                                    <textarea class="editor-textarea form-control" id="content" name="content" rows="5" required data-draft-key="ticket-new-order-{{ order.id }}">{{ request.content|e }}</textarea>
                                 </div>
                             </div>
                             <div class="modal-footer">
@@ -503,6 +504,7 @@
 
                 ClientFence.api.client.post('support/ticket_create', ClientFence.tools.serializeFormDataToObject(new FormData(openTicketForm)),
                     () => {
+                        ClientFence.drafts?.clear(openTicketForm);
                         ClientFence.message({{ 'Ticket was submitted. If you want to track conversation please go to support section'|trans|json_encode|raw }});
                         let openTicketModal = bootstrap.Modal.getInstance(document.getElementById('open-ticket-modal'));
                         openTicketModal.hide();
