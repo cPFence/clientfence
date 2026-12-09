@@ -109,6 +109,20 @@ test('the reader decodes headers, parameters, parts and HTML', function (): void
     expect(MimeMessage::parse($deep . "Content-Type: text/plain\r\n\r\ndeep")->text)->toBe('');
 });
 
+test('the reader preserves text after unclosed HTML tags and removes closed blocks', function (): void {
+    $header = "Content-Type: text/html\r\n\r\n";
+    $raw = $header . str_repeat('<script>', 51_200) . '<style>hidden';
+    $start = hrtime(true);
+    $message = MimeMessage::parse($raw);
+    expect(hrtime(true) - $start)->toBeLessThan(1_000_000_000)
+        ->and($message->text)->toBe('hidden');
+
+    $normal = MimeMessage::parse($header . '<p>Hi</p><script>x()</script><style>p{}</style><p>there</p>');
+    $invoice = MimeMessage::parse($header . '<head><meta charset=utf-8><body><p>My invoice is missing.</p>');
+    expect($normal->text)->toBe("Hi\nthere")
+        ->and($invoice->text)->toBe('My invoice is missing.');
+});
+
 test('quoted earlier messages are cut', function (): void {
     $lines = MailImport::BREAK_LINES;
 

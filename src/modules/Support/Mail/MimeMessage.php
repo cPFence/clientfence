@@ -239,7 +239,20 @@ final class MimeMessage
     /** Plain text from an HTML body: paragraphs and line breaks kept, scripts and styles dropped. */
     public static function htmlToText(string $html): string
     {
-        $html = preg_replace('#<(script|style|head)\b[^>]*>.*?</\1\s*>#is', '', $html) ?? $html;
+        foreach (['script', 'style', 'head'] as $tag) {
+            $kept = '';
+            $offset = 0;
+            while (($start = self::findTag($html, '<' . $tag, $offset)) !== false) {
+                $close = self::findTag($html, '</' . $tag, $start + 1);
+                $end = $close === false ? false : strpos($html, '>', $close);
+                if ($end === false) {
+                    break;
+                }
+                $kept .= substr($html, $offset, $start - $offset);
+                $offset = $end + 1;
+            }
+            $html = $kept . substr($html, $offset);
+        }
         $html = preg_replace('#<br\s*/?>#i', "\n", $html) ?? $html;
         $html = preg_replace('#</(p|div|li|tr|h[1-6]|blockquote|pre|table)\s*>#i', "\n", $html) ?? $html;
         $html = preg_replace('#<li\b[^>]*>#i', '- ', $html) ?? $html;
@@ -249,6 +262,18 @@ final class MimeMessage
         $text = preg_replace("/\n{3,}/", "\n\n", $text) ?? $text;
 
         return trim($text);
+    }
+
+    private static function findTag(string $html, string $prefix, int $offset): int|false
+    {
+        while (($start = stripos($html, $prefix, $offset)) !== false) {
+            $offset = $start + strlen($prefix);
+            if (strspn($html, " \t\r\n\f/>", $offset, 1) === 1) {
+                return $start;
+            }
+        }
+
+        return false;
     }
 
     /** Converts text in $charset to valid UTF-8 (unknown character sets are read as UTF-8). */
