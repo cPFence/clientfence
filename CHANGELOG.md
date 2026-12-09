@@ -19,6 +19,7 @@ ClientFence Pro 1.0.18 comes out with this release. See the [Pro plans](https://
 
 ### Fixed
 
+- With ClientFence Pro and Cookie Consent on, client pages no longer fail after an update or a cache clear on sites with PHP's default memory limit (128 MB).
 - A part payment on an invoice that pays several invoices at once (Pay all, or invoices the client ticked) stays set aside for it until the rest arrives; another invoice could use it as credit before.
 - With Multi-Brand, a client session used on another site of the same install is kept there only when that site lets the account in; otherwise the client is signed out.
 - Importing certain HTML-only emails no longer holds up the import of every mailbox.

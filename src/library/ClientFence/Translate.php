@@ -143,12 +143,24 @@ class Translate
         if ($locale === $previous) {
             return $fn();
         }
+        $loaded = self::catalogues();
         (new self())->setLocale($locale)->setup();
         try {
             return $fn();
         } finally {
             (new self())->setLocale($previous ?: 'en_US')->setup();
+            // ClientFence core patch: the loader keeps every catalogue it loaded, each with every module's texts, so a loop
+            // over the languages (Cookie Consent's built-in texts) ran out of memory; drop the ones loaded for $fn.
+            self::catalogues($loaded);
         }
+    }
+
+    /** The loader's catalogues by locale; with $keep, drops every other one except the active locale's. */
+    private static function catalogues(?array $keep = null): array
+    {
+        return \Closure::bind(function () use ($keep): array {
+            return $keep === null ? $this->domains : $this->domains = array_intersect_key($this->domains, $keep + [$this->locale => true]);
+        }, \PhpMyAdmin\MoTranslator\Loader::getInstance(), \PhpMyAdmin\MoTranslator\Loader::class)();
     }
 
     /**
