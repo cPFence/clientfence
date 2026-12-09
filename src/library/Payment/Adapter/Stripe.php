@@ -2025,6 +2025,30 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         return $cards;
     }
 
+    /**
+     * ClientFence core patch (CF-368): the client's automatic card read again from Stripe, its label kept: a bank renews a
+     * card at Stripe (new expiry on the same card), not in our stored label. Null when there is none or Stripe fails.
+     */
+    public function refreshedCardLabel(int $clientId): ?string
+    {
+        $paymentMethodId = $this->savedCard($clientId)['payment_method'] ?? null;
+        if ($paymentMethodId === null) {
+            return null;
+        }
+
+        try {
+            $label = $this->cardLabel($this->stripe->paymentMethods->retrieve($paymentMethodId, []));
+        } catch (Throwable) {
+            return null;
+        }
+        $this->di['dbal']->executeStatement(
+            'UPDATE pay_gateway_customer SET default_card = ? WHERE pay_gateway_id = ? AND client_id = ? AND test_mode = ? AND default_payment_method = ?',
+            [$label, (int) $this->config['gateway_id'], $clientId, (int) (bool) $this->config['test_mode'], $paymentMethodId]
+        );
+
+        return $label;
+    }
+
     /** A Stripe setup for adding a card or bank account on the Payment methods page: {client_secret, pub_key}. */
     public function cardSetup(int $clientId): array
     {

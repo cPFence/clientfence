@@ -158,10 +158,10 @@ test('the invoice email gives the saved method and first charge date only for in
     $world->db->insert('subscription', ['rel_type' => 'invoice', 'rel_id' => 90, 'status' => 'active']);
 
     $charge = fn (int $id): ?array => SavedCards::nextCharge($di, $di['db']->load('Invoice', $id));
-    expect($charge(1))->toBe(['method' => 'PayPal buyer@example.com', 'charge_on' => $day(7)])
+    expect($charge(1))->toBe(['method' => 'PayPal buyer@example.com', 'charge_on' => $day(7), 'expired' => false])
         ->and($charge(2))->toBeNull()
         ->and($charge(3))->toBeNull()
-        ->and($charge(4))->toBe(['method' => 'Visa •••• 4242 (12/2030)', 'charge_on' => $day(0)])
+        ->and($charge(4))->toBe(['method' => 'Visa •••• 4242 (12/2030)', 'charge_on' => $day(0), 'expired' => false])
         ->and($charge(5))->toBeNull();
 
     $world->db->insert('invoice_card_charge', ['invoice_id' => 4, 'attempts' => 1]);
@@ -180,6 +180,35 @@ test('the invoice email gives the saved method and first charge date only for in
     $world->db->update('client', ['auto_charge' => 0], ['id' => 7]);
     expect($charge(1))->toBeNull();
 });
+
+test('the invoice email warns instead of naming the charge when the saved card expires before the charge day', function (string $label, string $day, bool $expired): void {
+    expect(SavedCards::expiredBy($label, $day))->toBe($expired);
+})->with([
+    'Stripe card over before the charge month' => ['Visa •••• 4242 (11/2027)', '2027-12-01', true],
+    'Stripe card valid through the charge month' => ['Visa •••• 4242 (12/2027)', '2027-12-31', false],
+    'eWAY two-digit year, over' => ['Card •••• 1111 (02/27)', '2027-03-01', true],
+    'eWAY two-digit year, valid' => ['Card •••• 1111 (02/28)', '2028-02-29', false],
+    'PayPal account, no expiry' => ['PayPal buyer@example.com', '2099-01-01', false],
+    'BECS debit, no expiry' => ['BECS Direct Debit •••• 1234 (000-123)', '2099-01-01', false],
+]);
+
+test('a Stripe card whose stored label looks expired is read again from Stripe: no warning when renewed there or when Stripe fails (CF-368)', function (?string $fresh, string $method, bool $expired): void {
+    $world = savedCardsWorld();
+    $di = $world->di;
+    $world->db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'gateway_id' => 1]);
+    $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+    $stripe->allows('gatewayId')->andReturn(1);
+    $stripe->allows('testMode')->andReturn(false);
+    $stripe->allows('savedCard')->andReturn(['payment_method' => 'pm_7', 'card' => 'Visa •••• 4242 (01/2020)']);
+    $stripe->shouldReceive('refreshedCardLabel')->once()->with(7)->andReturn($fresh);
+    $di['mod_service']('invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturn($stripe);
+
+    expect(SavedCards::nextCharge($di, $di['db']->load('Invoice', 1)))->toBe(['method' => $method, 'charge_on' => date('Y-m-d'), 'expired' => $expired]);
+})->with([
+    'renewed at Stripe' => ['Visa •••• 4242 (01/2099)', 'Visa •••• 4242 (01/2099)', false],
+    'still expired at Stripe' => ['Visa •••• 4242 (01/2020)', 'Visa •••• 4242 (01/2020)', true],
+    'Stripe fails' => [null, 'Visa •••• 4242 (01/2020)', false],
+]);
 
 test('the cron charges due invoices without a payment method or with Stripe, never a subscription\'s, and retries a declined card', function (): void {
     $world = savedCardsWorld();

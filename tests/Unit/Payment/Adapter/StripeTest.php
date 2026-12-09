@@ -3268,6 +3268,18 @@ describe('saved cards', function (): void {
         'an automatic card: the client may replace it (GitHub #11)' => [null, 'off_session', '<div class="form-check" id="cf-card-default-box"><input class="form-check-input" type="checkbox" id="cf-card-default"><label class="form-check-label" for="cf-card-default">Use this card for automatic payments instead of Visa •••• 4242 (03/2030)</label>', 'Visa •••• 4242 (03/2030)'],
     ]);
 
+    test('the automatic card is read again from Stripe and its renewed label kept; a Stripe failure keeps the stored one (CF-368)', function (): void {
+        $this->cards->update('pay_gateway_customer', ['default_payment_method' => 'pm_1', 'default_card' => 'Visa •••• 4242 (03/2020)'], ['client_id' => 9]);
+        expect($this->adapter->refreshedCardLabel(9))->toBe('Visa •••• 4242 (03/2030)')
+            ->and($this->adapter->savedCard(9)['card'])->toBe('Visa •••• 4242 (03/2030)');
+
+        $this->cards->update('pay_gateway_customer', ['default_card' => 'Visa •••• 4242 (03/2020)'], ['client_id' => 9]);
+        $this->stripe->paymentMethods = Mockery::mock();
+        $this->stripe->paymentMethods->allows('retrieve')->andThrow(new Stripe\Exception\ApiConnectionException('No answer'));
+        expect($this->adapter->refreshedCardLabel(9))->toBeNull()
+            ->and($this->adapter->savedCard(9)['card'])->toBe('Visa •••• 4242 (03/2020)');
+    });
+
     test('a card paid with "Use this card for automatic payments" replaces the automatic card; without it the automatic card stays (GitHub #11)', function (): void {
         $this->cards->update('pay_gateway_customer', ['default_payment_method' => 'pm_1', 'default_card' => 'Visa'], ['client_id' => 9]);
         $paid = ['status' => 'succeeded', 'customer' => 'cus_9', 'payment_method_options' => (object) ['card' => (object) ['setup_future_usage' => 'off_session']]];

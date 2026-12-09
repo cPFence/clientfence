@@ -254,7 +254,31 @@ final class SavedCards
             return null;
         }
 
-        return ['method' => $method['card'], 'charge_on' => max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di)))];
+        $chargeOn = max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di)));
+        $card = $method['card'];
+        $expired = self::expiredBy($card, $chargeOn);
+        // A bank renews a Stripe card at Stripe, not in our label: read it again; when Stripe fails, no warning.
+        if ($expired && $adapter instanceof \Payment_Adapter_Stripe) {
+            $fresh = $adapter->refreshedCardLabel($clientId);
+            $card = $fresh ?? $card;
+            $expired = $fresh !== null && self::expiredBy($fresh, $chargeOn);
+        }
+
+        return ['method' => $card, 'charge_on' => $chargeOn, 'expired' => $expired];
+    }
+
+    /**
+     * Whether a saved card's label ends in an expiry month ("(12/2027)", or eWAY's "(12/28)") that is over before $day.
+     * Stripe, PayTabs and eWAY write that end on their card labels; labels without it (PayPal, bank debits, Mollie) never expire.
+     */
+    public static function expiredBy(string $label, string $day): bool
+    {
+        if (preg_match('#\((\d{1,2})/(\d{2}|\d{4})\)$#', $label, $expiry) !== 1) {
+            return false;
+        }
+        $year = (int) $expiry[2] + (strlen($expiry[2]) === 2 ? 2000 : 0);
+
+        return date('Y-m-t', mktime(0, 0, 0, (int) $expiry[1], 1, $year)) < substr($day, 0, 10);
     }
 
     /** From the cron: charges the saved method of every invoice whose next try is due today (clients with auto_charge on). */
