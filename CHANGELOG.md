@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.68-beta.1 (2026-12-09)
+
+Sell VPS on VMware vCenter with ClientFence Business, an automatic payment note in invoice emails, and fixes for Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.18 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **VMware vCenter VPS (Business plan only):** sell virtual servers on VMware vCenter; the provider is not in the Pro plan. Each order is cloned from a template, and clients get power actions, usage graphs, snapshots, ISO images, reinstall and the browser console (through the console relay). Guide: [VMware vCenter](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+- **Multi-Brand:** only as many brands as your plan includes are served, switched-on brands first, oldest first; the others show **Not served** and their hostnames show the "not available" page. While the licence has lapsed, System > Brands shows a notice; your brands and their settings are kept. **Move to** lists only switched-on brands that are served. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/).
+- **Usage billing:** after the licence ends, no new usage is recorded; usage already recorded is still billed. Guide: [Usage billing](https://clientfence.com/docs/pro/usage-billing/).
+- **VPS:** the Detach VM confirmation names the provider instead of Proxmox.
+
+### Added in the free version
+
+- **Invoice email:** when a saved card or PayPal account will pay a new invoice automatically, the invoice email says which one and on what day. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
+
+### Fixed
+
+- A part payment on an invoice that pays several invoices at once (Pay all, or invoices the client ticked) stays set aside for it until the rest arrives; another invoice could use it as credit before.
+- With Multi-Brand, a client session used on another site of the same install is kept there only when that site lets the account in; otherwise the client is signed out.
+- Importing certain HTML-only emails no longer holds up the import of every mailbox.
+- A ticket message with tens of thousands of Markdown marks is shown as plain text instead of making the ticket page fail.
+- Mail import no longer treats an email as DKIM-verified when the ticket would show different headers from the ones the DKIM signature covers.
+- The update and the Pro install name the file the web server cannot write, instead of saying another update is in progress.
+
 ## 1.0.67 (2026-12-08)
 
 Sell DNS hosting at Bunny DNS with ClientFence Pro, and a cookie notice with a Reject button. Guide: [DNS Providers](https://clientfence.com/docs/pro/dns-providers/).
