@@ -20,6 +20,9 @@ use Twig\Extra\Markdown\MarkdownInterface;
 
 class ClientFenceMarkdown implements MarkdownInterface
 {
+    // ClientFence core patch (CF-358): too many Markdown delimiters can exhaust PHP's memory while CommonMark parses them.
+    private const MAX_DELIMITERS = 30_000;
+
     private readonly MarkdownConverter $converter;
 
     /**
@@ -57,6 +60,15 @@ class ClientFenceMarkdown implements MarkdownInterface
 
     public function convert(string $body): string
     {
+        $delimiterCount = 0;
+        // Line breaks too: each one is a node when hard breaks are on.
+        foreach (['[', ']', '*', '_', '~', '`', '\\', "\n"] as $delimiter) {
+            $delimiterCount += substr_count($body, $delimiter);
+        }
+        if ($delimiterCount > self::MAX_DELIMITERS) {
+            return nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
         return $this->converter->convert($body)->getContent();
     }
 }

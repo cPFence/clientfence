@@ -47,6 +47,24 @@ test('a ticket message keeps each line break, other Markdown does not', function
         ->toBe("<p>Disk Quota: 20 GB\nBandwidth: Unlimited\nEmail Accounts: 10</p>\n");
 });
 
+test('a ticket message with too many Markdown delimiters renders as escaped plain text', function (): void {
+    $template = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}');
+    $brackets = str_repeat('[', 99_000);
+
+    expect($template->render(['text' => $brackets . "\n<&"]))->toBe($brackets . "<br />\n&lt;&amp;")
+        ->and($template->render(['text' => str_repeat('~a', 30_001)]))->toBe(str_repeat('~a', 30_001))
+        ->and($template->render(['text' => str_repeat("a\n", 30_001)]))->toBe(str_repeat("a<br />\n", 30_001))
+        ->and($template->render(['text' => '**bold** [link](https://example.com)']))
+        ->toBe("<p><strong>bold</strong> <a href=\"https://example.com\">link</a></p>\n");
+});
+
+test('a ticket message with 12,000 fenced asterisks renders as a code block', function (): void {
+    $text = "```\n" . str_repeat('*', 12_000) . "\n```";
+
+    expect(ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}')->render(['text' => $text]))
+        ->toContain('<pre><code>');
+});
+
 test('a ticket message still reads its Markdown, with raw HTML escaped', function (): void {
     $html = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}')->render(['text' => "Your plan:\n\n- **Disk** 20 GB\n- [Docs](https://example.com/docs)\n\n```\nline one\nline two\n```\n\n<script>alert(1)</script>"]);
 
