@@ -1832,10 +1832,11 @@ class Service implements InjectionAwareInterface
     /** The part of the client's balance set aside for their unpaid invoices (other than $exceptInvoiceId). */
     public function getReservedCredit(int $clientId, int $exceptInvoiceId = 0): float
     {
+        // ClientFence core patch (CF-357): an unpaid Mass Pay invoice's payments wait for the invoices it lists; an Add funds invoice's are free credit.
         return round((float) $this->di['dbal']->fetchOne(
             'SELECT COALESCE(SUM(LEAST(paid, total)), 0) FROM (SELECT ' . self::PAID_SQL . ' AS paid, ' . self::TOTAL_WITH_TAX_SQL . ' AS total
              FROM invoice m WHERE m.client_id = ? AND m.status = ? AND m.id <> ?
-             AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?)) x',
+             AND (NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?) OR ' . MassPay::sql('m.id') . ')) x',
             [$clientId, \Model_Invoice::STATUS_UNPAID, $exceptInvoiceId, \Model_InvoiceItem::TYPE_DEPOSIT],
         ), 2);
     }

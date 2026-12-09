@@ -338,3 +338,97 @@ test('while the grouped invoice\'s bank debit clears, the invoices it lists wait
         ->and(PendingPayments::forInvoice($world->di, 1))->toBeNull()
         ->and($clearing())->toBe([(int) $group->id]);
 });
+
+// CF-357: the real account-credit code (Service::getFreeCredit(), applyCredit(), tryPayWithCredits()) on the world's rows. Staff
+// record the grouped invoice's payment in two halves; the first half waits for it, as any invoice's part payment does.
+test('a part payment of the grouped invoice is not free credit another invoice can take, and the balance never drops below where it was', function (float $oldDebt): void {
+    $world = massPayWorld(function ($db) use ($oldDebt): void {
+        // #3: 75.00, not grouped; #4: an Add funds invoice of 100.00.
+        $db->insert('invoice', ['id' => 3, 'client_id' => 7, 'serie' => 'INV', 'nr' => '3', 'status' => 'unpaid', 'approved' => 1, 'currency' => 'USD']);
+        $db->insert('invoice_item', ['invoice_id' => 3, 'type' => 'custom', 'title' => 'Hosting', 'price' => 75, 'quantity' => 1]);
+        $db->insert('invoice', ['id' => 4, 'client_id' => 7, 'serie' => 'INV', 'nr' => '4', 'status' => 'unpaid', 'approved' => 1, 'currency' => 'USD']);
+        $db->insert('invoice_item', ['invoice_id' => 4, 'type' => 'deposit', 'title' => 'Add funds', 'price' => 100, 'quantity' => 1]);
+        if ($oldDebt < 0) {
+            $db->insert('client_balance', ['client_id' => 7, 'amount' => $oldDebt, 'description' => 'Old debt']);
+        }
+    });
+    $group = MassPay::create($world->di, $world->client, [1, 2]);
+    $db = $world->db;
+    $native = $db->getNativeConnection();
+    $native->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $native->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $native->sqliteCreateFunction('IF', fn ($test, $then, $else) => $test ? $then : $else, 3);
+    $native->sqliteCreateFunction('LEAST', fn ($a, $b) => min($a, $b), 2);
+
+    $service = Mockery::mock(ClientFence\Mod\Invoice\Service::class)->makePartial();
+    $service->allows('getTotalWithTax')->andReturnUsing(fn (Model_Invoice $invoice): float => round((float) $db->fetchOne('SELECT COALESCE(SUM(price * quantity), 0) FROM invoice_item WHERE invoice_id = ?', [$invoice->id]), 2));
+    $service->allows('isInvoiceTypeDeposit')->andReturnUsing(fn (Model_Invoice $invoice): bool => $db->fetchOne("SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = 'deposit'", [$invoice->id]) !== false);
+    // The paid status, as markAsPaid() writes it.
+    $service->allows('markAsPaid')->andReturnUsing(function (Model_Invoice $invoice) use ($db): bool {
+        $db->update('invoice', ['status' => 'paid'], ['id' => $invoice->id]);
+        $invoice->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $service->allows('addNote')->andReturnTrue();
+    $balance = new class($world) {
+        public function __construct(private $world)
+        {
+        }
+
+        public function getClientBalance(Model_Client $client): float
+        {
+            return ($this->world->balance)();
+        }
+    };
+    $services = $world->di['mod_service'];
+    $world->di['mod_service'] = $world->di->protect(fn (string $module, string $sub = ''): object => match (true) {
+        $module === 'Client' && $sub === 'Balance' => $balance,
+        strtolower($module) === 'invoice' && $sub === '' => $service,
+        default => $services($module, $sub),
+    });
+    $client = $world->client;
+    $world->di['db'] = Mockery::mock(ClientFence\Database::class);
+    $world->di['db']->allows('load')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
+    $world->di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'Client' ? $client : ($world->invoice)($id));
+    // No gateway fee lines; no tasks to run once paid.
+    $world->di['db']->allows('findOne')->andReturnNull();
+    $world->di['db']->allows('find')->andReturn([]);
+    $world->di['db']->allows('dispense')->andReturnUsing(function (): Model_ClientBalance {
+        $row = new Model_ClientBalance();
+        $row->loadBean(new Tests\Helpers\DummyBean());
+
+        return $row;
+    });
+    $world->di['db']->allows('store')->andReturnUsing(fn (Model_ClientBalance $row): int => $db->insert('client_balance', ['client_id' => $row->client_id, 'amount' => $row->amount, 'description' => $row->description]));
+    $service->setDi($world->di);
+    // As the bank transfer adapter: the amount staff record goes to the balance, a processed transaction on the grouped invoice.
+    $transfer = function (float $amount) use ($db, $group): void {
+        $db->insert('client_balance', ['client_id' => 7, 'amount' => $amount, 'description' => 'Bank transfer']);
+        $db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => $amount, 'currency' => 'USD', 'status' => 'processed']);
+    };
+
+    $transfer(75.0);
+
+    // Neither the client (Apply Credit) nor the credit batch (cron, checkout) spends it on #3.
+    expect($service->getFreeCredit(7))->toBe(min(0.0, $oldDebt))
+        ->and(fn () => $service->applyCredit(($world->invoice)(3), 75.0))->toThrow(ClientFence\InformationException::class, 'You can apply at most')
+        ->and($service->tryPayWithCredits(($world->invoice)(3)))->toBeFalse();
+
+    $transfer(75.0);
+    $db->update('invoice', ['status' => 'paid'], ['id' => $group->id]);
+    MassPay::settle($world->di, ($world->invoice)((int) $group->id));
+
+    // Both invoices paid by their own money, even when an old debt holds the balance below it (it stays as it was).
+    expect($db->fetchFirstColumn('SELECT status FROM invoice WHERE id IN (1, 2, 3) ORDER BY id'))->toBe(['paid', 'paid', 'unpaid'])
+        ->and(($world->balance)())->toBe($oldDebt);
+
+    // An Add funds invoice's part payment is free credit, as before.
+    $db->insert('client_balance', ['client_id' => 7, 'amount' => 30, 'description' => 'Bank transfer']);
+    $db->insert('"transaction"', ['invoice_id' => 4, 'amount' => 30, 'currency' => 'USD', 'status' => 'processed']);
+
+    expect($service->getFreeCredit(7))->toBe(round($oldDebt + 30, 2));
+})->with([
+    'no debt' => [0.0],
+    'an old debt of 10.00' => [-10.0],
+]);

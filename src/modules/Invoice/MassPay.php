@@ -19,9 +19,9 @@ declare(strict_types=1);
  *   credit (settle()); starting to pay a grouped invoice whose invoices changed is refused (check()).
  * One payment is for one site: the invoices grouped are all on one site (Pay all: the site the client is on), and the
  * grouped invoice is on it too (ClientFence\Site).
- * An unpaid grouped invoice sets no credit aside (an Add funds invoice), gets no reminders or saved-card charge and is not
- * on the statement; the invoices keep their own. Refund and Reverse payment treat it as Add funds: refused once its credit
- * has paid the invoices.
+ * An unpaid grouped invoice sets aside what it has received (CF-357: a part payment is not free credit another invoice could
+ * take before the rest comes in), gets no reminders or saved-card charge and is not on the statement; the invoices keep
+ * their own. Refund and Reverse payment treat it as Add funds: refused once its credit has paid the invoices.
  */
 
 namespace ClientFence\Mod\Invoice;
