@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.68-beta.1 (2026-12-09)
+## 1.0.68-beta.2 (2026-12-09)
 
-Sell VPS on VMware vCenter with ClientFence Business, an automatic payment note in invoice emails, and fixes for Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+Sell VPS on VMware vCenter with ClientFence Business, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, and fixes for Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 
 ### New in ClientFence Pro
 
@@ -15,10 +15,12 @@ ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://
 
 ### Added in the free version
 
-- **Invoice email:** when a saved card or PayPal account will pay a new invoice automatically, the invoice email says which one and on what day. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
+- **Invoice email:** when a saved card or PayPal account will pay a new invoice automatically, the invoice email says which one and on what day. When the saved card expires before that day, the email asks the client to update it on the Payment methods page or pay another way instead. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
+- **Ticket reply drafts:** the message of a ticket reply or new ticket that staff or a client typed but did not send comes back after a page refresh, with a Discard link. The draft is cleared when the message is sent or the user signs out.
 
 ### Fixed
 
+- Menus on staff detail pages (invoice, order and others) are no longer cut off at the edge of the page card, and long menus such as the invoice PDF language list scroll.
 - With ClientFence Pro and Cookie Consent on, client pages no longer fail after an update or a cache clear on sites with PHP's default memory limit (128 MB).
 - A part payment on an invoice that pays several invoices at once (Pay all, or invoices the client ticked) stays set aside for it until the rest arrives; another invoice could use it as credit before.
 - With Multi-Brand, a client session used on another site of the same install is kept there only when that site lets the account in; otherwise the client is signed out.
@@ -26,6 +28,10 @@ ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://
 - A ticket message with tens of thousands of Markdown marks is shown as plain text instead of making the ticket page fail.
 - Mail import no longer treats an email as DKIM-verified when the ticket would show different headers from the ones the DKIM signature covers.
 - The update and the Pro install name the file the web server cannot write, instead of saying another update is in progress.
+
+### Check after updating
+
+- **Email template changed: "Invoice #... is ready"** (code `mod_invoice_created`): adds the automatic payment note and the expired card warning. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version, or copy the new part into yours. Language versions of it keep their own text too: copy the new part into each, or remove a version to use the new default.
 
 ## 1.0.67 (2026-12-08)
 
