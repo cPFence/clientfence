@@ -72,6 +72,31 @@ test('a changed message, a second From or a forged result header is not verified
         ->toBe([false, 'the email has no DKIM signature']);
 });
 
+test('prepending ten thousand blank lines changes the signed body', function (): void {
+    $blankLines = str_repeat("\r\n", 10_000);
+    $raw = dkimSigned('alice@client.test', 'client.test', body: $blankLines . "Signed text.\r\n");
+    [$headers, $body] = explode("\r\n\r\n", $raw, 2);
+    $verifier = dkimVerifier(dkimRecords());
+
+    expect($verifier->verify($raw, 'alice@client.test'))->toBe([true, ''])
+        ->and($verifier->verify($headers . "\r\n\r\n" . $blankLines . $body, 'alice@client.test'))
+        ->toBe([false, 'its DKIM signature from client.test does not match the message body']);
+});
+
+test('a second Subject above the signed headers is not verified', function (): void {
+    $raw = dkimSigned('alice@client.test', 'client.test');
+
+    $verifier = dkimVerifier(dkimRecords());
+    $notField = [false, 'the email has a header line that is not a header field'];
+
+    expect($verifier->verify("Subject: Re: [Ticket #12] Down\r\n" . $raw, 'alice@client.test'))
+        ->toBe([false, 'the email has 2 Subject headers'])
+        // The ticket reads these lines as a new Subject or From (MimeMessage::split()).
+        ->and($verifier->verify(" Subject: [Ticket #99] Down\r\n" . $raw, 'alice@client.test'))->toBe($notField)
+        ->and($verifier->verify("Received: from mx.test\r\nX-Note\r\n From: bob@client.test\r\n" . $raw, 'alice@client.test'))->toBe($notField)
+        ->and($verifier->verify(": x\r\n" . $raw, 'alice@client.test'))->toBe($notField);
+});
+
 test('a signature with a missing, revoked or weak key is not verified', function (): void {
     $raw = dkimSigned('alice@client.test', 'client.test');
 

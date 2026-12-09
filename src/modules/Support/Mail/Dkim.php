@@ -14,7 +14,7 @@ namespace ClientFence\Mod\Support\Mail;
  *
  * A signature counts when its domain (d=) is the From domain or a parent of it, it signs the From
  * header, it covers the whole body (no l= shorter than the body), it has not expired and the key
- * verifies it. A message with more than one From header is never verified.
+ * verifies it. A message with duplicate From or Subject headers is never verified.
  */
 final class Dkim
 {
@@ -51,10 +51,17 @@ final class Dkim
         $head = $end === false ? $raw : substr($raw, 0, $end);
         $body = $end === false ? '' : substr($raw, $end + 4);
         $fields = self::fields($head);
+        if ($fields === null) {
+            return [false, 'the email has a header line that is not a header field'];
+        }
 
         $froms = count(array_filter($fields, static fn (array $f): bool => $f[0] === 'from'));
         if ($froms !== 1) {
             return [false, 'the email has ' . $froms . ' From headers'];
+        }
+        $subjects = count(array_filter($fields, static fn (array $f): bool => $f[0] === 'subject'));
+        if ($subjects > 1) {
+            return [false, 'the email has ' . $subjects . ' Subject headers'];
         }
 
         $signatures = array_values(array_filter($fields, static fn (array $f): bool => $f[0] === 'dkim-signature'));
@@ -128,6 +135,9 @@ final class Dkim
         }
 
         $canonicalBody = self::canonicalBody($body, $bodyCanon);
+        if ($canonicalBody === null) {
+            return 'does not match the message body';
+        }
         if (isset($tags['l']) && (!ctype_digit($tags['l']) || (int) $tags['l'] !== strlen($canonicalBody))) {
             return 'does not cover the whole message';
         }
@@ -136,7 +146,7 @@ final class Dkim
         }
 
         // Each signed header name takes the next instance from the bottom (RFC 6376 5.4.2).
-        $data = '';
+        $headers = [];
         $used = [];
         foreach ($signed as $name) {
             $used[$name] ??= 0;
@@ -146,10 +156,14 @@ final class Dkim
                 continue;
             }
             ++$used[$name];
-            $data .= self::canonicalHeader($instances[$index][1], $headerCanon) . "\r\n";
+            $headers[] = self::canonicalHeader($instances[$index][1], $headerCanon);
         }
         $self = (string) preg_replace('/((?:^|[;:])\s*b\s*=)[^;]*/', '$1', $field, 1);
-        $data .= self::canonicalHeader($self, $headerCanon);
+        $headers[] = self::canonicalHeader($self, $headerCanon);
+        if (in_array(null, $headers, true)) {
+            return 'does not verify';
+        }
+        $data = implode("\r\n", $headers);
 
         $record = $this->key($selector . '._domainkey.' . $domain);
         if ($record === null) {
@@ -226,18 +240,25 @@ final class Dkim
     }
 
     /**
-     * The header fields as sent (folding kept), with their lower-case names, top to bottom.
+     * The header fields as sent (folding kept), with their lower-case names, top to bottom. Null when a line is neither a
+     * field nor the folded part of one: MimeMessage::split() reads such a line differently, so the From and Subject the
+     * ticket gets could be ones this check never saw.
      *
-     * @return list<array{0: string, 1: string}>
+     * @return list<array{0: string, 1: string}>|null
      */
-    private static function fields(string $head): array
+    private static function fields(string $head): ?array
     {
         $fields = [];
         foreach (explode("\r\n", $head) as $line) {
-            if ($line !== '' && ($line[0] === ' ' || $line[0] === "\t") && $fields !== []) {
+            if ($line !== '' && ($line[0] === ' ' || $line[0] === "\t")) {
+                if ($fields === []) {
+                    return null;
+                }
                 $fields[count($fields) - 1][1] .= "\r\n" . $line;
-            } elseif (str_contains($line, ':')) {
+            } elseif ((int) strpos($line, ':') > 0) {
                 $fields[] = [strtolower(rtrim(substr($line, 0, (int) strpos($line, ':')))), $line];
+            } else {
+                return null;
             }
         }
 
@@ -262,31 +283,38 @@ final class Dkim
         return $tags;
     }
 
-    private static function canonicalHeader(string $field, string $canon): string
+    private static function canonicalHeader(string $field, string $canon): ?string
     {
         if ($canon === 'simple') {
             return $field;
         }
         $at = (int) strpos($field, ':');
-        $value = (string) preg_replace('/[ \t]+/', ' ', str_replace("\r\n", '', substr($field, $at + 1)));
+        $value = preg_replace('/[ \t]+/', ' ', str_replace("\r\n", '', substr($field, $at + 1)));
 
-        return strtolower(rtrim(substr($field, 0, $at))) . ':' . trim($value, " \t");
+        return $value === null ? null : strtolower(rtrim(substr($field, 0, $at))) . ':' . trim($value, " \t");
     }
 
-    private static function canonicalBody(string $body, string $canon): string
+    private static function canonicalBody(string $body, string $canon): ?string
     {
         if ($canon === 'relaxed') {
             $lines = explode("\r\n", $body);
             foreach ($lines as $i => $line) {
-                $lines[$i] = rtrim((string) preg_replace('/[ \t]+/', ' ', $line), " \t");
+                $line = preg_replace('/[ \t]+/', ' ', $line);
+                if ($line === null) {
+                    return null;
+                }
+                $lines[$i] = rtrim($line, " \t");
             }
             $body = implode("\r\n", $lines);
         }
-        $body = (string) preg_replace('/(\r\n)+\z/', '', $body);
-        if ($body === '') {
+        $end = strlen($body);
+        while ($end >= 2 && substr($body, $end - 2, 2) === "\r\n") {
+            $end -= 2;
+        }
+        if ($end === 0) {
             return $canon === 'relaxed' ? '' : "\r\n";
         }
 
-        return $body . "\r\n";
+        return substr($body, 0, $end) . "\r\n";
     }
 }
