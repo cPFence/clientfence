@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 use ClientFence\InformationException;
+use ClientFence\Security\AuthenticationRequiredException;
 use ClientFence\Site;
 
 use function Tests\Helpers\container;
@@ -282,4 +283,100 @@ test('an invitation stays usable when the site refuses the sign-in at its final 
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_user_invite'))->toBe(1)
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_user'))->toBe(1)
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_user_account'))->toBe(2);
+});
+
+/** A session holding `$data`: what was set is read back, and destroy('client') signs the client out and counts in `ended`. */
+function siteSession(array $data): ArrayObject
+{
+    $state = new ArrayObject($data + ['ended' => 0]);
+    $session = Mockery::mock(ClientFence\Session::class)->shouldIgnoreMissing();
+    $session->allows('get')->andReturnUsing(fn (string $key): mixed => $state[$key] ?? null);
+    $session->allows('set')->andReturnUsing(function (string $key, mixed $value) use ($state): void {
+        $state[$key] = $value;
+    });
+    $session->allows('destroy')->with('client')->andReturnUsing(function () use ($state): bool {
+        $state['ended'] = $state['ended'] + 1;
+        $state->exchangeArray(array_diff_key($state->getArrayCopy(), ['client_id' => 0, ClientFence\Mod\Client\Users::SESSION => 0]));
+
+        return true;
+    });
+    $state['session'] = $session;
+
+    return $state;
+}
+
+test('a client session started on one site is signed out on another site that does not let its account in, and kept where it does', function (): void {
+    $siteA = new Site('https://a.example.test/', 'a.example.test', 'shop/a');
+    $siteB = new Site('https://b.example.test/', 'b.example.test', 'shop/b');
+
+    // Refused: an authorized user's session, for the account it acts for (#8).
+    [$di, $shop] = siteAccessWorld(false);
+    $state = siteSession(['client_id' => 8, ClientFence\Mod\Client\Users::SESSION => ['user_id' => 1, 'client_id' => 8, 'version' => 1]]);
+    $di['session'] = $state['session'];
+    $di['site'] = $siteA;
+    ClientFence\Mod\Client\Users::startSession($di, null);
+    $di['site'] = $siteB;
+    // As in di.php; the logger, made before the check, resolves the signed-in client.
+    $di['is_client_logged'] = function () use ($di): bool {
+        if ((int) $di['session']->get('client_id') <= 0) {
+            throw new AuthenticationRequiredException('client');
+        }
+
+        return true;
+    };
+    $di['loggedin_client'] = function () use ($di): int {
+        $di['is_client_logged'];
+
+        return (int) $di['session']->get('client_id');
+    };
+    $di->extend('logger', function (object $logger) use ($di): object {
+        $di['loggedin_client'];
+
+        return $logger;
+    });
+    $di['logger'];
+    ClientFence\Mod\Client\Users::checkSite($di);
+
+    expect($state[ClientFence\Mod\Client\Users::SITE])->toBe('shop/a')
+        ->and($state['ended'])->toBe(1)
+        ->and($shop->asked)->toBe([[8, 'shop/b', 'choose']])
+        // Nothing later in the same request sees the client.
+        ->and(fn () => $di['loggedin_client'])->toThrow(AuthenticationRequiredException::class)
+        ->and(fn () => $di['is_client_logged'])->toThrow(AuthenticationRequiredException::class);
+
+    // Let in: kept, and on site B from then on (not asked again there).
+    [$di, $shop] = siteAccessWorld(true);
+    $state = siteSession(['client_id' => 7, ClientFence\Mod\Client\Users::SITE => 'shop/a']);
+    $di['session'] = $state['session'];
+    ClientFence\Mod\Client\Users::checkSite($di);
+    ClientFence\Mod\Client\Users::checkSite($di);
+
+    expect($state['ended'])->toBe(0)
+        ->and($state[ClientFence\Mod\Client\Users::SITE])->toBe('shop/b')
+        ->and($shop->asked)->toBe([[7, 'shop/b', 'choose']]);
+
+    // On the site it started on nothing is asked, and a session from before the site was kept is asked once.
+    [$di, $shop] = siteAccessWorld(false);
+    $state = siteSession(['client_id' => 7, ClientFence\Mod\Client\Users::SITE => 'shop/b']);
+    $di['session'] = $state['session'];
+    ClientFence\Mod\Client\Users::checkSite($di);
+    $old = siteSession(['client_id' => 7]);
+    $di['session'] = $old['session'];
+    ClientFence\Mod\Client\Users::checkSite($di);
+
+    expect($state['ended'])->toBe(0)
+        ->and($old['ended'])->toBe(1)
+        ->and($shop->asked)->toBe([[7, 'shop/b', 'choose']]);
+});
+
+test('without a site module a client session stays signed in, and one from before the site was kept is put on the primary site', function (): void {
+    $di = container();
+    $state = siteSession(['client_id' => 7]);
+    $di['session'] = $state['session'];
+    ClientFence\Mod\Client\Users::checkSite($di);
+    ClientFence\Mod\Client\Users::startSession($di, null);
+    ClientFence\Mod\Client\Users::checkSite($di);
+
+    expect($state['ended'])->toBe(0)
+        ->and($state[ClientFence\Mod\Client\Users::SITE])->toBe('');
 });

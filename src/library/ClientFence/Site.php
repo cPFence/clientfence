@@ -393,17 +393,18 @@ final readonly class Site
     /**
      * Whether client `$clientId` may start a session on the request's site: asked once the sign-in details are checked,
      * before the session starts, at every sign-in ('sign-in': password, two-factor code, email PIN, passkey, Google, an
-     * accepted invitation) and an authorized user's account switch ('switch'). 'choose' only asks, before the sign-in is
-     * complete: which of a user's accounts to sign in to and list (Client\Users::loginFor(), sessionView()), and before a
-     * two-factor code or an invitation is used up; a module records nothing for it. The module of the request's site (on
-     * the primary site, the one site module that has it; capability()) answers clientSiteAccess(int $clientId, Site
-     * $site, string $operation): ?bool, false refuses. It is asked every time, never kept: a module may record on
-     * 'sign-in' or 'switch' that the client uses the site (allowing the same record twice, as two sign-ins can run at
-     * once), and a change it makes counts from the next sign-in. It answers 'sign-in' as it answered 'choose' in the same
-     * request, and the same way when asked twice: a code or an invitation may already be used up by then. A module that
-     * fails refuses (logged). Without a site module nothing is asked. Staff signing in as a client are not asked; staff
-     * making an order or a ticket for the client on a chosen site ask 'staff' for that site (clientMayUse()), which a
-     * module records nothing for.
+     * accepted invitation) and an authorized user's account switch ('switch'). 'choose' only asks, before the sign-in
+     * is complete: which of a user's accounts to sign in to and list (Client\Users::loginFor(), sessionView()), and
+     * before a two-factor code or an invitation is used up; and when a client session that is on another site is used
+     * on this one (Client\Users::checkSite(): false signs the client out); a module records nothing for it. The module
+     * of the request's site (on the primary site, the one site module that has it; capability()) answers
+     * clientSiteAccess(int $clientId, Site $site, string $operation): ?bool, false refuses. It is asked every time,
+     * never kept: a module may record on 'sign-in' or 'switch' that the client uses the site (allowing the same record
+     * twice, as two sign-ins can run at once), and a change it makes counts from the next sign-in. It answers 'sign-in'
+     * as it answered 'choose' in the same request, and the same way when asked twice: a code or an invitation may
+     * already be used up by then. A module that fails refuses (logged). Without a site module nothing is asked. Staff
+     * signing in as a client are not asked; staff making an order or a ticket for the client on a chosen site ask
+     * 'staff' for that site (clientMayUse()), which a module records nothing for.
      */
     public static function admitsClient(\Pimple\Container $di, int $clientId, string $operation): bool
     {

@@ -44,6 +44,8 @@ use ClientFence\Security\AuthenticationRequiredException;
 final class Users
 {
     public const SESSION = 'clientfence_user';
+    /** The stored key of the site the client session is on ('' for the primary site); see checkSite(). */
+    public const SITE = 'clientfence_site';
     public const RESET_MINUTES = 60;
     public const STATUSES = ['active', 'disabled'];
     public const INVITE_DAYS = 7;
@@ -355,6 +357,8 @@ final class Users
         $session = $di['session'];
         // A new sign-in (or staff "Login as client") starts without an earlier sign-in's two-factor requirement.
         $session->delete(TwoFactor::REQUIRED);
+        // Every client session starts here, on the request's site (checkSite()).
+        $session->set(self::SITE, (string) \ClientFence\Site::ofRequest($di)->key);
         if ($user === null) {
             $session->delete(self::SESSION);
 
@@ -367,6 +371,37 @@ final class Users
         $db->update('client_user_account', ['last_login_at' => $now], ['user_id' => $user['user_id'], 'client_id' => $user['client_id']]);
         $di['logger']->setChannel('security')->info('Authorized user #%s signed in to client #%s', $user['user_id'], $user['client_id']);
         self::activity($di, [$user['client_id']], sprintf('Authorized user %s %s', self::userEmail($db, $user['user_id']), $event));
+    }
+
+    /**
+     * Runs once per web request, right after the session starts: a client session (an owner's, a user's for the account
+     * it acts for, or staff signed in as the client) used on a site other than the one it is on is kept only when that
+     * site lets the account in (\ClientFence\Site::admitsClient() 'choose'), and is then on this site; else the client
+     * is signed out, as by Sign out. A session from before the site was kept is asked once.
+     */
+    public static function checkSite(\Pimple\Container $di): void
+    {
+        $session = $di['session'];
+        $clientId = (int) $session->get('client_id');
+        $site = (string) \ClientFence\Site::ofRequest($di)->key;
+        if ($clientId <= 0 || $session->get(self::SITE) === $site) {
+            return;
+        }
+        if (\ClientFence\Site::admitsClient($di, $clientId, 'choose')) {
+            $session->set(self::SITE, $site);
+
+            return;
+        }
+        $session->destroy('client');
+        // Nothing later in this request may see the client: what was already made with it (the logger makes these) is made again.
+        foreach (['is_client_logged', 'loggedin_client', 'api_client'] as $id) {
+            if (isset($di[$id])) {
+                $raw = $di->raw($id);
+                unset($di[$id]);
+                $di[$id] = $raw;
+            }
+        }
+        $di['logger']->info(sprintf('Client #%d was signed out: this site does not let the account in', $clientId));
     }
 
     /**

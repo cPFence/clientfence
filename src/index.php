@@ -87,6 +87,8 @@ if ($url === '/google-sign-in/callback') {
 }
 
 $di['session']->getId();
+// ClientFence core patch (CF-360): a client session is kept only on a site that lets its account in (Client\Users::checkSite()).
+\ClientFence\Mod\Client\Users::checkSite($di);
 $timeCollector?->stopMeasure('session_start');
 
 // ClientFence core patch: the admin prefix as whole path segments (Url::inAdminArea()).
