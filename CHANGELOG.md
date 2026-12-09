@@ -364,7 +364,7 @@ A fixes release from the QA rounds: renewal invoices use part of the account cre
 
 ### Changed
 
-- System Health has two backup checks, Database backup and Site files backup, that look at every source (the daily database backup and cloud copies) instead of a folder only the Linkers pack has.
+- System Health has two backup checks, Database backup and Site files backup, that look at every source (the daily database backup and cloud copies) instead of one fixed backup folder.
 - When an update finishes, a welcome screen shows the new version; Continue opens the sign-in page.
 - Check for Updates and other actions that reload the page keep the loading animation until the next page shows.
 - With several Enhance servers, an order's Change Hosting Plan list leaves out plans imported from another server. Plans made by hand, and plans imported before 1.0.58 while several Enhance servers were set up, are still listed for every account.
