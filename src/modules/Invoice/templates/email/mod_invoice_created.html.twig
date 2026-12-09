@@ -22,6 +22,11 @@
 				</table>
 			</td></tr>
 		</table>
+		{% if auto_pay|default(null) %}
+		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+			<tr><td style="padding:14px 18px; background-color:#f8fafc; border-{{ dir|default('ltr') == 'rtl' ? 'right' : 'left' }}:4px solid {{ guest.system_company.brand_color|default('#2563eb') }}; font-size:14px; line-height:22px; color:#334155;"><strong>{{ 'Automatic payment'|trans }}</strong><br>{{ 'We will charge %method% on %date%. You do not need to pay this invoice yourself.'|trans({'%method%': auto_pay.method, '%date%': auto_pay.charge_on|format_date}) }}</td></tr>
+		</table>
+		{% endif %}
 		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
 			<tr><td bgcolor="{{ guest.system_company.brand_color|default('#2563eb') }}" style="border-radius:999px; background-color:{{ guest.system_company.brand_color|default('#2563eb') }}; mso-padding-alt:13px 30px;">
 				<a href="{{ "invoice/#{invoice.hash|default('')}"|url(area: 'client') }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'View and pay invoice'|trans }}</a>

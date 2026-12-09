@@ -40296,3 +40296,12 @@ msgstr "「按用量計費」模組需要此擴充功能。安裝時會一併啟
 #: src/library/ClientFence/Update.php src/modules/Clientfence/Pro.php
 msgid "The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again."
 msgstr "網頁伺服器無法寫入 :file。請修正該檔案或其所在資料夾的擁有者或權限，然後再試。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "Automatic payment"
+msgstr "自動付款"
+
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "We will charge %method% on %date%. You do not need to pay this invoice yourself."
+msgstr "我們將於 %date% 透過 %method% 扣款。您無需自行支付這張發票。"

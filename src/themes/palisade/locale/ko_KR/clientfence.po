@@ -40296,3 +40296,12 @@ msgstr "‘사용량 기반 청구’ 모듈에 필요합니다. 설치 시 이 
 #: src/library/ClientFence/Update.php src/modules/Clientfence/Pro.php
 msgid "The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again."
 msgstr "웹 서버가 :file에 쓸 수 없습니다. 해당 파일이나 이 파일이 있는 폴더의 소유자나 권한을 수정한 후 다시 시도하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "Automatic payment"
+msgstr "자동 결제"
+
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "We will charge %method% on %date%. You do not need to pay this invoice yourself."
+msgstr "%date%에 등록하신 결제 수단(%method%)으로 결제할 예정입니다. 이 청구서는 직접 결제하실 필요가 없습니다."

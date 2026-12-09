@@ -36052,3 +36052,12 @@ msgstr "Le module « Facturation à l’usage » en a besoin. L’installation a
 #: src/library/ClientFence/Update.php src/modules/Clientfence/Pro.php
 msgid "The web server cannot write :file. Fix the owner or permissions of that file or its folder, then try again."
 msgstr "Le serveur web ne peut pas écrire dans le fichier :file. Corrigez le propriétaire ou les autorisations du fichier ou de son dossier, puis réessayez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "Automatic payment"
+msgstr "Paiement automatique"
+
+#: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
+msgid "We will charge %method% on %date%. You do not need to pay this invoice yourself."
+msgstr "Nous prélèverons le montant le %date% via votre moyen de paiement %method%. Vous n’avez pas besoin de payer cette facture vous-même."

@@ -215,6 +215,48 @@ final class SavedCards
         $di['dbal']->executeStatement('UPDATE pay_gateway_customer SET auto_pay_at = ? WHERE pay_gateway_id = ? AND client_id = ? AND test_mode = ?', [date('Y-m-d H:i:s'), $gatewayId, $clientId, (int) $testMode]);
     }
 
+    private static function chargeableInvoicesSql(): string
+    {
+        return "FROM invoice i
+                  JOIN pay_gateway_customer g ON g.client_id = i.client_id AND g.pay_gateway_id = ? AND g.test_mode = ? AND g.saved_cards = 1
+                       AND g.default_payment_method IS NOT NULL AND g.default_payment_method <> ''
+                  JOIN client cl ON cl.id = i.client_id AND cl.auto_charge = 1
+                  LEFT JOIN invoice_card_charge c ON c.invoice_id = i.id
+                 WHERE i.status = 'unpaid' AND i.approved = 1 AND i.due_at IS NOT NULL
+                   AND (i.gateway_id IS NULL OR i.gateway_id = g.pay_gateway_id)
+                   AND NOT " . PendingPayments::sql('i.id') . '
+                   AND NOT ' . MassPay::sql('i.id') . "
+                   AND NOT EXISTS (SELECT 1 FROM invoice_item ii
+                         JOIN invoice_item si ON si.type = ii.type AND si.rel_id = ii.rel_id
+                         JOIN subscription s ON s.rel_type = 'invoice' AND s.rel_id = si.invoice_id AND s.status = 'active'
+                        WHERE ii.invoice_id = i.id AND ii.type = 'order')";
+    }
+
+    public static function nextCharge(\Pimple\Container $di, \Model_Invoice $invoice): ?array
+    {
+        $clientId = (int) $invoice->client_id;
+        $site = Site::forRecord($di, 'invoice', (int) $invoice->id);
+        if ($invoice->gateway_id === null) {
+            $method = self::method($di, $clientId, $site);
+            $adapter = $method['adapter'] ?? null;
+        } else {
+            $adapter = array_find(self::adapters($di, $site), static fn (object $gateway): bool => $gateway->gatewayId() === (int) $invoice->gateway_id);
+            $method = $adapter?->savedCard($clientId);
+        }
+        if ($method === null || $di['dbal']->fetchOne(
+            'SELECT 1 ' . self::chargeableInvoicesSql() . ' AND i.id = ? AND c.invoice_id IS NULL',
+            [$adapter->gatewayId(), (int) $adapter->testMode(), (int) $invoice->id]
+        ) === false) {
+            return null;
+        }
+        $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+        if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
+            return null;
+        }
+
+        return ['method' => $method['card'], 'charge_on' => max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di)))];
+    }
+
     /** From the cron: charges the saved method of every invoice whose next try is due today (clients with auto_charge on). */
     public static function runDue(\Pimple\Container $di): void
     {
@@ -227,7 +269,6 @@ final class SavedCards
         if ($adapters === []) {
             return;
         }
-        $gatewayIds = array_keys($adapters);
         foreach ($adapters as $adapter) {
             if ($adapter instanceof \Payment_Adapter_PayPalEmail) {
                 self::endPaypalSubscriptions($di, $adapter);
@@ -237,20 +278,9 @@ final class SavedCards
         $siteGateways = [];
         foreach ($adapters as $adapter) {
             $rows = $di['dbal']->fetchAllAssociative(
-                "SELECT i.id, i.client_id, i.due_at, i.gateway_id, COALESCE(c.attempts, 0) AS attempts FROM invoice i
-                   JOIN pay_gateway_customer g ON g.client_id = i.client_id AND g.pay_gateway_id = ? AND g.test_mode = ? AND g.saved_cards = 1
-                        AND g.default_payment_method IS NOT NULL AND g.default_payment_method <> ''
-                   JOIN client cl ON cl.id = i.client_id AND cl.auto_charge = 1
-                   LEFT JOIN invoice_card_charge c ON c.invoice_id = i.id
-                  WHERE i.status = 'unpaid' AND i.approved = 1 AND i.due_at IS NOT NULL
-                    AND (i.gateway_id IS NULL OR i.gateway_id IN (" . implode(',', $gatewayIds) . ')) AND COALESCE(c.attempts, 0) < ?
+                'SELECT i.id, i.client_id, i.due_at, i.gateway_id, COALESCE(c.attempts, 0) AS attempts ' . self::chargeableInvoicesSql() . '
+                    AND COALESCE(c.attempts, 0) < ?
                     AND (c.last_attempt_at IS NULL OR c.last_attempt_at < ?)
-                    AND NOT ' . PendingPayments::sql('i.id') . '
-                    AND NOT ' . MassPay::sql('i.id') . '
-                    AND NOT EXISTS (SELECT 1 FROM invoice_item ii
-                          JOIN invoice_item si ON si.type = ii.type AND si.rel_id = ii.rel_id
-                          JOIN subscription s ON s.rel_type = \'invoice\' AND s.rel_id = si.invoice_id AND s.status = \'active\'
-                         WHERE ii.invoice_id = i.id AND ii.type = \'order\')
                   ORDER BY i.id',
                 // Tries at least the retry gap apart, also for an invoice long overdue when the method was saved.
                 [$adapter->gatewayId(), (int) $adapter->testMode(), 1 + $settings['retries'], date('Y-m-d', strtotime('-' . ($settings['every'] - 1) . ' days'))]

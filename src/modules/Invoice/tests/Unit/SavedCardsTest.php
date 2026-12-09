@@ -96,7 +96,7 @@ function savedCardsWorld(): object
         return true;
     });
     $extension = Mockery::mock();
-    $extension->allows('getConfig')->andReturn([]);
+    $extension->allows('getConfig')->andReturn([])->byDefault();
     $di['mod_service'] = $di->protect(fn (string $mod, string $sub = '') => match (strtolower($mod) . $sub) {
         'invoicePayGateway' => $payGateway,
         'invoiceTransaction' => $transactions,
@@ -139,6 +139,47 @@ test('the retry settings refuse values out of range', function (array $data, str
     [['card_days_before' => 0, 'card_retry_every' => 0, 'card_retry_count' => 2], 'Days between retries'],
     [['card_days_before' => 0, 'card_retry_every' => 7, 'card_retry_count' => 6], 'Retries must be'],
 ]);
+
+test('the invoice email gives the saved method and first charge date only for invoices the cron can charge', function (): void {
+    $world = savedCardsWorld();
+    savedCardsPaypal($world);
+    $di = $world->di;
+    $di['mod_service']('extension')->allows('getConfig')->with('mod_invoice')->andReturn(['card_days_before' => 3]);
+    SavedCards::remember($di, 2, false, 7, 'paypal-customer', 'vault-token', 'PayPal buyer@example.com');
+    $day = fn (int $days): string => date('Y-m-d', strtotime("{$days} days"));
+    $invoice = fn (int $id, int $client, int $days, ?int $gateway = null) => $world->db->insert('invoice', ['id' => $id, 'client_id' => $client, 'status' => 'unpaid', 'approved' => 1, 'due_at' => $day($days), 'gateway_id' => $gateway]);
+    $invoice(1, 7, 10);
+    $invoice(2, 7, 10, 3);
+    $invoice(3, 8, 10, 1);
+    $invoice(4, 7, -1, 1);
+    $invoice(5, 7, 10, 1);
+    $world->db->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => 50]);
+    $world->db->insert('invoice_item', ['invoice_id' => 90, 'type' => 'order', 'rel_id' => 50]);
+    $world->db->insert('subscription', ['rel_type' => 'invoice', 'rel_id' => 90, 'status' => 'active']);
+
+    $charge = fn (int $id): ?array => SavedCards::nextCharge($di, $di['db']->load('Invoice', $id));
+    expect($charge(1))->toBe(['method' => 'PayPal buyer@example.com', 'charge_on' => $day(7)])
+        ->and($charge(2))->toBeNull()
+        ->and($charge(3))->toBeNull()
+        ->and($charge(4))->toBe(['method' => 'Visa •••• 4242 (12/2030)', 'charge_on' => $day(0)])
+        ->and($charge(5))->toBeNull();
+
+    $world->db->insert('invoice_card_charge', ['invoice_id' => 4, 'attempts' => 1]);
+    expect($charge(4))->toBeNull();
+
+    $invoice(6, 7, 10);
+    $world->db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, gateways TEXT)');
+    $world->db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, is_addon INTEGER DEFAULT 0)');
+    $world->db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, product_id INTEGER, config TEXT, group_id TEXT, client_id INTEGER)');
+    $world->db->insert('product_category', ['id' => 1, 'gateways' => '[1]']);
+    $world->db->insert('product', ['id' => 1, 'product_category_id' => 1]);
+    $world->db->insert('client_order', ['id' => 10, 'product_id' => 1]);
+    $world->db->insert('invoice_item', ['invoice_id' => 6, 'type' => 'order', 'rel_id' => 10]);
+    expect($charge(6))->toBeNull();
+
+    $world->db->update('client', ['auto_charge' => 0], ['id' => 7]);
+    expect($charge(1))->toBeNull();
+});
 
 test('the cron charges due invoices without a payment method or with Stripe, never a subscription\'s, and retries a declined card', function (): void {
     $world = savedCardsWorld();

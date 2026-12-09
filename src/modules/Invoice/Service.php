@@ -614,6 +614,10 @@ class Service implements InjectionAwareInterface
             'code' => $templateCode,
             'invoice' => $invoiceData,
         ];
+        if ($templateCode === 'mod_invoice_created') {
+            // ClientFence core patch (CF-354): the invoice email says when a saved method pays it.
+            $email['auto_pay'] = SavedCards::nextCharge($this->di, $invoice);
+        }
         $email = $this->withBillingRecipient($email, $invoiceData);
 
         $attachment = $this->getInvoicePdfAttachment($invoice);
