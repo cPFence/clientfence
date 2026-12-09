@@ -6,12 +6,12 @@ Sell VPS on VMware vCenter with ClientFence Business, an automatic payment note 
 
 ### New in ClientFence Pro
 
-ClientFence Pro 1.0.18 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
 - **VMware vCenter VPS (Business plan only):** sell virtual servers on VMware vCenter; the provider is not in the Pro plan. Each order is cloned from a template, and clients get power actions, usage graphs, snapshots, ISO images, reinstall and the browser console (through the console relay). Guide: [VMware vCenter](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 - **Multi-Brand:** only as many brands as your plan includes are served, switched-on brands first, oldest first; the others show **Not served** and their hostnames show the "not available" page. While the licence has lapsed, System > Brands shows a notice; your brands and their settings are kept. **Move to** lists only switched-on brands that are served. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/).
 - **Usage billing:** after the licence ends, no new usage is recorded; usage already recorded is still billed. Guide: [Usage billing](https://clientfence.com/docs/pro/usage-billing/).
-- **VPS:** the Detach VM confirmation names the provider instead of Proxmox.
+- **VPS:** the Detach VM confirmation names the provider instead of Proxmox. On the Pro plan, staff who test a VMware vCenter or Proxmox VE server or set up a product on one are told these providers need the Business plan, instead of a licence error.
 
 ### Added in the free version
 
