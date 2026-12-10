@@ -194,7 +194,8 @@
                     </div>
                     <div class="col-lg-6">
                         <label class="form-label">{{ 'Company'|trans }}</label>
-                        <input class="form-control" type="text" name="contact[company]" value="{{ request.company|default(service.contact.company) }}" required>
+                        {# ClientFence core patch (CF-384): Company and Address 2 are optional, as on the client form (an individual owner has none). #}
+                        <input class="form-control" type="text" name="contact[company]" value="{{ request.company|default(service.contact.company) }}">
                     </div>
                     <div class="col-12">
                         <label class="form-label">{{ 'Address Line 1'|trans }}</label>
@@ -202,7 +203,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">{{ 'Address Line 2'|trans }}</label>
-                        <input class="form-control" type="text" name="contact[address2]" value="{{ request.address2|default(service.contact.address2) }}" required>
+                        <input class="form-control" type="text" name="contact[address2]" value="{{ request.address2|default(service.contact.address2) }}">
                     </div>
                     <div class="col-lg-6">
                         <label class="form-label">{{ 'Country'|trans }}</label>

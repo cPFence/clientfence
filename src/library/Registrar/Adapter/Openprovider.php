@@ -7,8 +7,9 @@ declare(strict_types=1);
  * Based on the OpenProvider adapter for FOSSBilling by Devife (https://github.com/Devife/fossbilling-registrar-openprovider,
  * Apache-2.0), rewritten for ClientFence. Uses the Openprovider REST API (https://docs.openprovider.com):
  * POST /v1/auth/login gives a bearer token for the other calls; the registrar's test mode uses the sandbox
- * (https://api.sandbox.openprovider.nl; the old http port 8480 no longer answers) with a sandbox account. Each registration, transfer and contact change
- * creates an Openprovider customer (contact handle) for each role's details. .us names ask the nexus questions on the
+ * (https://api.sandbox.openprovider.nl; the old http port 8480 no longer answers) with a sandbox account. Each registration and transfer
+ * creates an Openprovider customer (contact handle) for each role's details; a contact change updates the owner's handle in place and
+ * makes new admin, tech and billing handles. .us names ask the nexus questions on the
  * order form (getDomainFields()), sent as the customer's extension data.
  */
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
@@ -97,7 +98,28 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
-        $this->request('PUT', '/domains/' . $this->domainId($domain), $this->handles($domain));
+        $id = $this->domainId($domain);
+        // A new owner handle is an owner change (a trade, possibly with a fee) for many extensions: the owner is edited in place (GitHub #121).
+        $owner = (string) ($this->request('GET', '/domains/' . $id)['owner_handle'] ?? '');
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'domains/' . $id]);
+        }
+        $current = $this->request('GET', '/customers/' . rawurlencode($owner));
+        $c = $this->roleContact($domain, 'registrant');
+        $same = static fn (mixed $a, mixed $b): bool => mb_strtolower(trim((string) $a)) === mb_strtolower(trim((string) $b));
+        if (!$same($current['name']['first_name'] ?? '', $c->getFirstName()) || !$same($current['name']['last_name'] ?? '', $c->getLastName())
+            || !$same($current['company_name'] ?? '', $c->getCompany())) {
+            throw new Registrar_Exception('The domain owner\'s name or company cannot be changed here: at :registrar that can be an owner change with a fee.', [':registrar' => 'Openprovider']);
+        }
+        $this->customer($domain, $c, $owner);
+
+        $handles = [];
+        $made = [];
+        foreach (['admin', 'tech', 'billing'] as $role) {
+            $contact = $this->roleContact($domain, $role);
+            $handles[$role . '_handle'] = $made[spl_object_id($contact)] ??= $this->customer($domain, $contact);
+        }
+        $this->request('PUT', '/domains/' . $id, $handles);
 
         return true;
     }
@@ -349,7 +371,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         return ['owner_handle' => $h['registrant'], 'admin_handle' => $h['admin'], 'tech_handle' => $h['tech'], 'billing_handle' => $h['billing']];
     }
 
-    private function customer(Registrar_Domain $domain, Registrar_Domain_Contact $c): string
+    /** A new customer handle for the contact, or with $update the details of that existing handle. */
+    private function customer(Registrar_Domain $domain, Registrar_Domain_Contact $c, string $update = ''): string
     {
         $cc = (string) preg_replace('/\D+/', '', (string) $c->getTelCc());
         $tel = (string) preg_replace('/\D+/', '', (string) $c->getTel());
@@ -389,6 +412,14 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
                 $category .= '/' . strtoupper((string) $f['nexus_country']);
             }
             $customer['extension_additional_data'] = [['name' => 'us', 'data' => ['nexus_category' => $category, 'applicant_purpose' => (string) ($f['app_purpose'] ?? '')]]];
+        }
+
+        if ($update !== '') {
+            // A customer update takes no name or company.
+            unset($customer['name'], $customer['company_name']);
+            $this->request('PUT', '/customers/' . rawurlencode($update), $customer);
+
+            return $update;
         }
 
         $handle = (string) ($this->request('POST', '/customers', $customer)['handle'] ?? '');

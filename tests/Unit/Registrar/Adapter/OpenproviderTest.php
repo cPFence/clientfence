@@ -196,12 +196,37 @@ test('a .it company owner is sent with its VAT number; a person, a company witho
     expect(openproviderCall('POST /customers')[1])->not->toHaveKey('vat');
 });
 
-test('a contact change makes a new handle and sets it on the domain', function (): void {
-    openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB']])->modifyContact(openproviderDomain());
+/** A contact change on example.com, whose owner handle AL000001-GB is Ann Lee of $company. */
+function openproviderOwner(string $company = ''): Registrar_Adapter_Openprovider
+{
+    return openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB'], 'GET /domains/42' => ['id' => 42, 'owner_handle' => 'AL000001-GB'],
+        'GET /customers/AL000001-GB' => ['handle' => 'AL000001-GB', 'name' => ['first_name' => 'Ann', 'last_name' => 'Lee'], 'company_name' => $company]]);
+}
 
-    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'POST /customers', 'PUT /domains/42'])
-        ->and(openproviderCall('PUT /domains/42')[1])->toBe(['owner_handle' => 'AL000099-GB', 'admin_handle' => 'AL000099-GB', 'tech_handle' => 'AL000099-GB', 'billing_handle' => 'AL000099-GB']);
+test('a contact change keeps the owner handle and updates its details; admin, tech and billing get a new handle (CF-384, GitHub #121)', function (): void {
+    $domain = openproviderDomain();
+    $domain->getContactRegistrar()->setFirstName(' ann ')->setEmail('new@example.com')->setAddress1('7 New Road');
+    openproviderOwner()->modifyContact($domain);
+
+    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42', 'GET /customers/AL000001-GB', 'PUT /customers/AL000001-GB', 'POST /customers', 'PUT /domains/42'])
+        ->and(openproviderCall('PUT /customers/AL000001-GB')[1])->toMatchArray(['email' => 'new@example.com'])
+        ->and(openproviderCall('PUT /customers/AL000001-GB')[1]['address'])->toMatchArray(['street' => 'New Road', 'number' => '7'])
+        ->and(openproviderCall('PUT /customers/AL000001-GB')[1])->not->toHaveKeys(['name', 'company_name'])
+        ->and(openproviderCall('PUT /domains/42')[1])->toBe(['admin_handle' => 'AL000099-GB', 'tech_handle' => 'AL000099-GB', 'billing_handle' => 'AL000099-GB']);
 });
+
+test('a new owner name or company is refused before anything changes (CF-384)', function (string $first, string $company): void {
+    $domain = openproviderDomain();
+    $domain->getContactRegistrar()->setFirstName($first)->setCompany($company);
+    $adapter = openproviderOwner('Lee Ltd');
+
+    expect(fn () => $adapter->modifyContact($domain))->toThrow(Registrar_Exception::class, 'owner change')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42', 'GET /customers/AL000001-GB']);
+})->with([
+    'name' => ['Bob', 'Lee Ltd'],
+    'company' => ['Ann', 'Other Ltd'],
+    'company removed' => ['Ann', ''],
+]);
 
 test('domain details, the transfer code, and a domain missing from the account', function (): void {
     $adapter = openproviderAdapter(['GET /domains/42' => ['creation_date' => '2024-01-02 10:00:00', 'expiration_date' => '2027-01-02 00:00:00', 'is_locked' => true,
