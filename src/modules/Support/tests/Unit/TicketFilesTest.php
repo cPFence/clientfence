@@ -63,6 +63,36 @@ test('a ticket file must have a type its extension allows', function (string $ex
     'svg never' => ['svg', 'image/svg+xml', false],
 ]);
 
+test('staff choose the allowed file types; pages, scripts and SVG are refused', function (): void {
+    $refused = [];
+
+    expect(TicketFiles::parseExtensions(" jpg, .PNG docx;docx\n7z svg html a/b ", $refused))->toBe(['jpg', 'png', 'docx', '7z'])
+        ->and($refused)->toBe(['svg', 'html', 'a/b'])
+        ->and(TicketFiles::parseExtensions(''))->toBe([]);
+});
+
+test('ticket files take the allowed types setting, the default list when it is blank', function (?string $setting, array $extensions): void {
+    $di = container();
+    $di['mod_config'] = $di->protect(fn (string $name): array => $setting === null ? [] : ['ticket_file_types' => $setting]);
+
+    expect(TicketFiles::extensions($di))->toBe($extensions)
+        ->and(TicketFiles::rules($di)['accept'])->toBe(implode(',', array_map(fn (string $e): string => '.' . $e, $extensions)));
+})->with([
+    'not set' => [null, array_keys(TicketFiles::TYPES)],
+    'blank' => ['', array_keys(TicketFiles::TYPES)],
+    'set' => ['pdf, docx', ['pdf', 'docx']],
+]);
+
+test('an added type takes any content but a page, a script or SVG; a type left out is refused', function (string $extension, string $mime, bool $fits): void {
+    expect(TicketFiles::typeFits($extension, $mime, ['png', 'docx']))->toBe($fits);
+})->with([
+    'added' => ['docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', true],
+    'added, html inside' => ['docx', 'text/html', false],
+    'added, svg inside' => ['docx', 'image/svg+xml', false],
+    'known, checked' => ['png', 'text/html', false],
+    'left out' => ['pdf', 'application/pdf', false],
+]);
+
 test('no files are attached to a ticket id of 0', function (): void {
     expect(TicketFiles::attachFromRequest(container(), 0, false))->toBe(0);
 });

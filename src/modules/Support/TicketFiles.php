@@ -23,8 +23,10 @@ use Symfony\Component\HttpFoundation\Response;
  * Files live outside the web root (dirFor(): next to the FOSSBilling folder,
  * ~/.clientfence-ticket-files by default; CLIENTFENCE_TICKET_FILES_DIR overrides it), one
  * folder per client, under a random id without extension. Table support_ticket_file keeps
- * the name, type, size and who sent it. The type is read from the content and must fit the
- * name's extension (TYPES); pages show images and download everything else, never run or
+ * the name, type, size and who sent it. The extension must be allowed (extensions(): the
+ * ticket_file_types setting, else TYPES) and the type read from the content must fit it (TYPES;
+ * any type but a page, a script or SVG for an extension staff added); pages show images and
+ * download everything else, never run or
  * sniffed by the browser (response()). Clients open them at /ticket-file/<id> (their own
  * tickets only), staff in the admin area.
  *
@@ -53,6 +55,10 @@ final class TicketFiles
         'rar' => ['application/x-rar', 'application/vnd.rar', 'application/x-rar-compressed'],
         'tar' => ['application/x-tar'],
     ];
+    /** Never allowed, whatever ticket_file_types says: types a browser could render or run. */
+    public const BLOCKED = ['svg', 'svgz', 'html', 'htm', 'xhtml', 'shtml', 'js', 'mjs', 'php', 'phtml', 'phar'];
+    /** Content never kept under an extension staff added: pages, scripts and SVG. */
+    private const ACTIVE_TYPES = ['text/html', 'application/xhtml+xml', 'image/svg+xml', 'text/javascript', 'application/javascript', 'text/x-php', 'application/x-httpd-php'];
     /** Shown on the page instead of downloaded. */
     private const IMAGES = ['image/jpeg', 'image/png', 'image/gif'];
     /** Text files (logs, notes, CSV) may hold anything readable; they are always sent as plain text. */
@@ -61,15 +67,51 @@ final class TicketFiles
     /**
      * What the upload fields need: the extensions, the number and the size of files.
      */
-    public static function rules(): array
+    public static function rules(\Pimple\Container $di): array
     {
+        $extensions = self::extensions($di);
+
         return [
-            'extensions' => array_keys(self::TYPES),
-            'accept' => implode(',', array_map(static fn (string $e): string => '.' . $e, array_keys(self::TYPES))),
+            'extensions' => $extensions,
+            'accept' => implode(',', array_map(static fn (string $e): string => '.' . $e, $extensions)),
             'max_files' => self::MAX_FILES,
             'max_bytes' => self::MAX_BYTES,
             'max_mb' => (int) (self::MAX_BYTES / 1024 / 1024),
         ];
+    }
+
+    /**
+     * The extensions a ticket file may have: the "allowed file types" setting (ticket_file_types,
+     * Support settings), or TYPES when it is blank.
+     *
+     * @return string[]
+     */
+    public static function extensions(\Pimple\Container $di): array
+    {
+        return self::parseExtensions((string) ($di['mod_config']('support')['ticket_file_types'] ?? '')) ?: array_keys(self::TYPES);
+    }
+
+    /**
+     * "jpg, .PNG docx" => ['jpg', 'png', 'docx']: lower case, without dots or duplicates. Items
+     * that are not 1 to 10 letters and digits, or are BLOCKED, go to $refused.
+     *
+     * @param string[] $refused
+     *
+     * @return string[]
+     */
+    public static function parseExtensions(string $text, array &$refused = []): array
+    {
+        $extensions = [];
+        foreach (preg_split('/[\s,;]+/', strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $item) {
+            $item = ltrim($item, '.');
+            if (preg_match('/^[a-z0-9]{1,10}$/', $item) === 1 && !in_array($item, self::BLOCKED, true)) {
+                $extensions[] = $item;
+            } else {
+                $refused[] = $item;
+            }
+        }
+
+        return array_values(array_unique($extensions));
     }
 
     public static function dir(): string
@@ -135,8 +177,9 @@ final class TicketFiles
         $name = self::cleanName((string) $file->getClientOriginalName());
         $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
         $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($file->getPathname());
-        if (!self::typeFits($extension, $mime)) {
-            throw new InformationException('This type of file cannot be attached. Allowed: :types.', [':types' => implode(', ', array_keys(self::TYPES))]);
+        $extensions = self::extensions($di);
+        if (!self::typeFits($extension, $mime, $extensions)) {
+            throw new InformationException('This type of file cannot be attached. Allowed: :types.', [':types' => implode(', ', $extensions)]);
         }
 
         $token = bin2hex(random_bytes(16));
@@ -171,13 +214,20 @@ final class TicketFiles
     }
 
     /**
-     * Whether a file's content type fits its extension.
+     * Whether a file's extension is allowed ($extensions, TYPES by default) and its content type
+     * fits it.
+     *
+     * @param string[]|null $extensions
      */
-    public static function typeFits(string $extension, string $mime): bool
+    public static function typeFits(string $extension, string $mime, ?array $extensions = null): bool
     {
+        if (!in_array($extension, $extensions ?? array_keys(self::TYPES), true) || in_array($extension, self::BLOCKED, true)) {
+            return false;
+        }
         $allowed = self::TYPES[$extension] ?? null;
         if ($allowed === null) {
-            return false;
+            // An extension staff added: any content but a page, a script or SVG; response() always downloads it.
+            return !in_array($mime, self::ACTIVE_TYPES, true);
         }
         if ($allowed === 'text') {
             return str_starts_with($mime, 'text/') || in_array($mime, self::TEXT_TYPES, true);
@@ -296,12 +346,13 @@ final class TicketFiles
         $kept = 0;
         $db = $di['em']->getConnection();
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $extensions = self::extensions($di);
         foreach ($attachments as $attachment) {
             $name = self::cleanName($attachment['name']);
             $size = strlen($attachment['content']);
             $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
             $mime = (string) $finfo->buffer($attachment['content']);
-            if ($kept >= self::MAX_FILES || $size === 0 || $size > self::MAX_BYTES || !self::typeFits($extension, $mime)) {
+            if ($kept >= self::MAX_FILES || $size === 0 || $size > self::MAX_BYTES || !self::typeFits($extension, $mime, $extensions)) {
                 $skipped[] = $name;
 
                 continue;

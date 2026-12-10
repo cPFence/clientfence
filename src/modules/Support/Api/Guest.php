@@ -329,7 +329,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function ticket_file_rules(): array
     {
-        return \ClientFence\Mod\Support\TicketFiles::rules();
+        return \ClientFence\Mod\Support\TicketFiles::rules($this->getDi());
     }
 
     /**

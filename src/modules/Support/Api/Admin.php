@@ -1119,8 +1119,9 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * ClientFence: saves how many days sent ticket files are kept (`ticket_files_days`, 0: kept),
-     * on the Support settings page.
+     * ClientFence: saves how many days sent ticket files are kept (`ticket_files_days`, 0: kept)
+     * and the file types clients and staff may attach (`ticket_file_types`, blank: the default
+     * list), on the Support settings page.
      */
     public function ticket_files_update($data): bool
     {
@@ -1131,8 +1132,13 @@ class Admin extends \ClientFence\Api\AbstractApi
         if (!ctype_digit($days) || (int) $days > 3650) {
             throw new \ClientFence\InformationException('Keep ticket files for 0 to 3650 days (0: keep them).');
         }
+        $refused = [];
+        $types = \ClientFence\Mod\Support\TicketFiles::parseExtensions((string) ($data['ticket_file_types'] ?? ''), $refused);
+        if ($refused !== []) {
+            throw new \ClientFence\InformationException('These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts and SVG are never allowed.', [':types' => implode(', ', $refused)]);
+        }
         $extension = $di['mod_service']('extension');
-        $extension->setConfig(array_merge($extension->getConfig('mod_support'), ['ticket_files_days' => (string) (int) $days, 'ext' => 'mod_support']));
+        $extension->setConfig(array_merge($extension->getConfig('mod_support'), ['ticket_files_days' => (string) (int) $days, 'ticket_file_types' => implode(', ', $types), 'ext' => 'mod_support']));
         $di['logger']->info('Support: ticket files are kept for %s days', (int) $days);
 
         return true;
