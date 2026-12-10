@@ -1,15 +1,15 @@
 # Changelog
 
-## 1.0.68-beta.2 (2026-12-09)
+## 1.0.68-beta.3 (2026-12-10)
 
-Sell VPS on VMware vCenter with ClientFence Business, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, and fixes for Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+Sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 
 ### New in ClientFence Pro
 
-ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+ClientFence Pro 1.0.21 is out. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
 - **VMware vCenter VPS (Business plan only):** sell virtual servers on VMware vCenter; the provider is not in the Pro plan. Each order is cloned from a template, and clients get power actions, usage graphs, snapshots, ISO images, reinstall and the browser console (through the console relay). Guide: [VMware vCenter](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
-- **Multi-Brand:** only as many brands as your plan includes are served, switched-on brands first, oldest first; the others show **Not served** and their hostnames show the "not available" page. While the licence has lapsed, System > Brands shows a notice; your brands and their settings are kept. **Move to** lists only switched-on brands that are served. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/).
+- **Multi-Brand:** each brand can have a logo for dark backgrounds, shown on the client area's dark sidebar, the dark sign-in panel and in dark mode; without one, the brand's site logo is used there. Only as many brands as your plan includes are served, switched-on brands first, oldest first; the others show **Not served** and their hostnames show the "not available" page. While the licence has lapsed, System > Brands shows a notice; your brands and their settings are kept. **Move to** lists only switched-on brands that are served. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/).
 - **Usage billing:** after the licence ends, no new usage is recorded; usage already recorded is still billed. Guide: [Usage billing](https://clientfence.com/docs/pro/usage-billing/).
 - **VPS:** the Detach VM confirmation names the provider instead of Proxmox. On the Pro plan, staff who test a VMware vCenter or Proxmox VE server or set up a product on one are told these providers need the Business plan, instead of a licence error.
 
@@ -17,9 +17,25 @@ ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://
 
 - **Invoice email:** when a saved card or PayPal account will pay a new invoice automatically, the invoice email says which one and on what day. When the saved card expires before that day, the email asks the client to update it on the Payment methods page or pay another way instead. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
 - **Ticket reply drafts:** the message of a ticket reply or new ticket that staff or a client typed but did not send comes back after a page refresh, with a Discard link. The draft is cleared when the message is sent or the user signs out.
+- **Enhance server groups:** clients can choose the Enhance server group of their website, such as a region, in the cart through a configurable option, and the website is created in that group. The choice is used only once you turn this on for each Enhance server. Guide: [Enhance servers](https://clientfence.com/docs/hosting-and-domains/enhance-servers/#let-clients-pick-the-server-group-region). ([#106](https://github.com/cPFence/clientfence/issues/106))
+- **Google Chat alerts:** staff alerts can go to a Google Chat space, next to Slack, Discord and Telegram. Guide: [Chat alerts](https://clientfence.com/docs/support/chat-alerts/). ([#115](https://github.com/cPFence/clientfence/issues/115))
+- **Ticket attachment types:** staff choose the file types clients and staff can attach to tickets, in the Support settings. Web pages, JavaScript, PHP, Windows programs and SVG stay blocked. Guide: [Tickets](https://clientfence.com/docs/support/tickets/#choose-the-file-types-clients-can-attach). ([#111](https://github.com/cPFence/clientfence/issues/111))
+
+### Changed
+
+- **Domain contact changes:** with Openprovider, INWX, Dynadot, ConnectReseller and Subreg, saving a domain's Contact tab updates the owner contact in place instead of making a new one, which many registries treat as an owner change with a fee or a lock. Spaceship and ResellerClub (and Resell.biz, ResellerID and NetEarthOne) keep the owner contact when its details did not change. A change of the owner's name or company is refused with a message: make it at the registrar. Guide: [Registrars](https://clientfence.com/docs/hosting-and-domains/registrars/#contact-changes-and-the-domain-owner). ([#121](https://github.com/cPFence/clientfence/issues/121))
 
 ### Fixed
 
+- Openprovider: addresses whose house number has a slash or a range, such as 29/C or 12-14, are accepted. ([#118](https://github.com/cPFence/clientfence/issues/118))
+- Openprovider: a registration whose reply was lost counts as done when the domain is in your Openprovider account, instead of failing. ([#119](https://github.com/cPFence/clientfence/issues/119))
+- Openprovider: a `.it` domain whose owner is a company is registered with the client's VAT number. ([#120](https://github.com/cPFence/clientfence/issues/120))
+- Openprovider: the transfer auth code is read for extensions that keep none until one is made; when it is empty, a new one is made. ([#124](https://github.com/cPFence/clientfence/issues/124))
+- Realtime Register: changes to the owner's address, email or phone on a domain's Contact tab now reach the registrar; they were not sent before. A change of the owner's name or company is refused with a message: make it at the registrar.
+- ResellerClub: a domain sync reads the owner's details from the owner contact, and a second address line is sent.
+- Staff can save a domain's contact details without a company or a second address line.
+- SMTP: ClientFence greets the mail server with the portal's host name instead of `[127.0.0.1]`, which some mail relays refuse. ([#104](https://github.com/cPFence/clientfence/issues/104))
+- With a very dark brand color, links in dark mode are readable; the update writes the brand stylesheet again. ([#109](https://github.com/cPFence/clientfence/issues/109))
 - Menus on staff detail pages (invoice, order and others) are no longer cut off at the edge of the page card, and long menus such as the invoice PDF language list scroll.
 - With ClientFence Pro and Cookie Consent on, client pages no longer fail after an update or a cache clear on sites with PHP's default memory limit (128 MB).
 - A part payment on an invoice that pays several invoices at once (Pay all, or invoices the client ticked) stays set aside for it until the rest arrives; another invoice could use it as credit before.
@@ -32,6 +48,7 @@ ClientFence Pro 1.0.19 comes out with this release. See the [Pro plans](https://
 ### Check after updating
 
 - **Email template changed: "Invoice #... is ready"** (code `mod_invoice_created`): adds the automatic payment note and the expired card warning. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version, or copy the new part into yours. Language versions of it keep their own text too: copy the new part into each, or remove a version to use the new default.
+- **Spaceship:** give your Spaceship API key the `contacts:read` permission (API Manager). Without it, a contact change makes a new owner contact as before, without the name and company check, and a warning goes to the log.
 
 ## 1.0.67 (2026-12-08)
 
