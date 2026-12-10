@@ -19,6 +19,17 @@ function getThemeMode() {
 }
 
 function getThemeColors() {
+  // ClientFence: the line takes the brand color of the page (--bf-brand, from the color chosen in the admin).
+  const probe = document.createElement('span');
+  probe.style.color = 'var(--bf-brand)';
+  document.body.append(probe);
+  const rgb = getComputedStyle(probe).color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  probe.remove();
+  if (rgb && getComputedStyle(document.documentElement).getPropertyValue('--bf-brand').trim() !== '') {
+    const [, r, g, b] = rgb;
+    return { border: `rgb(${r}, ${g}, ${b})`, fill: `rgba(${r}, ${g}, ${b}, 0.16)` };
+  }
+
   if (getThemeMode() === 'dark') {
     return {
       border: '#91bbed',

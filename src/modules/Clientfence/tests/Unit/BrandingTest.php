@@ -56,11 +56,36 @@ test('the stylesheet sets the client and admin color variables for both color mo
         ->toContain('--bf-brand: #e85d04')
         ->toContain('[data-bs-theme="dark"]')
         ->toContain('.btn-primary')
-        // Outline buttons in dark mode use the lighter accent (the brand color is too dark on the navy page).
-        ->toContain("[data-bs-theme=\"dark\"] .btn-outline-primary {\n  --bs-btn-color: " . Branding::palette('#e85d04')['accent'])
+        // Outline buttons in dark mode use the accent that reads on the dark page (the brand color is too dark there).
+        ->toContain("[data-bs-theme=\"dark\"] .btn-outline-primary {\n  --bs-btn-color: " . Branding::palette('#e85d04')['dark_accent'])
         ->not->toContain('url(')
         ->not->toContain('@import');
 });
+
+test('the stylesheet gives the themes the brand hue and saturation for their shades', function (): void {
+    [$hue, $sat, $light] = Branding::hsl('#0e5a7a');
+    expect(round($hue, 1))->toBe(197.8)
+        ->and(round($sat, 3))->toBe(0.794)
+        ->and(round($light, 3))->toBe(0.267)
+        ->and(Branding::hsl('#808080'))->toBe([0.0, 0.0, 128 / 255])
+        ->and(Branding::css('#e85d04'))->toContain('--pal-hue: 23.4;')->toContain('--pal-sat: 96.6%;')
+        // A near black brand makes the shades grey.
+        ->and(Branding::css('#0c0b0b'))->toContain('--pal-hue: 0;')->toContain('--pal-sat: 4.3%;');
+
+    // The shades are made the way the themes' tint() makes them: the default color keeps the theme navy.
+    foreach (array_map(null, Branding::rgb(Branding::shade(Branding::DEFAULT_COLOR, 0.647, 0.1333)), Branding::rgb('#0c2738')) as [$got, $want]) {
+        expect(abs($got - $want))->toBeLessThanOrEqual(6);
+    }
+    [$r, $g, $b] = Branding::rgb(Branding::shade('#0c0b0b', 0.647, 0.1333));
+    expect(max($r, $g, $b) - min($r, $g, $b))->toBeLessThanOrEqual(3);
+});
+
+test('links and accents in dark mode stay readable on the dark surfaces, even for a near black brand', function (string $color): void {
+    $p = Branding::palette($color);
+    expect(Branding::contrast($p['dark_accent'], $p['dark_surface']))->toBeGreaterThanOrEqual(4.5)
+        ->and(Branding::css($color))->toContain("--bs-link-color: {$p['dark_accent']}")
+        ->toContain("--pal-accent-light: {$p['dark_accent']}");
+})->with(['#0c0b0b', '#e85d04', '#2672e3', '#0e5a7a', '#ffff00']);
 
 test('uploaded images are scaled down and saved as PNG', function (): void {
     $png = Branding::toPng(brandingTestImage(2400, 400), 1200, 400, false);

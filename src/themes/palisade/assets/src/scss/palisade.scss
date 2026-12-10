@@ -1,6 +1,8 @@
 // Palisade, the ClientFence client area theme.
 // Bootstrap 5.3 with the ClientFence palette. build.mjs also emits a
 // right-to-left copy (rtlcss) for Arabic.
+@use "sass:color";
+@use "sass:math";
 
 // ---- Fonts (self-hosted; Arabic glyphs come from IBM Plex Sans Arabic, see entry.css)
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/geist-400.woff2") format("woff2"); }
@@ -95,6 +97,22 @@ $primary-text-emphasis-dark: $accent;
 $link-color-dark: $accent;
 $link-hover-color-dark: #8fd9cf;
 
+// ClientFence: the theme's navy, slate and teal shades in the hue of the brand color chosen in the admin
+// (Clientfence Branding.php writes --pal-hue and --pal-sat), at their own lightness and at most their own
+// saturation. Without a brand color they are the colors written here.
+@function tint($c) {
+  $h: math.div(math.round(math.div(color.channel($c, "hue", $space: hsl), 1deg) * 10), 10);
+  $s: math.div(math.round(math.div(color.channel($c, "saturation", $space: hsl), 1%) * 10), 10);
+  $l: math.div(math.round(math.div(color.channel($c, "lightness", $space: hsl), 1%) * 10), 10);
+  $a: color.alpha($c);
+  $alpha: "";
+  @if $a < 1 {
+    $alpha: " / #{$a}";
+  }
+
+  @return unquote("hsl(var(--pal-hue, #{$h}) min(#{$s}%, var(--pal-sat, 100%)) #{$l}%#{$alpha})");
+}
+
 @import "bootstrap/scss/bootstrap";
 
 // ---- Base
@@ -105,15 +123,20 @@ $link-hover-color-dark: #8fd9cf;
   --pal-brand-rgb: #{red($brand)}, #{green($brand)}, #{blue($brand)};
   --pal-brand-deep: #{$brand-deep};
   --pal-brand-deep-rgb: #{red($brand-deep)}, #{green($brand-deep)}, #{blue($brand-deep)};
-  --pal-accent: #{$accent};
+  --pal-accent: var(--pal-accent-light, #{$accent});
   --pal-accent-rgb: #{red($accent)}, #{green($accent)}, #{blue($accent)};
   --bf-sidebar-width: 264px;
-  --bf-sidebar-bg: #{$navy-850};
-  --bf-sidebar-border: #{$navy-700};
-  --bf-sidebar-text: #c6cfdc;
-  --bf-sidebar-muted: #8d99ac;
+  --bf-sidebar-bg: #{tint($navy-850)};
+  --bf-sidebar-border: #{tint($navy-700)};
+  --bf-sidebar-text: #{tint(#c6cfdc)};
+  --bf-sidebar-muted: #{tint(#8d99ac)};
   --bf-surface: #fff;
   --bf-topbar-bg: rgba(244, 246, 251, .86);
+  // Bootstrap's compiled colors, in the brand's hue.
+  --bs-body-bg: #{tint($body-bg)};
+  --bs-body-color: #{tint($body-color)};
+  --bs-secondary-color: #{tint($body-secondary-color)};
+  --bs-border-color: #{tint($border-color)};
 }
 
 // Native controls (radios, checkboxes, scrollbars) follow the page's mode, not the device's (meta color-scheme "light dark").
@@ -122,33 +145,38 @@ $link-hover-color-dark: #8fd9cf;
 }
 
 [data-bs-theme="dark"] {
-  --bf-sidebar-bg: #{$navy-950};
-  --bf-surface: #{$navy-850};
-  --bf-topbar-bg: rgba(10, 17, 29, .86);
-  --bs-body-bg: #{$navy-900};
+  --bf-sidebar-bg: #{tint($navy-950)};
+  --bf-surface: #{tint($navy-850)};
+  --bf-topbar-bg: #{tint(rgba(10, 17, 29, .86))};
+  --bs-body-bg: #{tint($navy-900)};
+  --bs-body-color: #{tint($body-color-dark)};
+  --bs-secondary-color: #{tint($body-secondary-color-dark)};
+  --bs-secondary-bg: #{tint($body-secondary-bg-dark)};
+  --bs-tertiary-bg: #{tint($body-tertiary-bg-dark)};
+  --bs-border-color: #{tint($border-color-dark)};
 
   .card {
-    --bs-card-bg: #{$navy-850};
+    --bs-card-bg: #{tint($navy-850)};
   }
 
   // Dropdowns a step above the cards, with a navy edge (they took the page colour with a white edge).
   .dropdown-menu {
-    --bs-dropdown-bg: #{$navy-800};
-    --bs-dropdown-border-color: #{$navy-700};
-    --bs-dropdown-link-hover-bg: #{$navy-700};
-    --bs-dropdown-divider-bg: #{$navy-700};
+    --bs-dropdown-bg: #{tint($navy-800)};
+    --bs-dropdown-border-color: #{tint($navy-700)};
+    --bs-dropdown-link-hover-bg: #{tint($navy-700)};
+    --bs-dropdown-divider-bg: #{tint($navy-700)};
   }
 
   .form-control,
   .form-select {
-    background-color: $navy-800;
-    border-color: $navy-600;
+    background-color: tint($navy-800);
+    border-color: tint($navy-600);
   }
 
   // An unticked switch or checkbox was a white pill ($input-bg), its state unreadable.
   .form-check-input:not(:checked) {
-    background-color: $navy-800;
-    border-color: $navy-600;
+    background-color: tint($navy-800);
+    border-color: tint($navy-600);
   }
 }
 
@@ -243,7 +271,7 @@ dd {
     background: var(--bf-surface);
     border: 1px solid var(--bs-border-color);
     border-radius: 10px;
-    box-shadow: 0 12px 32px rgba(16, 26, 43, .16);
+    box-shadow: 0 12px 32px tint(rgba(16, 26, 43, .16));
   }
 
   select option {
@@ -269,67 +297,67 @@ dd {
   }
 
   [data-bs-theme="dark"] select::picker(select) {
-    background: $navy-800;
-    border-color: $navy-700;
+    background: tint($navy-800);
+    border-color: tint($navy-700);
     box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
   }
 
   [data-bs-theme="dark"] select option:hover,
   [data-bs-theme="dark"] select option:focus-visible {
-    background: $navy-700;
+    background: tint($navy-700);
   }
 }
 
 // The rich text editor (CKEditor, ticket replies) was white in the dark theme: its own colour variables take the navy.
 :root[data-bs-theme="dark"] {
-  --ck-color-base-background: #{$navy-800};
-  --ck-color-base-foreground: #{$navy-850};
-  --ck-color-base-border: #{$navy-600};
+  --ck-color-base-background: #{tint($navy-800)};
+  --ck-color-base-foreground: #{tint($navy-850)};
+  --ck-color-base-border: #{tint($navy-600)};
   --ck-color-text: var(--bs-body-color);
   --ck-color-focus-border: var(--pal-brand);
   --ck-color-shadow-drop: rgba(0, 0, 0, .5);
-  --ck-color-toolbar-background: #{$navy-850};
-  --ck-color-toolbar-border: #{$navy-600};
-  --ck-color-button-default-hover-background: #{$navy-700};
-  --ck-color-button-default-active-background: #{$navy-700};
-  --ck-color-button-on-background: #{$navy-700};
-  --ck-color-button-on-hover-background: #{$navy-600};
-  --ck-color-button-on-active-background: #{$navy-600};
-  --ck-color-button-on-color: #{$accent};
-  --ck-color-split-button-hover-background: #{$navy-700};
-  --ck-color-split-button-hover-border: #{$navy-600};
-  --ck-color-dropdown-panel-background: #{$navy-800};
-  --ck-color-dropdown-panel-border: #{$navy-700};
-  --ck-color-panel-background: #{$navy-800};
-  --ck-color-panel-border: #{$navy-700};
-  --ck-color-input-background: #{$navy-850};
-  --ck-color-input-border: #{$navy-600};
+  --ck-color-toolbar-background: #{tint($navy-850)};
+  --ck-color-toolbar-border: #{tint($navy-600)};
+  --ck-color-button-default-hover-background: #{tint($navy-700)};
+  --ck-color-button-default-active-background: #{tint($navy-700)};
+  --ck-color-button-on-background: #{tint($navy-700)};
+  --ck-color-button-on-hover-background: #{tint($navy-600)};
+  --ck-color-button-on-active-background: #{tint($navy-600)};
+  --ck-color-button-on-color: var(--pal-accent-light, var(--pal-accent-light, #{$accent}));
+  --ck-color-split-button-hover-background: #{tint($navy-700)};
+  --ck-color-split-button-hover-border: #{tint($navy-600)};
+  --ck-color-dropdown-panel-background: #{tint($navy-800)};
+  --ck-color-dropdown-panel-border: #{tint($navy-700)};
+  --ck-color-panel-background: #{tint($navy-800)};
+  --ck-color-panel-border: #{tint($navy-700)};
+  --ck-color-input-background: #{tint($navy-850)};
+  --ck-color-input-border: #{tint($navy-600)};
   --ck-color-input-text: var(--bs-body-color);
-  --ck-color-labeled-field-label-background: #{$navy-800};
-  --ck-color-list-background: #{$navy-800};
-  --ck-color-list-button-hover-background: #{$navy-700};
-  --ck-color-list-button-on-background: #{$navy-700};
-  --ck-color-list-button-on-background-focus: #{$navy-700};
-  --ck-color-list-button-on-text: #{$accent};
-  --ck-color-tooltip-background: #{$navy-950};
+  --ck-color-labeled-field-label-background: #{tint($navy-800)};
+  --ck-color-list-background: #{tint($navy-800)};
+  --ck-color-list-button-hover-background: #{tint($navy-700)};
+  --ck-color-list-button-on-background: #{tint($navy-700)};
+  --ck-color-list-button-on-background-focus: #{tint($navy-700)};
+  --ck-color-list-button-on-text: var(--pal-accent-light, var(--pal-accent-light, #{$accent}));
+  --ck-color-tooltip-background: #{tint($navy-950)};
   --ck-color-tooltip-text: var(--bs-body-color);
-  --ck-color-link-default: #{$accent};
-  --ck-color-widget-blurred-border: #{$navy-600};
+  --ck-color-link-default: var(--pal-accent-light, var(--pal-accent-light, #{$accent}));
+  --ck-color-widget-blurred-border: #{tint($navy-600)};
   --ck-color-widget-hover-border: var(--pal-brand);
-  --ck-color-widget-editable-focus-background: #{$navy-800};
-  --ck-color-image-caption-background: #{$navy-850};
+  --ck-color-widget-editable-focus-background: #{tint($navy-800)};
+  --ck-color-image-caption-background: #{tint($navy-850)};
   --ck-color-image-caption-text: var(--bs-body-color);
   --ck-content-font-color: var(--bs-body-color);
-  --ck-content-color-image-caption-background: #{$navy-850};
+  --ck-content-color-image-caption-background: #{tint($navy-850)};
   --ck-content-color-image-caption-text: var(--bs-body-color);
-  --ck-content-color-table-caption-background: #{$navy-850};
+  --ck-content-color-table-caption-background: #{tint($navy-850)};
   --ck-content-color-table-caption-text: var(--bs-body-color);
 }
 
 // CKEditor sets no colour on its Source view, so the browser's own dark grey showed there.
 [data-bs-theme="dark"] .ck-source-editing-area textarea {
   color: var(--bs-body-color);
-  background: $navy-800;
+  background: tint($navy-800);
 }
 
 // ---- App shell
@@ -465,7 +493,7 @@ dd {
       inset-block: 0;
       inset-inline-start: 0;
       width: 264px;
-      box-shadow: 24px 0 70px rgba(4, 16, 24, .35);
+      box-shadow: 24px 0 70px tint(rgba(4, 16, 24, .35));
     }
 
     .sidebar-panel .offcanvas-body {
@@ -1168,7 +1196,7 @@ dd {
   border-radius: 50%;
   background: var(--bf-surface);
   color: var(--bs-primary);
-  box-shadow: 0 10px 24px -10px rgba(6, 10, 18, .4);
+  box-shadow: 0 10px 24px -10px tint(rgba(6, 10, 18, .4));
   opacity: 0;
   visibility: hidden;
   transform: translateY(12px) scale(.9);
@@ -1222,7 +1250,7 @@ dd {
   border-top: 1px solid var(--bs-border-color);
   background: var(--bf-surface);
   color: var(--bs-body-color);
-  box-shadow: 0 -10px 24px -14px rgba(6, 10, 18, .35);
+  box-shadow: 0 -10px 24px -14px tint(rgba(6, 10, 18, .35));
   font-size: .875rem;
 }
 
@@ -1241,7 +1269,7 @@ dd {
     padding: 1.125rem;
     border: 1px solid var(--bs-border-color);
     border-radius: $border-radius-lg;
-    box-shadow: 0 10px 24px -10px rgba(6, 10, 18, .4);
+    box-shadow: 0 10px 24px -10px tint(rgba(6, 10, 18, .4));
   }
 }
 
@@ -1439,16 +1467,16 @@ dd {
 }
 
 .btn-dark {
-  --bs-btn-bg: #{$navy-800};
-  --bs-btn-border-color: #{$navy-800};
-  --bs-btn-hover-bg: #{$navy-700};
-  --bs-btn-hover-border-color: #{$navy-700};
+  --bs-btn-bg: #{tint($navy-800)};
+  --bs-btn-border-color: #{tint($navy-800)};
+  --bs-btn-hover-bg: #{tint($navy-700)};
+  --bs-btn-hover-border-color: #{tint($navy-700)};
 }
 
 [data-bs-theme="dark"] .btn-dark {
-  --bs-btn-bg: #{$navy-700};
-  --bs-btn-border-color: #{$navy-600};
-  --bs-btn-hover-bg: #{$navy-600};
+  --bs-btn-bg: #{tint($navy-700)};
+  --bs-btn-border-color: #{tint($navy-600)};
+  --bs-btn-hover-bg: #{tint($navy-600)};
 }
 
 // Outline primary buttons in dark mode take the dark link colour: the brand navy on the navy page was 2.4:1.
@@ -1615,7 +1643,7 @@ a.list-group-item {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(6, 10, 18, .35);
+  background: tint(rgba(6, 10, 18, .35));
 
   .spinner-border {
     position: absolute;
@@ -1661,7 +1689,7 @@ a.list-group-item {
   border-radius: 14px;
   background: var(--bf-surface);
   color: var(--bs-body-color);
-  box-shadow: 0 12px 32px -12px rgba(6, 10, 18, .3), 0 2px 6px rgba(6, 10, 18, .06);
+  box-shadow: 0 12px 32px -12px tint(rgba(6, 10, 18, .3)), 0 2px 6px tint(rgba(6, 10, 18, .06));
   pointer-events: auto;
   // In when it appears (display none → block); out with Bootstrap's fade, sinking a little.
   animation: cf-toast-in .32s cubic-bezier(.2, .8, .2, 1);
@@ -2303,8 +2331,8 @@ a.list-group-item {
   background:
     radial-gradient(circle at 20% 15%, rgba(var(--pal-accent-rgb), .28), transparent 45%),
     radial-gradient(circle at 85% 90%, rgba(var(--pal-brand-deep-rgb), .55), transparent 50%),
-    linear-gradient(160deg, $navy-850, $navy-950);
-  color: #e6ebf3;
+    linear-gradient(160deg, tint($navy-850), tint($navy-950));
+  color: tint(#e6ebf3);
 
   @include media-breakpoint-up(lg) {
     display: flex;
@@ -2326,7 +2354,7 @@ a.list-group-item {
 
   p {
     max-width: 40ch;
-    color: #b5c0d1;
+    color: tint(#b5c0d1);
   }
 
   ul {
@@ -2335,7 +2363,7 @@ a.list-group-item {
     margin: 1.75rem 0 0;
     padding: 0;
     list-style: none;
-    color: #c6cfdc;
+    color: tint(#c6cfdc);
   }
 
   li {
@@ -2345,11 +2373,11 @@ a.list-group-item {
   }
 
   li .icon {
-    color: var(--pal-accent);
+    color: var(--pal-accent-light, var(--pal-accent));
   }
 
   small {
-    color: #8d99ac;
+    color: tint(#8d99ac);
   }
 
   // Sign-in page styles (Clientfence Branding.php): "brand" is a gradient of the brand color,
@@ -2496,12 +2524,12 @@ a.list-group-item {
 // ---- Store, checkout and payment pages (mod_order_index, mod_order_product, mod_invoice_invoice,
 // mod_client_balance, mod_invoice_thankyou; see the approved design "Store, Checkout & Payments")
 :root {
-  --bf-ink: #1b2433;
-  --bf-ink-2: #3f4a5c;
-  --bf-muted: #5b6779;
-  --bf-line: #e3e8f0;
-  --bf-line-strong: #d5dce7;
-  --bf-seg-bg: #e6ebf3;
+  --bf-ink: #{tint(#1b2433)};
+  --bf-ink-2: #{tint(#3f4a5c)};
+  --bf-muted: #{tint(#5b6779)};
+  --bf-line: #{tint(#e3e8f0)};
+  --bf-line-strong: #{tint(#d5dce7)};
+  --bf-seg-bg: #{tint(#e6ebf3)};
   --bf-seg-on: #fff;
   --bf-pick-bg: rgba(var(--pal-brand-rgb), .06);
   --bf-soft: #f4f6fb;
@@ -2510,9 +2538,9 @@ a.list-group-item {
   --bf-warn-bg: #fff0d4;
   --bf-warn: #7a4600;
   --bf-error: #b42318;
-  --bf-tab-on-bg: #1b2433;
+  --bf-tab-on-bg: #{tint(#1b2433)};
   --bf-tab-on: #fff;
-  --bf-tone-0-bg: #e4eefd; --bf-tone-0: #0e48a6;
+  --bf-tone-0-bg: #{tint(#e4eefd)}; --bf-tone-0: #{tint(#0e48a6)};
   --bf-tone-1-bg: #fde8e8; --bf-tone-1: #9b1c1c;
   --bf-tone-2-bg: #ede7fb; --bf-tone-2: #5b21b6;
   --bf-tone-3-bg: #fff0d4; --bf-tone-3: #7a4600;
@@ -2520,23 +2548,23 @@ a.list-group-item {
 }
 
 [data-bs-theme="dark"] {
-  --bf-ink: #e6ebf3;
-  --bf-ink-2: #c3ccd9;
-  --bf-muted: #9ca8ba;
-  --bf-line: #{$navy-700};
-  --bf-line-strong: #{$navy-600};
-  --bf-seg-bg: #{$navy-800};
-  --bf-seg-on: #{$navy-600};
+  --bf-ink: #{tint(#e6ebf3)};
+  --bf-ink-2: #{tint(#c3ccd9)};
+  --bf-muted: #{tint(#9ca8ba)};
+  --bf-line: #{tint($navy-700)};
+  --bf-line-strong: #{tint($navy-600)};
+  --bf-seg-bg: #{tint($navy-800)};
+  --bf-seg-on: #{tint($navy-600)};
   --bf-pick-bg: rgba(var(--pal-accent-rgb), .14);
-  --bf-soft: #{$navy-800};
+  --bf-soft: #{tint($navy-800)};
   --bf-ok-bg: rgba(22, 163, 74, .18);
   --bf-ok: #6ee7a0;
   --bf-warn-bg: rgba(217, 119, 6, .2);
   --bf-warn: #fbbf6b;
   --bf-error: #fca5a5;
-  --bf-tab-on-bg: #e6ebf3;
-  --bf-tab-on: #{$navy-900};
-  --bf-tone-0-bg: rgba(91, 157, 255, .18); --bf-tone-0: #8bbaff;
+  --bf-tab-on-bg: #{tint(#e6ebf3)};
+  --bf-tab-on: #{tint($navy-900)};
+  --bf-tone-0-bg: #{tint(rgba(91, 157, 255, .18))}; --bf-tone-0: #{tint(#8bbaff)};
   --bf-tone-1-bg: rgba(248, 113, 113, .16); --bf-tone-1: #fca5a5;
   --bf-tone-2-bg: rgba(167, 139, 250, .18); --bf-tone-2: #c4b5fd;
   --bf-tone-3-bg: rgba(217, 119, 6, .2); --bf-tone-3: #fbbf6b;
@@ -2562,7 +2590,7 @@ a.list-group-item {
   gap: .5rem;
   font-size: .875rem;
   font-weight: 600;
-  color: #7a8597;
+  color: tint(#7a8597);
 
   .bf-step-dot {
     display: inline-flex;
@@ -2871,7 +2899,7 @@ a.list-group-item {
   &.is-on {
     background: var(--bf-seg-on);
     color: var(--bf-ink);
-    box-shadow: 0 1px 3px rgba(16, 26, 43, .14);
+    box-shadow: 0 1px 3px tint(rgba(16, 26, 43, .14));
   }
 
   &:focus-visible {
@@ -3267,7 +3295,7 @@ a.list-group-item {
   height: 28px;
   border: 0;
   border-radius: 999px;
-  background: #cbd3e0;
+  background: tint(#cbd3e0);
   cursor: pointer;
 
   span {
@@ -3301,7 +3329,7 @@ a.list-group-item {
 }
 
 [data-bs-theme="dark"] .bf-toggle:not([aria-checked="true"]) {
-  background: $navy-600;
+  background: tint($navy-600);
 }
 
 .bf-stepper {
@@ -3616,7 +3644,7 @@ a.list-group-item {
     padding: .75rem 1rem 1.125rem;
     border-top: 1px solid var(--bf-line);
     background: var(--bf-surface);
-    box-shadow: 0 -8px 24px rgba(16, 26, 43, .08);
+    box-shadow: 0 -8px 24px tint(rgba(16, 26, 43, .08));
 
     .bf-linkbtn {
       min-height: 32px;
@@ -4500,7 +4528,7 @@ a.list-group-item {
   --pal-glow-2: rgba(var(--pal-brand-rgb), .20);
 }
 [data-bs-theme="dark"] {
-  --pal-glass: rgba(16, 34, 47, .74);
+  --pal-glass: #{tint(rgba(16, 34, 47, .74))};
   --pal-glow-1: rgba(var(--pal-accent-rgb), .22);
   --pal-glow-2: rgba(var(--pal-brand-rgb), .30);
 }
@@ -4523,24 +4551,24 @@ body::before {
     // mode (75%, 12px blur), one glow in the top corner. The oklch(from …) values are set only in @supports: with
     // var() inside, an unsupported browser would drop the whole background.
     --pal-rail-glow-at: 0 0;
-    --pal-rail-top: color-mix(in srgb, var(--pal-brand) 30%, #0b1220);
-    --pal-rail-bottom: color-mix(in srgb, var(--pal-brand) 22%, #070d16);
+    --pal-rail-top: color-mix(in srgb, var(--pal-brand) 30%, #{tint(#0b1220)});
+    --pal-rail-bottom: color-mix(in srgb, var(--pal-brand) 22%, #{tint(#070d16)});
     --pal-rail-glow-1: color-mix(in srgb, var(--pal-brand) 70%, transparent);
     --pal-rail-glow-2: color-mix(in srgb, var(--pal-accent) 30%, transparent);
     --pal-rail-blur: none;
     [data-bs-theme="dark"] & {
-      --pal-rail-top: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 16%, #151d27) 75%, transparent);
-      --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 14%, #101720) 75%, transparent);
+      --pal-rail-top: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 16%, #{tint(#151d27)}) 75%, transparent);
+      --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, var(--pal-brand) 14%, #{tint(#101720)}) 75%, transparent);
       --pal-rail-blur: blur(12px);
     }
     [dir="rtl"] & { --pal-rail-glow-at: 100% 0; }
     @supports (color: oklch(from red min(l, .5) min(c, .05) h)) {
-      --pal-rail-top: color-mix(in srgb, oklch(from var(--pal-brand) min(l, .45) c h) 30%, #0b1220);
+      --pal-rail-top: color-mix(in srgb, oklch(from var(--pal-brand) min(l, .45) c h) 30%, #{tint(#0b1220)});
       --pal-rail-glow-1: color-mix(in srgb, oklch(from var(--pal-brand) max(.45, min(l, .55)) c h) 70%, transparent);
       --pal-rail-glow-2: color-mix(in srgb, oklch(from var(--pal-accent) max(.45, min(l, .55)) c h) 30%, transparent);
       [data-bs-theme="dark"] & {
-        --pal-rail-top: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 16%, #151d27) 75%, transparent);
-        --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 14%, #101720) 75%, transparent);
+        --pal-rail-top: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 16%, #{tint(#151d27)}) 75%, transparent);
+        --pal-rail-bottom: color-mix(in srgb, color-mix(in srgb, oklch(from var(--pal-brand) min(l, .42) min(c, .045) h) 14%, #{tint(#101720)}) 75%, transparent);
       }
     }
     background:
@@ -4562,8 +4590,8 @@ body::before {
 }
 .table > tbody > tr > * { transition: background-color .25s; }
 // Row hover: one flat tint over the whole row (WiseCP's table hover).
-.table-hover > tbody > tr:hover > *, .table > tbody > tr:hover > * { --bs-table-bg-state: rgba(51, 79, 97, .07); }
-:where([data-bs-theme="dark"]) :is(.table-hover, .table) > tbody > tr:hover > * { --bs-table-bg-state: rgba(230, 238, 243, .06); }
+.table-hover > tbody > tr:hover > *, .table > tbody > tr:hover > * { --bs-table-bg-state: #{tint(rgba(51, 79, 97, .07))}; }
+:where([data-bs-theme="dark"]) :is(.table-hover, .table) > tbody > tr:hover > * { --bs-table-bg-state: #{tint(rgba(230, 238, 243, .06))}; }
 .btn { transition: transform .2s var(--pal-ease), box-shadow .25s, background-color .25s, border-color .25s; }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(0) scale(.98); }
@@ -4574,7 +4602,7 @@ body::before {
 .btn-primary:hover { box-shadow: 0 10px 26px -8px var(--pal-accent); }
 .badge { border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 999px; }
 .nav-tabs .nav-link.active { border-color: transparent; background: linear-gradient(90deg, var(--pal-brand), var(--pal-accent)) bottom / 100% 2px no-repeat; }
-.dropdown-menu { background-color: var(--pal-glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 30px 60px -20px rgba(4, 20, 30, .30); }
+.dropdown-menu { background-color: var(--pal-glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 30px 60px -20px tint(rgba(4, 20, 30, .30)); }
 .dropdown-menu.show { animation: pal-pop .28s var(--pal-ease) backwards; }
 // A top bar menu opens over a blurred page, as in the admin area (.bf-shell::after): the menu's own blur cannot
 // reach the page from inside the blurred top bar, so without this layer the page showed through, unreadable.
@@ -4639,7 +4667,7 @@ body::before {
   background:
     radial-gradient(460px 280px at 88% -10%, rgba(var(--pal-accent-rgb), .5), transparent 70%),
     radial-gradient(460px 320px at 8% 115%, rgba(var(--pal-brand-rgb), .75), transparent 70%),
-    linear-gradient(135deg, $navy-900, $navy-850);
+    linear-gradient(135deg, tint($navy-900), tint($navy-850));
   box-shadow: 0 30px 60px -32px rgba(var(--pal-brand-rgb), .8);
   animation: pal-rise .55s var(--pal-ease) backwards;
   h1 { color: #fff; font-size: 2.25rem; }
@@ -4661,7 +4689,7 @@ body::before {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;
   a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .25s, transform .25s var(--pal-ease); }
   a:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
-  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: $link-hover-color-dark; }
+  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: var(--bs-link-hover-color); }
 }
 @keyframes pal-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 // Fill backwards only: a kept transform would trap modals in the card and cancel the hover lift.

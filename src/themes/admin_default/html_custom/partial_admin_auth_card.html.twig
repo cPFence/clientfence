@@ -8,11 +8,16 @@
 {% set auth_footer_note = block('auth_footer_note')|trim %}
 {% set company = company|default(guest.system_company) %}
 {% set frame_dir = guest.system_locale|default('en') is rtl ? 'rtl' : 'ltr' %}
+{# The sign-in page style chosen in the admin (dark, brand or light), as on the client area's sign-in. #}
+{% set auth_style = guest.clientfence_brand.login_style|default('dark') %}
 
 <div class="bf-auth" dir="{{ frame_dir }}">
-    <aside class="bf-auth-brand" aria-hidden="true">
+    <aside class="bf-auth-brand is-{{ auth_style }}" aria-hidden="true">
         <span class="bf-auth-brand-logo">
-            {% if company.logo_url_dark or company.logo_url %}
+            {% if (company.logo_url_dark or company.logo_url) and auth_style == 'light' %}
+                <img class="hide-theme-dark" src="{{ company.logo_url|default(company.logo_url_dark) }}" alt="">
+                <img class="hide-theme-light" src="{{ company.logo_url_dark|default(company.logo_url) }}" alt="">
+            {% elseif company.logo_url_dark or company.logo_url %}
                 <img src="{{ company.logo_url_dark|default(company.logo_url) }}" alt="">
             {% else %}
                 <span class="bf-auth-brand-name">{{ company.name }}</span>

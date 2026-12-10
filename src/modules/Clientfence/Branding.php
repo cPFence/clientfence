@@ -159,15 +159,70 @@ final class Branding
     /** Text color that reads on the brand color: white, or near black on light colors. */
     public static function textOn(string $hex): string
     {
+        // White text needs a contrast of at least 4.5:1, i.e. luminance up to about 0.18.
+        return self::luminance($hex) > 0.18 ? '#111827' : '#ffffff';
+    }
+
+    /** The WCAG contrast ratio of two colors (1 to 21). */
+    public static function contrast(string $a, string $b): float
+    {
+        $l = [self::luminance($a), self::luminance($b)];
+
+        return (max($l) + 0.05) / (min($l) + 0.05);
+    }
+
+    private static function luminance(string $hex): float
+    {
         $lin = array_map(static function (int $c): float {
             $c /= 255;
 
             return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
         }, self::rgb($hex));
-        $luminance = 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
 
-        // White text needs a contrast of at least 4.5:1, i.e. luminance up to about 0.18.
-        return $luminance > 0.18 ? '#111827' : '#ffffff';
+        return 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
+    }
+
+    /**
+     * Hue (0..360), saturation and lightness (0..1) of a color.
+     *
+     * @return array{float, float, float}
+     */
+    public static function hsl(string $hex): array
+    {
+        [$r, $g, $b] = array_map(static fn (int $c): float => $c / 255, self::rgb($hex));
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $d = $max - $min;
+        if ($d <= 0.0) {
+            return [0.0, 0.0, $max];
+        }
+        $hue = match ($max) {
+            $r => fmod(($g - $b) / $d + 6, 6),
+            $g => ($b - $r) / $d + 2,
+            default => ($r - $g) / $d + 4,
+        } * 60;
+
+        return [$hue, $d / (1 - abs($max + $min - 1)), ($max + $min) / 2];
+    }
+
+    /** The brand's hue at a given saturation (at most the brand's own) and lightness, both 0..1, as the themes' tint() makes it. */
+    public static function shade(string $hex, float $saturation, float $lightness): string
+    {
+        [$hue, $sat] = self::hsl($hex);
+        $s = min($sat, $saturation);
+        $c = (1 - abs(2 * $lightness - 1)) * $s;
+        $x = $c * (1 - abs(fmod($hue / 60, 2) - 1));
+        $m = $lightness - $c / 2;
+        [$r, $g, $b] = match (intdiv((int) $hue, 60) % 6) {
+            0 => [$c, $x, 0],
+            1 => [$x, $c, 0],
+            2 => [0, $c, $x],
+            3 => [0, $x, $c],
+            4 => [$x, 0, $c],
+            default => [$c, 0, $x],
+        };
+
+        return sprintf('#%02x%02x%02x', (int) round(($r + $m) * 255), (int) round(($g + $m) * 255), (int) round(($b + $m) * 255));
     }
 
     /**
@@ -194,7 +249,7 @@ final class Branding
      */
     public static function palette(string $hex): array
     {
-        return [
+        $p = [
             'brand' => $hex,
             'deep' => self::mix($hex, '#000000', 0.45),
             'accent' => self::mix($hex, '#ffffff', 0.3),
@@ -205,8 +260,18 @@ final class Branding
             'border_subtle' => self::mix($hex, '#ffffff', 0.6),
             'dark_subtle' => self::mix($hex, '#000000', 0.8),
             'dark_border' => self::mix($hex, '#000000', 0.6),
-            'dark_link_hover' => self::mix(self::mix($hex, '#ffffff', 0.3), '#ffffff', 0.2),
         ];
+        // The themes' dark cards (#0c2738, tinted with the brand's hue) and the accent as text on them: lightened
+        // until it reads (4.5:1), as a dark brand's accent does not.
+        $p['dark_surface'] = self::shade($hex, 0.647, 0.1333);
+        $dark = $p['accent'];
+        for ($share = 0.05; self::contrast($dark, $p['dark_surface']) < 4.5 && $share <= 1.0; $share += 0.05) {
+            $dark = self::mix($p['accent'], '#ffffff', $share);
+        }
+        $p['dark_accent'] = $dark;
+        $p['dark_link_hover'] = self::mix($dark, '#ffffff', 0.2);
+
+        return $p;
     }
 
     /** The stylesheet for a brand color (both themes). */
@@ -219,6 +284,10 @@ final class Branding
         $accentRgb = $rgb($p['accent']);
         $hoverRgb = $rgb($p['hover']);
         $darkHoverRgb = $rgb($p['dark_link_hover']);
+        $darkAccentRgb = $rgb($p['dark_accent']);
+        [$hue, $sat] = self::hsl($hex);
+        $hue = round($hue, 1);
+        $sat = round($sat * 100, 1);
 
         return <<<CSS
             /* ClientFence brand color (Clientfence/Branding.php): written when the color is saved. */
@@ -244,16 +313,21 @@ final class Branding
               --tblr-primary: {$p['brand']};
               --tblr-primary-rgb: {$r};
               --tblr-primary-fg: {$p['text']};
+              /* The themes' navy, slate and teal shades take the brand's hue, at most its saturation (tint() in palisade.scss). */
+              --pal-hue: {$hue};
+              --pal-sat: {$sat}%;
+              /* The accent as text on dark panels and in dark mode. */
+              --pal-accent-light: {$p['dark_accent']};
             }
             [data-bs-theme="dark"] {
-              --bs-primary-text-emphasis: {$p['accent']};
+              --bs-primary-text-emphasis: {$p['dark_accent']};
               --bs-primary-bg-subtle: {$p['dark_subtle']};
               --bs-primary-border-subtle: {$p['dark_border']};
-              --bs-link-color: {$p['accent']};
-              --bs-link-color-rgb: {$accentRgb};
+              --bs-link-color: {$p['dark_accent']};
+              --bs-link-color-rgb: {$darkAccentRgb};
               --bs-link-hover-color: {$p['dark_link_hover']};
               --bs-link-hover-color-rgb: {$darkHoverRgb};
-              --bf-brand: {$p['accent']};
+              --bf-brand: {$p['dark_accent']};
               --bf-brand-hover: {$p['dark_link_hover']};
             }
             .btn-primary {
@@ -285,10 +359,10 @@ final class Branding
               --bs-btn-disabled-border-color: {$p['brand']};
             }
             [data-bs-theme="dark"] .btn-outline-primary {
-              --bs-btn-color: {$p['accent']};
-              --bs-btn-border-color: {$p['accent']};
-              --bs-btn-disabled-color: {$p['accent']};
-              --bs-btn-disabled-border-color: {$p['accent']};
+              --bs-btn-color: {$p['dark_accent']};
+              --bs-btn-border-color: {$p['dark_accent']};
+              --bs-btn-disabled-color: {$p['dark_accent']};
+              --bs-btn-disabled-border-color: {$p['dark_accent']};
             }
             .form-check-input:checked { background-color: {$p['brand']}; border-color: {$p['brand']}; }
             .form-check-input:focus, .form-control:focus, .form-select:focus { border-color: {$p['accent']}; box-shadow: 0 0 0 .25rem rgba({$r}, .25); }
