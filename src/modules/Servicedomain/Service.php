@@ -1266,6 +1266,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             ->setTelCC($phone_cc)
             ->setCompany($company)
             ->setCompanyNumber($company_number)
+            ->setVat((string) ($client->company_vat ?? ''))
             ->setAddress1($address1)
             ->setAddress2($address2)
             ->setFax($phone)

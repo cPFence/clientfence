@@ -94,6 +94,17 @@ test('a refused request is a registrar error with Openprovider\'s reason', funct
     expect(openproviderCall('GET /domains')[1])->toMatchArray(['full_name' => 'example.com']);
 });
 
+test("a company's VAT number goes on its handle; a person's never does", function (): void {
+    $domain = openproviderDomain('.it');
+    $domain->getContactRegistrar()->setCompany('Acme Srl')->setVat(' IT01234567890 ');
+    openproviderAdapter()->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1])->toMatchArray(['company_name' => 'Acme Srl', 'vat' => 'IT01234567890']);
+
+    $domain->getContactRegistrar()->setCompany('');
+    openproviderAdapter()->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1])->not->toHaveKey('vat');
+});
+
 test('a failed login stops before any other call', function (): void {
     $adapter = openproviderAdapter(['POST /auth/login' => ['code' => 196, 'desc' => 'Authentication/Authorization Failed']]);
 

@@ -356,6 +356,10 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             'address' => ['street' => $street, 'number' => $number, 'zipcode' => (string) $c->getZip(), 'city' => (string) $c->getCity(),
                 'state' => (string) $c->getState(), 'country' => strtoupper((string) $c->getCountry())],
         ];
+        // A company's VAT number: Openprovider refuses a .it company registrant without one (code 162, "Invalid vat number").
+        if ((string) $c->getCompany() !== '' && trim($c->getVat()) !== '') {
+            $customer['vat'] = trim($c->getVat());
+        }
         $f = $domain->getFields();
         // The nexus answers are the registrant's: never on another role's contact (CF-240).
         if ($domain->getTld() === '.us' && $c === $domain->getContactRegistrar()) {

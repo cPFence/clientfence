@@ -50,7 +50,7 @@ function defaultContactService(array &$params, ?object $adapter = null): Service
     $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
     $clients->shouldReceive('resolveDocumentNumber')->andReturnNull();
     $ann = client(['id' => 7, 'first_name' => 'Ann', 'last_name' => 'Lee', 'email' => 'ann@client.example', 'address_1' => '12 Main St',
-        'city' => 'London', 'postcode' => 'N1 1AA', 'country' => 'GB', 'phone_cc' => '44', 'phone' => '2079460000']);
+        'city' => 'London', 'postcode' => 'N1 1AA', 'country' => 'GB', 'phone_cc' => '44', 'phone' => '2079460000', 'company_vat' => 'GB123456789']);
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('load')->andReturnUsing(static fn (string $type) => $type === 'Client' ? $ann : model(Model_TldRegistrar::class));
     $db->shouldReceive('store')->andReturn(1);
@@ -88,6 +88,14 @@ test('with Use the client\'s details on, the default, all four roles are the cli
     'nothing saved' => [[]],
     'on, with a default contact saved' => [['servicedomain_use_client_details' => '1'] + defaultContactParams()],
 ]);
+
+test('the registrant carries the VAT number of the client for the registrar', function (): void {
+    $params = [];
+    $model = defaultContactDomain();
+    [$domain] = (fn () => $this->_getD($model))->call(defaultContactService($params));
+
+    expect($domain->getContactRegistrar()->getVat())->toBe('GB123456789');
+});
 
 test('with it off, admin, tech and billing are the default contact and the registrant stays the client', function (): void {
     $params = defaultContactParams();

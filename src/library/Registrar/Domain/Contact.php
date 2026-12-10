@@ -25,6 +25,7 @@ class Registrar_Domain_Contact implements Stringable
     private $fax_cc;
     private $company;
     private string $company_number = '';
+    private string $vat = '';
     private $address_1;
     private $address_2;
     private $address_3;
@@ -47,6 +48,18 @@ class Registrar_Domain_Contact implements Stringable
     public function setCompanyNumber($company_number)
     {
         $this->company_number = $company_number;
+
+        return $this;
+    }
+
+    public function getVat(): string
+    {
+        return $this->vat;
+    }
+
+    public function setVat(string $vat): static
+    {
+        $this->vat = $vat;
 
         return $this;
     }
