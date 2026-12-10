@@ -23,6 +23,8 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
     private const POLLS = 5;
     /** The most TLDs one price query takes. */
     private const PRICE_SLICE = 25;
+    /** The contact fields the adapter sends (Save contact details). */
+    private const DETAILS = ['firstName', 'lastName', 'organization', 'email', 'address1', 'address2', 'city', 'country', 'stateProvince', 'postalCode', 'phone'];
 
     public $config = [
         'api_key' => null,
@@ -42,7 +44,7 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
     public static function getConfig(): array
     {
         return [
-            'label' => __trans('Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off.'),
+            'label' => __trans('Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off.'),
             'form' => [
                 'api_key' => ['text', [
                     'label' => __trans('API key'),
@@ -187,9 +189,39 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
+        $info = $this->info($domain);
         // The docs do not say whether a change without "attributes" drops them (the .us nexus): the domain's are kept.
-        $attributes = (array) ($this->info($domain)['contacts']['attributes'] ?? []);
-        $this->request('PUT', $this->path($domain) . '/contacts', $this->contacts($domain) + ($attributes === [] ? [] : ['attributes' => array_values($attributes)]));
+        $attributes = (array) ($info['contacts']['attributes'] ?? []);
+
+        // Spaceship cannot edit a contact and a new registrant can be an owner change: the registrant's ID is kept while
+        // its details are unchanged, a new name or company is refused, other new details still make a new contact.
+        $owner = trim((string) ($info['contacts']['registrant'] ?? ''));
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response.', [':registrar' => 'Spaceship']);
+        }
+        $c = $this->roleContact($domain, 'registrant');
+        $new = $this->details($c);
+        try {
+            $current = $this->request('GET', '/v1/contacts/' . rawurlencode($owner));
+        } catch (Registrar_Exception $e) {
+            // A key made before contacts:read was asked for cannot read the owner: a new contact, as before.
+            $this->getLog()->warn('Spaceship could not read the owner contact of ' . $domain->getName() . ' (add contacts:read to the API key): ' . $e->getMessage());
+            $current = null;
+        }
+        if ($current !== null) {
+            $this->refuseOwnerChange('Spaceship', trim(($current['firstName'] ?? '') . ' ' . ($current['lastName'] ?? '')), (string) ($current['organization'] ?? ''),
+                (clone $c)->setFirstName($new['firstName'] ?? '')->setLastName($new['lastName'] ?? '')->setCompany($new['organization'] ?? ''));
+        }
+        $norm = static function (array $details): array {
+            $details = array_filter(array_map(static fn (mixed $v): string => mb_strtolower(trim((string) $v)), array_intersect_key($details, array_flip(self::DETAILS))), static fn (string $v): bool => $v !== '');
+            ksort($details);
+
+            return $details;
+        };
+        $id = $current !== null && $norm($current) === $norm($new) ? $owner : $this->contactIdOf($c);
+
+        $contacts = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): string => $this->contactIdOf($c), [spl_object_id($c) => $id]);
+        $this->request('PUT', $this->path($domain) . '/contacts', $contacts + ($attributes === [] ? [] : ['attributes' => array_values($attributes)]));
 
         return true;
     }
@@ -431,12 +463,18 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
 
     private function contactIdOf(Registrar_Domain_Contact $c): string
     {
+        return $this->contactId($this->request('PUT', '/v1/contacts', $this->details($c)));
+    }
+
+    /** The contact as Save contact details' fields (self::DETAILS), empty ones left out. */
+    private function details(Registrar_Domain_Contact $c): array
+    {
         // Spaceship's contact fields take ASCII only, each its own characters (ContactDetails patterns): "José St. Müller"
         // goes as "Jose St Muller"; any other character becomes a space.
         $ascii = static fn (mixed $v, string $allowed = '\x20-\x7E'): string => trim((string) preg_replace(['~[^' . $allowed . ']~', '~\s+~'], ' ',
             (string) transliterator_transliterate('Any-Latin; Latin-ASCII; [:^ASCII:] Remove', (string) $v)), " `");
         $name = "A-Za-z'`\\s-";
-        return $this->contactId($this->request('PUT', '/v1/contacts', array_filter([
+        return array_filter([
             'firstName' => $ascii($c->getFirstName(), $name),
             'lastName' => $ascii($c->getLastName(), $name),
             'organization' => $ascii($c->getCompany()),
@@ -448,7 +486,7 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
             'stateProvince' => $ascii($c->getState(), $name),
             'postalCode' => $ascii($c->getZip(), '\\dA-Za-z\\s-'),
             'phone' => '+' . preg_replace('/\D/', '', (string) $c->getTelCc()) . '.' . preg_replace('/\D/', '', (string) $c->getTel()),
-        ], static fn (string $v): bool => $v !== '')));
+        ], static fn (string $v): bool => $v !== '');
     }
 
     /** The order's .us answers saved as "us" contact attributes; null for other TLDs. */

@@ -176,17 +176,50 @@ test('name servers are unique, lower case, without the trailing dot; fewer than 
         ->and(fn () => spaceshipAdapter()->modifyNs(spaceshipDomain()->setNs2('')))->toThrow(Registrar_Exception::class, 'At least two name servers');
 });
 
-test('a contact change saves the contact and sets it for every role, keeping the domain\'s attributes', function (): void {
-    $adapter = spaceshipAdapter(['GET /v1/domains/example.us' => ['contacts' => ['registrant' => 'old', 'attributes' => ['at1']]]]);
+/** Read contact details of the owner "old", as saved from spaceshipDomain(), with $changes. */
+function spaceshipOwner(array $changes = []): array
+{
+    return $changes + ['firstName' => 'Ann', 'lastName' => 'Lee', 'organization' => 'Acme Ltd', 'email' => 'ann@example.com', 'address1' => '1 Main St',
+        'city' => 'London', 'country' => 'GB', 'postalCode' => 'N1 1AA', 'phone' => '+44.2079460000', 'phoneExt' => '', 'fax' => '', 'taxNumber' => ''];
+}
+
+test('a contact change keeps the registrant\'s ID while its details are unchanged, for every role, keeping the domain\'s attributes (CF-393)', function (): void {
+    $adapter = spaceshipAdapter(['GET /v1/domains/example.us' => ['contacts' => ['registrant' => 'old', 'attributes' => ['at1']]], 'GET /v1/contacts/old' => spaceshipOwner(['firstName' => 'ANN'])]);
     $adapter->modifyContact(spaceshipDomain('.us'));
 
-    expect(spaceshipRoutes($adapter))->toBe(['GET /v1/domains/example.us', 'PUT /v1/contacts', 'PUT /v1/domains/example.us/contacts'])
-        ->and(spaceshipBody($adapter, 'PUT /v1/domains/example.us/contacts'))->toBe(SPACESHIP_CONTACTS + ['attributes' => ['at1']]);
-
-    $plain = spaceshipAdapter(['GET /v1/domains/example.com' => ['contacts' => ['registrant' => 'old']]]);
-    $plain->modifyContact(spaceshipDomain());
-    expect(spaceshipBody($plain, 'PUT /v1/domains/example.com/contacts'))->toBe(SPACESHIP_CONTACTS);
+    expect(spaceshipRoutes($adapter))->toBe(['GET /v1/domains/example.us', 'GET /v1/contacts/old', 'PUT /v1/domains/example.us/contacts'])
+        ->and(spaceshipBody($adapter, 'PUT /v1/domains/example.us/contacts'))->toBe(['registrant' => 'old', 'admin' => 'old', 'tech' => 'old', 'billing' => 'old', 'attributes' => ['at1']]);
 });
+
+test('a contact change with other owner details still saves a new contact, as Spaceship cannot edit one (CF-393)', function (): void {
+    $adapter = spaceshipAdapter(['GET /v1/domains/example.com' => ['contacts' => ['registrant' => 'old']], 'GET /v1/contacts/old' => spaceshipOwner(['city' => 'Leeds'])]);
+    $adapter->modifyContact(spaceshipDomain());
+
+    expect(spaceshipRoutes($adapter))->toBe(['GET /v1/domains/example.com', 'GET /v1/contacts/old', 'PUT /v1/contacts', 'PUT /v1/domains/example.com/contacts'])
+        ->and(spaceshipBody($adapter, 'PUT /v1/domains/example.com/contacts'))->toBe(SPACESHIP_CONTACTS);
+});
+
+test('a key without contacts:read cannot read the owner: the change still saves a new contact, as before, with a warning', function (): void {
+    $adapter = spaceshipAdapter(['GET /v1/domains/example.com' => ['contacts' => ['registrant' => 'old']],
+        'GET /v1/contacts/old' => [403, ['detail' => 'Missing scope contacts:read']]]);
+    $adapter->modifyContact(spaceshipDomain());
+
+    expect(spaceshipRoutes($adapter))->toBe(['GET /v1/domains/example.com', 'GET /v1/contacts/old', 'PUT /v1/contacts', 'PUT /v1/domains/example.com/contacts'])
+        ->and(spaceshipBody($adapter, 'PUT /v1/domains/example.com/contacts'))->toBe(SPACESHIP_CONTACTS)
+        ->and(json_encode($adapter->getLog()->calls))->toContain('contacts:read')
+        ->and(Registrar_Adapter_Spaceship::getConfig()['label'])->toContain('contacts:write, contacts:read');
+});
+
+test('a new owner name or company is refused at Spaceship before anything is written (CF-393)', function (array $changes): void {
+    $adapter = spaceshipAdapter(['GET /v1/domains/example.com' => ['contacts' => ['registrant' => 'old']], 'GET /v1/contacts/old' => spaceshipOwner($changes)]);
+
+    expect(fn () => $adapter->modifyContact(spaceshipDomain()))
+        ->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at Spaceship that can be an owner change with a fee.')
+        ->and(spaceshipRoutes($adapter))->toBe(['GET /v1/domains/example.com', 'GET /v1/contacts/old']);
+})->with([
+    'another name' => [['lastName' => 'Smith']],
+    'no company' => [['organization' => '']],
+]);
 
 test('domain details set the expiry and registration at noon UTC, the lock, privacy and name servers', function (): void {
     $adapter = spaceshipAdapter(['GET /v1/domains/example.com' => [
