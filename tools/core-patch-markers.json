@@ -3592,6 +3592,10 @@
         "done": "ClientFence core patch: encode the SendGrid key so DSN delimiters stay inside the credential."
     },
     {
+        "file": "library/ClientFence/Mail.php",
+        "done": "ClientFence core patch: greet SMTP servers with the site's host name instead of [127.0.0.1]."
+    },
+    {
         "file": "library/ClientFence/Module.php",
         "done": "ClientFence core patch: only shipped modules are always active."
     },

@@ -237,3 +237,14 @@ test('send failures surface as ClientFence Exception, not raw Error', function (
 
     expect(fn () => $mail->send())->toThrow(ClientFence\Exception::class);
 });
+
+test('SMTP transports greet the server with the site host name', function (array $options): void {
+    $mail = new Mail(['email' => 'sender@example.com'], ['email' => 'receiver@example.com'], 'Subject', '<p>Body</p>', 'smtp');
+    $dsn = (new ReflectionMethod($mail, '__smtpDsn'))->invoke($mail, $options);
+    $transport = Symfony\Component\Mailer\Transport::fromDsn($dsn);
+
+    expect($transport->getLocalDomain())->toBe(parse_url(SYSTEM_URL, PHP_URL_HOST));
+})->with([
+    'without a username' => [['smtp_host' => 'smtp-relay.example.com', 'smtp_port' => 587]],
+    'with a username' => [['smtp_host' => 'smtp-relay.example.com', 'smtp_port' => 587, 'smtp_username' => 'user@example.com', 'smtp_password' => 'p@ss:word']],
+]);

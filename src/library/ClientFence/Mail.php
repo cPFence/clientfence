@@ -237,9 +237,17 @@ class Mail
 
             $authString = !empty($pass) ? $username . ':' . $pass : $username;
 
-            return "smtp://$authString@" . $host . ':' . $port;
+            return "smtp://$authString@" . $host . ':' . $port . self::smtpLocalDomain();
         }
 
-        return 'smtp://' . $host . ':' . $port;
+        return 'smtp://' . $host . ':' . $port . self::smtpLocalDomain();
+    }
+
+    // ClientFence core patch: greet SMTP servers with the site's host name instead of [127.0.0.1].
+    private static function smtpLocalDomain(): string
+    {
+        $host = defined('SYSTEM_URL') ? (string) parse_url(SYSTEM_URL, PHP_URL_HOST) : '';
+
+        return $host !== '' ? '?local_domain=' . rawurlencode($host) : '';
     }
 }
