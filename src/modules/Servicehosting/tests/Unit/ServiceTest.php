@@ -2280,6 +2280,50 @@ test('_getAM trusts the client email by confirmation or a stored hosting login o
     'neither' => [0, 0, false],
 ]);
 
+test('chosenOptions maps the order\'s option lines to option code => value code, else the value title', function (array $config, array $expected): void {
+    expect(Service::chosenOptions($config))->toBe($expected);
+})->with([
+    'value code' => [['option_lines' => [['code' => 'server_group', 'value_code' => 'eu-1', 'value' => 'Europe']]], ['server_group' => 'eu-1']],
+    'value title when no code' => [['option_lines' => [['code' => 'server_group', 'value_code' => '', 'value' => 'TC Europe']]], ['server_group' => 'TC Europe']],
+    'option without code left out' => [['option_lines' => [['code' => '', 'value_code' => 'x', 'value' => 'X'], ['code' => 'disk', 'value_code' => '', 'value' => '10']]], ['disk' => '10']],
+    'no options' => [[], []],
+    'malformed lines' => [['option_lines' => 'none'], []],
+]);
+
+test('_getAM gives the server manager the options chosen on the order', function (): void {
+    $hp = new Model_ServiceHostingHp();
+    $hp->loadBean(new Tests\Helpers\DummyBean());
+    $server = new Model_ServiceHostingServer();
+    $server->loadBean(new Tests\Helpers\DummyBean());
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->email = 'b@example.test';
+    $model = new Model_ServiceHosting();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->id = 4;
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+
+    $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('getExistingModelById')->andReturn($hp, $server, $client);
+    $db->shouldReceive('getCell')->andReturn(0);
+    $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orderService->shouldReceive('getServiceOrder')->andReturn($order);
+    $orderService->shouldReceive('getConfig')->with($order)->andReturn(['option_lines' => [['code' => 'server_group', 'value_code' => 'eu-1', 'value' => 'Europe']]]);
+    $di = container();
+    $di['db'] = $db;
+    $di['mod_service'] = $di->protect(fn () => $orderService);
+
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getServerPackage')->andReturn(new Server_Package());
+    $service->shouldReceive('getServerManagerWithLog')->andReturn(Mockery::mock(Server_Manager::class));
+    $service->setDi($di);
+
+    [, $account] = $service->_getAM($model, null, false);
+    expect($account->getOption('server_group'))->toBe('eu-1')
+        ->and($account->getOption('disk'))->toBeNull();
+});
+
 test('_getAM persists an automatic panel link and leaves failed lookups unlinked', function (bool $found): void {
     $hp = new Model_ServiceHostingHp();
     $hp->loadBean(new Tests\Helpers\DummyBean());

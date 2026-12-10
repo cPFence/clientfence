@@ -713,6 +713,25 @@ class Service implements InjectionAwareInterface
         return $this->getServerManager($server);
     }
 
+    /**
+     * ClientFence: the configurable options an order chose (its `option_lines`), as option code => value code, else the
+     * value's title. Options without a code are left out: a server manager reads only the codes it knows.
+     *
+     * @return array<string, string>
+     */
+    public static function chosenOptions(array $orderConfig): array
+    {
+        $options = [];
+        foreach (is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : [] as $line) {
+            $code = is_array($line) ? trim((string) ($line['code'] ?? '')) : '';
+            if ($code !== '') {
+                $options[$code] = trim((string) ($line['value_code'] ?? '')) ?: trim((string) ($line['value'] ?? ''));
+            }
+        }
+
+        return $options;
+    }
+
     public function _getAM(\RedBeanPHP\SimpleModel $model, ?\Model_ServiceHostingHp $hp = null, bool $link = true): array
     {
         if (!$hp instanceof \Model_ServiceHostingHp) {
@@ -769,6 +788,7 @@ class Service implements InjectionAwareInterface
         $order = $orderService->getServiceOrder($model);
         if ($order instanceof \Model_ClientOrder) {
             $adapter = $this->getServerManagerWithLog($server, $order);
+            $server_account->setOptions(self::chosenOptions($orderService->getConfig($order)));
         } else {
             $adapter = $this->getServerManager($server);
         }

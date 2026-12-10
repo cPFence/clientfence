@@ -172,6 +172,8 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
                 $panel->planId($package->getCustomValue('plan_id'), (string) $package->getName()),
                 (string) $package->getName(),
                 $client?->isEmailTrusted() ?? false,
+                // The configurable option of code server_group (Products > Configurable options): the region the client chose.
+                $account->getOption('server_group'),
             );
         } finally {
             $this->createdLogin = $panel->createdLogin();

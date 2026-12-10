@@ -431,3 +431,47 @@ test('a change sends an object, an empty object or a single value as its JSON bo
     'boolean' => [false, 'false'],
     'string' => ['activate', '"activate"'],
 ]);
+
+// ClientFence: the server group (region) the client chose in the cart places the new website.
+test('create places the website in the chosen server group, found by ID or name', function (?string $group, ?string $sent): void {
+    $bodies = [];
+    $answers = [
+        '/api/orgs/M/customers' => [['id' => 'B', 'status' => 'active', 'ownerEmail' => 'b@example.test']],
+        '/api/orgs/B/members' => [['id' => 'm1', 'email' => 'b@example.test', 'roles' => ['Owner'], 'loginId' => 'L1']],
+        '/api/orgs/B/websites' => [],
+        '/api/servers/groups' => [['id' => 'g-eu', 'name' => 'TC Europe'], ['id' => 'g-na', 'name' => 'TC North America']],
+    ];
+    $http = new MockHttpClient(function (string $method, string $url, array $options) use ($answers, &$bodies): MockResponse {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if ($method !== 'GET') {
+            $bodies[$method . ' ' . $path] = json_decode((string) ($options['body'] ?? '{}'), true);
+
+            return new MockResponse('{"id":7}');
+        }
+        $answer = $answers[$path] ?? [];
+
+        return new MockResponse(json_encode(['items' => $answer, 'total' => count($answer)]));
+    });
+    $panel = new Panel(new Api($http, 'https://panel.test', 'token'), 'M');
+
+    expect($panel->create('b@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, $group))->toBe(['org' => 'B', 'subscription' => 7])
+        ->and($bodies['POST /api/orgs/B/websites']['serverGroupId'] ?? null)->toBe($sent)
+        ->and($bodies['POST /api/orgs/B/websites']['domain'])->toBe('new.example');
+})->with([
+    'by name, case ignored' => ['tc europe', 'g-eu'],
+    'by id' => ['g-na', 'g-na'],
+    'no option' => [null, null],
+    'empty option' => ['  ', null],
+]);
+
+test('create refuses an unknown server group before it creates anything', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/M/customers' => [],
+        '/api/servers/groups' => [['id' => 'g-eu', 'name' => 'TC Europe']],
+    ], $requests);
+
+    expect(fn () => $panel->create('n@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, 'Mars'))
+        ->toThrow(Server_Exception::class, 'server group matches')
+        ->and(array_filter($requests, fn (string $r): bool => !str_starts_with($r, 'GET ')))->toBe([]);
+});
