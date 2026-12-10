@@ -34399,3 +34399,24 @@ msgstr "นามสกุลไฟล์ คั่นด้วยเครื�
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "ไม่สามารถอนุญาตชนิดไฟล์เหล่านี้ได้: :types ใช้นามสกุลที่ประกอบด้วยตัวอักษรและตัวเลข หน้าเว็บ สคริปต์ โปรแกรม และ SVG ไม่ได้รับอนุญาตเลย"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "เพิ่มตัวเลือกที่กำหนดค่าได้แบบดรอปดาวน์ที่มีคีย์สำหรับโมดูล :code ให้กับสินค้าโฮสติ้ง โดยมีหนึ่งค่าต่อหนึ่งกลุ่มเซิร์ฟเวอร์: ให้แต่ละค่ามี ID ของกลุ่มเซิร์ฟเวอร์ Enhance เป็นคีย์สำหรับโมดูล หรือเว้นคีย์นั้นว่างไว้แล้วใช้ชื่อกลุ่มที่ตรงทุกตัวอักษรเป็นค่า แพ็กเกจ Enhance ต้องอนุญาตให้เลือกกลุ่มเซิร์ฟเวอร์ ระบบใช้กลุ่มนี้ตอนสร้างเว็บไซต์ การเปลี่ยนภายหลังจะไม่ย้ายเว็บไซต์"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "ให้ลูกค้าเลือกกลุ่มเซิร์ฟเวอร์ในตะกร้าสินค้า"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "ไม่มีกลุ่มเซิร์ฟเวอร์ :panel: ที่ตรงกับ \":group:\" โปรดตรวจสอบโค้ดของค่าที่เลือกในตัวเลือก :option:"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "ไม่สามารถเปลี่ยนชื่อหรือบริษัทของเจ้าของโดเมนได้ที่นี่: ที่ :registrar การเปลี่ยนนี้อาจเป็นการเปลี่ยนเจ้าของที่มีค่าธรรมเนียม"
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "ไม่สามารถเปลี่ยนภูมิภาคของบริการโฮสติ้งได้ที่นี่ โปรดติดต่อเรา"

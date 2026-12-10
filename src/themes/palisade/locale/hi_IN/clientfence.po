@@ -40348,3 +40348,24 @@ msgstr "फ़ाइल एक्सटेंशन, कॉमा से अल�
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "इन फ़ाइल प्रकारों की अनुमति नहीं दी जा सकती: :types। अक्षरों और अंकों वाले एक्सटेंशन का उपयोग करें; वेब पेज, स्क्रिप्ट, प्रोग्राम और SVG की अनुमति कभी नहीं है।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "होस्टिंग उत्पाद में ड्रॉपडाउन प्रकार का एक कॉन्फ़िगर करने योग्य विकल्प जोड़ें। विकल्प के “मॉड्यूल के लिए कुंजी” फ़ील्ड में :code दर्ज करें। हर सर्वर समूह के लिए एक मान जोड़ें। हर मान के “मॉड्यूल के लिए कुंजी” फ़ील्ड में Enhance सर्वर समूह की ID दर्ज करें, या वह फ़ील्ड खाली छोड़कर समूह का सटीक नाम मान के रूप में इस्तेमाल करें। Enhance प्लान में सर्वर समूह चुनने की अनुमति होनी चाहिए। वेबसाइट बनाते समय चुने गए समूह का इस्तेमाल होता है। बाद में चयन बदलने से वेबसाइट दूसरे समूह में स्थानांतरित नहीं होती।"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "क्लाइंट को कार्ट में सर्वर समूह चुनने दें"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "कोई :panel: सर्वर समूह \":group:\" से मेल नहीं खाता। :option: विकल्प में चुने गए मान का कोड जाँचें।"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "डोमेन स्वामी का नाम या कंपनी यहाँ नहीं बदली जा सकती: :registrar पर यह शुल्क वाला स्वामित्व परिवर्तन हो सकता है।"
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "होस्टिंग सेवा का क्षेत्र यहाँ नहीं बदला जा सकता। कृपया हमसे संपर्क करें।"

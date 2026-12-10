@@ -40348,3 +40348,24 @@ msgstr "Faililaiendid, komadega eraldatud. Kui väli on tühi: :types. Veebilehe
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Neid failitüüpe ei saa lubada: :types. Kasutage tähtedest ja numbritest koosnevaid laiendeid; veebilehed, skriptid, programmid ja SVG pole kunagi lubatud."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Lisage majutustootele rippmenüü tüüpi seadistatav valik, mille moodulite võti on :code, iga serverirühma kohta üks väärtus: andke igale väärtusele moodulite võtmeks Enhance'i serverirühma ID või jätke see võti tühjaks ja kasutage väärtusena rühma täpset nime. Enhance'i pakett peab lubama serverirühma valimist. Rühma kasutatakse veebisaidi loomisel; hilisem muudatus saiti ei teisalda."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Luba klientidel ostukorvis serverirühm valida"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Paneelis :panel: ei vasta ükski serverirühm väärtusele „:group:“. Kontrollige valiku :option: valitud väärtuse koodi."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "Domeeni omaniku nime ega ettevõtet ei saa siin muuta. Registripidaja :registrar võib sellist muudatust käsitada tasulise omanikuvahetusena."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "Majutusteenuse piirkonda ei saa siin muuta. Palun võtke meiega ühendust."

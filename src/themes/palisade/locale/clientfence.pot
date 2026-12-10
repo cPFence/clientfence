@@ -2386,6 +2386,10 @@ msgstr ""
 msgid "Add a client group in Clients → Groups first."
 msgstr ""
 
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr ""
+
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "Add a hidden form field that bots typically fill out but humans do not. Registration fails when that field is submitted."
 msgstr ""
@@ -16150,6 +16154,10 @@ msgstr ""
 msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
 msgstr ""
 
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "Let clients rate staff replies"
 msgstr ""
@@ -18696,6 +18704,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/Panel/Enhance/Panel.php
 msgid "No :panel: plan matches the hosting plan \":plan:\". Set the plan_id custom value on the hosting plan."
+msgstr ""
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
 msgstr ""
 
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
@@ -29878,6 +29890,10 @@ msgstr ""
 msgid "The domain of this ticket was not found."
 msgstr ""
 
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "The domain renews at :amount a year."
 msgstr ""
@@ -30781,6 +30797,10 @@ msgstr ""
 
 #: src/modules/System/Api/Admin.php
 msgid "The redirect address must be on another site: this portal is closed during maintenance."
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
 msgstr ""
 
 #: src/library/Payment/Adapter/PayTabs.php

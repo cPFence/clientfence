@@ -35929,3 +35929,24 @@ msgstr "Extensiones de archivo, separadas por comas. Si se deja en blanco: :type
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Estos tipos de archivo no se pueden permitir: :types. Use extensiones de letras y dígitos; las páginas web, scripts, programas y SVG nunca se permiten."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Añada al producto de alojamiento una opción configurable de tipo desplegable con la clave para módulos :code, con un valor por grupo de servidores: dé a cada valor el ID del grupo de servidores de Enhance como clave para módulos, o deje esa clave vacía y use el nombre exacto del grupo como valor. El plan de Enhance debe permitir elegir el grupo de servidores. El grupo se usa al crear el sitio web; un cambio posterior no lo traslada."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Permitir a los clientes elegir el grupo de servidores en el carrito"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Ningún grupo de servidores de :panel: coincide con «:group:». Revise el código del valor seleccionado en la opción :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "El nombre o la empresa del titular del dominio no se pueden cambiar aquí: en :registrar puede ser un cambio de titular con coste."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "La región de un servicio de alojamiento no se puede cambiar aquí. Póngase en contacto con nosotros."

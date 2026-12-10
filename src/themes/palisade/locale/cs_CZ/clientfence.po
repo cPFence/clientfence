@@ -36453,3 +36453,24 @@ msgstr "Přípony souborů oddělené čárkami. Když je pole prázdné: :types
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Tyto typy souborů nelze povolit: :types. Použijte přípony z písmen a číslic; webové stránky, skripty, programy a SVG nejsou nikdy povoleny."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Přidejte k hostingovému produktu konfigurovatelnou možnost typu „Rozbalit“ (rozbalovací seznam). Do pole „Klíč pro moduly“ zadejte :code. Pro každou skupinu serverů přidejte jednu hodnotu. Do pole „Klíč pro moduly“ u každé hodnoty zadejte ID skupiny serverů v Enhance, nebo pole ponechte prázdné a jako hodnotu použijte přesný název skupiny. Tarif služby Enhance musí umožňovat výběr skupiny serverů. Skupina se použije při vytvoření webu. Pozdější změna výběru web nepřesune."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Povolit klientům vybrat skupinu serverů v košíku"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Žádná skupina serverů :panel: neodpovídá „:group:“. Zkontrolujte kód vybrané hodnoty u možnosti :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "Jméno ani firmu vlastníka domény zde nelze změnit. Registrátor :registrar může takovou úpravu považovat za zpoplatněnou změnu vlastníka."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "Region hostingové služby zde nelze změnit. Kontaktujte nás prosím."

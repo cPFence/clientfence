@@ -35599,3 +35599,24 @@ msgstr "امتدادات الملفات، مفصولة بفواصل. عند تر
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "لا يمكن السماح بأنواع الملفات هذه: :types. استخدم امتدادات من أحرف وأرقام؛ لا يُسمح أبدًا بصفحات الويب والنصوص البرمجية والبرامج وملفات SVG."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "أضف إلى منتج الاستضافة خيارًا قابلًا للتهيئة من نوع قائمة منسدلة بمفتاح للوحدات :code، بقيمة واحدة لكل مجموعة خوادم: أعطِ كل قيمة معرّف مجموعة خوادم Enhance كمفتاح للوحدات لها، أو اترك ذلك المفتاح فارغًا واستخدم اسم المجموعة كما هو تمامًا كقيمة. يجب أن تسمح باقة Enhance باختيار مجموعة الخوادم. تُستخدم المجموعة عند إنشاء الموقع؛ ولا يؤدي تغييرها لاحقًا إلى نقله."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "السماح للعملاء باختيار مجموعة الخوادم في سلة التسوق"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "لا توجد مجموعة خوادم :panel: تطابق \":group:\". تحقق من رمز القيمة المختارة في الخيار :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "لا يمكن تغيير اسم صاحب النطاق أو شركته من هنا: لدى :registrar قد يكون ذلك تغييرًا لصاحب النطاق مقابل رسوم."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "لا يمكن تغيير منطقة خدمة الاستضافة من هنا. يرجى التواصل معنا."

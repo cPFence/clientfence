@@ -36677,3 +36677,24 @@ msgstr "Fájlkiterjesztések vesszővel elválasztva. Ha üres: :types. Weboldal
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Ezek a fájltípusok nem engedélyezhetők: :types. Betűkből és számjegyekből álló kiterjesztéseket használjon; weboldalak, szkriptek, programok és SVG soha nem engedélyezettek."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Adjon a tárhelytermékhez egy legördülő lista típusú konfigurálható opciót :code kulccsal a moduloknak, szervercsoportonként egy értékkel: adja meg minden érték kulcsaként a moduloknak az Enhance szervercsoport azonosítóját, vagy hagyja üresen ezt a kulcsot, és értékként a csoport pontos nevét használja. Az Enhance csomagnak engedélyeznie kell a szervercsoport kiválasztását. A csoportot a weboldal létrehozásakor használja a rendszer; egy későbbi módosítás nem helyezi át a weboldalt."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Az ügyfelek választhassák ki a szervercsoportot a kosárban"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Egyetlen :panel: szervercsoport sem egyezik ezzel: „:group:”. Ellenőrizze a(z) :option: opcióban kiválasztott érték kódját."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "A domain tulajdonosának neve vagy cége itt nem módosítható: a(z) :registrar szolgáltatónál ez díjköteles tulajdonosváltás lehet."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "A tárhelyszolgáltatás régiója itt nem módosítható. Kérjük, vegye fel velünk a kapcsolatot."

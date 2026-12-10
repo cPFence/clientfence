@@ -34331,3 +34331,24 @@ msgstr "Virgülle ayrılmış dosya uzantıları. Boş bırakılırsa: :types. W
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Bu dosya türlerine izin verilemez: :types. Harf ve rakamlardan oluşan uzantılar kullanın; web sayfalarına, betiklere, programlara ve SVG'ye asla izin verilmez."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Barındırma ürününe Modüller için anahtarı :code olan açılır liste türünde bir yapılandırılabilir seçenek ekleyin, her sunucu grubu için bir değer: her değere Modüller için anahtar olarak Enhance sunucu grubu kimliğini verin ya da bu anahtarı boş bırakıp değer olarak grubun tam adını kullanın. Enhance planı sunucu grubu seçimine izin vermelidir. Grup web sitesi oluşturulurken kullanılır; sonradan yapılan bir değişiklik siteyi taşımaz."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Müşterilerin sepette sunucu grubunu seçmesine izin ver"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Hiçbir :panel: sunucu grubu \":group:\" ile eşleşmiyor. :option: seçeneğinde seçilen değerin kodunu kontrol edin."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "Alan adı sahibinin adı veya şirketi burada değiştirilemez: :registrar tarafında bu ücretli bir sahip değişikliği olabilir."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "Bir barındırma hizmetinin bölgesi burada değiştirilemez. Lütfen bizimle iletişime geçin."

@@ -40340,3 +40340,24 @@ msgstr "파일 확장자를 쉼표로 구분해 입력합니다. 비워 두면: 
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "다음 파일 형식은 허용할 수 없습니다: :types. 문자와 숫자로 된 확장자를 사용하세요. 웹 페이지, 스크립트, 프로그램, SVG는 절대 허용되지 않습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "호스팅 상품에 모듈용 키가 :code인 드롭다운 구성 옵션을 추가하고 서버 그룹마다 값을 하나씩 만드세요. 각 값의 모듈용 키에 Enhance 서버 그룹 ID를 넣거나, 그 키를 비워 두고 정확한 그룹 이름을 값으로 사용하세요. Enhance 요금제에서 서버 그룹 선택을 허용해야 합니다. 그룹은 웹사이트를 만들 때 사용되며, 나중에 바꿔도 웹사이트가 옮겨지지 않습니다."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "고객이 장바구니에서 서버 그룹 선택 가능"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "\":group:\"과(와) 일치하는 :panel: 서버 그룹이 없습니다. :option: 옵션에서 선택한 값의 코드를 확인하세요."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "도메인 소유자의 이름이나 회사는 여기에서 바꿀 수 없습니다. :registrar에서는 수수료가 드는 소유자 변경일 수 있습니다."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "호스팅 서비스의 리전은 여기에서 바꿀 수 없습니다. 저희에게 문의해 주세요."

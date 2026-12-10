@@ -37226,3 +37226,24 @@ msgstr "副檔名，以逗號分隔。留空時：:types。網頁、指令碼、
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "無法允許這些檔案類型：:types。請使用由字母與數字組成的副檔名；網頁、指令碼、程式和 SVG 一律不允許。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "為主機產品新增一個下拉選單類型的可設定選項，其模組用鍵為 :code，每個伺服器群組一個值：為每個值填入 Enhance 伺服器群組 ID 作為其模組用鍵，或將該鍵留空並以準確的群組名稱作為值。Enhance 方案必須允許選擇伺服器群組。伺服器群組在建立網站時使用；之後變更不會搬移網站。"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "允許客戶在購物車中選擇伺服器群組"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "沒有與「:group:」相符的 :panel: 伺服器群組。請檢查 :option: 選項中所選值的代碼。"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "無法在此變更網域擁有者的姓名或公司：在 :registrar，這可能屬於需付費的擁有者變更。"
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "無法在此變更主機服務的區域。請聯絡我們。"

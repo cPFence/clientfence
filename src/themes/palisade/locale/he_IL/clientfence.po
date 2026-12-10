@@ -41195,3 +41195,24 @@ msgstr "סיומות קבצים, מופרדות בפסיקים. אם ריק: :ty
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "לא ניתן לאפשר את סוגי הקבצים האלה: :types. השתמשו בסיומות של אותיות וספרות; דפי אינטרנט, סקריפטים, תוכנות ו-SVG אינם מותרים לעולם."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "הוסיפו למוצר האחסון אפשרות הניתנת להגדרה מסוג רשימה נפתחת עם מפתח למודולים :code, עם ערך אחד לכל קבוצת שרתים: תנו לכל ערך את מזהה קבוצת השרתים ב-Enhance כמפתח למודולים, או השאירו את המפתח ריק והשתמשו בשם המדויק של הקבוצה כערך. החבילה ב-Enhance חייבת לאפשר בחירת קבוצת שרתים. הקבוצה משמשת בעת יצירת האתר; שינוי מאוחר יותר אינו מעביר אותו."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "אפשרו ללקוחות לבחור את קבוצת השרתים בעגלה"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "אף קבוצת שרתים ב-:panel: אינה תואמת ל-\":group:\". בדקו את הקוד של הערך שנבחר באפשרות :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "לא ניתן לשנות כאן את השם או החברה של בעל הדומיין: אצל :registrar זו עשויה להיות העברת בעלות בתשלום."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "לא ניתן לשנות כאן את האזור של שירות אחסון. אנא פנו אלינו."

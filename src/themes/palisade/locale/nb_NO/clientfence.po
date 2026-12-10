@@ -40348,3 +40348,24 @@ msgstr "Filendelser, atskilt med komma. Hvis feltet er tomt: :types. Nettsider, 
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Disse filtypene kan ikke tillates: :types. Bruk endelser av bokstaver og sifre; nettsider, skript, programmer og SVG er aldri tillatt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Legg til et konfigurerbart alternativ av typen rullegardinliste med nøkkelen for moduler :code på hostingproduktet, med én verdi per servergruppe: gi hver verdi Enhance-servergruppens ID som nøkkel for moduler, eller la nøkkelen stå tom og bruk gruppens nøyaktige navn som verdi. Enhance-planen må tillate valg av servergruppe. Gruppen brukes når nettstedet opprettes; en senere endring flytter det ikke."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "La kundene velge servergruppen i handlekurven"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Ingen :panel:-servergruppe samsvarer med \":group:\". Sjekk koden for den valgte verdien i alternativet :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "Domeneeierens navn eller firma kan ikke endres her: hos :registrar kan det være et eierskifte mot gebyr."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "Regionen for en hostingtjeneste kan ikke endres her. Kontakt oss."

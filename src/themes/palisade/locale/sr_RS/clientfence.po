@@ -36658,3 +36658,24 @@ msgstr "Ekstenzije datoteka, odvojene zarezima. Ako je prazno: :types. Veb-stran
 #: src/modules/Support/Api/Admin.php
 msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr "Ove vrste datoteka ne mogu da se dozvole: :types. Koristite ekstenzije od slova i cifara; veb-stranice, skripte, programi i SVG nikada nisu dozvoljeni."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it."
+msgstr "Dodajte hosting proizvodu podesivu opciju tipa padajuća lista sa ključem za module :code, sa po jednom vrednošću za svaku grupu servera: svakoj vrednosti dajte ID Enhance grupe servera kao ključ za module ili ostavite taj ključ prazan i kao vrednost koristite tačan naziv grupe. Enhance paket mora da dozvoljava izbor grupe servera. Grupa se koristi kada se sajt kreira; kasnija promena ga ne premešta."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "Let clients pick the server group in the cart"
+msgstr "Dozvoli klijentima da izaberu grupu servera u korpi"
+
+#: src/modules/Servicehosting/Panel/Enhance/Panel.php
+msgid "No :panel: server group matches \":group:\". Check the value code of the :option: option."
+msgstr "Nijedna :panel: grupa servera ne odgovara „:group:“. Proverite kod izabrane vrednosti opcije :option:."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
+msgstr "Ovde nije moguće promeniti ime ili firmu vlasnika domena. Registrar :registrar takvu izmenu može smatrati promenom vlasnika i naplatiti naknadu."
+
+#: src/modules/Order/Upgrades.php
+msgid "The region of a hosting service cannot be changed here. Please contact us."
+msgstr "Region hosting usluge ne može se ovde promeniti. Kontaktirajte nas."
