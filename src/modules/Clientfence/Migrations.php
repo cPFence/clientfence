@@ -58,6 +58,7 @@ final class Migrations
         31 => 'm31CategoryStore',
         32 => 'm32CategoryGateways',
         33 => 'm33TicketCc',
+        34 => 'm34BrandStylesheet',
     ];
 
     public static function latest(): int
@@ -554,6 +555,25 @@ final class Migrations
     {
         if (!$di['dbal']->createSchemaManager()->tablesExist(['support_ticket_cc'])) {
             $di['dbal']->executeStatement(Service::tables()['support_ticket_cc']);
+        }
+    }
+
+    /**
+     * 34: the brand stylesheet written again where a custom brand color is saved, so dark-mode links take the readable
+     * link color (Branding::palette() 'dark_link', GitHub #109). The saved color and sign-in style stay. Safe to run again.
+     */
+    private static function m34BrandStylesheet(\Pimple\Container $di): void
+    {
+        Branding::forget();
+        $brand = Branding::get($di);
+        if (!$brand['custom']) {
+            return;
+        }
+        try {
+            Branding::save($di, $brand['color'], $brand['login_style']);
+        } catch (\ClientFence\InformationException $e) {
+            // The old stylesheet stays in use; saving the branding again writes the new one.
+            $di['logger']->warning('ClientFence: the brand stylesheet was not written again: %s', $e->getMessage());
         }
     }
 }

@@ -159,15 +159,20 @@ final class Branding
     /** Text color that reads on the brand color: white, or near black on light colors. */
     public static function textOn(string $hex): string
     {
+        // White text needs a contrast of at least 4.5:1, i.e. luminance up to about 0.18.
+        return self::luminance($hex) > 0.18 ? '#111827' : '#ffffff';
+    }
+
+    /** WCAG relative luminance (0 black .. 1 white). */
+    private static function luminance(string $hex): float
+    {
         $lin = array_map(static function (int $c): float {
             $c /= 255;
 
             return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
         }, self::rgb($hex));
-        $luminance = 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
 
-        // White text needs a contrast of at least 4.5:1, i.e. luminance up to about 0.18.
-        return $luminance > 0.18 ? '#111827' : '#ffffff';
+        return 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
     }
 
     /**
@@ -194,6 +199,16 @@ final class Branding
      */
     public static function palette(string $hex): array
     {
+        // Dark-mode links: a very dark brand color takes more white until it reads at 4.5:1 on the client theme's dark
+        // cards (#0c2738), and so on the admin's darker ones (#10222f) too.
+        $card = self::luminance('#0c2738');
+        $share = 0.3;
+        $link = self::mix($hex, '#ffffff', $share);
+        while ((self::luminance($link) + 0.05) / ($card + 0.05) < 4.5 && $share < 0.9) {
+            $share = round($share + 0.05, 2);
+            $link = self::mix($hex, '#ffffff', $share);
+        }
+
         return [
             'brand' => $hex,
             'deep' => self::mix($hex, '#000000', 0.45),
@@ -205,7 +220,8 @@ final class Branding
             'border_subtle' => self::mix($hex, '#ffffff', 0.6),
             'dark_subtle' => self::mix($hex, '#000000', 0.8),
             'dark_border' => self::mix($hex, '#000000', 0.6),
-            'dark_link_hover' => self::mix(self::mix($hex, '#ffffff', 0.3), '#ffffff', 0.2),
+            'dark_link' => $link,
+            'dark_link_hover' => self::mix($link, '#ffffff', 0.2),
         ];
     }
 
@@ -218,7 +234,10 @@ final class Branding
         $deepRgb = $rgb($p['deep']);
         $accentRgb = $rgb($p['accent']);
         $hoverRgb = $rgb($p['hover']);
+        $darkLinkRgb = $rgb($p['dark_link']);
         $darkHoverRgb = $rgb($p['dark_link_hover']);
+        // The staff sign-in button (white label on --bf-brand) keeps the plain accent in dark mode.
+        $darkBrandHover = self::mix($p['accent'], '#ffffff', 0.2);
 
         return <<<CSS
             /* ClientFence brand color (Clientfence/Branding.php): written when the color is saved. */
@@ -246,16 +265,19 @@ final class Branding
               --tblr-primary-fg: {$p['text']};
             }
             [data-bs-theme="dark"] {
-              --bs-primary-text-emphasis: {$p['accent']};
+              --bs-primary-text-emphasis: {$p['dark_link']};
               --bs-primary-bg-subtle: {$p['dark_subtle']};
               --bs-primary-border-subtle: {$p['dark_border']};
-              --bs-link-color: {$p['accent']};
-              --bs-link-color-rgb: {$accentRgb};
+              --bs-link-color: {$p['dark_link']};
+              --bs-link-color-rgb: {$darkLinkRgb};
               --bs-link-hover-color: {$p['dark_link_hover']};
               --bs-link-hover-color-rgb: {$darkHoverRgb};
+              --tblr-link-color: {$p['dark_link']};
               --bf-brand: {$p['accent']};
-              --bf-brand-hover: {$p['dark_link_hover']};
+              --bf-brand-hover: {$darkBrandHover};
             }
+            [data-bs-theme="dark"] .bf-link, [data-bs-theme="dark"] .bf-row-action { color: {$p['dark_link']}; }
+            :root[data-theme="dark"] { --embed-link: {$p['dark_link']}; }
             .btn-primary {
               --bs-btn-color: {$p['text']};
               --bs-btn-bg: {$p['brand']};

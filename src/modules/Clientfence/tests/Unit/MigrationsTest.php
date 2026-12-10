@@ -7,6 +7,7 @@ declare(strict_types=1);
  * table, and how the list fits a fresh install.
  */
 
+use ClientFence\Mod\Clientfence\Branding;
 use ClientFence\Mod\Clientfence\Migrations;
 use Symfony\Component\Filesystem\Path;
 
@@ -175,7 +176,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -329,8 +330,8 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     // The steps as apply() runs them, through the level check.
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
-    // (26, 28 and 29 then find none of their tables here, and 27 its counter table.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33])
+    // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])
@@ -383,3 +384,42 @@ test('migration 31 adds category storefront columns and assigns unique links onc
         ->and($schema->listTableIndexes('product_category')['slug']->isUnique())->toBeTrue()
         ->and($db->fetchFirstColumn('SELECT slug FROM product_category ORDER BY id'))->toBe(['web-hosting', 'web-hosting-2', 'category-3']);
 });
+
+test('migration 34 writes the brand stylesheet again for a saved custom color only, keeping the color and sign-in style', function (?string $color, string $css, bool $written): void {
+    $saved = [Branding::COLOR => $color, Branding::LOGIN_STYLE => 'brand', Branding::CSS => $css];
+    $system = Mockery::mock();
+    $system->allows('getParamValue')->andReturnUsing(fn (string $param) => $saved[$param] ?? null);
+    $di = new Pimple\Container();
+    $di['mod_service'] = $di->protect(fn () => $system);
+    $path = null;
+    if ($written) {
+        $system->expects('setParamValue')->with(Branding::COLOR, $color);
+        $system->expects('setParamValue')->with(Branding::LOGIN_STYLE, 'brand');
+        $system->expects('setParamValue')->with(Branding::CSS, Mockery::on(function (string $value) use (&$path): bool {
+            $path = $value;
+
+            return true;
+        }));
+        $di['cache'] = Mockery::mock()->expects('clear')->getMock();
+    } else {
+        $system->shouldNotReceive('setParamValue');
+    }
+
+    try {
+        (new ReflectionMethod(Migrations::class, 'm34BrandStylesheet'))->invoke(null, $di);
+        if ($written) {
+            expect($path)->toMatch('#\A' . preg_quote(Branding::DIR, '#') . '/brand-[a-f0-9]{12}\.css\z#')
+                ->and((string) file_get_contents(PATH_ROOT . '/' . $path))->toBe(Branding::css($color));
+        }
+    } finally {
+        Branding::forget();
+        if ($path !== null && is_file(PATH_ROOT . '/' . $path)) {
+            unlink(PATH_ROOT . '/' . $path);
+        }
+    }
+})->with([
+    'a saved custom color' => ['#0c0b0b', 'public/uploads/brand/brand-000000000000.css', true],
+    'no color saved' => [null, '', false],
+    'the default color' => ['#0e5a7a', '', false],
+    'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', '', false],
+]);

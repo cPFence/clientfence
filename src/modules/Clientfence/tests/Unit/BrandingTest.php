@@ -46,6 +46,34 @@ test('shades are mixed with black or white', function (): void {
         ->and(Branding::palette('#2672e3'))->toHaveKeys(['brand', 'deep', 'accent', 'hover', 'active', 'text', 'subtle']);
 });
 
+test('dark-mode links of a very dark brand color read at 4.5:1 on the dark cards; buttons keep the accent (GitHub #109)', function (): void {
+    $luminance = function (string $hex): float {
+        $lin = array_map(fn (int $c): float => ($c /= 255) <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4, Branding::rgb($hex));
+
+        return 0.2126 * $lin[0] + 0.7152 * $lin[1] + 0.0722 * $lin[2];
+    };
+    $p = Branding::palette('#0c0b0b');
+    preg_match('/^\[data-bs-theme="dark"\] \{(.*?)^\}/ms', Branding::css('#0c0b0b'), $dark);
+
+    expect(($luminance($p['dark_link']) + 0.05) / ($luminance('#10222f') + 0.05))->toBeGreaterThanOrEqual(4.5)
+        ->and(($luminance($p['dark_link']) + 0.05) / ($luminance('#0c2738') + 0.05))->toBeGreaterThanOrEqual(4.5)
+        ->and($p['dark_link_hover'])->toBe(Branding::mix($p['dark_link'], '#ffffff', 0.2))
+        // The accent (light-mode --pal-accent, the dark staff sign-in button) stays the 30% tint.
+        ->and($p['accent'])->toBe(Branding::mix('#0c0b0b', '#ffffff', 0.3))
+        ->and(Branding::palette('#2672e3')['accent'])->toBe(Branding::mix('#2672e3', '#ffffff', 0.3))
+        ->and($dark[1] ?? '')->toContain("--bs-link-color: {$p['dark_link']};")
+        ->toContain('--bs-link-color-rgb: ' . implode(', ', Branding::rgb($p['dark_link'])) . ';')
+        ->toContain("--bs-link-hover-color: {$p['dark_link_hover']};")
+        ->toContain('--bs-link-hover-color-rgb: ' . implode(', ', Branding::rgb($p['dark_link_hover'])) . ';')
+        ->toContain("--bs-primary-text-emphasis: {$p['dark_link']};")
+        ->toContain("--tblr-link-color: {$p['dark_link']};")
+        ->toContain("--bf-brand: {$p['accent']};")
+        ->toContain('--bf-brand-hover: ' . Branding::mix($p['accent'], '#ffffff', 0.2) . ';')
+        // The admin dashboard links and the dark embeds' links read the same color.
+        ->and(Branding::css('#0c0b0b'))->toContain("[data-bs-theme=\"dark\"] .bf-link, [data-bs-theme=\"dark\"] .bf-row-action { color: {$p['dark_link']}; }")
+        ->toContain(":root[data-theme=\"dark\"] { --embed-link: {$p['dark_link']}; }");
+});
+
 test('the stylesheet sets the client and admin color variables for both color modes', function (): void {
     $css = Branding::css('#e85d04');
 
