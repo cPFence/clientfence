@@ -40331,3 +40331,20 @@ msgstr "सहेजे गए कार्ड की अवधि समाप�
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "आपके सहेजे गए कार्ड %method% की अवधि समाप्त हो गई है, इसलिए इससे इस इनवॉइस का भुगतान नहीं किया जा सकता। कृपया इसे %link%भुगतान विधियाँ%link_end% पेज पर अपडेट करें, या इनवॉइस का भुगतान किसी अन्य तरीके से करें।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "अनुमत फ़ाइल प्रकार"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "क्लाइंट, उनके अधिकृत उपयोगकर्ता और स्टाफ़ टिकट संदेश में नीचे अनुमत प्रकारों की 10 MB तक की 5 फ़ाइलें संलग्न कर सकते हैं। स्टाफ़ टिकट पेज से फ़ाइल हटा सकता है।"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "फ़ाइल एक्सटेंशन, कॉमा से अलग किए हुए। खाली छोड़ने पर: :types। वेब पेज, स्क्रिप्ट, प्रोग्राम और SVG की अनुमति कभी नहीं है; जो फ़ाइल प्रकार डिफ़ॉल्ट सूची में नहीं है, उसकी फ़ाइलें हमेशा डाउनलोड होती हैं, ब्राउज़र में कभी नहीं खुलतीं।"
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "इन फ़ाइल प्रकारों की अनुमति नहीं दी जा सकती: :types। अक्षरों और अंकों वाले एक्सटेंशन का उपयोग करें; वेब पेज, स्क्रिप्ट, प्रोग्राम और SVG की अनुमति कभी नहीं है।"

@@ -36817,3 +36817,20 @@ msgstr "Kartu tersimpan kedaluwarsa"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Kartu tersimpan Anda %method% telah kedaluwarsa, sehingga tidak dapat membayar faktur ini. Harap perbarui di halaman %link%Metode pembayaran%link_end%, atau bayar faktur dengan cara lain."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "Jenis file yang diizinkan"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Klien, pengguna berwenang, dan staf dapat melampirkan hingga 5 file masing-masing 10 MB, dengan jenis yang diizinkan di bawah, pada pesan tiket. Staf dapat menghapus file dari halaman tiket."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Ekstensi file, dipisahkan koma. Jika kosong: :types. Halaman web, skrip, program, dan SVG tidak pernah diizinkan; file dengan jenis yang tidak ada di daftar default selalu diunduh, tidak pernah dibuka di browser."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Jenis file ini tidak dapat diizinkan: :types. Gunakan ekstensi berupa huruf dan angka; halaman web, skrip, program, dan SVG tidak pernah diizinkan."

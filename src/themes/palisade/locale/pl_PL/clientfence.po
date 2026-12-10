@@ -36838,3 +36838,20 @@ msgstr "Zapisana karta wygasła"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Zapisana karta %method% wygasła, więc nie można nią opłacić tej faktury. Zaktualizuj ją na stronie %link%Metody płatności%link_end% lub opłać fakturę w inny sposób."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "Dozwolone typy plików"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Klienci, ich upoważnieni użytkownicy i personel mogą dołączyć do wiadomości w zgłoszeniu do 5 plików po 10 MB, w typach dozwolonych poniżej. Personel może usunąć plik na stronie zgłoszenia."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Rozszerzenia plików oddzielone przecinkami. Gdy pole jest puste: :types. Strony internetowe, skrypty, programy i SVG nigdy nie są dozwolone; pliki typu spoza domyślnej listy są zawsze pobierane i nigdy nie otwierają się w przeglądarce."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Tych typów plików nie można dopuścić: :types. Użyj rozszerzeń złożonych z liter i cyfr; strony internetowe, skrypty, programy i SVG nigdy nie są dozwolone."

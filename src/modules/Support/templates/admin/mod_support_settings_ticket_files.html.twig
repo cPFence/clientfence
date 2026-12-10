@@ -2,6 +2,7 @@
    settings page. Kept in mod_support; saved with support/ticket_files_update, never with the
    tab's main form. #}
 {% set files = admin.extension_config_get({ 'ext': 'mod_support' }) %}
+{% set default_types = constant('ClientFence\\Mod\\Support\\TicketFiles::TYPES')|keys|join(', ') %}
 {% set is_rtl = active_locale|default('en_US') is rtl %}
 {{ include('mod_clientfence_settings_style.html.twig') }}
 {# ClientFence core patch: a card of its own with the accent-bar heading, rows that tint on hover and a Save row that stays in view (CF-135 redesign). #}
@@ -9,7 +10,16 @@
 	<form method="post" action="{{ 'support/ticket_files_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
 		<div class="clientfence-settings-intro">
 			<h3>{{ 'Ticket attachments'|trans }}</h3>
-			<p>{{ 'Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message: images, PDF, text and log files, CSV and archives (zip, rar, tar). Staff can remove a file from the ticket page.'|trans }}</p>
+			<p>{{ 'Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page.'|trans }}</p>
+		</div>
+		<div class="clientfence-setting clientfence-setting-row">
+			<div class="clientfence-setting-label">
+				<label class="form-label" for="ticket_file_types">{{ 'Allowed file types'|trans }}</label>
+				<div class="clientfence-setting-hint">{{ 'File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser.'|trans({ ':types': default_types }) }}</div>
+			</div>
+			<div class="clientfence-setting-control">
+				<input class="form-control" type="text" id="ticket_file_types" name="ticket_file_types" value="{{ files.ticket_file_types|default('') }}" placeholder="{{ default_types }}" dir="ltr" autocomplete="off" spellcheck="false">
+			</div>
 		</div>
 		<div class="clientfence-setting clientfence-setting-row">
 			<div class="clientfence-setting-label">

@@ -40331,3 +40331,20 @@ msgstr "Yadda saxlanmış kartın müddəti bitib"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Yadda saxlanmış %method% kartınızın müddəti bitib, ona görə də bu hesab-fakturanı onunla ödəmək mümkün deyil. Zəhmət olmasa, onu %link%Ödəniş üsulları%link_end% səhifəsində yeniləyin və ya hesab-fakturanı başqa üsulla ödəyin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "İcazə verilən fayl növləri"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Müştərilər, onların səlahiyyətli istifadəçiləri və heyət müraciət mesajına aşağıda icazə verilən növlərdə 10 MB-lıq 5 fayla qədər əlavə edə bilər. Heyət faylı müraciət səhifəsindən silə bilər."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Fayl uzantıları, vergüllə ayrılmış. Boş olduqda: :types. Veb səhifələrə, skriptlərə, proqramlara və SVG-yə heç vaxt icazə verilmir; standart siyahıda olmayan növdəki fayllar həmişə endirilir, brauzerdə heç vaxt açılmır."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Bu fayl növlərinə icazə vermək olmaz: :types. Hərf və rəqəmlərdən ibarət uzantılardan istifadə edin; veb səhifələrə, skriptlərə, proqramlara və SVG-yə heç vaxt icazə verilmir."

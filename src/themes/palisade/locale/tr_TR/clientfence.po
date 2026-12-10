@@ -34314,3 +34314,20 @@ msgstr "Kayıtlı kartın süresi doldu"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Kayıtlı kartınızın (%method%) süresi doldu, bu nedenle bu fatura bu kartla ödenemez. Lütfen kartı %link%Ödeme Yöntemleri%link_end% sayfasından güncelleyin veya faturayı başka bir yolla ödeyin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "İzin verilen dosya türleri"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Müşteriler, yetkili kullanıcıları ve personel bir talep mesajına aşağıda izin verilen türlerde 10 MB'lık en fazla 5 dosya ekleyebilir. Personel bir dosyayı talep sayfasından kaldırabilir."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Virgülle ayrılmış dosya uzantıları. Boş bırakılırsa: :types. Web sayfalarına, betiklere, programlara ve SVG'ye asla izin verilmez; varsayılan listede olmayan türdeki dosyalar her zaman indirilir, asla tarayıcıda açılmaz."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Bu dosya türlerine izin verilemez: :types. Harf ve rakamlardan oluşan uzantılar kullanın; web sayfalarına, betiklere, programlara ve SVG'ye asla izin verilmez."

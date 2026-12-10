@@ -40339,3 +40339,20 @@ msgstr "Spremljena kartica je istekla"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Vaša spremljena kartica %method% je istekla pa se njome ne može platiti ovaj račun. Ažurirajte je na stranici %link%Načini plaćanja%link_end% ili platite račun na drugi način."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "Dopuštene vrste datoteka"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Klijenti, njihovi ovlašteni korisnici i osoblje mogu priložiti do 5 datoteka od 10 MB uz poruku tiketa, od vrsta dopuštenih u nastavku. Osoblje može ukloniti datoteku sa stranice tiketa."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Nastavci datoteka, odvojeni zarezima. Ako je prazno: :types. Web-stranice, skripte, programi i SVG nikad nisu dopušteni; datoteke vrste koja nije na zadanom popisu uvijek se preuzimaju i nikad se ne otvaraju u pregledniku."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Ove vrste datoteka ne mogu se dopustiti: :types. Upotrijebite nastavke od slova i znamenki; web-stranice, skripte, programi i SVG nikad nisu dopušteni."

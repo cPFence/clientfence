@@ -36725,3 +36725,20 @@ msgstr "Thẻ đã lưu đã hết hạn"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% has expired, so it cannot pay this invoice. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Thẻ đã lưu %method% của bạn đã hết hạn nên không thể thanh toán hóa đơn này. Vui lòng cập nhật thẻ tại trang %link%Phương thức thanh toán%link_end% hoặc thanh toán hóa đơn bằng cách khác."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr "Loại tệp được phép"
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
+msgstr "Khách hàng, người dùng được ủy quyền và nhân viên có thể đính kèm tối đa 5 tệp thuộc các loại được phép bên dưới, mỗi tệp 10 MB, vào tin nhắn phiếu hỗ trợ. Nhân viên có thể xóa tệp khỏi trang phiếu hỗ trợ."
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
+msgstr "Phần mở rộng tệp, phân tách bằng dấu phẩy. Nếu để trống: :types. Trang web, tập lệnh, chương trình và SVG không bao giờ được phép; tệp thuộc loại không có trong danh sách mặc định luôn được tải xuống, không bao giờ mở trong trình duyệt."
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
+msgstr "Không thể cho phép các loại tệp này: :types. Hãy dùng phần mở rộng gồm chữ cái và chữ số; trang web, tập lệnh, chương trình và SVG không bao giờ được phép."

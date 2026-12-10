@@ -3302,6 +3302,10 @@ msgstr ""
 msgid "Allowed Registration Periods (years)"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "Allowed file types"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Allowed for this client"
 msgstr ""
@@ -7247,7 +7251,7 @@ msgid "Clients, orders, invoices and support in one place."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
-msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message: images, PDF, text and log files, CSV and archives (zip, rar, tar). Staff can remove a file from the ticket page."
+msgid "Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_index.html.twig src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig …
@@ -12360,6 +12364,10 @@ msgstr ""
 
 #: src/modules/Servicedownloadable/Service.php
 msgid "File extension :ext is not allowed. Allowed extensions: :allowed"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_settings_ticket_files.html.twig
+msgid "File extensions, separated by commas. Blank: :types. Pages, scripts, programs and SVG are never allowed; files of a type not in the default list are always downloaded, never opened in the browser."
 msgstr ""
 
 #: src/modules/Servicedownloadable/Service.php
@@ -31293,6 +31301,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
 msgid "These choices are too long to save: use shorter plan names, or leave more products on Automatic."
+msgstr ""
+
+#: src/modules/Support/Api/Admin.php
+msgid "These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed."
 msgstr ""
 
 #: src/modules/Invoice/MassPay.php

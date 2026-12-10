@@ -874,7 +874,8 @@ class Service implements InjectionAwareInterface
             $kept = [...$kept, 'check_ip', 'allowed_ips'];
         }
         if ($ext === 'mod_support') {
-            $kept = [...$kept, 'ticket_files_days', ...array_keys(\ClientFence\Mod\Support\MailImport::DEFAULTS)];
+            // ClientFence core patch: the ticket attachment and mail import settings are saved by their own forms.
+            $kept = [...$kept, 'ticket_files_days', 'ticket_file_types', ...array_keys(\ClientFence\Mod\Support\MailImport::DEFAULTS)];
             // The network status switches (Support settings > Network Status, NetworkIssues).
             $kept = [...$kept, ...\ClientFence\Mod\Support\NetworkIssues::SETTINGS];
         }
