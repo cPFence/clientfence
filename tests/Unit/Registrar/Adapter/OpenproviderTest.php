@@ -21,6 +21,9 @@ function openproviderAdapter(array $replies = []): Registrar_Adapter_Openprovide
         $GLOBALS['openprovider_calls'][] = [$method . ' ' . $path, $method === 'GET' ? $query : $body, $url, $options['normalized_headers']['authorization'][0] ?? ''];
         $reply = $replies[$method . ' ' . $path] ?? [];
         $reply = $reply instanceof Closure ? $reply($url) : $reply;
+        if ($reply instanceof MockResponse) {
+            return $reply;
+        }
 
         return new MockResponse((string) json_encode(isset($reply['code']) ? $reply : ['code' => 0, 'desc' => '', 'data' => $reply]), ['http_code' => isset($reply['code']) ? 500 : 200]);
     });
@@ -147,6 +150,27 @@ test('a house number with a slash or hyphen part is the house number (CF-381, Gi
     'number last' => ['Hauptstr. 12', 'Hauptstr.', '12'],
     'letter' => ['12A Main St', 'Main St', '12A'],
 ]);
+
+test('a lost registration reply checks the account: found is registered, missing stays an error (CF-382, GitHub #119)', function (): void {
+    $lost = new MockResponse('', ['error' => 'Idle timeout reached']);
+    $adapter = openproviderAdapter(['POST /domains' => $lost]);
+    expect($adapter->registerDomain(openproviderDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'POST /customers', 'POST /domains', 'GET /domains']);
+
+    $adapter = openproviderAdapter(['POST /domains' => $lost, 'GET /domains' => ['results' => []]]);
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Could not reach Openprovider');
+
+    // Openprovider keeps a failed request with status FAI: that is not a registration.
+    $adapter = openproviderAdapter(['POST /domains' => $lost, 'GET /domains' => ['results' => [['id' => 43, 'status' => 'FAI', 'domain' => ['name' => 'example', 'extension' => 'com']]]]]);
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Could not reach Openprovider');
+});
+
+test('a refused registration is an error without an account lookup (CF-382)', function (): void {
+    $adapter = openproviderAdapter(['POST /domains' => ['code' => 399, 'desc' => 'Insufficient balance']]);
+
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Insufficient balance')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('GET /domains');
+});
 
 test('a contact change makes a new handle and sets it on the domain', function (): void {
     openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB']])->modifyContact(openproviderDomain());

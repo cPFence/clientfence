@@ -18,6 +18,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     private const LIVE_URL = 'https://api.openprovider.eu/v1';
     private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
     private const PRICE_SLICE = 75;
+    private const NO_REPLY = 3002;
 
     public $config = [
         'username' => null,
@@ -160,14 +161,31 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function registerDomain(Registrar_Domain $domain): bool
     {
-        $this->request('POST', '/domains', [
+        $body = [
             'domain' => $this->name($domain),
             'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
             'unit' => 'y',
             'autorenew' => 'off',
             'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
             'name_servers' => $this->nameservers($domain),
-        ] + $this->handles($domain));
+        ] + $this->handles($domain);
+
+        try {
+            $this->request('POST', '/domains', $body);
+        } catch (Registrar_Exception $e) {
+            // A lost reply (not a refusal) can hide a registration that went through: the account says (GitHub #119).
+            if ($e->getCode() !== self::NO_REPLY) {
+                throw $e;
+            }
+
+            try {
+                // A failed (FAI) or deleted (DEL) request stays in the account: only another row means it went through.
+                $this->domainId($domain, ['FAI', 'DEL']);
+            } catch (Registrar_Exception) {
+                throw $e;
+            }
+            $this->getLog()->warn(sprintf('The Openprovider reply to the registration of %s was lost; the domain is in the account, so it is registered.', $domain->getName()));
+        }
 
         return true;
     }
@@ -267,7 +285,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         } catch (ExceptionInterface $e) {
             $this->getLog()->err('Openprovider ' . $method . ' ' . $path . ' HTTP error: ' . $e->getMessage());
 
-            throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Openprovider', ':error' => $path]);
+            throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Openprovider', ':error' => $path], self::NO_REPLY);
         }
 
         $reply = json_decode($content, true);
@@ -301,10 +319,11 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         return $result;
     }
 
-    private function domainId(Registrar_Domain $domain): int
+    private function domainId(Registrar_Domain $domain, array $skip = []): int
     {
         foreach ($this->request('GET', '/domains', ['full_name' => $domain->getName(), 'limit' => 10])['results'] ?? [] as $found) {
-            if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $domain->getName()) === 0) {
+            if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $domain->getName()) === 0
+                && !in_array($found['status'] ?? '', $skip, true)) {
                 return (int) $found['id'];
             }
         }
