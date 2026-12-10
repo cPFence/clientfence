@@ -1497,6 +1497,31 @@ test('the region (option server_group) of a hosting service cannot be changed af
     'not hosting' => ['custom', 'server_group', false],
 ]);
 
+test('a plan change of a hosting service is offered only where its region (option server_group) stays the same', function (string $type, bool $ownRegionOption, bool $offered): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => 'server_group'], ['id' => $o['ram']]);
+    // The order's lines keep the codes they were sold with.
+    $config = json_decode((string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1'), true);
+    $config['option_lines'] = array_map(fn (array $line): array => (int) $line['option_id'] === $o['ram'] ? ['code' => 'server_group'] + $line : $line, $config['option_lines']);
+    $db->update('client_order', ['service_type' => $type, 'config' => json_encode($config)], ['id' => 1]);
+    if ($ownRegionOption) {
+        // Product 2 sells the region through an option of its own, which starts on its first value.
+        $group = Options::saveGroup($di, ['title' => 'Regions']);
+        Options::saveOption($di, ['group_id' => $group, 'title' => 'Region', 'code' => 'server_group', 'type' => 'select', 'values' => [['title' => '2 GB'], ['title' => '4 GB']]]);
+        Options::setProductGroups($di, 2, [$group]);
+    }
+
+    $products = array_column(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], 'product_id');
+
+    expect(in_array(2, $products, true))->toBe($offered);
+})->with([
+    'hosting, the same region option' => ['hosting', false, true],
+    'hosting, a region option that resets' => ['hosting', true, false],
+    'not hosting' => ['custom', true, true],
+]);
+
 test('options change quotes include invoice tax rounded to cents', function (?float $rate, float $optionPrice, float $net, float $total): void {
     $db = upgradesDb();
     $di = upgradesContainer($db, [], ['tax_rate' => $rate]);
