@@ -356,7 +356,14 @@ final class Panel
             throw new \Server_Exception('The client email :email: is a staff login on the :panel: server. Give the client a different email address.', [':email:' => $clientEmail, ':panel:' => Api::PANEL]);
         }
         // Looked up before anything is created, so an unknown group leaves nothing behind.
-        $serverGroupId = $serverGroup === null || trim($serverGroup) === '' ? null : $this->serverGroupId($serverGroup);
+        $serverGroupId = null;
+        $groupError = null;
+
+        try {
+            $serverGroupId = $serverGroup === null || trim($serverGroup) === '' ? null : $this->serverGroupId($serverGroup);
+        } catch (\Server_Exception $e) {
+            $groupError = $e;
+        }
 
         $orgs = $this->customerOrgs($clientEmail);
         // An existing organization or login of this email is used only when the client proved the email: anyone
@@ -369,6 +376,10 @@ final class Panel
         }
         $orgId = isset($orgs[0]['id']) ? (string) $orgs[0]['id'] : null;
         $newOrg = $orgId === null;
+        // A website that already exists is reused where it is, so a group renamed since the order does not stop a retry.
+        if ($groupError !== null && ($newOrg || $this->websiteIn($orgId, $domain) === null)) {
+            throw $groupError;
+        }
         if ($newOrg) {
             $orgId = Api::id($this->api->post("/orgs/{$this->masterOrg}/customers", ['name' => $orgName]), 'create the customer organization');
         }

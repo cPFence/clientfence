@@ -1481,6 +1481,22 @@ test('client quotes and staff moves keep an extra with the same option code at t
     'quantity below the new minimum uses the default' => ['other', 0, 47.0, ['Seats=2'], false, true],
 ]);
 
+test('the region (option server_group) of a hosting service cannot be changed after it was created', function (string $type, string $code, bool $refused): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => $code], ['id' => $o['ram']]);
+    $db->update('client_order', ['service_type' => $type], ['id' => 1]);
+
+    $quote = fn (): array => Upgrades::optionsQuote($di, upgradesOrder($di, 1), [$o['ram'] => $o['2gb']], UPGRADES_NOW);
+
+    $refused ? expect($quote)->toThrow(InformationException::class, 'The region of a hosting service cannot be changed here.') : expect($quote())->toBeArray();
+})->with([
+    'hosting region' => ['hosting', 'server_group', true],
+    'hosting, another option' => ['hosting', 'ram', false],
+    'not hosting' => ['custom', 'server_group', false],
+]);
+
 test('options change quotes include invoice tax rounded to cents', function (?float $rate, float $optionPrice, float $net, float $total): void {
     $db = upgradesDb();
     $di = upgradesContainer($db, [], ['tax_rate' => $rate]);

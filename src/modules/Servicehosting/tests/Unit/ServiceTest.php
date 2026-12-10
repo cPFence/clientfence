@@ -2284,7 +2284,7 @@ test('chosenOptions maps the order\'s option lines to option code => value code,
     expect(Service::chosenOptions($config))->toBe($expected);
 })->with([
     'value code' => [['option_lines' => [['code' => 'server_group', 'value_code' => 'eu-1', 'value' => 'Europe']]], ['server_group' => 'eu-1']],
-    'value title when no code' => [['option_lines' => [['code' => 'server_group', 'value_code' => '', 'value' => 'TC Europe']]], ['server_group' => 'TC Europe']],
+    'value title when no code' => [['option_lines' => [['code' => 'server_group', 'value_code' => '', 'value' => 'Europe']]], ['server_group' => 'Europe']],
     'option without code left out' => [['option_lines' => [['code' => '', 'value_code' => 'x', 'value' => 'X'], ['code' => 'disk', 'value_code' => '', 'value' => '10']]], ['disk' => '10']],
     'no options' => [[], []],
     'malformed lines' => [['option_lines' => 'none'], []],

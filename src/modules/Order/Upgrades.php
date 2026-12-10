@@ -1039,6 +1039,10 @@ final class Upgrades
         if (self::sameChoice($new['choice'], $own['choice'])) {
             throw new InformationException('Choose other options than the ones this service has.');
         }
+        // The server group (option code server_group) places a website when it is created; a later change would not move it.
+        if ($order->service_type === 'hosting' && $order->service_id && self::changesOption($di, (int) $order->product_id, $own['choice'], $new['choice'], 'server_group')) {
+            throw new InformationException('The region of a hosting service cannot be changed here. Please contact us.');
+        }
         $quantity = max(1, (int) ($order->quantity ?? 1));
         // ClientFence (QA r8 P-01): price both choices for today's cycle so unchanged options do not add a cycle difference.
         $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, (string) $order->period, false, (string) $order->currency, $site);
@@ -1164,6 +1168,23 @@ final class Upgrades
      *
      * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float}
      */
+    /**
+     * Whether $from and $to choose different values for the product's option of this code.
+     *
+     * @param array<int, int> $from
+     * @param array<int, int> $to
+     */
+    private static function changesOption(\Pimple\Container $di, int $productId, array $from, array $to, string $code): bool
+    {
+        foreach (Options::forProduct($di, $productId, true) as $option) {
+            if ($option['code'] === $code && ($from[$option['id']] ?? null) !== ($to[$option['id']] ?? null)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function orderOptions(\Model_ClientOrder $order): array
     {
         return self::optionsOf($order->config);
