@@ -425,8 +425,7 @@
                                 <input type="hidden" name="id" value="{{ order.id }}">
                                 <input type="hidden" name="product_id" value="{{ order.product_id }}">
                                 <input type="hidden" name="period" value="{{ order.period }}">
-                                {# ClientFence core patch: a hosting service keeps the server group (region) its website was placed in (CF-386). #}
-                                {{ include('mod_product_options_form.html.twig', { 'product_id': order.product_id, 'options_list': upgrade.product_options, 'currency': guest.currency_get({ 'code': order.currency }), 'selected': order.config.options|default({}), 'lines': order.config.option_lines|default([]), 'per': order.period|period_title|lower, 'no_setup': true, 'skip_codes': order.service_type == 'hosting' ? [constant('Server_Manager_Enhance::SERVER_GROUP_OPTION')] : [] }) }}
+                                {{ include('mod_product_options_form.html.twig', { 'product_id': order.product_id, 'options_list': upgrade.product_options, 'currency': guest.currency_get({ 'code': order.currency }), 'selected': order.config.options|default({}), 'lines': order.config.option_lines|default([]), 'per': order.period|period_title|lower, 'no_setup': true }) }}
                                 <p class="fw-semibold mb-0" data-cf-options-quote role="status" aria-live="polite"></p>
                                 <p class="text-secondary small mt-3 mb-0">{{ 'An amount to pay is invoiced, and the change is made as soon as the invoice is paid. A credit goes to your account balance and is used for your next invoices.'|trans }}</p>
                             </div>

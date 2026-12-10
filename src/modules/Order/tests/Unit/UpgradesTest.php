@@ -1533,6 +1533,18 @@ test('the region of a hosting service cannot be changed with its options while i
     'not hosting' => [true, 'custom', 'region', false],
 ]);
 
+test('the service page offers a hosting service its options without the region option', function (string $type, bool $offered): void {
+    $di = upgradesContainer(upgradesDb());
+    upgradesRegion($di, false, true, $type);
+
+    $codes = array_column(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['product_options'], 'code');
+
+    expect(in_array(Server_Manager_Enhance::SERVER_GROUP_OPTION, $codes, true))->toBe($offered);
+})->with([
+    'hosting' => ['hosting', false],
+    'not hosting' => ['custom', true],
+]);
+
 test('a plan change of a hosting service is offered only where its region stays the same', function (bool $switch, ?array $productRegion, bool $offered): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);

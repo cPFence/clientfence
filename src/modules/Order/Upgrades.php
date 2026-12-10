@@ -200,6 +200,10 @@ final class Upgrades
         // The client may change the configurable options alone (optionsQuote()): the options offered
         // now, for the service page's form (also for a product no longer on sale).
         $offered = Options::forProduct($di, (int) $order->product_id, currency: (string) $order->currency, site: $site);
+        // ClientFence (CF-386): a hosting service keeps the server group (region) its website was placed in.
+        if ($order->service_type === 'hosting') {
+            $offered = array_values(array_filter($offered, static fn (array $option): bool => $option['code'] !== \Server_Manager_Enhance::SERVER_GROUP_OPTION));
+        }
         $paid = self::recurringTotal($di, $order, $now);
         $productRule = self::rule($di, self::SCOPE_PRODUCT, (int) $order->product_id);
         $orderRule = self::rule($di, self::SCOPE_ORDER, (int) $order->id);
