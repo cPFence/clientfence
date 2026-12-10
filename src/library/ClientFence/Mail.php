@@ -231,15 +231,19 @@ class Mail
             throw new InformationException('SMTP port is invalid');
         }
 
+        // ClientFence core patch: greet the server with the portal's host name; Symfony's default, [127.0.0.1], is refused by relays that check the EHLO name.
+        $localDomain = defined('SYSTEM_URL') ? trim((string) parse_url(SYSTEM_URL, PHP_URL_HOST), '[]') : '';
+        $query = $localDomain !== '' ? '?local_domain=' . rawurlencode($localDomain) : '';
+
         if (!empty($options['smtp_username'])) {
             $username = urlencode(trim((string) $options['smtp_username']));
             $pass = urlencode(trim($options['smtp_password'] ?? ''));
 
             $authString = !empty($pass) ? $username . ':' . $pass : $username;
 
-            return "smtp://$authString@" . $host . ':' . $port;
+            return "smtp://$authString@" . $host . ':' . $port . $query;
         }
 
-        return 'smtp://' . $host . ':' . $port;
+        return 'smtp://' . $host . ':' . $port . $query;
     }
 }

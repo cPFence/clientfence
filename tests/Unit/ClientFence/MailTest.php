@@ -222,6 +222,19 @@ test('custom mail DSNs reject command options before creating a transport', func
     'null transport without command' => ['null://null', false],
 ]);
 
+test('the SMTP DSN greets the server with the portal host name, not Symfony\'s [127.0.0.1]', function (array $options): void {
+    $mail = new Mail(['email' => 'sender@example.com'], ['email' => 'receiver@example.com'], 'Subject', '<p>Body</p>', 'smtp');
+    $dsn = (new ReflectionMethod($mail, '__smtpDsn'))->invoke($mail, $options);
+    $transport = Symfony\Component\Mailer\Transport::fromDsn($dsn);
+
+    expect($transport)->toBeInstanceOf(Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport::class)
+        ->and($transport->getLocalDomain())->toBe(parse_url(SYSTEM_URL, PHP_URL_HOST))
+        ->and($transport->getLocalDomain())->not->toBe('[127.0.0.1]');
+})->with([
+    'without credentials' => [['smtp_host' => 'smtp-relay.example.com', 'smtp_port' => '587']],
+    'with credentials' => [['smtp_host' => 'smtp.example.com', 'smtp_port' => '587', 'smtp_username' => 'user@example.com', 'smtp_password' => 'p@ss:word']],
+]);
+
 test('send failures surface as ClientFence Exception, not raw Error', function (): void {
     // Unsupported scheme fails inside Transport::fromDsn() with no DNS or
     // socket access, and throws outside TransportExceptionInterface so it
