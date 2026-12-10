@@ -17275,7 +17275,7 @@ msgid "Manages domains on ResellerID via API. ResellerID requires your server IP
 msgstr ""
 
 #: src/library/Registrar/Adapter/Spaceship.php
-msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
+msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
@@ -29890,7 +29890,7 @@ msgstr ""
 msgid "The domain of this ticket was not found."
 msgstr ""
 
-#: src/library/Registrar/Adapter/Openprovider.php
+#: src/library/Registrar/Adapter/Openprovider.php src/library/Registrar/AdapterAbstract.php
 msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
 msgstr ""
 

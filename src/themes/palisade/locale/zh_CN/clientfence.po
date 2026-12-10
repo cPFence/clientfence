@@ -36140,3 +36140,8 @@ msgstr "无法在此更改域名所有者的姓名或公司：在 :registrar，�
 #: src/modules/Order/Upgrades.php
 msgid "The region of a hosting service cannot be changed here. Please contact us."
 msgstr "无法在此更改主机服务的区域。请联系我们。"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Spaceship.php
+msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
+msgstr "通过 Spaceship 的 API 管理其上的域名。请在 Spaceship API Manager 中创建 API 密钥，并授予 domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read 和 asyncoperations:read 权限。注册、转移和续费会从您的 Spaceship 账户扣费。在此注册或转移的每个域名，Spaceship 的自动续费都已关闭：ClientFence 会在续费发票支付后为域名续费。Spaceship 没有测试系统：请保持测试模式关闭。"
