@@ -171,7 +171,15 @@ class Registrar_Adapter_Subreg extends Registrar_AdapterAbstract implements Regi
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
-        $this->order($domain, 'Modify_Domain', $this->contacts($domain));
+        // A new owner contact can be an owner change at the registry: the owner's contact is edited in place (Update_Contact).
+        $owner = trim((string) ($this->info($domain)['registrant']['subregid'] ?? ''));
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response.', [':registrar' => 'Subreg']);
+        }
+        $current = (array) ($this->request('Info_Contact', ['contact' => ['id' => $owner]])['data'] ?? []);
+        $this->refuseOwnerChange('Subreg', trim(($current['name'] ?? '') . ' ' . ($current['surname'] ?? '')), (string) ($current['org'] ?? ''), $this->roleContact($domain, 'registrant'));
+        $this->request('Update_Contact', ['contact' => ['id' => $owner] + array_diff_key($this->contact($domain, 'registrant'), ['name' => 1, 'surname' => 1, 'org' => 1])]);
+        $this->order($domain, 'Modify_Domain', ['contacts' => $this->contacts($domain)['contacts']]);
 
         return true;
     }

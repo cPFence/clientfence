@@ -124,15 +124,24 @@ test('a renewal sends the period and the registry expiry as curExpDate', functio
     expect(subregOrders($adapter))->toBe([['Renew_Domain', ['period' => 1, 'curExpDate' => '2027-01-06']]]);
 });
 
+/** Info_Domain with the owner G-000007, whose Info_Contact name, surname and org are $owner. */
+function subregOwnerAnswers(array $owner): array
+{
+    return [
+        'Info_Domain' => ['status' => 'ok', 'data' => ['domain' => 'example.com', 'registrant' => ['registryid' => 'P-PBN125', 'subregid' => 'G-000007']]],
+        'Info_Contact' => ['status' => 'ok', 'data' => $owner + ['id' => 'G-000007', 'street' => 'Old Street 9', 'city' => 'Brno', 'cc' => 'CZ']],
+    ];
+}
+
 test('name servers, contacts and a delete are their own orders', function (): void {
-    $adapter = subregAdapter();
+    $adapter = subregAdapter(subregOwnerAnswers(['name' => 'Jana', 'surname' => 'Novakova', 'org' => 'Acme s.r.o.']));
     $adapter->modifyNs(subregDomain()->setNs3('ns3.example.net'));
     $adapter->modifyContact(subregDomain());
     $adapter->deleteDomain(subregDomain());
 
     expect(subregOrders($adapter))->toBe([
         ['ModifyNS_Domain', ['ns' => ['hosts' => [['hostname' => 'ns1.example.net'], ['hostname' => 'ns2.example.net'], ['hostname' => 'ns3.example.net']]]]],
-        ['Modify_Domain', ['registrant' => subregContact(), 'contacts' => ['admin' => subregContact(), 'tech' => subregContact(), 'billing' => subregContact()]]],
+        ['Modify_Domain', ['contacts' => ['admin' => subregContact(), 'tech' => subregContact(), 'billing' => subregContact()]]],
         ['Delete_Domain', ['reason' => 'Order cancelled']],
     ]);
 });
@@ -283,3 +292,26 @@ test('with a default contact, admin, tech and billing get it and the registrant 
         ->and($create[1]['contacts'])->toBe(['admin' => $staff, 'tech' => $staff, 'billing' => $staff])
         ->and($transfer[1]['new'])->toBe(['registrant' => subregContact(), 'admin' => $staff]);
 });
+
+test('a contact change edits the owner\'s Subreg contact in place and sends only admin, tech and billing in Modify_Domain (CF-392)', function (): void {
+    $adapter = subregAdapter(subregOwnerAnswers(['name' => 'JANA', 'surname' => 'Novakova', 'org' => 'acme s.r.o.']));
+    $adapter->modifyContact(subregDomain());
+    $update = subregContact()['new'];
+    unset($update['name'], $update['surname'], $update['org']);
+
+    expect(array_column($adapter->calls, 1))->toBe(['Login', 'Info_Domain', 'Info_Contact', 'Update_Contact', 'Make_Order'])
+        ->and($adapter->calls[2][2]['contact'])->toBe(['id' => 'G-000007'])
+        ->and($adapter->calls[3][2]['contact'])->toBe(['id' => 'G-000007'] + $update)
+        ->and(subregOrders($adapter)[0][1])->not->toHaveKey('registrant');
+});
+
+test('a new owner name or company is refused at Subreg before anything is written (CF-392)', function (array $owner): void {
+    $adapter = subregAdapter(subregOwnerAnswers($owner));
+
+    expect(fn () => $adapter->modifyContact(subregDomain()))
+        ->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at Subreg that can be an owner change with a fee.')
+        ->and(array_column($adapter->calls, 1))->toBe(['Login', 'Info_Domain', 'Info_Contact']);
+})->with([
+    'another surname' => [['name' => 'Jana', 'surname' => 'Svobodova', 'org' => 'Acme s.r.o.']],
+    'another company' => [['name' => 'Jana', 'surname' => 'Novakova', 'org' => '']],
+]);
