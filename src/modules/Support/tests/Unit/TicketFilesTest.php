@@ -93,6 +93,28 @@ test('an added type takes any content but a page, a script or SVG; a type left o
     'left out' => ['pdf', 'application/pdf', false],
 ]);
 
+test('an image of a default type is shown, one with a type staff added is downloaded', function (string $name, string $disposition, string $contentType): void {
+    $dir = sys_get_temp_dir() . '/ticket-files-' . bin2hex(random_bytes(4));
+    mkdir($dir . '/7', 0o700, true);
+    file_put_contents($dir . '/7/token', 'image');
+    putenv('CLIENTFENCE_TICKET_FILES_DIR=' . $dir);
+
+    try {
+        $response = TicketFiles::response(['client_id' => 7, 'token' => 'token', 'name' => $name, 'mime' => 'image/jpeg']);
+    } finally {
+        putenv('CLIENTFENCE_TICKET_FILES_DIR');
+        unlink($dir . '/7/token');
+        rmdir($dir . '/7');
+        rmdir($dir);
+    }
+
+    expect($response->headers->get('Content-Disposition'))->toStartWith($disposition)
+        ->and($response->headers->get('Content-Type'))->toBe($contentType);
+})->with([
+    'default type' => ['photo.jpg', 'inline', 'image/jpeg'],
+    'added type' => ['photo.jfif', 'attachment', 'application/octet-stream'],
+]);
+
 test('no files are attached to a ticket id of 0', function (): void {
     expect(TicketFiles::attachFromRequest(container(), 0, false))->toBe(0);
 });

@@ -476,15 +476,16 @@ final class TicketFiles
     }
 
     /**
-     * The HTTP response for a file (find()): images shown, everything else downloaded; text as
-     * plain text; never run or sniffed by the browser.
+     * The HTTP response for a file (find()): images of a default type shown, everything else
+     * downloaded (a type staff added always is, whatever its content); text as plain text; never
+     * run or sniffed by the browser.
      */
     public static function response(array $row): Response
     {
         $mime = (string) $row['mime'];
-        $image = in_array($mime, self::IMAGES, true);
         $type = self::TYPES[strtolower((string) pathinfo((string) $row['name'], PATHINFO_EXTENSION))] ?? null;
-        $contentType = $type === 'text' ? 'text/plain; charset=utf-8' : ($image || $mime === 'application/pdf' ? $mime : 'application/octet-stream');
+        $image = $type !== null && in_array($mime, self::IMAGES, true);
+        $contentType = $type === 'text' ? 'text/plain; charset=utf-8' : ($type !== null && ($image || $mime === 'application/pdf') ? $mime : 'application/octet-stream');
         $name = (string) $row['name'];
         $ascii = (string) preg_replace('/[^A-Za-z0-9._()\- ]+/', '_', $name);
 
