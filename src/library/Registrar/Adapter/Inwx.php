@@ -7,9 +7,10 @@ declare(strict_types=1);
  * Based on the INWX adapter for FOSSBilling by insxa (https://github.com/insxa/Inwx-Fossbilling, Apache-2.0) and on the
  * parameters of INWX's own WHMCS module (https://github.com/inwx/WHMCS, MIT). Uses the INWX DomRobot JSON-RPC API
  * (https://www.inwx.com/en/help/apidoc): account.login opens a session (the domrobot cookie) for the other calls; the
- * registrar's test mode uses the OT&E system with an OT&E account. Each registration, transfer and contact change creates
- * an INWX contact for each role's details. .us names ask the nexus questions and .eu names the registrant's EU
- * citizenship on the order form (getDomainFields()), sent as extData.
+ * registrar's test mode uses the OT&E system with an OT&E account. Each registration and transfer creates an INWX contact
+ * for each role's details; a contact change edits the owner's contact in place and creates the other roles' contacts.
+ * .us names ask the nexus questions and .eu names the registrant's EU citizenship on the order form (getDomainFields()),
+ * sent as extData.
  */
 use ClientFence\Mod\Invoice\EuVat;
 use Symfony\Component\Intl\Countries;
@@ -102,7 +103,19 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
-        $this->request('domain.update', ['domain' => $domain->getName()] + $this->handles($domain));
+        // Another owner handle is INWX's owner change (their KB 52): the owner's handle is edited in place (contact.update).
+        $owner = (int) ($this->request('domain.info', ['domain' => $domain->getName()])['registrant'] ?? 0);
+        if ($owner === 0) {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'INWX', ':command' => 'domain.info']);
+        }
+        $current = (array) ($this->request('contact.info', ['id' => $owner])['contact'] ?? []);
+        $c = $this->roleContact($domain, 'registrant');
+        $this->refuseOwnerChange('INWX', (string) ($current['name'] ?? ''), (string) ($current['org'] ?? ''), $c);
+        $this->createContact($c, $owner);
+
+        $handles = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): int => $this->createContact($c), [spl_object_id($c) => $owner]);
+        unset($handles['registrant']);
+        $this->request('domain.update', ['domain' => $domain->getName()] + $handles);
 
         return true;
     }
@@ -346,7 +359,8 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
         return $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): int => $this->createContact($c));
     }
 
-    private function createContact(Registrar_Domain_Contact $c): int
+    /** A new INWX contact, or with $update the details of that existing contact (contact.update: no type, name or org; one street). */
+    private function createContact(Registrar_Domain_Contact $c, int $update = 0): int
     {
         $cc = (string) preg_replace('/\D+/', '', (string) $c->getTelCc());
         $tel = (string) preg_replace('/\D+/', '', (string) $c->getTel());
@@ -355,7 +369,7 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
             $tel = ltrim($tel, '0');
         }
 
-        $id = (int) ($this->request('contact.create', array_filter([
+        $fields = array_filter([
             'type' => 'PERSON',
             'name' => trim($c->getFirstName() . ' ' . $c->getLastName()),
             'org' => (string) $c->getCompany(),
@@ -367,7 +381,18 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
             'cc' => strtoupper((string) $c->getCountry()),
             'email' => (string) $c->getEmail(),
             'voice' => '+' . $cc . '.' . $tel,
-        ], fn (string $value) => $value !== '') + ['extData' => ['PARSE-VOICE' => true]])['id'] ?? 0);
+        ], fn (string $value) => $value !== '') + ['extData' => ['PARSE-VOICE' => true]];
+        if ($update !== 0) {
+            // contact.update documents no street2: address line 2 joins the street when it fits INWX's 64 characters.
+            $street = implode(', ', array_filter([$fields['street'] ?? '', $fields['street2'] ?? '']));
+            $fields['street'] = mb_strlen($street) <= 64 ? $street : ($fields['street'] ?? '');
+            unset($fields['type'], $fields['name'], $fields['org'], $fields['street2']);
+            $this->request('contact.update', ['id' => $update] + $fields);
+
+            return $update;
+        }
+
+        $id = (int) ($this->request('contact.create', $fields)['id'] ?? 0);
         if ($id === 0) {
             throw new Registrar_Exception(':registrar did not return a contact ID.', [':registrar' => 'INWX']);
         }

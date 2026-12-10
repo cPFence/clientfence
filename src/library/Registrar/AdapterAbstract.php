@@ -342,15 +342,15 @@ abstract class Registrar_AdapterAbstract
 
     /**
      * ClientFence: a registrar handle for each role (registrant, admin, tech, billing) from $create(contact), made once
-     * per distinct contact.
+     * per distinct contact. $made gives handles already known (spl_object_id(contact) => handle).
      *
      * @param callable(Registrar_Domain_Contact): (int|string) $create
+     * @param array<int, int|string>                           $made
      *
      * @return array{registrant: int|string, admin: int|string, tech: int|string, billing: int|string}
      */
-    protected function roleHandles(Registrar_Domain $domain, callable $create): array
+    protected function roleHandles(Registrar_Domain $domain, callable $create, array $made = []): array
     {
-        $made = [];
         $handles = [];
         foreach (['registrant', 'admin', 'tech', 'billing'] as $role) {
             $contact = $this->roleContact($domain, $role);
@@ -358,5 +358,18 @@ abstract class Registrar_AdapterAbstract
         }
 
         return $handles;
+    }
+
+    /**
+     * ClientFence core patch (CF-389): a Contact tab save keeps the domain's owner handle and edits it in place, as a new
+     * owner handle is an owner change at many registries; a new owner name or company is refused, as that can be one too.
+     * $name and $company are the owner's at the registrar.
+     */
+    protected function refuseOwnerChange(string $registrar, string $name, string $company, Registrar_Domain_Contact $c): void
+    {
+        $same = static fn (string $a, string $b): bool => mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($a))) === mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($b)));
+        if (!$same($name, $c->getFirstName() . ' ' . $c->getLastName()) || !$same($company, (string) $c->getCompany())) {
+            throw new Registrar_Exception('The domain owner\'s name or company cannot be changed here: at :registrar that can be an owner change with a fee.', [':registrar' => $registrar]);
+        }
     }
 }

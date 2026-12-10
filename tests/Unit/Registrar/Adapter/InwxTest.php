@@ -117,14 +117,15 @@ test('availability: free, taken and premium names', function (): void {
 });
 
 test('contact, name server, lock and privacy changes update the domain', function (): void {
-    $adapter = inwxAdapter(['contact.create' => ['id' => 777]]);
+    $adapter = inwxAdapter(['contact.create' => ['id' => 777], 'domain.info' => ['registrant' => 300], 'contact.info' => ['contact' => ['id' => 300, 'name' => 'Ann Lee', 'org' => '']]]);
     $adapter->modifyContact(inwxDomain());
     $adapter->modifyNs(inwxDomain()->setNs3('ns3.example.net'));
     $adapter->lock(inwxDomain());
     $adapter->disablePrivacyProtection(inwxDomain());
 
-    expect(array_column(array_filter($GLOBALS['inwx_calls'], fn ($c) => $c[0] === 'domain.update'), 1))->toBe([
-        ['domain' => 'example.com', 'registrant' => 777, 'admin' => 777, 'tech' => 777, 'billing' => 777],
+    expect(inwxCall('contact.update')[1]['street'])->toBe('12 Main St')
+        ->and(array_column(array_filter($GLOBALS['inwx_calls'], fn ($c) => $c[0] === 'domain.update'), 1))->toBe([
+        ['domain' => 'example.com', 'admin' => 300, 'tech' => 300, 'billing' => 300],
         ['domain' => 'example.com', 'ns' => ['ns1.example.net', 'ns2.example.net', 'ns3.example.net']],
         ['domain' => 'example.com', 'transferLock' => 1],
         ['domain' => 'example.com', 'extData' => ['WHOIS-PROTECTION' => false]],
@@ -196,4 +197,35 @@ test('with a default contact, admin, tech and billing get their own INWX contact
     expect(array_map(fn (array $call) => $call[1]['email'], $created))->toBe(['ann@example.com', 'domains@host.example'])
         ->and($created[1][1])->toMatchArray(['name' => 'Sam Host', 'org' => 'Host Ltd', 'city' => 'Leeds'])
         ->and(inwxCall('domain.create')[1])->toHaveKeys(['registrant', 'admin', 'tech', 'billing']);
+});
+
+test('a contact change edits the owner\'s INWX contact in place and gives only admin, tech and billing new contacts (CF-389)', function (): void {
+    $reply = ['domain.info' => ['registrant' => 300], 'contact.info' => ['contact' => ['id' => 300, 'name' => 'ann  LEE', 'org' => '']]];
+    $domain = Tests\Helpers\withDefaultContact(inwxDomain());
+    $domain->getContactRegistrar()->setCity('Bath')->setAddress2('Flat 3');
+    inwxAdapter($reply)->modifyContact($domain);
+
+    expect(inwxCall('contact.info')[1])->toBe(['id' => 300])
+        ->and(inwxCall('contact.update')[1])->toMatchArray(['id' => 300, 'street' => '12 Main St, Flat 3', 'city' => 'Bath', 'email' => 'ann@example.com'])->not->toHaveKeys(['name', 'org', 'type', 'street2'])
+        ->and(array_column(array_filter($GLOBALS['inwx_calls'], fn (array $call) => $call[0] === 'contact.create'), 1))->toHaveCount(1)
+        ->and(inwxCall('domain.update')[1])->toBe(['domain' => 'example.com', 'admin' => 501, 'tech' => 501, 'billing' => 501]);
+});
+
+test('a new owner name or company is refused before anything is written (CF-389)', function (string $name, string $org): void {
+    $adapter = inwxAdapter(['domain.info' => ['registrant' => 300], 'contact.info' => ['contact' => ['id' => 300, 'name' => $name, 'org' => $org]]]);
+
+    expect(fn () => $adapter->modifyContact(inwxDomain()))->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at INWX that can be an owner change with a fee.')
+        ->and(array_column($GLOBALS['inwx_calls'], 0))->toBe(['account.login', 'domain.info', 'contact.info']);
+})->with([
+    'another name' => ['Bob Lee', ''],
+    'the company removed' => ['Ann Lee', 'Lee Ltd'],
+]);
+
+test('address line 2 joins the street only when the result fits INWX\'s 64 characters', function (): void {
+    $reply = ['domain.info' => ['registrant' => 300], 'contact.info' => ['contact' => ['id' => 300, 'name' => 'Ann Lee', 'org' => '']]];
+    $domain = inwxDomain();
+    $domain->getContactRegistrar()->setAddress1(str_repeat('a', 50))->setAddress2('Building 7, Floor 3');
+    inwxAdapter($reply)->modifyContact($domain);
+
+    expect(inwxCall('contact.update')[1]['street'])->toBe(str_repeat('a', 50));
 });
