@@ -132,6 +132,22 @@ test('the house number comes from either address line; an address without one is
     expect(fn () => $adapter->registerDomain($domain))->toThrow(Registrar_Exception::class, 'house number');
 });
 
+test('a house number with a slash or hyphen part is the house number (CF-381, GitHub #118)', function (string $line1, string $street, string $number): void {
+    $domain = openproviderDomain();
+    $domain->getContactRegistrar()->setAddress1($line1);
+    openproviderAdapter()->registerDomain($domain);
+
+    expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => $street, 'number' => $number]);
+})->with([
+    'slash letter' => ['Via San Giovanni 29/C', 'Via San Giovanni', '29/C'],
+    'range' => ['12-14 Main St', 'Main St', '12-14'],
+    'range with letters' => ['12a-14b Main St', 'Main St', '12a-14b'],
+    'slash number' => ['Calle Mayor 2/4', 'Calle Mayor', '2/4'],
+    'plain' => ['12 Main St', 'Main St', '12'],
+    'number last' => ['Hauptstr. 12', 'Hauptstr.', '12'],
+    'letter' => ['12A Main St', 'Main St', '12A'],
+]);
+
 test('a contact change makes a new handle and sets it on the domain', function (): void {
     openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB']])->modifyContact(openproviderDomain());
 
