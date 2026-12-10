@@ -40366,3 +40366,16 @@ msgstr "호스팅 서비스의 리전은 여기에서 바꿀 수 없습니다. �
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Spaceship의 API를 통해 Spaceship에서 도메인을 관리합니다. Spaceship API Manager에서 domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read 및 asyncoperations:read 권한으로 API 키를 만드세요. 등록, 이전, 갱신 비용은 Spaceship 계정에 청구됩니다. 여기서 등록하거나 이전한 모든 도메인은 Spaceship 자동 갱신이 꺼져 있습니다. ClientFence는 갱신 청구서가 결제되면 도메인을 갱신합니다. Spaceship에는 테스트 시스템이 없으므로 테스트 모드를 꺼 두세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Slack, Discord, Google Chat 또는 Telegram을 선택하세요."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "직원 알림 벨의 알림을 Slack, Discord, Google Chat 또는 Telegram으로 보냅니다. 발생 즉시 알림과 해당 페이지 링크를 보내며, 각 대상은 체크한 알림을 받습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: 수신 웹훅(https://hooks.slack.com/...). Discord: 채널 웹훅(https://discord.com/api/webhooks/...). Google Chat: 스페이스 웹훅(https://chat.googleapis.com/v1/spaces/...). 암호화되어 보관되며 다시 표시되지 않습니다."

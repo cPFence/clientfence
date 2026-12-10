@@ -36167,3 +36167,16 @@ msgstr "Die Region eines Hosting-Dienstes kann hier nicht geändert werden. Bitt
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Verwaltet Domains bei Spaceship über deren API. Erstellen Sie den API-Schlüssel im Spaceship API Manager mit den Berechtigungen domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read und asyncoperations:read. Registrierungen, Transfers und Verlängerungen werden Ihrem Spaceship-Konto berechnet. Die automatische Verlängerung bei Spaceship ist für jede hier registrierte oder transferierte Domain ausgeschaltet: ClientFence verlängert eine Domain, wenn ihre Verlängerungsrechnung bezahlt ist. Spaceship hat kein Testsystem: Lassen Sie den Testmodus ausgeschaltet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Wählen Sie Slack, Discord, Google Chat oder Telegram."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "Sendet die Benachrichtigungen der Mitarbeiter-Glocke an Slack, Discord, Google Chat oder Telegram: die Meldung und einen Link zur Seite, sofort nach dem Ereignis. Jedes Ziel erhält die für es angekreuzten Benachrichtigungen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: ein eingehender Webhook (https://hooks.slack.com/...). Discord: ein Kanal-Webhook (https://discord.com/api/webhooks/...). Google Chat: ein Gruppenbereich-Webhook (https://chat.googleapis.com/v1/spaces/...). Wird verschlüsselt gespeichert und nie wieder angezeigt."

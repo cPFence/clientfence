@@ -40366,3 +40366,16 @@ msgstr "無法在此更改寄存服務的區域。請聯絡我們。"
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "透過 Spaceship 的 API 管理其上的域名。請在 Spaceship API Manager 中建立 API 金鑰，並授予 domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read 和 asyncoperations:read 權限。註冊、轉移和續期費用會從您的 Spaceship 帳戶扣款。在此註冊或轉移的每個域名，Spaceship 的自動續期都已關閉：ClientFence 會在續期發票付款後為域名續期。Spaceship 沒有測試系統：請保持測試模式關閉。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "請選擇 Slack、Discord、Google Chat 或 Telegram。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "將職員通知鈴的提示發送到 Slack、Discord、Google Chat 或 Telegram：提示及其頁面連結會在發生後立即發送。每個目的地只會收到為其勾選的提示。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack：incoming webhook（https://hooks.slack.com/...）。Discord：頻道 webhook（https://discord.com/api/webhooks/...）。Google Chat：聊天室 webhook（https://chat.googleapis.com/v1/spaces/...）。會加密保存，並不會再顯示。"

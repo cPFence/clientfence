@@ -36176,3 +36176,16 @@ msgstr "De regio van een hostingdienst kan hier niet worden gewijzigd. Neem cont
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Beheert domeinen bij Spaceship via de API. Maak de API-sleutel aan in de Spaceship API Manager met de rechten domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read en asyncoperations:read. Registraties, overdrachten en verlengingen worden in rekening gebracht op uw Spaceship-account. Automatisch verlengen bij Spaceship staat uit voor elk domein dat hier wordt geregistreerd of overgedragen: ClientFence verlengt een domein wanneer de verlengfactuur is betaald. Spaceship heeft geen testsysteem: laat de testmodus uit."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Kies Slack, Discord, Google Chat of Telegram."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "Stuurt de meldingen van de personeelsbel naar Slack, Discord, Google Chat of Telegram: de melding en een link naar de pagina, direct nadat het gebeurt. Elke bestemming krijgt de voor haar aangevinkte meldingen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: een inkomende webhook (https://hooks.slack.com/...). Discord: een kanaalwebhook (https://discord.com/api/webhooks/...). Google Chat: een ruimtewebhook (https://chat.googleapis.com/v1/spaces/...). Versleuteld bewaard en nooit meer getoond."

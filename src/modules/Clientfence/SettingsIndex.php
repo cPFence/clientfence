@@ -48,7 +48,7 @@ final class SettingsIndex
         'activity' => 'audit logs',
         'antispam' => 'captcha reCAPTCHA hCaptcha Turnstile spam bots honeypot block IP ban banned email domain phone blacklist CIDR blocklist denylist tempmail',
         'email' => 'SMTP mail sendmail mailer sender DKIM',
-        'email#tab-chat' => 'Slack Discord Telegram webhook bot chat notifications',
+        'email#tab-chat' => 'Slack Discord Google Chat Telegram webhook bot chat notifications',
         'email#tab-email' => 'Gmail Outlook Microsoft Office 365',
         'email#tab-queue' => 'outbox',
         'invoice' => 'tax VAT invoice number prefix due Xero FreeAgent QuickBooks QBO wallet autopay',

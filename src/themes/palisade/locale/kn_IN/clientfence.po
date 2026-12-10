@@ -40374,3 +40374,16 @@ msgstr "ಹೋಸ್ಟಿಂಗ್ ಸೇವೆಯ ಪ್ರದೇಶವನ್�
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Spaceship ನಲ್ಲಿ ಅದರ API ಮೂಲಕ ಡೊಮೇನ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತದೆ. Spaceship API Manager ನಲ್ಲಿ domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read ಮತ್ತು asyncoperations:read ಅನುಮತಿಗಳೊಂದಿಗೆ API ಕೀ ರಚಿಸಿ. ನೋಂದಣಿ, ವರ್ಗಾವಣೆ ಮತ್ತು ನವೀಕರಣಗಳ ಶುಲ್ಕವನ್ನು ನಿಮ್ಮ Spaceship ಖಾತೆಗೆ ವಿಧಿಸಲಾಗುತ್ತದೆ. ಇಲ್ಲಿ ನೋಂದಾಯಿಸಿದ ಅಥವಾ ವರ್ಗಾಯಿಸಿದ ಪ್ರತಿ ಡೊಮೇನ್‌ಗೆ Spaceship ಸ್ವಯಂ-ನವೀಕರಣ ಆಫ್ ಆಗಿದೆ: ನವೀಕರಣ ಇನ್‌ವಾಯ್ಸ್ ಪಾವತಿಯಾದಾಗ ClientFence ಡೊಮೇನ್ ನವೀಕರಿಸುತ್ತದೆ. Spaceship ನಲ್ಲಿ ಪರೀಕ್ಷಾ ವ್ಯವಸ್ಥೆ ಇಲ್ಲ: ಪರೀಕ್ಷಾ ಮೋಡ್ ಆಫ್ ಇರಿಸಿ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Slack, Discord, Google Chat ಅಥವಾ Telegram ಆಯ್ಕೆಮಾಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "ಸಿಬ್ಬಂದಿ ಗಂಟೆಯ ಎಚ್ಚರಿಕೆಗಳನ್ನು Slack, Discord, Google Chat ಅಥವಾ Telegram ಗೆ ಕಳುಹಿಸುತ್ತದೆ: ಎಚ್ಚರಿಕೆ ಮತ್ತು ಅದರ ಪುಟಕ್ಕೆ ಲಿಂಕ್, ಅದು ಸಂಭವಿಸಿದ ತಕ್ಷಣ. ಪ್ರತಿ ಗಮ್ಯಸ್ಥಾನಕ್ಕೂ ಅದಕ್ಕಾಗಿ ಟಿಕ್ ಮಾಡಿದ ಎಚ್ಚರಿಕೆಗಳು ಬರುತ್ತವೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: ಒಳಬರುವ webhook (https://hooks.slack.com/...). Discord: ಚಾನೆಲ್ webhook (https://discord.com/api/webhooks/...). Google Chat: ಸ್ಪೇಸ್ webhook (https://chat.googleapis.com/v1/spaces/...). ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಇಡಲಾಗುತ್ತದೆ ಮತ್ತು ಮತ್ತೆ ಎಂದಿಗೂ ತೋರಿಸಲಾಗುವುದಿಲ್ಲ."

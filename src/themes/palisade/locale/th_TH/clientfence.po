@@ -34425,3 +34425,16 @@ msgstr "ไม่สามารถเปลี่ยนภูมิภาคข
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "จัดการโดเมนบน Spaceship ผ่าน API ของ Spaceship สร้างคีย์ API ใน Spaceship API Manager ด้วยสิทธิ์ domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read และ asyncoperations:read ค่าจดทะเบียน โอน และต่ออายุจะถูกเรียกเก็บจากบัญชี Spaceship ของคุณ การต่ออายุอัตโนมัติของ Spaceship ปิดอยู่สำหรับทุกโดเมนที่จดทะเบียนหรือโอนที่นี่ ClientFence จะต่ออายุโดเมนเมื่อชำระใบแจ้งหนี้การต่ออายุแล้ว Spaceship ไม่มีระบบทดสอบ ให้ปิดโหมดทดสอบไว้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "เลือก Slack, Discord, Google Chat หรือ Telegram"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "ส่งการแจ้งเตือนของกระดิ่งเจ้าหน้าที่ไปยัง Slack, Discord, Google Chat หรือ Telegram: การแจ้งเตือนและลิงก์ไปยังหน้านั้น ทันทีที่เกิดเหตุการณ์ แต่ละปลายทางจะได้รับการแจ้งเตือนที่ติ๊กไว้สำหรับปลายทางนั้น"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: incoming webhook (https://hooks.slack.com/...) Discord: webhook ของช่อง (https://discord.com/api/webhooks/...) Google Chat: webhook ของพื้นที่ (https://chat.googleapis.com/v1/spaces/...) จัดเก็บแบบเข้ารหัสและจะไม่แสดงอีก"

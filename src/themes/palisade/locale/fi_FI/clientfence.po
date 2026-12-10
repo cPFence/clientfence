@@ -37147,3 +37147,16 @@ msgstr "Hosting-palvelun aluetta ei voi muuttaa tässä. Ota meihin yhteyttä."
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Hallitsee verkkotunnuksia Spaceship-palvelussa sen API-rajapinnan kautta. Luo API-avain Spaceship API Manager -työkalussa oikeuksilla domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read ja asyncoperations:read. Rekisteröinnit, siirrot ja uusinnat veloitetaan Spaceship-tililtäsi. Spaceship-palvelun automaattinen uusinta on pois päältä jokaiselta täällä rekisteröidyltä tai siirretyltä verkkotunnukselta: ClientFence uusii verkkotunnuksen, kun sen uusintalasku on maksettu. Spaceship-palvelussa ei ole testijärjestelmää: pidä testitila pois päältä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Valitse Slack, Discord, Google Chat tai Telegram."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "Lähettää henkilökunnan kellon hälytykset Slackiin, Discordiin, Google Chatiin tai Telegramiin: hälytyksen ja linkin sen sivulle heti tapahtuman jälkeen. Jokainen kohde saa sille valitut hälytykset."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: saapuva webhook (https://hooks.slack.com/...). Discord: kanavan webhook (https://discord.com/api/webhooks/...). Google Chat: tilan webhook (https://chat.googleapis.com/v1/spaces/...). Tallennetaan salattuna eikä näytetä enää."

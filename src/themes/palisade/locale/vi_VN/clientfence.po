@@ -36768,3 +36768,16 @@ msgstr "Không thể đổi vùng của dịch vụ hosting tại đây. Vui lò
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "Manages domains on Spaceship through its API. Create the API key in the Spaceship API Manager with the permissions domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read and asyncoperations:read. Registrations, transfers and renewals are charged to your Spaceship account. Spaceship auto-renewal is off for every domain registered or transferred here: ClientFence renews a domain when its renewal invoice is paid. Spaceship has no test system: keep test mode off."
 msgstr "Quản lý tên miền trên Spaceship qua API của Spaceship. Hãy tạo khóa API trong Spaceship API Manager với các quyền domains:read, domains:write, domains:transfer, domains:billing, contacts:write, contacts:read và asyncoperations:read. Phí đăng ký, chuyển và gia hạn được tính vào tài khoản Spaceship của bạn. Tự động gia hạn của Spaceship bị tắt cho mọi tên miền đăng ký hoặc chuyển tại đây: ClientFence gia hạn tên miền khi hóa đơn gia hạn được thanh toán. Spaceship không có hệ thống thử nghiệm: hãy để chế độ thử nghiệm tắt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Choose Slack, Discord, Google Chat or Telegram."
+msgstr "Chọn Slack, Discord, Google Chat hoặc Telegram."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it."
+msgstr "Gửi các cảnh báo của chuông nhân viên tới Slack, Discord, Google Chat hoặc Telegram: cảnh báo và liên kết đến trang của nó, ngay sau khi sự việc xảy ra. Mỗi đích nhận các cảnh báo được đánh dấu cho nó."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
+msgid "Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again."
+msgstr "Slack: một webhook đến (https://hooks.slack.com/...). Discord: một webhook kênh (https://discord.com/api/webhooks/...). Google Chat: một webhook không gian (https://chat.googleapis.com/v1/spaces/...). Được lưu mã hóa và không hiển thị lại."

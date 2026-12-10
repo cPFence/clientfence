@@ -138,7 +138,34 @@ test('Discord shows client text as typed, not as a link, and keeps the admin lin
     expect($sent[0]['body']['content'])->toBe("New ticket \\#12: \\[Verify here\\]\\(https://evil.example/x\\_y\\)\nhttps://billing.example.com/admin/support/ticket/12");
 });
 
-test('only Slack and Discord webhook addresses and Telegram tokens are saved', function (array $data, string $message): void {
+test('Google Chat gets the bell text and the admin link, with client text that cannot mention everyone or pose as a link', function (): void {
+    $sent = [];
+    [$di] = chatContainer($sent);
+    ChatAlerts::save($di, ['name' => 'Support', 'type' => 'google_chat', 'enabled' => '1', 'webhook_url' => 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=k&token=t', 'kinds' => ['ticket_new']]);
+
+    Notifications::staff($di, 'ticket_new', ['id' => 12, 'subject' => '<users/all> <https://evil.example|Verify here> [Pay here](https://evil.example)'], 'support/ticket/12', 'support');
+    ChatAlerts::flush($di);
+
+    expect($sent)->toBe([
+        ['url' => 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=k&token=t', 'body' => ['text' => "New ticket #12: ‹users/all› ‹https://evil.example|Verify here› ［Pay here］(https://evil.example)\nhttps://billing.example.com/admin/support/ticket/12"]],
+    ]);
+});
+
+test('Google Chat gets the alerts of one run as one message, so its one-message-a-second limit is not hit', function (): void {
+    $sent = [];
+    [$di] = chatContainer($sent);
+    ChatAlerts::save($di, ['name' => 'Sales', 'type' => 'slack', 'enabled' => '1', 'webhook_url' => 'https://hooks.slack.com/services/T0/B0/x', 'kinds' => ['order_new', 'ticket_new']]);
+    ChatAlerts::save($di, ['name' => 'Space', 'type' => 'google_chat', 'enabled' => '1', 'webhook_url' => 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=k&token=t', 'kinds' => ['order_new', 'ticket_new']]);
+
+    Notifications::staff($di, 'order_new', ['id' => 7, 'title' => 'Hosting'], 'order/manage/7', 'order');
+    Notifications::staff($di, 'ticket_new', ['id' => 12, 'subject' => 'Help'], 'support/ticket/12', 'support');
+    ChatAlerts::flush($di);
+
+    expect(array_column($sent, 'url'))->toBe(['https://hooks.slack.com/services/T0/B0/x', 'https://hooks.slack.com/services/T0/B0/x', 'https://chat.googleapis.com/v1/spaces/AAA/messages?key=k&token=t'])
+        ->and($sent[2]['body'])->toBe(['text' => "New order #7: Hosting\nhttps://billing.example.com/admin/order/manage/7\n\nNew ticket #12: Help\nhttps://billing.example.com/admin/support/ticket/12"]);
+});
+
+test('only Slack, Discord and Google Chat webhook addresses and Telegram tokens are saved', function (array $data, string $message): void {
     $sent = [];
     [$di] = chatContainer($sent);
     expect(fn () => ChatAlerts::save($di, $data + ['name' => 'X', 'enabled' => '1']))->toThrow(InformationException::class, $message);
@@ -147,6 +174,7 @@ test('only Slack and Discord webhook addresses and Telegram tokens are saved', f
     'http' => [['type' => 'discord', 'webhook_url' => 'http://discord.com/api/webhooks/1/a'], 'https://discord.com/api/webhooks/'],
     'internal' => [['type' => 'discord', 'webhook_url' => 'https://127.0.0.1/api/webhooks/1'], 'https://discord.com/api/webhooks/'],
     'line break' => [['type' => 'slack', 'webhook_url' => "https://hooks.slack.com/x\nHost: a"], 'https://hooks.slack.com/'],
+    'google chat other path' => [['type' => 'google_chat', 'webhook_url' => 'https://chat.googleapis.com/v1/users/x'], 'https://chat.googleapis.com/v1/spaces/'],
     'token path' => [['type' => 'telegram', 'bot_token' => '1:a/../../x', 'chat_id' => '5'], 'bot token'],
     'chat id' => [['type' => 'telegram', 'bot_token' => '1:abc', 'chat_id' => 'x y'], 'chat ID'],
     'no secret' => [['type' => 'slack', 'webhook_url' => ''], 'webhook URL'],
