@@ -2540,7 +2540,7 @@ a.list-group-item {
   --bf-error: #b42318;
   --bf-tab-on-bg: #{tint(#1b2433)};
   --bf-tab-on: #fff;
-  --bf-tone-0-bg: #{tint(#e4eefd)}; --bf-tone-0: #{tint(#0e48a6)};
+  --bf-tone-0-bg: #e4eefd; --bf-tone-0: #0e48a6;
   --bf-tone-1-bg: #fde8e8; --bf-tone-1: #9b1c1c;
   --bf-tone-2-bg: #ede7fb; --bf-tone-2: #5b21b6;
   --bf-tone-3-bg: #fff0d4; --bf-tone-3: #7a4600;
@@ -2564,7 +2564,7 @@ a.list-group-item {
   --bf-error: #fca5a5;
   --bf-tab-on-bg: #{tint(#e6ebf3)};
   --bf-tab-on: #{tint($navy-900)};
-  --bf-tone-0-bg: #{tint(rgba(91, 157, 255, .18))}; --bf-tone-0: #{tint(#8bbaff)};
+  --bf-tone-0-bg: rgba(91, 157, 255, .18); --bf-tone-0: #8bbaff;
   --bf-tone-1-bg: rgba(248, 113, 113, .16); --bf-tone-1: #fca5a5;
   --bf-tone-2-bg: rgba(167, 139, 250, .18); --bf-tone-2: #c4b5fd;
   --bf-tone-3-bg: rgba(217, 119, 6, .2); --bf-tone-3: #fbbf6b;
@@ -4689,7 +4689,7 @@ body::before {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;
   a { padding: .375rem .75rem; border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; font-size: .875rem; text-decoration: none; transition: background-color .25s, transform .25s var(--pal-ease); }
   a:hover { background: rgba(255, 255, 255, .14); transform: translateY(-1px); }
-  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: var(--bs-link-hover-color); }
+  em { margin-inline-start: .25rem; font-style: normal; font-weight: 500; color: var(--pal-accent-light, #{$link-hover-color-dark}); }
 }
 @keyframes pal-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 // Fill backwards only: a kept transform would trap modals in the card and cancel the hover lift.

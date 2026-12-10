@@ -73,6 +73,9 @@ final class Branding
         if ($color === '#2672e3' && !$cssOk) {
             $color = self::DEFAULT_COLOR;
         }
+        if ($cssOk && $color !== self::DEFAULT_COLOR) {
+            $css = self::current($di, $color, $css);
+        }
 
         return self::$cache[$key] = [
             'color' => $color,
@@ -80,6 +83,32 @@ final class Branding
             'login_style' => in_array($style, self::LOGIN_STYLES, true) ? $style : 'dark',
             'css_url' => $cssOk ? \ClientFence\Site::current($di)->url . $css : null,
         ];
+    }
+
+    /**
+     * The stylesheet for the color as this version writes it: one saved by an earlier version is
+     * written again, so an update reaches custom colors without saving them again. The saved one
+     * stays when the folder cannot be written.
+     */
+    private static function current(\Pimple\Container $di, string $color, string $saved): string
+    {
+        $css = self::css($color);
+        $name = self::DIR . '/brand-' . substr(hash('sha256', $css), 0, 12) . '.css';
+        if ($name === $saved) {
+            return $saved;
+        }
+        try {
+            self::ensureDir();
+            if (file_put_contents(PATH_ROOT . '/' . $name, $css) === false) {
+                return $saved;
+            }
+            $di['mod_service']('system')->setParamValue(self::CSS, $name);
+        } catch (\Throwable) {
+            return $saved;
+        }
+        @unlink(PATH_ROOT . '/' . $saved);
+
+        return $name;
     }
 
     public static function forget(): void

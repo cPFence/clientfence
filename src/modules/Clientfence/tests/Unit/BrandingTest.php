@@ -87,6 +87,33 @@ test('links and accents in dark mode stay readable on the dark surfaces, even fo
         ->toContain("--pal-accent-light: {$p['dark_accent']}");
 })->with(['#0c0b0b', '#e85d04', '#2672e3', '#0e5a7a', '#ffff00']);
 
+test('a stylesheet an earlier version wrote for a custom color is written again for this version', function (): void {
+    $old = Branding::DIR . '/brand-000000000000.css';
+    @mkdir(PATH_ROOT . '/' . Branding::DIR, 0o755, true);
+    file_put_contents(PATH_ROOT . '/' . $old, ':root { --pal-brand: #7c2d12; }');
+    $params = [Branding::COLOR => '#7c2d12', Branding::LOGIN_STYLE => 'dark', Branding::CSS => $old];
+    $di = new Pimple\Container();
+    $system = Mockery::mock();
+    $system->shouldReceive('getParamValue')->andReturnUsing(fn (string $param): string => $params[$param]);
+    $system->shouldReceive('setParamValue')->once()->with(Branding::CSS, Mockery::capture($saved));
+    $di['mod_service'] = $di->protect(fn () => $system);
+    Branding::forget();
+
+    try {
+        $url = Branding::get($di)['css_url'];
+        expect($saved)->not->toBe($old)
+            ->and($url)->toEndWith($saved)
+            ->and(file_get_contents(PATH_ROOT . '/' . $saved))->toBe(Branding::css('#7c2d12'))
+            ->and(is_file(PATH_ROOT . '/' . $old))->toBeFalse();
+    } finally {
+        Branding::forget();
+        @unlink(PATH_ROOT . '/' . $old);
+        if (isset($saved)) {
+            @unlink(PATH_ROOT . '/' . $saved);
+        }
+    }
+});
+
 test('uploaded images are scaled down and saved as PNG', function (): void {
     $png = Branding::toPng(brandingTestImage(2400, 400), 1200, 400, false);
     $info = getimagesizefromstring($png);
