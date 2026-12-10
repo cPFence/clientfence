@@ -172,6 +172,30 @@ test('a refused registration is an error without an account lookup (CF-382)', fu
         ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('GET /domains');
 });
 
+test('a .it company owner is sent with its VAT number; a person, a company without one or another extension is sent without (CF-383, GitHub #120)', function (): void {
+    $adapter = openproviderAdapter();
+    $domain = openproviderDomain('.it');
+    $domain->getContactRegistrar()->setCompany('Rossi Srl')->setVatNumber(' IT01234567890 ');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1])->toMatchArray(['company_name' => 'Rossi Srl', 'vat' => 'IT01234567890']);
+
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setCompany('');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1])->not->toHaveKey('vat');
+
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setCompany('Rossi Srl')->setVatNumber('');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1])->not->toHaveKey('vat');
+
+    $GLOBALS['openprovider_calls'] = [];
+    $com = openproviderDomain('.com');
+    $com->getContactRegistrar()->setCompany('Rossi Srl')->setVatNumber('IT01234567890');
+    $adapter->registerDomain($com);
+    expect(openproviderCall('POST /customers')[1])->not->toHaveKey('vat');
+});
+
 test('a contact change makes a new handle and sets it on the domain', function (): void {
     openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB']])->modifyContact(openproviderDomain());
 

@@ -25,6 +25,8 @@ class Registrar_Domain_Contact implements Stringable
     private $fax_cc;
     private $company;
     private string $company_number = '';
+    // ClientFence core patch (CF-383): the company's VAT number, which some registries require for a company owner.
+    private string $vat_number = '';
     private $address_1;
     private $address_2;
     private $address_3;
@@ -47,6 +49,18 @@ class Registrar_Domain_Contact implements Stringable
     public function setCompanyNumber($company_number)
     {
         $this->company_number = $company_number;
+
+        return $this;
+    }
+
+    public function getVatNumber(): string
+    {
+        return $this->vat_number;
+    }
+
+    public function setVatNumber(string $vat_number): static
+    {
+        $this->vat_number = $vat_number;
 
         return $this;
     }

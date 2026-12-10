@@ -50,7 +50,7 @@ function defaultContactService(array &$params, ?object $adapter = null): Service
     $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
     $clients->shouldReceive('resolveDocumentNumber')->andReturnNull();
     $ann = client(['id' => 7, 'first_name' => 'Ann', 'last_name' => 'Lee', 'email' => 'ann@client.example', 'address_1' => '12 Main St',
-        'city' => 'London', 'postcode' => 'N1 1AA', 'country' => 'GB', 'phone_cc' => '44', 'phone' => '2079460000']);
+        'city' => 'London', 'postcode' => 'N1 1AA', 'country' => 'GB', 'phone_cc' => '44', 'phone' => '2079460000', 'company_vat' => 'GB123456789']);
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('load')->andReturnUsing(static fn (string $type) => $type === 'Client' ? $ann : model(Model_TldRegistrar::class));
     $db->shouldReceive('store')->andReturn(1);
@@ -81,6 +81,7 @@ test('with Use the client\'s details on, the default, all four roles are the cli
     [$domain] = (fn () => $this->_getD($model))->call($service);
 
     expect($domain->getContactRegistrar()->getEmail())->toBe('ann@client.example')
+        ->and($domain->getContactRegistrar()->getVatNumber())->toBe('GB123456789')
         ->and($domain->getContactAdmin())->toBe($domain->getContactRegistrar())
         ->and($domain->getContactTech())->toBe($domain->getContactRegistrar())
         ->and($domain->getContactBilling())->toBe($domain->getContactRegistrar());

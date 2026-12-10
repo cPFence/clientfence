@@ -1249,6 +1249,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $address2 = (string) (empty($model->contact_address2) ? $client->address_2 : $model->contact_address2);
         $birthday = !empty($client->birthday) ? $client->birthday : '';
         $company_number = !empty($client->company_number) ? $client->company_number : '';
+        // ClientFence core patch (CF-383): the client's VAT number goes with the company (Openprovider sends it for a company owner).
+        $vat_number = (string) ($client->company_vat ?? '');
         $document_nr = (string) ($this->di['mod_service']('client')->resolveDocumentNumber($client) ?? '');
 
         $contact = new \Registrar_Domain_Contact();
@@ -1266,6 +1268,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             ->setTelCC($phone_cc)
             ->setCompany($company)
             ->setCompanyNumber($company_number)
+            ->setVatNumber($vat_number)
             ->setAddress1($address1)
             ->setAddress2($address2)
             ->setFax($phone)
