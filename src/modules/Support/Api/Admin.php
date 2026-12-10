@@ -1120,8 +1120,9 @@ class Admin extends \ClientFence\Api\AbstractApi
 
     /**
      * ClientFence: saves how many days sent ticket files are kept (`ticket_files_days`, 0: kept)
-     * and the file types clients and staff may attach (`ticket_file_types`, blank: the default
-     * list), on the Support settings page.
+     * the file types clients and staff may attach (`ticket_file_types`, blank: the default list)
+     * and the files per message and MB per file (`ticket_files_max`, `ticket_file_max_mb`, blank:
+     * the defaults), on the Support settings page.
      */
     public function ticket_files_update($data): bool
     {
@@ -1143,7 +1144,18 @@ class Admin extends \ClientFence\Api\AbstractApi
                 throw new \ClientFence\InformationException('These file types cannot be allowed: :types. Use extensions of letters and digits; pages, scripts, programs and SVG are never allowed.', [':types' => implode(', ', $refused)]);
             }
         }
-        $extension->setConfig(array_merge($config, ['ticket_files_days' => (string) (int) $days, 'ticket_file_types' => $types, 'ext' => 'mod_support']));
+        $limits = [];
+        foreach (['ticket_files_max' => \ClientFence\Mod\Support\TicketFiles::MAX_FILES_LIMIT, 'ticket_file_max_mb' => \ClientFence\Mod\Support\TicketFiles::MAX_MB_LIMIT] as $key => $max) {
+            $limits[$key] = (string) ($config[$key] ?? '');
+            if (array_key_exists($key, $data)) {
+                $value = trim((string) $data[$key]);
+                if ($value !== '' && (!ctype_digit($value) || (int) $value < 1 || (int) $value > $max)) {
+                    throw new \ClientFence\InformationException('Ticket attachments: 1 to :files files per message and 1 to :size MB per file (blank: the defaults).', [':files' => \ClientFence\Mod\Support\TicketFiles::MAX_FILES_LIMIT, ':size' => \ClientFence\Mod\Support\TicketFiles::MAX_MB_LIMIT]);
+                }
+                $limits[$key] = $value === '' ? '' : (string) (int) $value;
+            }
+        }
+        $extension->setConfig(array_merge($config, $limits, ['ticket_files_days' => (string) (int) $days, 'ticket_file_types' => $types, 'ext' => 'mod_support']));
         $di['logger']->info('Support: ticket files are kept for %s days', (int) $days);
 
         return true;

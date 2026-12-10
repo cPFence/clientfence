@@ -38,8 +38,13 @@ final class TicketFiles
 {
     /** Days a sent file is kept by default (setting ticket_files_days, Support settings; 0: kept). */
     public const KEEP_DAYS = 180;
+    /** Files per message and MB per file by default (settings ticket_files_max, ticket_file_max_mb). */
     public const MAX_FILES = 5;
-    public const MAX_BYTES = 10 * 1024 * 1024;
+    public const MAX_MB = 10;
+    public const MAX_BYTES = self::MAX_MB * 1024 * 1024;
+    /** The highest values those settings take. */
+    public const MAX_FILES_LIMIT = 20;
+    public const MAX_MB_LIMIT = 100;
     /** Uploads per login an hour (clients and users; staff UPLOADS_PER_HOUR_STAFF). */
     public const UPLOADS_PER_HOUR = 30;
     public const UPLOADS_PER_HOUR_STAFF = 120;
@@ -77,10 +82,29 @@ final class TicketFiles
         return [
             'extensions' => $extensions,
             'accept' => implode(',', array_map(static fn (string $e): string => '.' . $e, $extensions)),
-            'max_files' => self::MAX_FILES,
-            'max_bytes' => self::MAX_BYTES,
-            'max_mb' => (int) (self::MAX_BYTES / 1024 / 1024),
+            'max_files' => self::maxFiles($di),
+            'max_bytes' => self::maxBytes($di),
+            'max_mb' => intdiv(self::maxBytes($di), 1024 * 1024),
         ];
+    }
+
+    /** Files per message: the "files per message" setting (ticket_files_max), MAX_FILES when blank. */
+    public static function maxFiles(\Pimple\Container $di): int
+    {
+        return self::limit($di, 'ticket_files_max', self::MAX_FILES, self::MAX_FILES_LIMIT);
+    }
+
+    /** Bytes per file: the "largest file" setting (ticket_file_max_mb, in MB), MAX_MB when blank. */
+    public static function maxBytes(\Pimple\Container $di): int
+    {
+        return self::limit($di, 'ticket_file_max_mb', self::MAX_MB, self::MAX_MB_LIMIT) * 1024 * 1024;
+    }
+
+    private static function limit(\Pimple\Container $di, string $key, int $default, int $max): int
+    {
+        $value = trim((string) ($di['mod_config']('support')[$key] ?? ''));
+
+        return ctype_digit($value) && (int) $value >= 1 ? min((int) $value, $max) : $default;
     }
 
     /**
@@ -173,12 +197,15 @@ final class TicketFiles
         if ((int) $db->fetchOne('SELECT COUNT(*) FROM support_ticket_file WHERE uploader_kind = ? AND uploader_id = ? AND created_at > ?', [$kind, $uploaderId, date('Y-m-d H:i:s', time() - 3600)]) >= $perHour) {
             throw new InformationException('You attached many files in the last hour. Please try again later.');
         }
-        if ((int) $db->fetchOne('SELECT COUNT(*) FROM support_ticket_file WHERE session_hash = ? AND message_id IS NULL', [$session]) >= self::MAX_WAITING) {
-            throw new InformationException('Send your message first: at most :count files can wait to be sent.', [':count' => self::MAX_WAITING]);
+        // Room for two messages' worth of files, never less than MAX_WAITING.
+        $waiting = max(self::MAX_WAITING, 2 * self::maxFiles($di));
+        if ((int) $db->fetchOne('SELECT COUNT(*) FROM support_ticket_file WHERE session_hash = ? AND message_id IS NULL', [$session]) >= $waiting) {
+            throw new InformationException('Send your message first: at most :count files can wait to be sent.', [':count' => $waiting]);
         }
         $size = (int) $file->getSize();
-        if ($size <= 0 || $size > self::MAX_BYTES) {
-            throw new InformationException('Each file must be smaller than :size MB.', [':size' => self::MAX_BYTES / 1024 / 1024]);
+        $maxBytes = self::maxBytes($di);
+        if ($size <= 0 || $size > $maxBytes) {
+            throw new InformationException('Each file must be smaller than :size MB.', [':size' => intdiv($maxBytes, 1024 * 1024)]);
         }
         $name = self::cleanName((string) $file->getClientOriginalName());
         $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
@@ -266,7 +293,7 @@ final class TicketFiles
      * Gives the files a ticket form sent (`ticket_files[]` of the request) to the message just
      * saved: the newest client message of the ticket ($staff false) or the newest staff message
      * ($staff true). Only files this browser session uploaded for this client, by the author of
-     * that message, still waiting, at most MAX_FILES. Never fails the message itself.
+     * that message, still waiting, at most maxFiles(). Never fails the message itself.
      */
     public static function attachFromRequest(\Pimple\Container $di, int $ticketId, bool $staff): int
     {
@@ -297,7 +324,7 @@ final class TicketFiles
         $tokens = array_slice(array_values(array_unique(array_filter(array_map(
             static fn ($t): string => is_string($t) && preg_match('/^[a-f0-9]{32}$/', $t) === 1 ? $t : '',
             $tokens
-        )))), 0, self::MAX_FILES);
+        )))), 0, self::maxFiles($di));
         if ($tokens === []) {
             return 0;
         }
@@ -316,7 +343,7 @@ final class TicketFiles
             return 0;
         }
         $already = (int) $db->fetchOne('SELECT COUNT(*) FROM support_ticket_file WHERE message_id = ?', [(int) $message['id']]);
-        $room = max(0, self::MAX_FILES - $already);
+        $room = max(0, self::maxFiles($di) - $already);
         $attached = 0;
         $session = self::sessionHash($di);
         foreach (array_slice($tokens, 0, $room) as $token) {
@@ -338,7 +365,7 @@ final class TicketFiles
 
     /**
      * Attachments of an imported email (MailImport) given to a ticket message, under the same
-     * rules as an upload: at most MAX_FILES files of MAX_BYTES, types from TYPES whose content
+     * rules as an upload: at most maxFiles() files of maxBytes(), types from TYPES whose content
      * fits the name. Guest tickets keep theirs under client 0 (staff see them). Returns the names
      * of the files that were not kept.
      *
@@ -353,12 +380,13 @@ final class TicketFiles
         $db = $di['em']->getConnection();
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $extensions = self::extensions($di);
+        [$maxFiles, $maxBytes] = [self::maxFiles($di), self::maxBytes($di)];
         foreach ($attachments as $attachment) {
             $name = self::cleanName($attachment['name']);
             $size = strlen($attachment['content']);
             $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
             $mime = (string) $finfo->buffer($attachment['content']);
-            if ($kept >= self::MAX_FILES || $size === 0 || $size > self::MAX_BYTES || !self::typeFits($extension, $mime, $extensions)) {
+            if ($kept >= $maxFiles || $size === 0 || $size > $maxBytes || !self::typeFits($extension, $mime, $extensions)) {
                 $skipped[] = $name;
 
                 continue;

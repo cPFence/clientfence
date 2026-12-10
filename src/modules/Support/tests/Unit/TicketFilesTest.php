@@ -195,3 +195,54 @@ test('saving only the days keeps the allowed types; a blank list goes back to th
     $api->ticket_files_update(['ticket_files_days' => '30', 'ticket_file_types' => '']);
     expect($extension->config['ticket_file_types'])->toBe('');
 });
+
+test('ticket files take the files per message and largest file settings, the defaults when blank', function (array $setting, int $files, int $mb): void {
+    $di = container();
+    $di['mod_config'] = $di->protect(fn (string $name): array => $setting);
+
+    expect(TicketFiles::rules($di))->toMatchArray(['max_files' => $files, 'max_bytes' => $mb * 1024 * 1024, 'max_mb' => $mb]);
+})->with([
+    'not set' => [[], 5, 10],
+    'blank' => [['ticket_files_max' => '', 'ticket_file_max_mb' => ''], 5, 10],
+    'set' => [['ticket_files_max' => '8', 'ticket_file_max_mb' => '25'], 8, 25],
+    'over the highest value' => [['ticket_files_max' => '50', 'ticket_file_max_mb' => '500'], 20, 100],
+    'zero or not a number' => [['ticket_files_max' => '0', 'ticket_file_max_mb' => 'x'], 5, 10],
+]);
+
+test('saving the limits checks their range; blank goes back to the defaults; left out keeps them', function (): void {
+    $di = container();
+    $extension = new class {
+        public array $config = ['ticket_files_max' => '8', 'ticket_file_max_mb' => '25', 'ticket_files_days' => '180'];
+
+        public function hasManagePermission(): void
+        {
+        }
+
+        public function getConfig(): array
+        {
+            return $this->config;
+        }
+
+        public function setConfig(array $data): void
+        {
+            $this->config = $data;
+        }
+    };
+    $di['mod_service'] = $di->protect(static fn (string $name): object => $extension);
+    $di['logger'] = new class {
+        public function info(string $message, mixed ...$args): void
+        {
+        }
+    };
+    $api = new ClientFence\Mod\Support\Api\Admin();
+    $api->setDi($di);
+
+    $api->ticket_files_update(['ticket_files_days' => '30']);
+    expect($extension->config)->toMatchArray(['ticket_files_max' => '8', 'ticket_file_max_mb' => '25']);
+    $api->ticket_files_update(['ticket_files_days' => '30', 'ticket_files_max' => ' 12 ', 'ticket_file_max_mb' => '']);
+    expect($extension->config)->toMatchArray(['ticket_files_max' => '12', 'ticket_file_max_mb' => '']);
+    foreach ([['ticket_files_max' => '21'], ['ticket_files_max' => '0'], ['ticket_file_max_mb' => '101'], ['ticket_file_max_mb' => '2.5']] as $bad) {
+        expect(fn () => $api->ticket_files_update(['ticket_files_days' => '30'] + $bad))->toThrow(ClientFence\InformationException::class, 'files per message');
+    }
+    expect($extension->config)->toMatchArray(['ticket_files_max' => '12', 'ticket_file_max_mb' => '']);
+});

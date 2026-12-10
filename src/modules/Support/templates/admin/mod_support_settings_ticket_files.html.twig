@@ -10,7 +10,7 @@
 	<form method="post" action="{{ 'support/ticket_files_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
 		<div class="clientfence-settings-intro">
 			<h3>{{ 'Ticket attachments'|trans }}</h3>
-			<p>{{ 'Clients, their authorized users and staff can attach up to 5 files of 10 MB to a ticket message, of the types allowed below. Staff can remove a file from the ticket page.'|trans }}</p>
+			<p>{{ 'Clients, their authorized users and staff can attach files to a ticket message, of the number, size and types set below. Staff can remove a file from the ticket page.'|trans }}</p>
 		</div>
 		<div class="clientfence-setting clientfence-setting-row">
 			<div class="clientfence-setting-label">
@@ -19,6 +19,30 @@
 			</div>
 			<div class="clientfence-setting-control">
 				<input class="form-control" type="text" id="ticket_file_types" name="ticket_file_types" value="{{ files.ticket_file_types|default('') }}" placeholder="{{ default_types }}" dir="ltr" autocomplete="off" spellcheck="false">
+			</div>
+		</div>
+		<div class="clientfence-setting clientfence-setting-row">
+			<div class="clientfence-setting-label">
+				<label class="form-label" for="ticket_files_max">{{ 'Files per message'|trans }}</label>
+				<div class="clientfence-setting-hint">{{ 'Blank: :default. At most :max.'|trans({ ':default': constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_FILES'), ':max': constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_FILES_LIMIT') }) }}</div>
+			</div>
+			<div class="clientfence-setting-control">
+				<div class="input-group">
+					<input class="form-control" type="number" min="1" max="{{ constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_FILES_LIMIT') }}" id="ticket_files_max" name="ticket_files_max" value="{{ files.ticket_files_max|default('') }}" placeholder="{{ constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_FILES') }}">
+					<span class="input-group-text">{{ 'files'|trans }}</span>
+				</div>
+			</div>
+		</div>
+		<div class="clientfence-setting clientfence-setting-row">
+			<div class="clientfence-setting-label">
+				<label class="form-label" for="ticket_file_max_mb">{{ 'Largest file'|trans }}</label>
+				<div class="clientfence-setting-hint">{{ "Blank: :default MB. At most :max MB. PHP's upload_max_filesize and post_max_size must allow it too."|trans({ ':default': constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_MB'), ':max': constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_MB_LIMIT') }) }}</div>
+			</div>
+			<div class="clientfence-setting-control">
+				<div class="input-group">
+					<input class="form-control" type="number" min="1" max="{{ constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_MB_LIMIT') }}" id="ticket_file_max_mb" name="ticket_file_max_mb" value="{{ files.ticket_file_max_mb|default('') }}" placeholder="{{ constant('ClientFence\\Mod\\Support\\TicketFiles::MAX_MB') }}">
+					<span class="input-group-text">{{ 'MB'|trans }}</span>
+				</div>
 			</div>
 		</div>
 		<div class="clientfence-setting clientfence-setting-row">
