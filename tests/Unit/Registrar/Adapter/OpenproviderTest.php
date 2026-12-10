@@ -21,6 +21,9 @@ function openproviderAdapter(array $replies = []): Registrar_Adapter_Openprovide
         $GLOBALS['openprovider_calls'][] = [$method . ' ' . $path, $method === 'GET' ? $query : $body, $url, $options['normalized_headers']['authorization'][0] ?? ''];
         $reply = $replies[$method . ' ' . $path] ?? [];
         $reply = $reply instanceof Closure ? $reply($url) : $reply;
+        if ($reply instanceof MockResponse) {
+            return $reply;
+        }
 
         return new MockResponse((string) json_encode(isset($reply['code']) ? $reply : ['code' => 0, 'desc' => '', 'data' => $reply]), ['http_code' => isset($reply['code']) ? 500 : 200]);
     });
@@ -92,6 +95,20 @@ test('a refused request is a registrar error with Openprovider\'s reason', funct
 
     expect(fn () => $adapter->renewDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Insufficient balance');
     expect(openproviderCall('GET /domains')[1])->toMatchArray(['full_name' => 'example.com']);
+});
+
+test('a registration whose reply is lost counts when the domain is in the account; a refusal is never looked up', function (): void {
+    $lost = fn (): MockResponse => new MockResponse('', ['error' => 'Idle timeout reached']);
+
+    expect(openproviderAdapter(['POST /domains' => $lost])->registerDomain(openproviderDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'POST /customers', 'POST /domains', 'GET /domains']);
+
+    $adapter = openproviderAdapter(['POST /domains' => $lost, 'GET /domains' => ['results' => []]]);
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Could not reach');
+
+    $adapter = openproviderAdapter(['POST /domains' => ['code' => 346, 'desc' => 'Domain already exists']]);
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Domain already exists')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('GET /domains');
 });
 
 test('a failed login stops before any other call', function (): void {

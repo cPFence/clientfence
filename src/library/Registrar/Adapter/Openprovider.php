@@ -26,6 +26,9 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     private ?string $token = null;
 
+    /** True when the last request got no reply at all (connection or timeout), as opposed to a refusal. */
+    private bool $unreachable = false;
+
     public function __construct($options)
     {
         if (empty($options['username']) || empty($options['password'])) {
@@ -160,14 +163,29 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function registerDomain(Registrar_Domain $domain): bool
     {
-        $this->request('POST', '/domains', [
-            'domain' => $this->name($domain),
-            'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
-            'unit' => 'y',
-            'autorenew' => 'off',
-            'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
-            'name_servers' => $this->nameservers($domain),
-        ] + $this->handles($domain));
+        try {
+            $this->request('POST', '/domains', [
+                'domain' => $this->name($domain),
+                'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
+                'unit' => 'y',
+                'autorenew' => 'off',
+                'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
+                'name_servers' => $this->nameservers($domain),
+            ] + $this->handles($domain));
+        } catch (Registrar_Exception $e) {
+            // A reply lost on the way (a timeout) can hide a registration Openprovider made: a domain now in the account is
+            // registered, and a retry would only be refused as taken. A refusal Openprovider sent is never looked up.
+            if (!$this->unreachable) {
+                throw $e;
+            }
+
+            try {
+                $this->domainId($domain);
+            } catch (Registrar_Exception) {
+                throw $e;
+            }
+            $this->getLog()->info(sprintf('%s is in the Openprovider account although its registration reply was lost.', $domain->getName()));
+        }
 
         return true;
     }
@@ -262,9 +280,12 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         }
         $options[$method === 'GET' ? 'query' : 'json'] = $body;
 
+        $this->unreachable = false;
+
         try {
             $content = $this->getHttpClient()->request($method, ($this->_testMode ? self::SANDBOX_URL : self::LIVE_URL) . $path, $options)->getContent(false);
         } catch (ExceptionInterface $e) {
+            $this->unreachable = true;
             $this->getLog()->err('Openprovider ' . $method . ' ' . $path . ' HTTP error: ' . $e->getMessage());
 
             throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Openprovider', ':error' => $path]);
