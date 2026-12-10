@@ -128,6 +128,16 @@ test('the house number comes from either address line; an address without one is
     $adapter->registerDomain($domain);
     expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Main St, Suite 200', 'number' => '123']);
 
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setAddress1('Via San Giovanni 29/C')->setAddress2('');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Via San Giovanni', 'number' => '29/C']);
+
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setAddress1('12-14 Main St');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Main St', 'number' => '12-14']);
+
     $domain->getContactRegistrar()->setAddress1('Rose Cottage')->setAddress2('High Street');
     expect(fn () => $adapter->registerDomain($domain))->toThrow(Registrar_Exception::class, 'house number');
 });

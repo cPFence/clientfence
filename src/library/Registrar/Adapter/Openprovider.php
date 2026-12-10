@@ -339,7 +339,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             $tel = ltrim($tel, '0');
         }
         // Openprovider requires the house number apart: the last one in line 1 ("12 Main St", "Hauptstr. 12"), else in line 2.
-        $pattern = '/^(.*)(?<!\S)(\d+[[:alpha:]]?)(?!\S)(.*)$/su';
+        // A number may carry a slash or a range ("Via Roma 29/C", "12-14 Main St").
+        $pattern = '/^(.*)(?<!\S)(\d+[[:alpha:]]?(?:[\/-][[:alnum:]]+)?)(?!\S)(.*)$/su';
         [$line1, $line2] = [trim((string) $c->getAddress1()), trim((string) $c->getAddress2())];
         if (preg_match($pattern, $line1, $m)) {
             $m[3] .= $line2 === '' ? '' : ', ' . $line2;
