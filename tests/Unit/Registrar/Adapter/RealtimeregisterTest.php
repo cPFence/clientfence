@@ -117,10 +117,17 @@ test('renew, name servers, privacy and lock send the documented bodies', functio
         ]);
 });
 
-test('a contact change replaces the admin, billing and tech contacts and removes the old ones', function (): void {
-    $adapter = realtimeregisterAdapter(['GET /domains/example.com' => [200, ['domainName' => 'example.com', 'registrant' => 'reg-1',
+/** The registrant reg-1 of example.com, whose name and organization are $owner. */
+function realtimeregisterOwner(array $owner): array
+{
+    return ['GET /domains/example.com' => [200, ['domainName' => 'example.com', 'registrant' => 'reg-1',
         'contacts' => [['role' => 'ADMIN', 'handle' => 'old-admin'], ['role' => 'TECH', 'handle' => 'old-tech']]]],
-        'DELETE /customers/acme/contacts/old-tech' => [400, ['type' => 'ObjectStatusProhibitsOperation', 'message' => 'Contact in use']]]);
+        'GET /customers/acme/contacts/reg-1' => [200, $owner + ['customer' => 'acme', 'handle' => 'reg-1', 'city' => 'Leeds']]];
+}
+
+test('a contact change replaces the admin, billing and tech contacts and removes the old ones', function (): void {
+    $adapter = realtimeregisterAdapter(realtimeregisterOwner(['name' => 'Ann Lee', 'organization' => 'Acme Ltd'])
+        + ['DELETE /customers/acme/contacts/old-tech' => [400, ['type' => 'ObjectStatusProhibitsOperation', 'message' => 'Contact in use']]]);
 
     expect($adapter->modifyContact(realtimeregisterDomain()))->toBeTrue()
         ->and(realtimeregisterCalls('POST /customers/acme/contacts/*'))->toHaveCount(3)
@@ -237,3 +244,23 @@ test('with a default contact, the admin, billing and tech contacts are made from
         ->and($contacts[1][1])->toMatchArray(['name' => 'Sam Host', 'city' => 'Leeds', 'voice' => '+44.1134960000'])
         ->and($contacts[1][1])->not->toHaveKey('organization');
 });
+
+test('a contact change updates the registrant\'s details in place, keeping its handle, name and organization (CF-394)', function (): void {
+    $adapter = realtimeregisterAdapter(realtimeregisterOwner(['name' => 'ANN LEE', 'organization' => 'acme ltd']));
+
+    expect($adapter->modifyContact(realtimeregisterDomain()))->toBeTrue()
+        ->and(realtimeregisterCalls('POST /customers/acme/contacts/reg-1/update')[0][1])->toBe(['addressLine' => ['1 Main St'], 'postalCode' => 'N1 1AA', 'city' => 'London',
+            'country' => 'GB', 'email' => 'ann@example.com', 'voice' => '+44.2079460000'])
+        ->and(realtimeregisterCalls('POST /domains/example.com/update')[0][1])->not->toHaveKey('registrant');
+});
+
+test('a new owner name or company is refused at Realtime Register before anything is written (CF-394)', function (array $owner): void {
+    $adapter = realtimeregisterAdapter(realtimeregisterOwner($owner));
+
+    expect(fn () => $adapter->modifyContact(realtimeregisterDomain()))
+        ->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at Realtime Register that can be an owner change with a fee.')
+        ->and(array_column($GLOBALS['realtimeregister_calls'], 0))->toBe(['GET /domains/example.com', 'GET /customers/acme/contacts/reg-1']);
+})->with([
+    'another name' => [['name' => 'Ann Smith', 'organization' => 'Acme Ltd']],
+    'another company' => [['name' => 'Ann Lee', 'organization' => 'Other Ltd']],
+]);

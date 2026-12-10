@@ -7,8 +7,9 @@ declare(strict_types=1);
  * Uses the Realtime Register REST API v2 (https://dm.realtimeregister.com/docs/api): https://api.yoursrs.com with the
  * header "Authorization: ApiKey <key>"; the registrar's test mode uses the OT&E system (https://api.yoursrs-ote.com)
  * with an OT&E key. Each registration and transfer creates new contacts (registrant, admin, billing, tech) under the
- * customer handle; a contact change replaces the admin, billing and tech contacts. The order form asks for the registry
- * properties of .us, .eu, .ca, .uk and .fr names (getDomainFields()), added to the registrant contact.
+ * customer handle; a contact change updates the registrant contact in place and replaces the admin, billing and tech
+ * contacts. The order form asks for the registry properties of .us, .eu, .ca, .uk and .fr names (getDomainFields()),
+ * added to the registrant contact.
  */
 use ClientFence\Mod\Invoice\EuVat;
 use Symfony\Component\Intl\Countries;
@@ -171,8 +172,19 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
-        // The registrant stays: changing it can start the registry's owner-change approval.
-        $old = $this->request('GET', $this->domainPath($domain))['contacts'] ?? [];
+        // The registrant handle stays (another one can start the registry's owner-change approval): its details are
+        // updated in place, a new name or company refused.
+        $info = $this->request('GET', $this->domainPath($domain));
+        $old = $info['contacts'] ?? [];
+        $owner = trim((string) ($info['registrant'] ?? ''));
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Realtime Register', ':command' => 'domains/get']);
+        }
+        $path = $this->customerPath('/contacts/' . rawurlencode($owner));
+        $current = $this->request('GET', $path);
+        $c = $this->roleContact($domain, 'registrant');
+        $this->refuseOwnerChange('Realtime Register', (string) ($current['name'] ?? ''), (string) ($current['organization'] ?? ''), $c);
+        $this->request('POST', $path . '/update', array_diff_key($this->contact($c), ['name' => true, 'organization' => true]));
         $handles = $this->contacts($domain, ['ADMIN', 'BILLING', 'TECH']);
         $this->request('POST', $this->domainPath($domain) . '/update', ['contacts' => $this->roles($handles)]);
         foreach (is_array($old) ? $old : [] as $contact) {
