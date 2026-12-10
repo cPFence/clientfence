@@ -118,15 +118,38 @@ test('name servers, lock and privacy go by the domain ID', function (): void {
         ->and(connectresellerCall('ManageDomainPrivacyProtection')[1])->toMatchArray(['domainNameId' => '77', 'iswhoisprotected' => 'false']);
 });
 
-test('a contact change makes a new contact for this domain and sets it for all four roles', function (): void {
-    $adapter = connectresellerAdapter(['AddRegistrantContact' => connectresellerReply(200, null, 'Contact added', 3456)]);
+/** ViewDomain with the owner's contact 900, whose details are $owner. */
+function connectresellerOwnerReplies(array $owner): array
+{
+    return [
+        'ViewDomain' => connectresellerReply(200, ['domainNameId' => 77, 'websiteName' => 'example.com', 'customerId' => 501, 'registrantContactId' => 900]),
+        'ViewRegistrant' => connectresellerReply(200, $owner + ['emailaddress' => 'old@example.com', 'clientId' => 501]),
+        'AddRegistrantContact' => connectresellerReply(200, null, 'Contact added', 3456),
+    ];
+}
+
+test('a contact change edits the owner\'s contact in place and keeps it for all four roles (CF-391)', function (): void {
+    $adapter = connectresellerAdapter(connectresellerOwnerReplies(['Name' => 'ann lee', 'companyName' => 'NA']));
     $adapter->modifyContact(connectresellerDomain());
 
-    expect(array_column($GLOBALS['connectreseller_calls'], 0))->toBe(['ViewDomain', 'AddRegistrantContact', 'updatecontact'])
-        ->and(connectresellerCall('AddRegistrantContact')[1])->toMatchArray(['Name' => 'Ann Lee', 'EmailAddress' => 'ann@example.com', 'Address' => '1 Main St, Flat 2', 'Id' => '501'])
+    expect(array_column($GLOBALS['connectreseller_calls'], 0))->toBe(['ViewDomain', 'ViewRegistrant', 'ModifyRegistrantContact', 'updatecontact'])
+        ->and(connectresellerCall('ViewRegistrant')[1])->toMatchArray(['RegistrantContactId' => '900'])
+        ->and(connectresellerCall('ModifyRegistrantContact')[1])->toMatchArray(['RegistrantContactId' => '900', 'Name' => 'ann lee', 'CompanyName' => 'NA',
+            'EmailAddress' => 'ann@example.com', 'Address' => '1 Main St, Flat 2'])
         ->and(connectresellerCall('updatecontact')[1])->toMatchArray(['domainNameId' => '77', 'websiteName' => 'example.com',
-            'registrantContactId' => '3456', 'adminContactId' => '3456', 'technicalContactId' => '3456', 'billingContactId' => '3456']);
+            'registrantContactId' => '900', 'adminContactId' => '900', 'technicalContactId' => '900', 'billingContactId' => '900']);
 });
+
+test('a new owner name or company is refused at ConnectReseller before anything is written (CF-391)', function (array $owner): void {
+    $adapter = connectresellerAdapter(connectresellerOwnerReplies($owner));
+
+    expect(fn () => $adapter->modifyContact(connectresellerDomain()))
+        ->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at ConnectReseller that can be an owner change with a fee.')
+        ->and(array_column($GLOBALS['connectreseller_calls'], 0))->toBe(['ViewDomain', 'ViewRegistrant']);
+})->with([
+    'another name' => [['Name' => 'Bob Lee', 'companyName' => 'NA']],
+    'another company' => [['Name' => 'Ann Lee', 'companyName' => 'Lee Ltd']],
+]);
 
 test('domain details and the transfer code come from ViewDomain', function (): void {
     $adapter = connectresellerAdapter(['ViewDomain' => connectresellerReply(200, [
@@ -241,11 +264,10 @@ test('the transfer status maps syncTransfer\'s status: completed, cancelled or r
     'unknown' => ['In Process', Registrar_TransferStatus::PENDING],
 ]);
 
-test('a contact change with a default contact adds it as a second contact for admin, tech and billing (CF-240)', function (): void {
-    connectresellerAdapter(['AddRegistrantContact' => connectresellerReply(200, null, 'Contact added', 3456)])->modifyContact(Tests\Helpers\withDefaultContact(connectresellerDomain()));
-    $added = array_values(array_filter($GLOBALS['connectreseller_calls'], fn (array $call) => $call[0] === 'AddRegistrantContact'));
+test('a contact change with a default contact adds it as a new contact for admin, tech and billing (CF-240)', function (): void {
+    connectresellerAdapter(connectresellerOwnerReplies(['Name' => 'Ann Lee', 'companyName' => 'NA']))->modifyContact(Tests\Helpers\withDefaultContact(connectresellerDomain()));
 
-    expect(array_column($GLOBALS['connectreseller_calls'], 0))->toBe(['ViewDomain', 'AddRegistrantContact', 'AddRegistrantContact', 'updatecontact'])
-        ->and([$added[0][1]['EmailAddress'], $added[1][1]['EmailAddress'], $added[1][1]['CompanyName']])->toBe(['ann@example.com', 'domains@host.example', 'Host Ltd'])
-        ->and(connectresellerCall('updatecontact')[1])->toHaveKeys(['registrantContactId', 'adminContactId', 'technicalContactId', 'billingContactId']);
+    expect(array_column($GLOBALS['connectreseller_calls'], 0))->toBe(['ViewDomain', 'ViewRegistrant', 'ModifyRegistrantContact', 'AddRegistrantContact', 'updatecontact'])
+        ->and(connectresellerCall('AddRegistrantContact')[1])->toMatchArray(['EmailAddress' => 'domains@host.example', 'CompanyName' => 'Host Ltd', 'Id' => '501'])
+        ->and(connectresellerCall('updatecontact')[1])->toMatchArray(['registrantContactId' => '900', 'adminContactId' => '3456', 'technicalContactId' => '3456', 'billingContactId' => '3456']);
 });

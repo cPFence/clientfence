@@ -91,7 +91,19 @@ class Registrar_Adapter_Connectreseller extends Registrar_AdapterAbstract implem
     public function modifyContact(Registrar_Domain $domain): bool
     {
         $info = $this->info($domain);
-        // New contacts for this domain only: changing the current one would also change the customer's other domains.
+        // A new registrant contact can be an owner change at the registry, so the owner's contact is edited in place
+        // (ModifyRegistrantContact); a contact the customer's other domains share changes for them too.
+        $owner = (string) ($info['registrantContactId'] ?? '');
+        if ($owner === '' || $owner === '0') {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'ConnectReseller', ':command' => 'ViewDomain']);
+        }
+        $current = (array) ($this->request('ViewRegistrant', ['RegistrantContactId' => $owner])['responseData'] ?? []);
+        $company = (string) ($current['companyName'] ?? '');
+        $c = $this->roleContact($domain, 'registrant');
+        $this->refuseOwnerChange('ConnectReseller', (string) ($current['Name'] ?? ''), $company === 'NA' ? '' : $company, $c);
+        $this->request('ModifyRegistrantContact', ['Name' => (string) ($current['Name'] ?? ''), 'CompanyName' => $company] + $this->contact($c) + ['RegistrantContactId' => $owner]);
+
+        // Admin, tech and billing: new contacts for this domain only, as before.
         $ids = $this->roleHandles($domain, function (Registrar_Domain_Contact $c) use ($info): string {
             $id = (string) ($this->request('AddRegistrantContact', $this->contact($c) + ['Id' => $info['customerId'] ?? ''])['responseMsg']['id'] ?? '');
             if ($id === '' || $id === '0') {
@@ -99,7 +111,7 @@ class Registrar_Adapter_Connectreseller extends Registrar_AdapterAbstract implem
             }
 
             return $id;
-        });
+        }, [spl_object_id($c) => $owner]);
         $this->request('updatecontact', ['domainNameId' => $info['domainNameId'], 'websiteName' => $domain->getName(),
             'registrantContactId' => $ids['registrant'], 'adminContactId' => $ids['admin'], 'technicalContactId' => $ids['tech'], 'billingContactId' => $ids['billing']]);
 
