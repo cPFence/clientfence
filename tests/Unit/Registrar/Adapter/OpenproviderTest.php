@@ -244,6 +244,32 @@ test('domain details, the transfer code, and a domain missing from the account',
     expect(fn () => openproviderAdapter(['GET /domains' => ['results' => []]])->unlock(openproviderDomain()))->toThrow(Registrar_Exception::class, 'not found');
 });
 
+test('the transfer code asks for the external code; an empty one is reset once and read again (CF-385, GitHub #124)', function (): void {
+    $reads = 0;
+    $adapter = openproviderAdapter(['GET /domains/42/authcode' => function () use (&$reads): array {
+        return ['auth_code' => ++$reads === 1 ? '' : 'New#Code1'];
+    }]);
+
+    expect($adapter->getEpp(openproviderDomain()))->toBe('New#Code1')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42/authcode', 'POST /domains/42/authcode/reset', 'GET /domains/42/authcode'])
+        ->and(openproviderCall('GET /domains/42/authcode')[1])->toBe(['auth_code_type' => 'external'])
+        ->and(openproviderCall('POST /domains/42/authcode/reset')[1])->toBe(['id' => 42, 'auth_code_type' => 'external']);
+});
+
+test('a refused reset leaves the code empty, as for an extension without codes (CF-385)', function (): void {
+    $adapter = openproviderAdapter(['GET /domains/42/authcode' => ['auth_code' => ''], 'POST /domains/42/authcode/reset' => ['code' => 399, 'desc' => 'Not supported']]);
+
+    expect($adapter->getEpp(openproviderDomain()))->toBe('')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42/authcode', 'POST /domains/42/authcode/reset']);
+});
+
+test('a failed transfer code read is an error without a reset (CF-385)', function (): void {
+    $adapter = openproviderAdapter(['GET /domains/42/authcode' => ['code' => 320, 'desc' => 'Domain is locked']]);
+
+    expect(fn () => $adapter->getEpp(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Domain is locked')
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('POST /domains/42/authcode/reset');
+});
+
 test('test mode uses the sandbox; a cancel sends nothing', function (): void {
     $adapter = openproviderAdapter();
     $adapter->enableTestMode();

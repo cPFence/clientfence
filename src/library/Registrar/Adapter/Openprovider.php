@@ -178,7 +178,21 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function getEpp(Registrar_Domain $domain): string
     {
-        return (string) ($this->request('GET', '/domains/' . $this->domainId($domain) . '/authcode')['auth_code'] ?? '');
+        $id = $this->domainId($domain);
+        $read = fn (): string => (string) ($this->request('GET', '/domains/' . $id . '/authcode', ['auth_code_type' => 'external'])['auth_code'] ?? '');
+        $code = $read();
+        // An empty code means none is set yet: a reset makes one (GitHub #124). Extensions without codes (.uk) refuse
+        // the reset: the empty code then stands, as before.
+        if ($code === '') {
+            try {
+                $this->request('POST', '/domains/' . $id . '/authcode/reset', ['id' => $id, 'auth_code_type' => 'external']);
+            } catch (Registrar_Exception) {
+                return '';
+            }
+            $code = $read();
+        }
+
+        return $code;
     }
 
     public function registerDomain(Registrar_Domain $domain): bool
