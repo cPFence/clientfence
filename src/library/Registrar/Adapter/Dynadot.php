@@ -8,9 +8,9 @@ declare(strict_types=1);
  * GET https://api.dynadot.com/api3.json?key=...&command=...
  * The registrar's test mode switches to api-sandbox.dynadot.com with the sandbox key.
  *
- * Dynadot keeps WHOIS data as reusable contact records, so registrations and contact
- * changes create a contact for each role (the registrant, and the admin, technical and
- * billing contacts). Dynadot only accepts name servers that exist in the account, so the adapter
+ * Dynadot keeps WHOIS data as reusable contact records, so registrations create a contact
+ * for each role (the registrant, and the admin, technical and billing contacts); a contact
+ * change edits the registrant's record in place and creates the other roles' records. Dynadot only accepts name servers that exist in the account, so the adapter
  * adds them first.
  *
  * Install: copy to library/Registrar/Adapter/Dynadot.php in the FOSSBilling root.
@@ -114,7 +114,17 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
 
     public function modifyContact(Registrar_Domain $domain): bool
     {
-        $this->request('set_whois', ['domain' => $domain->getName()] + $this->contactIds($domain));
+        // A new registrant contact can be an owner change at the registry: the owner's contact is edited in place (edit_contact).
+        $owner = (string) ($this->request('domain_info', ['domain' => $domain->getName()])['DomainInfo']['Whois']['Registrant']['ContactId'] ?? '');
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Dynadot', ':command' => 'domain_info']);
+        }
+        $current = (array) ($this->request('get_contact', ['contact_id' => $owner])['GetContact'] ?? []);
+        $c = $this->roleContact($domain, 'registrant');
+        $this->refuseOwnerChange('Dynadot', (string) ($current['Name'] ?? ''), (string) ($current['Organization'] ?? ''), $c);
+        $this->createContact($c, $owner, $current);
+
+        $this->request('set_whois', ['domain' => $domain->getName()] + $this->contactIds($domain, [spl_object_id($c) => $owner]));
 
         return true;
     }
@@ -443,18 +453,19 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
         }
     }
 
-    /** A Dynadot contact record for each role, one per distinct contact. */
-    private function contactIds(Registrar_Domain $domain): array
+    /** A Dynadot contact record for each role, one per distinct contact; $made gives the IDs already known. */
+    private function contactIds(Registrar_Domain $domain, array $made = []): array
     {
-        $ids = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): string => $this->createContact($c));
+        $ids = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): string => $this->createContact($c), $made);
 
         return ['registrant_contact' => $ids['registrant'], 'admin_contact' => $ids['admin'], 'technical_contact' => $ids['tech'], 'billing_contact' => $ids['billing']];
     }
 
     /**
-     * Creates a Dynadot contact record and returns its ID.
+     * Creates a Dynadot contact record and returns its ID, or with $edit edits that record, keeping the name and
+     * organization of $current (its get_contact reply).
      */
-    private function createContact(Registrar_Domain_Contact $c): string
+    private function createContact(Registrar_Domain_Contact $c, string $edit = '', array $current = []): string
     {
         $name = trim($c->getFirstName() . ' ' . $c->getLastName());
         $params = [
@@ -477,6 +488,13 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
             if (trim((string) $params[$field]) === '') {
                 throw new Registrar_Exception('The registrant contact is missing the :field field', [':field' => $field]);
             }
+        }
+
+        if ($edit !== '') {
+            unset($params['organization']);
+            $this->request('edit_contact', ['contact_id' => $edit, 'name' => (string) ($current['Name'] ?? '')] + array_filter(['organization' => (string) ($current['Organization'] ?? '')]) + $params);
+
+            return $edit;
         }
 
         $id = $this->request('create_contact', $params)['CreateContactContent']['ContactId'] ?? null;
