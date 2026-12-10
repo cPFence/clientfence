@@ -148,11 +148,17 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         // false so it only adds the new contact(s) - contacts/search isn't scoped to this domain's
         // order, so the default replace-existing behaviour could delete an unrelated active contact
         // belonging to the same customer.
+        $orderId = $this->_getDomainOrderId($domain);
+        $owner = $this->unchangedOwner($domain, $orderId);
         $customer = $this->_getCustomerDetails($domain);
         [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $domain->getTld(), $customer['customerid'], $this->_getAllContacts($domain->getTld(), $customer['customerid'], $domain->getContactRegistrar(), replaceExisting: false));
+        if ($owner !== null) {
+            // The roles given the registrant's new (identical) contact keep the current one instead.
+            [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = array_map(fn ($id) => $id === $reg_contact_id ? $owner : $id, [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id]);
+        }
 
         $params = [
-            'order-id' => $this->_getDomainOrderId($domain),
+            'order-id' => $orderId,
             'reg-contact-id' => $reg_contact_id,
             'admin-contact-id' => $admin_contact_id,
             'tech-contact-id' => $tech_contact_id,
@@ -244,7 +250,8 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         $d->setPrivacyEnabled(($data['isprivacyprotected'] ?? 'false') == 'true');
 
         /* Contact details */
-        $wc = $data['admincontact'];
+        // ClientFence core patch (CF-388): the registrant is the registrant contact, not the admin contact (KB 770).
+        $wc = $data['registrantcontact'];
         $c = new Registrar_Domain_Contact();
         $c->setId($wc['contactid'])
             ->setName($wc['name'])
@@ -820,6 +827,10 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
             'phone-cc' => $client->getTelCc(),
             'phone' => substr((string) $client->getTel(), 0, 12), // phone must be 4-12 digits
         ];
+        // ClientFence core patch (CF-388): the contact's second address line (KB 790 address-line-2) is sent too.
+        if (trim((string) $client->getAddress2()) !== '') {
+            $contact['address-line-2'] = trim((string) $client->getAddress2());
+        }
 
         // @see http://manage.resellerclub.com/kb/answer/790 for us contact details
         if ($tld == '.us') {
@@ -1016,6 +1027,43 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         [, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->_getAllContacts($tld, $customer_id, $admin, replaceExisting: false);
 
         return [$ids[0], $admin_contact_id, $tech_contact_id, $billing_contact_id];
+    }
+
+    /**
+     * ClientFence core patch (CF-388): a new registrant contact can be an owner change (KB 777: a 60-day lock after a
+     * Registrant Contact change) and contacts/modify is deprecated (KB 791), so the registrant's current contact ID is
+     * returned when its details are unchanged, a new name or company is refused, and other new details (or .es and .nyc,
+     * KB 791) give null: a new contact as before.
+     */
+    private function unchangedOwner(Registrar_Domain $domain, $orderId): ?string
+    {
+        if (preg_match('/\.(es|nyc)$/', strtolower((string) $domain->getTld())) === 1) {
+            return null;
+        }
+        $owner = (string) ($this->_makeRequest('domains/details', ['order-id' => $orderId, 'options' => 'ContactIds'])['registrantcontactid'] ?? '');
+        if ($owner === '') {
+            throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'ResellerClub', ':command' => 'domains/details']);
+        }
+        $current = $this->_makeRequest('contacts/details', ['contact-id' => $owner]);
+        $c = $this->roleContact($domain, 'registrant');
+        $name = (string) ($current['name'] ?? '');
+        // Registration sends a person's name as the company (some contacts have "N/A") and the WHOIS sync copies it to
+        // the form: on each side its own name or "N/A" means no company, unless both companies already match.
+        $company = (string) ($current['company'] ?? '');
+        $formCompany = (string) $c->getCompany();
+        if (mb_strtolower(trim($company)) !== mb_strtolower(trim($formCompany))) {
+            $none = static fn (string $co, string $person): string => in_array(mb_strtolower(trim($co)), ['n/a', mb_strtolower(trim($person))], true) ? '' : $co;
+            $company = $none($company, $name);
+            $formCompany = $none($formCompany, $c->getFirstName() . ' ' . $c->getLastName());
+        }
+        $this->refuseOwnerChange('ResellerClub', $name, $company, (clone $c)->setCompany($formCompany));
+
+        $details = static fn (array $v): array => array_map(static fn ($x): string => mb_strtolower(trim((string) $x)), $v);
+        $digits = static fn ($v): string => (string) preg_replace('/\D+/', '', (string) $v);
+        $same = $details([$current['emailaddr'] ?? '', $current['address1'] ?? '', $current['address2'] ?? '', $current['city'] ?? '', $current['state'] ?? '', $current['country'] ?? '', $current['zip'] ?? '', $digits($current['telnocc'] ?? ''), $digits($current['telno'] ?? '')])
+            === $details([$c->getEmail(), $c->getAddress1(), $c->getAddress2(), $c->getCity(), $c->getState(), $c->getCountry(), $c->getZip(), $digits($c->getTelCc()), $digits(substr((string) $c->getTel(), 0, 12))]);
+
+        return $same ? $owner : null;
     }
 
     private function _getContact($contact, $customer_id, $type = 'Contact', bool $replaceExisting = true)

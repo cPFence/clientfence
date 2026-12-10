@@ -180,6 +180,13 @@ function createResellerclubTestContact(): Registrar_Domain_Contact
         ->setCountry('US');
 }
 
+/** domains/details with the registrant contact 700 and its contacts/details: the test contact with $changes (CF-388). */
+function resellerclubOwnerReplies(array $changes = ['city' => 'Old Town']): array
+{
+    return [json_encode(['registrantcontactid' => '700']), json_encode($changes + ['entityid' => '700', 'name' => 'Jane Doe', 'company' => 'Jane Doe', 'emailaddr' => 'jane@example.com',
+        'address1' => '1 Example St', 'city' => 'Example City', 'state' => '', 'country' => 'US', 'zip' => '12345', 'telnocc' => '1', 'telno' => '5551234567', 'type' => 'Contact'])];
+}
+
 test('modifyContact creates a new contact and re-associates it with the domain order instead of calling the deprecated contacts/modify endpoint', function (): void {
     // Regression test for #2365: ResellerClub deprecated contacts/modify in December 2016 due to
     // ICANN's IRTP-C policy - existing contacts can no longer be edited in place. modifyContact must
@@ -189,9 +196,10 @@ test('modifyContact creates a new contact and re-associates it with the domain o
     // to the same customer.
     $requests = [];
     $responses = [
+        '112233', // domains/orderid
+        ...resellerclubOwnerReplies(), // domains/details, contacts/details: the owner's city changed
         json_encode(['customerid' => '555']), // customers/details
         '998877', // contacts/add -> new contact id
-        '112233', // domains/orderid
         json_encode(['status' => 'Success']), // domains/modify-contact
     ];
     $lastBody = null;
@@ -207,9 +215,11 @@ test('modifyContact creates a new contact and re-associates it with the domain o
 
     expect($adapter->modifyContact($domain))->toBeTrue();
     expect($requests)->toBe([
+        'GET /api/domains/orderid.json',
+        'GET /api/domains/details.json',
+        'GET /api/contacts/details.json',
         'GET /api/customers/details.json',
         'POST /api/contacts/add.json',
-        'GET /api/domains/orderid.json',
         'POST /api/domains/modify-contact.json',
     ]);
 
@@ -227,10 +237,11 @@ test('modifyContact assigns per-role contact IDs for TLDs that require a dedicat
     // must go through _getAllContacts() rather than pointing every role at one general contact ID.
     $requests = [];
     $responses = [
+        '333333', // domains/orderid
+        ...resellerclubOwnerReplies(), // domains/details, contacts/details: the owner's city changed
         json_encode(['customerid' => '555']), // customers/details
         '111111', // contacts/add (general Contact) -> id
         '222222', // contacts/add (UkContact) -> id
-        '333333', // domains/orderid
         json_encode(['status' => 'Success']), // domains/modify-contact
     ];
     $lastBody = null;
@@ -260,10 +271,11 @@ test('modifyContact assigns per-role contact IDs for .fr, which only forces tech
     $requests = [];
     $bodies = [];
     $responses = [
+        '333333', // domains/orderid
+        ...resellerclubOwnerReplies(), // domains/details, contacts/details: the owner's city changed
         json_encode(['customerid' => '555']), // customers/details
         '111111', // contacts/add (general Contact) -> id
         '222222', // contacts/add (FrContact) -> id
-        '333333', // domains/orderid
         json_encode(['status' => 'Success']), // domains/modify-contact
     ];
 
@@ -280,7 +292,7 @@ test('modifyContact assigns per-role contact IDs for .fr, which only forces tech
 
     // the second contacts/add call must actually be creating the FrContact, not just landing on the
     // right id by coincidence
-    parse_str((string) $bodies[2], $frContactBody);
+    parse_str((string) $bodies[5], $frContactBody);
     expect($frContactBody['type'])->toBe('FrContact');
 
     parse_str((string) end($bodies), $body);
@@ -306,7 +318,7 @@ test('renewDomain fetches fresh domain details to fill in exp-date when it is no
             'endtime' => 1893456000,
             'domsecret' => 'epp-code',
             'isprivacyprotected' => 'false',
-            'admincontact' => [
+            'registrantcontact' => [
                 'contactid' => '998877',
                 'name' => 'Jane Doe',
                 'emailaddr' => 'jane@example.com',
@@ -506,7 +518,7 @@ test('the transfer status reads the order: Active completed, a deleted order or 
 
 test('modifyContact with a default contact adds it for admin, tech and billing and keeps the client as registrant (CF-240)', function (string $tld, array $replies, array $expected): void {
     $bodies = [];
-    $responses = [json_encode(['customerid' => '555']), ...$replies, '333333', json_encode(['status' => 'Success'])];
+    $responses = ['333333', ...($tld === '.es' ? [] : resellerclubOwnerReplies()), json_encode(['customerid' => '555']), ...$replies, json_encode(['status' => 'Success'])];
     $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use (&$responses, &$bodies): MockResponse {
         parse_str((string) ($options['body'] ?? ''), $body);
         $bodies[] = [parse_url($url, PHP_URL_PATH), $body];
@@ -525,3 +537,82 @@ test('modifyContact with a default contact adds it for admin, tech and billing a
     '.es: the registrant\'s ID document, so the registrant everywhere' => ['.es', ['111111', '222222'], [['jane@example.com', 'jane@example.com'], ['222222', '222222', '222222', '222222']]],
     '.co.uk: no admin, tech or billing roles, so no unused contact is made' => ['.co.uk', ['111111', '222222'], [['jane@example.com', 'jane@example.com'], ['222222', '-1', '-1', '-1']]],
 ]);
+
+test('modifyContact keeps the registrant\'s contact ID when its details are unchanged, for the roles it holds (CF-388)', function (string $tld, array $replies, array $expected): void {
+    $calls = [];
+    $responses = ['333333', ...resellerclubOwnerReplies(['name' => 'JANE  DOE', 'company' => 'N/A']), json_encode(['customerid' => '555']), ...$replies, json_encode(['status' => 'Success'])];
+    $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use (&$responses, &$calls): MockResponse {
+        parse_str((string) (($options['body'] ?? '') ?: parse_url($url, PHP_URL_QUERY)), $body);
+        $calls[] = [parse_url($url, PHP_URL_PATH), $body];
+
+        return new MockResponse(array_shift($responses));
+    });
+    $domain = createResellerclubDomain(tld: $tld)->setContactRegistrar(createResellerclubTestContact());
+
+    expect(createResellerclubAdapter($httpClient)->modifyContact($domain))->toBeTrue();
+    $sent = end($calls)[1];
+    expect($calls[1][1])->toMatchArray(['order-id' => '333333', 'options' => 'ContactIds'])
+        ->and($calls[2][1])->toMatchArray(['contact-id' => '700'])
+        ->and([$sent['reg-contact-id'], $sent['admin-contact-id'], $sent['tech-contact-id'], $sent['billing-contact-id']])->toBe($expected);
+})->with([
+    '.com: one contact for every role' => ['.com', ['998877'], ['700', '700', '700', '700']],
+    '.co.uk: no admin, tech or billing roles' => ['.co.uk', ['111111', '222222'], ['700', '-1', '-1', '-1']],
+]);
+
+test('modifyContact refuses a new registrant name or company before anything is written (CF-388)', function (array $changes): void {
+    $requests = [];
+    $responses = ['333333', ...resellerclubOwnerReplies($changes)];
+    $httpClient = new MockHttpClient(function (string $method, string $url) use (&$requests, &$responses): MockResponse {
+        $requests[] = $method . ' ' . parse_url($url, PHP_URL_PATH);
+
+        return new MockResponse(array_shift($responses));
+    });
+    $adapter = createResellerclubAdapter($httpClient);
+
+    expect(fn () => $adapter->modifyContact(createResellerclubDomain()->setContactRegistrar(createResellerclubTestContact())))
+        ->toThrow(Registrar_Exception::class, 'The domain owner\'s name or company cannot be changed here: at ResellerClub that can be an owner change with a fee.')
+        ->and($requests)->toBe(['GET /api/domains/orderid.json', 'GET /api/domains/details.json', 'GET /api/contacts/details.json']);
+})->with([
+    'another name' => [['name' => 'John Doe', 'company' => 'John Doe']],
+    'a company' => [['company' => 'Doe Ltd']],
+]);
+
+test('a person\'s name synced into Company passes a phone-only edit: on each side its own name means no company (CF-388)', function (): void {
+    $responses = ['333333', ...resellerclubOwnerReplies(['telno' => '5550000000']), json_encode(['customerid' => '555']), '998877', json_encode(['status' => 'Success'])];
+    $httpClient = new MockHttpClient(function () use (&$responses): MockResponse {
+        return new MockResponse(array_shift($responses));
+    });
+    $domain = createResellerclubDomain()->setContactRegistrar(createResellerclubTestContact()->setCompany('Jane Doe'));
+
+    expect(createResellerclubAdapter($httpClient)->modifyContact($domain))->toBeTrue()
+        ->and($responses)->toBe([]);
+});
+
+test('domain details read the owner from the registrant contact, not the admin contact (CF-388)', function (): void {
+    $contact = fn (string $name, string $email) => ['contactid' => '1', 'name' => $name, 'emailaddr' => $email, 'company' => 'N/A', 'telno' => '5551234567', 'telnocc' => '1',
+        'address1' => '1 Example St', 'city' => 'Example City', 'country' => 'US', 'state' => '', 'zip' => '12345'];
+    $responses = ['112233', json_encode(['endtime' => 1893456000, 'registrantcontact' => $contact('Jane Doe', 'jane@example.com'), 'admincontact' => $contact('Sam Host', 'domains@host.example')])];
+    $httpClient = new MockHttpClient(function () use (&$responses): MockResponse {
+        return new MockResponse(array_shift($responses));
+    });
+
+    $owner = createResellerclubAdapter($httpClient)->getDomainDetails(createResellerclubDomain())->getContactRegistrar();
+    expect([$owner->getName(), $owner->getEmail()])->toBe(['Jane Doe', 'jane@example.com']);
+});
+
+test('an Address 2 change makes a new registrant contact that carries address-line-2 (CF-388)', function (): void {
+    $bodies = [];
+    $responses = ['333333', ...resellerclubOwnerReplies(['address2' => 'Flat 1']), json_encode(['customerid' => '555']), '998877', json_encode(['status' => 'Success'])];
+    $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use (&$responses, &$bodies): MockResponse {
+        parse_str((string) (($options['body'] ?? '') ?: parse_url($url, PHP_URL_QUERY)), $body);
+        $bodies[] = [parse_url($url, PHP_URL_PATH), $body];
+
+        return new MockResponse(array_shift($responses));
+    });
+    $domain = createResellerclubDomain()->setContactRegistrar(createResellerclubTestContact()->setAddress2('Flat 2'));
+
+    expect(createResellerclubAdapter($httpClient)->modifyContact($domain))->toBeTrue();
+    $added = array_values(array_filter($bodies, fn (array $call) => $call[0] === '/api/contacts/add.json'));
+    expect($added[0][1]['address-line-2'])->toBe('Flat 2')
+        ->and(end($bodies)[1]['reg-contact-id'])->toBe('998877');
+});
