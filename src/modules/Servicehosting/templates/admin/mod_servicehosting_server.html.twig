@@ -173,6 +173,16 @@
                         <input class="form-control" type="text" name="userprefix" value="{{ server.config.userprefix|default('') }}" placeholder="{{ 'Prefix for created users (especially for database)'|trans }}">
                         <div class="form-text">{{ 'Some server managers may ignore this option due to limitations or requirements imposed by the control panel.'|trans }}</div>
                     </div>
+                    {# ClientFence core patch: an Enhance server may place each website in the server group the client chose in the cart (CF-386). #}
+                    {% set server_group_switch = constant('Server_Manager_Enhance::SERVER_GROUP_SWITCH') %}
+                    <div class="col-lg-6" data-cf-manager-only="Enhance"{% if server.manager != 'Enhance' %} hidden{% endif %}>
+                        <input type="hidden" name="{{ server_group_switch }}" value="0">
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="{{ server_group_switch }}" value="1"{% if server.config[server_group_switch]|default(false) %} checked{% endif %}>
+                            <span class="form-check-label">{{ 'Let clients pick the server group in the cart'|trans }}</span>
+                        </label>
+                        <div class="form-text">{{ 'Add a dropdown configurable option with the Key for modules :code to the hosting product, one value per server group: give each value the Enhance server group ID as its Key for modules, or leave that key empty and use the exact group name as the value. The Enhance plan must allow server group selection. The group is used when the website is created; a later change does not move it.'|trans({ ':code': constant('Server_Manager_Enhance::SERVER_GROUP_OPTION') }) }}</div>
+                    </div>
                 </div>
             </div>
 
@@ -248,6 +258,7 @@
         const values = {{ server|json_encode|raw }};
         const credentials = document.getElementById('credentials');
         const manager = select.value;
+        document.querySelectorAll('[data-cf-manager-only]').forEach((el) => { el.hidden = el.dataset.cfManagerOnly !== manager; });
         const fields = pairs[manager] && pairs[manager].form && pairs[manager].form.credentials && pairs[manager].form.credentials.fields
             ? pairs[manager].form.credentials.fields
             : defaults.form.credentials.fields;

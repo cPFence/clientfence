@@ -431,3 +431,121 @@ test('a change sends an object, an empty object or a single value as its JSON bo
     'boolean' => [false, 'false'],
     'string' => ['activate', '"activate"'],
 ]);
+
+// ClientFence: the server group (region) the client chose in the cart places the new website.
+test('create places the website in the chosen server group, found by ID or name', function (?string $group, ?string $sent): void {
+    $bodies = [];
+    $answers = [
+        '/api/orgs/M/customers' => [['id' => 'B', 'status' => 'active', 'ownerEmail' => 'b@example.test']],
+        '/api/orgs/B/members' => [['id' => 'm1', 'email' => 'b@example.test', 'roles' => ['Owner'], 'loginId' => 'L1']],
+        '/api/orgs/B/websites' => [],
+        // Enhance's own reply shape (ServerGroups): every group in `items`, no paging and no `total`.
+        '/api/servers/groups' => ['items' => [['id' => 'g-eu', 'name' => 'Europe', 'serverCount' => 2, 'createdAt' => '2026-01-01T00:00:00Z'], ['id' => 'g-na', 'name' => 'North America', 'serverCount' => 1, 'createdAt' => '2026-01-01T00:00:00Z']]],
+    ];
+    $http = new MockHttpClient(function (string $method, string $url, array $options) use ($answers, &$bodies): MockResponse {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if ($method !== 'GET') {
+            $bodies[$method . ' ' . $path] = json_decode((string) ($options['body'] ?? '{}'), true);
+
+            return new MockResponse('{"id":7}');
+        }
+        $answer = $answers[$path] ?? [];
+
+        return new MockResponse(json_encode(array_is_list($answer) ? ['items' => $answer, 'total' => count($answer)] : $answer));
+    });
+    $panel = new Panel(new Api($http, 'https://panel.test', 'token'), 'M');
+
+    expect($panel->create('b@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, $group))->toBe(['org' => 'B', 'subscription' => 7])
+        ->and($bodies['POST /api/orgs/B/websites']['serverGroupId'] ?? null)->toBe($sent)
+        ->and($bodies['POST /api/orgs/B/websites']['domain'])->toBe('new.example');
+})->with([
+    'by name, case ignored' => ['europe', 'g-eu'],
+    'by id' => ['g-na', 'g-na'],
+    'no option' => [null, null],
+    'empty option' => ['  ', null],
+]);
+
+test('create refuses an unknown server group before it creates anything', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/M/customers' => [],
+        '/api/servers/groups' => ['items' => [['id' => 'g-eu', 'name' => 'Europe']]],
+    ], $requests);
+
+    expect(fn () => $panel->create('n@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, 'Mars'))
+        ->toThrow(Server_Exception::class, 'server group matches')
+        ->and(array_filter($requests, fn (string $r): bool => !str_starts_with($r, 'GET ')))->toBe([]);
+});
+
+test('a retry reuses the existing website even when its server group was renamed since the order', function (array $websites, bool $reused): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/M/customers' => [['id' => 'B', 'status' => 'active', 'ownerEmail' => 'b@example.test']],
+        '/api/orgs/B/members' => [['id' => 'm1', 'email' => 'b@example.test', 'roles' => ['Owner'], 'loginId' => 'L1']],
+        '/api/orgs/B/websites' => $websites,
+        '/api/orgs/B/subscriptions/7' => ['planId' => 1],
+        '/api/servers/groups' => ['items' => [['id' => 'g-eu', 'name' => 'Europe West']]],
+    ], $requests);
+    $create = fn (): array => $panel->create('b@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, 'Europe');
+
+    $reused ? expect($create())->toBe(['org' => 'B', 'subscription' => 7]) : expect($create)->toThrow(Server_Exception::class, 'server group matches');
+    expect(array_filter($requests, fn (string $r): bool => !str_starts_with($r, 'GET ')))->toBe([]);
+})->with([
+    'website exists' => [[['id' => 'W', 'status' => 'active', 'subscriptionId' => 7, 'domain' => ['domain' => 'new.example']]], true],
+    'new website' => [[], false],
+]);
+
+test('a website the panel refuses to place in the group (plan without server group selection) leaves nothing behind', function (): void {
+    $requests = [];
+    $panel = enhancePanelFake([
+        '/api/orgs/M/customers' => [],
+        '/api/servers/groups' => ['items' => [['id' => 'g-eu', 'name' => 'Europe']]],
+        'POST /api/orgs/7/websites' => new MockResponse('{"message":"forbidden"}', ['http_code' => 403]),
+    ], $requests);
+
+    expect(fn () => $panel->create('n@example.test', 'Org', 'Name', 'Secret-pass-1', 'new.example', 1, 'Small', true, 'Europe'))->toThrow(Server_Exception::class)
+        ->and($requests)->toContain('POST /api/orgs/7/websites')
+        ->and($requests)->toContain('DELETE /api/orgs/7');
+});
+
+// CF-386: the server's switch decides; off (the default, also on servers saved before it) the option is ignored.
+test('createAccount sends the chosen server group only when the server lets clients pick it', function (array $config, ?string $sent, bool $lookedUp): void {
+    $bodies = [];
+    $requests = [];
+    $http = new MockHttpClient(function (string $method, string $url, array $options) use (&$bodies, &$requests): MockResponse {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $requests[] = $method . ' ' . $path;
+        if ($method !== 'GET') {
+            $bodies[$method . ' ' . $path] = json_decode((string) ($options['body'] ?? '{}'), true);
+
+            return new MockResponse('{"id":7}');
+        }
+
+        return new MockResponse(json_encode($path === '/api/servers/groups' ? ['items' => [['id' => 'g-eu', 'name' => 'Europe']]] : ['items' => [], 'total' => 0]));
+    });
+    $manager = new class(new Panel(new Api($http, 'https://panel.test', 'token'), 'M'), $config) extends Server_Manager_Enhance {
+        public function __construct(private readonly Panel $testPanel, array $config)
+        {
+            $this->_config['config'] = $config;
+        }
+
+        public function panel(): Panel
+        {
+            return $this->testPanel;
+        }
+    };
+    $account = (new Server_Account())
+        ->setClient((new Server_Client())->setEmail('n@example.test')->setEmailTrusted(true))
+        ->setPackage((new Server_Package())->setName('Small')->setCustomValue('plan_id', '1'))
+        ->setDomain('new.example')
+        ->setPassword('Secret-pass-1')
+        ->setOptions([Server_Manager_Enhance::SERVER_GROUP_OPTION => 'Europe']);
+
+    expect($manager->createAccount($account))->toBeTrue()
+        ->and($bodies['POST /api/orgs/7/websites']['serverGroupId'] ?? null)->toBe($sent)
+        ->and(in_array('GET /api/servers/groups', $requests, true))->toBe($lookedUp);
+})->with([
+    'switched on' => [[Server_Manager_Enhance::SERVER_GROUP_SWITCH => true], 'g-eu', true],
+    'switched off' => [[Server_Manager_Enhance::SERVER_GROUP_SWITCH => false], null, false],
+    'server saved before the switch' => [['tls_verify' => true], null, false],
+]);

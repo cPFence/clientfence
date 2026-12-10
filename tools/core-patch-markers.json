@@ -12510,5 +12510,29 @@
     {
         "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
         "done": "{# ClientFence core patch (CF-384): Company and Address 2 are optional, as on the client form (an individual owner has none). #}"
+    },
+    {
+        "file": "library/Server/Account.php",
+        "done": "ClientFence core patch: the configurable options chosen on the order (option code => value code), for server managers."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: the configurable options an order chose (its `option_lines`), as option code => value code,"
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: the server manager reads the options chosen on the order (Enhance: the server group)."
+    },
+    {
+        "file": "modules/Servicehosting/Api/Admin.php",
+        "done": "ClientFence core patch: an Enhance server may place websites in the server group chosen in the cart; off by default (CF-386)."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig",
+        "done": "ClientFence core patch: an Enhance server may place each website in the server group the client chose in the cart (CF-386)."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a hosting service keeps the server group (region) its website was placed in (CF-386)."
     }
 ]

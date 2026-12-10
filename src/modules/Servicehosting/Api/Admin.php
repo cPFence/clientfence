@@ -362,6 +362,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $passwordLength - password length for generated accounts
      * @optional bool $secure - flag to define whether to use secure connection (https) to server or not (http)
      * @optional bool $tls_verify - flag to define whether to verify TLS certificates when calling server APIs
+     * @optional bool $enhance_server_group_option - Enhance: place each new website in the server group chosen in the cart (default off)
      * @optional bool $active - flag to enable/disable server
      *
      * @throws \ClientFence\Exception
@@ -379,6 +380,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $data['config'] = $existingConfig;
         $data['config']['userprefix'] = $data['userprefix'] ?? ($existingConfig['userprefix'] ?? null);
         $data['config']['tls_verify'] = Tools::normalizeBoolean($data['tls_verify'] ?? ($existingConfig['tls_verify'] ?? true), true);
+        // ClientFence core patch: an Enhance server may place websites in the server group chosen in the cart; off by default (CF-386).
+        $switch = \Server_Manager_Enhance::SERVER_GROUP_SWITCH;
+        $data['config'][$switch] = Tools::normalizeBoolean($data[$switch] ?? ($existingConfig[$switch] ?? false), false);
 
         $updated = (bool) $service->updateServer($model, $data);
 

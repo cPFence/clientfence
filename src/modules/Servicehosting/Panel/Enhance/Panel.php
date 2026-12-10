@@ -141,6 +141,23 @@ final class Panel
     }
 
     /**
+     * The ID of the panel's server group with the given ID or name (case ignored), where a new website is placed.
+     */
+    public function serverGroupId(string $group): string
+    {
+        $group = trim($group);
+        // Enhance answers every group at once, as {items} without paging or a total.
+        $answer = $this->api->get('/servers/groups');
+        foreach (is_array($answer) && is_array($answer['items'] ?? null) ? $answer['items'] : [] as $found) {
+            if (is_array($found) && isset($found['id']) && (strcasecmp((string) $found['id'], $group) === 0 || strcasecmp((string) ($found['name'] ?? ''), $group) === 0)) {
+                return (string) $found['id'];
+            }
+        }
+
+        throw new \Server_Exception('No :panel: server group matches ":group:". Check the value code of the :option: option.', [':panel:' => Api::PANEL, ':group:' => $group, ':option:' => \Server_Manager_Enhance::SERVER_GROUP_OPTION]);
+    }
+
+    /**
      * The customer organization and website of an account: in an organization of the client email, else
      * (the billing email changed) found by domain in an organization the client email or the account's login owns.
      * Never by membership alone: a member of another customer's organization must not get its subscription.
@@ -335,10 +352,19 @@ final class Panel
      * login, the subscription and the website. What this call created is removed again when a later
      * step fails, so a retry starts clean.
      */
-    public function create(string $clientEmail, string $orgName, string $loginName, string $password, string $domain, int $planId, string $subscriptionName, bool $emailTrusted = false): array
+    public function create(string $clientEmail, string $orgName, string $loginName, string $password, string $domain, int $planId, string $subscriptionName, bool $emailTrusted = false, ?string $serverGroup = null): array
     {
         if ($this->isStaff('', $clientEmail)) {
             throw new \Server_Exception('The client email :email: is a staff login on the :panel: server. Give the client a different email address.', [':email:' => $clientEmail, ':panel:' => Api::PANEL]);
+        }
+        // Looked up before anything is created, so an unknown group leaves nothing behind.
+        $serverGroupId = null;
+        $groupError = null;
+
+        try {
+            $serverGroupId = $serverGroup === null || trim($serverGroup) === '' ? null : $this->serverGroupId($serverGroup);
+        } catch (\Server_Exception $e) {
+            $groupError = $e;
         }
 
         $orgs = $this->customerOrgs($clientEmail);
@@ -352,6 +378,10 @@ final class Panel
         }
         $orgId = isset($orgs[0]['id']) ? (string) $orgs[0]['id'] : null;
         $newOrg = $orgId === null;
+        // A website that already exists is reused where it is, so a group renamed since the order does not stop a retry.
+        if ($groupError !== null && ($newOrg || $this->websiteIn($orgId, $domain) === null)) {
+            throw $groupError;
+        }
         if ($newOrg) {
             $orgId = Api::id($this->api->post("/orgs/{$this->masterOrg}/customers", ['name' => $orgName]), 'create the customer organization');
         }
@@ -382,7 +412,7 @@ final class Panel
                 return ['org' => $orgId, 'subscription' => (int) $existingId];
             }
             $subscriptionId = (int) Api::id($this->api->post("/orgs/{$this->masterOrg}/customers/{$orgId}/subscriptions", ['planId' => $planId, 'friendlyName' => $subscriptionName]), 'create the subscription');
-            $this->api->post("/orgs/{$orgId}/websites", ['domain' => $domain, 'subscriptionId' => $subscriptionId]);
+            $this->api->post("/orgs/{$orgId}/websites", ['domain' => $domain, 'subscriptionId' => $subscriptionId] + ($serverGroupId === null ? [] : ['serverGroupId' => $serverGroupId]));
 
             return ['org' => $orgId, 'subscription' => $subscriptionId];
         } catch (\Throwable $e) {

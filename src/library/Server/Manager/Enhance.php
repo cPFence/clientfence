@@ -24,6 +24,10 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
 {
     public const PANEL = 'enhance';
     private const DEFAULT_PORT = 443;
+    // CF-386: the configurable option (Products > Configurable options) whose value code is the Enhance server group
+    // a new website is placed in, read only on servers that switch it on (server setting SERVER_GROUP_SWITCH).
+    public const SERVER_GROUP_OPTION = 'enhance_server_group';
+    public const SERVER_GROUP_SWITCH = 'enhance_server_group_option';
 
     /** @var array<string, Api> one API client (and its answers) per panel and token, for the request */
     private static array $apis = [];
@@ -70,6 +74,14 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
             throw new Server_Exception('The Enhance (ClientFence) organization ID must be the organization\'s UUID, not the API token.', null, 2001);
         }
         $this->_config['port'] = ClientFence\Tools::normalizePort($this->_config['port'] ?? null, self::DEFAULT_PORT);
+    }
+
+    /**
+     * Whether a server's settings (its `config`) let clients pick the server group in the cart; off unless switched on.
+     */
+    public static function placesByOption(mixed $config): bool
+    {
+        return is_array($config) && ClientFence\Tools::normalizeBoolean($config[self::SERVER_GROUP_SWITCH] ?? false, false);
     }
 
     public function getPort(): int
@@ -172,6 +184,8 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
                 $panel->planId($package->getCustomValue('plan_id'), (string) $package->getName()),
                 (string) $package->getName(),
                 $client?->isEmailTrusted() ?? false,
+                // The server group (region) the client chose in the cart, where the server lets clients pick it.
+                self::placesByOption($this->_config['config'] ?? []) ? $account->getOption(self::SERVER_GROUP_OPTION) : null,
             );
         } finally {
             $this->createdLogin = $panel->createdLogin();

@@ -207,6 +207,8 @@ final class Upgrades
         $quantity = max(1, (int) ($order->quantity ?? 1));
 
         $options = [];
+        // ClientFence (CF-386): the region the website was placed in, where its server places websites by region.
+        $sold = self::soldRegion($di, $order);
         $locale = self::clientLocale($db, (int) $order->client_id);
         $ips = null;
         // Why some plans are left out, shown with the others (or alone when none is left).
@@ -247,9 +249,15 @@ final class Upgrades
                     continue;
                 }
                 // The options the new product also has are kept, priced for the new cycle.
-                $target = self::optionsFor($di, $productId, $from['id'], $own['choice'], $period, (string) $order->currency, $site);
-                $here = $productId === $from['id'] ? $target : self::optionsFor($di, $from['id'], $from['id'], $own['choice'], $period, (string) $order->currency, $site);
+                $target = self::optionsFor($di, $productId, $from['id'], $own['choice'], $period, (string) $order->currency, $site, $sold);
+                $here = $productId === $from['id'] ? $target : self::optionsFor($di, $from['id'], $from['id'], $own['choice'], $period, (string) $order->currency, $site, $sold);
                 if ($target === null) {
+                    continue;
+                }
+                // A plan change keeps the website where it is: not to a product whose region option lacks its region
+                // (a product without a region option only changes the plan).
+                $line = is_array($sold) ? self::regionLine($target['lines']) : null;
+                if ($line !== null && (int) $line['value_id'] !== (int) ($sold['value_id'] ?? 0) && strcasecmp(self::regionKey($line['value_code'], $line['value']), self::regionKey($sold['value_code'] ?? '', $sold['value'] ?? '')) !== 0) {
                     continue;
                 }
                 $newTotal = round(($price + $target['price']) * $rate * $quantity, 2);
@@ -1036,8 +1044,15 @@ final class Upgrades
         // ClientFence core patch: options are priced at the order site's own prices.
         $site = CurrencyPrices::orderSite($di, (int) $order->id);
         $new = Options::resolve($di, (int) $order->product_id, $choice, (string) $order->period, $own['choice'], currency: (string) $order->currency, site: $site);
+        // ClientFence (CF-386): the region places a website when it is created: a later change would not move it, and a
+        // service sold without a region keeps none (not given the first value, nor charged for it).
+        $sold = self::soldRegion($di, $order);
+        $new = $sold === false ? self::withoutRegion($new) : $new;
         if (self::sameChoice($new['choice'], $own['choice'])) {
             throw new InformationException('Choose other options than the ones this service has.');
+        }
+        if (is_array($sold) && (int) (self::regionLine($new['lines'])['value_id'] ?? 0) !== (int) ($sold['value_id'] ?? 0)) {
+            throw new InformationException('The region of a hosting service cannot be changed here. Please contact us.');
         }
         $quantity = max(1, (int) ($order->quantity ?? 1));
         // ClientFence (QA r8 P-01): price both choices for today's cycle so unchanged options do not add a cycle difference.
@@ -1110,6 +1125,8 @@ final class Upgrades
         // ClientFence core patch: staff option changes are priced at the order site's own prices.
         $site = CurrencyPrices::orderSite($di, $orderId);
         $new = Options::resolve($di, (int) $order->product_id, $choice, $period, $own['choice'], true, (string) $order->currency, $site);
+        // ClientFence (CF-386): the staff form always sends a select's first value, so a service sold without a region keeps none.
+        $new = self::soldRegion($di, $order) === false ? self::withoutRegion($new) : $new;
         if (self::sameChoice($new['choice'], $own['choice'])) {
             throw new InformationException('The options are unchanged.');
         }
@@ -1170,6 +1187,93 @@ final class Upgrades
     }
 
     /**
+     * ClientFence (CF-386): whether the service is a hosting account on an Enhance server that lets clients pick the
+     * server group (region) in the cart; only then is the region option kept as the website was placed.
+     */
+    private static function placesByRegion(Connection $db, \Model_ClientOrder $order): bool
+    {
+        if ($order->service_type !== 'hosting' || !$order->service_id) {
+            return false;
+        }
+        $config = $db->fetchOne("SELECT s.config FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ? AND s.manager = 'Enhance'", [(int) $order->service_id]);
+
+        return $config !== false && \Server_Manager_Enhance::placesByOption(json_decode((string) $config, true));
+    }
+
+    /**
+     * The line of the region option (\Server_Manager_Enhance::SERVER_GROUP_OPTION) among option lines, or null.
+     *
+     * @param list<array<string, mixed>> $lines
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function regionLine(array $lines): ?array
+    {
+        foreach ($lines as $line) {
+            if (($line['code'] ?? '') === \Server_Manager_Enhance::SERVER_GROUP_OPTION) {
+                return $line;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * ClientFence (CF-386): where the service's Enhance server places websites by region, the order's line of its
+     * product's region option, found by option ID (a code renamed since the sale still counts), or false when it was
+     * sold without one; null when no region rule applies.
+     *
+     * @return array<string, mixed>|false|null
+     */
+    private static function soldRegion(\Pimple\Container $di, \Model_ClientOrder $order): array|false|null
+    {
+        if (!self::placesByRegion(self::db($di), $order)) {
+            return null;
+        }
+        $ids = [];
+        foreach (Options::forProduct($di, (int) $order->product_id, true) as $option) {
+            if ($option['code'] === \Server_Manager_Enhance::SERVER_GROUP_OPTION) {
+                $ids[] = (int) $option['id'];
+            }
+        }
+        foreach (self::orderOptions($order)['lines'] as $line) {
+            if (in_array((int) ($line['option_id'] ?? 0), $ids, true)) {
+                return $line;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * A region value as the panel looks it up: its code, else its title (Servicehosting\Service::chosenOptions()).
+     */
+    private static function regionKey(mixed $code, mixed $title): string
+    {
+        return trim((string) $code) ?: trim((string) $title);
+    }
+
+    /**
+     * Resolved options without the region option, priced without it.
+     *
+     * @param array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float} $options
+     *
+     * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float}
+     */
+    private static function withoutRegion(array $options): array
+    {
+        $region = self::regionLine($options['lines']);
+        if ($region === null) {
+            return $options;
+        }
+        unset($options['choice'][(int) $region['option_id']]);
+        $options['lines'] = array_values(array_filter($options['lines'], static fn (array $line): bool => (int) $line['option_id'] !== (int) $region['option_id']));
+        $options['price'] = round($options['price'] - (float) $region['price'], 8);
+
+        return $options;
+    }
+
+    /**
      * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float}
      */
     private static function optionsOf(mixed $config): array
@@ -1219,11 +1323,13 @@ final class Upgrades
      * also has (the others take their defaults), priced for the cycle; null when the choice does
      * not fit that product (a quantity out of its range, a value it no longer offers).
      *
-     * @param array<int, int> $choice
+     * @param array<int, int>                $choice
+     * @param array<string, mixed>|false|null $sold   soldRegion(): the service's region is kept on another product's
+     *                                                region option that offers it; without one it gets none
      *
      * @return array{choice: array<int, int>, lines: list<array<string, mixed>>, price: float}|null
      */
-    private static function optionsFor(\Pimple\Container $di, int $productId, int $fromProductId, array $choice, string $period, ?string $currency = null, ?\ClientFence\Site $site = null): ?array
+    private static function optionsFor(\Pimple\Container $di, int $productId, int $fromProductId, array $choice, string $period, ?string $currency = null, ?\ClientFence\Site $site = null, array|false|null $sold = null): ?array
     {
         $offered = array_column(Options::forProduct($di, $productId, true), null, 'id');
         if ($offered === []) {
@@ -1249,14 +1355,28 @@ final class Upgrades
                 }
             }
         }
+        foreach (is_array($sold) ? array_diff_key($offered, $kept) : [] as $id => $option) {
+            foreach ($option['code'] === \Server_Manager_Enhance::SERVER_GROUP_OPTION ? $option['values'] : [] as $value) {
+                if (strcasecmp(self::regionKey($value['code'], $value['title']), self::regionKey($sold['value_code'] ?? '', $sold['value'] ?? '')) === 0) {
+                    $kept[$id] = (int) $value['id'];
+
+                    break;
+                }
+            }
+            // A region option without the service's region does not fit: its first value would bill another region.
+            if ($option['code'] === \Server_Manager_Enhance::SERVER_GROUP_OPTION && !isset($kept[$id])) {
+                return null;
+            }
+        }
         try {
             // ClientFence core patch: a choice mapped to a new option ID has no ownership exemption.
             $resolved = Options::resolve($di, $productId, $kept, $period, $choice, currency: $currency, site: $site);
         } catch (InformationException) {
             return null;
         }
+        $resolved = ['choice' => $resolved['choice'], 'lines' => $resolved['lines'], 'price' => $resolved['price']];
 
-        return ['choice' => $resolved['choice'], 'lines' => $resolved['lines'], 'price' => $resolved['price']];
+        return $sold === false ? self::withoutRegion($resolved) : $resolved;
     }
 
     /**
@@ -1614,7 +1734,7 @@ final class Upgrades
             return __trans('The service can move only to another recurring product of the same type (hosting: the same server group, or the same server without a group, a plan that fits its server, and reseller or not as now).');
         }
         $period = (string) $order->period;
-        if (self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once') === null) {
+        if (self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once', sold: self::soldRegion($di, $order)) === null) {
             return __trans('The options of this service do not fit the new product. Change them first.');
         }
         $stock = self::db($di)->fetchAssociative('SELECT stock_control, quantity_in_stock FROM product WHERE id = ?', [$productId]);
@@ -1646,7 +1766,7 @@ final class Upgrades
         $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site);
         $to = self::catalog($di, $productId, false, (string) $order->currency, $site);
         $period = (string) $order->period;
-        $options = self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once', (string) $order->currency, $site);
+        $options = self::optionsFor($di, $productId, (int) $order->product_id, self::orderOptions($order)['choice'], $period !== '' ? $period : 'once', (string) $order->currency, $site, self::soldRegion($di, $order));
         if ($options === null) {
             throw new InformationException('The options of this service do not fit the new product. Change them first.');
         }

@@ -27,6 +27,9 @@ class Server_Account
     // ClientFence core patch: a stored panel subscription keeps lifecycle actions on their hosting service.
     private ?string $panelOrgId = null;
     private ?int $panelSubscriptionId = null;
+    // ClientFence core patch: the configurable options chosen on the order (option code => value code), for server managers.
+    /** @var array<string, string> */
+    private array $options = [];
 
     public function getPanelOrgId(): ?string
     {
@@ -50,6 +53,21 @@ class Server_Account
         $this->panelSubscriptionId = $id;
 
         return $this;
+    }
+
+    /**
+     * @param array<string, string> $options
+     */
+    public function setOptions(array $options): static
+    {
+        $this->options = $options;
+
+        return $this;
+    }
+
+    public function getOption(string $code): ?string
+    {
+        return $this->options[$code] ?? null;
     }
 
     /**

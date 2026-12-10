@@ -47,7 +47,7 @@ function upgradesDb(): Connection
             . ' discount REAL, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT, site TEXT NULL)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, username TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, config TEXT)',
-        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT, config TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, hash TEXT, serie TEXT, nr TEXT, updated_at TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0, refund REAL DEFAULT 0, paid_at TEXT, created_at TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT, rel_id TEXT, title TEXT, price REAL, quantity INTEGER, unit TEXT, period TEXT, taxed INTEGER)',
         'CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_type TEXT, rel_id INTEGER, status TEXT, sid TEXT, pay_gateway_id INTEGER)',
@@ -1480,6 +1480,183 @@ test('client quotes and staff moves keep an extra with the same option code at t
     'same code with a shared option' => ['extra', 0, 53.0, ['RAM=5', 'Backups=3'], true],
     'quantity below the new minimum uses the default' => ['other', 0, 47.0, ['Seats=2'], false, true],
 ]);
+
+/**
+ * CF-386: order 1 as a hosting service on an Enhance server whose "pick the server group in the cart" switch is on or
+ * off, with RAM as its region option (sold with it, or attached after the sale). Products 1 and 2 fit its server.
+ *
+ * @return array<string, int>
+ */
+function upgradesRegion(Pimple\Container $di, bool $switch, bool $sold = true, string $type = 'hosting'): array
+{
+    $db = $di['em']->getConnection();
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => Server_Manager_Enhance::SERVER_GROUP_OPTION], ['id' => $o['ram']]);
+    $config = json_decode((string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1'), true);
+    if ($sold) {
+        // The order's lines keep the codes they were sold with.
+        $config['option_lines'] = array_map(fn (array $line): array => (int) $line['option_id'] === $o['ram'] ? ['code' => Server_Manager_Enhance::SERVER_GROUP_OPTION] + $line : $line, $config['option_lines']);
+    } else {
+        unset($config['options'][$o['ram']]);
+        $config['option_lines'] = array_values(array_filter($config['option_lines'], fn (array $line): bool => (int) $line['option_id'] !== $o['ram']));
+        $db->update('client_order', ['price' => 8], ['id' => 1]);
+        $db->update('invoice_item', ['price' => 8], ['invoice_id' => 9001]);
+    }
+    $db->update('client_order', ['service_type' => $type, 'config' => json_encode($config)], ['id' => 1]);
+    foreach ([1, 2] as $product) {
+        $db->update('product', ['config' => json_encode(['hosting_plan_id' => 7])], ['id' => $product]);
+    }
+    $db->insert('service_hosting_server', ['id' => 3, 'manager' => 'Enhance', 'config' => json_encode([Server_Manager_Enhance::SERVER_GROUP_SWITCH => $switch])]);
+    $db->insert('service_hosting', ['id' => 101, 'service_hosting_server_id' => 3, 'username' => 'region']);
+
+    return $o;
+}
+
+test('the region of a hosting service cannot be changed with its options while its Enhance server places by region', function (bool $switch, string $type, string $change, bool $refused): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesRegion($di, $switch, true, $type);
+    if ($change === 'same code') {
+        // Two values for one server group: still another value, so another region choice.
+        $db->update('product_option_value', ['code' => 'g-eu'], ['option_id' => $o['ram']]);
+    }
+    $choice = $change === 'other option' ? [$o['backups'] => 0] : [$o['ram'] => $o['2gb']];
+
+    $quote = fn (): array => Upgrades::optionsQuote($di, upgradesOrder($di, 1), $choice, UPGRADES_NOW);
+
+    $refused ? expect($quote)->toThrow(InformationException::class, 'The region of a hosting service cannot be changed here.') : expect($quote())->toBeArray();
+})->with([
+    'switched on, region' => [true, 'hosting', 'region', true],
+    'switched on, another value with the same code' => [true, 'hosting', 'same code', true],
+    'switched on, another option' => [true, 'hosting', 'other option', false],
+    'switched off, region' => [false, 'hosting', 'region', false],
+    'not hosting' => [true, 'custom', 'region', false],
+]);
+
+test('a plan change of a hosting service is offered only where its region stays the same', function (bool $switch, ?array $productRegion, bool $offered): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    upgradesRegion($di, $switch);
+    if ($productRegion === []) {
+        // Product 2 has no region option: a plan change does not move the website.
+        Options::setProductGroups($di, 2, []);
+    } elseif ($productRegion !== null) {
+        // Product 2 sells the region through an option of its own, which starts on its first value.
+        $group = Options::saveGroup($di, ['title' => 'Regions']);
+        Options::saveOption($di, ['group_id' => $group, 'title' => 'Region', 'code' => Server_Manager_Enhance::SERVER_GROUP_OPTION, 'type' => 'select', 'values' => array_map(fn (string $title): array => ['title' => $title, 'm_price' => '1'], $productRegion)]);
+        Options::setProductGroups($di, 2, [$group]);
+    }
+
+    $entries = array_values(array_filter(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], fn (array $entry): bool => $entry['product_id'] === 2 && $entry['period'] === '1M'));
+
+    expect($entries !== [])->toBe($offered);
+    if ($offered && $switch && $productRegion !== null) {
+        // The sold region (4 GB) is kept, priced at the new product's value; no region where it has none.
+        expect(array_column($entries[0]['option_lines'], 'value'))->toBe($productRegion === [] ? [] : [$productRegion[array_search('4 gb', array_map('strtolower', $productRegion), true)]])
+            ->and($entries[0]['price'])->toBe($productRegion === [] ? 45.0 : 46.0);
+    }
+})->with([
+    'the same region option' => [true, null, true],
+    'another product\'s option, the same value first' => [true, ['4 GB', '2 GB'], true],
+    'another product\'s option, the same value later, case ignored' => [true, ['2 GB', '4 gb'], true],
+    'another product\'s option without the region' => [true, ['2 GB', '8 GB'], false],
+    'a product without a region option' => [true, [], true],
+    'switched off' => [false, ['2 GB', '8 GB'], true],
+]);
+
+test('a region option whose code was renamed is followed by its option ID', function (string $soldCode, string $code, bool $refused, bool $kept): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesRegion($di, true);
+    // A paid Location option renamed to the region code after the sale, or the region code renamed away.
+    $db->update('product_option', ['code' => $code], ['id' => $o['ram']]);
+    $config = json_decode((string) $db->fetchOne('SELECT config FROM client_order WHERE id = 1'), true);
+    $config['option_lines'] = array_map(fn (array $line): array => (int) $line['option_id'] === $o['ram'] ? ['code' => $soldCode] + $line : $line, $config['option_lines']);
+    $db->update('client_order', ['config' => json_encode($config)], ['id' => 1]);
+
+    $region = fn (): array => Upgrades::optionsQuote($di, upgradesOrder($di, 1), [$o['ram'] => $o['2gb']], UPGRADES_NOW);
+    $backups = Upgrades::optionsQuote($di, upgradesOrder($di, 1), [$o['backups'] => 0], UPGRADES_NOW);
+
+    $refused ? expect($region)->toThrow(InformationException::class, 'The region of a hosting service cannot be changed here.') : expect($region())->toBeArray();
+    // Only the backups (3) go: the region line and its price stay.
+    expect(in_array($o['ram'], array_map('intval', array_column($backups['option_lines'], 'option_id')), true))->toBe($kept)
+        ->and($backups['price'])->toBe(10.0);
+})->with([
+    'renamed to the region code' => ['location', Server_Manager_Enhance::SERVER_GROUP_OPTION, true, true],
+    'renamed away from the region code' => [Server_Manager_Enhance::SERVER_GROUP_OPTION, 'location', false, true],
+]);
+
+test('a hosting service placed before its product had a region keeps none: not blocked, not given one, not charged', function (bool $switch): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesRegion($di, $switch, false);
+    // The first region value is priced, so a region given by the change would show in the price.
+    $db->update('product_option_value', ['m_price' => 2, 'a_price' => 20], ['id' => $o['2gb']]);
+    $regionLines = fn (array $lines): array => array_values(array_filter($lines, fn (array $line): bool => $line['code'] === Server_Manager_Enhance::SERVER_GROUP_OPTION));
+
+    $yearly = array_values(array_filter(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], fn (array $entry): bool => $entry['product_id'] === 1 && $entry['period'] === '1Y'));
+    $quote = Upgrades::optionsQuote($di, upgradesOrder($di, 1), [$o['backups'] => 0], UPGRADES_NOW);
+
+    expect($yearly)->toHaveCount(1);
+    if ($switch) {
+        // 48 a year, backups 30, basic support 0: no region.
+        expect($yearly[0]['price'])->toBe(78.0)
+            ->and($regionLines($yearly[0]['option_lines']))->toBe([])
+            ->and($quote['options'])->not->toHaveKey($o['ram'])
+            ->and($regionLines($quote['option_lines']))->toBe([]);
+    } else {
+        // Switched off, a newly attached option takes its first value as before.
+        expect($yearly[0]['price'])->toBe(98.0)
+            ->and($regionLines($yearly[0]['option_lines']))->toHaveCount(1);
+    }
+})->with(['switched on' => [true], 'switched off' => [false]]);
+
+test('staff cannot move a hosting service to a product whose region option lacks its region', function (array $productRegion, bool $refused): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    upgradesRegion($di, true);
+    $db->executeStatement('ALTER TABLE product ADD COLUMN stock_control INTEGER DEFAULT 0');
+    $db->executeStatement('ALTER TABLE product ADD COLUMN quantity_in_stock INTEGER DEFAULT 0');
+    $group = Options::saveGroup($di, ['title' => 'Regions']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'Region', 'code' => Server_Manager_Enhance::SERVER_GROUP_OPTION, 'type' => 'select', 'values' => array_map(fn (string $title): array => ['title' => $title, 'm_price' => '9'], $productRegion)]);
+    Options::setProductGroups($di, 2, [$group]);
+
+    $preview = Upgrades::staffMoveRefusal($di, upgradesOrder($di, 1), 2);
+    $move = fn () => Upgrades::staffMove($di, 1, 2, true, false);
+
+    if ($refused) {
+        expect($preview)->toBe('The options of this service do not fit the new product. Change them first.')
+            ->and($move)->toThrow(InformationException::class, 'The options of this service do not fit the new product.');
+    } else {
+        $move();
+        // Product 2 at 45 a month with its 4 GB region (9).
+        expect($preview)->toBeNull()
+            ->and($db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe(54.0);
+    }
+})->with([
+    'region not offered' => [['2 GB', '8 GB'], true],
+    'region offered' => [['2 GB', '4 GB'], false],
+]);
+
+test('staff changes of a hosting service sold without a region give it none', function (string $action): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesRegion($di, true, false);
+    $db->update('product_option_value', ['m_price' => 2, 'a_price' => 20], ['id' => $o['2gb']]);
+
+    if ($action === 'save options') {
+        // The staff form sends every select, the region on its first value.
+        Upgrades::staffSetOptions($di, 1, [$o['backups'] => 0, $o['ram'] => $o['2gb']], true);
+        $price = 5.0;
+    } else {
+        Upgrades::staffMove($di, 1, 2, true, false);
+        // Product 2 at 45 a month with the backups (3).
+        $price = 48.0;
+    }
+
+    expect(upgradesOrderOptions($db, 1)['options'])->not->toHaveKey($o['ram'])
+        ->and($db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe($price);
+})->with(['save options' => ['save options'], 'move' => ['move']]);
 
 test('options change quotes include invoice tax rounded to cents', function (?float $rate, float $optionPrice, float $net, float $total): void {
     $db = upgradesDb();
