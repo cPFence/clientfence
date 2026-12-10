@@ -79,7 +79,8 @@
   --bf-bad-soft: #2d1416;
   --bf-violet: #a78bfa;
   --bf-violet-soft: #221a3d;
-  --bf-teal: hsl(var(--pal-hue, 172.5) min(66%, var(--pal-sat, 100%)) 50.4%);
+  /* As text on the dark surfaces: the brand's contrast-checked dark accent (Branding.php) when one is set. */
+  --bf-teal: var(--pal-accent-light, hsl(172.5 66% 50.4%));
   --bf-teal-soft: hsl(var(--pal-hue, 181.8) min(52.4%, var(--pal-sat, 100%)) 12.4%);
   --bf-shadow: none;
   --bf-glass: hsl(var(--pal-hue, 205.2) min(49.2%, var(--pal-sat, 100%)) 12.4% / .74);
@@ -464,11 +465,12 @@ body { font-family: var(--bf-font); }
     radial-gradient(circle at 85% 10%, rgba(255, 255, 255, .18), transparent 45%),
     radial-gradient(circle at 10% 95%, rgba(var(--pal-brand-deep-rgb, 10, 72, 98), .6), transparent 55%),
     linear-gradient(150deg, var(--pal-brand, #0e5a7a), var(--pal-brand-deep, #0a4862));
-  color: rgba(255, 255, 255, .9);
+  /* White, or dark on a light brand color (Branding::textOn(), --pal-brand-fg). */
+  color: color-mix(in srgb, var(--pal-brand-fg, #fff) 90%, transparent);
 }
-.bf-auth-brand.is-brand :is(.bf-auth-lead, .bf-auth-list, small) { color: rgba(255, 255, 255, .78); }
-.bf-auth-brand.is-brand .bf-auth-list .icon { color: #fff; }
-.bf-auth-brand.is-brand .bf-auth-tag { background: rgba(255, 255, 255, .16); color: #fff; }
+.bf-auth-brand.is-brand :is(.bf-auth-lead, .bf-auth-list, small) { color: color-mix(in srgb, var(--pal-brand-fg, #fff) 78%, transparent); }
+.bf-auth-brand.is-brand .bf-auth-list .icon { color: var(--pal-brand-fg, #fff); }
+.bf-auth-brand.is-brand .bf-auth-tag { background: color-mix(in srgb, var(--pal-brand-fg, #fff) 16%, transparent); color: var(--pal-brand-fg, #fff); }
 .bf-auth-brand.is-light {
   background:
     radial-gradient(circle at 15% 10%, rgba(var(--pal-brand-rgb, 14, 90, 122), .14), transparent 50%),
@@ -495,8 +497,9 @@ body { font-family: var(--bf-font); }
 .bf-auth-card .form-control:focus { border-color: var(--bf-brand); box-shadow: 0 0 0 3px rgba(var(--tblr-primary-rgb), .18); }
 .bf-auth-card .form-label-description a { font-weight: 500; }
 .bf-auth-card .form-footer { margin-top: 24px; }
-.bf-auth-card .form-footer .btn { width: 100%; min-height: 46px; border-radius: 10px; background: var(--bf-brand); border-color: var(--bf-brand); font-size: 15px; font-weight: 600; }
-.bf-auth-card .form-footer .btn:hover, .bf-auth-card .form-footer .btn:focus-visible { background: var(--bf-brand-hover); border-color: var(--bf-brand-hover); }
+/* The brand color itself with its own text color in both modes (--bf-brand is lightened for text in dark mode). */
+.bf-auth-card .form-footer .btn { width: 100%; min-height: 46px; border-radius: 10px; background: var(--pal-brand, var(--bf-brand)); border-color: var(--pal-brand, var(--bf-brand)); color: var(--pal-brand-fg, #fff); font-size: 15px; font-weight: 600; }
+.bf-auth-card .form-footer .btn:hover, .bf-auth-card .form-footer .btn:focus-visible { background: var(--pal-brand-hover, var(--bf-brand-hover)); border-color: var(--pal-brand-hover, var(--bf-brand-hover)); color: var(--pal-brand-fg, #fff); }
 .bf-auth-note { margin-top: 20px; color: var(--bf-muted); text-align: center; }
 .bf-auth-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--bf-muted); font-size: 13px; }
 .bf-auth-footer a { color: var(--bf-muted); }

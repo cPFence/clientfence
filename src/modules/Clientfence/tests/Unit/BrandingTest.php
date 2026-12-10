@@ -87,6 +87,17 @@ test('links and accents in dark mode stay readable on the dark surfaces, even fo
         ->toContain("--pal-accent-light: {$p['dark_accent']}");
 })->with(['#0c0b0b', '#e85d04', '#2672e3', '#0e5a7a', '#ffff00']);
 
+test('the staff sign-in button and brand panel take the brand color with readable text, and dark admin accents the checked accent', function (string $color): void {
+    $p = Branding::palette($color);
+    $admin = (string) file_get_contents(PATH_ROOT . '/themes/admin_default/assets/clientfence/clientfence-admin.css');
+
+    expect(Branding::contrast($p['text'], $p['brand']))->toBeGreaterThanOrEqual(4.5)
+        ->and(Branding::css($color))->toContain("--pal-brand-fg: {$p['text']}")->toContain("--pal-brand-hover: {$p['hover']}")
+        ->and($admin)->toContain('.bf-auth-card .form-footer .btn { width: 100%; min-height: 46px; border-radius: 10px; background: var(--pal-brand, var(--bf-brand)); border-color: var(--pal-brand, var(--bf-brand)); color: var(--pal-brand-fg, #fff);')
+        ->toContain('.bf-auth-brand.is-brand .bf-auth-list .icon { color: var(--pal-brand-fg, #fff); }')
+        ->toContain('--bf-teal: var(--pal-accent-light, hsl(172.5 66% 50.4%));');
+})->with(['#0c0b0b', '#4f46e5', '#ffff00']);
+
 test('a stylesheet an earlier version wrote for a custom color is written again for this version', function (): void {
     $old = Branding::DIR . '/brand-000000000000.css';
     @mkdir(PATH_ROOT . '/' . Branding::DIR, 0o755, true);

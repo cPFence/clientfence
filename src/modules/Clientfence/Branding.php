@@ -327,6 +327,9 @@ final class Branding
               --pal-brand-deep-rgb: {$deepRgb};
               --pal-accent: {$p['accent']};
               --pal-accent-rgb: {$accentRgb};
+              /* Text on the brand color, and its hover shade, in both modes (the staff sign-in button and panel). */
+              --pal-brand-fg: {$p['text']};
+              --pal-brand-hover: {$p['hover']};
               --bs-primary: {$p['brand']};
               --bs-primary-rgb: {$r};
               --bs-primary-text-emphasis: {$p['deep']};
