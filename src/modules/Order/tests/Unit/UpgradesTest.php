@@ -1522,6 +1522,21 @@ test('a plan change of a hosting service is offered only where its region (optio
     'not hosting' => ['custom', true, true],
 ]);
 
+test('a hosting service sold before its product had a region is not given one by a billing cycle change', function (): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    upgradesWithOptions($di);
+    $db->update('client_order', ['service_type' => 'hosting'], ['id' => 1]);
+    // The region option is attached after the sale: the order's lines have no server_group.
+    $group = Options::saveGroup($di, ['title' => 'Regions']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'Region', 'code' => 'server_group', 'type' => 'select', 'values' => [['title' => 'Europe', 'm_price' => '5', 'a_price' => '50']]]);
+    Options::setProductGroups($di, 1, [...Options::productGroups($di, 1), $group]);
+
+    $entries = Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'];
+
+    expect(array_filter($entries, fn (array $entry): bool => $entry['product_id'] === 1))->toBe([]);
+});
+
 test('options change quotes include invoice tax rounded to cents', function (?float $rate, float $optionPrice, float $net, float $total): void {
     $db = upgradesDb();
     $di = upgradesContainer($db, [], ['tax_rate' => $rate]);

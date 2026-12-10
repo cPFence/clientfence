@@ -207,7 +207,8 @@ final class Upgrades
         $quantity = max(1, (int) ($order->quantity ?? 1));
 
         $options = [];
-        $region = $order->service_type === 'hosting' && $order->service_id ? (\ClientFence\Mod\Servicehosting\Service::chosenOptions(['option_lines' => $own['lines']])['server_group'] ?? null) : null;
+        $placed = $order->service_type === 'hosting' && $order->service_id;
+        $region = \ClientFence\Mod\Servicehosting\Service::chosenOptions(['option_lines' => $own['lines']])['server_group'] ?? null;
         $locale = self::clientLocale($db, (int) $order->client_id);
         $ips = null;
         // Why some plans are left out, shown with the others (or alone when none is left).
@@ -253,8 +254,9 @@ final class Upgrades
                 if ($target === null) {
                     continue;
                 }
-                // A plan change keeps the website where it is: no plan whose region (option code server_group) would differ.
-                if ($region !== null && (\ClientFence\Mod\Servicehosting\Service::chosenOptions(['option_lines' => $target['lines']])['server_group'] ?? null) !== $region) {
+                // A plan change keeps the website where it is: no plan whose region (option code server_group) would differ,
+                // also for a service sold before it had a region, which a change would give the first one.
+                if ($placed && (\ClientFence\Mod\Servicehosting\Service::chosenOptions(['option_lines' => $target['lines']])['server_group'] ?? null) !== $region) {
                     continue;
                 }
                 $newTotal = round(($price + $target['price']) * $rate * $quantity, 2);
