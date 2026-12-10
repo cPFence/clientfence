@@ -1,14 +1,14 @@
 {# ClientFence: the "Chat alerts" tab of System > Settings > Email (core patch in mod_email_settings;
-   ChatAlerts.php), as WHMCS's Slack notification rules: bell alerts sent to Slack, Discord or Telegram.
+   ChatAlerts.php), as WHMCS's Slack notification rules: bell alerts sent to Slack, Discord, Google Chat or Telegram.
    The list, and the form for a new destination or the one in ?chat=<id> (then this tab opens).
    Super Administrators only; `chat` is clientfence/chat_alerts_get. #}
 {% set editing = chat.destinations|filter(d => d.id ~ '' == request.chat|default(''))|first %}
 {% set dest = editing ?: { 'id': 0, 'name': '', 'type': 'slack', 'enabled': true, 'hint': '', 'chat_id': '', 'kinds': [] } %}
-{% set types = { 'slack': 'Slack', 'discord': 'Discord', 'telegram': 'Telegram' } %}
+{% set types = { 'slack': 'Slack', 'discord': 'Discord', 'google_chat': 'Google Chat', 'telegram': 'Telegram' } %}
 {% set back = 'extension/settings/email'|url ~ '#tab-chat' %}
 <div class="card-body">
     <h4 class="card-title mb-1">{{ 'Chat alerts'|trans }}</h4>
-    <p class="text-secondary mb-3">{{ 'Sends the alerts of the staff bell to Slack, Discord or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it.'|trans }}</p>
+    <p class="text-secondary mb-3">{{ 'Sends the alerts of the staff bell to Slack, Discord, Google Chat or Telegram: the alert and a link to its page, right after it happens. Each destination gets the alerts ticked for it.'|trans }}</p>
     <div class="table-responsive mb-3">
         <table class="table card-table table-vcenter">
             <thead>
@@ -67,11 +67,11 @@
                     <span class="form-check-label">{{ 'On'|trans }}</span>
                 </label>
             </div>
-            <div class="col-12" data-cf-chat-for="slack discord">
+            <div class="col-12" data-cf-chat-for="slack discord google_chat">
                 <label class="form-label" for="chat-webhook">{{ 'Webhook URL'|trans }}</label>
                 <input class="form-control" id="chat-webhook" type="password" name="webhook_url" value="" autocomplete="new-password"
                        placeholder="{{ dest.hint and dest.type != 'telegram' ? 'Saved (:hint); leave empty to keep it'|trans({ ':hint': dest.hint }) : 'https://hooks.slack.com/services/...' }}">
-                <div class="form-text">{{ 'Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Kept encrypted and never shown again.'|trans }}</div>
+                <div class="form-text">{{ 'Slack: an incoming webhook (https://hooks.slack.com/...). Discord: a channel webhook (https://discord.com/api/webhooks/...). Google Chat: a space webhook (https://chat.googleapis.com/v1/spaces/...). Kept encrypted and never shown again.'|trans }}</div>
             </div>
             <div class="col-lg-6" data-cf-chat-for="telegram">
                 <label class="form-label" for="chat-token">{{ 'Bot token'|trans }}</label>

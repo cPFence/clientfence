@@ -8,7 +8,7 @@ use ClientFence\InformationException;
 
 /**
  * ClientFence: staff bell alerts forwarded to chat, as WHMCS's Slack notification rules. Super
- * Administrators add destinations (Slack or Discord incoming webhooks, or a Telegram bot and chat),
+ * Administrators add destinations (Slack, Discord or Google Chat incoming webhooks, or a Telegram bot and chat),
  * each with the bell kinds it gets (Notifications::staffKinds()). A Notifications::staff() call that
  * saved a bell row queues one message (the bell text in the install's default language and a link to
  * the admin page); the queue is sent after the page has answered. Settings are kept in
@@ -20,11 +20,12 @@ final class ChatAlerts
 {
     public const STATE = 'chat_alerts';
     public const STATUS = 'chat_alerts_status';
-    public const TYPES = ['slack', 'discord', 'telegram'];
+    public const TYPES = ['slack', 'discord', 'google_chat', 'telegram'];
     /** The only addresses a webhook may have (no other host is ever called). */
     private const WEBHOOKS = [
         'slack' => ['https://hooks.slack.com/'],
         'discord' => ['https://discord.com/api/webhooks/', 'https://discordapp.com/api/webhooks/'],
+        'google_chat' => ['https://chat.googleapis.com/v1/spaces/'],
     ];
     private const TIMEOUT = 5;
 
@@ -116,7 +117,7 @@ final class ChatAlerts
         }
         $type = (string) ($data['type'] ?? '');
         if (!in_array($type, self::TYPES, true)) {
-            throw new InformationException('Choose Slack, Discord or Telegram.');
+            throw new InformationException('Choose Slack, Discord, Google Chat or Telegram.');
         }
         $telegram = $type === 'telegram';
         $secret = trim((string) ($data[$telegram ? 'bot_token' : 'webhook_url'] ?? ''));
@@ -212,6 +213,8 @@ final class ChatAlerts
             // No @everyone pings and no preview of the admin page (flag 4: suppress embeds).
             // Markdown escaped too, so client text (a ticket subject) cannot pose as a link.
             'discord' => [$secret, ['content' => preg_replace('/[\\\\*_~`|\[\]()#>-]/', '\\\\$0', $text) . "\n" . $link, 'allowed_mentions' => ['parse' => []], 'flags' => 4]],
+            // Google Chat reads <…> as a link or a mention (<users/all>): client text gets look-alike brackets.
+            'google_chat' => [$secret, ['text' => strtr($text, ['<' => '‹', '>' => '›']) . "\n" . $link]],
             default => ['https://api.telegram.org/bot' . $secret . '/sendMessage', ['chat_id' => $destination['chat_id'], 'text' => $text . "\n" . $link, 'disable_web_page_preview' => true]],
         };
         try {

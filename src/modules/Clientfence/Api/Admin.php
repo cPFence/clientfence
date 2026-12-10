@@ -997,7 +997,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Adds or changes a destination (`id` to change): name, type (slack, discord, telegram),
+     * Adds or changes a destination (`id` to change): name, type (slack, discord, google_chat, telegram),
      * enabled, webhook_url or bot_token and chat_id (empty keeps the saved one), kinds. Answers its id.
      */
     public function chat_alert_save($data): int
