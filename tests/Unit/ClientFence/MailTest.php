@@ -235,6 +235,15 @@ test('the SMTP DSN greets the server with the portal host name, not Symfony\'s [
     'with credentials' => [['smtp_host' => 'smtp.example.com', 'smtp_port' => '587', 'smtp_username' => 'user@example.com', 'smtp_password' => 'p@ss:word']],
 ]);
 
+test('the EHLO name is the portal host in ASCII', function (string $url, string $name): void {
+    expect((new ReflectionMethod(Mail::class, 'smtpLocalDomain'))->invoke(null, $url))->toBe($name);
+})->with([
+    'plain host' => ['https://billing.example.com/', 'billing.example.com'],
+    'unicode host' => ['https://bücher.example/', 'xn--bcher-kva.example'],
+    'ipv6 literal' => ['https://[2001:db8::1]/', '2001:db8::1'],
+    'no host' => ['/', ''],
+]);
+
 test('send failures surface as ClientFence Exception, not raw Error', function (): void {
     // Unsupported scheme fails inside Transport::fromDsn() with no DNS or
     // socket access, and throws outside TransportExceptionInterface so it

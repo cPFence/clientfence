@@ -232,7 +232,7 @@ class Mail
         }
 
         // ClientFence core patch: greet the server with the portal's host name; Symfony's default, [127.0.0.1], is refused by relays that check the EHLO name.
-        $localDomain = defined('SYSTEM_URL') ? trim((string) parse_url(SYSTEM_URL, PHP_URL_HOST), '[]') : '';
+        $localDomain = defined('SYSTEM_URL') ? self::smtpLocalDomain(SYSTEM_URL) : '';
         $query = $localDomain !== '' ? '?local_domain=' . rawurlencode($localDomain) : '';
 
         if (!empty($options['smtp_username'])) {
@@ -245,5 +245,19 @@ class Mail
         }
 
         return 'smtp://' . $host . ':' . $port . $query;
+    }
+
+    /**
+     * The EHLO name for the portal URL: its host, in ASCII (IDNA) when it holds other letters,
+     * since SMTP greetings are ASCII only; '' (Symfony's default) when it cannot be converted.
+     */
+    private static function smtpLocalDomain(string $systemUrl): string
+    {
+        $host = trim((string) parse_url($systemUrl, PHP_URL_HOST), '[]');
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP) !== false || preg_match('/[^!-~]/', $host) !== 1) {
+            return $host;
+        }
+
+        return (string) idn_to_ascii($host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
     }
 }
