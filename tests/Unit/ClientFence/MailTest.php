@@ -240,6 +240,7 @@ test('the EHLO name is the portal host in ASCII', function (string $url, string 
 })->with([
     'plain host' => ['https://billing.example.com/', 'billing.example.com'],
     'unicode host' => ['https://bücher.example/', 'xn--bcher-kva.example'],
+    'unicode host with a deviation character' => ['https://faß.example/', 'xn--fa-hia.example'],
     'ipv6 literal' => ['https://[2001:db8::1]/', '2001:db8::1'],
     'no host' => ['/', ''],
 ]);
