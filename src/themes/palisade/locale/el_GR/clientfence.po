@@ -36981,3 +36981,28 @@ msgstr "Η σειρά στο κατάστημα είναι ακέραιος αρ
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Αυτός ο κωδικός προσφοράς ισχύει μόνο για νέους πελάτες. Παρακαλούμε αφαιρέστε τον κωδικό προσφοράς και πηγαίνετε ξανά στο ταμείο."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Αυτόματες πληρωμές (συμφωνίες χρέωσης):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Οι πελάτες μπορούν να συμφωνήσουν σε μια συμφωνία χρέωσης στο PayPal και τα τιμολόγιά τους πληρώνονται τότε αυτόματα από τον λογαριασμό τους στο PayPal (ο λογαριασμός σας στο PayPal χρειάζεται Reference Transactions). Ορίστε το σε «Ανενεργό» για να δέχεστε μόνο εφάπαξ πληρωμές· οι πελάτες πληρώνουν τότε κάθε τιμολόγιο στο PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα στη σελίδα του PayTabs και τα τιμολόγιά τους χρεώνονται τότε αυτόματα σε αυτήν. Ορίστε το σε «Ανενεργό» αν το PayTabs δεν έχει ενεργοποιήσει την επαναλαμβανόμενη λειτουργία (Recurring mode) για το προφίλ σας ή για να δέχεστε μόνο εφάπαξ πληρωμές· οι πελάτες πληρώνουν τότε κάθε τιμολόγιο στη σελίδα του PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα στη σελίδα του eWAY και τα τιμολόγιά τους χρεώνονται τότε αυτόματα σε αυτήν. Ορίστε το σε «Ανενεργό» αν ο λογαριασμός σας στο eWAY δεν επιτρέπει αποθηκευμένες κάρτες ή για να δέχεστε μόνο εφάπαξ πληρωμές· οι πελάτες πληρώνουν τότε κάθε τιμολόγιο στη σελίδα του eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Αποθηκευμένες κάρτες:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Ορίζεται στον πρώτο έλεγχο"

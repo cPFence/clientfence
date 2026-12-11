@@ -3022,14 +3022,6 @@ msgstr ""
 msgid "All Helpdesks"
 msgstr ""
 
-#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
-msgid "All Hosts"
-msgstr ""
-
-#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
-msgid "All IPs"
-msgstr ""
-
 #: src/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "All Invoice Options"
 msgstr ""
@@ -3040,10 +3032,6 @@ msgstr ""
 
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig
 msgid "All Orders"
-msgstr ""
-
-#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
-msgid "All Paths"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_subscriptions.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig
@@ -3084,10 +3072,6 @@ msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_index.html.twig
 msgid "All Users"
-msgstr ""
-
-#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
-msgid "All Versions"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -4592,6 +4576,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Automatic payments"
+msgstr ""
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
 msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
@@ -7103,6 +7091,10 @@ msgid "Clients by Country"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr ""
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
 msgid "Clients can also pay an invoice with PayPal without setting up automatic payments."
 msgstr ""
 
@@ -7120,6 +7112,14 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
 msgid "Clients can restore backups"
+msgstr ""
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr ""
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
 msgstr ""
 
 #: src/library/Payment/Adapter/PayTabs.php
@@ -21714,7 +21714,7 @@ msgstr ""
 msgid "Pay it as account credit, record a payment you made outside ClientFence, or decline it on the client's Affiliate tab."
 msgstr ""
 
-#: src/library/Payment/Adapter/Mollie.php src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/Mollie.php src/library/Payment/Adapter/PayPalAutoPay.php …
 msgid "Pay now"
 msgstr ""
 
@@ -25902,6 +25902,10 @@ msgstr ""
 msgid "Saved cards, two-factor sign-in, coupons, package add-ons, ticket attachments and refunds: the warnings name what was found."
 msgstr ""
 
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig
 msgid "Saved in ClientFence only, nothing changes on the server. Use it for accounts that already exist, for example after an import or a move."
 msgstr ""
@@ -26952,6 +26956,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Set default nameservers that will be used for new domain registrations if a client does not provide their own nameservers during checkout."
+msgstr ""
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig

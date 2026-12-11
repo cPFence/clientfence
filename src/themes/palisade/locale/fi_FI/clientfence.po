@@ -37324,3 +37324,28 @@ msgstr "Kaupan järjestys on kokonaisluku."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Tämä tarjouskoodi on vain uusille asiakkaille. Poista tarjouskoodi ja mene uudelleen kassalle."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Automaattiset maksut (laskutussopimukset):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Asiakkaat voivat hyväksyä PayPalissa laskutussopimuksen, ja heidän laskunsa maksetaan sen jälkeen automaattisesti heidän PayPal-tililtään (PayPal-tilillesi on oltava käytössä Reference Transactions). Valitse Pois, jos haluat vastaanottaa vain kertamaksuja; asiakkaat maksavat silloin jokaisen laskun PayPalissa."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Asiakkaat voivat tallentaa kortin PayTabs-sivulla, ja heidän laskunsa veloitetaan sen jälkeen automaattisesti tältä kortilta. Valitse Pois, jos PayTabs ei ole ottanut profiilillesi käyttöön toistuvaa tilaa (Recurring mode) tai jos haluat vastaanottaa vain kertamaksuja; asiakkaat maksavat silloin jokaisen laskun PayTabs-sivulla."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Asiakkaat voivat tallentaa kortin eWAY-sivulla, ja heidän laskunsa veloitetaan sen jälkeen automaattisesti tältä kortilta. Valitse Pois, jos eWAY-tilisi ei salli tallennettuja kortteja tai jos haluat vastaanottaa vain kertamaksuja; asiakkaat maksavat silloin jokaisen laskun eWAY-sivulla."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Tallennetut kortit:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Asetetaan ensimmäisellä tarkistuksella"

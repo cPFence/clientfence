@@ -40551,3 +40551,28 @@ msgstr "Butikkrekkefølgen er et helt tall."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Denne rabattkoden er bare for nye kunder. Fjern rabattkoden og gå til kassen igjen."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Automatiske betalinger (betalingsavtaler):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Kundene kan godta en betalingsavtale hos PayPal, og fakturaene deres betales da automatisk fra PayPal-kontoen deres (PayPal-kontoen din må ha Reference Transactions). Sett til Av hvis du bare vil ta imot engangsbetalinger; kundene betaler da hver faktura hos PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Kundene kan lagre et kort på PayTabs-siden, og fakturaene deres belastes da automatisk på kortet. Sett til Av hvis PayTabs ikke har slått på gjentakende modus (Recurring mode) for profilen din, eller hvis du bare vil ta imot engangsbetalinger; kundene betaler da hver faktura på PayTabs-siden."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Kundene kan lagre et kort på eWAY-siden, og fakturaene deres belastes da automatisk på kortet. Sett til Av hvis eWAY-kontoen din ikke tillater lagrede kort, eller hvis du bare vil ta imot engangsbetalinger; kundene betaler da hver faktura på eWAY-siden."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Lagrede kort:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Settes ved første kontroll"

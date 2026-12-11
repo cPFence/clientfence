@@ -36945,3 +36945,28 @@ msgstr "Thứ tự trong cửa hàng phải là một số nguyên."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Mã khuyến mãi này chỉ dành cho khách hàng mới. Vui lòng xóa mã khuyến mãi và thanh toán lại."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Thanh toán tự động (thỏa thuận thanh toán):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Khách hàng có thể đồng ý một thỏa thuận thanh toán tại PayPal, và hóa đơn của họ sau đó được thanh toán tự động từ tài khoản PayPal của họ (tài khoản PayPal của bạn cần có Reference Transactions). Chọn Tắt nếu chỉ muốn nhận thanh toán một lần; khi đó khách hàng thanh toán từng hóa đơn tại PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Khách hàng có thể lưu thẻ trên trang PayTabs, và hóa đơn của họ sau đó được tự động trừ tiền từ thẻ đó. Chọn Tắt nếu PayTabs chưa bật chế độ định kỳ (Recurring mode) cho hồ sơ của bạn, hoặc nếu chỉ muốn nhận thanh toán một lần; khi đó khách hàng thanh toán từng hóa đơn trên trang PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Khách hàng có thể lưu thẻ trên trang eWAY, và hóa đơn của họ sau đó được tự động trừ tiền từ thẻ đó. Chọn Tắt nếu tài khoản eWAY của bạn không cho phép thẻ đã lưu, hoặc nếu chỉ muốn nhận thanh toán một lần; khi đó khách hàng thanh toán từng hóa đơn trên trang eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Thẻ đã lưu:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Được đặt ở lần kiểm tra đầu tiên"

@@ -36920,3 +36920,28 @@ msgstr "Порядок у магазині має бути цілим число
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Цей промокод діє лише для нових клієнтів. Будь ласка, видаліть промокод і оформіть замовлення знову."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Автоматичні платежі (платіжні угоди):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Клієнти можуть погодити платіжну угоду в PayPal, і їхні рахунки після цього сплачуються автоматично з їхнього облікового запису PayPal (вашому обліковому запису PayPal потрібні Reference Transactions). Виберіть «Вимк.», щоб приймати лише разові платежі; тоді клієнти сплачують кожен рахунок у PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Клієнти можуть зберегти картку на сторінці PayTabs, і кошти за їхні рахунки після цього автоматично списуються з цієї картки. Виберіть «Вимк.», якщо PayTabs не ввімкнув періодичний режим (Recurring mode) для вашого профілю, або щоб приймати лише разові платежі; тоді клієнти сплачують кожен рахунок на сторінці PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Клієнти можуть зберегти картку на сторінці eWAY, і кошти за їхні рахунки після цього автоматично списуються з цієї картки. Виберіть «Вимк.», якщо ваш обліковий запис eWAY не дозволяє збережені картки, або щоб приймати лише разові платежі; тоді клієнти сплачують кожен рахунок на сторінці eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Збережені картки:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Задається під час першої перевірки"

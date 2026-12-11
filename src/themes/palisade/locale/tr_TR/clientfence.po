@@ -34534,3 +34534,28 @@ msgstr "Mağaza sırası bir tam sayıdır."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Bu promosyon kodu yalnızca yeni müşteriler içindir. Lütfen promosyon kodunu kaldırın ve tekrar ödeme yapın."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Otomatik ödemeler (faturalandırma anlaşmaları):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Müşteriler PayPal'da bir faturalandırma anlaşmasını onaylayabilir ve faturaları bundan sonra PayPal hesaplarından otomatik olarak ödenir (PayPal hesabınızın Reference Transactions özelliğine ihtiyacı vardır). Yalnızca tek seferlik ödemeleri kabul etmek için “Kapalı” olarak ayarlayın; müşteriler bu durumda her faturayı PayPal'da öder."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Müşteriler PayTabs sayfasında bir kart kaydedebilir ve faturaları bundan sonra otomatik olarak bu karttan tahsil edilir. PayTabs profiliniz için tekrarlanan modu (Recurring mode) açmadıysa veya yalnızca tek seferlik ödemeleri kabul etmek istiyorsanız “Kapalı” olarak ayarlayın; müşteriler bu durumda her faturayı PayTabs sayfasında öder."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Müşteriler eWAY sayfasında bir kart kaydedebilir ve faturaları bundan sonra otomatik olarak bu karttan tahsil edilir. eWAY hesabınız kayıtlı kartlara izin vermiyorsa veya yalnızca tek seferlik ödemeleri kabul etmek istiyorsanız “Kapalı” olarak ayarlayın; müşteriler bu durumda her faturayı eWAY sayfasında öder."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Kayıtlı kartlar:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "İlk kontrolde ayarlanır"

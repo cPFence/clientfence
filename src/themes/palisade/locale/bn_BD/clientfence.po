@@ -40551,3 +40551,28 @@ msgstr "স্টোরের ক্রম একটি পূর্ণসংখ
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "এই প্রোমো কোড শুধু নতুন ক্লায়েন্টদের জন্য। অনুগ্রহ করে প্রোমো কোডটি সরিয়ে আবার চেকআউট করুন।"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "স্বয়ংক্রিয় পেমেন্ট (বিলিং চুক্তি):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "ক্লায়েন্টরা PayPal-এ বিলিং চুক্তিতে সম্মত হতে পারেন, তখন তাদের ইনভয়েস স্বয়ংক্রিয়ভাবে তাদের PayPal অ্যাকাউন্ট থেকে পরিশোধ হয় (আপনার PayPal অ্যাকাউন্টে Reference Transactions থাকা দরকার)। শুধু এককালীন পেমেন্ট নিতে চাইলে এটি বন্ধ করুন; তখন ক্লায়েন্টরা প্রতিটি ইনভয়েস PayPal-এ পরিশোধ করেন।"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "ক্লায়েন্টরা PayTabs-এর পেজে একটি কার্ড সংরক্ষণ করতে পারেন, তখন তাদের ইনভয়েসের টাকা স্বয়ংক্রিয়ভাবে ওই কার্ড থেকে কাটা হয়। আপনার প্রোফাইলের জন্য PayTabs পুনরাবৃত্ত মোড (Recurring mode) চালু না করে থাকলে, অথবা শুধু এককালীন পেমেন্ট নিতে চাইলে এটি বন্ধ করুন; তখন ক্লায়েন্টরা প্রতিটি ইনভয়েস PayTabs-এর পেজে পরিশোধ করেন।"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "ক্লায়েন্টরা eWAY-এর পেজে একটি কার্ড সংরক্ষণ করতে পারেন, তখন তাদের ইনভয়েসের টাকা স্বয়ংক্রিয়ভাবে ওই কার্ড থেকে কাটা হয়। আপনার eWAY অ্যাকাউন্টে সংরক্ষিত কার্ডের অনুমতি না থাকলে, অথবা শুধু এককালীন পেমেন্ট নিতে চাইলে এটি বন্ধ করুন; তখন ক্লায়েন্টরা প্রতিটি ইনভয়েস eWAY-এর পেজে পরিশোধ করেন।"
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "সংরক্ষিত কার্ড:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "প্রথম যাচাইয়ের সময় নির্ধারিত হয়"

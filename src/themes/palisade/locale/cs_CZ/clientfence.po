@@ -36656,3 +36656,28 @@ msgstr "Pořadí v obchodě musí být celé číslo."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Tento promo kód je jen pro nové klienty. Odeberte promo kód a znovu přejděte do pokladny."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Automatické platby (fakturační dohody):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Klienti mohou v PayPalu odsouhlasit fakturační dohodu a jejich faktury se pak automaticky platí z jejich účtu PayPal (váš účet PayPal potřebuje Reference Transactions). Pokud chcete přijímat pouze jednorázové platby, vypněte to; klienti pak platí každou fakturu v PayPalu."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Klienti mohou na stránce PayTabs uložit kartu a jejich faktury se pak z ní automaticky strhávají. Vypněte to, pokud PayTabs pro váš profil nezapnul opakující se režim (Recurring mode), nebo pokud chcete přijímat pouze jednorázové platby; klienti pak platí každou fakturu na stránce PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Klienti mohou na stránce eWAY uložit kartu a jejich faktury se pak z ní automaticky strhávají. Vypněte to, pokud váš účet eWAY uložené karty nepovoluje, nebo pokud chcete přijímat pouze jednorázové platby; klienti pak platí každou fakturu na stránce eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Uložené karty:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Nastaví se při první kontrole"

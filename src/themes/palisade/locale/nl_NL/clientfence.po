@@ -36353,3 +36353,28 @@ msgstr "De winkelvolgorde is een geheel getal."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Deze actiecode is alleen voor nieuwe klanten. Verwijder de actiecode en ga opnieuw naar de kassa."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Automatische betalingen (factureringsovereenkomsten):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Klanten kunnen bij PayPal een factureringsovereenkomst afsluiten, en hun facturen worden dan automatisch betaald vanaf hun PayPal-account (uw PayPal-account heeft Reference Transactions nodig). Zet de optie op „Uit” om alleen eenmalige betalingen te accepteren; klanten betalen dan elke factuur bij PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Klanten kunnen op de PayTabs-pagina een kaart opslaan, en hun facturen worden dan automatisch van die kaart afgeschreven. Zet de optie op „Uit” als PayTabs de terugkerende modus (Recurring mode) niet heeft ingeschakeld voor uw profiel, of om alleen eenmalige betalingen te accepteren; klanten betalen dan elke factuur op de PayTabs-pagina."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Klanten kunnen op de eWAY-pagina een kaart opslaan, en hun facturen worden dan automatisch van die kaart afgeschreven. Zet de optie op „Uit” als uw eWAY-account geen opgeslagen kaarten toestaat, of om alleen eenmalige betalingen te accepteren; klanten betalen dan elke factuur op de eWAY-pagina."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Opgeslagen kaarten:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Wordt bij de eerste controle ingesteld"

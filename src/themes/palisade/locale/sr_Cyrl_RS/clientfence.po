@@ -40559,3 +40559,28 @@ msgstr "Редослед у продавници је цео број."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Овај промо-код важи само за нове клијенте. Уклоните промо-код и поново завршите поруџбину."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Аутоматска плаћања (уговори о наплати):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Клијенти могу да пристану на уговор о наплати на PayPal-у, а њихови рачуни се тада аутоматски плаћају са њиховог PayPal налога (ваш PayPal налог захтева Reference Transactions). Подесите на „Искључено“ ако желите да примате само једнократна плаћања; клијенти тада плаћају сваки рачун на PayPal-у."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Клијенти могу да сачувају картицу на PayTabs страници, а њихови рачуни се тада аутоматски терете на ту картицу. Подесите на „Искључено“ ако PayTabs није укључио периодични режим (Recurring mode) за ваш профил или ако желите да примате само једнократна плаћања; клијенти тада плаћају сваки рачун на PayTabs страници."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Клијенти могу да сачувају картицу на eWAY страници, а њихови рачуни се тада аутоматски терете на ту картицу. Подесите на „Искључено“ ако ваш eWAY налог не дозвољава сачуване картице или ако желите да примате само једнократна плаћања; клијенти тада плаћају сваки рачун на eWAY страници."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Сачуване картице:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Поставља се при првој провери"

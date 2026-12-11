@@ -36322,3 +36322,28 @@ msgstr "商店排序必须是整数。"
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "此促销码仅限新客户使用。请删除此促销码后重新结账。"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "自动付款（账单协议）："
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "客户可以在 PayPal 上同意账单协议，之后其发票会自动从其 PayPal 账户付款（您的 PayPal 账户需要 Reference Transactions）。如只想接受单次付款，请设为“关”；此时客户在 PayPal 上支付每张发票。"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "客户可以在 PayTabs 页面上保存银行卡，之后其发票会自动从该卡扣款。如果 PayTabs 尚未为您的配置文件开启循环模式（Recurring mode），或只想接受单次付款，请设为“关”；此时客户在 PayTabs 页面上支付每张发票。"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "客户可以在 eWAY 页面上保存银行卡，之后其发票会自动从该卡扣款。如果您的 eWAY 账户不允许保存银行卡，或只想接受单次付款，请设为“关”；此时客户在 eWAY 页面上支付每张发票。"
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "已保存的卡："
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "首次检查时设置"

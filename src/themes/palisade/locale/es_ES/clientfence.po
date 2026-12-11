@@ -36132,3 +36132,28 @@ msgstr "El orden en la tienda es un número entero."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Este código promocional es solo para clientes nuevos. Elimine el código promocional y realice el pago de nuevo."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Pagos automáticos (acuerdos de facturación):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Los clientes pueden aceptar un acuerdo de facturación en PayPal y sus facturas se pagan entonces automáticamente desde su cuenta de PayPal (su cuenta de PayPal necesita Reference Transactions). Póngalo en «Desactivado» para aceptar solo pagos únicos; los clientes pagan entonces cada factura en PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Los clientes pueden guardar una tarjeta en la página de PayTabs y sus facturas se cobran entonces automáticamente a esa tarjeta. Póngalo en «Desactivado» si PayTabs no ha activado el modo recurrente (Recurring mode) para su perfil, o para aceptar solo pagos únicos; los clientes pagan entonces cada factura en la página de PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Los clientes pueden guardar una tarjeta en la página de eWAY y sus facturas se cobran entonces automáticamente a esa tarjeta. Póngalo en «Desactivado» si su cuenta de eWAY no permite tarjetas guardadas, o para aceptar solo pagos únicos; los clientes pagan entonces cada factura en la página de eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Tarjetas guardadas:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Se establece en la primera comprobación"

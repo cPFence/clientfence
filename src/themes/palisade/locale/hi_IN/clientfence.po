@@ -40551,3 +40551,28 @@ msgstr "स्टोर क्रम एक पूर्ण संख्या �
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "यह प्रोमो कोड केवल नए क्लाइंट के लिए है। कृपया प्रोमो कोड हटाकर फिर से चेकआउट करें।"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "स्वचालित भुगतान (बिलिंग समझौते):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "क्लाइंट PayPal पर बिलिंग समझौते के लिए सहमत हो सकते हैं, और उनके इनवॉइस का भुगतान फिर उनके PayPal खाते से अपने आप हो जाता है (आपके PayPal खाते में Reference Transactions होना ज़रूरी है)। केवल एक बार वाले भुगतान लेने के लिए इसे बंद करें; तब क्लाइंट हर इनवॉइस का भुगतान PayPal पर करते हैं।"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "क्लाइंट PayTabs के पेज पर कार्ड सहेज सकते हैं, और उनके इनवॉइस की राशि फिर अपने आप उसी कार्ड से ली जाती है। यदि PayTabs ने आपकी प्रोफ़ाइल के लिए आवर्ती मोड (Recurring mode) चालू नहीं किया है, या आप केवल एक बार वाले भुगतान लेना चाहते हैं, तो इसे बंद करें; तब क्लाइंट हर इनवॉइस का भुगतान PayTabs के पेज पर करते हैं।"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "क्लाइंट eWAY के पेज पर कार्ड सहेज सकते हैं, और उनके इनवॉइस की राशि फिर अपने आप उसी कार्ड से ली जाती है। यदि आपका eWAY खाता सहेजे गए कार्ड की अनुमति नहीं देता, या आप केवल एक बार वाले भुगतान लेना चाहते हैं, तो इसे बंद करें; तब क्लाइंट हर इनवॉइस का भुगतान eWAY के पेज पर करते हैं।"
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "सहेजे गए कार्ड:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "पहली जाँच पर सेट होता है"

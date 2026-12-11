@@ -34602,3 +34602,28 @@ msgstr "ลำดับในร้านค้าต้องเป็นจำ
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "รหัสโปรโมชั่นนี้ใช้ได้เฉพาะลูกค้าใหม่ โปรดลบรหัสโปรโมชั่นออกแล้วทำการชำระเงินอีกครั้ง"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "การชำระเงินอัตโนมัติ (ข้อตกลงการเรียกเก็บเงิน):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "ลูกค้าสามารถยอมรับข้อตกลงการเรียกเก็บเงินที่ PayPal และใบแจ้งหนี้ของลูกค้าจะถูกชำระจากบัญชี PayPal ของลูกค้าโดยอัตโนมัติ (บัญชี PayPal ของคุณต้องมี Reference Transactions) ปิดตัวเลือกนี้หากต้องการรับเฉพาะการชำระเงินครั้งเดียว ลูกค้าจะชำระใบแจ้งหนี้แต่ละฉบับที่ PayPal"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "ลูกค้าสามารถบันทึกบัตรในหน้า PayTabs และใบแจ้งหนี้ของลูกค้าจะถูกเรียกเก็บจากบัตรนั้นโดยอัตโนมัติ ปิดตัวเลือกนี้หาก PayTabs ยังไม่ได้เปิดโหมดที่เกิดซ้ำ (Recurring mode) สำหรับโปรไฟล์ของคุณ หรือหากต้องการรับเฉพาะการชำระเงินครั้งเดียว ลูกค้าจะชำระใบแจ้งหนี้แต่ละฉบับในหน้า PayTabs"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "ลูกค้าสามารถบันทึกบัตรในหน้า eWAY และใบแจ้งหนี้ของลูกค้าจะถูกเรียกเก็บจากบัตรนั้นโดยอัตโนมัติ ปิดตัวเลือกนี้หากบัญชี eWAY ของคุณไม่อนุญาตให้ใช้บัตรที่บันทึกไว้ หรือหากต้องการรับเฉพาะการชำระเงินครั้งเดียว ลูกค้าจะชำระใบแจ้งหนี้แต่ละฉบับในหน้า eWAY"
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "บัตรที่บันทึกไว้:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "ตั้งค่าเมื่อตรวจสอบครั้งแรก"

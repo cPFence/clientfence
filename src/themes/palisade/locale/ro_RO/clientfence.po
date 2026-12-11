@@ -36756,3 +36756,28 @@ msgstr "Ordinea în magazin este un număr întreg."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Acest cod promoțional este doar pentru clienții noi. Vă rugăm să eliminați codul promoțional și să finalizați din nou comanda."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Plăți automate (acorduri de facturare):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Clienții pot accepta un acord de facturare la PayPal, iar facturile lor sunt apoi plătite automat din contul lor PayPal (contul dvs. PayPal are nevoie de Reference Transactions). Setați opțiunea pe „Dezactivat” pentru a primi doar plăți unice; clienții plătesc atunci fiecare factură la PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Clienții pot salva un card pe pagina PayTabs, iar facturile lor sunt apoi taxate automat pe acel card. Setați opțiunea pe „Dezactivat” dacă PayTabs nu a activat modul recurent (Recurring mode) pentru profilul dvs. sau pentru a primi doar plăți unice; clienții plătesc atunci fiecare factură pe pagina PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Clienții pot salva un card pe pagina eWAY, iar facturile lor sunt apoi taxate automat pe acel card. Setați opțiunea pe „Dezactivat” dacă contul dvs. eWAY nu permite carduri salvate sau pentru a primi doar plăți unice; clienții plătesc atunci fiecare factură pe pagina eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Carduri salvate:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Se setează la prima verificare"

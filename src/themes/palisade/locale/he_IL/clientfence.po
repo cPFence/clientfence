@@ -41398,3 +41398,28 @@ msgstr "הסדר בחנות הוא מספר שלם."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "קוד המבצע הזה מיועד ללקוחות חדשים בלבד. הסירו את קוד המבצע ובצעו שוב את התשלום."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "תשלומים אוטומטיים (הסכמי חיוב):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "לקוחות יכולים להסכים להסכם חיוב ב-PayPal, ואז החשבוניות שלהם משולמות אוטומטית מחשבון ה-PayPal שלהם (חשבון ה-PayPal שלכם צריך Reference Transactions). הגדירו \"כבוי\" כדי לקבל תשלומים חד-פעמיים בלבד; לקוחות ישלמו אז כל חשבונית ב-PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "לקוחות יכולים לשמור כרטיס בעמוד של PayTabs, ואז החשבוניות שלהם מחויבות אוטומטית בכרטיס הזה. הגדירו \"כבוי\" אם מצב מחזורי (Recurring mode) לא הופעל על ידי PayTabs עבור הפרופיל שלכם, או כדי לקבל תשלומים חד-פעמיים בלבד; לקוחות ישלמו אז כל חשבונית בעמוד של PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "לקוחות יכולים לשמור כרטיס בעמוד של eWAY, ואז החשבוניות שלהם מחויבות אוטומטית בכרטיס הזה. הגדירו \"כבוי\" אם חשבון ה-eWAY שלכם אינו מאפשר כרטיסים שמורים, או כדי לקבל תשלומים חד-פעמיים בלבד; לקוחות ישלמו אז כל חשבונית בעמוד של eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "כרטיסים שמורים:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "נקבע בבדיקה הראשונה"

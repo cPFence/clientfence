@@ -37037,3 +37037,28 @@ msgstr "Urutan toko harus berupa bilangan bulat."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Kode promo ini hanya untuk klien baru. Silakan hapus kode promo dan checkout lagi."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Pembayaran otomatis (perjanjian penagihan):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Klien dapat menyetujui perjanjian penagihan di PayPal, lalu faktur mereka dibayar otomatis dari akun PayPal mereka (akun PayPal Anda memerlukan Reference Transactions). Nonaktifkan untuk hanya menerima pembayaran sekali bayar; klien lalu membayar setiap faktur di PayPal."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Klien dapat menyimpan kartu di halaman PayTabs, lalu faktur mereka dibebankan otomatis ke kartu itu. Nonaktifkan jika PayTabs belum mengaktifkan mode berkala (Recurring mode) untuk profil Anda, atau untuk hanya menerima pembayaran sekali bayar; klien lalu membayar setiap faktur di halaman PayTabs."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Klien dapat menyimpan kartu di halaman eWAY, lalu faktur mereka dibebankan otomatis ke kartu itu. Nonaktifkan jika akun eWAY Anda tidak mengizinkan kartu tersimpan, atau untuk hanya menerima pembayaran sekali bayar; klien lalu membayar setiap faktur di halaman eWAY."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Kartu tersimpan:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "Diatur saat pemeriksaan pertama"

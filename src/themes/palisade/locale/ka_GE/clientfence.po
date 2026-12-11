@@ -40551,3 +40551,28 @@ msgstr "მაღაზიის რიგი მთელი რიცხვი
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "ეს პრომოკოდი მხოლოდ ახალი კლიენტებისთვისაა. გთხოვთ, წაშალოთ პრომოკოდი და ხელახლა გააფორმოთ შეკვეთა."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "ავტომატური გადახდები (ბილინგის შეთანხმებები):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "კლიენტებს შეუძლიათ PayPal-ზე ბილინგის შეთანხმებაზე დათანხმება და მათი ინვოისები შემდეგ ავტომატურად იხდება მათი PayPal ანგარიშიდან (თქვენს PayPal ანგარიშს სჭირდება Reference Transactions). დააყენეთ „გამორთული“, თუ გსურთ მხოლოდ ერთჯერადი გადახდების მიღება; ამ შემთხვევაში კლიენტები თითოეულ ინვოისს PayPal-ზე იხდიან."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "კლიენტებს შეუძლიათ ბარათის შენახვა PayTabs-ის გვერდზე და მათი ინვოისების თანხა შემდეგ ავტომატურად ჩამოიჭრება ამ ბარათიდან. დააყენეთ „გამორთული“, თუ PayTabs-ს თქვენი პროფილისთვის პერიოდული რეჟიმი (Recurring mode) არ ჩაურთავს, ან თუ გსურთ მხოლოდ ერთჯერადი გადახდების მიღება; ამ შემთხვევაში კლიენტები თითოეულ ინვოისს PayTabs-ის გვერდზე იხდიან."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "კლიენტებს შეუძლიათ ბარათის შენახვა eWAY-ის გვერდზე და მათი ინვოისების თანხა შემდეგ ავტომატურად ჩამოიჭრება ამ ბარათიდან. დააყენეთ „გამორთული“, თუ თქვენი eWAY ანგარიში შენახულ ბარათებს არ უშვებს, ან თუ გსურთ მხოლოდ ერთჯერადი გადახდების მიღება; ამ შემთხვევაში კლიენტები თითოეულ ინვოისს eWAY-ის გვერდზე იხდიან."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "შენახული ბარათები:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "ინიშნება პირველი შემოწმებისას"

@@ -40551,3 +40551,28 @@ msgstr "Mağaza sırası tam ədəddir."
 #: src/modules/Cart/Service.php
 msgid "This promo code is for new clients only. Please remove the promo code and checkout again."
 msgstr "Bu promo kod yalnız yeni müştərilər üçündür. Zəhmət olmasa, promo kodu silin və sifarişi yenidən rəsmiləşdirin."
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Automatic payments (billing agreements):"
+msgstr "Avtomatik ödənişlər (ödəniş razılaşmaları):"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php
+msgid "Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal."
+msgstr "Müştərilər PayPal-da ödəniş razılaşmasına razı ola bilər və onların hesab-fakturaları avtomatik olaraq PayPal hesabından ödənilir (PayPal hesabınız üçün Reference Transactions lazımdır). Yalnız birdəfəlik ödənişləri qəbul etmək üçün «Söndürülüb» seçin; bu halda müştərilər hər hesab-fakturanı PayPal-da ödəyir."
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "Clients can save a card on PayTabs' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs' page."
+msgstr "Müştərilər kartı PayTabs səhifəsində yadda saxlaya bilər və onların hesab-fakturaları avtomatik olaraq həmin kartdan çıxılır. PayTabs profiliniz üçün təkrarlanan rejimi (Recurring mode) aktiv etməyibsə və ya yalnız birdəfəlik ödənişləri qəbul etmək istəyirsinizsə, «Söndürülüb» seçin; bu halda müştərilər hər hesab-fakturanı PayTabs səhifəsində ödəyir."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "Clients can save a card on eWAY's page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY's page."
+msgstr "Müştərilər kartı eWAY səhifəsində yadda saxlaya bilər və onların hesab-fakturaları avtomatik olaraq həmin kartdan çıxılır. eWAY hesabınız yadda saxlanmış kartlara icazə vermirsə və ya yalnız birdəfəlik ödənişləri qəbul etmək istəyirsinizsə, «Söndürülüb» seçin; bu halda müştərilər hər hesab-fakturanı eWAY səhifəsində ödəyir."
+
+#: src/library/Payment/Adapter/Eway.php src/library/Payment/Adapter/PayTabs.php
+msgid "Saved cards:"
+msgstr "Yadda saxlanmış kartlar:"
+
+#: src/modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig src/themes/palisade/html/mod_servicelicense_manage.html.twig
+msgid "Set on the first check"
+msgstr "İlk yoxlamada təyin edilir"
