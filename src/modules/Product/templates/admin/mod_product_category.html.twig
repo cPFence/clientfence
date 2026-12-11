@@ -95,6 +95,22 @@
                         </label>
                         <div class="form-hint">{{ 'Hidden from the store; still opens by its link'|trans }}</div>
                     </div>
+                    {# ClientFence core patch (CF-419): the category's place in the store and the billing cycle it opens on. #}
+                    <div class="col-lg-6">
+                        <label class="form-label" for="cf-category-sort-order">{{ 'Store order'|trans }}</label>
+                        <input class="form-control" type="number" id="cf-category-sort-order" name="sort_order" value="{{ category.sort_order|default(0) }}" step="1">
+                        <div class="form-hint">{{ 'Lowest first in the store tabs and the All products list.'|trans }}</div>
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="cf-category-store-cycle">{{ 'Opens on'|trans }}</label>
+                        <select class="form-select" id="cf-category-store-cycle" name="store_cycle">
+                            <option value="">{{ 'As the store (Store opens on)'|trans }}</option>
+                            {% for code, title in guest.system_periods %}
+                                <option value="{{ code }}"{% if category.store_cycle|default('') == code %} selected{% endif %}>{{ title }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-hint">{{ 'The billing cycle shown first when this category is opened. Visitors can still switch.'|trans }}</div>
+                    </div>
                     <div class="col-lg-6">
                         <div data-cf-text-pane="">
                             <label class="form-label" for="cf-category-headline">{{ 'Headline'|trans }}</label>

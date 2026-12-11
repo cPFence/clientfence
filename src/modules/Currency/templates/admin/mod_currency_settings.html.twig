@@ -103,6 +103,8 @@
                                     <td>{% if currency.default %}<strong>{{ currency.code }} ({{ currency.code|currency_symbol }})</strong>{% else %}{{ currency.code }} ({{ currency.code|currency_symbol }}){% endif %}</td>
                                     <td>
                                         <a href='{{ "currency/manage/#{currency.code}"|url }}'>{{ currency.code|currency_name }}</a>
+                                        {# ClientFence core patch (CF-420): kept for payments and staff only, not offered in the store. #}
+                                        {% if currency.in_store is same as(false) %}<span class="badge bg-secondary-lt ms-1">{{ 'Payments only'|trans }}</span>{% endif %}
                                     </td>
                                     <td>{{ currency.conversion_rate }}</td>
                                     <td>

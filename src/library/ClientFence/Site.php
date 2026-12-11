@@ -829,6 +829,7 @@ final readonly class Site
      * What `$site` (default current()) offers clients and guests of `$resource` (one of VISIBILITY): null for everything,
      * else the ids (codes for 'currency') it offers; see "What a site offers" in the class comment. Asked once per
      * request for each site and resource. Staff bypass it unless the caller is selecting an automatic renewal promotion.
+     * Currencies kept for payments only ("Offer in the store and client area" off) are left out, with or without a site module.
      *
      * @return list<int>|list<string>|null
      */
@@ -837,12 +838,17 @@ final readonly class Site
         if (!in_array($resource, self::VISIBILITY, true)) {
             throw new \InvalidArgumentException('Unknown resource ' . $resource);
         }
-        if (self::providers($di) === [] || (!$forRenewal && self::staffArea($di))) {
+        if (!$forRenewal && self::staffArea($di)) {
             return null;
+        }
+        // ClientFence core patch (CF-420): a currency staff keep for payments only is offered on no site, with or
+        // without a site module (Currency\Service::inStore()).
+        if (self::providers($di) === []) {
+            return $resource === 'currency' ? \ClientFence\Mod\Currency\Service::inStore($di, null) : null;
         }
         $site ??= self::current($di);
 
-        return RequestCache::remember($di, 'site.visible.' . $site->key . '.' . $resource, static function () use ($di, $resource, $site): ?array {
+        $visible = RequestCache::remember($di, 'site.visible.' . $site->key . '.' . $resource, static function () use ($di, $resource, $site): ?array {
             try {
                 // @phpstan-ignore method.notFound (capability() returns only a service that has the method)
                 $answer = self::capability($di, $site->key, 'visibility')?->visibility($resource, $site);
@@ -864,6 +870,8 @@ final readonly class Site
 
             return [];
         });
+
+        return $resource === 'currency' ? \ClientFence\Mod\Currency\Service::inStore($di, $visible) : $visible;
     }
 
     /** Whether `$site` (default current()) offers `$id` of `$resource` (a currency code for 'currency'); see visible(). */

@@ -56,6 +56,37 @@ class ProductCategory implements TimestampInterface
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT, nullable: true, columnDefinition: 'MEDIUMTEXT DEFAULT NULL')]
     private ?string $gateways = null;
 
+    // ClientFence core patch (CF-419): the category's place in the store (lowest first) and the billing cycle it opens on (null: the store's).
+    #[ORM\Column(name: 'sort_order', type: \Doctrine\DBAL\Types\Types::INTEGER, options: ['default' => 0])]
+    private int $sortOrder = 0;
+
+    #[ORM\Column(name: 'store_cycle', type: \Doctrine\DBAL\Types\Types::STRING, length: 10, nullable: true)]
+    private ?string $storeCycle = null;
+
+    public function getSortOrder(): int
+    {
+        return $this->sortOrder;
+    }
+
+    public function setSortOrder(int $sortOrder): self
+    {
+        $this->sortOrder = $sortOrder;
+
+        return $this;
+    }
+
+    public function getStoreCycle(): ?string
+    {
+        return $this->storeCycle;
+    }
+
+    public function setStoreCycle(?string $storeCycle): self
+    {
+        $this->storeCycle = $storeCycle;
+
+        return $this;
+    }
+
     public function getGateways(): array
     {
         return array_map(intval(...), json_decode($this->gateways ?? '[]', true, flags: JSON_THROW_ON_ERROR));

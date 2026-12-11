@@ -170,3 +170,28 @@ test('category storefront text is saved and translated with ordered features and
         ->and(ClientFence\Translate::with('de_DE', $read))->toBe(['headline' => 'Webhosting', 'tagline' => 'Ready to go', 'features' => ['Hilfe', 'Sicherung']])
         ->and(ClientFence\Mod\Product\Translations::forItem($di, 'category', $id)['de_DE']['features'])->toBe(['Hilfe', 'Sicherung']);
 });
+
+test('the store lists categories in the order staff set; while every order is 0 the order stays as before (CF-419)', function (): void {
+    $di = Tests\Helpers\container();
+    $di['logger'] = new ClientFence\Log();
+    $em = siteProductsStore();
+    $di['em'] = $em;
+    $service = new ClientFence\Mod\Product\Service();
+    $service->setDi($di);
+    $categories = new ProductCategoryRepository($em, $em->getClassMetadata(ProductCategory::class));
+    $listed = fn (): array => array_map(fn (ProductCategory $c): string => (string) $c->getTitle(), $categories->getEnabledVisibleSearchQueryBuilder()->getQuery()->getResult());
+    expect($listed())->toBe(['Hosting', 'Mail']);
+
+    $hosting = $service->findProductCategoryById(1);
+    $service->updateCategory($hosting, store: ['sort_order' => '2', 'store_cycle' => '1Y']);
+
+    expect($listed())->toBe(['Mail', 'Hosting'])
+        ->and($categories->getPairs())->toBe([2 => 'Mail', 1 => 'Hosting'])
+        ->and([$hosting->getSortOrder(), $hosting->getStoreCycle()])->toBe([2, '1Y'])
+        ->and(fn () => $service->updateCategory($hosting, store: ['store_cycle' => '7X']))->toThrow(ClientFence\InformationException::class)
+        ->and(fn () => $service->updateCategory($hosting, store: ['sort_order' => 'first']))->toThrow(ClientFence\InformationException::class);
+
+    $service->updateCategory($hosting, store: ['sort_order' => '', 'store_cycle' => '']);
+    expect([$hosting->getSortOrder(), $hosting->getStoreCycle()])->toBe([0, null])
+        ->and($listed())->toBe(['Hosting', 'Mail']);
+});

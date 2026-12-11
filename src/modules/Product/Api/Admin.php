@@ -352,6 +352,8 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $headline - plain-text headline, up to 255 characters
      * @optional string $tagline - plain-text tagline, up to 255 characters
      * @optional array $features - ordered list of up to 50 non-empty labels, each up to 255 characters
+     * @optional int $sort_order - the category's place in the store, lowest first (CF-419)
+     * @optional string $store_cycle - billing cycle code the category opens on in the store, '' for the store's (CF-419)
      * @optional array $translations - per locale title, description, headline, tagline and features
      *
      * @return bool
@@ -412,6 +414,8 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $headline - plain-text headline, up to 255 characters
      * @optional string $tagline - plain-text tagline, up to 255 characters
      * @optional array $features - ordered list of up to 50 non-empty labels, each up to 255 characters
+     * @optional int $sort_order - the category's place in the store, lowest first (CF-419)
+     * @optional string $store_cycle - billing cycle code the category opens on in the store, '' for the store's (CF-419)
      * @optional array $translations - per locale title, description, headline, tagline and features
      *
      * @return int - new category id

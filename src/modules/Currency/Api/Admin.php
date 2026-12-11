@@ -140,6 +140,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $format_pattern - plain-text display pattern containing one {amount} placeholder
      * @optional int $fraction_digits - fraction digit override from 0 to 6, blank to use the ISO default
      * @optional string $funds_presets - the Wallet's Add Funds amount buttons in this currency, such as "5000, 10000", blank for the converted defaults
+     * @optional bool $in_store - offer the currency in the store and client area; off keeps it for payments and staff only (CF-420)
      *
      * @throws \ClientFence\Exception
      */
@@ -163,6 +164,11 @@ class Admin extends \ClientFence\Api\AbstractApi
             'format_pattern' => true,
             'fraction_digits' => true,
         ]);
+
+        // ClientFence core patch (CF-420): offered in the store and client area, or kept for payments and staff only.
+        if (array_key_exists('in_store', $data)) {
+            $this->getService()->setInStore((string) $data['code'], Tools::normalizeBoolean($data['in_store']));
+        }
 
         $updated = $this->getService()->updateCurrency(
             $data['code'],

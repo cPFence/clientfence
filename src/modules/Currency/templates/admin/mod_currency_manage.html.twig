@@ -36,6 +36,7 @@
         <div class="cf-inv-chips">
             {% if currency.default %}<span class="bf-chip bf-tone-ok">{{ 'Default'|trans }}</span>{% endif %}
             {% if currency.is_rate_manual|default(false) %}<span class="bf-chip">{{ 'Manual rate override'|trans }}</span>{% endif %}
+            {% if currency.in_store is same as(false) %}<span class="bf-chip">{{ 'Payments only'|trans }}</span>{% endif %}
         </div>
     </div>
     {% if can_edit_currency %}
@@ -56,6 +57,17 @@
                         <label class="form-check-label" for="is-rate-manual">{{ 'Manual rate override'|trans }}</label>
                         <div class="form-hint">{{ 'Preserve this rate when scheduled or on-demand rate synchronization runs.'|trans }}</div>
                     </div>
+                </div>
+                {% endif %}
+                {# ClientFence core patch (CF-420): a currency only a payment gateway converts to stays out of the store and client area. #}
+                {% if not currency.default %}
+                <div class="col-12">
+                    <input type="hidden" name="in_store" value="0">
+                    <label class="form-check form-switch mb-0">
+                        <input class="form-check-input" id="in-store" type="checkbox" name="in_store" value="1"{% if currency.in_store ?? true %} checked{% endif %}>
+                        <span class="form-check-label">{{ 'Offer in the store and client area'|trans }}</span>
+                    </label>
+                    <div class="form-hint">{{ 'Off: guests and clients cannot choose it. Payment gateways can still convert to it, and clients and invoices already in it keep it.'|trans }}</div>
                 </div>
                 {% endif %}
                 {# ClientFence core patch (CF-211): the Wallet's Add Funds amount buttons in this currency (Invoice/Service.php walletAmounts). #}

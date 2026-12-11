@@ -86,6 +86,37 @@ class Service implements InjectionAwareInterface
         throw new InformationException('Currency selection is unavailable on this site.');
     }
 
+    /**
+     * ClientFence core patch (CF-420): `$offered` (ClientFence\Site::visible()'s currency codes, null for all) without the
+     * currencies staff keep for payments only ("Offer in the store and client area" off): a gateway's conversion, staff
+     * work and the clients and invoices already in one keep using it. The default currency is always offered.
+     *
+     * @param list<string>|null $offered
+     *
+     * @return list<string>|null
+     */
+    public static function inStore(\Pimple\Container $di, ?array $offered): ?array
+    {
+        $off = \ClientFence\RequestCache::remember($di, 'currency.in_store', static fn (): array => $di['dbal']->fetchFirstColumn('SELECT code FROM currency WHERE in_store = 0 AND COALESCE(is_default, 0) = 0'));
+        if ($off === []) {
+            return $offered;
+        }
+
+        return array_values(array_diff($offered ?? $di['dbal']->fetchFirstColumn('SELECT code FROM currency'), $off));
+    }
+
+    /** ClientFence core patch (CF-420): offers the currency in the store and client area, or keeps it for payments and staff only. */
+    public function setInStore(string $code, bool $inStore): void
+    {
+        $model = $this->getCurrencyRepository()->findOneByCode($code) ?? throw new \ClientFence\Exception('Currency not found.');
+        if (!$inStore && $model->isDefault()) {
+            throw new InformationException('The default currency is always offered in the store and client area.');
+        }
+        $model->setInStore($inStore);
+        $this->di['em']->flush();
+        \ClientFence\RequestCache::forget($this->di, 'currency.in_store');
+    }
+
     public function getModulePermissions(): array
     {
         return [

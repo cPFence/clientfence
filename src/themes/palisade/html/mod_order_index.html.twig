@@ -44,6 +44,20 @@
 {% endfor %}
 {% set used = order|filter(code => code in used) %}
 {% set first_cycle = store.cycle|default('') in used ? store.cycle : ('1M' in used ? '1M' : (used|first ?: '')) %}
+{# ClientFence core patch (CF-419): each category opens on its own cycle by the same rule: its "Opens on", else the
+   store's, else monthly, else the first one its products offer (open_cycles[i] for categories[i]). #}
+{% set open_cycles = [] %}
+{% for category in categories %}
+    {% set offered = [] %}
+    {% for product in category.products %}
+        {% if (product.pricing.type ?? '') == 'recurrent' %}
+            {% for code, price in product.pricing.recurrent %}
+                {% if price.enabled %}{% set offered = offered|merge([code]) %}{% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+    {% set open_cycles = open_cycles|merge([[category.store_cycle|default(''), store.cycle|default(''), '1M']|merge(used)|filter(code => code in used and code in offered)|first ?: first_cycle]) %}
+{% endfor %}
 
 <div class="bf-store" data-bf-store
      data-currency="{{ cart_currency.code }}" data-rate="{{ cart_currency.conversion_rate }}"
@@ -89,9 +103,9 @@
     {% else %}
         <div class="bf-store-bar">
             <div class="bf-tabs" role="group" aria-label="{{ 'Categories'|trans }}">
-                <button type="button" class="bf-tab is-on" aria-pressed="true" data-category="">{{ 'All products'|trans }}</button>
+                <button type="button" class="bf-tab is-on" aria-pressed="true" data-category="" data-open-cycle="{{ first_cycle }}">{{ 'All products'|trans }}</button>
                 {% for category in categories %}
-                    <button type="button" class="bf-tab" aria-pressed="false" data-category="{{ category.id }}" data-slug="{{ category.slug }}">{{ category.title }}</button>
+                    <button type="button" class="bf-tab" aria-pressed="false" data-category="{{ category.id }}" data-slug="{{ category.slug }}" data-open-cycle="{{ open_cycles[loop.index0] }}">{{ category.title }}</button>
                 {% endfor %}
             </div>
             {% if used|length > 1 %}
@@ -137,6 +151,7 @@
 
         <div class="bf-products">
             {% for category in categories %}
+                {% set category_cycle = open_cycles[loop.index0] %}
                 {% for product in category.products|sort((a, b) => a.priority <=> b.priority) %}
                     {% set points = [] %}
                     {% set highlight = '' %}
@@ -166,8 +181,10 @@
                     {% set once = pricing_type == 'once' ? product.pricing.once.price : (pricing_type == 'free' ? 0 : null) %}
                     {% set from = pricing_type == 'domain' ? (product.price_starting_from ?? null) : null %}
                     {% set href = ('order/' ~ (product.slug ?: product.id))|url %}
+                    {# CF-419: the cycle this card shows until the visitor picks one, when it has no price in the store's. #}
+                    {% set card_cycle = [category_cycle]|merge(order)|filter(code => prices[code] is defined)|first %}
                     <article class="bf-product" data-category="{{ category.id }}" data-href="{{ href }}"
-                             data-prices="{{ prices|json_encode }}"{% if once is not null %} data-once="{{ once }}"{% endif %}{% if pricing_type == 'domain' %} data-fixed{% endif %}>
+                             data-prices="{{ prices|json_encode }}"{% if card_cycle %} data-open-cycle="{{ card_cycle }}"{% endif %}{% if once is not null %} data-once="{{ once }}"{% endif %}{% if pricing_type == 'domain' %} data-fixed{% endif %}>
                         <h2>{{ product.title }}</h2>
                         <div class="bf-price">
                             <div class="bf-price-line">

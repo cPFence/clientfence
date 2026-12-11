@@ -12642,5 +12642,53 @@
     {
         "file": "modules/Support/templates/admin/mod_support_settings.html.twig",
         "done": "ClientFence core patch: the EU withdrawal function, off by default (Support\\Service::withdrawalEnabled())."
+    },
+    {
+        "file": "modules/Product/Entity/ProductCategory.php",
+        "done": "ClientFence core patch (CF-419): the category's place in the store (lowest first) and the billing cycle it opens on"
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch (CF-419): the order staff set on the categories first"
+    },
+    {
+        "file": "modules/Product/Repository/ProductCategoryRepository.php",
+        "done": "ClientFence core patch (CF-419): in the categories' store order, then as before."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-419): the category's place in the store and the billing cycle it opens on ('' for the store's)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch (CF-419): the category's place in the store and the billing cycle it opens on."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_index.html.twig",
+        "done": "ClientFence core patch (CF-419): each category opens on its own cycle by the same rule"
+    },
+    {
+        "file": "modules/Currency/Entity/Currency.php",
+        "done": "ClientFence core patch (CF-420): off, the currency is kept for payments (a gateway's conversion) and staff only."
+    },
+    {
+        "file": "modules/Currency/Service.php",
+        "done": "ClientFence core patch (CF-420): `$offered` (ClientFence\\Site::visible()'s currency codes, null for all) without the"
+    },
+    {
+        "file": "modules/Currency/Api/Admin.php",
+        "done": "ClientFence core patch (CF-420): offered in the store and client area, or kept for payments and staff only."
+    },
+    {
+        "file": "modules/Currency/templates/admin/mod_currency_manage.html.twig",
+        "done": "ClientFence core patch (CF-420): a currency only a payment gateway converts to stays out of the store and client area."
+    },
+    {
+        "file": "modules/Currency/templates/admin/mod_currency_settings.html.twig",
+        "done": "ClientFence core patch (CF-420): kept for payments and staff only, not offered in the store."
+    },
+    {
+        "file": "library/ClientFence/Site.php",
+        "done": "ClientFence core patch (CF-420): a currency staff keep for payments only is offered on no site, with or"
     }
 ]
