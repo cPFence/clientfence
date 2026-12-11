@@ -504,13 +504,14 @@ test('a copied form keeps its style and the choices of its fields', function ():
 
 test('a field saved without options or type keeps its choices', function (array $sent): void {
     $fieldResult = Mockery::mock(Result::class);
-    $fieldResult->shouldReceive('fetchAssociative')->once()->andReturn(['id' => 2, 'form_id' => 1, 'options' => '{"Small":"s"}']);
+    $fieldResult->shouldReceive('fetchAssociative')->once()->andReturn(['id' => 2, 'form_id' => 1, 'options' => '{"Small":"s"}', 'hidden' => 1]);
     $existsResult = Mockery::mock(Result::class);
     $existsResult->shouldReceive('fetchOne')->once()->andReturn(0);
 
     $dbal = Mockery::mock(Connection::class);
     $dbal->shouldReceive('executeQuery')->twice()->andReturn($fieldResult, $existsResult);
-    $dbal->shouldReceive('update')->once()->with('form_field', Mockery::on(fn (array $row): bool => !array_key_exists('options', $row) && $row['label'] === 'Plan'), ['id' => 2]);
+    // CF-426: the field editor has no "hidden" switch, so a save keeps a staff-only field staff-only.
+    $dbal->shouldReceive('update')->once()->with('form_field', Mockery::on(fn (array $row): bool => !array_key_exists('options', $row) && $row['label'] === 'Plan' && $row['hidden'] === 1), ['id' => 2]);
 
     $di = container();
     $di['dbal'] = $dbal;

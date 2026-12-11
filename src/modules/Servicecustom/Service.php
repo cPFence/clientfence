@@ -57,6 +57,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             $formbuilderService = $this->di['mod_service']('formbuilder');
             $form = $formbuilderService->getForm((int) $product['form_id']);
             foreach ($form['fields'] as $field) {
+                // ClientFence core patch (CF-426): a staff-only field (hidden) is not asked of the client (the cart drops its value).
+                if (!empty($field['hidden'])) {
+                    continue;
+                }
                 if (($field['required'] ?? 0) == 1) {
                     $field_name = $field['name'];
                     if (!isset($data[$field_name]) || empty($data[$field_name])) {

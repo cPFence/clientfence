@@ -39,6 +39,9 @@ class Service implements InjectionAwareInterface
     /** ClientFence core patch: the client's service an add-on is ordered for (Order/AddonOrders.php); stamped by the server only. */
     public const CART_ADDON_FOR_KEY = '__cart_addon_for';
 
+    /** ClientFence core patch (CF-427): an item added only to price it (addItem() `_quote`); stamped by the server, never checked out. */
+    public const CART_QUOTE_KEY = '__cart_quote';
+
     protected ?\Pimple\Container $di = null;
     /** ClientFence: the currency cartProductToApiArray() prices an item in (Product/CurrencyPrices.php). */
     private ?string $priceCurrency = null;
@@ -374,8 +377,12 @@ class Service implements InjectionAwareInterface
             $data['period'] = $this->isRecurrentPricing($product) ? (string) $addonFor->period : null;
             unset($data['addons'], $data['domain']);
         }
-        // ClientFence core patch: staff_order is set last, so a client's cart data cannot claim it.
-        $event_params = [...$data, 'cart_id' => $this->cartId($cart), 'product_id' => $this->getProductId($product), 'staff_order' => $this->staffOrder];
+        // ClientFence core patch (CF-427): `_quote` prices the item before its order questions are answered (the checkout page's
+        // promo code, checkout.js): the required answers are not asked, and the item is stamped so it cannot be checked out.
+        $quote = !empty($data['_quote']) && !$this->staffOrder;
+        unset($data['_quote']);
+        // ClientFence core patch: staff_order is set last, so a client's cart data cannot claim it. So is _quote (CF-427).
+        $event_params = [...$data, 'cart_id' => $this->cartId($cart), 'product_id' => $this->getProductId($product), 'staff_order' => $this->staffOrder, '_quote' => $quote];
         $this->di['events_manager']->fire(['event' => 'onBeforeProductAddedToCart', 'params' => $event_params]);
 
         $productService = $this->getProductService()->getProductModuleService($product);
@@ -503,13 +510,16 @@ class Service implements InjectionAwareInterface
 
         foreach ($list as $c) {
             $productFromList = $c['product'];
-            $productFromListConfig = $this->getProductService()->prepareCartProductConfig($productFromList, $c['config'], $this->staffOrder);
+            $productFromListConfig = $this->getProductService()->prepareCartProductConfig($productFromList, $c['config'], $this->staffOrder, $quote);
             // One add-to-cart action equals one order family. Stamped after
             // prepareCartProductConfig() so the client-input filter can
             // neither strip it nor be bypassed with a forged value.
             $productFromListConfig[self::CART_FAMILY_KEY] = $familyToken;
             if ($addonFor !== null) {
                 $productFromListConfig[self::CART_ADDON_FOR_KEY] = (int) $addonFor->id;
+            }
+            if ($quote) {
+                $productFromListConfig[self::CART_QUOTE_KEY] = true;
             }
             $this->addProduct($cart, $productFromList, $productFromListConfig);
         }
@@ -1142,6 +1152,10 @@ class Service implements InjectionAwareInterface
         }
         // ClientFence core patch (CF-239): every checkout and staff order (quotes too) checks the registrant details first.
         $this->assertRegistrantDetails($ca['items'], $client, $staff !== null);
+        // ClientFence core patch (CF-427): an item added only to price it (addItem() `_quote`) has no answers to its order questions.
+        if (array_filter($ca['items'], static fn (array $item): bool => !empty($item[self::CART_QUOTE_KEY])) !== []) {
+            throw new \ClientFence\InformationException('Answer the order questions on the product page, then add it to your cart again.');
+        }
 
         $currencyService = $this->di['mod_service']('currency');
         /** @var \ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository */

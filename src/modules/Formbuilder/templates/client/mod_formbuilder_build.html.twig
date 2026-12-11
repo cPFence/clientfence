@@ -11,7 +11,8 @@
 
     <div class="card-body">
         <fieldset>
-            {% for field in form.fields %}
+            {# ClientFence core patch (CF-426): a staff-only field (hidden) is not shown to clients. #}
+            {% for field in form.fields|filter(f => not f.hidden) %}
                 {% if form.style.type == 'horizontal' %}
                     <div class="mb-3 row">
                         {% if field.hide_label != 1 %}

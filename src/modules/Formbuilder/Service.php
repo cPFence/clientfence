@@ -242,7 +242,8 @@ class Service implements InjectionAwareInterface
             'description' => $field['description'] ?? null,
             'default_value' => $field['default_value'] ?? null,
             'required' => $field['required'] ?? null,
-            'hidden' => $field['hidden'] ?? null,
+            // ClientFence core patch (CF-426): the field editor has no "hidden" switch, so a save keeps a staff-only field staff-only.
+            'hidden' => $field['hidden'] ?? $currentField['hidden'] ?? null,
             'readonly' => $field['readonly'] ?? null,
             'options' => $field['options'],
             'prefix' => $field['prefix'] ?? null,

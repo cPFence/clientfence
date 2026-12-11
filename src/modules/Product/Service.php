@@ -433,14 +433,17 @@ class Service implements InjectionAwareInterface
     /**
      * @param bool $staff ClientFence core patch: a staff order (Cart\Service::staffOrder()) keeps staff fields (hosting import,
      *                    username) and skips the client order form check, as order/create
+     * @param bool $quote ClientFence core patch (CF-427): the item is only priced (Cart\Service::addItem() `_quote`): its order form is not checked
      */
-    public function prepareCartProductConfig(Product $product, array $config, bool $staff = false): array
+    public function prepareCartProductConfig(Product $product, array $config, bool $staff = false, bool $quote = false): array
     {
         $service = $this->getProductModuleService($product);
 
         // ClientFence core patch: staff Add New Order keys ("Already set up", "Start date") never come from a client's cart; no form field name starts with _.
         if (!$staff) {
             unset($config['import'], $config['_start_date'], $config['_import_fields']);
+            // ClientFence core patch (CF-426): nor do staff-only order form fields (Form Builder "hidden"), whatever the product type.
+            $config = array_diff_key($config, array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, $product)));
         }
 
         // Strip client-supplied keys the product-type service hasn't declared
@@ -475,7 +478,7 @@ class Service implements InjectionAwareInterface
             $service->validateOrderData($config, $product);
         }
 
-        if (!$staff && method_exists($service, 'validateCustomForm')) {
+        if (!$staff && !$quote && method_exists($service, 'validateCustomForm')) {
             $service->validateCustomForm($config, $this->getProductValidationData($product));
         }
 

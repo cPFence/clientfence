@@ -964,6 +964,22 @@ test('createFromCart uses database transaction', function (): void {
     expect($result)->toBe([$order, null, [99]]);
 });
 
+test('createFromCart refuses an item added only to price it (CF-427)', function (): void {
+    $cart = createEntity(Cart::class);
+    $client = createEntity(Client::class);
+    $serviceMock = Mockery::mock(Service::class)->makePartial();
+    $serviceMock->shouldReceive('toApiArray')->once()->with($cart, false, $client)->andReturn([
+        'items' => [['id' => 1, Service::CART_QUOTE_KEY => true]],
+        'total' => 0,
+    ]);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn () => throw new RuntimeException('No service is reached'));
+    $serviceMock->setDi($di);
+
+    expect(fn () => $serviceMock->createFromCart($client, null, $cart))
+        ->toThrow(ClientFence\InformationException::class, 'Answer the order questions on the product page');
+});
+
 test('createFromCart with promo entity uses product promo service', function (float $discount, int $uses): void {
     $cart = createEntity(Cart::class);
     $cart->id = 3;
@@ -2023,7 +2039,7 @@ test('addItem rejects overlapping DNS hosting zones and accepts a different zone
     $productService->shouldReceive('getProductModuleService')->with($productModel)->andReturn(new ClientFence\Mod\Servicednshosting\Service());
     $productService->shouldReceive('isRecurrentProductPricing')->with($productModel)->andReturn(false);
     $productService->shouldReceive('isStockAvailable')->with($productModel, 1)->andReturn(true);
-    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => 'example.net'], false)
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => 'example.net'], false, false)
         ->andReturn(['domain_name' => 'example.net']);
 
     $di = container();
@@ -2040,7 +2056,7 @@ test('addItem rejects overlapping DNS hosting zones and accepts a different zone
     expect($service->addItem($cartModel, $productModel, ['domain_name' => 'example.net']))->toBeTrue();
 
     // An empty domain reaches the module's own check instead of a PHP error from idn_to_ascii().
-    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false)
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false, false)
         ->andThrow(new ClientFence\InformationException('Enter a valid domain name.'));
     expect(fn () => $service->addItem($cartModel, $productModel, ['domain_name' => ' . ']))
         ->toThrow(ClientFence\InformationException::class, 'Enter a valid domain name.');

@@ -256,12 +256,14 @@
             </section>
             {% endif %}
 
-            {% if form and form.fields|default([])|length > 0 %}
+            {# ClientFence core patch (CF-426): a staff-only field (Form Builder "hidden", a WHMCS "Admin Only" field) is not asked. #}
+            {% set order_fields = form ? form.fields|default([])|filter(f => not f.hidden) : [] %}
+            {% if order_fields|length > 0 %}
                 <section class="card bf-card bf-section" aria-labelledby="bf-h-details">
                     <div class="bf-section-head">
                         <h2 id="bf-h-details">{{ 'Order details'|trans }}</h2>
                     </div>
-                    {% for field in form.fields %}
+                    {% for field in order_fields %}
                         {% set fid = 'bf-field-' ~ field.id %}
                         <div class="bf-field" data-bf-field data-label="{{ field.label }}">
                             {% if field.type in ['checkbox', 'radio'] %}

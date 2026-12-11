@@ -12642,5 +12642,33 @@
     {
         "file": "modules/Support/templates/admin/mod_support_settings.html.twig",
         "done": "ClientFence core patch: the EU withdrawal function, off by default (Support\\Service::withdrawalEnabled())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-427): `_quote` prices the item before its order questions are answered"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-427): an item added only to price it (addItem() `_quote`) has no answers to its order questions."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-426): nor do staff-only order form fields (Form Builder \"hidden\"), whatever the product type."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "if (!$staff && !$quote && method_exists($service, 'validateCustomForm')) {"
+    },
+    {
+        "file": "modules/Servicecustom/Service.php",
+        "done": "ClientFence core patch (CF-426): a staff-only field (hidden) is not asked of the client (the cart drops its value)."
+    },
+    {
+        "file": "modules/Formbuilder/Service.php",
+        "done": "ClientFence core patch (CF-426): the field editor has no \"hidden\" switch, so a save keeps a staff-only field staff-only."
+    },
+    {
+        "file": "modules/Formbuilder/templates/client/mod_formbuilder_build.html.twig",
+        "done": "ClientFence core patch (CF-426): a staff-only field (hidden) is not shown to clients."
     }
 ]

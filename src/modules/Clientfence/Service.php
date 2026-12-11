@@ -414,19 +414,44 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             return;
         }
         foreach (self::orderFormFields($di, $product) as $field) {
+            // CF-426: a staff-only field (hidden) is not asked of the client, and its value never comes from the cart.
+            if (!empty($field['hidden'])) {
+                continue;
+            }
             $name = (string) ($field['name'] ?? '');
             $value = $data[$name] ?? null;
             $filled = is_array($value) ? $value !== [] : trim((string) $value) !== '';
             // The question as the client read it (Product/Translations.php).
             $field['label'] = \ClientFence\Mod\Product\Translations::text($di, 'field', (int) ($field['id'] ?? 0), 'title', $field['label'] ?? $name);
             // "Required" does not apply to checkboxes in FOSSBilling's form builder.
-            if ((int) ($field['required'] ?? 0) === 1 && ($field['type'] ?? '') !== 'checkbox' && !$filled) {
+            // CF-427: not for an item added only to price it (Cart\Service::addItem() `_quote`), which cannot be checked out.
+            if ((int) ($field['required'] ?? 0) === 1 && ($field['type'] ?? '') !== 'checkbox' && !$filled && empty($data['_quote'])) {
                 throw new InformationException('You must fill in all required fields. :field is missing', [':field' => $field['label'] ?? $name]);
             }
             if ((int) ($field['readonly'] ?? 0) === 1 && $filled && $value != ($field['default_value'] ?? '')) {
                 throw new InformationException('Field :field is read only. You cannot change its value', [':field' => $field['label'] ?? $name]);
             }
         }
+    }
+
+    /**
+     * CF-426: the names of the product's staff-only order form fields (Form Builder "hidden", as the WHMCS
+     * import sets for "Admin Only" fields), which a client's cart never sets (Product\Service::
+     * prepareCartProductConfig()). Never an order key (ORDER_KEYS), so a field name cannot drop one.
+     *
+     * @return list<string>
+     */
+    public static function staffFormKeys(\Pimple\Container $di, \ClientFence\Mod\Product\Entity\Product $product): array
+    {
+        $keys = [];
+        foreach (self::orderFormFields($di, $product) as $field) {
+            $name = (string) ($field['name'] ?? '');
+            if (!empty($field['hidden']) && $name !== '' && !in_array(strtolower($name), self::ORDER_KEYS, true)) {
+                $keys[] = $name;
+            }
+        }
+
+        return $keys;
     }
 
     /**

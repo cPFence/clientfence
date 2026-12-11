@@ -532,9 +532,12 @@ export default function initCheckout(root) {
     promoMessage('');
     setBusy(true);
     const choice = state.choice;
+    // CF-427: before the order questions are answered the plan is added only to price it (Cart\Service::addItem() `_quote`,
+    // which cannot be checked out), and the cart is emptied again after. Pay and Add to cart add it again with the answers.
+    const quote = $$('[data-bf-field] input, [data-bf-field] textarea, [data-bf-field] select').some((input) => !input.checkValidity());
     try {
-      await api('guest', 'cart/add_item', cartItem());
-      state.planInCart = true;
+      await api('guest', 'cart/add_item', quote ? { ...cartItem(), _quote: 1 } : cartItem());
+      state.planInCart = !quote;
       data.cartCount = 0;
       await api('guest', 'cart/apply_promo', { promocode: code });
       const cart = await api('guest', 'cart/get');
@@ -551,6 +554,9 @@ export default function initCheckout(root) {
       state.promo = null;
       promoMessage(errorText(error));
     } finally {
+      if (quote) {
+        await api('guest', 'cart/reset').catch(() => {});
+      }
       setBusy(false);
     }
   }
@@ -745,6 +751,11 @@ export default function initCheckout(root) {
         checkout.gateway_id = method.value;
       }
       const result = await api('client', 'cart/checkout', checkout);
+      // CF-425: a free order that renews goes on to set up automatic payments (Cart\Service::createFromCart(), "Free orders"), as on the cart page.
+      if (result?.redirect) {
+        window.location.assign(result.redirect);
+        return;
+      }
       if (result?.invoice_hash && method && method.dataset.manual !== '1' && checkout.gateway_id) {
         window.location.assign(`${data.urls.banklink}/${result.invoice_hash}/${checkout.gateway_id}`);
         return;
@@ -770,19 +781,17 @@ export default function initCheckout(root) {
   render();
   // A store link's ?promo= code goes through the promo box, with all its checks and messages. It waits in the
   // box while the cart holds other items (applying it here empties the cart; not this link's own plan and code,
-  // data.linkRedo), and is applied once the required order questions are answered and a hosting plan's domain is
-  // chosen (the cart refuses the plan without them).
+  // data.linkRedo), and is applied as the page opens, or once a hosting plan's domain is chosen (the cart refuses
+  // the plan without it). CF-427: the order questions need not be answered first (applyPromo()).
   if (data.promo) {
     $('[data-bf-promo-input]').value = data.promo;
-    const required = [...root.querySelectorAll('[data-bf-field] [required]')];
     let pending = !(Number(data.cartCount) > 0) || data.linkRedo;
     const applyLink = () => {
-      if (pending && !state.busy && !domainMissing() && required.every((input) => input.checkValidity())) {
+      if (pending && !state.busy && !domainMissing()) {
         pending = false;
         applyPromo();
       }
     };
-    required.forEach((input) => input.addEventListener('change', applyLink));
     domainRoot?.addEventListener('change', applyLink);
     afterDomain = applyLink;
     applyLink();

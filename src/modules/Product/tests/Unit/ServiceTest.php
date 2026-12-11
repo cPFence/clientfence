@@ -2990,6 +2990,35 @@ test('prepareCartProductConfig does not filter when service has no clientSettabl
     expect($result)->toHaveKey('period', '1M');
 });
 
+test('prepareCartProductConfig drops staff-only order form fields from a client cart only (CF-426)', function (bool $staff): void {
+    $service = new Service();
+    $product = productTestCreateProductEntity(1)->setType('custom')->setConfig('{}')->setFormId(5);
+    $formbuilder = new class {
+        public function getForm(int $id): array
+        {
+            return ['id' => $id, 'fields' => [
+                ['id' => 1, 'name' => 'server_ip', 'hidden' => '0'],
+                ['id' => 2, 'name' => 'whmcs_field_9', 'hidden' => '1'],
+                // A hidden field named as an order key never drops the client's own key.
+                ['id' => 3, 'name' => 'period', 'hidden' => '1'],
+            ]];
+        }
+    };
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $serviceName): object => match ($serviceName) {
+        'servicecustom' => new stdClass(),
+        'formbuilder' => $formbuilder,
+        default => throw new RuntimeException('Unexpected service request ' . $serviceName),
+    });
+    $service->setDi($di);
+
+    $result = $service->prepareCartProductConfig($product, ['period' => '1M', 'server_ip' => '192.0.2.1', 'whmcs_field_9' => ['on']], $staff);
+
+    expect($result['period'])->toBe('1M')
+        ->and($result['server_ip'])->toBe('192.0.2.1')
+        ->and(isset($result['whmcs_field_9']))->toBe($staff);
+})->with(['staff order' => [true], 'client cart' => [false]]);
+
 test('prepareCartProductConfig keeps "Already set up" and "Start date" for staff only, also without clientSettableConfigKeys', function (bool $staff): void {
     $service = new Service();
     $product = productTestCreateProductEntity(1)->setType('custom')->setConfig('{}');

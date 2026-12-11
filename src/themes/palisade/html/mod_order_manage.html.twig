@@ -37,10 +37,11 @@
 {% set can_renew = order.period and order.status in ['active', 'suspended'] %}
 {% set tickets_on = guest.support_tickets_enabled %}
 
-{# The order form answers (Formbuilder), each with its question in the client's language. Deleting a form clears it from its orders. #}
+{# The order form answers (Formbuilder), each with its question in the client's language. Deleting a form clears it from its orders.
+   CF-426: staff-only fields (Form Builder "hidden") are not shown. #}
 {% set answers = [] %}
 {% if order.form_id and guest.extension_is_on({ 'mod': 'formbuilder' }) %}
-    {% for field in guest.formbuilder_get({ 'id': order.form_id }).fields %}
+    {% for field in guest.formbuilder_get({ 'id': order.form_id }).fields|filter(f => not f.hidden) %}
         {% set value = order.config[field.name]|default(null) %}
         {% set shown = [] %}
         {% for one in (value is iterable ? value : [value])|filter(v => v is not null and v != '') %}
