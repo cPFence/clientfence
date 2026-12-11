@@ -1406,12 +1406,14 @@ class Service implements InjectionAwareInterface
             if ($part > 0 && $part < $due) {
                 $invoiceService->applyCredit($invoice, $part);
             }
+            // ClientFence core patch (CF-400): "Do not apply credit" is saved before the approval, whose invoice email reads it.
+            if (!$markInvoicePaid && !$useCredit) {
+                $invoiceService->skipAutoCredit($invoice);
+            }
             $invoiceService->approveInvoice($invoice, ['id' => $invoice->id, 'use_credits' => $useCredit, 'send_email' => \ClientFence\Tools::normalizeBoolean($data['send_email'] ?? true)]);
 
             if ($markInvoicePaid) {
                 $invoiceService->markAsPaidByAdmin($invoice, $data);
-            } elseif (!$useCredit) {
-                $invoiceService->skipAutoCredit($invoice);
             }
         } catch (\Exception $e) {
             $this->di['logger']->info($e->getMessage());

@@ -16,8 +16,11 @@ function savedCardsWorld(): object
     $world->charged = [];
     $world->recorded = [];
     $world->emails = [];
+    // The client's account balance and the invoice total for the credit run's check (SavedCards::creditPays()).
+    $world->balance = 0.0;
+    $world->total = 10.0;
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER, due_at TEXT, gateway_id INTEGER, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER, due_at TEXT, gateway_id INTEGER, currency TEXT DEFAULT \'USD\', updated_at TEXT)');
     $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id INTEGER, task TEXT, unit TEXT, price REAL, quantity REAL)');
     $db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, pay_gateway_id INTEGER, sid TEXT, rel_type TEXT, rel_id INTEGER, status TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT, enabled INTEGER)');
@@ -25,7 +28,8 @@ function savedCardsWorld(): object
     $db->executeStatement('CREATE TABLE pay_gateway_customer (id INTEGER PRIMARY KEY, pay_gateway_id INTEGER, client_id INTEGER, test_mode INTEGER, external_customer_id TEXT, saved_cards INTEGER DEFAULT 0, default_payment_method TEXT, default_card TEXT, auto_pay_at TEXT, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE invoice_card_charge (invoice_id INTEGER PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, last_attempt_at TEXT, last_error TEXT)');
     $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, amount TEXT, currency TEXT, created_at TEXT)');
-    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, auto_charge INTEGER NOT NULL DEFAULT 1)');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, auto_charge INTEGER NOT NULL DEFAULT 1, currency TEXT DEFAULT \'USD\')');
+    $db->executeStatement('CREATE TABLE extension_meta (id INTEGER PRIMARY KEY, extension TEXT, meta_key TEXT, rel_id TEXT)');
     foreach ([7, 8, 11, 12] as $client) {
         $db->insert('client', ['id' => $client]);
     }
@@ -62,6 +66,7 @@ function savedCardsWorld(): object
     ));
     $redbean->allows('findOne')->andReturnUsing(fn (string $type, string $where, array $values): ?Model_PayGateway => $type !== 'PayGateway' ? $gateway : ($redbean->find($type, $where, $values)[0] ?? null))->byDefault();
     $redbean->allows('load')->with('PayGateway', Mockery::any())->andReturnUsing(fn (string $type, int $id): ?Model_PayGateway => $redbean->findOne($type, 'id = ?', [$id]));
+    $redbean->allows('load')->with('Client', Mockery::any())->andReturnUsing(fn (string $type, int $id): Model_Client => Tests\Helpers\model(Model_Client::class, $db->fetchAssociative('SELECT * FROM client WHERE id = ?', [$id])));
     $redbean->allows('load')->andReturnUsing(function (string $type, int $id) use ($db): Model_Invoice {
         $invoice = new Model_Invoice();
         $invoice->loadBean(new Tests\Helpers\DummyBean());
@@ -89,6 +94,10 @@ function savedCardsWorld(): object
     // The gateway fee (GatewayFees::apply()): the gateways here have none.
     $invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
     $invoices->allows('withBillingRecipient')->andReturnUsing(fn (array $email): array => $email);
+    $invoices->allows('getReservedCredit')->andReturn(0.0);
+    $invoices->allows('getTotalWithTax')->andReturnUsing(fn (): float => $world->total);
+    $balance = Mockery::mock();
+    $balance->allows('getClientBalance')->andReturnUsing(fn (): float => $world->balance);
     $email = Mockery::mock();
     $email->allows('sendTemplate')->andReturnUsing(function (array $data) use ($world): bool {
         $world->emails[] = $data;
@@ -101,6 +110,7 @@ function savedCardsWorld(): object
         'invoicePayGateway' => $payGateway,
         'invoiceTransaction' => $transactions,
         'invoice' => $invoices,
+        'clientBalance' => $balance,
         'email' => $email,
         'extension' => $extension,
     });
@@ -179,6 +189,28 @@ test('the invoice email gives the saved method and first charge date only for in
 
     $world->db->update('client', ['auto_charge' => 0], ['id' => 7]);
     expect($charge(1))->toBeNull();
+});
+
+test('the invoice email names no charge when the cron\'s credit run pays the invoice from the account balance first', function (): void {
+    $world = savedCardsWorld();
+    $di = $world->di;
+    $world->db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d', strtotime('10 days')), 'gateway_id' => 1]);
+    $charge = fn (): ?array => SavedCards::nextCharge($di, $di['db']->load('Invoice', 1));
+
+    $world->balance = 9.99;
+    expect($charge())->not->toBeNull();
+    $world->balance = 10.0;
+    expect($charge())->toBeNull();
+
+    // Credit does not pay an invoice in another currency, one set to "Do not apply credit", or an Add funds invoice.
+    $world->db->update('client', ['currency' => 'EUR'], ['id' => 7]);
+    expect($charge())->not->toBeNull();
+    $world->db->update('client', ['currency' => 'USD'], ['id' => 7]);
+    $world->db->insert('extension_meta', ['extension' => 'mod_invoice', 'meta_key' => 'no_auto_credit', 'rel_id' => '1']);
+    expect($charge())->not->toBeNull();
+    $world->db->executeStatement('DELETE FROM extension_meta');
+    $world->db->insert('invoice_item', ['invoice_id' => 1, 'type' => Model_InvoiceItem::TYPE_DEPOSIT, 'rel_id' => 0]);
+    expect($charge())->not->toBeNull();
 });
 
 test('the invoice email warns instead of naming the charge when the saved card expires before the charge day', function (string $label, string $day, bool $expired): void {

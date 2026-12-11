@@ -3972,14 +3972,21 @@ test('createOrder generates an invoice for a zero-price order with issue-invoice
         ->once()
         ->with(Mockery::any())
         ->andReturn($invoiceModel);
+    $calls = [];
     $invoiceServiceMock->shouldReceive('approveInvoice')
         ->once()
         ->with($invoiceModel, ['id' => $invoiceModel->id, 'use_credits' => $useCredits, 'send_email' => true])
-        ->andReturn(true);
+        ->andReturnUsing(function () use (&$calls): bool {
+            $calls[] = 'approve';
+
+            return true;
+        });
     $invoiceServiceMock->shouldReceive('getBalanceDue')->andReturn($due);
     $invoiceServiceMock->shouldReceive('getFreeCredit')->andReturn(3.0);
     $invoiceServiceMock->shouldReceive('applyCredit')->times($applied)->with($invoiceModel, 3.0)->andReturn(true);
-    $invoiceServiceMock->shouldReceive('skipAutoCredit')->times($skipped)->with($invoiceModel);
+    $invoiceServiceMock->shouldReceive('skipAutoCredit')->times($skipped)->with($invoiceModel)->andReturnUsing(function () use (&$calls): void {
+        $calls[] = 'skip';
+    });
 
     $persistedEntities = [];
     $nextOrderId = 1;
@@ -4057,7 +4064,9 @@ test('createOrder generates an invoice for a zero-price order with issue-invoice
         'invoice_option' => 'issue-invoice',
     ] + $choice);
 
-    expect($result)->toBe($newId);
+    expect($result)->toBe($newId)
+        // CF-400: "Do not apply credit" is saved before the approval, whose invoice email reads it.
+        ->and($calls)->toBe($skipped ? ['skip', 'approve'] : ['approve']);
 })->with([
     'part of the credit applied before the approval' => [[], 5.0, true, 1, 0],
     'credit that covers the total paid by the approval' => [[], 3.0, true, 0, 0],

@@ -253,6 +253,9 @@ final class SavedCards
         if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
             return null;
         }
+        if (self::creditPays($di, $invoice)) {
+            return null;
+        }
 
         $chargeOn = max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di)));
         $card = $method['card'];
@@ -265,6 +268,29 @@ final class SavedCards
         }
 
         return ['method' => $card, 'charge_on' => $chargeOn, 'expired' => $expired];
+    }
+
+    /**
+     * Whether the cron's credit run (Service::doBatchPayWithCredits()) will pay the invoice from account credit before any
+     * charge: the same checks as Service::tryPayWithCredits() for a new invoice (no "Do not apply credit", not Add funds, the
+     * client's currency, the free balance covers it without the gateway fee).
+     */
+    private static function creditPays(\Pimple\Container $di, \Model_Invoice $invoice): bool
+    {
+        $id = (int) $invoice->id;
+        $clientId = (int) $invoice->client_id;
+        if ($di['dbal']->fetchOne("SELECT 1 FROM extension_meta WHERE extension = 'mod_invoice' AND meta_key = 'no_auto_credit' AND rel_id = ?", [(string) $id]) !== false
+            || $di['dbal']->fetchOne('SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = ? LIMIT 1', [$id, \Model_InvoiceItem::TYPE_DEPOSIT]) !== false) {
+            return false;
+        }
+        $client = $di['db']->load('Client', $clientId);
+        if (strtoupper((string) $client->currency) !== strtoupper((string) $invoice->currency)) {
+            return false;
+        }
+        $service = $di['mod_service']('Invoice');
+        $balance = $di['mod_service']('Client', 'Balance')->getClientBalance($client) - $service->getReservedCredit($clientId, $id);
+
+        return round($balance, 2) >= round($service->getTotalWithTax($invoice) - GatewayFees::amount($di, $invoice), 2);
     }
 
     /**
