@@ -302,7 +302,7 @@ class TwigFactory
             'system_company' => $company,
             // ClientFence core patch (forum #181): the email signature, or the company one it falls back to, in the email's language.
             'system_email' => $siteSignature
-                ? ['signature' => new Markup(Tools::sanitizeContent((string) ($company['signature'] ?? '')), 'UTF-8')]
+                ? ['signature' => self::signature((string) ($company['signature'] ?? ''))]
                 : $this->getEmailSettingsForTemplates((string) ($company['signature'] ?? ''), $locale),
         ]);
         $twig->addGlobal('default_currency', $this->getDefaultCurrencyCode());
@@ -327,8 +327,19 @@ class TwigFactory
         }
 
         return [
-            'signature' => new Markup(Tools::sanitizeContent($signature), 'UTF-8'),
+            'signature' => self::signature($signature),
         ];
+    }
+
+    /**
+     * ClientFence core patch (CF-421): the signature's safe HTML, its typed line breaks shown as line breaks (the
+     * templates print it in one paragraph, saved copies included); one with its own line or block tags stays as written.
+     */
+    private static function signature(string $signature): Markup
+    {
+        $html = Tools::sanitizeContent($signature);
+
+        return new Markup(preg_match('/<(br|p|div|ul|ol|table|h[1-6])\b/i', $html) === 1 ? $html : nl2br($html, false), 'UTF-8');
     }
 
     public function createAdapterEnvironment(): Environment

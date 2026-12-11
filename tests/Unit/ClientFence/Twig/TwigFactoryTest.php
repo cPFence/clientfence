@@ -82,6 +82,23 @@ test('the email signature is in the email\'s language, else the default one, els
     'no email signature' => [['signature' => ''], 'de_DE', 'Acme team'],
 ]);
 
+test('a signature on several lines keeps its lines in the HTML email; its HTML stays safe (CF-421)', function (string $signature, string $expected): void {
+    $di = Tests\Helpers\container();
+    unset($di['em']);
+    $di['mod_config'] = $di->protect(fn (string $name): array => ['signature' => $signature]);
+    $guest = Mockery::mock();
+    $guest->allows('system_company')->andReturn(['name' => 'Acme']);
+    $di['api_guest'] = $guest;
+
+    // The saved copies of the templates print it inside one paragraph.
+    expect((string) (new TwigFactory($di))->createEmailEnvironment('UTC', 'en_US')->createTemplate('<p>{{ guest.system_email.signature }}</p>')->render())->toBe($expected);
+})->with([
+    'plain lines' => ["Thanks,\nThe Acme team", "<p>Thanks,<br>\nThe Acme team</p>"],
+    'lines with bold' => ["Thanks,\n<b>Acme</b>", "<p>Thanks,<br>\n<b>Acme</b></p>"],
+    'a script is removed' => ["Thanks<script>alert(1)</script>", '<p>Thanks</p>'],
+    'its own line breaks' => ["Thanks,<br>\nAcme", "<p>Thanks,<br />\nAcme</p>"],
+]);
+
 test('a sign-in (password, passkey or Google) returns only to an address of its own area', function (?string $from, ClientFence\Twig\Enum\AppArea $area, ?string $expected): void {
     $di = Tests\Helpers\container();
     $session = Mockery::mock(ClientFence\Session::class);

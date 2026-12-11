@@ -75,6 +75,8 @@ class AppClient extends \ClientFence\App
             if (str_ends_with($this->mod, '.txt') && $extensionService->isExtensionActive('mod', 'seo')) {
                 $this->di['mod']('seo')->registerClientRoutes($this);
             }
+            // ClientFence core patch (CF-422): old WHMCS client links lead to the matching page (Clientfence/Whmcs/Links.php); registered last, so an extension's page or a Redirect entry for the same path wins.
+            \ClientFence\Mod\Clientfence\Whmcs\Links::register($this, $this->di, (string) $this->mod);
 
             // init index module manually
             $this->get('', 'get_index');
