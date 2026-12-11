@@ -69,6 +69,9 @@ final class Support
     /** The longest close-after a help desk holds (a smallint column); WHMCS's 0 stays 0, which is off here too. */
     public const NEVER_CLOSE = 32767;
 
+    /** The warning of a ticket whose WHMCS number was not its id; old WHMCS ticket links are found by it (Links). */
+    public const RENUMBERED = 'Ticket #%d was numbered %s in WHMCS; it is #%d now.';
+
     /** WHMCS network issue values => ClientFence's (NetworkIssues). */
     private const ISSUE_STATUSES = ['reported' => 'reported', 'investigating' => 'investigating', 'in progress' => 'in_progress', 'outage' => 'outage', 'scheduled' => 'scheduled', 'resolved' => 'resolved'];
 
@@ -517,7 +520,7 @@ final class Support
             }
         }
         if ((string) ($row['tid'] ?? '') !== '' && (string) $row['tid'] !== (string) $id) {
-            $this->warn(sprintf('Ticket #%d was numbered %s in WHMCS; it is #%d now.', $id, $row['tid'], $id));
+            $this->warn(sprintf(self::RENUMBERED, $id, $row['tid'], $id));
         }
 
         return 1;

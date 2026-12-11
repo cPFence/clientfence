@@ -5909,7 +5909,19 @@
     },
     {
         "file": ".htaccess",
-        "done": "ClientFence core patch: two old addresses an extension may answer (404 without one): WHMCS order links and the Pro licence server."
+        "done": "ClientFence core patch: two old addresses an extension may answer: WHMCS order links (else Clientfence/Whmcs/Links.php) and the Pro licence server (else 404)."
+    },
+    {
+        "file": ".htaccess",
+        "done": "ClientFence core patch (CF-422): old WHMCS client pages lead to the matching page (Clientfence/Whmcs/Links.php)."
+    },
+    {
+        "file": "library/ClientFence/AppClient.php",
+        "done": "ClientFence core patch (CF-422): old WHMCS client links lead to the matching page (Clientfence/Whmcs/Links.php)"
+    },
+    {
+        "file": "library/ClientFence/Twig/TwigFactory.php",
+        "done": "ClientFence core patch (CF-421): the signature's safe HTML, its typed line breaks shown as line breaks"
     },
     {
         "file": "modules/Client/Api/Guest.php",

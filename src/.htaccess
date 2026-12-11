@@ -71,9 +71,12 @@ Options -Indexes +SymLinksIfOwnerMatch
     # ClientFence core patch: WHMCS affiliate links (/aff.php?aff=CODE) keep their code (Client/Affiliates/Link.php).
     RewriteRule ^aff\.php$ index.php?_url=/aff.php [QSA,L]
 
-    # ClientFence core patch: two old addresses an extension may answer (404 without one): WHMCS order links and the Pro licence server.
+    # ClientFence core patch: two old addresses an extension may answer: WHMCS order links (else Clientfence/Whmcs/Links.php) and the Pro licence server (else 404).
     RewriteRule ^cart\.php$ index.php?_url=/cart.php [QSA,L]
     RewriteRule ^clientfencepro/download\.php$ index.php?_url=/clientfencepro/download.php [QSA,L]
+
+    # ClientFence core patch (CF-422): old WHMCS client pages lead to the matching page (Clientfence/Whmcs/Links.php).
+    RewriteRule ^(clientarea|viewinvoice|viewticket|submitticket|supporttickets|contact|register|login|pwreset|affiliates|announcements|knowledgebase)\.php$ index.php?_url=/$1.php [QSA,L]
 
     # Allow access to the index.php, ipn.php, /install/index.php, and /install/install.php files.
     RewriteCond %{REQUEST_URI} ^/(index\.php|ipn\.php|install/index\.php|install/install\.php) [NC]

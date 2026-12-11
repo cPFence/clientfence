@@ -374,3 +374,32 @@ test('a session that must set up two-factor sign-in opens only its page and sign
     // Signed out by its status (suspended, deleted): the sign-in page, not a loop.
     'signed out' => ['/login', null, null],
 ]);
+
+test('a Redirect entry for an old WHMCS page wins over the WHMCS link (CF-422)', function (): void {
+    $app = appClientWithRender(static fn (): string => 'page');
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->shouldReceive('getConfig')->andReturn([]);
+    $module->shouldReceive('hasClientController')->andReturn(false);
+    $module->shouldReceive('registerClientRoutes')->andReturnUsing(static function (ClientFence\App $app): bool {
+        $app->get('/viewinvoice.php', 'do_redirect', [], ClientFence\Mod\Redirect\Controller\Client::class);
+
+        return true;
+    });
+    $services = new class {
+        public function isExtensionActive(string $type, string $id): bool
+        {
+            return $id === 'redirect';
+        }
+
+        public function getRedirectByPath(string $path): array
+        {
+            return ['path' => $path, 'target' => 'https://example.test/invoices', 'type' => 302, 'enabled' => true];
+        }
+    };
+    $di = (fn () => $this->di)->call($app);
+    $di['mod'] = $di->protect(static fn (): object => $module);
+    $di['mod_service'] = $di->protect(static fn (): object => $services);
+    $app->setUrl('/viewinvoice.php');
+
+    expect($app->run()->headers->get('Location'))->toBe('https://example.test/invoices');
+});
