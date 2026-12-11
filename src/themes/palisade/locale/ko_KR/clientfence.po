@@ -40405,3 +40405,84 @@ msgstr "날짜 형식이 올바르지 않습니다"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "언어 기본값"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "고객 영역의 모든 페이지에 \"여기에서 계약 철회\" 링크를 표시합니다. 철회하면 티켓이 열리고, 티켓 기능이 꺼져 있어도 고객에게 철회 전체 내용이 담긴 확인 이메일을 항상 보냅니다."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "철회 확인"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "계약 철회"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "EU 계약 철회 기능"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "이메일: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "본인은 다음 서비스에 대한 계약을 철회합니다."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "메시지: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "이름: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "내용을 확인하세요. 확정하면 철회가 전송됩니다."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "서비스를 선택하세요"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "서비스 또는 주문 번호를 입력하세요"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "서비스 또는 주문 번호"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "서비스: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "제출 일시: :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "철회할 계약을 알려 주시고 내용을 확인한 다음 철회를 확정하세요. 확인 이메일을 바로 보내 드립니다."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "제출하신 내용 그대로 계약 철회를 확인해 드립니다:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "계약 철회가 접수되었습니다"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "여기에서 계약 철회"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "계약 철회"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "철회가 접수되었습니다. 확인 이메일이 발송 중입니다."

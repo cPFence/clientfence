@@ -36518,3 +36518,84 @@ msgstr "Neplatný formát data"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "Výchozí podle jazyka"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "Odkaz „Odstoupit od smlouvy zde“ na každé stránce klientské zóny. Odstoupení otevře tiket a zákazníkovi vždy pošle e-mailem potvrzení s celým odstoupením, i když jsou tikety vypnuté."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "Potvrdit odstoupení"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "Odstoupení od smlouvy"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "Funkce odstoupení podle EU"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "E-mail: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "Tímto odstupuji od smlouvy na následující službu."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "Zpráva: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "Jméno: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "Zkontrolujte prosím údaje. Odstoupení se odešle, jakmile ho potvrdíte."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "Vyberte službu"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "Zadejte číslo služby nebo objednávky"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "Číslo služby nebo objednávky"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "Služba: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "Odesláno :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "Uveďte, od které smlouvy odstupujete, zkontrolujte údaje a potvrďte. Potvrzení vám ihned pošleme e-mailem."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "Tímto potvrzujeme vaše odstoupení od smlouvy, jak jste je odeslali:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "Obdrželi jsme vaše odstoupení"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "Odstoupit od smlouvy zde"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "Odstoupení od smlouvy"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "Vaše odstoupení jsme přijali. Potvrzení je na cestě do vašeho e-mailu."

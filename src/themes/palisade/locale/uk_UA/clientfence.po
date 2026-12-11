@@ -36782,3 +36782,84 @@ msgstr "Недійсний формат дати"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "За замовчуванням для мови"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "Посилання «Відмовитися від договору тут» на кожній сторінці клієнтської області. Відмова створює заявку й завжди надсилає клієнтові електронною поштою підтвердження з повним текстом відмови, навіть коли заявки вимкнено."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "Підтвердити відмову"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "Відмова від договору"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "Функція відмови за правилами ЄС"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "Електронна пошта: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "Цим я відмовляюся від договору щодо такої послуги."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "Повідомлення: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "Ім’я: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "Перевірте дані. Відмову буде надіслано, коли ви її підтвердите."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "Виберіть послугу"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "Введіть номер послуги або замовлення"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "Номер послуги або замовлення"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "Послуга: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "Надіслано :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "Укажіть, від якого договору ви відмовляєтеся, перевірте дані та підтвердьте. Ми одразу надішлемо вам підтвердження електронною поштою."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "Підтверджуємо вашу відмову від договору в тому вигляді, у якому ви її надіслали:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "Ми отримали вашу відмову від договору"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "Відмовитися від договору тут"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "Відмова від договору"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "Вашу відмову отримано. Підтвердження вже надіслано на вашу електронну пошту."

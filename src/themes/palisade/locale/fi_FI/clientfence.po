@@ -37186,3 +37186,84 @@ msgstr "Virheellinen päivämäärän muoto"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "Kielen oletus"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "Linkki ”Peru sopimus tästä” asiakasalueen jokaisella sivulla. Peruutus avaa tukipyynnön ja lähettää asiakkaalle aina sähköpostivahvistuksen koko peruutuksesta, myös silloin kun tukipyynnöt ovat pois päältä."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "Vahvista peruutus"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "Sopimuksen peruuttaminen"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "EU:n peruutustoiminto"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "Sähköposti: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "Peruutan täten sopimukseni seuraavasta palvelusta."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "Viesti: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "Nimi: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "Tarkista tiedot. Peruutuksesi lähetetään, kun vahvistat sen."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "Valitse palvelu"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "Anna palvelun tai tilauksen numero"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "Palvelun tai tilauksen numero"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "Palvelu: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "Lähetetty :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "Kerro, minkä sopimuksen perut, tarkista tiedot ja vahvista. Lähetämme sinulle heti vahvistuksen sähköpostiin."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "Vahvistamme sopimuksen peruutuksesi sellaisena kuin lähetit sen:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "Peruutuksesi on vastaanotettu"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "Peru sopimus tästä"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "Sopimuksen peruuttaminen"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "Peruutuksesi on vastaanotettu. Vahvistus on matkalla sähköpostiisi."

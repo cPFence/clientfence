@@ -40413,3 +40413,84 @@ msgstr "ಅಮಾನ್ಯ ದಿನಾಂಕ ಸ್ವರೂಪ"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "ಭಾಷೆಯ ಡೀಫಾಲ್ಟ್"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "ಕ್ಲೈಂಟ್ ಪ್ರದೇಶದ ಪ್ರತಿ ಪುಟದಲ್ಲಿ \"ಇಲ್ಲಿ ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯಿರಿ\" ಲಿಂಕ್. ಹಿಂದೆ ಸರಿಯುವುದು ಒಂದು ಟಿಕೆಟ್ ತೆರೆಯುತ್ತದೆ ಮತ್ತು ಟಿಕೆಟ್‌ಗಳು ಆಫ್ ಆಗಿದ್ದರೂ ಗ್ರಾಹಕರಿಗೆ ಯಾವಾಗಲೂ ಪೂರ್ಣ ವಿವರದೊಂದಿಗೆ ದೃಢೀಕರಣ ಇಮೇಲ್ ಕಳುಹಿಸುತ್ತದೆ."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "ಹಿಂದೆ ಸರಿಯುವುದನ್ನು ದೃಢೀಕರಿಸಿ"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯುವುದು"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "EU ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯುವ ಸೌಲಭ್ಯ"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "ಇಮೇಲ್: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "ಈ ಮೂಲಕ ನಾನು ಕೆಳಗಿನ ಸೇವೆಯ ನನ್ನ ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯುತ್ತಿದ್ದೇನೆ."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "ಸಂದೇಶ: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "ಹೆಸರು: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "ದಯವಿಟ್ಟು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. ನೀವು ದೃಢೀಕರಿಸಿದಾಗ ನಿಮ್ಮ ಹಿಂದೆ ಸರಿಯುವಿಕೆಯನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "ದಯವಿಟ್ಟು ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "ದಯವಿಟ್ಟು ಸೇವೆ ಅಥವಾ ಆರ್ಡರ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "ಸೇವೆ ಅಥವಾ ಆರ್ಡರ್ ಸಂಖ್ಯೆ"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "ಸೇವೆ: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr ":date ರಂದು ಸಲ್ಲಿಸಲಾಗಿದೆ"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "ನೀವು ಯಾವ ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯುತ್ತಿದ್ದೀರಿ ಎಂದು ತಿಳಿಸಿ, ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ದೃಢೀಕರಿಸಿ. ನಾವು ತಕ್ಷಣ ನಿಮಗೆ ದೃಢೀಕರಣ ಇಮೇಲ್ ಕಳುಹಿಸುತ್ತೇವೆ."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "ನೀವು ಸಲ್ಲಿಸಿದಂತೆಯೇ ಒಪ್ಪಂದದಿಂದ ನೀವು ಹಿಂದೆ ಸರಿದಿರುವುದನ್ನು ಇದು ದೃಢೀಕರಿಸುತ್ತದೆ:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "ನೀವು ಹಿಂದೆ ಸರಿದಿರುವುದನ್ನು ನಾವು ಸ್ವೀಕರಿಸಿದ್ದೇವೆ"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "ಇಲ್ಲಿ ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯಿರಿ"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "ಒಪ್ಪಂದದಿಂದ ಹಿಂದೆ ಸರಿಯುವುದು"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "ನಿಮ್ಮ ಹಿಂದೆ ಸರಿಯುವಿಕೆಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ದೃಢೀಕರಣವನ್ನು ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ."

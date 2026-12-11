@@ -1262,6 +1262,10 @@ msgstr ""
 msgid ":what must be text."
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr ""
+
 #: src/library/Payment/Adapter/GoCardless.php
 msgid "A Direct Debit payment is still being collected. You can remove the Direct Debit once it has finished."
 msgstr ""
@@ -7670,6 +7674,10 @@ msgstr ""
 msgid "Confirm that you want to restore this backup."
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr ""
+
 #: src/modules/Client/templates/email/mod_client_confirm.html.twig
 msgid "Confirm your email address"
 msgstr ""
@@ -7836,6 +7844,10 @@ msgstr ""
 
 #: src/modules/Client/templates/client/widgets/mod_client_google_button.html.twig src/modules/Client/templates/client/widgets/mod_client_google_signup_button.html.twig
 msgid "Continue with Google"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
@@ -10330,6 +10342,10 @@ msgstr ""
 msgid "EU reverse charge"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Each active or suspended service is cancelled as with Cancel on its order page: the server account is cancelled, its open renewal and first invoices are cancelled, a payment subscription stops and the client gets the usual email. Nothing is refunded and no credit is given."
 msgstr ""
@@ -10796,6 +10812,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Email-only hosting"
+msgstr ""
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_network_issues.html.twig
@@ -14214,6 +14234,10 @@ msgstr ""
 msgid "I have saved my changed files."
 msgstr ""
 
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr ""
+
 #: src/modules/Invoice/Receipts.php
 msgid "I paid invoice :number (:amount) by :gateway. The receipt is attached."
 msgstr ""
@@ -17622,6 +17646,10 @@ msgstr ""
 msgid "Message to visitors"
 msgstr ""
 
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr ""
+
 #: src/modules/Massmailer/templates/admin/mod_massmailer_index.html.twig
 msgid "Messages"
 msgstr ""
@@ -18084,6 +18112,10 @@ msgstr ""
 
 #: src/modules/Staff/Api/Admin.php
 msgid "Name was not passed"
+msgstr ""
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Namesilo.php
@@ -22522,6 +22554,10 @@ msgstr ""
 msgid "Please be cautious when editing raw order configuration values. Incorrect changes can affect service behavior and billing logic."
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr ""
+
 #: src/themes/palisade/html/partials/i18n.html.twig
 msgid "Please check this box if you want to proceed."
 msgstr ""
@@ -22532,6 +22568,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig
 msgid "Please choose a payment type and pay for your chosen products."
+msgstr ""
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
 msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_banklink.html.twig
@@ -22588,6 +22628,10 @@ msgstr ""
 
 #: src/themes/palisade/html/partials/i18n.html.twig
 msgid "Please enter a valid value."
+msgstr ""
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
 msgstr ""
 
 #: src/modules/Support/Api/Guest.php
@@ -26742,6 +26786,10 @@ msgstr ""
 msgid "Service class :class was not found in :path"
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr ""
+
 #: src/modules/Serviceapikey/templates/email/mod_serviceapikey_unsuspended.html.twig src/modules/Servicecustom/templates/email/mod_servicecustom_unsuspended.html.twig src/modules/Servicelicense/templates/email/mod_servicelicense_unsuspended.html.twig
 msgid "Service reactivated"
 msgstr ""
@@ -26752,6 +26800,10 @@ msgstr ""
 
 #: src/modules/Serviceapikey/templates/email/mod_serviceapikey_suspended.html.twig src/modules/Servicecustom/templates/email/mod_servicecustom_suspended.html.twig src/modules/Servicelicense/templates/email/mod_servicelicense_suspended.html.twig
 msgid "Service suspended"
+msgstr ""
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/Health.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig …
@@ -28098,6 +28150,10 @@ msgstr ""
 msgid "Submitted"
 msgstr ""
 
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr ""
+
 #: src/themes/palisade/html/mod_invoice_invoice.html.twig
 msgid "Subscribe with :method"
 msgstr ""
@@ -28692,6 +28748,10 @@ msgstr ""
 
 #: src/modules/Support/templates/email/mod_support_ticket_feedback_request.html.twig
 msgid "Tell us how we handled your ticket."
+msgstr ""
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
 msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_template.html.twig
@@ -31545,6 +31605,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "This code cannot be used for this order."
+msgstr ""
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
 msgstr ""
 
 #: src/modules/Clientfence/CloudBackups.php src/modules/Invoice/Accounting/QuickBooks.php src/modules/Invoice/Accounting/Sync.php
@@ -34759,7 +34823,7 @@ msgstr ""
 msgid "View themes"
 msgstr ""
 
-#: src/modules/Support/templates/email/mod_support_ticket_open.html.twig src/modules/Support/templates/email/mod_support_ticket_staff_close.html.twig src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+#: src/modules/Support/templates/email/mod_support_ticket_open.html.twig src/modules/Support/templates/email/mod_support_ticket_staff_close.html.twig src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig …
 msgid "View ticket"
 msgstr ""
 
@@ -35073,6 +35137,10 @@ msgstr ""
 
 #: src/modules/Client/templates/email/mod_client_user_password_reset.html.twig
 msgid "We received a request to reset the password of your user for the client area. Click the button below to choose a new password. For your security, the link expires in %minutes% minutes."
+msgstr ""
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
 msgstr ""
 
 #: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_config.html.twig
@@ -35455,12 +35523,20 @@ msgstr ""
 msgid "Withdraw Request"
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr ""
+
 #: src/modules/Order/templates/client/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Withdraw the cancellation request?"
 msgstr ""
 
 #: src/themes/palisade/html/partials/ip_request.html.twig
 msgid "Withdraw the request?"
+msgstr ""
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
 msgstr ""
 
 #: src/themes/palisade/html/mod_invoice_quote.html.twig src/themes/palisade/html/mod_invoice_quotes.html.twig
@@ -36707,6 +36783,10 @@ msgstr ""
 msgid "Your username is blacklisted in the Stop Forum Spam database"
 msgstr ""
 
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Servicedomain/DomainTickets.php src/modules/Servicedomain/Service.php …
 msgid "Zip"
 msgstr ""
@@ -37095,7 +37175,7 @@ msgstr ""
 msgid "one time"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_report.html.twig src/themes/palisade/html/mod_support_feedback.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_report.html.twig src/themes/palisade/html/mod_support_feedback.html.twig src/themes/palisade/html/mod_support_withdrawal.html.twig
 msgid "optional"
 msgstr ""
 

@@ -40413,3 +40413,84 @@ msgstr "Vigane kuupäeva vorming"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "Keele vaikimisi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "Link „Taganege lepingust siin“ kliendiala igal lehel. Taganemine avab pileti ja saadab kliendile alati e-postiga kinnituse kogu taganemisavaldusega, ka siis, kui piletid on välja lülitatud."
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "Kinnitage taganemine"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "Lepingust taganemine"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "ELi taganemisfunktsioon"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "E-post: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "Taganen käesolevaga oma lepingust järgmise teenuse osas."
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "Sõnum: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "Nimi: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "Palun kontrollige andmeid. Teie taganemisavaldus saadetakse, kui selle kinnitate."
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "Palun valige teenus"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "Palun sisestage teenuse või tellimuse number"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "Teenuse või tellimuse number"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "Teenus: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "Esitatud :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "Märkige, millisest lepingust taganete, kontrollige andmeid ja kinnitage. Saadame teile kohe kinnituse e-postiga."
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "Kinnitame teie lepingust taganemist sellisena, nagu te selle esitasite:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "Saime teie taganemisavalduse kätte"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "Taganege lepingust siin"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "Lepingust taganemine"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "Teie taganemisavaldus on kätte saadud. Kinnitus on teel teie e-postile."

@@ -34464,3 +34464,84 @@ msgstr "รูปแบบวันที่ไม่ถูกต้อง"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "ค่าเริ่มต้นของภาษา"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "ลิงก์ \"ถอนตัวจากสัญญาที่นี่\" ในทุกหน้าของพื้นที่ลูกค้า การถอนตัวจะเปิดตั๋วและส่งอีเมลยืนยันพร้อมรายละเอียดการถอนตัวทั้งหมดให้ลูกค้าเสมอ แม้จะปิดระบบตั๋วอยู่ก็ตาม"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "ยืนยันการถอนตัว"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "การถอนตัวจากสัญญา"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "ฟังก์ชันการถอนตัวตามกฎของสหภาพยุโรป"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "อีเมล: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "ข้าพเจ้าขอถอนตัวจากสัญญาสำหรับบริการต่อไปนี้"
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "ข้อความ: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "ชื่อ: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "โปรดตรวจสอบรายละเอียด การถอนตัวของคุณจะถูกส่งเมื่อคุณยืนยัน"
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "โปรดเลือกบริการ"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "โปรดป้อนหมายเลขบริการหรือคำสั่งซื้อ"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "หมายเลขบริการหรือคำสั่งซื้อ"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "บริการ: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "ส่งเมื่อ :date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "แจ้งเราว่าคุณต้องการถอนตัวจากสัญญาใด ตรวจสอบรายละเอียด แล้วยืนยัน เราจะส่งอีเมลยืนยันให้คุณทันที"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "ขอยืนยันการถอนตัวจากสัญญาของคุณตามที่คุณส่งมา:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "เราได้รับการถอนตัวของคุณแล้ว"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "ถอนตัวจากสัญญาที่นี่"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "การถอนตัวจากสัญญา"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "เราได้รับการถอนตัวของคุณแล้ว อีเมลยืนยันกำลังส่งถึงคุณ"

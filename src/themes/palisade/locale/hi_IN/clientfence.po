@@ -40413,3 +40413,84 @@ msgstr "अमान्य तारीख फ़ॉर्मेट"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "भाषा का डिफ़ॉल्ट"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "क्लाइंट क्षेत्र के हर पेज पर \"यहाँ अनुबंध से हटें\" लिंक। अनुबंध से हटने पर एक टिकट खुलता है और ग्राहक को हमेशा पूरे विवरण के साथ ईमेल से पुष्टि भेजी जाती है, तब भी जब टिकट बंद हों।"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "हटने की पुष्टि करें"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "अनुबंध से हटना"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "EU अनुबंध से हटने की सुविधा"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "ईमेल: :email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "इसके द्वारा निम्नलिखित सेवा के मेरे अनुबंध से हटने की सूचना दी जाती है।"
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "संदेश: :message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "नाम: :name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "कृपया विवरण जाँचें। पुष्टि करते ही आपकी सूचना भेज दी जाती है।"
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "कृपया सेवा चुनें"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "कृपया सेवा या ऑर्डर नंबर दर्ज करें"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "सेवा या ऑर्डर नंबर"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "सेवा: :service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr ":date को सबमिट किया गया"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "बताएँ कि आप किस अनुबंध से हट रहे हैं, विवरण जाँचें और पुष्टि करें। हम तुरंत आपको ईमेल से पुष्टि भेजते हैं।"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "यह अनुबंध से हटने की आपकी सूचना की पुष्टि है, जैसी आपने भेजी थी:"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "हमें अनुबंध से हटने की आपकी सूचना मिल गई है"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "यहाँ अनुबंध से हटें"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "अनुबंध से हटना"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "अनुबंध से हटने की आपकी सूचना मिल गई है। पुष्टि आपके ईमेल पर भेजी जा रही है।"

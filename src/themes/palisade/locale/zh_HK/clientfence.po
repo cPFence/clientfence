@@ -40405,3 +40405,84 @@ msgstr "日期格式無效"
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Language default"
 msgstr "語言預設"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr "在客戶區的每個頁面顯示「在此撤回合約」連結。撤回會建立一張工單，並一律向客戶發送包含完整撤回內容的確認電郵，即使工單功能已關閉。"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Confirm withdrawal"
+msgstr "確認撤回"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Contract Withdrawal"
+msgstr "撤回合約"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "EU withdrawal function"
+msgstr "歐盟撤回功能"
+
+#: src/modules/Support/Service.php
+msgid "Email: :email"
+msgstr "電郵：:email"
+
+#: src/modules/Support/Service.php
+msgid "I hereby withdraw from my contract for the following service."
+msgstr "本人謹此撤回下列服務的合約。"
+
+#: src/modules/Support/Service.php
+msgid "Message: :message"
+msgstr "訊息：:message"
+
+#: src/modules/Support/Service.php
+msgid "Name: :name"
+msgstr "姓名：:name"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Please check the details. Your withdrawal is sent when you confirm it."
+msgstr "請核對資料。確認後即會提交撤回。"
+
+#: src/modules/Support/Api/Client.php
+msgid "Please choose the service"
+msgstr "請選擇服務"
+
+#: src/modules/Support/Api/Guest.php
+msgid "Please enter the service or order number"
+msgstr "請輸入服務編號或訂單編號"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Service or order number"
+msgstr "服務編號或訂單編號"
+
+#: src/modules/Support/Service.php
+msgid "Service: :service"
+msgstr "服務：:service"
+
+#: src/modules/Support/Service.php
+msgid "Submitted on :date"
+msgstr "提交時間：:date"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once."
+msgstr "請告訴我們您要撤回哪份合約，核對資料後確認。我們會立即向您發送確認電郵。"
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "This confirms your withdrawal from the contract as you submitted it:"
+msgstr "謹此確認您按以下內容提交的合約撤回："
+
+#: src/modules/Support/templates/email/mod_support_withdrawal.html.twig
+msgid "We received your withdrawal"
+msgstr "我們已收到您的撤回"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig src/themes/palisade/html/partials/powered_by.html.twig
+msgid "Withdraw from contract here"
+msgstr "在此撤回合約"
+
+#: src/modules/Support/Service.php
+msgid "Withdrawal from contract"
+msgstr "撤回合約"
+
+#: src/themes/palisade/html/mod_support_withdrawal.html.twig
+msgid "Your withdrawal was received. The confirmation is on its way to your email."
+msgstr "已收到您的撤回。確認電郵正發送到您的郵箱。"
