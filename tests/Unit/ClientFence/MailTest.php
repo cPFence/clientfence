@@ -248,3 +248,15 @@ test('SMTP transports greet the server with the site host name', function (array
     'without a username' => [['smtp_host' => 'smtp-relay.example.com', 'smtp_port' => 587]],
     'with a username' => [['smtp_host' => 'smtp-relay.example.com', 'smtp_port' => 587, 'smtp_username' => 'user@example.com', 'smtp_password' => 'p@ss:word']],
 ]);
+
+test('a custom smtp:// DSN greets the server with the site host name unless it sets one', function (string $dsn, ?string $expected): void {
+    $mail = new Mail(['email' => 'sender@example.com'], ['email' => 'receiver@example.com'], 'Subject', '<p>Body</p>', 'custom');
+    $transport = Symfony\Component\Mailer\Transport::fromDsn((new ReflectionMethod($mail, 'customLocalDomain'))->invoke(null, $dsn));
+
+    expect($transport->getLocalDomain())->toBe($expected ?? parse_url(SYSTEM_URL, PHP_URL_HOST));
+})->with([
+    'plain' => ['smtp://smtp-relay.example.com:587', null],
+    'with options' => ['smtp://user:pass@smtp-relay.example.com:587?verify_peer=0', null],
+    'smtps' => ['smtps://smtp-relay.example.com:465', null],
+    'its own local_domain' => ['smtp://smtp-relay.example.com:587?local_domain=mail.example.org', 'mail.example.org'],
+]);

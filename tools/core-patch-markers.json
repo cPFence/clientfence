@@ -3600,6 +3600,10 @@
         "done": "ClientFence core patch: greet SMTP servers with the site's host name instead of [127.0.0.1]."
     },
     {
+        "file": "library/ClientFence/Mail.php",
+        "done": "ClientFence core patch: a custom smtp:// DSN greets with the site's host name too, unless it sets local_domain."
+    },
+    {
         "file": "library/ClientFence/Module.php",
         "done": "ClientFence core patch: only shipped modules are always active."
     },

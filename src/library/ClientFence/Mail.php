@@ -178,7 +178,7 @@ class Mail
                 if (str_starts_with(strtolower(trim($this->dsn)), 'sendmail://')) {
                     self::assertSendmailFunctionsAvailable();
                 }
-                $dsn = $this->dsn;
+                $dsn = self::customLocalDomain($this->dsn);
 
                 break;
             default:
@@ -249,5 +249,16 @@ class Mail
         $host = defined('SYSTEM_URL') ? (string) parse_url(SYSTEM_URL, PHP_URL_HOST) : '';
 
         return $host !== '' ? '?local_domain=' . rawurlencode($host) : '';
+    }
+
+    // ClientFence core patch: a custom smtp:// DSN greets with the site's host name too, unless it sets local_domain.
+    private static function customLocalDomain(string $dsn): string
+    {
+        $local = self::smtpLocalDomain();
+        if ($local === '' || preg_match('#^smtps?://#i', trim($dsn)) !== 1 || stripos($dsn, 'local_domain=') !== false) {
+            return $dsn;
+        }
+
+        return trim($dsn) . (str_contains($dsn, '?') ? '&' . substr($local, 1) : $local);
     }
 }
