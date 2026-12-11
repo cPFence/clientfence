@@ -278,7 +278,9 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         // check if plugin exists. If plugin does not exist, do not throw error. Simply add to log
         $file = Path::join('Plugin', $plugin, "{$plugin}.php");
-        if (!Environment::isTesting() && !$this->filesystem->exists(Path::join(PATH_LIBRARY, $file))) {
+        // ClientFence core patch: the plugin is loaded from the library path it was checked at (a relative require missed it).
+        $path = Path::join(PATH_LIBRARY, $file);
+        if (!Environment::isTesting() && !$this->filesystem->exists($path)) {
             $e = new \ClientFence\InformationException('Plugin class file :file was not found', [':file' => $file], 3124);
             // @phpstan-ignore if.alwaysFalse (DEBUG is a runtime constant that may be true during debugging)
             if (DEBUG) {
@@ -288,7 +290,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             return null;
         }
 
-        require_once Path::normalize($file);
+        require_once $path;
 
         $config = json_decode($model->getPluginConfig() ?? '', true) ?? [];
 

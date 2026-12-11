@@ -285,6 +285,36 @@ test('action activate', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('action activate loads the plugin from the library folder (CF-431)', function (): void {
+    $dir = Symfony\Component\Filesystem\Path::join(PATH_LIBRARY, 'Plugin', 'CfPluginLoadProbe');
+    $fs = new Symfony\Component\Filesystem\Filesystem();
+    $fs->dumpFile($dir . '/CfPluginLoadProbe.php', '<?php class CfPluginLoadProbe { public static array $calls = []; public function __construct(array $config) {} public function activate(array $service, array $order, array $params): bool { self::$calls[] = $order["id"]; return true; } }');
+
+    try {
+        $order = new Model_ClientOrder();
+        $order->loadBean(new Tests\Helpers\DummyBean());
+        $order->id = 7;
+
+        $model = new ServiceCustom();
+        $model->setPlugin('CfPluginLoadProbe');
+
+        $serviceMock = Mockery::mock(OrderService::class);
+        $serviceMock->shouldReceive('getOrderService')->andReturn($model);
+        $serviceMock->shouldReceive('getServiceOrder')->andReturn($order);
+        $serviceMock->shouldReceive('toApiArray')->andReturn(['id' => 7]);
+
+        $di = container();
+        $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $serviceMock);
+        $service = new Service();
+        $service->setDi($di);
+
+        expect($service->action_activate($order))->toBeTrue()
+            ->and(CfPluginLoadProbe::$calls)->toBe([7]);
+    } finally {
+        $fs->remove($dir);
+    }
+});
+
 test('action activate order service not created exception', function (): void {
     $service = new Service();
     $order = new Model_ClientOrder();
