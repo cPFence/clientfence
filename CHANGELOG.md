@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.68-beta.4 (2026-12-11)
+## 1.0.68-beta.5 (2026-12-12)
 
-Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, a store order and opening cycle per category, currencies for payments only, promotions for new clients only, old WHMCS links that open the right page, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 
 ### New in ClientFence Pro
 
@@ -23,11 +23,16 @@ ClientFence Pro 1.0.22 is out. See the [Pro plans](https://clientfence.com/docs/
 - **Enhance server groups:** clients can choose the Enhance server group of their website, such as a region, in the cart through a configurable option, and the website is created in that group. The choice is used only once you turn this on for each Enhance server. Guide: [Enhance servers](https://clientfence.com/docs/hosting-and-domains/enhance-servers/#let-clients-pick-the-server-group-region). ([#106](https://github.com/cPFence/clientfence/issues/106))
 - **Google Chat alerts:** staff alerts can go to a Google Chat space, next to Slack, Discord and Telegram. Guide: [Chat alerts](https://clientfence.com/docs/support/chat-alerts/). ([#115](https://github.com/cPFence/clientfence/issues/115))
 - **Ticket attachment types:** staff choose the file types clients and staff can attach to tickets, in the Support settings. Web pages, JavaScript, PHP, Windows programs and SVG stay blocked. Guide: [Tickets](https://clientfence.com/docs/support/tickets/#choose-the-file-types-clients-can-attach). ([#111](https://github.com/cPFence/clientfence/issues/111))
+- **Category order and opening cycle:** each product category has a **Store order** (lowest first in the store tabs and the All products list) and an **Opens on** billing cycle. A category that sells monthly only opens on monthly even when the store opens on yearly, and a cycle the visitor picks stays when they switch categories. Guide: [Store and order form](https://clientfence.com/docs/products-and-orders/store-and-order-form/).
+- **Currencies for payments only:** switch off **Offer in the store and client area** on a currency that a payment gateway only converts to. Guests and clients no longer see or choose it; clients and invoices already in it keep it. Guide: [Currencies](https://clientfence.com/docs/clients-and-billing/currencies/).
+- **New clients only promotions:** a promotion can be kept for new clients. A client who has paid an invoice or had an order activated cannot use it; a visitor who signs up at checkout can. WHMCS codes marked "New Signups" are imported with it on. Guide: [Add-ons and promotions](https://clientfence.com/docs/products-and-orders/addons-and-promotions/).
+- **Old WHMCS links:** after a move from WHMCS, links in old emails such as viewinvoice.php, viewticket.php, clientarea.php, submitticket.php and register.php open the matching page: the client's own invoice, ticket or service after sign-in, else its list. Guide: [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/#old-whmcs-links).
 
 ### Changed
 
 - **Romanian:** corrected by [Eriohost](https://eriohost.ro), a Romanian hosting company, across the client area, the admin area and emails: the correct ș and ț letters, the formal form in messages, and the same words for staff, hosting and the client area everywhere.
 - **Domain contact changes:** with Openprovider, INWX, Dynadot, ConnectReseller and Subreg, saving a domain's Contact tab updates the owner contact in place instead of making a new one, which many registries treat as an owner change with a fee or a lock. Spaceship and ResellerClub (and Resell.biz, ResellerID and NetEarthOne) keep the owner contact when its details did not change. A change of the owner's name or company is refused with a message: make it at the registrar. Guide: [Registrars](https://clientfence.com/docs/hosting-and-domains/registrars/#contact-changes-and-the-domain-owner). ([#121](https://github.com/cPFence/clientfence/issues/121))
+- **Suspended licences:** the page of a suspended or cancelled licence shows its key and its status, with the suspension reason, instead of nothing.
 
 ### Fixed
 
@@ -49,12 +54,19 @@ ClientFence Pro 1.0.22 is out. See the [Pro plans](https://clientfence.com/docs/
 - Mail import no longer treats an email as DKIM-verified when the ticket would show different headers from the ones the DKIM signature covers.
 - The update and the Pro install name the file the web server cannot write, instead of saying another update is in progress.
 - The "no access to the module" message for staff now names the module in Romanian.
+- A free first month from a promo code on the product order page now goes on to set up automatic payments when a payment gateway has "Free orders" on, as the cart page already did. Before, the service started without any saved payment method.
+- Order form fields kept for staff (such as WHMCS "Admin Only" fields brought over by the importer) are no longer shown to clients on the order page and the service page, and a client can no longer set them.
+- A promo code in the order link (`?promo=CODE`) shows its discount as soon as the page opens, before the order questions are answered.
+- An email signature on several lines keeps its line breaks in every email.
+- "Store opens on" no longer offers 4 and 5 years, which the store cannot show.
+- A custom product's plugin is loaded again, so its actions (activate, renew, suspend, cancel and the others) run instead of failing. ([#133](https://github.com/cPFence/clientfence/issues/133))
 
 ### Check after updating
 
 - **Email template changed: "Quote #..."** (code `mod_invoice_quote`): the "Valid until" date shows the stored day for every time zone. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
 - **Email template changed: "Invoice #... is ready"** (code `mod_invoice_created`): adds the automatic payment note and the expired card warning. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version, or copy the new part into yours. Language versions of it keep their own text too: copy the new part into each, or remove a version to use the new default.
 - **Spaceship:** give your Spaceship API key the `contacts:read` permission (API Manager). Without it, a contact change makes a new owner contact as before, without the name and company check, and a warning goes to the log.
+- **Nginx:** to send old WHMCS links to the right page, add the new location rule from the [Nginx guide](https://clientfence.com/docs/getting-started/nginx/). Apache and LiteSpeed need nothing.
 
 ## 1.0.67 (2026-12-08)
 
