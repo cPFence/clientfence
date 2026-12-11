@@ -113,4 +113,17 @@
         </div>
     </div>
 </section>
+{% else %}
+{# ClientFence core patch: a suspended or canceled licence shows its key and status only, nothing to change (CF-429). #}
+<section class="card mb-4" aria-label="{{ 'License Details'|trans }}">
+    <div class="card-body cf-sv-key">
+        <span class="bf-licence-label">{{ 'Key'|trans }}</span>
+        <div class="bf-key">
+            <code class="bf-licence-code flex-grow-1" dir="ltr">{{ service.license_key }}</code>
+        </div>
+    </div>
+    <dl class="bf-facts border-top">
+        <div class="bf-fact"><dt>{{ 'Status'|trans }}</dt><dd>{{ order.status == 'suspended' ? 'Suspended'|trans : 'Canceled'|trans }}{% if order.status == 'suspended' and order.reason %} ({{ order.reason }}){% endif %}</dd></div>
+    </dl>
+</section>
 {% endif %}

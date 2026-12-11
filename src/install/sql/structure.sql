@@ -1051,6 +1051,8 @@ CREATE TABLE `promo` (
   `end_at` datetime DEFAULT NULL,
   -- ClientFence core patch: a promotion can apply automatically, without a code.
   `auto_apply` tinyint(1) NOT NULL DEFAULT '0',
+  -- ClientFence core patch: a promotion for new clients only.
+  `new_clients_only` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),

@@ -1621,6 +1621,34 @@ test('can client use promo returns false when client already has active promo ap
     expect($serviceMock->canClientUsePromo($client, $promo))->toBeFalse();
 });
 
+// CF-428: "New clients only" refuses a client who paid an invoice or had an order activated; switched off, anyone may use it.
+test('a new clients only promotion is refused once the client has paid or had an order activated', function (string $history, bool $newClientsOnly, bool $expected): void {
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, activated_at TEXT)');
+    // Another client's history never counts.
+    $db->insert('invoice', ['client_id' => 8, 'status' => 'paid']);
+    match ($history) {
+        'unpaid order' => [$db->insert('client_order', ['client_id' => 7, 'status' => 'cancelled']), $db->insert('invoice', ['client_id' => 7, 'status' => 'unpaid'])],
+        'paid invoice' => $db->insert('invoice', ['client_id' => 7, 'status' => 'paid']),
+        'activated order' => $db->insert('client_order', ['client_id' => 7, 'status' => 'cancelled', 'activated_at' => '2026-01-01 00:00:00']),
+        default => null,
+    };
+    $di = container();
+    $di['dbal'] = $db;
+    $service = new Service();
+    $service->setDi($di);
+    $promo = productTestCreatePromoEntity(1)->setActive(true)->setNewClientsOnly($newClientsOnly);
+
+    expect($service->canClientUsePromo(createEntity(Client::class, ['id' => 7]), $promo))->toBe($expected);
+})->with([
+    'new client' => ['none', true, true],
+    'only an unpaid, cancelled order' => ['unpaid order', true, true],
+    'an earlier paid invoice' => ['paid invoice', true, false],
+    'an order activated before (a free trial too)' => ['activated order', true, false],
+    'switched off' => ['paid invoice', false, true],
+]);
+
 test('use promo', function (): void {
     $service = new Service();
     $promo = productTestCreatePromoEntity(12);

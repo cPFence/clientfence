@@ -1605,6 +1605,7 @@ class Service implements InjectionAwareInterface
             ->setMaxUses($model->getMaxUses())
             // ClientFence core patch: the copy keeps "Apply automatically" (it starts inactive).
             ->setAutoApply($model->isAutoApply())
+            ->setNewClientsOnly($model->isNewClientsOnly())
             ->setProducts($model->getProducts())
             ->setPeriods($model->getPeriods())
             ->setClientGroups($model->getClientGroups())
@@ -1828,12 +1829,30 @@ class Service implements InjectionAwareInterface
             return false;
         }
 
+        // ClientFence core patch: "New clients only" refuses a client who is no longer new (isNewClient()).
+        if ($promo->isNewClientsOnly() && !$this->isNewClient($client)) {
+            return false;
+        }
+
         $promoData = $this->getPromoSourceArray($promo);
         if (empty($promoData['once_per_client'])) {
             return true;
         }
 
         return !$this->clientHasActivePromoApplication($client, $promo);
+    }
+
+    /**
+     * ClientFence core patch: a client is new for a "New clients only" promotion until they have paid an invoice or had an
+     * order activated (a free order too; one cancelled later still counts). Unpaid, never-activated orders do not count, and
+     * the checkout's own orders do not exist yet when it is checked; a visitor who signs up at checkout is new.
+     */
+    public function isNewClient(Client|\Model_Client $client): bool
+    {
+        $clientId = $client instanceof Client ? $client->getId() : $client->id;
+
+        return $this->di['dbal']->fetchOne('SELECT 1 FROM invoice WHERE client_id = ? AND status IN (?, ?) LIMIT 1', [$clientId, \Model_Invoice::STATUS_PAID, \Model_Invoice::STATUS_REFUNDED]) === false
+            && $this->di['dbal']->fetchOne('SELECT 1 FROM client_order WHERE client_id = ? AND activated_at IS NOT NULL LIMIT 1', [$clientId]) === false;
     }
 
     public function usePromo(Promo $promo): void
@@ -3190,6 +3209,8 @@ class Service implements InjectionAwareInterface
             ->setMaxUses(isset($data['maxuses']) ? (int) $data['maxuses'] : $promo->getMaxUses())
             // ClientFence core patch: "Apply automatically" (findAutoPromo()).
             ->setAutoApply((bool) ($data['auto_apply'] ?? $promo->isAutoApply()))
+            // ClientFence core patch: "New clients only" (isNewClient()).
+            ->setNewClientsOnly((bool) ($data['new_clients_only'] ?? $promo->isNewClientsOnly()))
             ->setProducts($this->encodePromoSelection($data['products'] ?? $this->decodePromoSelection($promo->getProducts())))
             ->setPeriods($this->encodePromoSelection($data['periods'] ?? $this->decodePromoSelection($promo->getPeriods())))
             ->setClientGroups($this->encodePromoSelection($data['client_groups'] ?? $this->decodePromoSelection($promo->getClientGroups())))

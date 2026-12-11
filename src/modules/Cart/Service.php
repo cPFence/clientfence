@@ -962,6 +962,10 @@ class Service implements InjectionAwareInterface
         $promoId = $this->cartPromoId($cart);
         if ($promoId) {
             $promo = $this->getProductService()->findPromoById($promoId);
+            // ClientFence core patch: "New clients only" says why (Product\Service::isNewClient()).
+            if ($promo->isNewClientsOnly() && !$this->getProductService()->isNewClient($client)) {
+                throw new \ClientFence\InformationException('This promo code is for new clients only. Please remove the promo code and checkout again.', null, 9874);
+            }
             if (!$this->isClientAbleToUsePromo($client, $promo)) {
                 throw new \ClientFence\InformationException('You have already used this promo code. Please remove the promo code and checkout again.', null, 9874);
             }

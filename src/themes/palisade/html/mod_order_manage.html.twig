@@ -25,7 +25,8 @@
 
 {% set service_partial = "mod_service" ~ order.service_type ~ "_manage.html.twig" %}
 {# ClientFence core patch: a switched-off type module's card and header parts are left out (its API refuses, so the page failed). #}
-{% set has_partial = order.status == 'active' and guest.system_template_exists({ 'file': service_partial }) and guest.extension_is_on({ 'mod': 'service' ~ order.service_type }) %}
+{# ClientFence core patch: a suspended or canceled licence shows its key read-only (CF-429, mod_servicelicense_manage). #}
+{% set has_partial = (order.status == 'active' or (order.service_type == 'license' and order.status in ['suspended', 'canceled'])) and guest.system_template_exists({ 'file': service_partial }) and guest.extension_is_on({ 'mod': 'service' ~ order.service_type }) %}
 {% set service = has_partial ? client.order_service({ 'id': order.id }) : null %}
 {% set head_partial = "mod_service" ~ order.service_type ~ "_head.html.twig" %}
 {% set has_head = service and guest.system_template_exists({ 'file': head_partial }) %}
@@ -228,7 +229,7 @@
                             <svg class="icon icon-sm bf-chev" aria-hidden="true"><use href="#chevron-right"/></svg>
                         </a>
                     {% endif %}
-                    {% if has_head %}{{ include(head_partial, { 'part': 'manage' }) }}{% endif %}
+                    {% if has_head and order.status == 'active' %}{{ include(head_partial, { 'part': 'manage' }) }}{% endif %}
                     {% if upgrade.available %}
                         <button class="list-row" type="button" id="request-upgrade" data-bs-toggle="modal" data-bs-target="#upgrade-modal">
                             <span class="clientfence-hosting-tile-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg></span>
