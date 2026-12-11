@@ -12786,5 +12786,13 @@
     {
         "file": "modules/Servicecustom/Service.php",
         "done": "ClientFence core patch: the plugin is loaded from the library path it was checked at (a relative require missed it)."
+    },
+    {
+        "file": "themes/palisade/html/mod_servicelicense_manage.html.twig",
+        "done": "ClientFence core patch: an empty list is not \"all\": the first check saves its value and the licence keeps to it (Service::isValidIp() and the others, CF-432)."
+    },
+    {
+        "file": "modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig",
+        "done": "ClientFence core patch: an empty list reads \"Set on the first check\", not \"All IPs\": the first check saves its value and the licence keeps to it (CF-432)."
     }
 ]

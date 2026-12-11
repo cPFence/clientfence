@@ -14,6 +14,7 @@
                 </td>
             </tr>
 
+            {# ClientFence core patch: an empty list reads "Set on the first check", not "All IPs": the first check saves its value and the licence keeps to it (CF-432). #}
             {% if service.validate_ip %}
             <tr>
                 <td>
@@ -23,7 +24,7 @@
                     {% for ip in service.ips %}
                     {{ ip }} <br/>
                     {% else %}
-                    {{ 'All IPs'|trans }}
+                    {{ 'Set on the first check'|trans }}
                     {% endfor %}
                 </td>
             </tr>
@@ -38,7 +39,7 @@
                     {% for host in service.hosts %}
                     {{ host }} <br/>
                     {% else %}
-                    {{ 'All Hosts'|trans }}
+                    {{ 'Set on the first check'|trans }}
                     {% endfor %}
                 </td>
             </tr>
@@ -53,7 +54,7 @@
                     {% for version in service.versions %}
                     {{ version }} <br/>
                     {% else %}
-                    {{ 'All Versions'|trans }}
+                    {{ 'Set on the first check'|trans }}
                     {% endfor %}
                 </td>
             </tr>
@@ -68,7 +69,7 @@
                     {% for path in service.paths %}
                     {{ path }} <br/>
                     {% else %}
-                    {{ 'All Paths'|trans }}
+                    {{ 'Set on the first check'|trans }}
                     {% endfor %}
                 </td>
             </tr>

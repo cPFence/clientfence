@@ -4,10 +4,10 @@
 {% if order.status == 'active' %}
 {% set seats = service.seats %}
 {% set limits = [] %}
-{% if service.validate_ip and not seats.ip_seats %}{% set limits = limits|merge([{ label: 'Valid IPs'|trans, values: service.ips, all: 'All IPs'|trans }]) %}{% endif %}
-{% if service.validate_host %}{% set limits = limits|merge([{ label: 'Valid Domains'|trans, values: service.hosts, all: 'All Hosts'|trans }]) %}{% endif %}
-{% if service.validate_version %}{% set limits = limits|merge([{ label: 'Valid Versions'|trans, values: service.versions, all: 'All Versions'|trans }]) %}{% endif %}
-{% if service.validate_path %}{% set limits = limits|merge([{ label: 'Valid Installation Paths'|trans, values: service.paths, all: 'All Paths'|trans }]) %}{% endif %}
+{% if service.validate_ip and not seats.ip_seats %}{% set limits = limits|merge([{ label: 'Valid IPs'|trans, values: service.ips }]) %}{% endif %}
+{% if service.validate_host %}{% set limits = limits|merge([{ label: 'Valid Domains'|trans, values: service.hosts }]) %}{% endif %}
+{% if service.validate_version %}{% set limits = limits|merge([{ label: 'Valid Versions'|trans, values: service.versions }]) %}{% endif %}
+{% if service.validate_path %}{% set limits = limits|merge([{ label: 'Valid Installation Paths'|trans, values: service.paths }]) %}{% endif %}
 <section class="card mb-4" aria-label="{{ 'License Details'|trans }}">
     <ul class="nav bf-card-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -66,7 +66,8 @@
                                 {% for value in limit.values %}
                                     <span class="bf-licence-chip" dir="ltr">{{ value }}</span>
                                 {% else %}
-                                    <span class="text-body-secondary">{{ limit.all }}</span>
+                                    {# ClientFence core patch: an empty list is not "all": the first check saves its value and the licence keeps to it (Service::isValidIp() and the others, CF-432). #}
+                                    <span class="text-body-secondary">{{ 'Set on the first check'|trans }}</span>
                                 {% endfor %}
                             </dd>
                         </div>
