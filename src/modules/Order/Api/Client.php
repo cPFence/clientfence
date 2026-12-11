@@ -64,6 +64,10 @@ class Client extends \ClientFence\Api\AbstractApi
 
         // ClientFence: as the client (no staff notes or staff-only meta).
         $order = $this->getService()->toApiArray($model, true, $this->getIdentity());
+        // ClientFence core patch: the suspension reason in the client's language, as in its email (Order\Service::reasonText()).
+        if ((string) ($order['reason'] ?? '') !== '') {
+            $order['reason'] = $this->getService()->reasonText($order['reason'], \ClientFence\i18n::getActiveLocale($this->di['request']), ($order['status'] ?? null) === Order::STATUS_CANCELED);
+        }
         // ClientFence core patch: a domain's next renewal for its page (Invoice\Service::domainRenewal()).
         if (($order['service_type'] ?? null) === 'domain' && $model instanceof \Model_ClientOrder) {
             $order['domain_renewal'] = $this->di['mod_service']('Invoice')->domainRenewal($model);
@@ -97,8 +101,11 @@ class Client extends \ClientFence\Api\AbstractApi
     {
         $order = $this->_getOrder($data);
         $status = $order instanceof Order ? $order->getStatus() : $order->status;
+        $type = $order instanceof Order ? $order->getServiceType() : $order->service_type;
 
-        if ($status !== Order::STATUS_ACTIVE) {
+        // ClientFence core patch: a suspended or canceled licence's key stays readable on its page (CF-429); its
+        // actions still need an active order (Servicelicense\Api\Client::_getService()).
+        if ($status !== Order::STATUS_ACTIVE && !($type === 'license' && in_array($status, [Order::STATUS_SUSPENDED, Order::STATUS_CANCELED], true))) {
             throw new \ClientFence\InformationException('Order is not active');
         }
 

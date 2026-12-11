@@ -497,6 +497,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $start_at - date (Y-m-d) when will this promo code be active
      * @optional string $end_at - date (Y-m-d) when this promo code expires
      * @optional bool $auto_apply - apply without a code wherever the promo's rules match (ClientFence)
+     * @optional bool $new_clients_only - only for a client who has not paid an invoice or had an order activated (ClientFence)
      *
      * @return int - new promo code id
      *
@@ -627,6 +628,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $end_at - date (Y-m-d) when this promo code expires
      * @optional int $used - how many times this promo code was already used
      * @optional bool $auto_apply - apply without a code wherever the promo's rules match (ClientFence)
+     * @optional bool $new_clients_only - only for a client who has not paid an invoice or had an order activated (ClientFence)
      *
      * @return bool
      *

@@ -241,18 +241,27 @@
                 <hr class="my-4">
                 <h6 class="card-title text-secondary mb-3">{{ 'Promotion Limitations'|trans }}</h6>
                 <div class="row g-3">
-                    <div class="col-lg-4">
+                    <div class="col-lg-3">
                         <label class="form-label d-block">{{ 'Once per Client'|trans }}</label>
                         <div class="d-flex flex-wrap gap-3">
                             <label class="form-check"><input class="form-check-input" id="radioOncePerClientYes" type="radio" name="once_per_client" value="1"{% if promo.once_per_client %} checked{% endif %}><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
                             <label class="form-check"><input class="form-check-input" id="radioOncePerClientNo" type="radio" name="once_per_client" value="0"{% if not promo.once_per_client %} checked{% endif %}><span class="form-check-label">{{ 'No'|trans }}</span></label>
                         </div>
                     </div>
-                    <div class="col-lg-4">
+                    {# ClientFence core patch: a promotion for new clients only (Product\Service::isNewClient()). #}
+                    <div class="col-lg-3">
+                        <label class="form-label d-block">{{ 'New clients only'|trans }}</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <label class="form-check"><input class="form-check-input" type="radio" name="new_clients_only" value="1"{% if promo.new_clients_only|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
+                            <label class="form-check"><input class="form-check-input" type="radio" name="new_clients_only" value="0"{% if not promo.new_clients_only|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'No'|trans }}</span></label>
+                        </div>
+                        <small class="form-hint">{{ 'Refused for a client who has paid an invoice or had an order activated. A visitor who signs up at checkout is new.'|trans }}</small>
+                    </div>
+                    <div class="col-lg-3">
                         <label class="form-label">{{ 'Max Uses (Zero for Unlimited)'|trans }}</label>
                         <input class="form-control" type="text" name="maxuses" value="{{ promo.maxuses }}" title="{{ 'Leave blank for unlimited uses'|trans }}" placeholder="0">
                     </div>
-                    <div class="col-lg-4">
+                    <div class="col-lg-3">
                         <label class="form-label" for="validity">{{ 'Validity Period (Blank for Indefinite)'|trans }}</label>
                         <div class="input-icon w-100">
                             <input class="form-control datepicker"

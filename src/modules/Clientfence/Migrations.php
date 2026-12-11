@@ -61,6 +61,7 @@ final class Migrations
         34 => 'm34BrandStylesheet',
         35 => 'm35CategoryOrderCycle',
         36 => 'm36CurrencyInStore',
+        37 => 'm37PromoNewClients',
     ];
 
     public static function latest(): int
@@ -597,6 +598,14 @@ final class Migrations
         $db = $di['dbal'];
         if (!isset($db->createSchemaManager()->listTableColumns('currency')['in_store'])) {
             $db->executeStatement('ALTER TABLE `currency` ADD COLUMN `in_store` tinyint(1) NOT NULL DEFAULT 1');
+        }
+    }
+
+    /** 37: promo.new_clients_only, the promotion's "New clients only" switch (Product\Service::isNewClient()), off for every promotion. */
+    private static function m37PromoNewClients(\Pimple\Container $di): void
+    {
+        if (!isset($di['dbal']->createSchemaManager()->listTableColumns('promo')['new_clients_only'])) {
+            $di['dbal']->executeStatement("ALTER TABLE `promo` ADD COLUMN `new_clients_only` tinyint(1) NOT NULL DEFAULT '0'");
         }
     }
 }

@@ -1054,7 +1054,7 @@ final class Catalogue
         }
         // Targets and domain years it loses only narrow the code; what follows widens it.
         $narrower = $notes;
-        foreach (['requires' => 'a required product', 'requiresexisting' => 'existing services as the requirement', 'applyonce' => 'once per order', 'newsignups' => 'new clients only', 'existingclient' => 'existing clients only', 'upgrades' => 'upgrades'] as $column => $label) {
+        foreach (['requires' => 'a required product', 'requiresexisting' => 'existing services as the requirement', 'applyonce' => 'once per order', 'existingclient' => 'existing clients only', 'upgrades' => 'upgrades'] as $column => $label) {
             $set = trim((string) ($row[$column] ?? ''));
             if ($set !== '' && $set !== '0') {
                 $notes[] = $label;
@@ -1077,6 +1077,7 @@ final class Catalogue
             'used' => max(0, (int) ($row['uses'] ?? 0)),
             'freesetup' => $freeSetup,
             'once_per_client' => (int) ($row['onceperclient'] ?? 0) === 1 ? 1 : 0,
+            'new_clients_only' => (int) ($row['newsignups'] ?? 0) === 1 ? 1 : 0,
             'recurring' => (int) ($row['recurring'] ?? 0) === 1 ? 1 : 0,
             // A code ClientFence cannot keep as narrow as WHMCS had it would discount more: it waits, switched off.
             'active' => $wider === [] ? 1 : 0,

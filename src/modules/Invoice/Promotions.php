@@ -51,7 +51,8 @@ final class Promotions
             $client = $di['db']->getExistingModelById('Client', (int) $invoice->client_id, 'Client not found');
             $productService = $di['mod_service']('Product');
             if (!$productService->promoCanBeApplied($promo) || !$productService->isPromoAvailableForClientGroup($promo, $client)
-                || $productService->clientHasActivePromoApplicationForUpdate($client, $promo)) {
+                || $productService->clientHasActivePromoApplicationForUpdate($client, $promo)
+                || ($promo->isNewClientsOnly() && !$productService->isNewClient($client))) {
                 throw new InformationException('This promotion code cannot be used for this client.');
             }
             $product = $productService->findProductById((int) $order->product_id);

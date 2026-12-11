@@ -344,7 +344,7 @@ VALUES
 	-- ClientFence core patch: fresh installs include the number series migration.
 	-- ClientFence core patch: fresh installs include the notice and email log site migration.
 	-- ClientFence core patch: fresh installs include the separate accounts email migration.
-	(33,'clientfence_patch','36',0,NULL,NULL,NOW(),NOW()),
+	(33,'clientfence_patch','37',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

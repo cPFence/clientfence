@@ -125,6 +125,30 @@ test('gets order service', function (): void {
     expect($result)->toBeArray();
 });
 
+// CF-429: a suspended or canceled licence's details stay readable; any other order type needs an active order.
+test('order service is readable for a suspended or canceled licence only', function (string $type, string $status, bool $readable): void {
+    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['status' => $status, 'service_type' => $type]);
+
+    $apiMock = apiEndpoint(Mockery::mock(Client::class)->makePartial());
+    $apiMock->shouldAllowMockingProtectedMethods();
+    $apiMock->shouldReceive('_getOrder')->andReturn($order);
+    $serviceMock = Mockery::mock(Service::class);
+    $serviceMock->allows('getOrderServiceData')->andReturn(['license_key' => 'KEY']);
+    $apiMock->setService($serviceMock);
+    $apiMock->setIdentity(createEntity(ClientFence\Mod\Client\Entity\Client::class));
+
+    if ($readable) {
+        expect($apiMock->service(['id' => 1]))->toBe(['license_key' => 'KEY']);
+    } else {
+        expect(fn () => $apiMock->service(['id' => 1]))->toThrow(ClientFence\InformationException::class, 'Order is not active');
+    }
+})->with([
+    'suspended licence' => ['license', 'suspended', true],
+    'canceled licence' => ['license', 'canceled', true],
+    'licence pending setup' => ['license', 'pending_setup', false],
+    'suspended hosting' => ['hosting', 'suspended', false],
+]);
+
 test('gets upgradables', function (): void {
     $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['product_id' => 5]);
 

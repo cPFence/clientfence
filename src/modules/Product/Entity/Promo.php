@@ -87,6 +87,10 @@ class Promo implements ApiArrayInterface, TimestampInterface
     #[ORM\Column(name: 'auto_apply', type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => false])]
     private bool $autoApply = false;
 
+    // ClientFence core patch: a promotion for new clients only (Product\Service::isNewClient()).
+    #[ORM\Column(name: 'new_clients_only', type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => false])]
+    private bool $newClientsOnly = false;
+
     public function toApiArray(): array
     {
         return [
@@ -107,6 +111,7 @@ class Promo implements ApiArrayInterface, TimestampInterface
             'start_at' => $this->startAt?->format('Y-m-d H:i:s'),
             'end_at' => $this->endAt?->format('Y-m-d H:i:s'),
             'auto_apply' => $this->autoApply,
+            'new_clients_only' => $this->newClientsOnly,
             'created_at' => $this->getCreatedAt()?->format('Y-m-d H:i:s'),
             'updated_at' => $this->getUpdatedAt()?->format('Y-m-d H:i:s'),
         ];
@@ -305,6 +310,18 @@ class Promo implements ApiArrayInterface, TimestampInterface
     public function setAutoApply(bool $autoApply): self
     {
         $this->autoApply = $autoApply;
+
+        return $this;
+    }
+
+    public function isNewClientsOnly(): bool
+    {
+        return $this->newClientsOnly;
+    }
+
+    public function setNewClientsOnly(bool $newClientsOnly): self
+    {
+        $this->newClientsOnly = $newClientsOnly;
 
         return $this;
     }

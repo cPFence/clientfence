@@ -12730,5 +12730,49 @@
     {
         "file": "library/ClientFence/Site.php",
         "done": "ClientFence core patch (CF-420): a currency staff keep for payments only is offered on no site, with or"
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: a promotion for new clients only."
+    },
+    {
+        "file": "modules/Product/Entity/Promo.php",
+        "done": "ClientFence core patch: a promotion for new clients only (Product\\Service::isNewClient())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: \"New clients only\" refuses a client who is no longer new (isNewClient())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: \"New clients only\" (isNewClient())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: \"New clients only\" says why (Product\\Service::isNewClient())."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch: a promotion for new clients only (Product\\Service::isNewClient())."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "ClientFence core patch: a promotion for new clients only (Product\\Service::isNewClient())."
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: a suspended or canceled licence's key stays readable on its page (CF-429)"
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: the suspension reason in the client's language, as in its email"
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a suspended or canceled licence shows its key read-only (CF-429"
+    },
+    {
+        "file": "themes/palisade/html/mod_servicelicense_manage.html.twig",
+        "done": "ClientFence core patch: a suspended or canceled licence shows its key and status only, nothing to change (CF-429)."
     }
 ]

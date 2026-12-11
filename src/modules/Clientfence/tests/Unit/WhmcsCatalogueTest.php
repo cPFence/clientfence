@@ -126,7 +126,7 @@ function whmcsCatalogueTarget(): Connection
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, quota TEXT, bandwidth TEXT, max_ftp TEXT, max_sql TEXT, max_pop TEXT, max_sub TEXT, max_park TEXT, max_addon TEXT, config TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, style TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form_field (id INTEGER PRIMARY KEY AUTOINCREMENT, form_id INTEGER, name TEXT, label TEXT, hide_label INTEGER, description TEXT, type TEXT, default_value TEXT, required INTEGER, hidden INTEGER, readonly INTEGER, is_unique INTEGER, prefix TEXT, suffix TEXT, options TEXT, show_initial TEXT, show_middle TEXT, show_prefix TEXT, show_suffix TEXT, text_size INTEGER, created_at TEXT, updated_at TEXT)',
-        'CREATE TABLE promo (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, description TEXT, type TEXT, value REAL, maxuses INTEGER, used INTEGER, freesetup INTEGER, once_per_client INTEGER, recurring INTEGER, active INTEGER, products TEXT, periods TEXT, client_groups TEXT, start_at TEXT, end_at TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE promo (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, description TEXT, type TEXT, value REAL, maxuses INTEGER, used INTEGER, freesetup INTEGER, once_per_client INTEGER, new_clients_only INTEGER, recurring INTEGER, active INTEGER, products TEXT, periods TEXT, client_groups TEXT, start_at TEXT, end_at TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE tld (id INTEGER PRIMARY KEY AUTOINCREMENT, tld_registrar_id INTEGER, tld TEXT UNIQUE, price_registration REAL, price_renew REAL, price_transfer REAL, allow_register INTEGER, allow_transfer INTEGER, require_transfer_code INTEGER, active INTEGER, min_years INTEGER, periods TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE tld_registrar (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, registrar TEXT, test_mode INTEGER, config TEXT)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY AUTOINCREMENT, level INTEGER, name TEXT, country TEXT, state TEXT, taxrate TEXT, created_at TEXT, updated_at TEXT)',
@@ -320,7 +320,7 @@ test('promotions and domain prices', function (): void {
         ->and(json_decode((string) $ten['products'], true))->toBe([$starter, $backups])
         ->and(json_decode((string) $ten['periods'], true))->toBe(['1M', '1Y'])
         ->and($target->fetchAssociative("SELECT type, value, start_at, end_at, products FROM promo WHERE code = 'FIVE'"))->toBe(['type' => 'absolute', 'value' => 5.0, 'start_at' => null, 'end_at' => null, 'products' => null])
-        ->and($target->fetchAssociative("SELECT type, value, freesetup, active FROM promo WHERE code = 'NOSETUP'"))->toBe(['type' => 'percentage', 'value' => 0.0, 'freesetup' => 1, 'active' => 0])
+        ->and($target->fetchAssociative("SELECT type, value, freesetup, new_clients_only, active FROM promo WHERE code = 'NOSETUP'"))->toBe(['type' => 'percentage', 'value' => 0.0, 'freesetup' => 1, 'new_clients_only' => 1, 'active' => 1])
         ->and($target->fetchOne("SELECT active FROM promo WHERE code = 'FIVE'"))->toBe(1)
         // Only for .com in WHMCS: without a product it would discount everything.
         ->and($target->fetchAssociative("SELECT products, active FROM promo WHERE code = 'DOMAIN50'"))->toBe(['products' => null, 'active' => 0])
@@ -338,7 +338,8 @@ test('promotions and domain prices', function (): void {
     expect($warnings)->toContain('Promotion "FIXED9" was not imported: ClientFence has no "Price Override" promotions.')
         // QA r4 W-03: a code that would discount more than in WHMCS waits, switched off.
         ->toContain('Promotion "TEN" was imported switched off: ClientFence does not keep it also applied to D.com, its domain years, the limit of 3 recurring cycles')
-        ->toContain('Promotion "NOSETUP" was imported switched off: ClientFence does not keep new clients only, so it would apply more widely')
+        // New Signups is kept as "New clients only" (CF-428).
+        ->not->toContain('Promotion "NOSETUP"')
         ->toContain('Domain .com: WHMCS priced 3 years differently')
         ->toContain('Registrar "resellerclub": enter its API settings')
         ->toContain('the WHMCS registrar "enom" use the Custom registrar')
