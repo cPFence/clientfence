@@ -65,6 +65,7 @@ final class TicketLimit
             constant('\IntlDateFormatter::' . strtoupper((string) Config::getProperty('i18n.date_format', 'MEDIUM'))),
             \IntlDateFormatter::NONE,
             i18n::getActiveTimezone($di['request'], $client->timezone),
+            pattern: \ClientFence\Twig\Extension\RtlDateExtension::datePattern(),
         );
 
         throw new InformationException('You have reached your limit of :limit. You can open a new ticket on :date.', [

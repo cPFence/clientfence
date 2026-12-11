@@ -400,11 +400,12 @@
                                     <td>
                                         {{ queuedEmail.tries }} / {{ params.cancel_after|default(5) }}
                                     </td>
-                                    <td>
+                                    {# ClientFence core patch (CF-403): the queue sorts by the times, not their shown text (data-sort). #}
+                                    <td data-sort="{{ queuedEmail.created_at|date('Y-m-d H:i:s') }}">
                                         {# ClientFence core patch: the time too, as the email history. #}
                                         {{ queuedEmail.created_at|format_datetime }}
                                     </td>
-                                    <td>
+                                    <td data-sort="{{ queuedEmail.updated_at|date('Y-m-d H:i:s') }}">
                                         {# ClientFence core patch: the time of the last change too. #}
                                         {{ queuedEmail.updated_at|format_datetime }}
                                     </td>

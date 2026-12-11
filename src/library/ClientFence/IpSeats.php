@@ -320,7 +320,7 @@ final class IpSeats
     {
         $free = $cost > 0 ? $this->nextFree($now) : null;
         if ($free !== null) {
-            $date = (new \IntlDateFormatter(null, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE))->format($free);
+            $date = (new \IntlDateFormatter(null, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE, pattern: Twig\Extension\RtlDateExtension::datePattern()))->format($free);
             throw new InformationException('You have used your :count IP changes for 30 days. The next one is free on :date.', [':count' => $this->changes, ':date' => $date]);
         }
     }

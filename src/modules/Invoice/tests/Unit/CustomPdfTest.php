@@ -61,6 +61,9 @@ function customPdfContainer(): Pimple\Container
     };
     $di['twig']->addFilter(new Twig\TwigFilter('trans', static fn (?string $text, ?array $values = null): string => __trans((string) $text, $values)));
     $di['twig']->addFilter(new Twig\TwigFilter('format_currency', $currency->formatCurrency(...)));
+    // TwigFactory::createBaseEnvironment(): no date format chosen (CF-403), so the starting files print their dates as stored.
+    $di['twig']->addFilter(new Twig\TwigFilter('format_date', static fn (mixed $date, mixed $timezone = null, ?string $locale = null): string => 'formatted ' . $date));
+    $di['twig']->addGlobal('date_pattern', '');
     $di['twig_factory'] = new class($di) {
         public function __construct(private readonly Pimple\Container $di)
         {

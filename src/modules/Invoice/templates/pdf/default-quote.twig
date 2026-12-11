@@ -45,8 +45,8 @@
 
 		<table class='Details'>
 			<tr>
-				<td style='width: 34%'>{{ 'Date'|trans }}: {{ quote.created_at|slice(0, 10) }}</td>
-				<td style='width: 33%'>{% if quote.valid_until != '' %}{{ 'Valid until'|trans }}: {{ quote.valid_until }}{% endif %}</td>
+				<td style='width: 34%'>{{ 'Date'|trans }}: {{ date_pattern ? (quote.created_at|slice(0, 10))|format_date(timezone=false, locale=locale) : quote.created_at|slice(0, 10) }}</td>
+				<td style='width: 33%'>{% if quote.valid_until != '' %}{{ 'Valid until'|trans }}: {{ date_pattern ? quote.valid_until|format_date(timezone=false, locale=locale) : quote.valid_until }}{% endif %}</td>
 				<td style='width: 33%'>{{ 'Currency'|trans }}: {{ quote.currency }}</td>
 			</tr>
 		</table>

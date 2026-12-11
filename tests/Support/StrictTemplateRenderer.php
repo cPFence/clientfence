@@ -435,6 +435,8 @@ final class StrictTemplateRenderer
             'ClientFenceVersion' => '0.0.0',
             'ClientFenceVersion' => '0.0.0',
             'default_currency' => 'USD',
+            // TwigFactory::createBaseEnvironment(): the site's date format, none chosen.
+            'date_pattern' => '',
             'app_area' => 'admin',
             'current_theme' => 'admin_default',
             'theme' => ['code' => 'admin_default', 'name' => 'admin_default', 'url' => '/themes/admin_default/'],

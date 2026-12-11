@@ -40,7 +40,7 @@
                         <td dir="auto"><a href="{{ ('quote/' ~ quote.hash)|url }}">{{ quote.subject }}</a></td>
                         <td class="text-end"><strong dir="ltr">{{ quote.total|format_currency(quote.currency) }}</strong></td>
                         <td><span class="bf-chip {{ chip[0] }}">{{ chip[1] }}</span></td>
-                        <td class="text-muted">{{ quote.valid_until ? quote.valid_until|format_date : '-' }}</td>
+                        <td class="text-muted">{{ quote.valid_until ? quote.valid_until|format_date(timezone=false) : '-' }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5" class="empty-state">{{ 'No quotes yet.'|trans }}</td></tr>

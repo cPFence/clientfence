@@ -59,7 +59,8 @@
             {% set facts = [] %}
             {% if report.filters.month|default('') %}{% set facts = facts|merge([(report.filters.month ~ '-01')|format_date(pattern: 'MMMM y')]) %}{% endif %}
             {% if report.filters.from|default('') or report.filters.to|default('') %}
-                {% set facts = facts|merge([(report.filters.from ?: 'Start'|trans) ~ ' – ' ~ (report.filters.to ?: 'Today'|trans)]) %}
+                {# ClientFence core patch (CF-403): the period's dates in the site's date format when one is chosen. #}
+                {% set facts = facts|merge([(report.filters.from ? (date_pattern ? report.filters.from|format_date(timezone=false) : report.filters.from) : 'Start'|trans) ~ ' – ' ~ (report.filters.to ? (date_pattern ? report.filters.to|format_date(timezone=false) : report.filters.to) : 'Today'|trans)]) %}
             {% elseif report.filters.from is defined %}
                 {% set facts = facts|merge(['All dates'|trans]) %}
             {% endif %}
@@ -130,7 +131,7 @@
     {% elseif type == 'int' %}
         <td class="text-end">{{ value|format_number }}</td>
     {% elseif type == 'date' %}
-        <td class="text-nowrap">{{ value|date('Y-m-d') }}</td>
+        <td class="text-nowrap">{{ date_pattern ? value|format_date : value|date('Y-m-d') }}</td>
     {% elseif type == 'month' %}
         <td class="text-nowrap">{{ (value ~ '-01')|format_date(pattern: 'MMMM y') }}</td>
     {% elseif type == 'country' %}

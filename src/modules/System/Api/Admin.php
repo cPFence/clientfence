@@ -44,6 +44,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         return [
             'locale' => (string) Config::getProperty('i18n.locale', 'en_US'),
             'auto_detect_locale' => Tools::normalizeBoolean(Config::getProperty('i18n.auto_detect_locale', true), true),
+            // ClientFence core patch (CF-403): the site's date format ('' = the language's own) and the formats offered.
+            'date_pattern' => (string) Config::getProperty('i18n.date_pattern', ''),
+            'date_patterns' => \ClientFence\Twig\Extension\RtlDateExtension::DATE_PATTERNS,
         ];
     }
 
@@ -70,6 +73,12 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('system', 'update_params');
 
+        // ClientFence core patch (CF-403): only an offered date format is saved, before anything else is.
+        $datePattern = $data['date_pattern'] ?? null;
+        if ($datePattern !== null && $datePattern !== '' && !in_array($datePattern, \ClientFence\Twig\Extension\RtlDateExtension::DATE_PATTERNS, true)) {
+            throw new \ClientFence\InformationException('Invalid date format');
+        }
+
         if (isset($data['locale']) && $data['locale'] !== '') {
             // ClientFence core patch: only an enabled language can be the default (any text was written to config.php).
             if (!in_array($data['locale'], \ClientFence\i18n::getLocales(), true)) {
@@ -79,6 +88,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
 
         Config::setProperty('i18n.auto_detect_locale', Tools::normalizeBoolean($data['auto_detect_locale'] ?? true, true));
+        if ($datePattern !== null) {
+            Config::setProperty('i18n.date_pattern', $datePattern);
+        }
 
         return true;
     }

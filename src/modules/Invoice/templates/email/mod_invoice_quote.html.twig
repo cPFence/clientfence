@@ -13,7 +13,7 @@
 				<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:22px; color:#334155;">
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Quote'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top; font-weight:bold;">#{{ quote.number|default('') }}</td></tr>
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Total'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top; font-weight:bold;">{{ quote.total|default(0)|format_currency(quote.currency|default(default_currency)) }}</td></tr>
-					{% if quote.valid_until|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Valid until'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ quote.valid_until|default('')|format_date }}</td></tr>{% endif %}
+					{% if quote.valid_until|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Valid until'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ quote.valid_until|default('')|format_date(timezone=false) }}</td></tr>{% endif %}
 				</table>
 			</td></tr>
 		</table>

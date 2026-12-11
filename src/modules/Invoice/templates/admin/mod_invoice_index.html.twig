@@ -241,9 +241,10 @@
                                 <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{{ invoice.buyer.first_name }} {{ invoice.buyer.last_name }}</a>
                             </td>
                             <td class="text-end">{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</td>
-                            <td class="text-center">{{ invoice.created_at|date('Y-m-d') }}</td>
-                            <td class="text-center">{% if invoice.due_at %}{{ invoice.due_at|date('Y-m-d') }}{% else %}-{% endif %}</td>
-                            <td class="text-center">{% if invoice.paid_at %}{{ invoice.paid_at|date('Y-m-d') }}{% else %}-{% endif %}</td>
+                            {# ClientFence core patch (CF-403): the invoice dates in the site's date format when one is chosen, else Y-m-d as before; the table sorts by the dates, not their shown text (data-sort). #}
+                            <td class="text-center" data-sort="{{ invoice.created_at|date('Y-m-d H:i:s') }}">{{ date_pattern ? invoice.created_at|format_date : invoice.created_at|date('Y-m-d') }}</td>
+                            <td class="text-center"{% if invoice.due_at %} data-sort="{{ invoice.due_at|date('Y-m-d H:i:s') }}"{% endif %}>{% if invoice.due_at %}{{ date_pattern ? invoice.due_at|format_date : invoice.due_at|date('Y-m-d') }}{% else %}-{% endif %}</td>
+                            <td class="text-center"{% if invoice.paid_at %} data-sort="{{ invoice.paid_at|date('Y-m-d H:i:s') }}"{% endif %}>{% if invoice.paid_at %}{{ date_pattern ? invoice.paid_at|format_date : invoice.paid_at|date('Y-m-d') }}{% else %}-{% endif %}</td>
                             {# ClientFence core patch: a draft (not yet issued) says Draft, not Unpaid. #}
                             <td>{% if invoice.status == 'unpaid' and not invoice.approved %}{{ mf.text_badge('Draft'|trans, 'text-bg-secondary') }}{% else %}{{ mf.status_badge(invoice.status, 'invoice') }}{% endif %}</td>
                             <td>

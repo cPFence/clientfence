@@ -306,6 +306,17 @@
                                     <input type="hidden" name="current_locale" value="{{ localization.locale }}">
                                     <div class="form-hint">{{ 'Used when browser language detection is disabled or no suitable browser language match is found.'|trans }}</div>
                                 </div>
+                                {# ClientFence core patch (CF-403): the site's date format, each choice shown as an example date. #}
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="date_pattern">{{ 'Date format'|trans }}</label>
+                                    <select class="form-select" id="date_pattern" name="date_pattern">
+                                        <option value="" {% if localization.date_pattern == '' %}selected{% endif %}>{{ 'Language default'|trans }}</option>
+                                        {% for pattern in localization.date_patterns %}
+                                            <option value="{{ pattern }}" {% if localization.date_pattern == pattern %}selected{% endif %}>{{ '2026-12-31'|format_date(pattern=pattern, timezone=false) }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-hint">{{ 'Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language.'|trans }}</div>
+                                </div>
                             </div>
                             <div class="mt-3">
                                 <label class="form-check form-switch form-switch-2">

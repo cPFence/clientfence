@@ -48,16 +48,16 @@
                     <div class="cf-client-name" dir="auto">{{ quote.subject }}</div>
                     <div class="cf-inv-figure cf-tone-{{ tone }}">{{ quote.total|format_currency(quote.currency) }}</div>
                     <div class="text-secondary">
-                        {{ 'Created %date%'|trans({ '%date%': quote.created_at|date('Y-m-d') }) }}
-                        {% if quote.sent_at %} · {{ 'Sent %date%'|trans({ '%date%': quote.sent_at|date('Y-m-d') }) }}{% endif %}
-                        {% if quote.accepted_at %} · {{ 'Accepted %date%'|trans({ '%date%': quote.accepted_at|date('Y-m-d') }) }}{% endif %}
-                        {% if quote.declined_at %} · {{ 'Declined %date%'|trans({ '%date%': quote.declined_at|date('Y-m-d') }) }}{% endif %}
+                        {{ 'Created %date%'|trans({ '%date%': date_pattern ? quote.created_at|format_date : quote.created_at|date('Y-m-d') }) }}
+                        {% if quote.sent_at %} · {{ 'Sent %date%'|trans({ '%date%': date_pattern ? quote.sent_at|format_date : quote.sent_at|date('Y-m-d') }) }}{% endif %}
+                        {% if quote.accepted_at %} · {{ 'Accepted %date%'|trans({ '%date%': date_pattern ? quote.accepted_at|format_date : quote.accepted_at|date('Y-m-d') }) }}{% endif %}
+                        {% if quote.declined_at %} · {{ 'Declined %date%'|trans({ '%date%': date_pattern ? quote.declined_at|format_date : quote.declined_at|date('Y-m-d') }) }}{% endif %}
                         {% if quote.invoice_number %} · <a href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice #%id%'|trans({ '%id%': quote.invoice_number }) }}</a>{% endif %}
                     </div>
                 </div>
                 <div class="cf-inv-chips">
                     <span class="badge {{ badges[quote.stage]|default('bg-secondary-lt') }}">{{ quote.stage_title }}</span>
-                    {% if quote.valid_until %}<span class="badge {{ quote.open and quote.expired ? 'bg-red-lt' : 'bg-secondary-lt' }}">{{ 'Valid until'|trans }} · {{ quote.valid_until }}</span>{% endif %}
+                    {% if quote.valid_until %}<span class="badge {{ quote.open and quote.expired ? 'bg-red-lt' : 'bg-secondary-lt' }}">{{ 'Valid until'|trans }} · {{ date_pattern ? quote.valid_until|format_date(timezone=false) : quote.valid_until }}</span>{% endif %}
                 </div>
             </div>
             <div class="cf-inv-client">

@@ -486,7 +486,7 @@
                             <td class="cf-trunc" dir="auto"><a class="d-block text-truncate" href="{{ ('invoice/quote/' ~ quote.id)|url }}">{{ quote.subject }}</a></td>
                             <td class="text-end">{{ quote.total|format_currency(quote.currency) }}</td>
                             <td>{{ quote.stage_title }}</td>
-                            <td class="{{ quote.expired ? 'text-danger' : 'text-secondary' }}">{{ quote.valid_until ?: '-' }}</td>
+                            <td class="{{ quote.expired ? 'text-danger' : 'text-secondary' }}">{{ quote.valid_until ? (date_pattern ? quote.valid_until|format_date(timezone=false) : quote.valid_until) : '-' }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

@@ -48,7 +48,7 @@ final class StatementPdf
                 $pdf->Ln(3);
             }
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $statement['currency']);
-            $pdf->writeHTML(self::html($statement, $company, $money, RtlPdf::isRtl($locale)), true, false, true, false, '');
+            $pdf->writeHTML(self::html($statement, $company, $money, RtlPdf::isRtl($locale), RtlPdf::day($locale)), true, false, true, false, '');
 
             return $pdf->Output('statement.pdf', 'S');
         }));
@@ -59,7 +59,7 @@ final class StatementPdf
         return RtlPdf::isRtl($locale);
     }
 
-    private static function html(array $statement, array $company, callable $money, bool $rtl): string
+    private static function html(array $statement, array $company, callable $money, bool $rtl, callable $day): string
     {
         // In right-to-left documents TCPDF mirrors the columns; the amounts keep to the end side.
         $end = $rtl ? 'left' : 'right';
@@ -76,7 +76,7 @@ final class StatementPdf
         $buyer = array_filter([$client['company'], $client['name'], $client['email']], static fn ($line): bool => trim((string) $line) !== '');
         $period = $statement['from'] === '' && $statement['to'] === ''
             ? __trans('All dates')
-            : ($statement['from'] ?: __trans('Account opening')) . ' – ' . ($statement['to'] ?: date('Y-m-d'));
+            : ($statement['from'] ? $day($statement['from']) : __trans('Account opening')) . ' – ' . $day($statement['to'] ?: date('Y-m-d'));
 
         $html = '<h1 style="font-size:16pt;">' . $text(__trans('Account statement')) . '</h1>'
             . '<table cellpadding="2"><tr>'
@@ -86,7 +86,7 @@ final class StatementPdf
             . '<table cellpadding="2"><tr>'
             . '<td width="50%">' . $text(__trans('Statement period')) . ': ' . $text($period) . '</td>'
             . '<td width="20%">' . $text(__trans('Currency')) . ': ' . $text($statement['currency']) . '</td>'
-            . '<td width="30%">' . $text(__trans('Date')) . ': ' . $text(date('Y-m-d')) . '</td>'
+            . '<td width="30%">' . $text(__trans('Date')) . ': ' . $text($day(date('Y-m-d'))) . '</td>'
             . '</tr></table><br>';
 
         $html .= '<table cellpadding="4" border="0.3" style="border-color:#bbbbbb;">'
@@ -105,12 +105,12 @@ final class StatementPdf
             . '<td width="15%" align="' . $end . '">' . $text(__trans('Credit')) . '</td>'
             . '<td width="15%" align="' . $end . '">' . $text(__trans('Balance')) . '</td></tr>';
         if ($statement['from'] !== '') {
-            $html .= '<tr><td>' . $text($statement['from']) . '</td><td>' . $text(__trans('Opening balance')) . '</td><td></td><td></td>'
+            $html .= '<tr><td>' . $text($day($statement['from'])) . '</td><td>' . $text(__trans('Opening balance')) . '</td><td></td><td></td>'
                 . '<td align="' . $end . '">' . $text($money($statement['opening'])) . '</td></tr>';
         }
         foreach ($statement['lines'] as $line) {
             $detail = $line['detail'] !== null ? '<br><span style="color:#555555;font-size:8pt;">' . $text($line['detail']) . '</span>' : '';
-            $html .= '<tr nobr="true"><td>' . $text($line['date']) . '</td><td>' . $text($line['title']) . $detail . '</td>'
+            $html .= '<tr nobr="true"><td>' . $text($day($line['date'])) . '</td><td>' . $text($line['title']) . $detail . '</td>'
                 . '<td align="' . $end . '">' . ($line['debit'] > 0 ? $text($money($line['debit'])) : '') . '</td>'
                 . '<td align="' . $end . '">' . ($line['credit'] > 0 ? $text($money($line['credit'])) : '') . '</td>'
                 . '<td align="' . $end . '">' . $text($money($line['balance'])) . '</td></tr>';

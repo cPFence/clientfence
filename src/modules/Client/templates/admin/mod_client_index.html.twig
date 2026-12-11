@@ -297,7 +297,8 @@
                                 <td>
                                     {{ mf.status_badge(client.status, 'client') }}
                                 </td>
-                                <td>{{ client.created_at|format_date }}</td>
+                                {# ClientFence core patch (CF-403): the table sorts by the date, not its shown text (data-sort). #}
+                                <td data-sort="{{ client.created_at|date('Y-m-d H:i:s') }}">{{ client.created_at|format_date }}</td>
                                 <td>
                                     <a class="btn btn-icon" href='{{ "client/manage/#{client.id}"|url }}'>
                                         <svg class="icon">

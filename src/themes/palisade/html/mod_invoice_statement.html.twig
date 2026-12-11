@@ -51,7 +51,7 @@
             <div class="alert alert-warning" role="alert">{{ error|trans }}</div>
         {% endif %}
         <p class="text-muted small mb-3">
-            {{ 'Statement period'|trans }}: {% if statement.from or statement.to %}<span dir="ltr">{{ statement.from ?: 'Account opening'|trans }} – {{ statement.to ?: 'now'|date('Y-m-d') }}</span>{% else %}{{ 'All dates'|trans }}{% endif %}
+            {{ 'Statement period'|trans }}: {% if statement.from or statement.to %}<span dir="ltr">{{ statement.from ? (date_pattern ? statement.from|format_date(timezone=false) : statement.from) : 'Account opening'|trans }} – {{ date_pattern ? (statement.to ? statement.to|format_date(timezone=false) : 'now'|format_date) : (statement.to ?: 'now'|date('Y-m-d')) }}</span>{% else %}{{ 'All dates'|trans }}{% endif %}
             · {{ 'Currency'|trans }}: {{ currency }}
         </p>
         <div class="row g-2 mb-3">
@@ -83,7 +83,7 @@
                 <tbody>
                     {% if statement.from %}
                         <tr>
-                            <td class="text-nowrap"><span dir="ltr">{{ statement.from }}</span></td>
+                            <td class="text-nowrap"><span dir="ltr">{{ date_pattern ? statement.from|format_date(timezone=false) : statement.from }}</span></td>
                             <td>{{ 'Opening balance'|trans }}</td>
                             <td></td><td></td>
                             <td class="text-end text-nowrap">{{ m.amount(statement.opening, currency) }}</td>
@@ -91,7 +91,7 @@
                     {% endif %}
                     {% for line in statement.lines %}
                         <tr>
-                            <td class="text-nowrap"><span dir="ltr">{{ line.date }}</span></td>
+                            <td class="text-nowrap"><span dir="ltr">{{ date_pattern ? line.date|format_date(timezone=false) : line.date }}</span></td>
                             <td dir="auto">{{ line.description }}</td>
                             <td class="text-end text-nowrap">{% if line.debit > 0 %}{{ m.amount(line.debit, currency) }}{% endif %}</td>
                             <td class="text-end text-nowrap">{% if line.credit > 0 %}{{ m.amount(line.credit, currency) }}{% endif %}</td>

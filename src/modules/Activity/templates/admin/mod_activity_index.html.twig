@@ -268,7 +268,8 @@
                     </div>
                 </td>
                 <td class="d-none d-xl-table-cell">{{ event.ip|ip_country_name|default('Unknown'|trans) }}</td>
-                <td title="{{ event.created_at|timeago }} ago">{{ event.created_at|format_datetime }}</td>
+                {# ClientFence core patch (CF-403): the log sorts by the time, not its shown text (data-sort). #}
+                <td title="{{ event.created_at|timeago }} ago" data-sort="{{ event.created_at|date('Y-m-d H:i:s') }}">{{ event.created_at|format_datetime }}</td>
             </tr>
             {% else %}
             <tr>

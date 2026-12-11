@@ -438,7 +438,8 @@ class ServiceInvoiceItem implements InjectionAwareInterface
             $from = (int) strtotime($order->expires_at);
             $nextExpiry = $corderService->periodEnd($period, $from, $corderService->orderActivatedAt($order), 1, $corderService->prorataDay($order));
             $to = strtotime('-1 day', $nextExpiry);
-            $formatter = new \IntlDateFormatter(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE);
+            // ClientFence core patch (CF-403): the renewal's dates in the site's date format (RtlDateExtension).
+            $formatter = new \IntlDateFormatter(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE, pattern: \ClientFence\Twig\Extension\RtlDateExtension::datePattern());
             $range = ' (' . $formatter->format($from) . ' - ' . $formatter->format($to) . ')';
         }
         // ClientFence core patch: a domain's renewal line says renewal, not the registration or transfer its order is named for.

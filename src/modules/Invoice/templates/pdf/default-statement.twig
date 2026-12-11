@@ -16,7 +16,7 @@
 {% if statement.from == '' and statement.to == '' %}
 	{% set period = 'All dates'|trans %}
 {% else %}
-	{% set period = (statement.from ?: 'Account opening'|trans) ~ ' – ' ~ (statement.to ?: today) %}
+	{% set period = (statement.from ? (date_pattern ? statement.from|format_date(timezone=false, locale=locale) : statement.from) : 'Account opening'|trans) ~ ' – ' ~ (date_pattern ? (statement.to ?: today)|format_date(timezone=false, locale=locale) : (statement.to ?: today)) %}
 {% endif %}
 <!DOCTYPE html>
 <html lang="{{ locale|replace({'_': '-'}) }}">
@@ -51,7 +51,7 @@
 			<tr>
 				<td style='width: 50%'>{{ 'Statement period'|trans }}: {{ period }}</td>
 				<td style='width: 20%'>{{ 'Currency'|trans }}: {{ statement.currency }}</td>
-				<td style='width: 30%'>{{ 'Date'|trans }}: {{ today }}</td>
+				<td style='width: 30%'>{{ 'Date'|trans }}: {{ date_pattern ? today|format_date(timezone=false, locale=locale) : today }}</td>
 			</tr>
 		</table>
 
@@ -74,7 +74,7 @@
 			</tr>
 			{% if statement.from != '' %}
 				<tr>
-					<td>{{ statement.from }}</td>
+					<td>{{ date_pattern ? statement.from|format_date(timezone=false, locale=locale) : statement.from }}</td>
 					<td>{{ 'Opening balance'|trans }}</td>
 					<td></td>
 					<td></td>
@@ -83,7 +83,7 @@
 			{% endif %}
 			{% for line in statement.lines %}
 				<tr>
-					<td>{{ line.date }}</td>
+					<td>{{ date_pattern ? line.date|format_date(timezone=false, locale=locale) : line.date }}</td>
 					<td>{{ line.title }}{% if line.detail is not null %}<br><span class='Detail'>{{ line.detail }}</span>{% endif %}</td>
 					<td class='end'>{% if line.debit > 0 %}{{ line.debit|format_currency(statement.currency, [], 'en_US') }}{% endif %}</td>
 					<td class='end'>{% if line.credit > 0 %}{{ line.credit|format_currency(statement.currency, [], 'en_US') }}{% endif %}</td>

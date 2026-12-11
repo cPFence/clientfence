@@ -12550,5 +12550,65 @@
     {
         "file": "library/Registrar/Adapter/Resellerclub.php",
         "done": "ClientFence core patch (CF-388): the contact's second address line (KB 790 address-line-2) is sent too."
+    },
+    {
+        "file": "library/ClientFence/Twig/TwigFactory.php",
+        "done": "ClientFence core patch (CF-403): the site's date format; dates stay whole in right-to-left languages in the admin and client areas (RtlDateExtension)."
+    },
+    {
+        "file": "library/ClientFence/Twig/TwigFactory.php",
+        "done": "ClientFence core patch (CF-403): the site's date format (RtlDateExtension, without isolates)."
+    },
+    {
+        "file": "modules/System/Api/Admin.php",
+        "done": "ClientFence core patch (CF-403): only an offered date format is saved, before anything else is."
+    },
+    {
+        "file": "modules/System/Api/Admin.php",
+        "done": "ClientFence core patch (CF-403): the site's date format ('' = the language's own) and the formats offered."
+    },
+    {
+        "file": "modules/System/templates/admin/mod_system_settings.html.twig",
+        "done": "ClientFence core patch (CF-403): the site's date format, each choice shown as an example date."
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch (CF-403): the renewal's dates in the site's date format (RtlDateExtension)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "ClientFence core patch (CF-403): the invoice dates in the site's date format when one is chosen, else Y-m-d as before; the table sorts by the dates, not their shown text (data-sort)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-403): the narrow status history date in the site's date format when one is chosen, else the US pattern as before."
+    },
+    {
+        "file": "modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch (CF-403): the domain dates in the site's date format when one is chosen, else the US pattern as before."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_report.html.twig",
+        "done": "ClientFence core patch (CF-403): the period's dates in the site's date format when one is chosen."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_index.html.twig",
+        "done": "ClientFence core patch (CF-403): the table sorts by the date, not its shown text (data-sort)."
+    },
+    {
+        "file": "modules/Activity/templates/admin/mod_activity_index.html.twig",
+        "done": "ClientFence core patch (CF-403): the log sorts by the time, not its shown text (data-sort)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch (CF-403): the queue sorts by the times, not their shown text (data-sort)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_canned_responses.html.twig",
+        "done": "ClientFence core patch (CF-403): the list sorts by the times, not the \"ago\" text (data-sort)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_kb_index.html.twig",
+        "done": "ClientFence core patch (CF-403): the list sorts by the time, not the \"ago\" text (data-sort)."
     }
 ]

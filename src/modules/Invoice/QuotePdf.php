@@ -63,7 +63,7 @@ final class QuotePdf
                 $pdf->Ln(3);
             }
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $quote['currency']);
-            $pdf->writeHTML(self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link), true, false, true, false, '');
+            $pdf->writeHTML(self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link, RtlPdf::day($locale)), true, false, true, false, '');
 
             return $pdf->Output(self::fileName($quote), 'S');
         } finally {
@@ -71,7 +71,7 @@ final class QuotePdf
         }
     }
 
-    private static function html(array $quote, array $company, callable $money, bool $rtl, string $title, string $link): string
+    private static function html(array $quote, array $company, callable $money, bool $rtl, string $title, string $link, callable $day): string
     {
         $text = RtlPdf::text($rtl);
         // In right-to-left documents TCPDF mirrors the columns; the amounts keep to the end side.
@@ -98,8 +98,8 @@ final class QuotePdf
             . '<td width="50%" align="' . $start . '"><b>' . $text(__trans('To')) . '</b><br>' . implode('<br>', array_map($text, $buyer)) . '</td>'
             . '</tr></table><br>'
             . '<table cellpadding="2"><tr>'
-            . '<td width="34%">' . $text(__trans('Date')) . ': ' . $text(substr($quote['created_at'], 0, 10)) . '</td>'
-            . '<td width="33%">' . ($quote['valid_until'] !== '' ? $text(__trans('Valid until')) . ': ' . $text($quote['valid_until']) : '') . '</td>'
+            . '<td width="34%">' . $text(__trans('Date')) . ': ' . $text($day(substr($quote['created_at'], 0, 10))) . '</td>'
+            . '<td width="33%">' . ($quote['valid_until'] !== '' ? $text(__trans('Valid until')) . ': ' . $text($day($quote['valid_until'])) : '') . '</td>'
             . '<td width="33%">' . $text(__trans('Currency')) . ': ' . $text($quote['currency']) . '</td>'
             . '</tr></table><br>';
 

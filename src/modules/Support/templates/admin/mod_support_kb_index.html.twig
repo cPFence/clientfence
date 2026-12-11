@@ -133,7 +133,8 @@
                                             </td>
                                             <td>{{ mf.status_badge(post.status, 'post') }}</td>
                                             <td class="text-center">{{ post.views }}</td>
-                                            <td class="text-muted">{% if post.updated_at %}{{ '%time% ago'|trans({ '%time%': post.updated_at|timeago }) }}{% else %}-{% endif %}</td>
+                                            {# ClientFence core patch (CF-403): the list sorts by the time, not the "ago" text (data-sort). #}
+                                            <td class="text-muted"{% if post.updated_at %} data-sort="{{ post.updated_at|date('Y-m-d H:i:s') }}"{% endif %}>{% if post.updated_at %}{{ '%time% ago'|trans({ '%time%': post.updated_at|timeago }) }}{% else %}-{% endif %}</td>
                                             <td>
                                                 {% if post.status == 'active' %}
                                                 <a class="btn btn-icon" href='{{ "support/kb/#{post.category.slug}/#{post.slug}"|url(area: 'client') }}' target="_blank"

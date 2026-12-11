@@ -478,6 +478,29 @@ test('the default language must be an enabled one', function (): void {
         ->and(Config::getProperty('i18n.locale'))->toBe($before);
 });
 
+// CF-403: the site's date format is one of the offered ones, or empty for the language's own.
+test('the date format is saved only when it is an offered one', function (): void {
+    $original = Config::getConfig();
+    try {
+        $api = apiEndpoint(new ClientFence\Mod\System\Api\Admin());
+        expect(fn () => $api->update_localization_settings(['date_pattern' => 'yyyy\'<b>\'', 'locale' => 'en_US']))
+            ->toThrow(ClientFence\InformationException::class, 'Invalid date format')
+            ->and(Config::getConfig())->toBe($original);
+
+        expect($api->update_localization_settings(['date_pattern' => 'dd-MM-yyyy']))->toBeTrue()
+            ->and($api->localization_settings()['date_pattern'])->toBe('dd-MM-yyyy')
+            ->and($api->localization_settings()['date_patterns'])->toContain('dd/MM/yyyy');
+
+        $api->update_localization_settings([]);
+        expect(Config::getProperty('i18n.date_pattern'))->toBe('dd-MM-yyyy');
+
+        $api->update_localization_settings(['date_pattern' => '']);
+        expect($api->localization_settings()['date_pattern'])->toBe('');
+    } finally {
+        Config::setConfig($original, false);
+    }
+});
+
 test('the core update checks the permission before asking for the latest version', function (): void {
     $di = container();
     $updater = Mockery::mock();

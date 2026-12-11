@@ -66,8 +66,8 @@
                             <span class="badge {{ badges[quote.stage]|default('bg-secondary-lt') }}">{{ quote.stage_title }}</span>
                             {% if quote.invoice_number %}<a class="ms-1" href="{{ ('invoice/manage/' ~ quote.invoice_id)|url }}">{{ 'Invoice'|trans }}</a>{% endif %}
                         </td>
-                        <td class="{{ quote.open and quote.expired ? 'text-danger' : 'text-secondary' }}">{{ quote.valid_until ?: '-' }}</td>
-                        <td class="text-secondary">{{ quote.created_at|date('Y-m-d') }}</td>
+                        <td class="{{ quote.open and quote.expired ? 'text-danger' : 'text-secondary' }}">{{ quote.valid_until ? (date_pattern ? quote.valid_until|format_date(timezone=false) : quote.valid_until) : '-' }}</td>
+                        <td class="text-secondary">{{ date_pattern ? quote.created_at|format_date : quote.created_at|date('Y-m-d') }}</td>
                     </tr>
                 {% else %}
                     {# ClientFence core patch: the empty list gets the shared empty state (CF-135 redesign). #}

@@ -89,7 +89,7 @@ class TwigFactory
     /**
      * Create base Twig environment with extensions and configuration.
      */
-    public function createBaseEnvironment(): Environment
+    public function createBaseEnvironment(bool $rtlIsolates = false): Environment
     {
         // Get internationalisation settings from config, or use sensible defaults.
         $locale = i18n::getActiveLocale($this->di['request'], true, $this->di['cookie_queue']);
@@ -120,6 +120,10 @@ class TwigFactory
             $dateTimePattern
         );
         $twig->addExtension(new IntlExtension($dateFormatter));
+        // ClientFence core patch (CF-403): the site's date format; dates stay whole in right-to-left languages in the admin and client areas (RtlDateExtension).
+        $twig->addExtension(new RtlDateExtension($locale, $rtlIsolates, (string) RtlDateExtension::datePattern()));
+        // Templates that printed a fixed format keep it while no date format is chosen.
+        $twig->addGlobal('date_pattern', (string) RtlDateExtension::datePattern());
 
         // Register custom extensions.
         $twig->addExtension(new AttributeExtension(ApiExtension::class));
@@ -142,9 +146,8 @@ class TwigFactory
      */
     public function createAdminEnvironment(StandardDebugBar $debugBar): Environment
     {
-        $twig = $this->createBaseEnvironment();
         // ClientFence core patch: dates stay whole in right-to-left languages (RtlDateExtension).
-        $twig->addExtension(new RtlDateExtension(i18n::getActiveLocale($this->di['request'], true, $this->di['cookie_queue'])));
+        $twig = $this->createBaseEnvironment(true);
 
         $service = $this->di['mod_service']('theme');
         $theme = $service->getCurrentAdminAreaTheme();
@@ -178,9 +181,8 @@ class TwigFactory
      */
     public function createClientEnvironment(StandardDebugBar $debugBar): Environment
     {
-        $twig = $this->createBaseEnvironment();
         // ClientFence core patch: dates stay whole in right-to-left languages (RtlDateExtension).
-        $twig->addExtension(new RtlDateExtension(i18n::getActiveLocale($this->di['request'], true, $this->di['cookie_queue'])));
+        $twig = $this->createBaseEnvironment(true);
 
         $service = $this->di['mod_service']('theme');
         $code = $service->getCurrentClientAreaThemeCode();
@@ -258,6 +260,8 @@ class TwigFactory
             $dateTimePattern
         );
         $twig->addExtension(new IntlExtension($dateFormatter));
+        // ClientFence core patch (CF-403): the site's date format (RtlDateExtension, without isolates).
+        $twig->addExtension(new RtlDateExtension($locale, false, (string) RtlDateExtension::datePattern()));
 
         // FOSSBilling extensions for email-specific filters
         $twig->addExtension(new AttributeExtension(ClientFenceExtension::class));
@@ -383,6 +387,8 @@ class TwigFactory
             $dateTimePattern
         );
         $twig->addExtension(new IntlExtension($dateFormatter));
+        // ClientFence core patch (CF-403): the site's date format (RtlDateExtension, without isolates).
+        $twig->addExtension(new RtlDateExtension($locale, false, (string) RtlDateExtension::datePattern()));
         $twig->addExtension(new AttributeExtension(ClientFenceExtension::class));
         $twig->addExtension(new AttributeExtension(LegacyExtension::class));
         $twig->addRuntimeLoader($this->createSandboxedFragmentRuntimeLoader());

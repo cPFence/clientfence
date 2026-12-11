@@ -58,7 +58,7 @@
         {% elseif quote.stage == 'dead' %}
             <div class="alert alert-secondary" role="status">{{ 'This quote is no longer available. Please contact us for a new one.'|trans }}</div>
         {% elseif quote.expired %}
-            <div class="alert alert-warning" role="status">{{ 'This quote expired on :date. Please contact us for a new one.'|trans({ ':date': quote.valid_until|format_date }) }}</div>
+            <div class="alert alert-warning" role="status">{{ 'This quote expired on :date. Please contact us for a new one.'|trans({ ':date': quote.valid_until|format_date(timezone=false) }) }}</div>
         {% endif %}
 
         <dl class="bf-facts bf-facts-inset cf-quote-facts mb-3">
@@ -71,7 +71,7 @@
                 </dd>
             </div>
             <div class="bf-fact"><dt>{{ 'Date'|trans }}</dt><dd>{{ quote.created_at|format_date }}</dd></div>
-            <div class="bf-fact"><dt>{{ 'Valid until'|trans }}</dt><dd>{{ quote.valid_until ? quote.valid_until|format_date : '-' }}</dd></div>
+            <div class="bf-fact"><dt>{{ 'Valid until'|trans }}</dt><dd>{{ quote.valid_until ? quote.valid_until|format_date(timezone=false) : '-' }}</dd></div>
         </dl>
 
         {% if quote.proposal %}

@@ -41,6 +41,21 @@ final class RtlPdf
     }
 
     /**
+     * CF-403: writes a Y-m-d date in the site's date format (month names in the label language), as
+     * the same calendar day in every timezone; while none is chosen, unchanged, as the quote and
+     * statement PDFs always printed it.
+     *
+     * @return callable(string): string
+     */
+    public static function day(string $locale): callable
+    {
+        $pattern = \ClientFence\Twig\Extension\RtlDateExtension::datePattern();
+        $formatter = new \IntlDateFormatter(self::labels($locale), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE, 'UTC', pattern: $pattern);
+
+        return static fn (string $date): string => $pattern === null ? $date : (string) $formatter->format(new \DateTimeImmutable($date, new \DateTimeZone('UTC')));
+    }
+
+    /**
      * A new document with one page: the paper size of invoice PDFs (invoice_document_format), no
      * header or footer, DejaVu Sans (or the SCRIPT_FONTS font) 9 pt, 15 mm margins, right to left for those languages.
      */
