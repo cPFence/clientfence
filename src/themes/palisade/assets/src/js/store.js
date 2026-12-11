@@ -2,7 +2,8 @@
  * Store page (mod_order_index.html.twig): category tabs, the billing-cycle switch that updates
  * every card (price, "per", monthly price, Select link) and its "Save up to" badges, and the
  * "Show all features" buttons. A category link (/order/category/<slug>) opens on its tab (data-open-category), and each tab
- * puts its own link in the address bar so it can be shared.
+ * puts its own link in the address bar so it can be shared. Each tab opens on its own billing cycle (data-open-cycle);
+ * until the visitor picks a cycle, a card with no price in it shows its own opening cycle instead of "Not offered".
  */
 import { MONTHS, cycleTexts, fill, moneyFormatter, readJson } from './store-utils.js';
 
@@ -20,7 +21,17 @@ export default function initStore(root) {
     }
   };
   let cycle = root.dataset.cycle || '';
-  let category = [...root.querySelectorAll('.bf-tab')].some((tab) => tab.dataset.category === root.dataset.openCategory) ? root.dataset.openCategory : '';
+  let picked = false;
+  let category = '';
+  const openTab = (tab) => {
+    category = tab.dataset.category;
+    cycle = tab.dataset.openCycle || root.dataset.cycle || '';
+    picked = false;
+  };
+  const opened = [...root.querySelectorAll('.bf-tab')].find((tab) => tab.dataset.category === root.dataset.openCategory);
+  if (opened) {
+    openTab(opened);
+  }
 
   const render = () => {
     cards.forEach((card) => {
@@ -29,7 +40,9 @@ export default function initStore(root) {
       if (card.dataset.once !== undefined || card.dataset.fixed !== undefined) {
         return;
       }
-      const price = pricesOf(card)[cycle];
+      const prices = pricesOf(card);
+      const code = picked || prices[cycle] !== undefined ? cycle : (card.dataset.openCycle || cycle);
+      const price = prices[code];
       const select = card.querySelector('[data-select]');
       const priceEl = card.querySelector('[data-price]');
       const perEl = card.querySelector('[data-per]');
@@ -50,15 +63,15 @@ export default function initStore(root) {
         return;
       }
       priceEl.textContent = money(price * rate);
-      perEl.textContent = cycles[cycle]?.per ?? '';
-      if (cycle === '1M') {
+      perEl.textContent = cycles[code]?.per ?? '';
+      if (code === '1M') {
         monthlyEl.textContent = texts.billedMonthly;
-      } else if (cycle === '1W') {
+      } else if (code === '1W') {
         monthlyEl.textContent = texts.billedWeekly;
       } else {
-        monthlyEl.textContent = fill(texts.perMonth, { amount: money((price * rate) / MONTHS[cycle]) });
+        monthlyEl.textContent = fill(texts.perMonth, { amount: money((price * rate) / MONTHS[code]) });
       }
-      select.href = `${card.dataset.href}?period=${encodeURIComponent(cycle)}`;
+      select.href = `${card.dataset.href}?period=${encodeURIComponent(code)}`;
     });
 
     root.querySelectorAll('.bf-seg-cycles [data-cycle]').forEach((button) => {
@@ -100,9 +113,10 @@ export default function initStore(root) {
     const select = target?.closest('[data-select]');
     if (cycleButton) {
       cycle = cycleButton.dataset.cycle;
+      picked = true;
       render();
     } else if (tab) {
-      category = tab.dataset.category;
+      openTab(tab);
       render();
       const link = tab.dataset.slug ? root.dataset.categoryUrl + encodeURIComponent(tab.dataset.slug) : root.dataset.storeUrl;
       if (link) {

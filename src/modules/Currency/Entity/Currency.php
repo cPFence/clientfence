@@ -47,6 +47,10 @@ class Currency implements ApiArrayInterface, TimestampInterface
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::SMALLINT, nullable: true)]
     private ?int $fractionDigits = null;
 
+    // ClientFence core patch (CF-420): off, the currency is kept for payments (a gateway's conversion) and staff only.
+    #[ORM\Column(name: 'in_store', type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => true])]
+    private bool $inStore = true;
+
     public function __construct(
         #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 3, unique: true)]
         private string $code,
@@ -64,6 +68,7 @@ class Currency implements ApiArrayInterface, TimestampInterface
             'format_pattern' => $this->getFormatPattern(),
             'fraction_digits' => $this->getFractionDigits(),
             'default' => $this->isDefault(),
+            'in_store' => $this->isInStore(),
         ];
     }
 
@@ -166,6 +171,18 @@ class Currency implements ApiArrayInterface, TimestampInterface
     public function setFractionDigits(?int $fractionDigits): self
     {
         $this->fractionDigits = $fractionDigits;
+
+        return $this;
+    }
+
+    public function isInStore(): bool
+    {
+        return $this->inStore;
+    }
+
+    public function setInStore(bool $inStore): self
+    {
+        $this->inStore = $inStore;
 
         return $this;
     }

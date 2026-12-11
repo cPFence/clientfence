@@ -59,6 +59,8 @@ final class Migrations
         32 => 'm32CategoryGateways',
         33 => 'm33TicketCc',
         34 => 'm34BrandStylesheet',
+        35 => 'm35CategoryOrderCycle',
+        36 => 'm36CurrencyInStore',
     ];
 
     public static function latest(): int
@@ -574,6 +576,27 @@ final class Migrations
         } catch (\ClientFence\InformationException $e) {
             // The old stylesheet stays in use; saving the branding again writes the new one.
             $di['logger']->warning('ClientFence: the brand stylesheet was not written again: %s', $e->getMessage());
+        }
+    }
+
+    /** 35 (CF-419): a product category's store order (0 keeps today's order) and the billing cycle it opens on. */
+    private static function m35CategoryOrderCycle(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $columns = $db->createSchemaManager()->listTableColumns('product_category');
+        foreach (['sort_order' => 'int(11) NOT NULL DEFAULT 0', 'store_cycle' => 'varchar(10) DEFAULT NULL'] as $name => $definition) {
+            if (!isset($columns[$name])) {
+                $db->executeStatement("ALTER TABLE `product_category` ADD COLUMN `{$name}` {$definition}");
+            }
+        }
+    }
+
+    /** 36 (CF-420): whether a currency is offered in the store and client area; every existing one stays on. */
+    private static function m36CurrencyInStore(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        if (!isset($db->createSchemaManager()->listTableColumns('currency')['in_store'])) {
+            $db->executeStatement('ALTER TABLE `currency` ADD COLUMN `in_store` tinyint(1) NOT NULL DEFAULT 1');
         }
     }
 }

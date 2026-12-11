@@ -913,6 +913,18 @@ class Service implements InjectionAwareInterface
         if (array_key_exists('gateways', $data)) {
             $category->setGateways($this->categoryGatewayIds((array) ($data['gateways'] ?? [])));
         }
+        // ClientFence core patch (CF-419): the category's place in the store and the billing cycle it opens on ('' for the store's).
+        if (array_key_exists('sort_order', $data)) {
+            $order = filter_var($data['sort_order'] ?: 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => -999999, 'max_range' => 999999]]);
+            $category->setSortOrder($order === false ? throw new \ClientFence\InformationException(__trans('The store order is a whole number.')) : $order);
+        }
+        if (array_key_exists('store_cycle', $data)) {
+            $cycle = (string) $data['store_cycle'];
+            if ($cycle !== '' && !array_key_exists($cycle, \ClientFence\Period::getPredefined())) {
+                throw new \ClientFence\InformationException(__trans('Choose a billing cycle for the store.'));
+            }
+            $category->setStoreCycle($cycle === '' ? null : $cycle);
+        }
         foreach (Translations::categoryStoreFields($data) as $field => $value) {
             match ($field) {
                 'headline' => $category->setHeadline($value),
@@ -998,6 +1010,8 @@ class Service implements InjectionAwareInterface
             'headline' => $model->getHeadline(),
             'tagline' => $model->getTagline(),
             'features' => $model->getFeatures(),
+            'sort_order' => $model->getSortOrder(),
+            'store_cycle' => $model->getStoreCycle(),
             'icon_url' => $model->getIconUrl(),
             'created_at' => $this->formatDateTimeValue($model->getCreatedAt()),
             'updated_at' => $this->formatDateTimeValue($model->getUpdatedAt()),

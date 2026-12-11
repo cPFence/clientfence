@@ -470,6 +470,7 @@ CREATE TABLE `currency` (
   `fraction_digits` smallint DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
+  `in_store` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -985,6 +986,8 @@ CREATE TABLE `product_category` (
   `tagline` varchar(255) DEFAULT NULL,
   `features` mediumtext DEFAULT NULL,
   `gateways` mediumtext DEFAULT NULL,
+  `sort_order` int(11) NOT NULL DEFAULT 0,
+  `store_cycle` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

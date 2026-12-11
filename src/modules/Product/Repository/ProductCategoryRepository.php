@@ -27,8 +27,10 @@ class ProductCategoryRepository extends EntityRepository
         if ($excludeHidden) {
             $query->andWhere('c.hidden = false');
         }
+        // ClientFence core patch (CF-419): in the categories' store order, then as before.
         $rows = $query
-            ->orderBy('c.id', 'ASC')
+            ->orderBy('c.sortOrder', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
             ->getQuery()
             ->getArrayResult();
 
@@ -82,7 +84,9 @@ class ProductCategoryRepository extends EntityRepository
             ->setParameter('hidden', false)
             ->setParameter('isAddon', false)
             ->addSelect(sprintf('(%s) AS HIDDEN maxPriority', $maximumPriority->getDQL()))
-            ->orderBy('maxPriority', 'ASC');
+            // ClientFence core patch (CF-419): the order staff set on the categories first (all 0 keeps the order by products).
+            ->orderBy('c.sortOrder', 'ASC')
+            ->addOrderBy('maxPriority', 'ASC');
     }
 
     private function applyEnabledVisibleProductFilters(QueryBuilder $queryBuilder, string $alias, ?array $visibleIds = null): QueryBuilder
