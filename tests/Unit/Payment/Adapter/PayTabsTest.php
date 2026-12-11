@@ -178,11 +178,18 @@ test('opens a payment page that saves the card for the owner and one that only p
         ->and($save['cart_id'])->toStartWith('cf-invoice-5-save')
         ->and($save['customer_details'])->toMatchArray(['name' => 'Test Client', 'email' => 'test@example.com', 'country' => 'EG'])
         ->and($save['return'])->toBe('https://portal.example/invoice/paytabs-paid?cart=' . $save['cart_id'] . '&hash=abc')
-        ->and($save['callback'])->toEndWith('ipn.php?gateway_id=3&invoice_id=5');
+        ->and($save['callback'])->toEndWith('ipn.php?gateway_id=3&invoice_id=5')
+        ->and($save)->not->toHaveKey('alt_currency');
 
     $world->adapter->checkout(paytabsInvoice(), false);
     expect($world->calls[1][1])->not->toHaveKey('tokenise')
         ->and($world->calls[1][1]['cart_id'])->toStartWith('cf-invoice-5-pay');
+});
+
+test('shows the invoice amount on the payment page when it converts the invoice (CF-435)', function (): void {
+    $world = paytabsWorld(['/payment/request' => ['tran_ref' => 'TST5', 'redirect_url' => 'https://secure-egypt.paytabs.com/payment/page/P']], ['convert_to' => 'egp']);
+    $world->adapter->checkout(paytabsInvoice(), false);
+    expect($world->calls[0][1])->toMatchArray(['cart_currency' => 'EGP', 'cart_amount' => 625.0, 'alt_currency' => 'USD']);
 });
 
 test('saves a card checked without a charge for the client its cart names, and deletes the card it replaces', function (): void {
@@ -305,3 +312,29 @@ test('converts invoices to the processing currency as WHMCS: charge, payment and
     expect($world->adapter->refundPayment('TST9', 5, 'USD'))->toBe('TSTR')
         ->and(end($world->calls)[1])->toMatchArray(['tran_type' => 'refund', 'tran_ref' => 'TST9', 'cart_currency' => 'EGP', 'cart_amount' => 250.0, 'cart_id' => 'cf-invoice-5-attempt_1']);
 });
+
+test('with saved cards off, the invoice only pays once and no card is saved, offered or charged (CF-434)', function (string $saving): void {
+    $world = paytabsWorld([], ['saved_methods' => $saving]);
+    $world->db->executeStatement('DELETE FROM pay_gateway_customer');
+    $world->di['session']->allows('get')->with('client_id')->andReturn(7);
+    $world->di['db']->allows('find')->andReturn([paytabsModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'PayTabs'])]);
+    $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $html = $world->adapter->getHtml(null, 5, false);
+
+    expect(str_contains($html, 'invoice/paytabs/abc"'))->toBe($saving === '1')
+        ->and($html)->toContain('invoice/paytabs/abc?once=1')
+        ->and(str_contains($html, '>Pay now</a>'))->toBe($saving === '0')
+        ->and(ClientFence\Mod\Invoice\SavedCards::all($world->di))->toBe($saving === '1' ? [$world->adapter] : []);
+})->with(['on' => ['1'], 'off' => ['0']]);
+
+test('a client\'s saved card stays offered and charged until saved cards are turned off (CF-434)', function (array $config, bool $kept): void {
+    $world = paytabsWorld([], $config);
+    $world->di['session']->allows('get')->with('client_id')->andReturn(7);
+    $world->di['db']->allows('findOne')->andReturn(paytabsModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'PayTabs']));
+    $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $world->invoices->allows('getCoreAndActiveModules')->andReturn([]);
+
+    // The lookup renewals, staff charges and the client's pay-now call use (SavedCards::adapters()).
+    expect(ClientFence\Mod\Invoice\SavedCards::paytabs($world->di))->toBe($kept ? $world->adapter : null)
+        ->and(str_contains($world->adapter->getHtml(null, 5, false), 'Pay now with Visa'))->toBe($kept);
+})->with(['an install that never set it' => [[], true], 'turned off' => [['saved_methods' => '0'], false]]);

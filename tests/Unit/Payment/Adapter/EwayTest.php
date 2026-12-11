@@ -228,3 +228,20 @@ test('refunds in the currency\'s smallest unit', function (): void {
     $refused = ewayWorld(['POST /Transaction/11223344/Refund' => ['TransactionStatus' => false, 'Errors' => 'V6151']]);
     expect(fn () => $refused->adapter->refundPayment('11223344', 5.0, 'AUD'))->toThrow(ClientFence\InformationException::class, 'V6151');
 });
+
+test('with saved cards off, the invoice only pays once and no card is saved, offered or charged (CF-434)', function (string $saving): void {
+    $world = ewayWorld([]);
+    $di = $world->adapter->getDi();
+    $world->adapter = new Payment_Adapter_Eway(['gateway_id' => 3, 'test_mode' => true, 'test_api_key' => 'KEY', 'test_api_password' => 'PASS', 'saved_methods' => $saving]);
+    $world->adapter->setDi($di);
+    $world->db->executeStatement('DELETE FROM pay_gateway_customer');
+    $di['session']->allows('get')->with('client_id')->andReturn(7);
+    $di['db']->allows('find')->andReturn([ewayModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'Eway'])]);
+    $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $html = $world->adapter->getHtml(null, 5, false);
+
+    expect(str_contains($html, 'invoice/eway/abc"'))->toBe($saving === '1')
+        ->and($html)->toContain('invoice/eway/abc?once=1')
+        ->and(str_contains($html, '>Pay now</a>'))->toBe($saving === '0')
+        ->and(ClientFence\Mod\Invoice\SavedCards::all($di))->toBe($saving === '1' ? [$world->adapter] : []);
+})->with(['on' => ['1'], 'off' => ['0']]);

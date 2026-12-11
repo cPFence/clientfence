@@ -54,6 +54,7 @@ class Payment_Adapter_Eway implements ClientFence\InjectionAwareInterface
                 'api_password' => ['password', ['label' => __trans('Live API password:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => false]]],
                 'test_api_key' => ['text', ['label' => __trans('Sandbox API key:'), 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'test_api_password' => ['password', ['label' => __trans('Sandbox API password:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'saved_methods' => ['radio', ['label' => __trans('Saved cards:'), 'description' => __trans('Clients can save a card on eWAY\'s page and their invoices are then charged to it automatically. Turn it off if your eWAY account does not allow saved cards, or to take one-time payments only; clients then pay each invoice on eWAY\'s page.'), 'multiOptions' => $onOff]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved card:'), 'description' => __trans('On the invoice page, a client with a saved card can pay at once without going to eWAY.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without saving the card:'), 'description' => __trans('Clients can also pay an invoice with a card without setting up automatic payments.'), 'multiOptions' => $onOff]],
                 'save_only' => ['radio', ['label' => __trans('Set up on the Payment methods page:'), 'description' => __trans('Clients can save a card on their Payment methods page without paying an invoice.'), 'multiOptions' => $onOff]],
@@ -107,7 +108,8 @@ class Payment_Adapter_Eway implements ClientFence\InjectionAwareInterface
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $owner = (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
+        $saving = $this->option('saved_methods');
+        $owner = $saving && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;
         $link = fn (string $path): string => htmlspecialchars((string) $this->di['url']->link($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $text = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -124,8 +126,8 @@ class Payment_Adapter_Eway implements ClientFence\InjectionAwareInterface
             $html .= '<p><a class="btn btn-primary" href="' . $link('invoice/eway/' . $invoice->hash) . '">' . $text(__trans('Pay with a card and set up automatic payments')) . '</a></p>'
                 . '<p class="text-muted">' . $text(__trans('Your renewal invoices are then charged to this card. You can remove it on your Payment methods page.')) . '</p>';
         }
-        if ($this->option('pay_once')) {
-            $html .= '<p><a class="btn btn-outline-primary" href="' . $link('invoice/eway/' . $invoice->hash . '?once=1') . '">' . $text(__trans('Pay once with a card')) . '</a></p>';
+        if (!$saving || $this->option('pay_once')) {
+            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/eway/' . $invoice->hash . '?once=1') . '">' . $text($saving ? __trans('Pay once with a card') : __trans('Pay now')) . '</a></p>';
         }
 
         return $html !== '' ? $html : '<p>' . $text(__trans('Sign in as the account owner to pay with a card.')) . '</p>';

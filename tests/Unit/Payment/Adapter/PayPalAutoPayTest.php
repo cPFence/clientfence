@@ -334,3 +334,23 @@ test('converts invoices to the processing currency as WHMCS: charge, payment, re
     $wrong = autopayWorld([], ['convert_to' => 'GBP']);
     expect(fn () => $wrong->adapter->testConnection())->toThrow(ClientFence\InformationException::class, 'GBP is not one of the currencies');
 });
+
+test('with automatic payments off, the invoice only pays once and no agreement is made, offered or charged (CF-434)', function (string $saving): void {
+    $world = autopayWorld([], ['saved_methods' => $saving]);
+    $world->db->executeStatement('DELETE FROM pay_gateway_customer');
+    $world->di['session']->allows('get')->with('client_id')->andReturn(7);
+    $world->di['url'] = new class {
+        public function link(string $path): string
+        {
+            return 'https://portal.example/' . $path;
+        }
+    };
+    $world->di['db']->allows('find')->andReturn([new Model_PayGateway()]);
+    $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $html = $world->adapter->getHtml(null, 5, false);
+
+    expect(str_contains($html, 'invoice/paypal-autopay/abc"'))->toBe($saving === '1')
+        ->and($html)->toContain('invoice/paypal-autopay/abc?once=1')
+        ->and(str_contains($html, '>Pay now</a>'))->toBe($saving === '0')
+        ->and(ClientFence\Mod\Invoice\SavedCards::all($world->di))->toBe($saving === '1' ? [$world->adapter] : []);
+})->with(['on' => ['1'], 'off' => ['0']]);

@@ -635,17 +635,17 @@ class Client extends \ClientFence\Api\AbstractApi
 
     private function autopayAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_PayPalAutoPay
     {
-        return SavedCards::autopay($this->getDi(), $site) ?? throw new \ClientFence\InformationException('Automatic payments with PayPal are not available.');
+        return SavedCards::autopay($this->getDi(), true, $site) ?? throw new \ClientFence\InformationException('Automatic payments with PayPal are not available.');
     }
 
     private function paytabsAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_PayTabs
     {
-        return SavedCards::paytabs($this->getDi(), $site) ?? throw new \ClientFence\InformationException('PayTabs is not available.');
+        return SavedCards::paytabs($this->getDi(), true, $site) ?? throw new \ClientFence\InformationException('PayTabs is not available.');
     }
 
     private function ewayAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_Eway
     {
-        return SavedCards::eway($this->getDi(), $site) ?? throw new \ClientFence\InformationException('eWAY is not available.');
+        return SavedCards::eway($this->getDi(), true, $site) ?? throw new \ClientFence\InformationException('eWAY is not available.');
     }
 
     private function gocardlessAdapter(?\ClientFence\Site $site = null): \Payment_Adapter_GoCardless

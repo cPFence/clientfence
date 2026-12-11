@@ -59,6 +59,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
                 'server_key' => ['password', ['label' => __trans('Live server key:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => false]]],
                 'test_profile_id' => ['text', ['label' => __trans('Test profile ID:'), 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'test_server_key' => ['password', ['label' => __trans('Test server key:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'saved_methods' => ['radio', ['label' => __trans('Saved cards:'), 'description' => __trans('Clients can save a card on PayTabs\' page and their invoices are then charged to it automatically. Turn it off if PayTabs has not turned on Recurring mode for your profile, or to take one-time payments only; clients then pay each invoice on PayTabs\' page.'), 'multiOptions' => $onOff]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved card:'), 'description' => __trans('On the invoice page, a client with a saved card can pay at once without going to PayTabs.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without saving the card:'), 'description' => __trans('Clients can also pay an invoice with a card without setting up automatic payments.'), 'multiOptions' => $onOff]],
                 'save_only' => ['radio', ['label' => __trans('Set up on the Payment methods page:'), 'description' => __trans('Clients can save a card on their Payment methods page without paying an invoice (PayTabs checks the card without charging it).'), 'multiOptions' => $onOff]],
@@ -115,13 +116,14 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
 
     /**
      * The payment choices for an invoice, as PayPal Auto-Pay. The account owner can pay with their saved card, or pay and
-     * save the card; anyone can pay once when that is on.
+     * save the card; anyone can pay once when that is on, or when saved cards are off (then the only way).
      */
     public function getHtml($api_admin, $invoice_id, $subscription): string
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $owner = (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
+        $saving = $this->option('saved_methods');
+        $owner = $saving && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;
         $link = fn (string $path): string => htmlspecialchars((string) $this->di['url']->link($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $text = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -138,8 +140,8 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
             $html .= '<p><a class="btn btn-primary" href="' . $link('invoice/paytabs/' . $invoice->hash) . '">' . $text(__trans('Pay with a card and set up automatic payments')) . '</a></p>'
                 . '<p class="text-muted">' . $text(__trans('Your renewal invoices are then charged to this card. You can remove it on your Payment methods page.')) . '</p>';
         }
-        if ($this->option('pay_once')) {
-            $html .= '<p><a class="btn btn-outline-primary" href="' . $link('invoice/paytabs/' . $invoice->hash . '?once=1') . '">' . $text(__trans('Pay once with a card')) . '</a></p>';
+        if (!$saving || $this->option('pay_once')) {
+            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paytabs/' . $invoice->hash . '?once=1') . '">' . $text($saving ? __trans('Pay once with a card') : __trans('Pay now')) . '</a></p>';
         }
 
         return $html !== '' ? $html : '<p>' . $text(__trans('Sign in as the account owner to pay with a card.')) . '</p>';
@@ -160,7 +162,9 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
             'tran_type' => 'sale',
             'return' => (string) $this->di['url']->link('invoice/paytabs-paid', ['cart' => $cart['cart_id'], 'hash' => $invoice->hash]),
         ] + (str_starts_with($back, 'https://') ? ['callback' => $back] : []) // PayTabs refuses http callbacks; the return records the payment.
-          + ($save ? ['tokenise' => 2] : []), (int) $invoice->client_id);
+          + ($save ? ['tokenise' => 2] : [])
+          // A converted invoice: PayTabs' page also shows its amount in the invoice's own currency, as an approximate figure.
+          + (isset($cart['user_defined']) ? ['alt_currency' => (string) $invoice->currency] : []), (int) $invoice->client_id);
     }
 
     /**

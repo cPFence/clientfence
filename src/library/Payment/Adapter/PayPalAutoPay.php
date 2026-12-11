@@ -58,6 +58,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
                 'test_api_username' => ['text', ['label' => __trans('Sandbox API username:'), 'description' => __trans('developer.paypal.com: Sandbox accounts, your business account, API Credentials.'), 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'test_api_password' => ['password', ['label' => __trans('Sandbox API password:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
                 'test_api_signature' => ['password', ['label' => __trans('Sandbox API signature:'), 'secret' => true, 'required_when' => ['enabled' => true, 'test_mode' => true]]],
+                'saved_methods' => ['radio', ['label' => __trans('Automatic payments (billing agreements):'), 'description' => __trans('Clients can agree to a billing agreement at PayPal and their invoices are then paid from their PayPal account automatically (your PayPal account needs Reference Transactions). Turn it off to take one-time payments only; clients then pay each invoice at PayPal.'), 'multiOptions' => $onOff]],
                 'pay_saved' => ['radio', ['label' => __trans('Pay with the saved agreement:'), 'description' => __trans('On the invoice page, a client with a billing agreement can pay at once without going to PayPal.'), 'multiOptions' => $onOff]],
                 'pay_once' => ['radio', ['label' => __trans('Pay once without an agreement:'), 'description' => __trans('Clients can also pay an invoice with PayPal without setting up automatic payments.'), 'multiOptions' => $onOff]],
                 'save_only' => ['radio', ['label' => __trans('Set up on the Payment methods page:'), 'description' => __trans('Clients can set up automatic payments on their Payment methods page without paying an invoice.'), 'multiOptions' => $onOff]],
@@ -120,13 +121,15 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
 
     /**
      * The payment choices for an invoice, as WHMCS's billing agreement gateways show them. The account owner can pay with
-     * their saved agreement, or pay and set up automatic payments; anyone can pay once when that is on.
+     * their saved agreement, or pay and set up automatic payments; anyone can pay once when that is on, or when automatic
+     * payments are off (then the only way).
      */
     public function getHtml($api_admin, $invoice_id, $subscription): string
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $owner = (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
+        $saving = $this->option('saved_methods');
+        $owner = $saving && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;
         $link = fn (string $path): string => htmlspecialchars((string) $this->di['url']->link($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $text = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -143,8 +146,8 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             $html .= '<p><a class="btn btn-primary" href="' . $link('invoice/paypal-autopay/' . $invoice->hash) . '">' . $text(__trans('Pay with PayPal and set up automatic payments')) . '</a></p>'
                 . '<p class="text-muted">' . $text(__trans('Your renewal invoices are then paid from your PayPal account. You can stop this on your Payment methods page or in PayPal.')) . '</p>';
         }
-        if ($this->option('pay_once')) {
-            $html .= '<p><a class="btn btn-outline-primary" href="' . $link('invoice/paypal-autopay/' . $invoice->hash . '?once=1') . '">' . $text(__trans('Pay once with PayPal')) . '</a></p>';
+        if (!$saving || $this->option('pay_once')) {
+            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paypal-autopay/' . $invoice->hash . '?once=1') . '">' . $text($saving ? __trans('Pay once with PayPal') : __trans('Pay now')) . '</a></p>';
         }
 
         return $html !== '' ? $html : '<p>' . $text(__trans('Sign in as the account owner to pay with PayPal.')) . '</p>';

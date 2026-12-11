@@ -72,28 +72,31 @@ final class SavedCards
         return $adapter instanceof \Payment_Adapter_Stripe ? $adapter : null;
     }
 
-    /** The enabled PayPal Auto-Pay gateway's adapter (billing agreements), or null. */
-    public static function autopay(\Pimple\Container $di, ?Site $site = null): ?\Payment_Adapter_PayPalAutoPay
+    /**
+     * The enabled PayPal Auto-Pay gateway's adapter (billing agreements), or null; with $saving also null when its
+     * "Automatic payments" are off, as mollie().
+     */
+    public static function autopay(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_PayPalAutoPay
     {
         $adapter = self::adapter($di, 'PayPalAutoPay', $site);
 
-        return $adapter instanceof \Payment_Adapter_PayPalAutoPay ? $adapter : null;
+        return $adapter instanceof \Payment_Adapter_PayPalAutoPay && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
 
-    /** The enabled PayTabs gateway's adapter (cards saved on PayTabs' page), or null. */
-    public static function paytabs(\Pimple\Container $di, ?Site $site = null): ?\Payment_Adapter_PayTabs
+    /** The enabled PayTabs gateway's adapter (cards saved on PayTabs' page), or null; with $saving also null when its "Saved cards" are off, as mollie(). */
+    public static function paytabs(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_PayTabs
     {
         $adapter = self::adapter($di, 'PayTabs', $site);
 
-        return $adapter instanceof \Payment_Adapter_PayTabs ? $adapter : null;
+        return $adapter instanceof \Payment_Adapter_PayTabs && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
 
-    /** The enabled eWAY gateway's adapter (cards saved on eWAY's page), or null. */
-    public static function eway(\Pimple\Container $di, ?Site $site = null): ?\Payment_Adapter_Eway
+    /** The enabled eWAY gateway's adapter (cards saved on eWAY's page), or null; with $saving also null when its "Saved cards" are off, as mollie(). */
+    public static function eway(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_Eway
     {
         $adapter = self::adapter($di, 'Eway', $site);
 
-        return $adapter instanceof \Payment_Adapter_Eway ? $adapter : null;
+        return $adapter instanceof \Payment_Adapter_Eway && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
 
     /** The enabled GoCardless gateway's adapter (Direct Debits set up on GoCardless' page), or null. */
@@ -139,7 +142,7 @@ final class SavedCards
     /** @return list<\Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless> the gateways that charge saved methods */
     public static function adapters(\Pimple\Container $di, ?Site $site = null): array
     {
-        return array_values(array_filter([self::stripe($di, $site), self::paypal($di, $site), self::autopay($di, $site), self::paytabs($di, $site), self::eway($di, $site), self::mollie($di, true, $site), self::gocardless($di, $site)]));
+        return array_values(array_filter([self::stripe($di, $site), self::paypal($di, $site), self::autopay($di, true, $site), self::paytabs($di, true, $site), self::eway($di, true, $site), self::mollie($di, true, $site), self::gocardless($di, $site)]));
     }
 
     /** @return list<\Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless> */
@@ -148,7 +151,9 @@ final class SavedCards
         $adapters = [];
         foreach ($di['db']->find('PayGateway', "enabled = 1 AND gateway IN ('Stripe', 'PayPalEmail', 'PayPalAutoPay', 'PayTabs', 'Eway', 'Mollie', 'GoCardless') ORDER BY id") as $gateway) {
             $adapter = $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway);
-            if (($adapter instanceof \Payment_Adapter_PayPalEmail && !$adapter->canVault()) || ($adapter instanceof \Payment_Adapter_Mollie && !$adapter->option('saved_methods'))) {
+            // Their "Saved payment methods", "Saved cards" or "Automatic payments" off: nothing saved is offered or charged.
+            if (($adapter instanceof \Payment_Adapter_PayPalEmail && !$adapter->canVault())
+                || (($adapter instanceof \Payment_Adapter_Mollie || $adapter instanceof \Payment_Adapter_PayPalAutoPay || $adapter instanceof \Payment_Adapter_PayTabs || $adapter instanceof \Payment_Adapter_Eway) && !$adapter->option('saved_methods'))) {
                 continue;
             }
             $adapters[] = $adapter;
