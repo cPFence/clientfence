@@ -2,7 +2,7 @@
 
 ## 1.0.68-beta.5 (2026-12-12)
 
-Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, a store order and opening cycle per category, currencies for payments only, promotions for new clients only, old WHMCS links that open the right page, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, a store order and opening cycle per category, currencies for payments only, promotions for new clients only, old WHMCS links that open the right page, a Saved cards switch for PayTabs, eWAY and PayPal, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 
 ### New in ClientFence Pro
 
@@ -27,6 +27,7 @@ ClientFence Pro 1.0.22 is out. See the [Pro plans](https://clientfence.com/docs/
 - **Currencies for payments only:** switch off **Offer in the store and client area** on a currency that a payment gateway only converts to. Guests and clients no longer see or choose it; clients and invoices already in it keep it. Guide: [Currencies](https://clientfence.com/docs/clients-and-billing/currencies/).
 - **New clients only promotions:** a promotion can be kept for new clients. A client who has paid an invoice or had an order activated cannot use it; a visitor who signs up at checkout can. WHMCS codes marked "New Signups" are imported with it on. Guide: [Add-ons and promotions](https://clientfence.com/docs/products-and-orders/addons-and-promotions/).
 - **Old WHMCS links:** after a move from WHMCS, links in old emails such as viewinvoice.php, viewticket.php, clientarea.php, submitticket.php and register.php open the matching page: the client's own invoice, ticket or service after sign-in, else its list. Guide: [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/#old-whmcs-links).
+- **Saved cards switch:** PayTabs, eWAY and PayPal Auto-Pay have a **Saved cards** setting (PayPal: **Automatic payments (billing agreements)**), as Mollie already had. Turn it off to take one-time payments only: clients pay each invoice on the gateway's page, and nothing is saved or charged automatically. On by default. Guide: [PayTabs](https://clientfence.com/docs/clients-and-billing/paytabs/).
 
 ### Changed
 
@@ -60,6 +61,8 @@ ClientFence Pro 1.0.22 is out. See the [Pro plans](https://clientfence.com/docs/
 - An email signature on several lines keeps its line breaks in every email.
 - "Store opens on" no longer offers 4 and 5 years, which the store cannot show.
 - A custom product's plugin is loaded again, so its actions (activate, renew, suspend, cancel and the others) run instead of failing. ([#133](https://github.com/cPFence/clientfence/issues/133))
+- PayTabs: an invoice converted to another currency for payment also shows its amount in the invoice's own currency on PayTabs' page, as an approximate figure.
+- A licence page shows **Set on the first check** for an IP address, domain, version or path that the first licence check will save, instead of "All IPs" or "All Hosts".
 
 ### Check after updating
 
