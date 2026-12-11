@@ -1,13 +1,14 @@
 # Changelog
 
-## 1.0.68-beta.3 (2026-12-10)
+## 1.0.68-beta.4 (2026-12-11)
 
-Sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
+Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 
 ### New in ClientFence Pro
 
-ClientFence Pro 1.0.21 is out. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+ClientFence Pro 1.0.22 is out. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
+- **VPS on VMware vCenter and Proxmox VE (Business plan):** a server can list several datastores (vCenter) or storages (Proxmox), and each new VM goes to the one with the most free space; vCenter gets an ISO datastore for the images clients mount; each IP pool can name the network its VMs join; **Load from vCenter**, **Load from Proxmox** and **Load networks** fill the ids from lists. Guide: [VPS](https://clientfence.com/docs/pro/vps/#find-the-ids).
 - **VMware vCenter VPS (Business plan only):** sell virtual servers on VMware vCenter; the provider is not in the Pro plan. Each order is cloned from a template, and clients get power actions, usage graphs, snapshots, ISO images, reinstall and the browser console (through the console relay). Guide: [VMware vCenter](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
 - **Multi-Brand:** each brand can have a logo for dark backgrounds, shown on the client area's dark sidebar, the dark sign-in panel and in dark mode; without one, the brand's site logo is used there. Only as many brands as your plan includes are served, switched-on brands first, oldest first; the others show **Not served** and their hostnames show the "not available" page. While the licence has lapsed, System > Brands shows a notice; your brands and their settings are kept. **Move to** lists only switched-on brands that are served. Guide: [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/).
 - **Usage billing:** after the licence ends, no new usage is recorded; usage already recorded is still billed. Guide: [Usage billing](https://clientfence.com/docs/pro/usage-billing/).
@@ -15,6 +16,8 @@ ClientFence Pro 1.0.21 is out. See the [Pro plans](https://clientfence.com/docs/
 
 ### Added in the free version
 
+- **Date format:** choose one date format for the whole site, such as 31/12/2026, 12/31/2026, 2026-12-31 or 31 Dec 2026, in System > Settings > System, on the Localization tab. Most dates in the admin area, the client area, emails and PDFs follow it; **Language default** keeps each language's own style. Guide: [Languages](https://clientfence.com/docs/getting-started/languages/). ([#93](https://github.com/cPFence/clientfence/issues/93))
+- **EU contract withdrawal:** an optional "Withdraw from contract here" link on every client area page opens a short form that works without signing in. After **Confirm withdrawal**, a ticket is opened with the withdrawal and its date and time, and the customer gets a confirmation email with the full text. Off by default. Guide: [EU contract withdrawal](https://clientfence.com/docs/support/contract-withdrawal/).
 - **Invoice email:** when a saved card or PayPal account will pay a new invoice automatically, the invoice email says which one and on what day. When the saved card expires before that day, the email asks the client to update it on the Payment methods page or pay another way instead. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
 - **Ticket reply drafts:** the message of a ticket reply or new ticket that staff or a client typed but did not send comes back after a page refresh, with a Discard link. The draft is cleared when the message is sent or the user signs out.
 - **Enhance server groups:** clients can choose the Enhance server group of their website, such as a region, in the cart through a configurable option, and the website is created in that group. The choice is used only once you turn this on for each Enhance server. Guide: [Enhance servers](https://clientfence.com/docs/hosting-and-domains/enhance-servers/#let-clients-pick-the-server-group-region). ([#106](https://github.com/cPFence/clientfence/issues/106))
@@ -23,6 +26,7 @@ ClientFence Pro 1.0.21 is out. See the [Pro plans](https://clientfence.com/docs/
 
 ### Changed
 
+- **Romanian:** corrected by [Eriohost](https://eriohost.ro), a Romanian hosting company, across the client area, the admin area and emails: the correct ș and ț letters, the formal form in messages, and the same words for staff, hosting and the client area everywhere.
 - **Domain contact changes:** with Openprovider, INWX, Dynadot, ConnectReseller and Subreg, saving a domain's Contact tab updates the owner contact in place instead of making a new one, which many registries treat as an owner change with a fee or a lock. Spaceship and ResellerClub (and Resell.biz, ResellerID and NetEarthOne) keep the owner contact when its details did not change. A change of the owner's name or company is refused with a message: make it at the registrar. Guide: [Registrars](https://clientfence.com/docs/hosting-and-domains/registrars/#contact-changes-and-the-domain-owner). ([#121](https://github.com/cPFence/clientfence/issues/121))
 
 ### Fixed
@@ -44,9 +48,11 @@ ClientFence Pro 1.0.21 is out. See the [Pro plans](https://clientfence.com/docs/
 - A ticket message with tens of thousands of Markdown marks is shown as plain text instead of making the ticket page fail.
 - Mail import no longer treats an email as DKIM-verified when the ticket would show different headers from the ones the DKIM signature covers.
 - The update and the Pro install name the file the web server cannot write, instead of saying another update is in progress.
+- The "no access to the module" message for staff now names the module in Romanian.
 
 ### Check after updating
 
+- **Email template changed: "Quote #..."** (code `mod_invoice_quote`): the "Valid until" date shows the stored day for every time zone. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
 - **Email template changed: "Invoice #... is ready"** (code `mod_invoice_created`): adds the automatic payment note and the expired card warning. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version, or copy the new part into yours. Language versions of it keep their own text too: copy the new part into each, or remove a version to use the new default.
 - **Spaceship:** give your Spaceship API key the `contacts:read` permission (API Manager). Without it, a contact change makes a new owner contact as before, without the name and company check, and a warning goes to the log.
 
