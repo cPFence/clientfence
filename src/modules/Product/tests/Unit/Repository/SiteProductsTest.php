@@ -189,6 +189,8 @@ test('the store lists categories in the order staff set; while every order is 0 
         ->and($categories->getPairs())->toBe([2 => 'Mail', 1 => 'Hosting'])
         ->and([$hosting->getSortOrder(), $hosting->getStoreCycle()])->toBe([2, '1Y'])
         ->and(fn () => $service->updateCategory($hosting, store: ['store_cycle' => '7X']))->toThrow(ClientFence\InformationException::class)
+        // The store shows cycles up to three years only.
+        ->and(fn () => $service->updateCategory($hosting, store: ['store_cycle' => '5Y']))->toThrow(ClientFence\InformationException::class)
         ->and(fn () => $service->updateCategory($hosting, store: ['sort_order' => 'first']))->toThrow(ClientFence\InformationException::class);
 
     $service->updateCategory($hosting, store: ['sort_order' => '', 'store_cycle' => '']);

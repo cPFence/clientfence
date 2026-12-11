@@ -105,7 +105,7 @@
                         <label class="form-label" for="cf-category-store-cycle">{{ 'Opens on'|trans }}</label>
                         <select class="form-select" id="cf-category-store-cycle" name="store_cycle">
                             <option value="">{{ 'As the store (Store opens on)'|trans }}</option>
-                            {% for code, title in guest.system_periods %}
+                            {% for code, title in guest.system_periods|filter((title, code) => code in ['1W', '1M', '3M', '6M', '1Y', '2Y', '3Y']) %}
                                 <option value="{{ code }}"{% if category.store_cycle|default('') == code %} selected{% endif %}>{{ title }}</option>
                             {% endfor %}
                         </select>

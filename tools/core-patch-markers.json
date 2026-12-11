@@ -3381,6 +3381,10 @@
     },
     {
         "file": "modules/Cart/Api/Guest.php",
+        "done": "ClientFence core patch: a signed-in client who is not new is told now"
+    },
+    {
+        "file": "modules/Cart/Api/Guest.php",
         "done": "ClientFence core patch: the header shows the cart count on every page."
     },
     {
@@ -10957,7 +10961,7 @@
     },
     {
         "file": "modules/Cart/Service.php",
-        "done": "ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\\Site::visible())."
+        "done": "ClientFence core patch: the default currency, or on a site that does not offer it the first one the site offers (ClientFence\\Site::visible())."
     },
     {
         "file": "modules/Cart/Service.php",
@@ -11234,6 +11238,10 @@
     {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: a site default only supplies a missing cart currency."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-420): a cart in a currency no longer offered"
     },
     {
         "file": "modules/Cart/Service.php",
@@ -11985,7 +11993,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','34'"
+        "done": "(33,'clientfence_patch','37'"
     },
     {
         "file": "install/sql/structure.sql",

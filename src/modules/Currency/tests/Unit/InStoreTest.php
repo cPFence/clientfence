@@ -27,3 +27,13 @@ test('a currency kept for payments only is not offered to guests and clients; th
     $db->executeStatement('UPDATE currency SET in_store = 1');
     expect(ClientFence\Site::visible($di, 'currency'))->toBeNull();
 });
+
+test('every currency stays offered before migration 36 adds the in_store column (an update not finalized yet)', function (): void {
+    // MySQL reports the missing column as InvalidFieldNameException (SQLite does not, so the connection is a mock).
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->shouldReceive('fetchFirstColumn')->once()->andThrow(new Doctrine\DBAL\Exception\InvalidFieldNameException(Doctrine\DBAL\Driver\PDO\Exception::new(new PDOException("Unknown column 'in_store'")), null));
+    $di = container();
+    $di['dbal'] = $db;
+
+    expect(ClientFence\Site::visible($di, 'currency'))->toBeNull();
+});

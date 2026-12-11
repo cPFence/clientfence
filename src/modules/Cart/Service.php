@@ -291,6 +291,18 @@ class Service implements InjectionAwareInterface
         return $cart instanceof Cart ? $this->getCartProductRepository()->count(['cartId' => $cart->getId()]) : 0;
     }
 
+    /** ClientFence core patch: the default currency, or on a site that does not offer it the first one the site offers (ClientFence\Site::visible()). */
+    private function offeredDefault(\ClientFence\Mod\Currency\Repository\CurrencyRepository $currencyRepository): ?Currency
+    {
+        $currency = $currencyRepository->findDefault();
+        $offered = \ClientFence\Site::visible($this->di, 'currency');
+        if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
+            $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
+        }
+
+        return $currency;
+    }
+
     public function getSessionCart(?string $sessionID = null): Cart
     {
         $sessionID ??= $this->di['session']->getId();
@@ -300,12 +312,13 @@ class Service implements InjectionAwareInterface
             // ClientFence core patch: a client whose profile has a currency orders only in it (checkout
             // refuses another), so a cart started before signing in follows it.
             $clientId = (int) $this->di['session']->get('client_id');
+            $own = null;
             if ($clientId > 0) {
                 $repository = $this->di['mod_service']('currency')->getCurrencyRepository();
                 $code = $repository->getClientCurrencyCode($clientId);
-                $currency = $code !== null ? $repository->findOneByCode($code) : null;
-                if ($currency instanceof Currency && $cart->getCurrencyId() !== $currency->getId()) {
-                    $this->changeCartCurrency($cart, $currency);
+                $own = $code !== null ? $repository->findOneByCode($code) : null;
+                if ($own instanceof Currency && $cart->getCurrencyId() !== $own->getId()) {
+                    $this->changeCartCurrency($cart, $own);
                 }
             }
 
@@ -314,6 +327,19 @@ class Service implements InjectionAwareInterface
                 $currency = CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di));
                 if ($currency !== null) {
                     $this->changeCartCurrency($cart, $currency);
+                }
+            }
+
+            // ClientFence core patch (CF-420): a cart in a currency no longer offered (staff keep it for payments only
+            // since) moves to the default one, as a new cart starts, unless it is the client's own (checkout takes that).
+            $offered = $own instanceof Currency || $cart->getCurrencyId() === null ? null : \ClientFence\Site::visible($this->di, 'currency');
+            if ($offered !== null) {
+                $repository = $this->di['mod_service']('currency')->getCurrencyRepository();
+                if (!in_array($repository->find($cart->getCurrencyId())?->getCode(), $offered, true)) {
+                    $currency = CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di)) ?? $this->offeredDefault($repository);
+                    if ($currency instanceof Currency) {
+                        $this->changeCartCurrency($cart, $currency);
+                    }
                 }
             }
 
@@ -337,14 +363,7 @@ class Service implements InjectionAwareInterface
         // Fallback to default currency
         if (!$currency instanceof Currency) {
             $currency = $code === null ? CurrencyService::siteDefault($this->di, \ClientFence\Site::current($this->di)) : null;
-            if ($currency === null) {
-                $currency = $currencyRepository->findDefault();
-                // ClientFence core patch: on a site that does not offer it, the first currency the site offers (ClientFence\Site::visible()).
-                $offered = \ClientFence\Site::visible($this->di, 'currency');
-                if ($offered !== null && !in_array($currency?->getCode(), $offered, true)) {
-                    $currency = array_values(array_filter(array_map(static fn (int|string $code): ?Currency => $currencyRepository->findOneByCode((string) $code), $offered)))[0] ?? $currency;
-                }
-            }
+            $currency ??= $this->offeredDefault($currencyRepository);
             if (!$currency instanceof Currency) {
                 throw new \ClientFence\Exception('Default currency not found');
             }

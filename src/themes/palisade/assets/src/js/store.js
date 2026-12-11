@@ -23,10 +23,12 @@ export default function initStore(root) {
   let cycle = root.dataset.cycle || '';
   let picked = false;
   let category = '';
+  // A tab opens on its own cycle until the visitor picks one; the picked cycle then stays on every tab.
   const openTab = (tab) => {
     category = tab.dataset.category;
-    cycle = tab.dataset.openCycle || root.dataset.cycle || '';
-    picked = false;
+    if (!picked) {
+      cycle = tab.dataset.openCycle || root.dataset.cycle || '';
+    }
   };
   const opened = [...root.querySelectorAll('.bf-tab')].find((tab) => tab.dataset.category === root.dataset.openCategory);
   if (opened) {

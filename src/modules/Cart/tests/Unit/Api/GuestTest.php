@@ -383,3 +383,34 @@ test('addItem returns true when multiple is false', function (): void {
 
     expect($result)->toBeTrue();
 });
+
+test('a new-clients-only code is refused at once for a signed-in client who is not new; a guest keeps it until checkout', function (bool $signedIn, bool $new, bool $applied): void {
+    $guestApi = apiEndpoint(new Guest());
+    $promo = (new Promo())->setNewClientsOnly(true);
+    $serviceMock = Mockery::mock(Service::class)->makePartial();
+    $serviceMock->allows('findActivePromoByCode')->andReturn($promo);
+    $serviceMock->allows('promoCanBeApplied')->andReturn(true);
+    $serviceMock->allows('isPromoAvailableForClientGroup')->andReturn(true);
+    $serviceMock->allows('getSessionCart')->andReturn(createEntity(ClientFence\Mod\Cart\Entity\Cart::class));
+    $serviceMock->shouldReceive('applyPromo')->times($applied ? 1 : 0)->andReturn(true);
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $products = Mockery::mock(ProductService::class);
+    $products->allows('isNewClient')->with($client)->andReturn($new);
+    $auth = Mockery::mock(ClientFence\Authorization::class);
+    $auth->allows('isClientLoggedIn')->andReturn($signedIn);
+    $di = container();
+    $di['rate_limiter'] = getAllowedRateLimiter();
+    $di['auth'] = $auth;
+    $di['loggedin_client'] = $client;
+    $di['mod_service'] = $di->protect(fn (string $name) => $products);
+    $guestApi->setDi($di);
+    $guestApi->setService($serviceMock);
+
+    $apply = fn () => $guestApi->apply_promo(['promocode' => 'NEW']);
+    $applied ? expect($apply())->toBeTrue() : expect($apply)->toThrow(ClientFence\InformationException::class, 'This promo code is for new clients only.');
+})->with([
+    'a guest' => [false, false, true],
+    'a new client' => [true, true, true],
+    'a client who is not new' => [true, false, false],
+]);

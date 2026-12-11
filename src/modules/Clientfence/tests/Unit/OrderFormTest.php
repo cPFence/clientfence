@@ -5,6 +5,8 @@ declare(strict_types=1);
 use ClientFence\Mod\Clientfence\Service;
 use ClientFence\Mod\Product\Entity\Product;
 
+use function Tests\Helpers\container;
+
 test('the cart asks the required order questions, never a staff-only one, and not for an item only priced (CF-426, CF-427)', function (array $answers, ?string $error): void {
     $product = (new Product())->setFormId(5);
     (new ReflectionProperty($product, 'id'))->setValue($product, 1);

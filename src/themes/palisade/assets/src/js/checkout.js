@@ -525,6 +525,17 @@ export default function initCheckout(root) {
       promoMessage(domainMissing());
       return;
     }
+    // CF-427: before the order questions are answered the plan is added only to price it (Cart\Service::addItem() `_quote`,
+    // which cannot be checked out), and the cart is emptied again after. Pay and Add to cart add it again with the answers.
+    // That empties the cart, so it runs only on an empty cart: this plan already there (with its answers, data.linkRedo
+    // or an earlier Apply) is priced as it is, and other items wait for the answers.
+    const invalid = $$('[data-bf-field] input, [data-bf-field] textarea, [data-bf-field] select').find((input) => !input.checkValidity());
+    const held = state.planInCart || data.linkRedo;
+    if (invalid && !held && Number(data.cartCount) > 0) {
+      invalid.reportValidity();
+      return;
+    }
+    const quote = Boolean(invalid) && !held;
     // The code is checked on this plan alone: cart/add_item without `multiple` empties the cart.
     if (Number(data.cartCount) > 0 && !data.linkRedo && !window.confirm(fill(t.promoOthers, { count: data.cartCount }))) {
       return;
@@ -532,11 +543,10 @@ export default function initCheckout(root) {
     promoMessage('');
     setBusy(true);
     const choice = state.choice;
-    // CF-427: before the order questions are answered the plan is added only to price it (Cart\Service::addItem() `_quote`,
-    // which cannot be checked out), and the cart is emptied again after. Pay and Add to cart add it again with the answers.
-    const quote = $$('[data-bf-field] input, [data-bf-field] textarea, [data-bf-field] select').some((input) => !input.checkValidity());
     try {
-      await api('guest', 'cart/add_item', quote ? { ...cartItem(), _quote: 1 } : cartItem());
+      if (!invalid || !held) {
+        await api('guest', 'cart/add_item', quote ? { ...cartItem(), _quote: 1 } : cartItem());
+      }
       state.planInCart = !quote;
       data.cartCount = 0;
       await api('guest', 'cart/apply_promo', { promocode: code });

@@ -436,6 +436,18 @@ test('update forwards individual formatting fields without clearing the other se
     ]))->toBeTrue();
 });
 
+test('a refused rate leaves the in-store switch as it was; a saved one sets it (CF-420)', function (): void {
+    $adminApi = apiEndpoint(new ClientFence\Mod\Currency\Api\Admin());
+    $service = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $service->expects('updateCurrency')->twice()->andReturnUsing(fn (string $code, int $rate): bool => $rate > 0 ?: throw new ClientFence\InformationException('Currency conversion rate is invalid.'));
+    $service->expects('setInStore')->once()->with('EUR', false);
+    $adminApi->setDi(container());
+    $adminApi->setService($service);
+
+    expect(fn () => $adminApi->update(['code' => 'EUR', 'conversion_rate' => -1, 'in_store' => '0']))->toThrow(ClientFence\InformationException::class)
+        ->and($adminApi->update(['code' => 'EUR', 'conversion_rate' => 2, 'in_store' => '0']))->toBeTrue();
+});
+
 test('update saves the wallet preset amounts of the currency (CF-211)', function (): void {
     $adminApi = apiEndpoint(new ClientFence\Mod\Currency\Api\Admin());
     $service = Mockery::mock(ClientFence\Mod\Currency\Service::class);

@@ -165,17 +165,17 @@ class Admin extends \ClientFence\Api\AbstractApi
             'fraction_digits' => true,
         ]);
 
-        // ClientFence core patch (CF-420): offered in the store and client area, or kept for payments and staff only.
-        if (array_key_exists('in_store', $data)) {
-            $this->getService()->setInStore((string) $data['code'], Tools::normalizeBoolean($data['in_store']));
-        }
-
         $updated = $this->getService()->updateCurrency(
             $data['code'],
             $conversionRate,
             $formatting,
             $isRateManual,
         );
+        // ClientFence core patch (CF-420): offered in the store and client area, or kept for payments and staff only.
+        // Saved after the rate and formatting pass their checks, so a refused save changes nothing.
+        if (array_key_exists('in_store', $data)) {
+            $this->getService()->setInStore((string) $data['code'], Tools::normalizeBoolean($data['in_store']));
+        }
         if ($presets !== null) {
             $this->getDi()['mod_service']('system')->setParamValue('funds_presets_' . strtolower((string) $data['code']), implode(', ', $presets));
         }

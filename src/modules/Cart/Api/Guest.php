@@ -121,6 +121,12 @@ class Guest extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('The promo code has expired or does not exist');
         }
 
+        // ClientFence core patch: a signed-in client who is not new is told now, not first at checkout (Cart\Service::checkoutCart()); a guest at checkout.
+        $di = $this->getDi();
+        if ($promo->isNewClientsOnly() && $di['auth']->isClientLoggedIn() && !$di['mod_service']('product')->isNewClient($di['loggedin_client'])) {
+            throw new \ClientFence\InformationException('This promo code is for new clients only. Please remove the promo code and checkout again.');
+        }
+
         $cart = $this->getService()->getSessionCart();
 
         return $this->getService()->applyPromo($cart, $promo);

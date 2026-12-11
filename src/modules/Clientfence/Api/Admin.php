@@ -1115,7 +1115,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         // The billing cycle the store opens on; empty: monthly, or the first cycle offered.
         $cycle = (string) ($data['store_cycle'] ?? '');
-        if ($cycle !== '' && !array_key_exists($cycle, \ClientFence\Period::getPredefined())) {
+        if ($cycle !== '' && !in_array($cycle, array_diff(\ClientFence\Mod\Product\CurrencyPrices::KINDS['product'], ['once']), true)) {
             throw new InformationException('Choose a billing cycle for the store.');
         }
 

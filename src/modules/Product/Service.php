@@ -920,7 +920,7 @@ class Service implements InjectionAwareInterface
         }
         if (array_key_exists('store_cycle', $data)) {
             $cycle = (string) $data['store_cycle'];
-            if ($cycle !== '' && !array_key_exists($cycle, \ClientFence\Period::getPredefined())) {
+            if ($cycle !== '' && !in_array($cycle, array_diff(CurrencyPrices::KINDS['product'], ['once']), true)) {
                 throw new \ClientFence\InformationException(__trans('Choose a billing cycle for the store.'));
             }
             $category->setStoreCycle($cycle === '' ? null : $cycle);

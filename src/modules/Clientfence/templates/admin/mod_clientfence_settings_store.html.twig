@@ -85,7 +85,7 @@
 			<div class="clientfence-setting-control">
 				<select class="form-select" id="store_cycle" name="store_cycle">
 					<option value="">{{ 'Monthly (default)'|trans }}</option>
-					{% for code, title in guest.system_periods %}
+					{% for code, title in guest.system_periods|filter((title, code) => code in ['1W', '1M', '3M', '6M', '1Y', '2Y', '3Y']) %}
 						<option value="{{ code }}"{% if store.store_cycle|default('') == code %} selected{% endif %}>{{ title }}</option>
 					{% endfor %}
 				</select>

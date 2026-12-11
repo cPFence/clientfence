@@ -97,7 +97,14 @@ class Service implements InjectionAwareInterface
      */
     public static function inStore(\Pimple\Container $di, ?array $offered): ?array
     {
-        $off = \ClientFence\RequestCache::remember($di, 'currency.in_store', static fn (): array => $di['dbal']->fetchFirstColumn('SELECT code FROM currency WHERE in_store = 0 AND COALESCE(is_default, 0) = 0'));
+        $off = \ClientFence\RequestCache::remember($di, 'currency.in_store', static function () use ($di): array {
+            try {
+                return $di['dbal']->fetchFirstColumn('SELECT code FROM currency WHERE in_store = 0 AND COALESCE(is_default, 0) = 0');
+            } catch (\Doctrine\DBAL\Exception\InvalidFieldNameException) {
+                // An update that has not run migration 36 yet has no in_store column: every currency is still offered.
+                return [];
+            }
+        });
         if ($off === []) {
             return $offered;
         }

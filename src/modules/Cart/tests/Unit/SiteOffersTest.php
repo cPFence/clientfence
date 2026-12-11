@@ -148,3 +148,34 @@ test('a signed-in client without a currency of their own starts a new cart in th
     'no currency of their own' => [null, 'EUR'],
     'their own currency' => ['GBP', 'GBP'],
 ]);
+
+test('a cart in a currency staff since keep for payments only moves to the default one, unless it is the client\'s own (CF-420)', function (?string $own, int $expected): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE currency (code TEXT, is_default INTEGER, in_store INTEGER NOT NULL DEFAULT 1)');
+    $db->executeStatement("INSERT INTO currency (code, is_default, in_store) VALUES ('USD', 1, 1), ('EGP', 0, 0)");
+    $currency = fn (int $id, string $code): Currency => createEntity(Currency::class, ['id' => $id, 'code' => $code]);
+    $currencies = Mockery::mock(CurrencyRepository::class);
+    $currencies->allows('find')->with(2)->andReturn($currency(2, 'EGP'));
+    $currencies->allows('findDefault')->andReturn($currency(1, 'USD'));
+    $currencies->allows('getClientCurrencyCode')->with(9)->andReturn($own);
+    $currencies->allows('findOneByCode')->with('EGP')->andReturn($currency(2, 'EGP'));
+    $currencyService = Mockery::mock(CurrencyService::class);
+    $currencyService->allows('getCurrencyRepository')->andReturn($currencies);
+    $carts = Mockery::mock(CartRepository::class);
+    $carts->allows('findBySessionId')->andReturn(createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]));
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldIgnoreMissing();
+    $em->allows('getRepository')->with(Cart::class)->andReturn($carts);
+    $di = container();
+    $di['dbal'] = $db;
+    $di['em'] = $em;
+    $di['session']->allows('get')->with('client_id')->andReturn($own === null ? null : 9);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_service'] = $di->protect(fn (string $name) => $currencyService);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->getSessionCart('session-1')->getCurrencyId())->toBe($expected);
+})->with([
+    'a guest' => [null, 1],
+    'a client who orders in it' => ['EGP', 2],
+]);

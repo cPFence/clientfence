@@ -40,7 +40,7 @@ beforeEach(function (): void {
     $this->em = $this->di['em'];
     $schema = (new SchemaTool($this->em))->getSchemaFromMetadata(array_map(
         fn (string $class) => $this->em->getClassMetadata($class),
-        [Order::class, OrderMeta::class, OrderStatus::class],
+        [Order::class, OrderMeta::class, OrderStatus::class, Currency::class],
     ));
     // MySQL permits duplicate index names across tables; SQLite does not.
     foreach ($schema->getTables() as $table) {

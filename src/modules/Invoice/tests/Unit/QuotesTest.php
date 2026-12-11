@@ -17,7 +17,7 @@ function quotesDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER)',
+        'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER, in_store INTEGER NOT NULL DEFAULT 1)',
         'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', site TEXT, country TEXT, state TEXT, currency TEXT, lang TEXT, email_approved INTEGER DEFAULT 0)',
         'CREATE TABLE tax (id INTEGER PRIMARY KEY, name TEXT, taxrate REAL, country TEXT, state TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
@@ -47,6 +47,7 @@ function quotesContainer(Connection $db, float $clientTax = 0.0): array
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di['em'] = $em;
+    $di['dbal'] = $db;
     $di['events_manager'] = new class($log) {
         public function __construct(private ArrayObject $log)
         {
