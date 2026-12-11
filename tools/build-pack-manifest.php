@@ -104,6 +104,7 @@ $paths = [
     'modules/Support/templates/admin/mod_support_network_issue.html.twig',
     'modules/Support/templates/admin/mod_support_settings_network.html.twig',
     'modules/Support/templates/email/mod_support_network_issue.html.twig',
+    'modules/Support/templates/email/mod_support_withdrawal.html.twig',
     'modules/Invoice/Reports.php',
     'modules/Invoice/Statement.php',
     'modules/Invoice/StatementPdf.php',

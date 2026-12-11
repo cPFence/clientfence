@@ -156,6 +156,8 @@ final class Users
             'network_issue_alerts' => '*',
             // The ticket limit banners (Support/TicketLimit.php): the service page shows them while it renders.
             'ticket_limit' => '*',
+            // The EU withdrawal function (Support settings), as a cancellation request.
+            'withdrawal_submit' => 'orders',
         ],
     ];
 
@@ -181,6 +183,8 @@ final class Users
         'support/kb' => null,
         'network-status' => null,
         'support/contact-us' => null,
+        // The EU withdrawal function: it lists the account's services.
+        'support/withdrawal' => 'products',
         'support' => 'tickets',
         'order/service' => 'products',
         // The services and email history list pages (their detail pages are order/service and email).

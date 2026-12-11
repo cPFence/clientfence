@@ -228,3 +228,126 @@ test('ticket close', function (): void {
 
     expect($result)->toBeTrue();
 });
+
+// ClientFence: the EU withdrawal function (Support settings), the client call.
+function supportWithdrawalClient(): Model_Client
+{
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 1;
+    $client->first_name = 'Jane';
+    $client->last_name = 'Doe';
+    $client->email = 'jane@example.com';
+
+    return $client;
+}
+
+test('withdrawal submit is refused while the withdrawal function is off', function (): void {
+    $clientApi = apiEndpoint(new ClientFence\Mod\Support\Api\Client());
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('withdrawalEnabled')->andReturn(false);
+    $service->shouldNotReceive('ticketCreateForClient');
+    $clientApi->setService($service);
+    $clientApi->setIdentity(supportWithdrawalClient());
+
+    expect(fn (): int => $clientApi->withdrawal_submit(['order_id' => 7]))
+        ->toThrow(ClientFence\InformationException::class, 'Page not found');
+});
+
+test('withdrawal submit needs the service', function (): void {
+    expect(fn () => (new ClientFence\Api\Dispatcher())->validateRequiredParams(new ClientFence\Mod\Support\Api\Client(), 'withdrawal_submit', ['message' => 'Hi']))
+        ->toThrow(ClientFence\InformationException::class, 'Please choose the service');
+});
+
+test('withdrawal submit refuses an order of another client', function (): void {
+    $client = supportWithdrawalClient();
+    $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orderService->shouldReceive('findForClientById')->once()->with($client, 7)->andReturn(null);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): ClientFence\Mod\Order\Service => $orderService);
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('withdrawalEnabled')->andReturn(true);
+    $service->shouldNotReceive('ticketCreateForClient');
+    $clientApi = apiEndpoint(new ClientFence\Mod\Support\Api\Client());
+    $clientApi->setDi($di);
+    $clientApi->setService($service);
+    $clientApi->setIdentity($client);
+
+    expect(fn (): int => $clientApi->withdrawal_submit(['order_id' => 7]))
+        ->toThrow(ClientFence\InformationException::class, 'Order not found');
+});
+
+test('withdrawal submit opens a client ticket about the order, also while tickets are off', function (): void {
+    $client = supportWithdrawalClient();
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 7;
+    $order->title = 'Web Hosting';
+    $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orderService->shouldReceive('findForClientById')->once()->with($client, 7)->andReturn($order);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): ClientFence\Mod\Order\Service => $orderService);
+    $helpdesk = new Helpdesk();
+    $repo = Mockery::mock(HelpdeskRepository::class);
+    $repo->shouldReceive('getDefault')->once()->andReturn($helpdesk);
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('withdrawalEnabled')->andReturn(true);
+    $service->shouldReceive('getHelpdeskRepository')->andReturn($repo);
+    $service->shouldReceive('ticketCreateForClient')->once()->with($client, $helpdesk, Mockery::on(fn (array $data): bool => $data['subject'] === 'Withdrawal from contract: Web Hosting #7'
+        && $data['rel_type'] === 'order' && $data['rel_id'] === 7
+        && str_contains($data['content'], 'I hereby withdraw from my contract for the following service.')
+        && str_contains($data['content'], 'Name: Jane Doe') && str_contains($data['content'], 'Email: jane@example.com')
+        && str_contains($data['content'], 'Service: Web Hosting #7') && str_contains($data['content'], 'Submitted on ')
+        && !str_contains($data['content'], 'Message:')), true)->andReturn(5);
+    $clientApi = apiEndpoint(new ClientFence\Mod\Support\Api\Client());
+    $clientApi->setDi($di);
+    $clientApi->setService($service);
+    $clientApi->setIdentity($client);
+
+    expect($clientApi->withdrawal_submit(['order_id' => 7]))->toBe(5);
+});
+
+test('a client withdrawal emails the acknowledgement to the client, whatever the help desk sends', function (): void {
+    $client = supportWithdrawalClient();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getRepository')->andReturnUsing(fn (string $class): object => Mockery::mock(str_replace('\\Entity\\', '\\Repository\\', $class) . 'Repository'));
+    $em->shouldReceive('wrapInTransaction')->once()->andReturnUsing(fn (callable $work) => $work());
+    $em->shouldReceive('persist')->once()->andReturnUsing(fn (object $ticket) => Tests\Helpers\setEntityId($ticket, 9));
+    $em->shouldReceive('flush')->once();
+    $sent = [];
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $email->shouldReceive('sendTemplate')->once()->andReturnUsing(function (array $data) use (&$sent): bool {
+        $sent = $data;
+
+        return true;
+    });
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(fn (): ClientFence\Mod\Email\Service => $email);
+    // The service logs printf-style, as ClientFence\Monolog takes it.
+    $di['logger'] = new class {
+        public function __call(string $name, array $args): void
+        {
+        }
+    };
+    $di['mod'] = $di->protect(fn (): object => new class {
+        public function getConfig(): array
+        {
+            return ['wait_hours' => 24];
+        }
+    });
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('ticketsEnabled')->andReturn(true);
+    $service->shouldReceive('messageCreateForTicket')->once()->andReturn(1);
+    $service->shouldNotReceive('canClientSubmitNewTicket');
+    $service->setDi($di);
+    $content = "I hereby withdraw from my contract for the following service.\n\nSubmitted on 2026-12-11 10:00:00 UTC";
+
+    expect($service->ticketCreateForClient($client, new Helpdesk(), ['subject' => 'Withdrawal from contract: Web Hosting #7', 'content' => $content], true))->toBe(9)
+        ->and($sent['code'])->toBe('mod_support_withdrawal')
+        ->and($sent['to_client'])->toBe(1)
+        ->and($sent)->not->toHaveKey('to')
+        ->and($sent['ticket']['id'])->toBe(9)
+        ->and($sent['ticket']['content'])->toBe($content)
+        ->and($sent['ticket']['viewable'])->toBeTrue();
+});

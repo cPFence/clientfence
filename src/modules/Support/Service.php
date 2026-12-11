@@ -216,6 +216,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $emailService = $di['mod_service']('email');
 
         try {
+            // ClientFence core patch: a withdrawal's own confirmation (mod_support_withdrawal) replaces the ticket opened email.
+            if ($params['withdrawal'] ?? false) {
+                return;
+            }
             $ticketObj = $supportService->getTicketById((int) $params['id']);
             // ClientFence core patch: a help desk can suppress the client's or guest's ticket opened email.
             $helpdeskId = $ticketObj->getSupportHelpdeskId();
@@ -1276,9 +1280,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         return (int) $ticket->getId();
     }
 
-    public function ticketCreateForGuest(array $data): string
+    // ClientFence core patch: $withdrawal (EU withdrawal function, withdrawalTicket()) opens the ticket even while guest tickets are off.
+    public function ticketCreateForGuest(array $data, bool $withdrawal = false): string
     {
-        if (!$this->guestTicketsEnabled()) {
+        if (!$withdrawal && !$this->guestTicketsEnabled()) {
             throw new InformationException("We currently aren't accepting support tickets from unregistered users. Please use another contact method.");
         }
 
@@ -1334,9 +1339,12 @@ class Service implements \ClientFence\InjectionAwareInterface
             $em->flush();
         });
 
-        $this->di['events_manager']->fire(['event' => 'onAfterClientOpenTicket', 'params' => ['id' => $ticket->getId()]]);
+        $this->di['events_manager']->fire(['event' => 'onAfterClientOpenTicket', 'params' => ['id' => $ticket->getId(), 'withdrawal' => $withdrawal]]);
 
         $this->di['logger']->info('"%s" opened guest ticket "%s"', $ticket->getAuthorEmail(), $ticket->getId());
+        if ($withdrawal) {
+            $this->sendWithdrawalEmail($ticket, (string) $message, null);
+        }
 
         return $ticket->getAccessHash();
     }
@@ -1358,6 +1366,60 @@ class Service implements \ClientFence\InjectionAwareInterface
     public function ticketsEnabled(): bool
     {
         return Tools::normalizeBoolean($this->di['mod_service']('extension')->getConfig('mod_support')['tickets_enable'] ?? true, true);
+    }
+
+    /** ClientFence: Support settings "EU withdrawal function" (off by default): the /support/withdrawal page and its footer link. */
+    public function withdrawalEnabled(): bool
+    {
+        return Tools::normalizeBoolean($this->di['mod_service']('extension')->getConfig('mod_support')['withdrawal_enable'] ?? false);
+    }
+
+    /**
+     * ClientFence: the subject and first message of a withdrawal ticket (EU withdrawal function), in the
+     * visitor's language, with the date, time and time zone of the site; the ticket opened email is
+     * the customer's acknowledgement.
+     *
+     * @return array{subject: string, content: string}
+     */
+    public function withdrawalTicket(string $name, string $email, string $service, string $message): array
+    {
+        $lines = [
+            __trans('I hereby withdraw from my contract for the following service.'),
+            __trans('Name: :name', [':name' => $name]),
+            __trans('Email: :email', [':email' => $email]),
+            __trans('Service: :service', [':service' => $service]),
+        ];
+        if (trim($message) !== '') {
+            // The page's limit, also for direct calls: the customer's email quotes it.
+            $lines[] = __trans('Message: :message', [':message' => mb_substr($message, 0, 5000)]);
+        }
+        $lines[] = __trans('Submitted on :date', [':date' => date('Y-m-d H:i:s T')]);
+
+        return [
+            'subject' => mb_substr(__trans('Withdrawal from contract') . ': ' . $service, 0, 255),
+            'content' => Tools::sanitizeMarkdownContent(implode("\n\n", $lines)),
+        ];
+    }
+
+    /**
+     * ClientFence: the customer's acknowledgement of a withdrawal (mod_support_withdrawal) with its full text,
+     * sent whatever the help desk's ticket opened email; a mail failure never loses the withdrawal. A guest
+     * ($clientId null) gets it at the address given, in the language the visitor used.
+     */
+    private function sendWithdrawalEmail(SupportTicket $ticket, string $content, ?int $clientId): void
+    {
+        try {
+            $to = $clientId !== null ? ['to_client' => $clientId]
+                : ['to' => $ticket->getAuthorEmail(), 'to_name' => $ticket->getAuthorName(), 'to_lang' => \ClientFence\i18n::getActiveLocale($this->di['request'])];
+            $this->di['mod_service']('email')->sendTemplate($to + [
+                'code' => 'mod_support_withdrawal',
+                'ticket' => ['id' => (int) $ticket->getId(), 'hash' => $ticket->getAccessHash(), 'subject' => (string) $ticket->getSubject(), 'content' => $content,
+                    // The ticket pages exist only while tickets are on, and for a guest only while guest tickets are on.
+                    'viewable' => $clientId !== null ? $this->ticketsEnabled() : $this->guestTicketsEnabled()],
+            ]);
+        } catch (\Throwable $e) {
+            $this->di['logger']->warning('Withdrawal ticket #%s: customer email not sent: %s', $ticket->getId(), $e->getMessage());
+        }
     }
 
     /** ClientFence: the outside help desk (such as FreeScout) the Support links open while tickets are off. */
@@ -1391,9 +1453,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         return true;
     }
 
-    public function ticketCreateForClient(\Model_Client $client, Helpdesk $helpdesk, array $data): int
+    // ClientFence core patch: $withdrawal (EU withdrawal function, withdrawalTicket()) opens the ticket even while tickets are off, and without the wait between tickets.
+    public function ticketCreateForClient(\Model_Client $client, Helpdesk $helpdesk, array $data, bool $withdrawal = false): int
     {
-        if (!$this->ticketsEnabled()) {
+        if (!$withdrawal && !$this->ticketsEnabled()) {
             throw new InformationException('Support tickets are turned off.');
         }
         SupportTicketValidator::validateTicketCreation($data);
@@ -1443,7 +1506,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $mod = $this->di['mod']('support');
         $config = $mod->getConfig();
 
-        if (isset($config['wait_hours']) && is_numeric($config['wait_hours'])) {
+        if (!$withdrawal && isset($config['wait_hours']) && is_numeric($config['wait_hours'])) {
             $this->canClientSubmitNewTicket($client, $config);
         }
 
@@ -1481,7 +1544,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $this->messageCreateForTicket($ticket, $client, $data['content']);
         });
 
-        $this->di['events_manager']->fire(['event' => 'onAfterClientOpenTicket', 'params' => ['id' => $ticket->getId()]]);
+        $this->di['events_manager']->fire(['event' => 'onAfterClientOpenTicket', 'params' => ['id' => $ticket->getId(), 'withdrawal' => $withdrawal]]);
 
         if (
             isset($config['autorespond_enable'])
@@ -1493,6 +1556,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         $this->di['logger']->info('Submitted new ticket "%s"', $ticket->getId());
+        if ($withdrawal) {
+            $this->sendWithdrawalEmail($ticket, (string) $data['content'], (int) $client->id);
+        }
 
         return (int) $ticket->getId();
     }

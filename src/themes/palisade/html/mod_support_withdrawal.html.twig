@@ -1,0 +1,126 @@
+{# ClientFence: the EU withdrawal function (Support settings "EU withdrawal function", Support\Service::
+   withdrawalTicket()), open without sign-in. Step 1: who and which contract (a signed-in client's name
+   and email come from the account, the service from their list); step 2: what will be sent, with
+   "Confirm withdrawal" and Back; then the confirmation. The withdrawal opens a ticket whose ticket
+   opened email is the customer's acknowledgement. Guests answer the contact form's CAPTCHA. #}
+{% extends "layout_default.html.twig" %}
+{% set allow_guest = true %}
+
+{% import "macro_functions.html.twig" as mf %}
+
+{% block meta_title %}{{ 'Withdraw from contract here'|trans }}{% endblock %}
+{% block body_class %}support-withdrawal{% endblock %}
+{% block breadcrumb %}
+    <li class="breadcrumb-item active" aria-current="page">{{ 'Withdraw from contract here'|trans }}</li>
+{% endblock %}
+
+{% block content %}
+    <header class="bf-store-head cf-pub-head mb-4">
+        <h1>{{ 'Withdraw from contract here'|trans }}</h1>
+        <p>{{ 'Tell us which contract you withdraw from, check the details and confirm. We email you a confirmation at once.'|trans }}</p>
+    </header>
+    <div class="card bf-card mb-4">
+        <div class="card-body p-4">
+            <form method="post" action="{{ 'support/withdrawal_submit'|api_url(role: client ? 'client' : 'guest') }}" id="withdrawal-form" {{ fb_api_form({ callback: 'onWithdrawalSent' }) }}>
+                <div id="withdrawal-step-form">
+                    {% if client %}
+                        {% set profile = client.profile_get %}
+                        <div class="bf-grid-2">
+                            <div class="mb-3">
+                                <label class="form-label" for="withdrawal-name">{{ 'Name'|trans }}</label>
+                                <input class="form-control" type="text" id="withdrawal-name" value="{{ profile.first_name|default('') }} {{ profile.last_name|default('') }}" readonly data-review="name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="withdrawal-email">{{ 'Email'|trans }}</label>
+                                <input class="form-control" type="email" id="withdrawal-email" value="{{ profile.email|default('') }}" readonly data-review="email">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="withdrawal-service">{{ 'Service'|trans }}</label>
+                            <select class="form-select" name="order_id" id="withdrawal-service" required data-review="service">
+                                <option value=""></option>
+                                {% for order in client.order_get_list({ 'per_page': 500 }).list %}
+                                    <option value="{{ order.id }}">{{ order.title }} #{{ order.id }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% else %}
+                        <div class="bf-grid-2">
+                            <div class="mb-3">
+                                <label class="form-label" for="withdrawal-name">{{ 'Name'|trans }}</label>
+                                <input class="form-control" type="text" name="name" id="withdrawal-name" maxlength="255" required data-review="name">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="withdrawal-email">{{ 'Email'|trans }}</label>
+                                <input class="form-control" type="email" name="email" id="withdrawal-email" maxlength="255" required data-review="email">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="withdrawal-service">{{ 'Service or order number'|trans }}</label>
+                            <input class="form-control" type="text" name="service" id="withdrawal-service" maxlength="200" required data-review="service">
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label" for="withdrawal-message">{{ 'Message'|trans }} <span class="text-muted small">({{ 'optional'|trans }})</span></label>
+                        <textarea class="form-control" name="message" id="withdrawal-message" rows="4" maxlength="5000" dir="auto" data-review="message"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">{{ 'Continue'|trans }}</button>
+                </div>
+                <div id="withdrawal-step-review" hidden>
+                    <p tabindex="-1" id="withdrawal-review-intro">{{ 'Please check the details. Your withdrawal is sent when you confirm it.'|trans }}</p>
+                    <dl class="bf-facts mb-4">
+                        <div class="bf-fact"><dt>{{ 'Name'|trans }}</dt><dd dir="auto" data-shows="name"></dd></div>
+                        <div class="bf-fact"><dt>{{ 'Email'|trans }}</dt><dd dir="auto" data-shows="email"></dd></div>
+                        <div class="bf-fact"><dt>{{ 'Service'|trans }}</dt><dd dir="auto" data-shows="service"></dd></div>
+                        <div class="bf-fact"><dt>{{ 'Message'|trans }}</dt><dd dir="auto" class="bf-details-text text-break" data-shows="message"></dd></div>
+                    </dl>
+                    {% if not client %}{{ mf.recaptcha }}{% endif %}
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <button class="btn btn-primary" type="submit">{{ 'Confirm withdrawal'|trans }}</button>
+                        <button class="btn btn-link px-0" type="button" id="withdrawal-back">{{ 'Back'|trans }}</button>
+                    </div>
+                </div>
+            </form>
+            <div class="alert alert-success mb-0" id="withdrawal-done" tabindex="-1" role="status" hidden>{{ 'Your withdrawal was received. The confirmation is on its way to your email.'|trans }}</div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script nonce="{{ csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('withdrawal-form');
+            const step = document.getElementById('withdrawal-step-form');
+            const review = document.getElementById('withdrawal-step-review');
+            // Step 1 "Continue" shows the review instead of sending (capture: before the API form handler).
+            form.addEventListener('submit', function (event) {
+                if (step.hidden) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                form.querySelectorAll('[data-review]').forEach(function (field) {
+                    const value = field.tagName === 'SELECT' ? field.options[field.selectedIndex].text : field.value.trim();
+                    const shown = review.querySelector('[data-shows="' + field.dataset.review + '"]');
+                    shown.textContent = value;
+                    shown.parentElement.hidden = value === '';
+                });
+                step.hidden = true;
+                review.hidden = false;
+                document.getElementById('withdrawal-review-intro').focus();
+            }, true);
+            document.getElementById('withdrawal-back').addEventListener('click', function () {
+                review.hidden = true;
+                step.hidden = false;
+                step.querySelector('input:not([readonly]), select, textarea').focus();
+            });
+        });
+
+        function onWithdrawalSent() {
+            document.getElementById('withdrawal-form').hidden = true;
+            const done = document.getElementById('withdrawal-done');
+            done.hidden = false;
+            done.focus();
+        }
+    </script>
+{% endblock %}

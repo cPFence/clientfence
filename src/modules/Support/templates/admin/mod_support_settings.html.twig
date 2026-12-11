@@ -253,6 +253,19 @@
                                         </div>
                                     </section>
                                 </div>
+                                {# ClientFence core patch: the EU withdrawal function, off by default (Support\Service::withdrawalEnabled()). #}
+                                <div class="col-12">
+                                    <section class="card card-sm h-100">
+                                        <div class="card-body">
+                                            <h4 class="card-title mb-2">{{ 'Contract Withdrawal'|trans }}</h4>
+                                            <p class="text-secondary mb-3">{{ 'A "Withdraw from contract here" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off.'|trans }}</p>
+                                            <label class="form-check form-switch form-switch-2">
+                                                <input class="form-check-input" name="withdrawal_enable" type="checkbox" value="1"{% if params.withdrawal_enable|default(false) %} checked="checked"{% endif %}>
+                                                <span class="form-check-label">{{ 'EU withdrawal function'|trans }}</span>
+                                            </label>
+                                        </div>
+                                    </section>
+                                </div>
                             </div>
                         </div>
                         <div class="card-footer text-end cf-set-save">

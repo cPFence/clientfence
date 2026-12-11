@@ -151,6 +151,38 @@ class Guest extends \ClientFence\Api\AbstractApi
         return $this->getService()->ticketsEnabled();
     }
 
+    /** ClientFence: whether the EU withdrawal function is on (Support settings; the footer link and /support/withdrawal). */
+    public function withdrawal_enabled(): bool
+    {
+        return $this->getService()->withdrawalEnabled();
+    }
+
+    /**
+     * ClientFence core patch: a guest's withdrawal from a contract (EU withdrawal function), opened as a guest ticket even
+     * while guest tickets or tickets are off; its ticket opened email is the acknowledgement. `name`, `email`,
+     * `service` (service or order number), optional `message`. Signed-in clients use the client call.
+     *
+     * @return string - ticket hash
+     */
+    #[RequiredParams([
+        'name' => 'Please enter your name',
+        'email' => 'Please enter your email address',
+        'service' => 'Please enter the service or order number',
+    ])]
+    public function withdrawal_submit(array $data): string
+    {
+        if (!$this->getService()->withdrawalEnabled()) {
+            throw new \ClientFence\InformationException('Page not found', [], 404);
+        }
+        // The guest contact form's limit and checks (CAPTCHA through onBeforeClientOpenTicket, Antispam).
+        $this->getDi()['rate_limiter']->consumeOrThrow('guest_ticket_create', (string) $this->getIp());
+        $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
+        $ticket = $this->getService()->withdrawalTicket((string) $data['name'], $data['email'], (string) $data['service'], is_string($data['message'] ?? null) ? $data['message'] : '');
+
+        // The default help desk and urgency, whatever the request says.
+        return $this->getService()->ticketCreateForGuest($ticket + ['support_helpdesk_id' => null, 'priority' => null] + $data, true);
+    }
+
     /** ClientFence: the outside help desk address while tickets are off, or null. */
     public function support_url(): ?string
     {

@@ -229,6 +229,30 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * ClientFence core patch: the client's withdrawal from the contract of one of their services (EU
+     * withdrawal function): a ticket in the client's name about the order, even while tickets are off;
+     * its ticket opened email is the acknowledgement. `order_id`, optional `message`.
+     *
+     * @return int - ticket id
+     */
+    #[RequiredParams(['order_id' => 'Please choose the service'])]
+    public function withdrawal_submit(array $data): int
+    {
+        if (!$this->getService()->withdrawalEnabled()) {
+            throw new \ClientFence\InformationException('Page not found', [], 404);
+        }
+        $client = $this->getIdentity();
+        $order = $this->getDi()['mod_service']('order')->findForClientById($client, (int) $data['order_id']);
+        if (!$order instanceof \Model_ClientOrder) {
+            throw new \ClientFence\InformationException('Order not found', [], 404);
+        }
+        $ticket = $this->getService()->withdrawalTicket(trim($client->first_name . ' ' . $client->last_name), (string) $client->email, $order->title . ' #' . $order->id, is_string($data['message'] ?? null) ? $data['message'] : '');
+        $ticket += ['rel_type' => SupportTicket::REL_TYPE_ORDER, 'rel_id' => (int) $order->id];
+
+        return $this->getService()->ticketCreateForClient($client, $this->getService()->getHelpdeskRepository()->getDefault(), $ticket, true);
+    }
+
+    /**
      * ClientFence: the open issues and the scheduled work that affect the client's services, for the
      * client area's banner (NetworkIssues.php); none while network status is off.
      */

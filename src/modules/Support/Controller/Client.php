@@ -45,6 +45,11 @@ class Client implements \ClientFence\InjectionAwareInterface
             $app->get('/support', 'get_outside_support', [], static::class);
             $app->get('/support/contact-us', 'get_outside_support', [], static::class);
         }
+        // ClientFence core patch: the EU withdrawal function's page for guests and clients while it is on, also with tickets off
+        // (off: the theme's page not found).
+        if ($support->withdrawalEnabled()) {
+            $app->get('/support/withdrawal', 'get_withdrawal', [], static::class);
+        }
         // ClientFence: the Network Status page, as WHMCS (NetworkIssues.php), while it is on (off:
         // the theme's page not found, as the knowledge base).
         if (\ClientFence\Mod\Support\NetworkIssues::enabled($this->di)) {
@@ -133,6 +138,12 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
 
         return $app->render('mod_support_contact_us');
+    }
+
+    /** ClientFence: the EU withdrawal function's page (Support settings): a form, a review step with "Confirm withdrawal". */
+    public function get_withdrawal(\ClientFence\App $app): string
+    {
+        return $app->render('mod_support_withdrawal');
     }
 
     /**

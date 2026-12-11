@@ -558,3 +558,85 @@ test('kb category get not found by slug', function (): void {
 
     expect(fn (): array => $guestApi->kb_category_get($data))->toThrow(ClientFence\Exception::class);
 });
+
+// ClientFence: the EU withdrawal function (Support settings), the guest call.
+test('withdrawal submit is refused while the withdrawal function is off', function (): void {
+    $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
+    $service = guestSupportServiceMock();
+    $service->shouldReceive('withdrawalEnabled')->andReturn(false);
+    $service->shouldNotReceive('ticketCreateForGuest');
+    $guestApi->setService($service);
+
+    expect(fn (): string => $guestApi->withdrawal_submit(['name' => 'Jane Doe', 'email' => 'jane@example.com', 'service' => 'Order 12']))
+        ->toThrow(ClientFence\InformationException::class, 'Page not found');
+});
+
+test('withdrawal submit needs the name, email and service', function (string $missing): void {
+    $data = array_diff_key(['name' => 'Jane Doe', 'email' => 'jane@example.com', 'service' => 'Order 12'], [$missing => true]);
+
+    expect(fn () => (new ClientFence\Api\Dispatcher())->validateRequiredParams(new ClientFence\Mod\Support\Api\Guest(), 'withdrawal_submit', $data))
+        ->toThrow(ClientFence\InformationException::class);
+})->with(['name', 'email', 'service']);
+
+test('withdrawal submit opens a guest ticket with the statement while guest tickets are off', function (): void {
+    $helpdeskRepo = Mockery::mock(ClientFence\Mod\Support\Repository\HelpdeskRepository::class);
+    $helpdeskRepo->shouldReceive('getDefault')->once()->andReturn((new ClientFence\Mod\Support\Entity\Helpdesk())->setName('General'));
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getRepository')->andReturnUsing(fn (string $class): object => $class === ClientFence\Mod\Support\Entity\Helpdesk::class
+        ? $helpdeskRepo
+        : Mockery::mock(str_replace('\\Entity\\', '\\Repository\\', $class) . 'Repository'));
+    $em->shouldReceive('wrapInTransaction')->once()->andReturnUsing(fn (callable $work) => $work());
+    $persisted = [];
+    $em->shouldReceive('persist')->twice()->andReturnUsing(function (object $entity) use (&$persisted): void {
+        $persisted[] = $entity;
+        Tests\Helpers\setEntityId($entity, count($persisted));
+    });
+    $em->shouldReceive('flush')->twice();
+    $di = container();
+    $di['em'] = $em;
+    // The service logs printf-style, as ClientFence\Monolog takes it.
+    $di['logger'] = new class {
+        public function __call(string $name, array $args): void
+        {
+        }
+    };
+    // The acknowledgement (mod_support_withdrawal) goes to the address given, even with the ticket pages off.
+    $sent = [];
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $email->shouldReceive('sendTemplate')->once()->andReturnUsing(function (array $data) use (&$sent): bool {
+        $sent = $data;
+
+        return true;
+    });
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('getConfig')->with('mod_support')->andReturn(['tickets_enable' => 'false']);
+    $di['mod_service'] = $di->protect(fn (string $name): object => strtolower($name) === 'email' ? $email : $extension);
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('withdrawalEnabled')->andReturn(true);
+    $service->shouldReceive('guestTicketsEnabled')->andReturn(false);
+    $service->setDi($di);
+    $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
+    $guestApi->setDi($di);
+    $guestApi->setService($service);
+
+    $hash = $guestApi->withdrawal_submit(['name' => 'Jane Doe', 'email' => 'jane@example.com', 'service' => 'Web Hosting #12', 'message' => 'Please refund me.', 'support_helpdesk_id' => 99]);
+
+    $ticket = $persisted[0];
+    $content = (string) $persisted[1]->getContent();
+    expect($hash)->toBe($ticket->getAccessHash())
+        ->and($ticket->getSubject())->toBe('Withdrawal from contract: Web Hosting #12')
+        ->and($ticket->getAuthorEmail())->toBe('jane@example.com')
+        ->and($content)->toStartWith('I hereby withdraw from my contract for the following service.')
+        ->and($content)->toContain('Name: Jane Doe')
+        ->and($content)->toContain('Email: jane@example.com')
+        ->and($content)->toContain('Service: Web Hosting #12')
+        ->and($content)->toContain('Message: Please refund me.')
+        ->and($content)->toMatch('/Submitted on \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \S+$/')
+        ->and($sent['code'])->toBe('mod_support_withdrawal')
+        ->and($sent['to'])->toBe('jane@example.com')
+        ->and($sent['to_name'])->toBe('Jane Doe')
+        ->and($sent)->not->toHaveKey('to_client')
+        ->and($sent['ticket']['hash'])->toBe($hash)
+        ->and($sent['ticket']['content'])->toBe($content)
+        ->and($sent['ticket']['viewable'])->toBeFalse();
+});

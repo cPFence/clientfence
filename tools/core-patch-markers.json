@@ -89,6 +89,10 @@
     },
     {
         "file": "di.php",
+        "done": "ClientFence core patch: the EU withdrawal function stays open to an unconfirmed client (Support withdrawal_submit)."
+    },
+    {
+        "file": "di.php",
         "done": "ClientFence core patch: web cron listeners need the cron staff identity for notifications."
     },
     {
@@ -542,6 +546,10 @@
     {
         "file": "modules/Support/Service.php",
         "done": "ClientFence core patch: help desk greeting for the staff reply box (ClientFence)."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: a withdrawal's own confirmation (mod_support_withdrawal) replaces the ticket opened email."
     },
     {
         "file": "modules/Support/Service.php",
@@ -12610,5 +12618,29 @@
     {
         "file": "modules/Support/templates/admin/mod_support_kb_index.html.twig",
         "done": "ClientFence core patch (CF-403): the list sorts by the time, not the \"ago\" text (data-sort)."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: $withdrawal (EU withdrawal function, withdrawalTicket()) opens the ticket even while guest tickets are off."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: $withdrawal (EU withdrawal function, withdrawalTicket()) opens the ticket even while tickets are off, and without the wait between tickets."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: a guest's withdrawal from a contract (EU withdrawal function)"
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: the client's withdrawal from the contract of one of their services (EU"
+    },
+    {
+        "file": "modules/Support/Controller/Client.php",
+        "done": "ClientFence core patch: the EU withdrawal function's page for guests and clients while it is on"
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_settings.html.twig",
+        "done": "ClientFence core patch: the EU withdrawal function, off by default (Support\\Service::withdrawalEnabled())."
     }
 ]

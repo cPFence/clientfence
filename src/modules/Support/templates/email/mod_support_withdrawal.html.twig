@@ -1,0 +1,21 @@
+{# ClientFence: the customer's acknowledgement of a withdrawal from a contract (EU withdrawal function,
+   Support\Service::sendWithdrawalEmail()): the full withdrawal as sent, with its date and time, sent
+   whatever the help desk's ticket opened email. The message only; the email layout adds the page. #}
+{% block subject %}[{{ guest.system_company.name }}] [Ticket #{{ ticket.id|default('') }}] {{ ticket.subject|default('') }}{% endblock %}
+{% block content %}
+{% set ticket_url = ticket.hash|default('') ? "support/ticket/#{ticket.hash}"|url(area: 'client') : "support/ticket/#{ticket.id|default('')}"|url(area: 'client') %}
+{% set email_title %}{{ 'We received your withdrawal'|trans }}{% endset %}
+{% set email_preheader %}{{ 'We received your withdrawal'|trans }}{% endset %}
+{% set email_audience = ticket.hash|default('') ? 'guest' : 'client' %}
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'We received your withdrawal'|trans }}</h1>
+		<p style="margin:0 0 16px;">{{ 'This confirms your withdrawal from the contract as you submitted it:'|trans }}</p>
+		<div style="margin:0 0 24px; padding:16px 20px; background-color:#f3f6f8; border-left:3px solid #14a39a; border-radius:8px; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:22px; color:#334155; white-space:pre-line;">{{ ticket.content|default('') }}</div>
+		{% if ticket.viewable|default(false) %}
+		<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+			<tr><td bgcolor="{{ guest.system_company.brand_color|default('#2563eb') }}" style="border-radius:999px; background-color:{{ guest.system_company.brand_color|default('#2563eb') }}; mso-padding-alt:13px 30px;">
+				<a href="{{ ticket_url }}" target="_blank" style="display:inline-block; padding:13px 30px; border-radius:999px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:{{ guest.system_company.brand_text|default('#ffffff') }}; text-decoration:none;">{{ 'View ticket'|trans }}</a>
+			</td></tr>
+		</table>
+		{% endif %}
+		<p style="margin:0 0 0;">{{ guest.system_email.signature }}</p>
+{% endblock %}
