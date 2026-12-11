@@ -34447,3 +34447,20 @@ msgstr "อัปเดตบัตรที่บันทึกไว้ขอ
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% will not be valid on %date%, the day this invoice is charged, so it cannot pay it. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "บัตรที่บันทึกไว้ของคุณ %method% จะใช้ไม่ได้ในวันที่ %date% ซึ่งเป็นวันที่เรียกเก็บเงินตามใบแจ้งหนี้นี้ จึงไม่สามารถใช้ชำระใบแจ้งหนี้นี้ได้ โปรดอัปเดตบัตรที่หน้า %link%วิธีการชำระเงิน%link_end% หรือชำระใบแจ้งหนี้ด้วยวิธีอื่น"
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language."
+msgstr "ใช้กับวันที่ที่แสดงในพื้นที่ผู้ดูแลระบบ พื้นที่ลูกค้า อีเมล และ PDF ชื่อเดือนเป็นไปตามภาษา"
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Date format"
+msgstr "รูปแบบวันที่"
+
+#: src/modules/System/Api/Admin.php
+msgid "Invalid date format"
+msgstr "รูปแบบวันที่ไม่ถูกต้อง"
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Language default"
+msgstr "ค่าเริ่มต้นของภาษา"

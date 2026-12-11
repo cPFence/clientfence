@@ -40388,3 +40388,20 @@ msgstr "저장된 카드 업데이트"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% will not be valid on %date%, the day this invoice is charged, so it cannot pay it. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "저장된 카드 %method%은(는) 이 청구서가 결제되는 날(%date%)에 유효하지 않으므로 이 청구서를 결제할 수 없습니다. %link%결제 수단%link_end% 페이지에서 카드를 업데이트하거나 다른 방법으로 청구서를 결제해 주십시오."
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language."
+msgstr "관리자 영역, 고객 영역, 이메일 및 PDF에 표시되는 날짜에 적용됩니다. 월 이름은 언어를 따릅니다."
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Date format"
+msgstr "날짜 형식"
+
+#: src/modules/System/Api/Admin.php
+msgid "Invalid date format"
+msgstr "날짜 형식이 올바르지 않습니다"
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Language default"
+msgstr "언어 기본값"

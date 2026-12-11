@@ -34583,3 +34583,20 @@ msgstr "Обновите сохранённую карту"
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "Your saved card %method% will not be valid on %date%, the day this invoice is charged, so it cannot pay it. Please update it on the %link%Payment methods%link_end% page, or pay the invoice another way."
 msgstr "Ваша сохранённая карта %method% не будет действительна в день списания оплаты по этому счёту (%date%), поэтому ею нельзя оплатить счёт. Обновите её на странице %link%Способы оплаты%link_end% или оплатите счёт другим способом."
+
+# To translate (tools/locales.py starter).
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language."
+msgstr "Применяется к датам в области администратора, клиентской области, письмах и PDF. Названия месяцев зависят от языка."
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Date format"
+msgstr "Формат даты"
+
+#: src/modules/System/Api/Admin.php
+msgid "Invalid date format"
+msgstr "Недопустимый формат даты"
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Language default"
+msgstr "По умолчанию для языка"
