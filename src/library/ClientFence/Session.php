@@ -161,16 +161,17 @@ class Session implements InjectionAwareInterface
         $maxAge = time() - Config::getProperty('security.session_lifespan', 7200);
 
         $fingerprint = new Fingerprint($this->di['request']);
-        /** @var \RedBeanPHP\OODBBean $session */
+        /** @var \RedBeanPHP\OODBBean|null $session */
         $session = $this->di['db']->findOne('session', 'id = :id', [':id' => $sessionID]);
+
+        // ClientFence core patch (CF-460): the lifespan starts with the first request after sign-in, a file download too.
+        if ($session !== null && empty($session->created_at)) {
+            $session->created_at = time();
+            $this->di['db']->store($session);
+        }
 
         if (empty($session->fingerprint)) {
             return;
-        }
-
-        if (empty($session->created_at)) {
-            $session->created_at = time();
-            $this->di['db']->store($session);
         }
 
         $storedFingerprint = json_decode($session->fingerprint ?? '', true);
