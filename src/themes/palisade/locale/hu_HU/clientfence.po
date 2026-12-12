@@ -37085,3 +37085,20 @@ msgstr "Az elsődleges módja esedékességkor kifizeti a számláit. Ha egy ter
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "Az elsődleges fizetési módja esedékességkor kifizeti a számláit. Számla kifizetésekor is menthet egyet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "A pénztárnál"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "Az ügyfelek ezt az átjárót választhatják megrendeléskor vagy számla kifizetésekor. Az ügyfelek által rajta mentett módok automatikus terhelése akkor is folytatódik, ha ez ki van kapcsolva."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "Kikapcsolva, amíg előfizetéseket kínálnak fel: az előfizetéssé válható megrendeléseknél és számláknál továbbra is megjelenik."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "Megjelenítés a pénztárnál és a számlákon"

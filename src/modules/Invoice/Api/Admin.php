@@ -1017,7 +1017,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional array $config - gateway config array
      * @optional array $accepted_currencies - list of currencies this gateway supports
      * @optional bool $enabled - flag to enable or disable gateway
-     * @optional bool $allow_single - flag to enable or disable single payment option
+     * @optional bool $allow_single - show the gateway at checkout and on invoices (staff page: "Show at checkout and on invoices"); automatic charges of saved methods do not depend on it
      * @optional bool $allow_recurrent - flag to enable or disable recurrent payment option
      * @optional bool $test_mode - flag to enable or disable test mode for gateway
      *

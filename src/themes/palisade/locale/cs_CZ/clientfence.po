@@ -36861,3 +36861,20 @@ msgstr "Váš primární způsob platí vaše faktury, když jsou splatné. Poku
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "Váš primární způsob platby platí vaše faktury, když jsou splatné. Můžete ho uložit také při placení faktury."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "V pokladně"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "Klienti si tuto bránu mohou vybrat při objednávce nebo placení faktury. Automatické strhávání plateb ze způsobů, které na ní klienti uložili, pokračuje, i když je to vypnuté."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "Vypnuto, když se nabízí předplatné: u objednávek a faktur, které se mohou stát předplatným, se stále zobrazuje."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "Zobrazit v pokladně a na fakturách"

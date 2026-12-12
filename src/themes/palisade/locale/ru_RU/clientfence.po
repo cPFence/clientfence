@@ -34943,3 +34943,20 @@ msgstr "Ваш основной способ оплачивает ваши сч�
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "Ваш основной способ оплаты оплачивает ваши счета в срок. Сохранить способ можно и при оплате счёта."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "При оформлении заказа"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "Клиенты могут выбрать этот шлюз при оформлении заказа или оплате счёта. Автоматические списания по способам, сохранённым клиентами в этом шлюзе, продолжаются, когда эта настройка выключена."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "Выключено, пока предлагаются подписки: он по-прежнему показывается для заказов и счётов, которые могут стать подпиской."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "Показывать при оформлении заказа и в счетах"

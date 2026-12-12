@@ -3206,14 +3206,6 @@ msgstr ""
 msgid "Allow Domain Transfer"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
-msgid "Allow One Time Payments"
-msgstr ""
-
-#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
-msgid "Allow One-Time Payments"
-msgstr ""
-
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Allow Registration"
 msgstr ""
@@ -4400,6 +4392,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Realtimeregister.php
 msgid "Association"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
 msgstr ""
 
 #: src/modules/Servicehosting/Api/Client.php src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig src/themes/palisade/html/mod_servicehosting_manage.html.twig
@@ -7120,6 +7116,10 @@ msgstr ""
 
 #: src/library/Payment/Adapter/Mollie.php
 msgid "Clients can also pay an invoice without setting up automatic payments."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
@@ -19890,6 +19890,10 @@ msgstr ""
 msgid "Off (default):"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Off."
 msgstr ""
@@ -27364,6 +27368,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "Show article view counts publicly"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig

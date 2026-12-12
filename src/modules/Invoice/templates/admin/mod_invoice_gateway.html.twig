@@ -33,7 +33,7 @@
                 <div class="cf-inv-chips mt-2">
                     {% if gateway.enabled %}<span class="badge bg-green-lt">{{ 'Enabled'|trans }}</span>{% else %}<span class="badge bg-secondary-lt">{{ 'Disabled'|trans }}</span>{% endif %}
                     {% if gateway.test_mode %}<span class="badge bg-yellow-lt">{{ 'Test Mode'|trans }}</span>{% endif %}
-                    {% if gateway.allow_single %}<span class="badge bg-blue-lt">{{ 'Allow One-Time Payments'|trans }}</span>{% endif %}
+                    {% if gateway.allow_single %}<span class="badge bg-blue-lt">{{ 'At checkout'|trans }}</span>{% endif %}
                     {% if gateway.allow_recurrent %}<span class="badge bg-blue-lt">{{ 'Subscriptions'|trans }}</span>{% endif %}
                 </div>
             </div>
@@ -266,12 +266,15 @@
                         </div>
 
                         {% if gateway.supports_one_time_payments %}
+                        {# ClientFence core patch: the one-time switch says it shows the gateway at checkout; automatic charges never depend on it. #}
                         <div class="col-lg-6">
                             <input type="hidden" name="allow_single" value="0">
                             <label class="form-check form-switch form-switch-2">
                                 <input class="form-check-input" type="checkbox" name="allow_single" value="1"{% if gateway.allow_single %} checked{% endif %}>
-                                <span class="form-check-label">{{ 'Allow One Time Payments'|trans }}</span>
+                                <span class="form-check-label">{{ 'Show at checkout and on invoices'|trans }}</span>
                             </label>
+                            <small class="form-hint">{{ 'Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off.'|trans }}</small>
+                            {% if gateway.supports_subscriptions %}<small class="form-hint">{{ 'Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription.'|trans }}</small>{% endif %}
                         </div>
                         {% else %}
                         <input type="hidden" name="allow_single" value="0">

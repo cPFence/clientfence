@@ -40748,3 +40748,20 @@ msgstr "기본 결제 수단이 납부 기한에 청구서를 결제합니다. �
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "기본 결제 수단이 납부 기한에 청구서를 결제합니다. 청구서를 결제할 때 하나를 저장할 수도 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "결제 페이지"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "고객이 주문하거나 청구서를 결제할 때 이 게이트웨이를 선택할 수 있습니다. 고객이 이 게이트웨이에 저장한 결제 수단의 자동 청구는 이 옵션이 꺼져 있어도 계속됩니다."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "구독을 제공 중일 때 끄면: 구독이 될 수 있는 주문과 청구서에는 여전히 표시됩니다."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "결제 페이지와 청구서에 표시"

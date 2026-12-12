@@ -40756,3 +40756,20 @@ msgstr "আপনার প্রাথমিক পদ্ধতি নির্
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "আপনার প্রাথমিক পেমেন্ট পদ্ধতি নির্ধারিত তারিখে আপনার ইনভয়েস পরিশোধ করে। ইনভয়েস পরিশোধের সময়ও আপনি একটি সংরক্ষণ করতে পারেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "চেকআউটে"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "ক্লায়েন্টরা অর্ডার করার সময় বা ইনভয়েস পরিশোধ করার সময় এই গেটওয়ে বেছে নিতে পারেন। এটি বন্ধ থাকলেও ক্লায়েন্টরা এতে যে পদ্ধতি সংরক্ষণ করেছেন, তার স্বয়ংক্রিয় চার্জ চলতে থাকে।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "সাবস্ক্রিপশন অফার করা অবস্থায় বন্ধ: যে অর্ডার ও ইনভয়েস সাবস্ক্রিপশনে পরিণত হতে পারে, সেগুলোর জন্য তবুও দেখানো হয়।"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "চেকআউটে ও ইনভয়েসে দেখান"

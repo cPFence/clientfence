@@ -37634,3 +37634,20 @@ msgstr "您的主要方式會在發票到期時支付您的發票。若扣款被
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "您的主要付款方式會在發票到期時支付您的發票。您也可以在支付發票時儲存一個。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "結帳時"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "客戶下單或支付發票時可選擇此金流。關閉此項後，客戶已在此金流儲存的付款方式仍會繼續自動扣款。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "在提供訂閱期間關閉：此金流仍會顯示在可轉為訂閱的訂單和發票上。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "在結帳頁面及發票上顯示"

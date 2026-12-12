@@ -34807,3 +34807,20 @@ msgstr "วิธีหลักของคุณจะชำระใบแจ
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr "วิธีการชำระเงินหลักของคุณจะชำระใบแจ้งหนี้ของคุณเมื่อถึงกำหนด คุณยังบันทึกวิธีการชำระเงินได้ตอนชำระใบแจ้งหนี้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
+msgid "At checkout"
+msgstr "ในหน้าชำระเงิน"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients can choose this gateway when they place an order or pay an invoice. Automatic charges of methods clients saved on it go on when this is off."
+msgstr "ลูกค้าเลือกช่องทางนี้ได้เมื่อสั่งซื้อหรือชำระใบแจ้งหนี้ การตัดเงินอัตโนมัติจากวิธีที่ลูกค้าบันทึกไว้ในช่องทางนี้จะยังทำงานต่อไปเมื่อปิดตัวเลือกนี้"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Off while subscriptions are offered: it is still shown for orders and invoices that can become a subscription."
+msgstr "ปิดขณะที่เสนอการสมัครสมาชิก: ยังคงแสดงสำหรับคำสั่งซื้อและใบแจ้งหนี้ที่สามารถเปลี่ยนเป็นการสมัครสมาชิกได้"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Show at checkout and on invoices"
+msgstr "แสดงในหน้าชำระเงินและในใบแจ้งหนี้"

@@ -58,7 +58,8 @@
                                     </div>
                                     <div class="col-md-6 col-xl-3">
                                         <div>
-                                            <label class="form-label text-muted small mb-1" for="gateway-allow-single">{{ 'Allow One-Time Payments'|trans }}</label>
+                                            {# ClientFence core patch: the filter and column say "At checkout", as the gateway page's switch. #}
+                                            <label class="form-label text-muted small mb-1" for="gateway-allow-single">{{ 'At checkout'|trans }}</label>
                                             <select class="form-select" id="gateway-allow-single" name="allow_single">
                                                 <option value="">{{ 'All Gateways'|trans }}</option>
                                                 <option value="1"{% if request.allow_single == '1' %} selected{% endif %}>{{ 'Yes'|trans }}</option>
@@ -96,7 +97,7 @@
                                         <th>{{ 'Title'|trans }}</th>
                                         <th>{{ 'Code'|trans }}</th>
                                         <th>{{ 'Enabled'|trans }}</th>
-                                        <th>{{ 'Allow One-Time Payments'|trans }}</th>
+                                        <th>{{ 'At checkout'|trans }}</th>
                                         <th class="w-1 no-sort"></th>
                                     </tr>
                                 </thead>
