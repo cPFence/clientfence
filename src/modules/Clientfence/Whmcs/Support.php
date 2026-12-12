@@ -468,7 +468,12 @@ final class Support
             return 0;
         };
         $code = 'custom_' . (trim(substr((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($name)), 0, 100), '_') ?: (string) $id);
-        if ($this->db->fetchOne('SELECT id FROM email_template WHERE action_code = ?', [$code]) !== false) {
+        $taken = fn (string $code): bool => $this->db->fetchOne('SELECT id FROM email_template WHERE action_code = ?', [$code]) !== false;
+        // A name whose Latin part another template already gives (two Arabic names with "VPS") gets its own code.
+        if ($taken($code)) {
+            $code .= '_' . $id;
+        }
+        if ($taken($code)) {
             return $skip(sprintf('this install already has a template with the code %s', $code));
         }
         // Smarty comments ({* ... *}) are staff's notes, never sent.
