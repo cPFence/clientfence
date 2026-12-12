@@ -959,7 +959,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     /** ClientFence core patch (CF-451): code blocks in an email are dark, as on the ticket page; inline styles, as mail apps drop most CSS. */
     private static function darkCode(string $html): string
     {
-        return str_replace('<pre><code', '<pre style="margin:0 0 16px; padding:12px 16px; background-color:#161b22; color:#e6edf3; border-radius:6px; font-family:Consolas, Menlo, monospace; font-size:13px; line-height:20px; white-space:pre-wrap; direction:ltr; text-align:left;"><code', $html);
+        // Also a <pre class="..."> (WHMCS and editor code blocks); one with its own style is left alone.
+        return (string) preg_replace('/<pre((?:\s(?![^>]*\bstyle\s*=)[^>]*)?)>(\s*<code)/i', '<pre$1 style="margin:0 0 16px; padding:12px 16px; background-color:#161b22; color:#e6edf3; border-radius:6px; font-family:Consolas, Menlo, monospace; font-size:13px; line-height:20px; white-space:pre-wrap; direction:ltr; text-align:left;">$2', $html);
     }
 
     /**
