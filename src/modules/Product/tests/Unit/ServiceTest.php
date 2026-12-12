@@ -3018,6 +3018,36 @@ test('prepareCartProductConfig does not filter when service has no clientSettabl
     expect($result)->toHaveKey('period', '1M');
 });
 
+// CF-440: the hosting module's domain check reads the quote stamp, which a client cannot set itself.
+test('prepareCartProductConfig shows a quote to the module check (CF-440)', function (bool $quote): void {
+    $service = new Service();
+    $product = productTestCreateProductEntity(1)->setType('hosting')->setConfig('{}');
+    $hostingService = new class {
+        public array $checked = [];
+
+        public function clientSettableConfigKeys(): array
+        {
+            return ['period'];
+        }
+
+        public function validateOrderData(array &$data, $product = null): void
+        {
+            $this->checked = $data;
+        }
+    };
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $serviceName): object => match ($serviceName) {
+        'servicehosting' => $hostingService,
+        'extension' => extensionServiceWithoutClientfence(),
+        default => throw new RuntimeException('Unexpected service request ' . $serviceName),
+    });
+    $service->setDi($di);
+
+    $service->prepareCartProductConfig($product, ['period' => '1M', ClientFence\Mod\Cart\Service::CART_QUOTE_KEY => true], false, $quote);
+
+    expect(isset($hostingService->checked[ClientFence\Mod\Cart\Service::CART_QUOTE_KEY]))->toBe($quote);
+})->with(['quote' => [true], 'client cart' => [false]]);
+
 test('prepareCartProductConfig drops staff-only order form fields from a client cart only (CF-426)', function (bool $staff): void {
     $service = new Service();
     $product = productTestCreateProductEntity(1)->setType('custom')->setConfig('{}')->setFormId(5);

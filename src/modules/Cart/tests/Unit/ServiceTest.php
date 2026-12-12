@@ -2216,14 +2216,13 @@ test('addItem rejects duplicate domain nested', function (): void {
     ]))->toThrow(ClientFence\InformationException::class, 'This domain is already in the cart.');
 });
 
-test('addItem for hosting type returns true', function (): void {
+// CF-440: a quote's hosting plan reaches the module's domain check stamped as a quote; a client cannot stamp it.
+test('addItem for hosting type returns true', function (array $data, bool $quote): void {
     $cartModel = new Cart();
     $cartReflection = new ReflectionProperty($cartModel, 'id');
     $cartReflection->setValue($cartModel, 1);
 
     $productModel = createProductEntity(type: 'hosting');
-
-    $data = [];
 
     $eventMock = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
     $eventMock->shouldReceive('fire')->atLeast()->once();
@@ -2232,7 +2231,8 @@ test('addItem for hosting type returns true', function (): void {
     $domainProduct = ['config' => [], 'product' => $productDomainModel];
 
     $serviceHostingServiceMock = Mockery::mock(ClientFence\Mod\Servicehosting\Service::class)->shouldIgnoreMissing();
-    $serviceHostingServiceMock->shouldReceive('getDomainProductFromConfig')->atLeast()->once()->andReturn($domainProduct);
+    $serviceHostingServiceMock->shouldReceive('getDomainProductFromConfig')->atLeast()->once()
+        ->with($productModel, Mockery::on(fn (array $config): bool => !empty($config[Service::CART_QUOTE_KEY]) === $quote))->andReturn($domainProduct);
     $serviceHostingServiceMock->shouldReceive('attachOrderConfig')->atLeast()->once()->andReturn([]);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
@@ -2266,7 +2266,11 @@ test('addItem for hosting type returns true', function (): void {
     $serviceMock->setDi($di);
     $result = $serviceMock->addItem($cartModel, $productModel, $data);
     expect($result)->toBeTrue();
-});
+})->with([
+    'order' => [[], false],
+    'quote' => [['_quote' => 1], true],
+    'stamp sent by the client' => [[Service::CART_QUOTE_KEY => true], false],
+]);
 
 test('addItem for license type returns true', function (): void {
     $cartModel = new Cart();

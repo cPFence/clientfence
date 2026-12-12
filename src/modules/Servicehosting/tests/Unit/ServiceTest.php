@@ -2061,6 +2061,21 @@ test('validateOrderData refuses a domain another live hosting order has', functi
         ->toThrow(ClientFence\InformationException::class, 'This domain is already hosted with us.');
 });
 
+// CF-440: a plan only priced (Cart\Service::addItem() `_quote`) before its domain is chosen; an order, or a quote with a domain, is checked.
+test('validateOrderData asks no domain of a quote without one (CF-440)', function (array $extra, ?string $error): void {
+    $service = new Service();
+    $data = ['server_id' => 1, 'hosting_plan_id' => 2, ...$extra];
+    $check = fn () => $service->validateOrderData($data);
+
+    $error === null
+        ? expect($check)->not->toThrow(ClientFence\InformationException::class)
+        : expect($check)->toThrow(ClientFence\InformationException::class, $error);
+})->with([
+    'quote without a domain' => [[ClientFence\Mod\Cart\Service::CART_QUOTE_KEY => true], null],
+    'order without a domain' => [[], 'Domain name is invalid.'],
+    'quote with an unfinished domain' => [[ClientFence\Mod\Cart\Service::CART_QUOTE_KEY => true, 'domain' => ['action' => 'register']], 'Domain name is invalid.'],
+]);
+
 // ClientFence (QA r4 F-02): Unicode, punycode, case and outer dots are one domain for that check.
 test('the domain check compares one ASCII spelling', function (string $sld, string $tld): void {
     $service = new Service();

@@ -515,14 +515,18 @@ export default function initCheckout(root) {
     return { code, auto, discount: Number(cart.discount) - kept, total: Number(cart.total), renewDiscount, domainRenewDiscount, keepFree: kept > 0 };
   };
 
-  async function applyPromo() {
+  /** `link`: a store link's code, which a hosting plan shows before its domain is chosen (CF-440). */
+  async function applyPromo(link = false) {
     const code = $('[data-bf-promo-input]').value.trim();
     if (!code) {
       return;
     }
-    // The cart takes a hosting plan only with its domain.
-    if (domainMissing()) {
-      promoMessage(domainMissing());
+    // The cart takes a hosting plan only with its domain. CF-440: a link's code (on an empty cart or its own, see the end)
+    // prices the plan alone without it (a quote, below; never the domain held in the cart, whose price may differ), and
+    // is applied again once the domain is chosen.
+    const noDomain = domainMissing();
+    if (noDomain && !link) {
+      promoMessage(noDomain);
       return;
     }
     // CF-427: before the order questions are answered the plan is added only to price it (Cart\Service::addItem() `_quote`,
@@ -535,7 +539,7 @@ export default function initCheckout(root) {
       invalid.reportValidity();
       return;
     }
-    const quote = Boolean(invalid) && !held;
+    const quote = Boolean(noDomain) || (Boolean(invalid) && !held);
     // The code is checked on this plan alone: cart/add_item without `multiple` empties the cart.
     if (Number(data.cartCount) > 0 && !data.linkRedo && !window.confirm(fill(t.promoOthers, { count: data.cartCount }))) {
       return;
@@ -544,11 +548,17 @@ export default function initCheckout(root) {
     setBusy(true);
     const choice = state.choice;
     try {
-      if (!invalid || !held) {
-        await api('guest', 'cart/add_item', quote ? { ...cartItem(), _quote: 1 } : cartItem());
+      if (quote || !invalid) {
+        const item = cartItem();
+        if (noDomain) {
+          item.domain = undefined; // CF-440: the plan alone (JSON leaves the key out)
+        }
+        await api('guest', 'cart/add_item', quote ? { ...item, _quote: 1 } : item);
       }
       state.planInCart = !quote;
       data.cartCount = 0;
+      // CF-440: a quote emptied the cart, this link's own plan too.
+      data.linkRedo &&= !quote;
       await api('guest', 'cart/apply_promo', { promocode: code });
       const cart = await api('guest', 'cart/get');
       // CF-146: the domain section stays usable meanwhile; the cart priced the old choice.
@@ -791,15 +801,17 @@ export default function initCheckout(root) {
   render();
   // A store link's ?promo= code goes through the promo box, with all its checks and messages. It waits in the
   // box while the cart holds other items (applying it here empties the cart; not this link's own plan and code,
-  // data.linkRedo), and is applied as the page opens, or once a hosting plan's domain is chosen (the cart refuses
-  // the plan without it). CF-427: the order questions need not be answered first (applyPromo()).
+  // data.linkRedo), and is applied as the page opens. CF-427 and CF-440: the order questions and a hosting plan's
+  // domain need not be answered first (applyPromo()); the code is applied again once the domain is chosen.
   if (data.promo) {
     $('[data-bf-promo-input]').value = data.promo;
-    let pending = !(Number(data.cartCount) > 0) || data.linkRedo;
+    // 2: not applied yet, 1: applied without the domain, 0: done.
+    let pending = !(Number(data.cartCount) > 0) || data.linkRedo ? 2 : 0;
     const applyLink = () => {
-      if (pending && !state.busy && !domainMissing()) {
-        pending = false;
-        applyPromo();
+      const missing = domainMissing() ? 1 : 0;
+      if (pending > missing && !state.busy) {
+        pending = missing;
+        applyPromo(true);
       }
     };
     domainRoot?.addEventListener('change', applyLink);

@@ -458,6 +458,10 @@ class Service implements InjectionAwareInterface
             $allowedKeys[] = 'options';
             $config = $this->stripUnauthorizedConfigKeys($config, $allowedKeys);
         }
+        // ClientFence core patch (CF-440): the module's own check sees a quote too (Servicehosting\Service::validateOrderData()).
+        if ($quote) {
+            $config[\ClientFence\Mod\Cart\Service::CART_QUOTE_KEY] = true;
+        }
 
         // ClientFence core patch: configurable options (Product/Options.php). The choice is checked and
         // completed with the defaults here, so a wrong one fails when it is added to the cart; the

@@ -399,7 +399,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-427): `_quote` prices the item before its order questions are answered (the checkout page's
         // promo code, checkout.js): the required answers are not asked, and the item is stamped so it cannot be checked out.
         $quote = !empty($data['_quote']) && !$this->staffOrder;
-        unset($data['_quote']);
+        unset($data['_quote'], $data[self::CART_QUOTE_KEY]);
         // ClientFence core patch: staff_order is set last, so a client's cart data cannot claim it. So is _quote (CF-427).
         $event_params = [...$data, 'cart_id' => $this->cartId($cart), 'product_id' => $this->getProductId($product), 'staff_order' => $this->staffOrder, '_quote' => $quote];
         $this->di['events_manager']->fire(['event' => 'onBeforeProductAddedToCart', 'params' => $event_params]);
@@ -487,6 +487,10 @@ class Service implements InjectionAwareInterface
             }
         }
 
+        // ClientFence core patch (CF-440): a quote's hosting plan needs no domain yet (Servicehosting\Service::validateOrderData()).
+        if ($quote) {
+            $data[self::CART_QUOTE_KEY] = true;
+        }
         $list = [];
         $list[] = [
             'product' => $product,

@@ -86,6 +86,10 @@ class Service implements InjectionAwareInterface
 
     public function getCartProductTitle(Product $product, array $data): ?string
     {
+        // ClientFence core patch (CF-440): a quote before its domain is chosen has none to name (and no failure to log).
+        if (!empty($data[\ClientFence\Mod\Cart\Service::CART_QUOTE_KEY]) && !isset($data['domain'])) {
+            return \ClientFence\Mod\Product\Translations::title($this->di, $product);
+        }
         try {
             $data = array_merge(json_decode($product->getConfig() ?? '', true) ?? [], $data);
             [$sld, $tld] = $this->_getDomainTuple($data);
@@ -114,16 +118,20 @@ class Service implements InjectionAwareInterface
         if (!isset($data['hosting_plan_id'])) {
             throw new InformationException('Hosting product is not configured completely. Configure hosting plan for hosting product.', null, 702);
         }
-        if (!isset($data['sld']) || empty($data['sld'])) {
-            throw new InformationException('Domain name is invalid.', null, 703);
-        }
-        if (!isset($data['tld']) || empty($data['tld'])) {
-            throw new InformationException('Domain extension is invalid.', null, 704);
-        }
+        // ClientFence core patch (CF-440): a plan only priced before its domain is chosen (Cart\Service::addItem() `_quote`,
+        // never checked out) has no domain to check yet.
+        if (empty($data[\ClientFence\Mod\Cart\Service::CART_QUOTE_KEY]) || isset($data['domain'])) {
+            if (!isset($data['sld']) || empty($data['sld'])) {
+                throw new InformationException('Domain name is invalid.', null, 703);
+            }
+            if (!isset($data['tld']) || empty($data['tld'])) {
+                throw new InformationException('Domain extension is invalid.', null, 704);
+            }
 
-        // ClientFence core patch: every domain, not only free subdomains. A second order for a hosted domain was
-        // activated on the same website, and cancelling either order deleted the website of the other.
-        $this->assertSubdomainAvailable($data['sld'], $data['tld'], ($data['domain']['action'] ?? null) === 'subdomain');
+            // ClientFence core patch: every domain, not only free subdomains. A second order for a hosted domain was
+            // activated on the same website, and cancelling either order deleted the website of the other.
+            $this->assertSubdomainAvailable($data['sld'], $data['tld'], ($data['domain']['action'] ?? null) === 'subdomain');
+        }
 
         if ($product instanceof Product) {
             $this->assertAdminControlledValuesMatch($data, $product);
