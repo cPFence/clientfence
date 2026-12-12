@@ -49,6 +49,8 @@ class Session implements InjectionAwareInterface
             session_set_save_handler($this->handler);
             // ClientFence core patch: replace browser-supplied IDs that the site never issued.
             ini_set('session.use_strict_mode', '1');
+            // ClientFence core patch (CF-458): PHP's session clean-up keeps a session as long as the configured lifespan, not its 24-minute default.
+            ini_set('session.gc_maxlifetime', (string) Config::getProperty('security.session_lifespan', 7200));
         }
 
         $currentCookieParams = session_get_cookie_params();
