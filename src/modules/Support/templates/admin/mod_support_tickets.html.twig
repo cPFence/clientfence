@@ -111,7 +111,9 @@
             </div>
         </div>
         <div class="card-body p-0">
+            {# ClientFence core patch (CF-459): a search keeps the order or client the list was opened for. #}
             {{ include('partial_search.html.twig', {
+                search_hidden_fields: { order_id: request.order_id, client_id: request.client_id }|filter(value => value is not empty and value is not iterable),
                 search_body_class: filter_panel_open ? 'pb-2 border-bottom-0' : '',
                 search_toolbar_actions: support_toolbar_actions|default('')
             }) }}
