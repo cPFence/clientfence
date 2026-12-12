@@ -490,8 +490,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const key = 'flash-message';
     const stored = sessionStorage.getItem(key);
     if (message === '' && stored) {
-      ClientFence.message(stored, type);
+      // A page that cannot show it itself (a return from a payment provider) may name its kind (CF-468).
+      ClientFence.message(stored, sessionStorage.getItem('flash-message-type') || type);
       sessionStorage.removeItem(key);
+      sessionStorage.removeItem('flash-message-type');
       return;
     }
     if (message) {

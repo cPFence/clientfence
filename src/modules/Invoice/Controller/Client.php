@@ -174,12 +174,10 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: back from Mollie (without the session cookie): keeps the method for the client its setup names. */
     public function get_mollie_saved(\ClientFence\App $app): Response
     {
-        $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di) ?? throw new InformationException('Your payment method was not saved. Please try again.');
-        $adapter->cardSaved((string) $app->getRequest()->query->get('ref', ''));
-        $next = (string) $app->getRequest()->query->get('next', '');
-
-        return $this->movesOn(preg_match('#^order/service/manage/\d+$#', $next) === 1 ? $next : 'payment-methods');
+        return $this->methodSaved($app, __trans('Your payment method was not saved. You can try again.'), function () use ($app): void {
+            $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di) ?? throw new InformationException('Your payment method was not saved. Please try again.');
+            $adapter->cardSaved((string) $app->getRequest()->query->get('ref', ''));
+        });
     }
 
     /** ClientFence: pays an unpaid invoice on Mollie's page: saving the method for its signed-in owner, or once (?once=1, always with saved methods off). */
@@ -256,12 +254,10 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: back from eWAY (without the session cookie): keeps the card for the client its setup names. */
     public function get_eway_saved(\ClientFence\App $app): Response
     {
-        $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di) ?? throw new InformationException('Your card was not saved. Please try again.');
-        $adapter->cardSaved((string) $app->getRequest()->query->get('AccessCode', ''));
-        $next = (string) $app->getRequest()->query->get('next', '');
-
-        return $this->movesOn(preg_match('#^order/service/manage/\d+$#', $next) === 1 ? $next : 'payment-methods');
+        return $this->methodSaved($app, __trans('Your card was not saved. You can try again.'), function () use ($app): void {
+            $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di) ?? throw new InformationException('Your card was not saved. Please try again.');
+            $adapter->cardSaved((string) $app->getRequest()->query->get('AccessCode', ''));
+        });
     }
 
     /** ClientFence: pays an unpaid invoice on eWAY's page: saving the card for its signed-in owner, or once (?once=1, always with saved cards off). */
@@ -338,12 +334,30 @@ class Client implements \ClientFence\InjectionAwareInterface
     /** ClientFence: back from PayTabs (without the session cookie): keeps the card for the client its check names. */
     public function get_paytabs_saved(\ClientFence\App $app): Response
     {
-        $this->keepSessionCookie();
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di) ?? throw new InformationException('Your card was not saved. Please try again.');
-        $adapter->cardSaved((string) $app->getRequest()->request->get('tranRef', ''), (string) $app->getRequest()->query->get('cart', ''));
-        $next = (string) $app->getRequest()->query->get('next', '');
+        return $this->methodSaved($app, __trans('Your card was not saved. You can try again.'), function () use ($app): void {
+            $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di) ?? throw new InformationException('Your card was not saved. Please try again.');
+            $adapter->cardSaved((string) $app->getRequest()->request->get('tranRef', ''), (string) $app->getRequest()->query->get('cart', ''));
+        });
+    }
 
-        return $this->movesOn(preg_match('#^order/service/manage/\d+$#', $next) === 1 ? $next : 'payment-methods');
+    /**
+     * ClientFence: back from saving a method on a provider's page (CF-468): a cancel or a refusal there takes the client back
+     * where they started (Payment methods, or the free order's page) with $failed; the provider's reason goes to the log.
+     */
+    private function methodSaved(\ClientFence\App $app, string $failed, callable $save): Response
+    {
+        $this->keepSessionCookie();
+        $next = (string) $app->getRequest()->query->get('next', '');
+        $next = preg_match('#^order/service/manage/\d+$#', $next) === 1 ? $next : 'payment-methods';
+        try {
+            $save();
+        } catch (InformationException|\Payment_Exception $e) {
+            $this->di['logger']->warning('Payment method not saved: %s', $e->getMessage());
+
+            return $this->movesOn($next, $failed);
+        }
+
+        return $this->movesOn($next);
     }
 
     /** ClientFence: pays an unpaid invoice on PayTabs' page: saving the card for its signed-in owner, or once (?once=1, always with saved cards off). */
@@ -693,17 +707,22 @@ class Client implements \ClientFence\InjectionAwareInterface
         }
     }
 
-    /** A page that moves on, not a redirect: a redirect would still come from PayPal and again miss the session cookie. */
-    private function movesOn(string $path): Response
+    /**
+     * A page that moves on, not a redirect: a redirect would still come from PayPal and again miss the session cookie.
+     * $notice shows on the next page as a warning (palisade.js flashMessage(), from sessionStorage).
+     */
+    private function movesOn(string $path, string $notice = ''): Response
     {
         $next = (string) $this->di['url']->link($path);
         $html = htmlspecialchars($next, ENT_QUOTES, 'UTF-8');
-        $js = json_encode($next, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+        $json = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+        $js = json_encode($next, $json);
+        $flash = $notice === '' ? '' : 'try{sessionStorage.setItem("flash-message",' . json_encode($notice, $json) . ');sessionStorage.setItem("flash-message-type","warning");}catch(e){}';
         $continue = htmlspecialchars(__trans('Continue'), ENT_QUOTES, 'UTF-8');
 
         return new Response(
             "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"><meta http-equiv=\"refresh\" content=\"0;url={$html}\"><title>{$continue}</title></head>"
-            . "<body><p><a href=\"{$html}\">{$continue}</a></p><script nonce=\"" . \ClientFence\Csp::nonce() . "\">location.replace({$js});</script></body></html>",
+            . "<body><p><a href=\"{$html}\">{$continue}</a></p><script nonce=\"" . \ClientFence\Csp::nonce() . "\">{$flash}location.replace({$js});</script></body></html>",
             200,
             ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer', 'X-Robots-Tag' => 'noindex']
         );
