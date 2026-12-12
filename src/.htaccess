@@ -86,7 +86,8 @@ Options -Indexes +SymLinksIfOwnerMatch
     RewriteCond %{REQUEST_URI} ^/themes/(?:[^/]+/)+config/ [NC]
     RewriteRule ^(.*)$ index.php?_url=/$1&_errcode=404 [L]
 
-    RewriteCond %{REQUEST_URI} /?.+\.(htaccess|htpasswd|bak|conf|inc|ini|lock|log|old|sh|sql|twig|yaml|php) [NC,OR]
+    # ClientFence core patch: .phar, .phtml and .pht are refused like .php, since some PHP handlers run them too.
+    RewriteCond %{REQUEST_URI} /?.+\.(htaccess|htpasswd|bak|conf|inc|ini|lock|log|old|sh|sql|twig|yaml|php|phar|phtml|pht) [NC,OR]
     RewriteCond %{REQUEST_URI} /?.*(composer.json|README.md|CHANGELOG.md) [NC]
     RewriteRule ^(.*)$ index.php?_url=/$1&_errcode=404 [L]
 
