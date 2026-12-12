@@ -12,6 +12,19 @@ test('theme configuration directories are protected at any nesting depth', funct
         ->and($configuration)->toContain('RewriteCond %{REQUEST_URI} ^/themes/(?:[^/]+/)+config/ [NC]');
 });
 
+test('files that PHP handlers may run are refused like .php', function (): void {
+    $configuration = (string) file_get_contents(Path::join(__DIR__, '..', '..', 'src/.htaccess'));
+
+    // The sensitive file types rule, matched as Apache does with [NC] (case-insensitive).
+    expect(preg_match('/^\s*RewriteCond %\{REQUEST_URI\} (\S*\|php\S*) \[NC,OR\]$/m', $configuration, $rule))->toBe(1);
+    $pattern = '#' . $rule[1] . '#i';
+
+    foreach (['/public/uploads/a.php', '/public/uploads/a.phar', '/public/uploads/a.PHTML', '/public/uploads/a.pht', '/public/uploads/a.phps'] as $uri) {
+        expect(preg_match($pattern, $uri))->toBe(1, $uri);
+    }
+    expect(preg_match($pattern, '/public/uploads/a.png'))->toBe(0);
+});
+
 test('cron entry point refuses non-CLI execution before bootstrapping', function (): void {
     $cron = file_get_contents(Path::join(__DIR__, '..', '..', 'src/cron.php'));
 
