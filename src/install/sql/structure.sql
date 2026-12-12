@@ -1623,10 +1623,13 @@ CREATE TABLE `transaction` (
   `ipn_hash` varchar(64) DEFAULT NULL,
   `output` mediumtext,
   `note` mediumtext,
+  -- ClientFence core patch: the client of a payment without an invoice (an imported one whose invoice is gone).
+  `client_id` bigint(20) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `invoice_id_idx` (`invoice_id`),
+  KEY `transaction_client_id_idx` (`client_id`),
   KEY `transaction_ipn_hash_idx` (`gateway_id`, `ipn_hash`(64))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

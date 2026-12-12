@@ -150,7 +150,7 @@ final class Run
                 $runner = match (true) {
                     isset(Accounts::STEPS[$step]) => new Accounts($source, $db, $map, $cipher, $encrypt, $config, $now),
                     isset(Services::STEPS[$step]) => new Services($source, $db, $map, $catalogue, $now, $system),
-                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1, $system),
+                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1, $system, $cipher, $config),
                     isset(Support::STEPS[$step]) => new Support($source, $db, $map, $cipher, $encrypt, $config, $attachments, \ClientFence\Mod\Support\TicketFiles::dir(), $keepDays(), $now, $system),
                     isset(Licensing::STEPS[$step]) => new Licensing($source, $db, $map, $now),
                     isset(Affiliates::STEPS[$step]) => new Affiliates($source, $db, $map, $now),
@@ -462,10 +462,14 @@ final class Run
      *
      * @param array<string, mixed> $changes
      */
-    private static function mergeConfig(\Pimple\Container $di, string $ext, array $changes): void
+    /** @return array<string, mixed> the module's settings before the changes (no changes: only read) */
+    private static function mergeConfig(\Pimple\Container $di, string $ext, array $changes): array
     {
         $service = $di['mod_service']('extension');
-        $config = $service->getConfig($ext);
+        $config = $before = $service->getConfig($ext);
+        if ($changes === []) {
+            return $before;
+        }
         foreach ($changes as $key => $value) {
             $config[$key] = is_array($value) && is_array($config[$key] ?? null) ? array_replace($config[$key], $value) : $value;
         }
@@ -479,6 +483,8 @@ final class Run
         $meta->setMetaValue($di['crypt']->encrypt((string) json_encode($config), Config::getProperty('info.salt')));
         $di['em']->flush();
         $di['cache']->delete('config_' . $ext);
+
+        return $before;
     }
 
     /** The import's lock (one run, or a product choice save, at a time); true on other databases (tests). */

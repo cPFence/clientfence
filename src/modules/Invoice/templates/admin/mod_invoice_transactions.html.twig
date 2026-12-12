@@ -187,6 +187,9 @@
                 <td>
                     {% if tx.invoice_id %}
                         <a href='{{ "invoice/manage/#{tx.invoice_id}"|url }}'><bdi>#{{ tx.invoice_id }}</bdi></a>
+                    {# ClientFence core patch (CF-414): a payment without an invoice names its client. #}
+                    {% elseif tx.client_id %}
+                        <a href='{{ "client/manage/#{tx.client_id}"|url }}'><bdi>{{ tx.client_name|default('#' ~ tx.client_id) }}</bdi></a>
                     {% else %}
                         {{ 'N/A'|trans }}
                     {% endif %}

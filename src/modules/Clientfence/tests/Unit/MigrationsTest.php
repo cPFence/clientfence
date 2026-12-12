@@ -179,7 +179,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
@@ -336,7 +336,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])

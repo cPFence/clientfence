@@ -75,7 +75,7 @@ final class Money
     /** @var list<string> */
     private array $warnings = [];
 
-    /** @var array<string, mixed>|null this install's company details for the seller fields */
+    /** @var array<string, mixed>|null the seller fields of every invoice (seller()) */
     private ?array $seller = null;
 
     private ?bool $inclusive = null;
@@ -88,6 +88,9 @@ final class Money
         // The import's "PayPal billing agreements" setting (Import::DEFAULTS paypal_agreements).
         private readonly bool $agreements = false,
         private string $system = 'WHMCS',
+        private readonly ?Cipher $cipher = null,
+        // Merges settings into a module's (Run::mergeConfig()); null: WHMCS's settings are not carried (Settings.php).
+        private readonly ?\Closure $config = null,
     ) {
     }
 
@@ -116,6 +119,13 @@ final class Money
     public function batch(string $step, int $after, int $limit): array
     {
         $table = self::STEPS[$step][1] ?? throw new \InvalidArgumentException('Unknown step ' . $step);
+        // WHMCS's mail, CAPTCHA and gateway settings, once, after the currencies and gateways are here.
+        if ($this->config !== null && !$this->map->has('notice', 'settings')) {
+            $this->map->put('notice', 'settings', 0);
+            $settings = new Settings($this->source, $this->db, $this->map, $this->cipher, $this->config);
+            $settings->apply();
+            array_push($this->warnings, ...$settings->warnings());
+        }
         if (!$this->source->hasTable($table)) {
             return [null, 0];
         }
@@ -388,6 +398,8 @@ final class Money
             'status' => 'processed',
             'validate_ipn' => 0,
             'note' => $note === '' ? null : $note,
+            // Without its invoice a payment reaches its client's page only through this (CF-414).
+            'client_id' => $invoice === null ? $this->map->get('client', (int) ($row['userid'] ?? 0)) : null,
             'created_at' => Accounts::date($row['date'] ?? null) ?? $this->now,
             'updated_at' => $this->now,
         ]);
@@ -644,12 +656,22 @@ final class Money
     }
 
     /**
-     * The seller fields of an invoice: this install's company details.
+     * The seller fields of an invoice: WHMCS's company name, Pay To text and email, as its invoices showed them (CF-424:
+     * this install's company may still be the installer's sample when the import runs); this install's company details
+     * when WHMCS has no company name.
      *
      * @return array<string, mixed>
      */
     private function seller(): array
     {
+        // The seller columns are varchar(255).
+        $whmcs = fn (string $name): ?string => mb_substr(trim((string) $this->source->value('SELECT value FROM tblconfiguration WHERE setting = ?', [$name])), 0, 255) ?: null;
+        if ($this->seller === null && $whmcs('CompanyName') !== null) {
+            $this->seller = [
+                'seller_company' => $whmcs('CompanyName'), 'seller_company_vat' => null, 'seller_company_number' => null,
+                'seller_address' => $whmcs('InvoicePayTo'), 'seller_phone' => null, 'seller_email' => $whmcs('Email'),
+            ];
+        }
         if ($this->seller === null) {
             $s = fn (string $param): ?string => $this->setting($param) ?: null;
             $this->seller = [

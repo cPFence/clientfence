@@ -221,7 +221,7 @@ test('gets search query with various parameters', function (array $data, array $
         ['gateway_id' => '2'], ['gateway_id' => '2'], 'AND m.gateway_id = :gateway_id',
     ],
     [
-        ['client_id' => '3'], ['client_id' => '3'], 'AND i.client_id = :client_id',
+        ['client_id' => '3'], ['client_id' => '3', 'tx_client_id' => '3'], 'AND (m.invoice_id IN (SELECT id FROM invoice WHERE client_id = :client_id) OR (m.invoice_id IS NULL AND m.client_id = :tx_client_id))',
     ],
     [
         ['status' => 'active'], ['status' => 'active'], 'AND m.status = :status',
@@ -242,6 +242,43 @@ test('gets search query with various parameters', function (array $data, array $
         ['date_to' => '2012-12-12'], ['date_to' => strtotime('2012-12-12 23:59:59')], 'AND UNIX_TIMESTAMP(m.created_at) <= :date_to',
     ],
 ]);
+
+// CF-414: an imported payment whose invoice is gone keeps its client in transaction.client_id.
+test('staff see a client\'s payments without an invoice, with the client\'s name, in the list and the totals; the client area does not', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, client_id INTEGER, currency TEXT DEFAULT \'USD\', amount REAL, type TEXT, status TEXT DEFAULT \'processed\')');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, hash TEXT, currency TEXT)');
+    $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT)');
+    $db->insert('client', ['id' => 3, 'first_name' => 'Ada', 'last_name' => 'Lee']);
+    $db->insert('invoice', ['id' => 9, 'client_id' => 3]);
+    $db->insert('client', ['id' => 4, 'first_name' => 'Bo', 'last_name' => 'Kim']);
+    // 1: on client 3's invoice; 2: client 3's without an invoice; 3: client 4's without an invoice;
+    // 4: client 4's, later put on client 3's invoice (its client_id is left over).
+    $db->insert('"transaction"', ['id' => 1, 'invoice_id' => 9, 'amount' => 10]);
+    $db->insert('"transaction"', ['id' => 2, 'client_id' => 3, 'amount' => 20]);
+    $db->insert('"transaction"', ['id' => 3, 'client_id' => 4, 'amount' => 40]);
+    $db->insert('"transaction"', ['id' => 4, 'invoice_id' => 9, 'client_id' => 4, 'amount' => 80]);
+    $di = container();
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('getAll')->andReturnUsing(fn (string $sql, array $params): array => $db->fetchAllAssociative(str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params));
+    $service = new ServiceTransaction();
+    $service->setDi($di);
+    $api = fn (array $row): array => $service->searchResultToApiArray($row + ['txn_id' => null, 'txn_status' => null, 'amount' => 0, 'currency' => 'USD', 'type' => 'payment', 'status' => 'processed', 'ip' => null, 'validate_ipn' => 0, 'error' => null, 'error_code' => null, 'note' => null, 'created_at' => null, 'updated_at' => null]);
+    $rows = function (int $clientId, bool $clientArea) use ($service, $db, $api): array {
+        [$sql, $params] = $service->getSearchQuery(['client_id' => $clientId], $clientArea);
+
+        return array_map($api, $db->fetchAllAssociative(str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params));
+    };
+    $who = fn (array $rows): array => array_map(fn (array $row): array => [$row['id'], $row['client_id'], $row['client_name']], $rows);
+
+    // Only a payment without an invoice names its own client; the one on an invoice is the invoice's client's.
+    expect($who($rows(3, false)))->toEqual([[4, null, null], [2, 3, 'Ada Lee'], [1, null, null]])
+        ->and($who($rows(3, true)))->toEqual([[4, null, null], [1, null, null]])
+        ->and($who($rows(4, false)))->toEqual([[3, 4, 'Bo Kim']])
+        ->and(array_column($service->getClientTotals(3), 'in'))->toBe([110.0])
+        ->and(array_column($service->getClientTotals(4), 'in'))->toBe([40.0]);
+});
 
 test('counts transactions', function (): void {
     $service = new ServiceTransaction();
@@ -579,7 +616,7 @@ test('sums a client\'s processed payments and refunds per currency', function ()
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('getAll')
         ->once()
-        ->with(Mockery::type('string'), [5, 'processed'])
+        ->with(Mockery::type('string'), [5, 5, 'processed'])
         ->andReturn([
             ['cur' => 'EUR', 'total_in' => null, 'total_out' => '0.00'],
             ['cur' => 'USD', 'total_in' => '105.00', 'total_out' => '0.01'],

@@ -11,6 +11,7 @@ use ClientFence\Mod\Clientfence\Whmcs\Links;
 use ClientFence\Mod\Clientfence\Whmcs\Map;
 use ClientFence\Mod\Clientfence\Whmcs\Run;
 use ClientFence\Mod\Clientfence\Whmcs\Support;
+use ClientFence\Mod\Support\HiddenKbCategories;
 use ClientFence\Security\AuthenticationRequiredException;
 use Doctrine\DBAL\DriverManager;
 
@@ -26,6 +27,9 @@ function whmcsLinks(bool $signedIn = true, array $active = ['news'], array $redi
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, hash TEXT)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER)',
         'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER)',
+        'CREATE TABLE support_kb_article_category (id INTEGER PRIMARY KEY, slug TEXT)',
+        'CREATE TABLE support_kb_article (id INTEGER PRIMARY KEY, kb_article_category_id INTEGER, slug TEXT, status TEXT)',
+        'CREATE TABLE ' . HiddenKbCategories::TABLE . ' (category_id INTEGER PRIMARY KEY, hidden_at TEXT)',
     ] as $sql) {
         $db->executeStatement($sql);
     }
@@ -34,8 +38,15 @@ function whmcsLinks(bool $signedIn = true, array $active = ['news'], array $redi
     $db->insert('client_order', ['id' => 70, 'client_id' => 2]);
     $db->insert('support_ticket', ['id' => 6, 'client_id' => 2]);
     $db->insert('support_ticket', ['id' => 7, 'client_id' => 2]);
+    $db->insert('support_kb_article_category', ['id' => 4, 'slug' => 'getting-started']);
+    $db->insert('support_kb_article', ['id' => 8, 'kb_article_category_id' => 4, 'slug' => 'first-steps', 'status' => 'active']);
+    $db->insert('support_kb_article', ['id' => 9, 'kb_article_category_id' => 4, 'slug' => 'not-ready', 'status' => 'draft']);
+    // Category 5 is hidden from clients.
+    $db->insert('support_kb_article_category', ['id' => 5, 'slug' => 'staff-notes']);
+    $db->insert('support_kb_article', ['id' => 10, 'kb_article_category_id' => 5, 'slug' => 'internal', 'status' => 'active']);
+    $db->insert(HiddenKbCategories::TABLE, ['category_id' => 5, 'hidden_at' => '2026-12-01']);
     if ($imported) {
-        foreach ([['invoice', '123', 123], ['invoice', '124', 124], ['service', '45', 70], ['ticket', '6', 6], ['ticket', '7', 7]] as [$entity, $id, $target]) {
+        foreach ([['invoice', '123', 123], ['invoice', '124', 124], ['service', '45', 70], ['ticket', '6', 6], ['ticket', '7', 7], ['kbcategory', '19', 4], ['kbarticle', '12', 8], ['kbarticle', '13', 9], ['kbcategory', '20', 5], ['kbarticle', '14', 10]] as [$entity, $id, $target]) {
             $db->insert(Map::TABLE, ['source' => Map::SOURCE, 'entity' => $entity, 'source_id' => $id, 'target_id' => $target, 'created_at' => '2026-12-01']);
         }
         // Ticket 6 was numbered 482913 in WHMCS; ticket 7 kept its id as its number.
@@ -44,6 +55,7 @@ function whmcsLinks(bool $signedIn = true, array $active = ['news'], array $redi
 
     $di = container();
     $di['dbal'] = $db;
+    $di['em'] = Mockery::mock()->allows('getConnection')->andReturn($db)->getMock();
     $di['is_client_logged'] = static fn (): bool => $signedIn ? true : throw new AuthenticationRequiredException('client');
     $di['loggedin_client'] = (object) ['id' => 2];
     $extension = new class($active) {
@@ -94,8 +106,45 @@ test('an old WHMCS link opens the matching page', function (string $page, array 
     'the sign-up' => ['register.php', [], 'signup'],
     'the cart' => ['cart.php', ['a' => 'view'], 'cart'],
     'announcements' => ['announcements.php', [], 'news'],
-    'a knowledge base article' => ['index', ['rp' => '/knowledgebase/12/setup.html'], 'support/kb'],
+    'a knowledge base article' => ['index', ['rp' => '/knowledgebase/12/setup.html'], 'support/kb/getting-started/first-steps'],
 ]);
+
+// CF-412: the WHMCS knowledge base addresses, for anyone (no sign-in), with a 301 for an article or category found.
+test('an old WHMCS knowledge base address opens the imported article or category, else the knowledge base', function (string $page, array $query, string $expected): void {
+    expect(whmcsLinks(signedIn: false)->target($page, $query))->toBe($expected);
+})->with([
+    'an article (knowledgebase.php)' => ['knowledgebase.php', ['action' => 'displayarticle', 'id' => '12'], 'support/kb/getting-started/first-steps'],
+    'a category (knowledgebase.php)' => ['knowledgebase.php', ['action' => 'displaycat', 'catid' => '19'], 'support/kb/getting-started'],
+    'an article (friendly address)' => ['knowledgebase/12/Setting-Up-Your-Account.html', [], 'support/kb/getting-started/first-steps'],
+    'a category (friendly address)' => ['knowledgebase/19/Getting-Started', [], 'support/kb/getting-started'],
+    'a category (index.php?rp=)' => ['index', ['rp' => '/knowledgebase/19/Getting-Started'], 'support/kb/getting-started'],
+    'a draft article' => ['knowledgebase.php', ['action' => 'displayarticle', 'id' => '13'], 'support/kb'],
+    'an article in a hidden category' => ['knowledgebase/14/Internal.html', [], 'support/kb'],
+    'a hidden category' => ['knowledgebase.php', ['action' => 'displaycat', 'catid' => '20'], 'support/kb'],
+    'an article not imported' => ['knowledgebase/99/Gone.html', [], 'support/kb'],
+    'a tag' => ['knowledgebase/tag/dns', [], 'support/kb'],
+    'the index' => ['knowledgebase', [], 'support/kb'],
+]);
+
+test('the friendly knowledge base addresses are answered, an article found with a 301', function (): void {
+    $links = whmcsLinks(signedIn: false);
+    $di = $links->getDi();
+    $url = new ClientFence\Url();
+    $url->setBaseUri('https://portal.example/');
+    $di['url'] = $url;
+    $di['request'] = Symfony\Component\HttpFoundation\Request::create('/knowledgebase/12/Setting-Up-Your-Account.html');
+    $app = new ClientFence\App();
+    $app->setDi($di);
+    $answer = function (string $uri) use ($app, $links): array {
+        $app->uri = $uri;
+        $response = $links->answer($app);
+
+        return [$response->getStatusCode(), $response->headers->get('Location')];
+    };
+
+    expect($answer('/knowledgebase/12/Setting-Up-Your-Account.html'))->toBe([301, 'https://portal.example/support/kb/getting-started/first-steps'])
+        ->and($answer('/knowledgebase/99/Gone.html'))->toBe([302, 'https://portal.example/support/kb']);
+});
 
 test('without a WHMCS import every link opens its list or home page', function (string $page, array $query, string $expected): void {
     expect(whmcsLinks(imported: false)->target($page, $query))->toBe($expected);
@@ -115,6 +164,6 @@ test('a Redirect entry for an index.php?rp= path wins; a switched-off one or ext
     expect($links->target('index', ['rp' => '/knowledgebase/12/setup.html']))->toBe($expected);
 })->with([
     'an entry' => [['redirect'], true, 'knowledgebase/12/setup.html'],
-    'a switched-off entry' => [['redirect'], false, 'support/kb'],
-    'the extension off' => [[], true, 'support/kb'],
+    'a switched-off entry' => [['redirect'], false, 'support/kb/getting-started/first-steps'],
+    'the extension off' => [[], true, 'support/kb/getting-started/first-steps'],
 ]);

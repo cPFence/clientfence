@@ -62,6 +62,7 @@ final class Migrations
         35 => 'm35CategoryOrderCycle',
         36 => 'm36CurrencyInStore',
         37 => 'm37PromoNewClients',
+        38 => 'm38TransactionClient',
     ];
 
     public static function latest(): int
@@ -606,6 +607,18 @@ final class Migrations
     {
         if (!isset($di['dbal']->createSchemaManager()->listTableColumns('promo')['new_clients_only'])) {
             $di['dbal']->executeStatement("ALTER TABLE `promo` ADD COLUMN `new_clients_only` tinyint(1) NOT NULL DEFAULT '0'");
+        }
+    }
+
+    /**
+     * 38 (CF-414): ClientFence core patch: transaction.client_id, the client of a payment without an invoice (an imported
+     * WHMCS payment whose invoice is gone); NULL: the payment's client is its invoice's.
+     */
+    private static function m38TransactionClient(\Pimple\Container $di): void
+    {
+        $schema = $di['dbal']->createSchemaManager();
+        if ($schema->tablesExist(['transaction']) && !isset($schema->listTableColumns('transaction')['client_id'])) {
+            $di['dbal']->executeStatement('ALTER TABLE `transaction` ADD COLUMN `client_id` bigint(20) DEFAULT NULL, ADD KEY `transaction_client_id_idx` (`client_id`)');
         }
     }
 }

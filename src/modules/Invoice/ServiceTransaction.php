@@ -315,15 +315,29 @@ class ServiceTransaction implements InjectionAwareInterface
             'note' => $row['note'],
             'created_at' => $row['created_at'],
             'updated_at' => $row['updated_at'],
+            // ClientFence core patch (CF-414): a payment without an invoice names its client (one moved onto an invoice keeps an old client_id).
+            'client_id' => $row['invoice_id'] === null ? ($row['client_id'] ?? null) : null,
+            'client_name' => $row['invoice_id'] === null ? (trim(($row['client_first_name'] ?? '') . ' ' . ($row['client_last_name'] ?? '')) ?: null) : null,
         ];
+    }
+
+    /** ClientFence core patch (CF-414): staff see the payments of their sites' invoices, one without an invoice by its client's site (ClientFence\Site::staffSql()); `m` the transaction, `i` its invoice. */
+    private function staffSiteSql(): ?string
+    {
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i');
+
+        return $site === null ? null : "((m.invoice_id IS NOT NULL AND {$site})"
+            . ' OR (m.invoice_id IS NULL AND EXISTS (SELECT 1 FROM client cf_c WHERE cf_c.id = m.client_id AND ' . \ClientFence\Site::staffSql($this->di, 'client', 'cf_c') . ')))';
     }
 
     public function getSearchQuery(array $data, bool $clientArea = false): array
     {
-        $sql = 'SELECT m.*, pg.name AS gateway
+        // ClientFence core patch (CF-414): the client of a payment without an invoice (transaction.client_id), for the staff list.
+        $sql = 'SELECT m.*, pg.name AS gateway, c.first_name AS client_first_name, c.last_name AS client_last_name
                 FROM transaction as m
                 LEFT JOIN invoice as i on m.invoice_id = i.id
                 LEFT JOIN pay_gateway as pg on m.gateway_id = pg.id
+                LEFT JOIN client as c on c.id = m.client_id
                 WHERE 1 ';
 
         $id = $data['id'] ?? null;
@@ -367,8 +381,12 @@ class ServiceTransaction implements InjectionAwareInterface
         }
 
         if ($client_id) {
-            $sql .= ' AND i.client_id = :client_id';
+            // ClientFence core patch (CF-414): staff also see the client's payments without an invoice; the client area does not.
+            $sql .= $clientArea ? ' AND i.client_id = :client_id' : ' AND (m.invoice_id IN (SELECT id FROM invoice WHERE client_id = :client_id) OR (m.invoice_id IS NULL AND m.client_id = :tx_client_id))';
             $params['client_id'] = $client_id;
+            if (!$clientArea) {
+                $params['tx_client_id'] = $client_id;
+            }
         }
 
         // ClientFence core patch: the client area of a site that keeps its records apart lists the payments of that site's invoices only (ClientFence\Site::recordScope()).
@@ -377,7 +395,7 @@ class ServiceTransaction implements InjectionAwareInterface
             $params += $scope[1];
         }
         // ClientFence core patch: staff see the payments of the invoices of their sites only (ClientFence\Site::staffSql()).
-        if (!$clientArea && ($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) !== null) {
+        if (!$clientArea && ($site = $this->staffSiteSql()) !== null) {
             $sql .= ' AND ' . $site;
         }
 
@@ -435,11 +453,12 @@ class ServiceTransaction implements InjectionAwareInterface
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN 0 ELSE m.amount END) AS total_in,
                     SUM(CASE WHEN m.type = 'refund' OR m.amount < 0 THEN ABS(m.amount) ELSE 0 END) AS total_out
                 FROM transaction as m
-                JOIN invoice as i on m.invoice_id = i.id
-                WHERE i.client_id = ? AND m.status = ?" . (($site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i')) === null ? '' : ' AND ' . $site) . '
+                LEFT JOIN invoice as i on m.invoice_id = i.id
+                WHERE (m.invoice_id IN (SELECT id FROM invoice WHERE client_id = ?) OR (m.invoice_id IS NULL AND m.client_id = ?)) AND m.status = ?" . (($site = $this->staffSiteSql()) === null ? '' : ' AND ' . $site) . '
                 GROUP BY cur
                 ORDER BY cur';
-        $rows = $this->di['db']->getAll($sql, [$clientId, \Model_Transaction::STATUS_PROCESSED]);
+        // ClientFence core patch (CF-414): with the client's payments without an invoice (transaction.client_id), as the list shows them.
+        $rows = $this->di['db']->getAll($sql, [$clientId, $clientId, \Model_Transaction::STATUS_PROCESSED]);
 
         return array_map(static fn (array $row): array => [
             'currency' => (string) $row['cur'],
@@ -452,7 +471,7 @@ class ServiceTransaction implements InjectionAwareInterface
     public function counter(): array
     {
         // ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\Site::staffSql()).
-        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'i');
+        $site = $this->staffSiteSql();
         $sql = 'SELECT m.status, count(m.id) as counter
             FROM transaction m' . ($site === null ? '' : ' LEFT JOIN invoice i ON i.id = m.invoice_id WHERE ' . $site) . '
             GROUP BY m.status';

@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
  * AppClient registers it after every module, extension page and Redirect entry, so one for the same path wins.
  * An invoice, service or ticket is found through the import's id map only for the signed-in client who owns it
  * (the pages that need it ask to sign in first, then come back); anything else opens the list or home page.
- * Always 302: staff may add a Redirect entry later.
+ * A knowledge base article or category is found through the id map for anyone (CF-412: knowledgebase.php?action=
+ * displayarticle&id=, ?action=displaycat&catid=, /knowledgebase/<id>/<slug>.html, /knowledgebase/<id>/<name> and the
+ * same as index.php?rp=): it moved for good, so 301. Everything else is 302: staff may add a Redirect entry later.
  */
 final class Links implements \ClientFence\InjectionAwareInterface
 {
@@ -53,6 +55,9 @@ final class Links implements \ClientFence\InjectionAwareInterface
         $links->setDi($di);
         if (isset(self::PAGES[$page])) {
             $app->get('/' . $page, 'answer', [], self::class);
+        } elseif ($page === 'knowledgebase') {
+            $app->get('/knowledgebase', 'answer', [], self::class);
+            $app->get('/knowledgebase/:path', 'answer', ['path' => '.+'], self::class);
         } elseif ($page === 'index' && $links->rp($di['request']->query->all()) !== null) {
             $app->get('/', 'answer', [], self::class);
         }
@@ -61,7 +66,9 @@ final class Links implements \ClientFence\InjectionAwareInterface
     public function answer(\ClientFence\App $app): Response
     {
         $page = trim((string) $app->uri, '/');
-        $response = $app->redirect($this->target($page === '' ? 'index' : $page, $this->di['request']->query->all()));
+        $target = $this->target($page === '' ? 'index' : $page, $this->di['request']->query->all());
+        // An imported knowledge base article or category (CF-412).
+        $response = str_starts_with($target, 'support/kb/') ? $app->permanentRedirect($target) : $app->redirect($target);
         // It can depend on who is signed in.
         $response->headers->set('Cache-Control', 'no-store');
 
@@ -72,6 +79,9 @@ final class Links implements \ClientFence\InjectionAwareInterface
     public function target(string $page, array $query): string
     {
         $q = static fn (string $key): string => is_string($query[$key] ?? null) ? $query[$key] : '';
+        if ($page === 'knowledgebase' || str_starts_with($page, 'knowledgebase/')) {
+            return $this->kbPath($page);
+        }
         if (in_array($page, ['clientarea.php', 'viewinvoice.php', 'viewticket.php'], true)) {
             $this->di['is_client_logged'];
         }
@@ -83,7 +93,7 @@ final class Links implements \ClientFence\InjectionAwareInterface
             'clientarea.php' => $this->clientArea(strtolower($q('action')), $q('id')),
             'cart.php' => in_array($q('a'), ['view', 'checkout'], true) ? 'cart' : 'order',
             'announcements.php' => $this->news(),
-            'knowledgebase.php' => $this->kb(),
+            'knowledgebase.php' => $q('catid') !== '' ? $this->kb('kbcategory', $q('catid')) : $this->kb('kbarticle', $q('id')),
             default => self::PAGES[$page] ?? '',
         };
     }
@@ -103,7 +113,7 @@ final class Links implements \ClientFence\InjectionAwareInterface
 
         return match ($path) {
             'news' => $this->news(),
-            'support/kb' => $this->kb(),
+            'support/kb' => $this->kbPath($rp),
             default => $path,
         };
     }
@@ -155,8 +165,33 @@ final class Links implements \ClientFence\InjectionAwareInterface
         return $this->di['mod_service']('extension')->isExtensionActive('mod', 'news') ? 'news' : '';
     }
 
-    private function kb(): string
+    /** A WHMCS knowledge base path: knowledgebase/<id>/<slug>.html is an article; knowledgebase/<id>[/<name>] a category. */
+    private function kbPath(string $path): string
     {
-        return $this->di['mod']('support')->getService()->kbEnabled() ? 'support/kb' : '';
+        if (preg_match('#^knowledgebase/(\d+)(?:/([^/]*))?/?$#D', $path, $m) !== 1) {
+            return $this->kb();
+        }
+
+        return $this->kb(str_ends_with($m[2] ?? '', '.html') ? 'kbarticle' : 'kbcategory', $m[1]);
+    }
+
+    /** The knowledge base page of an imported article or category ($entity, by its WHMCS id), else its index ('' when off). */
+    private function kb(string $entity = '', string $whmcsId = ''): string
+    {
+        if (!$this->di['mod']('support')->getService()->kbEnabled()) {
+            return '';
+        }
+        if ($entity === '' || preg_match('/^[1-9]\d{0,17}$/D', $whmcsId) !== 1) {
+            return 'support/kb';
+        }
+        // A draft article, or a category clients do not see (and its articles), is not shown to clients.
+        $row = $this->di['dbal']->fetchNumeric($entity === 'kbarticle'
+            ? "SELECT c.id, c.slug, a.slug FROM " . Map::TABLE . " m JOIN support_kb_article a ON a.id = m.target_id JOIN support_kb_article_category c ON c.id = a.kb_article_category_id WHERE m.source = ? AND m.entity = ? AND m.source_id = ? AND a.status = 'active'"
+            : 'SELECT c.id, c.slug FROM ' . Map::TABLE . ' m JOIN support_kb_article_category c ON c.id = m.target_id WHERE m.source = ? AND m.entity = ? AND m.source_id = ?', [Map::SOURCE, $entity, $whmcsId]);
+        if ($row === false || in_array((int) array_shift($row), \ClientFence\Mod\Support\HiddenKbCategories::notShown($this->di), true)) {
+            return 'support/kb';
+        }
+
+        return in_array('', array_map('strval', $row), true) ? 'support/kb' : 'support/kb/' . implode('/', $row);
     }
 }

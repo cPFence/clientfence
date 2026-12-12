@@ -89,7 +89,7 @@ function staffSites(array $refused = []): object
         }
     };
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT, first_name TEXT, last_name TEXT)');
     foreach (['client_order', 'invoice', 'support_ticket'] as $table) {
         $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)");
     }
@@ -767,7 +767,7 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     $world = staffSites();
     $world->di['em'] = $em = staffSitesEm($world->db);
     $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
-    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, currency TEXT, amount REAL, type TEXT, status TEXT)');
+    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, currency TEXT, amount REAL, type TEXT, status TEXT, client_id INTEGER)');
     $world->db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
     $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, rel_type TEXT, rel_id INTEGER)');
     $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');
@@ -775,6 +775,10 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     foreach ([1, 2] as $id) {
         $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id, status) VALUES (?, ?, ?)', [$id, $id, 'processed']);
         $world->db->insert('subscription', ['id' => $id, 'client_id' => $id + 4, 'rel_type' => 'invoice', 'rel_id' => $id]);
+    }
+    // Payments 3 (client 5, site B), 4 (client 6, the primary site) and 5 (no client) have no invoice (CF-414).
+    foreach ([3 => 5, 4 => 6, 5 => null] as $id => $client) {
+        $world->db->executeStatement('INSERT INTO "transaction" (id, client_id, status) VALUES (?, ?, ?)', [$id, $client, 'processed']);
     }
     // Subscriptions 3 (client 5, site B) and 4 (client 6, the primary site) were made by staff without an invoice.
     $world->db->insert('subscription', ['id' => 3, 'client_id' => 5]);
@@ -802,8 +806,8 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     });
     $transactions->counter();
 
-    expect($ids([str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params]))->toBe([1])
-        ->and($world->db->fetchAllKeyValue(str_replace('FROM transaction m', 'FROM "transaction" m', (string) $counted)))->toEqual(['processed' => 1])
+    expect($ids([str_replace('FROM transaction as m', 'FROM "transaction" as m', $sql), $params]))->toBe([3, 1])
+        ->and($world->db->fetchAllKeyValue(str_replace('FROM transaction m', 'FROM "transaction" m', (string) $counted)))->toEqual(['processed' => 2])
         ->and($ids($subscriptions->getSearchQuery([])))->toBe([3, 1])
         ->and(Site::filtered($world->di, Site::staffFilter($world->di, null), 'activity_client_email', $emails))->toBe([1]);
 });
@@ -931,7 +935,7 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
 test('the Orders page can list holds on the staff member’s sites only', function (): void {
     $world = staffSites();
     $world->di['em'] = staffSitesEm($world->db);
-    foreach (['first_name', 'last_name', 'email'] as $column) {
+    foreach (['email'] as $column) {
         $world->db->executeStatement("ALTER TABLE client ADD COLUMN {$column} TEXT");
     }
     $world->db->executeStatement('ALTER TABLE client_order ADD COLUMN title TEXT');
