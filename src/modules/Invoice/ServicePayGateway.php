@@ -13,11 +13,13 @@ namespace ClientFence\Mod\Invoice;
 
 use ClientFence\InformationException;
 use ClientFence\InjectionAwareInterface;
+use ClientFence\Mod\Clientfence\Branding;
 use ClientFence\SecretConfig;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Exception\DirectoryNotFoundException;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class ServicePayGateway implements InjectionAwareInterface
 {
@@ -27,6 +29,13 @@ class ServicePayGateway implements InjectionAwareInterface
      * this sentinel exists only for clients that can't send an empty string.
      */
     public const string CREDENTIAL_KEEP_SENTINEL = '__KEEP__';
+
+    /** ClientFence core patch (CF-464): the built-in icon of each shipped gateway, a file in public/gateways (used only when it is there). */
+    public const array DEFAULT_ICONS = [
+        'PayPalEmail' => 'paypal.svg', 'PayPalAutoPay' => 'paypal.svg', 'Stripe' => 'stripe.svg', 'Custom' => 'bank.svg',
+        'CustomConvert' => 'bank.svg', 'Mollie' => 'card.svg', 'GoCardless' => 'card.svg', 'PayU' => 'card.svg',
+        'PayTabs' => 'card.svg', 'CCAvenue' => 'card.svg', 'Eway' => 'card.svg',
+    ];
 
     protected ?\Pimple\Container $di = null;
 
@@ -199,6 +208,8 @@ class ServicePayGateway implements InjectionAwareInterface
             'allow_single' => $model->allow_single,
             'allow_recurrent' => $model->allow_recurrent,
             'accepted_currencies' => $this->getAcceptedCurrencies($model),
+            // ClientFence core patch (CF-464): the gateway's icon for the payment method lists (icon()).
+            'icon' => self::icon($this->di, $model),
         ];
 
         if ($identity instanceof \Model_Admin) {
@@ -238,7 +249,7 @@ class ServicePayGateway implements InjectionAwareInterface
             'id' => $model->id, 'code' => $model->gateway, 'title' => $model->name, 'enabled' => $model->enabled, 'test_mode' => $model->test_mode,
             // Shown as they are, so saving the form keeps them.
             'allow_single' => $model->allow_single, 'allow_recurrent' => $model->allow_recurrent, 'supports_one_time_payments' => true, 'supports_subscriptions' => true,
-            'accepted_currencies' => $this->getAcceptedCurrencies($model), 'config' => [], 'secret_fields' => [], 'form' => [], 'description' => '',
+            'accepted_currencies' => $this->getAcceptedCurrencies($model), 'icon' => self::icon($this->di, $model), 'config' => [], 'secret_fields' => [], 'form' => [], 'description' => '',
             'callback' => $this->getCallbackUrl($model), 'unavailable' => $reason,
             'unpaid_invoices' => (int) $this->di['em']->getConnection()->fetchOne('SELECT COUNT(*) FROM invoice WHERE gateway_id = ? AND status = ?', [$model->id, \Model_Invoice::STATUS_UNPAID]),
         ];
@@ -290,6 +301,10 @@ class ServicePayGateway implements InjectionAwareInterface
         $new->config = $model->config;
         $new->position = $this->lastPosition();
         $newId = $this->di['db']->store($new);
+        // ClientFence core patch (CF-464): the copy keeps the uploaded icon.
+        if ($icon = self::iconFile((int) $model->id)) {
+            (new Filesystem())->copy(Path::join(PATH_ROOT, $icon), Path::join(PATH_ROOT, preg_replace('/gateway-\d+\./', 'gateway-' . $newId . '.', $icon)));
+        }
         $this->di['logger']->info('Copied payment gateway #%s - %s', $newId, $model->gateway);
 
         return $newId;
@@ -450,6 +465,8 @@ class ServicePayGateway implements InjectionAwareInterface
         $db->executeStatement('DELETE FROM pay_gateway_product WHERE pay_gateway_id = :id', ['id' => $id]);
 
         $this->di['db']->trash($model);
+        // ClientFence core patch (CF-464): the gateway's uploaded icon goes with it.
+        self::removeIcon($id);
         $this->di['logger']->info('Removed payment gateway %s', $id);
 
         return true;
@@ -615,6 +632,60 @@ class ServicePayGateway implements InjectionAwareInterface
         $allowed = self::invoiceCategoryGateways($di, $invoice);
         if ($allowed !== null && !in_array($gatewayId, $allowed, true)) {
             throw new InformationException(__trans('Payment method not found'), null, 813);
+        }
+    }
+
+    /**
+     * ClientFence core patch (CF-464): the URL of a gateway's icon: the one staff uploaded (iconFile()), else its built-in one
+     * (DEFAULT_ICONS, by adapter code), else null (the themes show its letter mark).
+     */
+    public static function icon(\Pimple\Container $di, \Model_PayGateway $gateway): ?string
+    {
+        $base = \ClientFence\Site::current($di)->url;
+        $custom = self::iconFile((int) $gateway->id);
+        if ($custom !== null) {
+            // A new upload keeps the same name: its time makes browsers and proxies fetch it again.
+            return $base . $custom . '?v=' . (int) filemtime(Path::join(PATH_ROOT, $custom));
+        }
+        $default = self::DEFAULT_ICONS[(string) $gateway->gateway] ?? null;
+
+        return $default !== null && (new Filesystem())->exists(Path::join(PATH_ROOT, 'public', 'gateways', $default)) ? $base . 'public/gateways/' . $default : null;
+    }
+
+    /** ClientFence core patch (CF-464): the icon staff uploaded for gateway $id (Branding::DIR/gateway-<id>.svg or .png), or null. */
+    public static function iconFile(int $id): ?string
+    {
+        foreach (['svg', 'png'] as $extension) {
+            $path = Branding::DIR . '/gateway-' . $id . '.' . $extension;
+            if ($id > 0 && (new Filesystem())->exists(Path::join(PATH_ROOT, $path))) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * ClientFence core patch (CF-464): saves an uploaded icon for the gateway (PNG, JPEG, GIF or WebP up to 512 × 512, or SVG
+     * cleaned as the company logo is: Branding::store()) and returns its URL. A refused file keeps the icon there was.
+     */
+    public function saveIcon(\Model_PayGateway $gateway, ?UploadedFile $file): ?string
+    {
+        $id = (int) $gateway->id;
+        $path = Branding::store($file, 'gateway-' . $id, true, 512, 512);
+        // An SVG replaces a PNG and the other way round.
+        (new Filesystem())->remove(Path::join(PATH_ROOT, Branding::DIR, 'gateway-' . $id . (str_ends_with($path, '.svg') ? '.png' : '.svg')));
+        $this->di['logger']->info('Updated the icon of payment gateway %s', $id);
+        clearstatcache();
+
+        return self::icon($this->di, $gateway);
+    }
+
+    /** ClientFence core patch (CF-464): removes the uploaded icon of gateway $id, so its built-in one (or letter mark) shows. */
+    public static function removeIcon(int $id): void
+    {
+        if ($id > 0) {
+            (new Filesystem())->remove([Path::join(PATH_ROOT, Branding::DIR, 'gateway-' . $id . '.svg'), Path::join(PATH_ROOT, Branding::DIR, 'gateway-' . $id . '.png')]);
         }
     }
 

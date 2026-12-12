@@ -12946,5 +12946,21 @@
     {
         "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
         "done": "ClientFence core patch (CF-463): no second line when the signature starts with its own"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch (CF-464): the gateway's uploaded icon goes with it."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch (CF-464): uploads the icon clients see for a payment gateway"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_gateway.html.twig",
+        "done": "ClientFence core patch (CF-464): the icon upload zone's style and script."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_gateways.html.twig",
+        "done": "ClientFence core patch (CF-464): the gateway's icon (uploaded, else built in) on its tile."
     }
 ]

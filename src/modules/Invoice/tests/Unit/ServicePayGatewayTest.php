@@ -159,6 +159,7 @@ test('converts to api array', function (): void {
         'allow_single' => null,
         'allow_recurrent' => null,
         'accepted_currencies' => [],
+        'icon' => null,
         'supports_one_time_payments' => false,
         'supports_subscriptions' => false,
         'config' => [],

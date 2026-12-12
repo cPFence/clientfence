@@ -26,7 +26,12 @@
                 data-title="{{ m.title|trans }}" data-manual="{{ m.manual ? 1 : 0 }}" data-code="{{ m.code }}"
                 {% if m.quote %}data-rate="{{ m.quote.rate }}" data-quote-currency="{{ m.quote.currency }}"{% endif %}
                 {% if context == 'checkout' %}data-fee-percent="{{ m.fee_terms.percent|default(0) }}" data-fee-fixed="{{ m.fee_terms.fixed|default(0) }}" data-fee-taxable="{{ m.fee_terms.taxable|default(false) ? 1 : 0 }}"{% endif %}>
-            <span class="bf-pay-mark bf-tone-{{ m.tone }}" aria-hidden="true">{{ m.mark }}</span>
+            {# The gateway's icon (uploaded, else built in; CF-464) on a white square, else its two letters. #}
+            {% if m.icon|default(null) %}
+                <span class="bf-pay-mark bf-pay-icon" aria-hidden="true"><img src="{{ m.icon }}" alt="" loading="lazy"></span>
+            {% else %}
+                <span class="bf-pay-mark bf-tone-{{ m.tone }}" aria-hidden="true">{{ m.mark }}</span>
+            {% endif %}
             <span class="bf-pay-text"><strong>{{ m.title|trans }}</strong><span>{{ note }}</span>
                 {# ClientFence: the method's gateway fee (GatewayFees.php); Add funds pays none. #}
                 {% if context == 'checkout' %}

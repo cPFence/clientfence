@@ -239,6 +239,8 @@
 
 .cf-drop.is-dark .cf-drop-preview { background: #0c2738; border-color: #0c2738; }
 .cf-drop.is-icon .cf-drop-preview { width: 3.75rem; }
+/* A payment gateway icon shows on the white square clients see it on (CF-464). */
+.cf-drop.is-white .cf-drop-preview { background: #fff; }
 .cf-drop-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .cf-drop-empty { width: 1.5rem; height: 1.5rem; color: var(--tblr-secondary, #8b95a1); }
 .cf-drop-text { display: grid; gap: .125rem; flex: 1 1 14rem; min-width: 0; font-size: .8125rem; }

@@ -107,7 +107,12 @@
                                     <td>
                                         {# ClientFence core patch: a card tile beside the title, the code as a chip (CF-135 redesign). #}
                                         <a class="cf-tile-link" href='{{ "invoice/gateway/#{gateway.id}"|url }}'>
+                                            {# ClientFence core patch (CF-464): the gateway's icon (uploaded, else built in) on its tile. #}
+                                            {% if gateway.icon|default(null) %}
+                                            <span class="cf-avatar cf-avatar-sm cf-tile cf-tile-icon" aria-hidden="true"><img src="{{ gateway.icon }}" alt=""></span>
+                                            {% else %}
                                             <span class="cf-avatar cf-avatar-sm cf-tile" aria-hidden="true"><svg class="icon"><use href="#credit-card" /></svg></span>
+                                            {% endif %}
                                             <span>{{ gateway.title }}</span>
                                             {# ClientFence core patch: why a gateway is unavailable (its adapter is missing). #}
                                             {% if gateway.unavailable is defined %}<small class="d-block text-danger">{{ gateway.unavailable }}</small>{% endif %}

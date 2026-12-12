@@ -331,6 +331,19 @@ final class Branding
         if (!isset(self::ASSETS[$kind])) {
             throw new InformationException('Unknown image.');
         }
+        $asset = self::ASSETS[$kind];
+        $path = self::store($file, str_replace('_', '-', $kind) . '-' . bin2hex(random_bytes(8)), $asset['svg'], $asset['width'], $asset['height'], $kind === 'icon');
+        self::setAsset($di, $kind, $path);
+
+        return \ClientFence\Site::current($di)->url . $path;
+    }
+
+    /**
+     * Checks and saves an uploaded image as DIR/$name.svg (a sanitised SVG, when $svg allows it) or DIR/$name.png (re-encoded
+     * to fit $width × $height) and returns that path. Also used for the payment gateway icons (Invoice ServicePayGateway).
+     */
+    public static function store(?UploadedFile $file, string $name, bool $svg, int $width, int $height, bool $square = false): string
+    {
         if (!$file instanceof UploadedFile || !$file->isValid()) {
             throw new InformationException('Choose an image to upload.');
         }
@@ -338,24 +351,22 @@ final class Branding
             throw new InformationException('The image is larger than 2 MB.');
         }
         $data = (string) file_get_contents($file->getPathname());
-        $asset = self::ASSETS[$kind];
         // An SVG is known by its content (markup), never by the file name or type the browser sends.
-        if ($asset['svg'] && str_starts_with(ltrim($data, "\xEF\xBB\xBF \t\r\n"), '<')) {
+        if ($svg && str_starts_with(ltrim($data, "\xEF\xBB\xBF \t\r\n"), '<')) {
             $data = self::sanitizeSvg($data);
             $extension = 'svg';
         } else {
-            $data = self::toPng($data, $asset['width'], $asset['height'], $kind === 'icon');
+            $data = self::toPng($data, $width, $height, $square);
             $extension = 'png';
         }
 
         self::ensureDir();
-        $path = self::DIR . '/' . str_replace('_', '-', $kind) . '-' . bin2hex(random_bytes(8)) . '.' . $extension;
+        $path = self::DIR . '/' . $name . '.' . $extension;
         if (file_put_contents(PATH_ROOT . '/' . $path, $data) === false) {
             throw new InformationException('The image could not be saved: check that :dir is writable.', [':dir' => self::DIR]);
         }
-        self::setAsset($di, $kind, $path);
 
-        return \ClientFence\Site::current($di)->url . $path;
+        return $path;
     }
 
     public static function restoreAsset(\Pimple\Container $di, string $kind): ?string

@@ -1290,6 +1290,9 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-tile .icon { width: 18px; height: 18px; }
 .cf-avatar-lg.cf-tile .icon { width: 30px; height: 30px; }
 .cf-tile-link { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+/* A payment gateway's icon on a white tile in both themes, as clients see it (CF-464). */
+.cf-tile.cf-tile-icon { padding: 4px; background: #fff; border: 1px solid var(--bf-line); }
+.cf-tile-icon img { width: 100%; height: 100%; object-fit: contain; }
 .cf-tile-link:hover { text-decoration: none; }
 .cf-tile-link:hover > span:last-child { text-decoration: underline; }
 .cf-priority { width: 64px; margin-inline: auto; text-align: center; font-variant-numeric: tabular-nums; }

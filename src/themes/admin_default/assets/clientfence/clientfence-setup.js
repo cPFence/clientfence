@@ -13,11 +13,15 @@ const post = (endpoint, data) => new Promise((resolve, reject) => {
 // Logo upload zones ([data-cf-drop], mod_clientfence_brand_drops.html.twig) inside `scope`; the
 // messages are data-text-* on the zones. Each upload saves its setting through
 // clientfence/setup_brand_asset, Restore default (after a confirmation) through
-// clientfence/setup_brand_asset_restore. Progress and errors show inside the zone.
+// clientfence/setup_brand_asset_restore. Progress and errors show inside the zone. The payment gateway
+// icon (mod_invoice_gateway.html.twig) names its own calls and parameter in data-upload, data-restore and data-param.
 function bindDrops(scope, uploaded = () => {}) {
   const drops = scope.querySelector('.cf-drops');
   if (!drops) return;
   const text = (name) => drops.dataset[name] || '';
+  const uploadCall = drops.dataset.upload || 'clientfence/setup_brand_asset';
+  const restoreCall = drops.dataset.restore || 'clientfence/setup_brand_asset_restore';
+  const param = drops.dataset.param || 'kind';
   drops.querySelectorAll('[data-cf-drop]').forEach((drop) => {
     const input = drop.querySelector('input[type="file"]');
     const img = drop.querySelector('[data-cf-drop-img]');
@@ -76,13 +80,13 @@ function bindDrops(scope, uploaded = () => {}) {
       if ((svg || file.type) && !accepted.includes(svg ? 'image/svg+xml' : file.type)) { say(drop.dataset.textNotImage, true); return; }
       if (file.size > 2 * 1024 * 1024) { say(text('textTooBig'), true); return; }
       const data = new FormData();
-      data.append('kind', kind);
+      data.append(param, kind);
       data.append('file', file);
-      save('clientfence/setup_brand_asset', data, true).finally(() => { input.value = ''; });
+      save(uploadCall, data, true).finally(() => { input.value = ''; });
     }
 
     function restore() {
-      const go = () => save('clientfence/setup_brand_asset_restore', { kind }, false);
+      const go = () => save(restoreCall, { [param]: kind }, false);
       if (typeof window.Modals?.create !== 'function') { if (window.confirm(drop.dataset.textRestoreBody)) go(); return; }
       // The modal puts its texts into HTML.
       const html = (value) => { const el = document.createElement('span'); el.textContent = value; return el.innerHTML; };
@@ -122,7 +126,7 @@ function bindDrops(scope, uploaded = () => {}) {
   }));
 }
 
-// System → Settings shows the same upload zones.
+// System → Settings and a payment gateway's page show the same upload zones.
 const settingsDrops = document.querySelector('[data-cf-brand-drops]');
 if (settingsDrops) bindDrops(settingsDrops);
 

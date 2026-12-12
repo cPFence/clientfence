@@ -45,7 +45,7 @@ class Receipts
 
     /**
      * The payment methods a client can use for an amount, as the theme shows them, in the order
-     * set on Payment Gateways (GitHub #43). Each has a two-letter mark and a colour (tone 0-4) for its card, and manual methods
+     * set on Payment Gateways (GitHub #43). Each has a two-letter mark and a colour (tone 0-4) for its card (or an icon URL), and manual methods
      * that show the amount in another currency (CustomConvert, in the currency set on it) carry that quote and its rate.
      * single and recurrent: whether the method takes a one-time payment and, for a subscribable
      * invoice, a subscription (the theme's "one-time or subscription" choice). receipt: whether a manual method
@@ -104,6 +104,8 @@ class Receipts
                 'converts' => $manual && method_exists($class, 'convertedAmount'),
                 'quote' => $quote,
                 'mark' => self::paymentMark((string) $gateway->name),
+                // The gateway's icon (uploaded, else built in), shown instead of the mark; null when it has none (CF-464).
+                'icon' => ServicePayGateway::icon($di, $gateway),
                 'single' => (bool) $gateway->allow_single,
                 'recurrent' => $subscribable && (bool) $gateway->allow_recurrent,
                 'fee' => $fee,

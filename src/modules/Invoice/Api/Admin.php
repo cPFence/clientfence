@@ -1051,6 +1051,33 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * ClientFence core patch (CF-464): uploads the icon clients see for a payment gateway (multipart "file"; PNG, JPEG, GIF,
+     * WebP or SVG). Returns its URL.
+     */
+    #[RequiredParams(['id' => 'Gateway ID was not passed'])]
+    public function gateway_icon_upload($data): array
+    {
+        $this->checkPermissions('invoice', 'manage_gateways');
+
+        $model = $this->getDi()['db']->getExistingModelById('PayGateway', $data['id'], 'Gateway not found');
+
+        return ['url' => $this->getDi()['mod_service']('Invoice', 'PayGateway')->saveIcon($model, $this->getDi()['request']->files->get('file'))];
+    }
+
+    /** ClientFence core patch (CF-464): removes a gateway's uploaded icon; returns the URL of the icon shown instead (built in), or null. */
+    #[RequiredParams(['id' => 'Gateway ID was not passed'])]
+    public function gateway_icon_remove($data): array
+    {
+        $this->checkPermissions('invoice', 'manage_gateways');
+
+        $model = $this->getDi()['db']->getExistingModelById('PayGateway', $data['id'], 'Gateway not found');
+        \ClientFence\Mod\Invoice\ServicePayGateway::removeIcon((int) $model->id);
+        $this->getDi()['logger']->info('Removed the icon of payment gateway %s', $model->id);
+
+        return ['url' => \ClientFence\Mod\Invoice\ServicePayGateway::icon($this->getDi(), $model)];
+    }
+
+    /**
      * Remove payment gateway from system.
      *
      * @return bool

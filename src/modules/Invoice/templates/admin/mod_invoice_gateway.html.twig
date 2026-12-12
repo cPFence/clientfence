@@ -282,8 +282,55 @@
                 {% endblock %}
             {% endembed %}
         </form>
+
+        {# ClientFence core patch (CF-464): the gateway's icon for the client payment lists, saved at once (gateway_icon_upload,
+           gateway_icon_remove); the upload zone of the company logo (clientfence-setup.js). #}
+        {% set icon_custom = '/uploads/brand/gateway-' in gateway.icon|default('') %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title mb-3">{{ 'Icon'|trans }}</h5>
+                <div class="cf-brand-drops" data-cf-brand-drops>
+                <div class="cf-drops" data-upload="invoice/gateway_icon_upload" data-restore="invoice/gateway_icon_remove" data-param="id"
+                     data-text-saved="{{ 'Saved'|trans }}"
+                     data-text-uploading="{{ 'Uploading…'|trans }}"
+                     data-text-restoring="{{ 'Removing…'|trans }}"
+                     data-text-too-big="{{ 'The image is larger than 2 MB.'|trans }}"
+                     data-text-restore="{{ 'Remove'|trans }}">
+                    <div class="cf-drop is-icon is-white" data-cf-drop="{{ gateway.id }}"
+                         data-text-not-image="{{ 'Upload a PNG, JPEG, GIF, WebP or SVG image.'|trans }}"
+                         data-text-restore-body="{{ 'The uploaded icon is removed and the default shows again.'|trans }}">
+                        <input type="file" id="cf-drop-gateway-file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg" hidden>
+                        <div class="cf-drop-preview">
+                            <img alt="" data-cf-drop-img{% if gateway.icon %} src="{{ gateway.icon }}"{% else %} hidden{% endif %}>
+                            <svg class="icon cf-drop-empty" aria-hidden="true"{% if gateway.icon %} hidden{% endif %}><use href="#credit-card" /></svg>
+                        </div>
+                        <div class="cf-drop-text">
+                            <div class="cf-drop-title">
+                                <strong id="cf-drop-gateway-title">{{ 'Icon'|trans }}</strong>
+                                <span class="badge bg-secondary-lt" data-cf-drop-default{% if icon_custom %} hidden{% endif %}>{{ 'Default'|trans }}</span>
+                            </div>
+                            <span>{{ 'Clients see it beside this payment method when they pay. Square images look best.'|trans }}</span>
+                            <span class="cf-drop-rules">{{ 'PNG, JPEG, GIF, WebP or SVG, up to 2 MB.'|trans }}</span>
+                            <span class="cf-drop-msg" data-cf-drop-msg aria-live="polite"></span>
+                        </div>
+                        <div class="cf-drop-actions">
+                            <button class="btn btn-sm btn-outline-primary" type="button" id="cf-drop-gateway-upload" data-cf-drop-upload aria-labelledby="cf-drop-gateway-upload cf-drop-gateway-title">{{ 'Upload'|trans }}</button>
+                            <button class="btn btn-sm btn-ghost-secondary" type="button" id="cf-drop-gateway-remove" data-cf-drop-restore aria-labelledby="cf-drop-gateway-remove cf-drop-gateway-title"{% if not icon_custom %} disabled{% endif %}>{{ 'Remove'|trans }}</button>
+                        </div>
+                        <div class="cf-drop-bar" aria-hidden="true"><span></span></div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block head %}
+    {# ClientFence core patch (CF-464): the icon upload zone's style and script. #}
+    <link rel="stylesheet" href="{{ 'clientfence/clientfence-setup.css'|asset_url }}?v={{ include('partial_clientfence_asset_version.html.twig')|trim }}">
+    <script nonce="{{ csp_nonce }}" type="module" src="{{ 'clientfence/clientfence-setup.js'|asset_url }}?v={{ include('partial_clientfence_asset_version.html.twig')|trim }}"></script>
 {% endblock %}
 
 {% block js %}
