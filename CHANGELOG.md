@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.0.68-beta.7 (2026-12-12)
+
+An icon for each payment method, with built-in ones for the included gateways, a card security box for PayTabs and eWAY, code blocks in the editor, Dismiss all in the bells, and fixes for service emails, staying signed in, tickets and the WHMCS import. Guide: [Payment gateways](https://clientfence.com/docs/clients-and-billing/payment-gateways/#payment-method-icons).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 stays the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Payment method icons:** clients see an icon beside each payment method on the invoice page, at checkout and on **Add Funds**, and staff see it in the gateway list. PayPal, Stripe, the bank transfer gateways and the card gateways have built-in icons; upload your own image in the **Icon** box on a gateway's page, and **Remove** brings the built-in one back. A copied gateway keeps its icon. Guide: [Payment gateways](https://clientfence.com/docs/clients-and-billing/payment-gateways/#payment-method-icons).
+- **Card security box:** under the PayTabs and eWAY payment button, clients see that the card is typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept. Set the provider's security page link and the card marks (Visa, Mastercard, American Express, Apple Pay) on the gateway's page. Guide: [Payment gateways](https://clientfence.com/docs/clients-and-billing/payment-gateways/#card-security-box).
+- **Code blocks:** the staff text editor has a code block button; typing ``` starts a code block, and text pasted between ``` lines becomes one. Code blocks show dark on the ticket page, in knowledge base articles and in emails.
+- **Dismiss all** next to **Mark all read** in the staff and client area bells.
+- **Import from WHMCS:** brings over the staff's own email templates in the default language. A template switched off in WHMCS comes over switched off, and so does one that needs a look first (a field ClientFence does not fill, or attachments or copy recipients, which are not brought over); the import warns about those. Guide: [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/).
+
+### Changed
+
+- **Emails:** an uploaded logo for dark backgrounds (not an SVG) sits straight on the email's dark top band, without the white card, when no logo for emails is set. Guide: [Company and branding](https://clientfence.com/docs/getting-started/company-and-branding/).
+- **Invoices:** a licence renewal line shows the licence's server IPs.
+- **Emails to clients:** order and ticket emails are built from what the client sees, so staff notes and staff-only order form fields never reach them.
+- **Apache:** requests for `.phar`, `.phtml` and `.pht` files get the 404 page, like `.php` ([#136](https://github.com/cPFence/clientfence/pull/136)). Guide: [Nginx](https://clientfence.com/docs/getting-started/nginx/).
+
+### Fixed
+
+- A client who paid a renewal online got no renewal or reactivation email. A suspended service paid online now sends one reactivation email with the new due date.
+- The help desk auto-reply to a client's new ticket was not emailed.
+- With a session lifespan longer than 24 minutes, staff and clients were still signed out after about 24 minutes without a page load. The setting now applies, also when the first page after signing in is a file download.
+- An old WHMCS knowledge base link follows a redirect added for its article or category ID, whatever form the link has. Guide: [Redirect](https://clientfence.com/docs/extensions/redirect/).
+- With another item in the cart, a store link's promo code applies when the client selects **Apply** and confirms emptying the cart; before, Apply stopped at an empty order question.
+- An order's Active Support Tickets count opens the order's ticket list, so an on-hold ticket no longer gives an empty list, and is a plain count for staff who may not view tickets.
+- A ticket search keeps the order or client the ticket list was opened for.
+- The ticket reply box no longer shows a second line above a signature that starts with its own line (signatures brought from WHMCS).
+- A client who cancelled on PayTabs', eWAY's or Mollie's page while saving a card got an error page; they now go back to where they started (Payment methods, or the order they were placing) with a message.
+
 ## 1.0.68-beta.6 (2026-12-12)
 
 A knowledge base for signed-in clients only, the domain renewal reminder as a staff email, a System Health script check that a single page view cannot trigger, and fixes for checkout, ticket replies, the Pro install and the WHMCS import. Guide: [Knowledge base](https://clientfence.com/docs/support/knowledge-base/).
