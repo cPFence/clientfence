@@ -24,8 +24,10 @@ use Symfony\Component\Filesystem\Filesystem;
  *
  * The install: the licence check, then the release info, the core version and ionCube Loader checks, the download, its
  * SHA-256 and Ed25519 signature, then under the core update lock (Update::performUpdate()) a backup of the
- * database and of the module folders, the module files named in pro.json, and each module switched on through
- * the extension manager (its database steps run). Any error puts the backup back.
+ * database and of the module folders, the module files named in pro.json, then through the extension manager the
+ * modules to switch on or upgrade (installLocked()): a first install switches on only those pro.json lists in
+ * default_on, an update upgrades only those that are on; the others get their files and stay off until staff switch
+ * them on (the Pro page's Modules list). Any error puts the backup back.
  *
  * CLIENTFENCE_PRO_SERVER overrides the licensing server's address (the dev site's stand-in).
  */
@@ -276,11 +278,17 @@ class Pro
             $page = is_string($manifest['admin_page'] ?? null) && preg_match('#\A[a-z0-9_-]+(/[a-z0-9_-]+)*\z#', $manifest['admin_page']) === 1
                 && $extension->isExtensionActive('mod', strtolower($name)) ? $manifest['admin_page']
                 : (is_file($this->root . '/modules/' . $name . '/templates/admin/mod_' . strtolower($name) . '_settings.html.twig') ? 'extension/settings/' . strtolower($name) : null);
+            $on = $version !== null && $extension->isExtensionActive('mod', strtolower($name));
+            // A module switched off has no working staff page (its API answers "not activated"): its guide instead.
+            $page = $on ? $page : null;
             $modules[] = [
+                'id' => strtolower($name),
                 'name' => is_array($manifest) && is_string($manifest['name'] ?? null) ? $manifest['name'] : $name,
+                // Switched on (the Modules list's state and its Switch on / Switch off, through the extension API).
+                'on' => $on,
                 'version' => $version,
                 'available' => $newer ? (string) $available[$name] : null,
-                'page' => $version !== null ? $page : null,
+                'page' => $page,
                 'open' => ($manifest['admin_page_label'] ?? null) === 'open',
                 // A module set up per product has no page of its own: its guide (project_url) instead.
                 'guide' => $version !== null && $page === null && is_string($manifest['project_url'] ?? null) && str_starts_with($manifest['project_url'], 'https://') ? $manifest['project_url'] : null,
@@ -320,7 +328,7 @@ class Pro
                 ['name' => __trans('ionCube Loader'), 'ok' => version_compare($loader ?? '0', self::LOADER_MIN, '>='), 'detail' => $loader !== null
                     ? __trans('Version :version loaded; :min or newer is needed for PHP :php.', [':version' => $loader, ':min' => self::LOADER_MIN, ':php' => $php])
                     : __trans('Not loaded; :min or newer is needed for PHP :php.', [':min' => self::LOADER_MIN, ':php' => $php])],
-                ['name' => __trans('PHP bcmath extension'), 'ok' => extension_loaded('bcmath'), 'detail' => __trans('Needed by Usage billing, which the install switches on with the other modules.')],
+                ['name' => __trans('PHP bcmath extension'), 'ok' => extension_loaded('bcmath'), 'detail' => __trans('Needed by Usage billing.')],
             ],
         ];
     }
@@ -466,7 +474,7 @@ class Pro
         if (!extension_loaded('sodium')) {
             throw new InformationException('Install the PHP sodium extension, then try again.');
         }
-        // Step 5 switches on every module, and Usage billing refuses to without bcmath, which rolled the whole install back.
+        // Usage billing refuses to switch on or upgrade without bcmath, which rolled the whole install back at step 5.
         if (!extension_loaded('bcmath')) {
             throw new InformationException('Install the PHP bcmath extension, then try again.');
         }
@@ -493,10 +501,16 @@ class Pro
             if (!sodium_crypto_sign_verify_detached((string) base64_decode($info['signature'], true), $info['sha256'], $public)) {
                 throw new InformationException('The signature of the downloaded archive is not valid, so nothing was changed.');
             }
-            $modules = $this->modulesOf($file);
+            [$modules, $defaultOn] = $this->modulesOf($file);
+            // A first install switches on only the pack's default_on modules; an update upgrades the modules that are on,
+            // and one staff switched off, or new in this pack, gets its files only and stays off.
+            $extension = $this->di['mod_service']('extension');
+            $fresh = (array) ($this->state()['installed']['modules'] ?? []) === [];
+            $on = array_values(array_filter(array_keys($modules), fn (string $name): bool => $extension->isExtensionActive('mod', strtolower($name))
+                || ($fresh && in_array($name, $defaultOn, true))));
 
             $this->progress(4);
-            $this->apply($file, $modules, $info['version']);
+            $this->apply($file, $modules, $info['version'], $on);
         } finally {
             @unlink($file);
         }
@@ -511,9 +525,10 @@ class Pro
     }
 
     /**
-     * The modules pro.json names, each with its files in the archive.
+     * The modules pro.json names, each with its files in the archive, and those of them its default_on lists (none
+     * when it has no default_on: a first install then switches on nothing, staff choose on the Pro page).
      *
-     * @return array<string, list<string>>
+     * @return array{0: array<string, list<string>>, 1: list<string>}
      */
     private function modulesOf(string $file): array
     {
@@ -548,19 +563,22 @@ class Pro
                 }
             }
 
-            return $modules;
+            $defaultOn = is_array($meta) && is_array($meta['default_on'] ?? null) ? $meta['default_on'] : [];
+
+            return [$modules, array_values(array_filter(array_keys($modules), fn (string $name): bool => in_array($name, $defaultOn, true)))];
         } finally {
             $zip->close();
         }
     }
 
     /**
-     * Backup, files, switch on; every error puts the backup back. Under the core update's lock file, so the site
-     * answers "updating" meanwhile and no request saves anything the rollback would erase.
+     * Backup, files, switch on or upgrade the modules in $on; every error puts the backup back. Under the core update's
+     * lock file, so the site answers "updating" meanwhile and no request saves anything the rollback would erase.
      *
      * @param array<string, list<string>> $modules
+     * @param list<string>                $on
      */
-    private function apply(string $file, array $modules, string $version): void
+    private function apply(string $file, array $modules, string $version, array $on): void
     {
         $lockFile = $this->root . '/' . \ClientFence\Update::LOCK_FILENAME;
         // Update::LOCK_STALE_SECONDS: a lock left by a killed run.
@@ -605,7 +623,7 @@ class Pro
                 $this->progress(5);
                 $this->resetOpcache();
                 $database = true;
-                foreach (array_keys($modules) as $name) {
+                foreach ($on as $name) {
                     $this->activate($name);
                 }
             } catch (\Throwable $e) {

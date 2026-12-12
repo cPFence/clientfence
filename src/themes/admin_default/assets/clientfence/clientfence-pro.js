@@ -58,7 +58,8 @@ async function install(key, buttons) {
     pause.hidden = true;
     show(6);
     card.querySelector('[data-cf-pro-done]').hidden = false;
-    setTimeout(() => window.location.reload(), 2000);
+    // Time to read the done line (a first install says which modules stay off).
+    setTimeout(() => window.location.reload(), 6000);
   } catch (e) {
     clearInterval(timer);
     ended = true;

@@ -51,6 +51,7 @@ final class ProTestInstaller extends Pro
         if ($name === $this->failOn) {
             throw new RuntimeException('activation failed');
         }
+        $this->di['mod_service']('extension')->on[] = strtolower($name);
     }
 }
 
@@ -76,7 +77,7 @@ final class ProTestWorld
         $pair = sodium_crypto_sign_keypair();
         $this->secret = sodium_crypto_sign_secretkey($pair);
         $this->pack([
-            'pro.json' => json_encode(['version' => '1.0.3', 'min_core' => '1.0.0', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3']]),
+            'pro.json' => json_encode(['version' => '1.0.3', 'min_core' => '1.0.0', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3'], 'default_on' => ['Foo', 'Bar']]),
             'modules/Foo/manifest.json' => '{"name": "Foo", "version": "1.0.3"}',
             'modules/Foo/Service.php' => 'new foo',
             'modules/Bar/manifest.json' => '{"name": "Bar", "version": "1.0.3"}',
@@ -116,11 +117,12 @@ final class ProTestWorld
             }
         };
         $extension = new class {
-            public array $off = [];
+            /** The modules switched on (ProTestInstaller::activate() adds to it). */
+            public array $on = [];
 
             public function isExtensionActive(string $type, string $mod): bool
             {
-                return !in_array($mod, $this->off, true);
+                return in_array($mod, $this->on, true);
             }
 
             public function isCoreModule(string $mod): bool
@@ -349,6 +351,44 @@ test('an install writes only the modules pro.json names and switches each on', f
         ->and(array_column($world->pro->view()['modules'], 'version', 'name'))->toBe(['Foo' => '1.0.3', 'Bar' => '1.0.3']);
 });
 
+test('a first install switches on only the modules the pack marks default_on; the others get their files and stay off', function (?array $defaultOn, array $calls, array $on): void {
+    $world = $this->world;
+    $meta = ['version' => '1.0.3', 'min_core' => '1.0.0', 'modules' => ['Alpha' => '1.0.3', 'Beta' => '1.0.3', 'Gamma' => '1.0.3']];
+    $world->pack(['pro.json' => json_encode($meta + ($defaultOn === null ? [] : ['default_on' => $defaultOn])),
+        'modules/Alpha/manifest.json' => '{"name": "Alpha", "version": "1.0.3"}',
+        'modules/Beta/manifest.json' => '{"name": "Beta", "version": "1.0.3"}',
+        'modules/Gamma/manifest.json' => '{"name": "Gamma", "version": "1.0.3"}']);
+    $world->pro->saveKey('KEY-123');
+
+    expect($world->pro->install()['modules'])->toBe(['Alpha', 'Beta', 'Gamma'])
+        ->and($world->pro->calls)->toBe(['dump', ...$calls])
+        ->and(is_file($world->root . '/site/modules/Beta/manifest.json'))->toBeTrue()
+        // The page also lists the release on offer (Foo and Bar, not installed here).
+        ->and(array_column($world->pro->view()['modules'], 'on', 'name'))->toMatchArray($on);
+})->with([
+    'default_on' => [['Alpha', 'Gamma', 'Other', ['Beta']], ['activate Alpha', 'activate Gamma'], ['Alpha' => true, 'Beta' => false, 'Gamma' => true]],
+    'no default_on (an older pack)' => [null, [], ['Alpha' => false, 'Beta' => false, 'Gamma' => false]],
+]);
+
+test('an update upgrades the modules that are on, and leaves off a module staff switched off or one new in the pack', function (): void {
+    $world = $this->world;
+    $world->pro->saveKey('KEY-123');
+    $world->pro->install();
+    // Staff switched Bar off.
+    $world->di['mod_service']('extension')->on = ['foo'];
+    $world->pro->calls = [];
+    $world->pack(['pro.json' => json_encode(['version' => '1.0.4', 'min_core' => '1.0.0', 'modules' => ['Foo' => '1.0.4', 'Bar' => '1.0.4', 'Baz' => '1.0.4'], 'default_on' => ['Foo', 'Bar', 'Baz']]),
+        'modules/Foo/manifest.json' => '{"name": "Foo", "version": "1.0.4"}',
+        'modules/Bar/manifest.json' => '{"name": "Bar", "version": "1.0.4"}',
+        'modules/Baz/manifest.json' => '{"name": "Baz", "version": "1.0.4"}']);
+
+    expect($world->pro->install()['modules'])->toBe(['Foo', 'Bar', 'Baz'])
+        ->and($world->pro->calls)->toBe(['dump', 'activate Foo'])
+        ->and(file_get_contents($world->root . '/site/modules/Bar/manifest.json'))->toContain('1.0.4')
+        ->and(is_file($world->root . '/site/modules/Baz/manifest.json'))->toBeTrue()
+        ->and(array_column($world->pro->view()['modules'], 'on', 'name'))->toBe(['Foo' => true, 'Bar' => false, 'Baz' => false]);
+});
+
 test('the page shows whether the ionCube Loader meets the minimum before the install', function (?string $loader, bool $ok, string $detail): void {
     $world = $this->world;
     $world->pro->loader = $loader;
@@ -362,9 +402,9 @@ test('the page shows whether the ionCube Loader meets the minimum before the ins
 
 test('each installed module links to the staff page its manifest names, else to its settings page, else to its guide', function (string $manifest, bool $settings, ?string $page, bool $open, ?string $guide = null, bool $off = false): void {
     $world = $this->world;
-    $world->di['mod_service']('extension')->off = $off ? ['foo'] : [];
     $world->pro->saveKey('KEY-123');
     $world->pro->install();
+    $world->di['mod_service']('extension')->on = $off ? ['bar'] : ['foo', 'bar'];
     file_put_contents($world->root . '/site/modules/Foo/manifest.json', $manifest);
     if ($settings) {
         mkdir($world->root . '/site/modules/Foo/templates/admin', 0o755, true);
@@ -375,7 +415,7 @@ test('each installed module links to the staff page its manifest names, else to 
         ->and($world->pro->view()['modules'][1])->toMatchArray(['name' => 'Bar', 'page' => null]);
 })->with([
     'named page, Open' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/list_2", "admin_page_label": "open"}', true, 'foo/list_2', true],
-    'named page, module switched off' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/list_2"}', true, 'extension/settings/foo', false, null, true],
+    'module switched off, its guide' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "foo/list_2", "project_url": "https://example.com/docs/foo/"}', true, null, false, 'https://example.com/docs/foo/', true],
     'no field, settings page' => ['{"name": "Foo", "version": "1.0.3"}', true, 'extension/settings/foo', false],
     'no field, no settings page' => ['{"name": "Foo", "version": "1.0.3"}', false, null, false],
     'leading slash' => ['{"name": "Foo", "version": "1.0.3", "admin_page": "/foo"}', false, null, false],
