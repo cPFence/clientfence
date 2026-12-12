@@ -413,7 +413,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             || method_exists($productService->getProductModuleService($product), 'validateCustomForm')) {
             return;
         }
-        foreach (self::orderFormFields($di, $product) as $field) {
+        foreach (self::orderFormFields($di, (int) $product->getFormId()) as $field) {
             // CF-426: a staff-only field (hidden) is not asked of the client, and its value never comes from the cart.
             if (!empty($field['hidden'])) {
                 continue;
@@ -435,16 +435,17 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
     }
 
     /**
-     * CF-426: the names of the product's staff-only order form fields (Form Builder "hidden", as the WHMCS
+     * CF-426: the names of an order form's staff-only fields (Form Builder "hidden", as the WHMCS
      * import sets for "Admin Only" fields), which a client's cart never sets (Product\Service::
-     * prepareCartProductConfig()). Never an order key (ORDER_KEYS), so a field name cannot drop one.
+     * prepareCartProductConfig()) and a client never reads back (CF-439, Order\Service::withAudience()).
+     * Never an order key (ORDER_KEYS), so a field name cannot drop one.
      *
      * @return list<string>
      */
-    public static function staffFormKeys(\Pimple\Container $di, \ClientFence\Mod\Product\Entity\Product $product): array
+    public static function staffFormKeys(\Pimple\Container $di, int $formId): array
     {
         $keys = [];
-        foreach (self::orderFormFields($di, $product) as $field) {
+        foreach (self::orderFormFields($di, $formId) as $field) {
             $name = (string) ($field['name'] ?? '');
             if (!empty($field['hidden']) && $name !== '' && !in_array(strtolower($name), self::ORDER_KEYS, true)) {
                 $keys[] = $name;
@@ -466,7 +467,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
         $productConfig = json_decode($product->getConfig() ?? '', true);
         $productConfig = is_array($productConfig) ? $productConfig : [];
         $keys = [];
-        foreach (self::orderFormFields($di, $product) as $field) {
+        foreach (self::orderFormFields($di, (int) $product->getFormId()) as $field) {
             $name = (string) ($field['name'] ?? '');
             if (preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name) !== 1
                 || in_array(strtolower($name), self::ORDER_KEYS, true)
@@ -485,11 +486,10 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
     }
 
     /**
-     * The fields of the product's order form (Form Builder), or [] when it has none.
+     * The fields of an order form (Form Builder), or [] when there is none.
      */
-    private static function orderFormFields(\Pimple\Container $di, \ClientFence\Mod\Product\Entity\Product $product): array
+    private static function orderFormFields(\Pimple\Container $di, int $formId): array
     {
-        $formId = (int) $product->getFormId();
         if ($formId <= 0) {
             return [];
         }

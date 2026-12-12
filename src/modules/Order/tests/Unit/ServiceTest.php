@@ -146,10 +146,11 @@ test('batch order serialization does not expose admin-only client details', func
     }
 });
 
-test('order serialization exposes provisioning passwords and "Already set up" values only to staff', function (string $who): void {
-    $config = ['password' => 'hosting-secret', 'domain' => 'example.test', 'import_fields' => 'form answer', '_import_fields' => ['api_key' => 'staff-entered']];
+// CF-439: and the answers to the order form's staff-only fields (Form Builder "hidden").
+test('order serialization exposes provisioning passwords, "Already set up" values and staff-only form answers only to staff', function (string $who): void {
+    $config = ['password' => 'hosting-secret', 'domain' => 'example.test', 'import_fields' => 'form answer', '_import_fields' => ['api_key' => 'staff-entered'], 'reseller_ref' => 'staff answer'];
     $row = [
-        'id' => 11, 'client_id' => 7, 'product_id' => 3, 'title' => 'Hosting',
+        'id' => 11, 'client_id' => 7, 'product_id' => 3, 'form_id' => 5, 'title' => 'Hosting',
         'config' => json_encode($config), 'price' => 10, 'quantity' => 1,
     ];
     $order = createEntity(Order::class, $row);
@@ -181,10 +182,13 @@ test('order serialization exposes provisioning passwords and "Already set up" va
     $productService = Mockery::mock(ClientFence\Mod\Product\Service::class);
     $productService->shouldReceive('getProductPluginById')->andReturn(null);
     $productService->shouldReceive('getProductPluginMap')->andReturn([]);
+    $formbuilderService = Mockery::mock(ClientFence\Mod\Formbuilder\Service::class);
+    $formbuilderService->shouldReceive('getForm')->with(5)->andReturn(['fields' => [['name' => 'import_fields', 'hidden' => 0], ['name' => 'reseller_ref', 'hidden' => 1]]]);
     $di['mod_service'] = $di->protect(fn (string $name) => match ($name) {
         'client' => $clientService,
         'support' => $supportService,
         'product' => $productService,
+        'formbuilder' => $formbuilderService,
     });
 
     $service = new Service();
@@ -194,6 +198,25 @@ test('order serialization exposes provisioning passwords and "Already set up" va
     expect($service->toApiArray($order, true, $identity)['config'])->toBe($expected)
         ->and($service->getBatchForApi([11], $identity)[0]['config'])->toBe($expected);
 })->with(['client', 'admin entity', 'staff session']);
+
+test('a custom service\'s copy of the order config hides staff-only form answers from the client only (CF-439)', function (bool $client): void {
+    $order = createEntity(Order::class, ['id' => 11, 'service_type' => 'custom', 'form_id' => 5]);
+    $customService = Mockery::mock(ClientFence\Mod\Servicecustom\Service::class);
+    $customService->shouldReceive('toApiArray')->andReturn(['id' => 3, 'client_id' => 7, 'plan' => 'Gold', 'reseller_ref' => 'staff answer']);
+    $formbuilderService = Mockery::mock(ClientFence\Mod\Formbuilder\Service::class);
+    $formbuilderService->shouldReceive('getForm')->with(5)->andReturn(['fields' => [['name' => 'reseller_ref', 'hidden' => 1]]]);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name) => $name === 'formbuilder' ? $formbuilderService : $customService);
+
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getOrderService')->with($order)->andReturn(createEntity(ClientFence\Mod\Servicecustom\Entity\ServiceCustom::class));
+    $service->setDi($di);
+    $identity = $client ? createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7]) : createEntity(ClientFence\Mod\Staff\Entity\Admin::class);
+
+    expect($service->getOrderServiceData($order, $identity))->toBe($client
+        ? ['id' => 3, 'client_id' => 7, 'plan' => 'Gold']
+        : ['id' => 3, 'client_id' => 7, 'plan' => 'Gold', 'reseller_ref' => 'staff answer']);
+})->with(['client' => true, 'staff' => false]);
 
 test('batch client serialization excludes admin-only fields on the real path', function (): void {
     $client = createEntity(ClientFence\Mod\Client\Entity\Client::class);

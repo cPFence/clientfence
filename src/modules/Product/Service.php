@@ -443,7 +443,7 @@ class Service implements InjectionAwareInterface
         if (!$staff) {
             unset($config['import'], $config['_start_date'], $config['_import_fields']);
             // ClientFence core patch (CF-426): nor do staff-only order form fields (Form Builder "hidden"), whatever the product type.
-            $config = array_diff_key($config, array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, $product)));
+            $config = array_diff_key($config, array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, (int) $product->getFormId())));
         }
 
         // Strip client-supplied keys the product-type service hasn't declared

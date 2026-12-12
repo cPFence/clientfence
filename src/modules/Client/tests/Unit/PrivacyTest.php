@@ -18,7 +18,7 @@ function privacyDb(): Connection
     $custom = implode(', ', array_map(fn (int $i): string => "custom_$i TEXT", range(1, 20)));
     foreach ([
         "CREATE TABLE client (id INTEGER PRIMARY KEY, aid TEXT, email TEXT, billing_email TEXT, pass TEXT, salt TEXT, status TEXT, email_approved INTEGER, first_name TEXT, last_name TEXT, gender TEXT, birthday TEXT, phone_cc TEXT, phone TEXT, company TEXT, company_vat TEXT, company_number TEXT, address_1 TEXT, address_2 TEXT, city TEXT, state TEXT, postcode TEXT, country TEXT, notes TEXT, ip TEXT, api_token TEXT, referred_by TEXT, auth_type TEXT, $custom, updated_at TEXT)",
-        'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, period TEXT, quantity INTEGER, price REAL, discount REAL, currency TEXT, config TEXT, notes TEXT, created_at TEXT, activated_at TEXT, expires_at TEXT, suspended_at TEXT, canceled_at TEXT)',
+        'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, period TEXT, quantity INTEGER, price REAL, discount REAL, currency TEXT, form_id INTEGER, config TEXT, notes TEXT, created_at TEXT, activated_at TEXT, expires_at TEXT, suspended_at TEXT, canceled_at TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, serie TEXT, nr TEXT, currency TEXT, status TEXT, notes TEXT, buyer_first_name TEXT, buyer_last_name TEXT, buyer_company TEXT, buyer_company_vat TEXT, buyer_company_number TEXT, buyer_address TEXT, buyer_city TEXT, buyer_state TEXT, buyer_country TEXT, buyer_zip TEXT, buyer_phone TEXT, buyer_phone_cc TEXT, buyer_email TEXT, buyer_custom TEXT, taxname TEXT, taxrate REAL, tax_adjust REAL DEFAULT 0, due_at TEXT, paid_at TEXT, created_at TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, title TEXT, period TEXT, quantity INTEGER, unit TEXT, price REAL, taxed INTEGER, created_at TEXT)',
         'CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT, amount REAL, currency TEXT, type TEXT, status TEXT, ip TEXT, ipn TEXT, output TEXT, created_at TEXT)',
@@ -139,6 +139,18 @@ test('client privacy exports remove private order config keys', function (): voi
     $data = Privacy::export(privacyDi($db), 7);
 
     expect($data['orders'][0]['config'])->toBe('{"import_fields":"form answer","domain":"example.test","details":{}}');
+});
+
+test('client privacy exports leave out the answers to staff-only order form fields (CF-439)', function (): void {
+    $db = privacyDb();
+    $db->update('client_order', ['form_id' => 5, 'config' => '{"plan":"Gold","reseller_ref":"staff answer"}'], ['id' => 1]);
+    $formbuilder = Mockery::mock(ClientFence\Mod\Formbuilder\Service::class);
+    $formbuilder->shouldReceive('getForm')->with(5)->andReturn(['fields' => [['name' => 'plan', 'hidden' => 0], ['name' => 'reseller_ref', 'hidden' => 1]]]);
+    $di = privacyDi($db);
+    $di['mod_service'] = $di->protect(fn (string $name) => $formbuilder);
+
+    expect(Privacy::export($di, 7)['orders'][0]['config'])->toBe('{"plan":"Gold"}')
+        ->and(Privacy::export($di, 7, true)['orders'][0]['config'])->toBe('{"plan":"Gold","reseller_ref":"staff answer"}');
 });
 
 test('the export has the sign-in details and the authorized user, not the session id', function (): void {

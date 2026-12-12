@@ -2658,6 +2658,8 @@ class Service implements InjectionAwareInterface
         if ($identity instanceof ClientEntity || $identity instanceof \Model_Client) {
             unset($data['notes']);
             $data['meta'] = array_diff_key($data['meta'] ?? [], array_flip(self::STAFF_ONLY_META));
+            // ClientFence core patch (CF-439): nor the answers to the order form's staff-only fields.
+            $data['config'] = array_diff_key($data['config'] ?? [], array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, (int) ($data['form_id'] ?? 0))));
 
             return $data;
         }
@@ -3150,7 +3152,19 @@ class Service implements InjectionAwareInterface
             return null;
         }
 
-        return $srepo->toApiArray($service, true, $identity);
+        $data = $srepo->toApiArray($service, true, $identity);
+        // ClientFence core patch (CF-439): custom and API key services keep a copy of the order config; a client
+        // never reads the answers to its order form's staff-only fields there either (withAudience()).
+        if (($identity instanceof ClientEntity || $identity instanceof \Model_Client) && in_array($serviceType, ['custom', 'apikey'], true)) {
+            $staff = array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, (int) $this->orderFormId($order)));
+            if ($serviceType === 'custom') {
+                $data = array_diff_key($data, $staff);
+            } else {
+                $data['config'] = array_diff_key($data['config'] ?? [], $staff);
+            }
+        }
+
+        return $data;
     }
 
     public function getTotal(Order|\Model_ClientOrder $model): float

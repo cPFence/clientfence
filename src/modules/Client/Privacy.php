@@ -91,7 +91,7 @@ final class Privacy
             'marketing_email' => self::optedOut($db, $clientId) ? 'off' : 'on',
             'authorized_users' => self::rows($db, 'SELECT u.email, u.first_name, u.last_name, a.permissions, a.owner, a.created_at, a.last_login_at FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE a.client_id = ?', [$clientId]),
             'contacts' => self::rows($db, 'SELECT first_name, last_name, company, email, phone_cc, phone, address_1, address_2, city, state, postcode, country, tax_id, emails, created_at FROM ' . Contacts::TABLE . ' WHERE client_id = ? ORDER BY id', [$clientId]),
-            'orders' => self::rows($db, 'SELECT id, title, status, period, quantity, price, discount, currency, config, created_at, activated_at, expires_at, suspended_at, canceled_at FROM client_order WHERE client_id = ? ORDER BY id', [$clientId]),
+            'orders' => self::rows($db, 'SELECT id, title, status, period, quantity, price, discount, currency, form_id, config, created_at, activated_at, expires_at, suspended_at, canceled_at FROM client_order WHERE client_id = ? ORDER BY id', [$clientId]),
             'domains' => self::rows($db, 'SELECT sld, tld, ns1, ns2, ns3, ns4, ns5, period, privacy, contact_email, contact_company, contact_first_name, contact_last_name, contact_address1, contact_address2, contact_city, contact_state, contact_postcode, contact_country, contact_phone_cc, contact_phone, registered_at, expires_at FROM service_domain WHERE client_id = ?', [$clientId]),
             'invoices' => self::rows($db, 'SELECT id, serie, nr, currency, status, buyer_first_name, buyer_last_name, buyer_company, buyer_company_vat, buyer_company_number, buyer_address, buyer_city, buyer_state, buyer_country, buyer_zip, buyer_phone, buyer_phone_cc, buyer_email, buyer_custom, taxname, taxrate, due_at, paid_at, created_at FROM invoice WHERE client_id = ? ORDER BY id', [$clientId]),
             'invoice_items' => self::rows($db, 'SELECT invoice_id, title, period, quantity, unit, price, taxed, created_at FROM invoice_item WHERE invoice_id IN (' . $in($invoiceIds) . ') ORDER BY id'),
@@ -116,11 +116,14 @@ final class Privacy
             $data['notes'] = Notes::getList($di, $clientId);
             $data['files'] = Files::getList($di, $clientId);
         } else {
-            // Provisioning passwords and staff-entered import values are private.
+            // Provisioning passwords, staff-entered import values and staff-only order form answers (CF-439) are private.
             foreach ($data['orders'] as $i => $order) {
                 $config = json_decode($order['config'] ?? '');
                 if ($config instanceof \stdClass) {
                     unset($config->password, $config->_import_fields);
+                    foreach (\ClientFence\Mod\Clientfence\Service::staffFormKeys($di, (int) $order['form_id']) as $key) {
+                        unset($config->{$key});
+                    }
                     $data['orders'][$i]['config'] = json_encode($config);
                 }
             }
