@@ -247,6 +247,15 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
     }
 
+    /**
+     * ClientFence core patch (CF-456): staff ticket emails go to the client, so their data is the client's view (help desk
+     * name in its language, as the opened email); the staff identity also failed in the client's request (autoresponder).
+     */
+    private static function emailIdentity(\Pimple\Container $di, SupportTicket $ticket): ?\Model_Client
+    {
+        return $ticket->isGuestTicket() ? null : $di['db']->getExistingModelById('Client', (int) $ticket->getClientId(), 'Client not found');
+    }
+
     public static function onAfterAdminOpenTicket(\ClientFence\Event $event): void
     {
         $di = $event->getDi();
@@ -258,7 +267,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
-            $identity = $di['loggedin_admin'];
+            $identity = self::emailIdentity($di, $ticketObj);
             $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
 
             $email = [];
@@ -284,8 +293,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $params = $event->getParameters();
 
         try {
-            $identity = $di['loggedin_admin'];
             $ticketObj = $supportService->getTicketById((int) $params['id']);
+            $identity = self::emailIdentity($di, $ticketObj);
             $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
 
             $email = [];
@@ -314,7 +323,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
-            $identity = $di['loggedin_admin'];
+            $identity = self::emailIdentity($di, $ticketObj);
             $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
 
             $email = [];

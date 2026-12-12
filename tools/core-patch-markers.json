@@ -12910,5 +12910,17 @@
     {
         "file": "modules/Invoice/ServiceTransaction.php",
         "done": "ClientFence core patch (CF-414): the edit form sends an empty invoice for a payment without one (imported from WHMCS)."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-456): order emails go to the client, so their data is what the client may see"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-456): a paid renewal runs right after this unsuspension and sends this email"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch (CF-456): staff ticket emails go to the client, so their data is the client's view"
     }
 ]

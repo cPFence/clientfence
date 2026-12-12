@@ -80,6 +80,9 @@ class Service implements InjectionAwareInterface
 
     protected ?\Pimple\Container $di = null;
 
+    /** ClientFence core patch (CF-456): orders unsuspended for the paid renewal that runs next (onAfterAdminOrderUnsuspend). */
+    private static array $reactivatedForRenewal = [];
+
     public function setDi(\Pimple\Container $di): void
     {
         $this->di = $di;
@@ -358,6 +361,15 @@ class Service implements InjectionAwareInterface
         return $order;
     }
 
+    /**
+     * ClientFence core patch (CF-456): order emails go to the client, so their data is what the client may see
+     * (withAudience()); the staff identity also failed in a client's request (paying a suspended service's invoice).
+     */
+    private static function emailIdentity(\Pimple\Container $di, Order $order): ?ClientEntity
+    {
+        return $di['em']->getRepository(ClientEntity::class)->find((int) $order->getClientId());
+    }
+
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
@@ -367,8 +379,9 @@ class Service implements InjectionAwareInterface
 
         try {
             $order = self::getOrderForEmail($di, $order_id);
-            $s = $service->getOrderServiceData($order);
-            $orderArr = $service->toApiArray($order, true);
+            $identity = self::emailIdentity($di, $order);
+            $s = $service->getOrderServiceData($order, $identity);
+            $orderArr = $service->toApiArray($order, true, $identity);
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {
                 $s['server']['ip'] = $di['mod_service']('servicehosting')->websiteIp((int) $order->getServiceId()) ?? $s['server']['ip'];
@@ -396,15 +409,19 @@ class Service implements InjectionAwareInterface
         $di = $event->getDi();
         $orderService = $di['mod_service']('order');
 
+        // ClientFence core patch (CF-456): an order unsuspended for this renewal gets its reactivation email now, with the new due date.
+        $reactivated = isset(self::$reactivatedForRenewal[(int) $order_id]);
+        unset(self::$reactivatedForRenewal[(int) $order_id]);
+
         try {
             $order = self::getOrderForEmail($di, $order_id);
-            $identity = $di['loggedin_admin'] ?? null;
+            $identity = self::emailIdentity($di, $order);
             $service = $orderService->getOrderServiceData($order, $identity);
             $orderArr = $orderService->toApiArray($order, true, $identity);
 
             $email = [];
             $email['to_client'] = $orderArr['client']['id'];
-            $email['code'] = sprintf('mod_service%s_renewed', $orderArr['service_type']);
+            $email['code'] = sprintf('mod_service%s_%s', $orderArr['service_type'], $reactivated ? 'unsuspended' : 'renewed');
             $email['service'] = $service;
             $email['order'] = $orderArr;
 
@@ -424,7 +441,7 @@ class Service implements InjectionAwareInterface
 
         try {
             $order = self::getOrderForEmail($di, $order_id);
-            $identity = $di['loggedin_admin'] ?? null;
+            $identity = self::emailIdentity($di, $order);
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
@@ -454,8 +471,15 @@ class Service implements InjectionAwareInterface
         $service = $di['mod_service']('order');
 
         try {
+            // ClientFence core patch (CF-456): a paid renewal runs right after this unsuspension and sends this email
+            // with the new due date (onAfterAdminOrderRenew); sent now, it showed the old one.
+            if ($service->paidRenewalLineId((int) $order_id) !== null) {
+                self::$reactivatedForRenewal[(int) $order_id] = true;
+
+                return;
+            }
             $order = self::getOrderForEmail($di, $order_id);
-            $identity = $di['loggedin_admin'] ?? null;
+            $identity = self::emailIdentity($di, $order);
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
@@ -481,7 +505,7 @@ class Service implements InjectionAwareInterface
 
         try {
             $order = self::getOrderForEmail($di, $order_id);
-            $identity = $di['loggedin_admin'] ?? null;
+            $identity = self::emailIdentity($di, $order);
             $orderArr = $service->toApiArray($order, true, $identity);
 
             if ((string) ($orderArr['reason'] ?? '') !== '') {
@@ -509,7 +533,7 @@ class Service implements InjectionAwareInterface
 
         try {
             $order = self::getOrderForEmail($di, $order_id);
-            $identity = $di['loggedin_admin'] ?? null;
+            $identity = self::emailIdentity($di, $order);
             $s = $service->getOrderServiceData($order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
@@ -2002,14 +2026,11 @@ class Service implements InjectionAwareInterface
      */
     public function applyPaidRenewal(int $orderId): bool
     {
-        $itemId = $this->di['dbal']->fetchOne(
-            'SELECT ii.id FROM invoice_item ii JOIN invoice i ON i.id = ii.invoice_id WHERE ii.type = ? AND ii.rel_id = ? AND ii.task = ? AND ii.status IN (?, ?) AND i.status = ? ORDER BY ii.id LIMIT 1',
-            [\Model_InvoiceItem::TYPE_ORDER, (string) $orderId, \Model_InvoiceItem::TASK_RENEW, \Model_InvoiceItem::STATUS_PENDING_SETUP, \Model_InvoiceItem::STATUS_FAILED, \Model_Invoice::STATUS_PAID],
-        );
-        if ($itemId === false || $itemId === null) {
+        $itemId = $this->paidRenewalLineId($orderId);
+        if ($itemId === null) {
             return false;
         }
-        $item = $this->di['db']->getExistingModelById('InvoiceItem', (int) $itemId);
+        $item = $this->di['db']->getExistingModelById('InvoiceItem', $itemId);
         $item->attempts = 0;
         $this->di['mod_service']('Invoice', 'InvoiceItem')->executeTask($item);
         if ($item->status !== \Model_InvoiceItem::STATUS_EXECUTED) {
@@ -2017,6 +2038,17 @@ class Service implements InjectionAwareInterface
         }
 
         return true;
+    }
+
+    /** ClientFence core patch: the order's paid renewal line that has not run yet, or null (CF-456: also read by the unsuspension email). */
+    protected function paidRenewalLineId(int $orderId): ?int
+    {
+        $itemId = $this->di['dbal']->fetchOne(
+            'SELECT ii.id FROM invoice_item ii JOIN invoice i ON i.id = ii.invoice_id WHERE ii.type = ? AND ii.rel_id = ? AND ii.task = ? AND ii.status IN (?, ?) AND i.status = ? ORDER BY ii.id LIMIT 1',
+            [\Model_InvoiceItem::TYPE_ORDER, (string) $orderId, \Model_InvoiceItem::TASK_RENEW, \Model_InvoiceItem::STATUS_PENDING_SETUP, \Model_InvoiceItem::STATUS_FAILED, \Model_Invoice::STATUS_PAID],
+        );
+
+        return $itemId === false || $itemId === null ? null : (int) $itemId;
     }
 
     public function renewOrder(Order|\Model_ClientOrder $order): bool

@@ -259,7 +259,7 @@ test('onAfterAdminOrderActivate reads the refreshed service id for the activatio
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('getOrderServiceData')->once()
-        ->with(Mockery::on(fn (Order $order): bool => $order->getServiceId() === 42))->andReturn([]);
+        ->with(Mockery::on(fn (Order $order): bool => $order->getServiceId() === 42), Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn([]);
     $serviceMock->shouldReceive('toApiArray')->atLeast()->once()->andReturn($orderArr);
 
     $admin = createEntity(ClientFence\Mod\Staff\Entity\Admin::class);
@@ -406,7 +406,7 @@ test('onAfterAdminOrderRenew fires template', function (): void {
     $serviceMock->onAfterAdminOrderRenew($eventMock);
 });
 
-test('onAfterAdminOrderRenew fires template without an admin session', function (): void {
+test('onAfterAdminOrderRenew fires template as the order client without an admin session', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -429,8 +429,8 @@ test('onAfterAdminOrderRenew fires template without an admin session', function 
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, null)->andReturn([]);
-    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, null)->andReturn($orderArr);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn([]);
+    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn($orderArr);
 
     $di = container();
     $di['em']->getRepository(Order::class)->shouldReceive('find')->once()->with(1)->andReturn($order);
@@ -531,7 +531,7 @@ test('onAfterAdminOrderSuspend fires template', function (): void {
     $serviceMock->onAfterAdminOrderSuspend($eventMock);
 });
 
-test('onAfterAdminOrderSuspend fires template without an admin session', function (): void {
+test('onAfterAdminOrderSuspend fires template as the order client without an admin session', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -554,8 +554,8 @@ test('onAfterAdminOrderSuspend fires template without an admin session', functio
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, null)->andReturn([]);
-    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, null)->andReturn($orderArr);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn([]);
+    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn($orderArr);
 
     $di = container();
     $di['em']->getRepository(Order::class)->shouldReceive('find')->once()->with(1)->andReturn($order);
@@ -656,7 +656,7 @@ test('onAfterAdminOrderUnsuspend fires template', function (): void {
     $serviceMock->onAfterAdminOrderUnsuspend($eventMock);
 });
 
-test('onAfterAdminOrderUnsuspend fires template without an admin session', function (): void {
+test('onAfterAdminOrderUnsuspend fires template as the order client without an admin session', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -679,8 +679,8 @@ test('onAfterAdminOrderUnsuspend fires template without an admin session', funct
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, null)->andReturn([]);
-    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, null)->andReturn($orderArr);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn([]);
+    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn($orderArr);
 
     $di = container();
     $di['em']->getRepository(Order::class)->shouldReceive('find')->once()->with(1)->andReturn($order);
@@ -780,7 +780,7 @@ test('onAfterAdminOrderCancel fires template', function (): void {
     $serviceMock->onAfterAdminOrderCancel($eventMock);
 });
 
-test('onAfterAdminOrderCancel fires template without an admin session', function (): void {
+test('onAfterAdminOrderCancel fires template as the order client without an admin session', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -802,7 +802,7 @@ test('onAfterAdminOrderCancel fires template without an admin session', function
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, null)->andReturn($orderArr);
+    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn($orderArr);
 
     $di = container();
     $di['em']->getRepository(Order::class)->shouldReceive('find')->once()->with(1)->andReturn($order);
@@ -902,7 +902,7 @@ test('onAfterAdminOrderUncancel fires template', function (): void {
     $serviceMock->onAfterAdminOrderUncancel($eventMock);
 });
 
-test('onAfterAdminOrderUncancel fires template without an admin session', function (): void {
+test('onAfterAdminOrderUncancel fires template as the order client without an admin session', function (): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
@@ -925,8 +925,8 @@ test('onAfterAdminOrderUncancel fires template without an admin session', functi
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, null)->andReturn([]);
-    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, null)->andReturn($orderArr);
+    $serviceMock->shouldReceive('getOrderServiceData')->once()->with($order, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn([]);
+    $serviceMock->shouldReceive('toApiArray')->once()->with($order, true, Mockery::type(ClientFence\Mod\Client\Entity\Client::class))->andReturn($orderArr);
 
     $di = container();
     $di['em']->getRepository(Order::class)->shouldReceive('find')->once()->with(1)->andReturn($order);
