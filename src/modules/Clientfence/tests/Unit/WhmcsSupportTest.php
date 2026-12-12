@@ -264,6 +264,36 @@ test('departments become help desks with their ids, hidden ones hidden, mailboxe
         ->not->toContain('mailbox-secret');
 });
 
+test('a WHMCS 9 mailbox keeps its password when its encrypted sign-in setting says plain, not OAuth', function (): void {
+    $source = whmcsSupportSource();
+    $cipher = Cipher::withKey(WHMCS_SUPPORT_KEY);
+    $source->update('tblticketdepartments', ['mail_auth_config' => $cipher->encrypt('{"service_provider":"","auth_type":"plain","oauth2_client_id":""}', 'iv-plain'), 'password' => $cipher->encrypt('billing-secret', 'iv-pass')], ['id' => 3]);
+    $source->update('tblticketdepartments', ['mail_auth_config' => $cipher->encrypt('{"service_provider":"google","auth_type":"oauth2"}', 'iv-oauth')], ['id' => 2]);
+    $target = whmcsSupportTarget();
+    $support = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
+
+    expect($target->fetchAllKeyValue('SELECT helpdesk_id, password FROM support_helpdesk_mail ORDER BY helpdesk_id'))->toBe([2 => '', 3 => 'enc:billing-secret']);
+    $warnings = implode("\n", $support->warnings());
+    expect($warnings)->toContain('Help desk "Abuse": WHMCS signed in to its mailbox with OAuth')
+        ->not->toContain('Help desk "Billing": WHMCS signed in to its mailbox with OAuth');
+});
+
+test('help desk names, ticket subjects and article titles WHMCS kept HTML-escaped come over as text; messages do not change (CF-409)', function (): void {
+    $source = whmcsSupportSource();
+    $source->update('tblticketdepartments', ['name' => 'Sales &amp; Billing'], ['id' => 1]);
+    $source->update('tbltickets', ['title' => 'Can&#039;t log in &amp; more', 'message' => 'Tom &amp; Jerry'], ['id' => 5]);
+    $source->update('tbltickets', ['title' => 'Down &amp; out'], ['id' => 8]);
+    $source->update('tblknowledgebase', ['title' => 'Mail &amp; DNS'], ['id' => 1]);
+    $target = whmcsSupportTarget();
+    whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
+
+    expect($target->fetchOne('SELECT name FROM support_helpdesk WHERE id = 1'))->toBe('Sales & Billing')
+        ->and($target->fetchOne('SELECT subject FROM support_ticket WHERE id = 5'))->toBe("Can't log in & more")
+        ->and($target->fetchOne('SELECT subject FROM support_ticket_merge WHERE ticket_id = 8'))->toBe('Down & out')
+        ->and($target->fetchOne('SELECT title FROM support_kb_article WHERE id = ?', [(new Map($target))->get('kbarticle', 1)]))->toBe('Mail & DNS')
+        ->and($target->fetchOne('SELECT content FROM support_ticket_message WHERE support_ticket_id = 5 ORDER BY created_at LIMIT 1'))->toBe('Tom &amp; Jerry');
+});
+
 // WHMCS's "Close Inactive Tickets" at 0 is off; here 0 is off too (it was 32767 hours while 0 closed at once).
 test('help desks keep WHMCS inactive ticket closing off as 0', function (): void {
     $source = whmcsSupportSource();
@@ -388,7 +418,9 @@ test('attachments are copied from the WHMCS folder; removed, missing and unsafe 
         ->not->toContain('old.pdf')
         ->toContain('Ticket #5: attachment page.png (text/html) is a type ClientFence does not keep')
         ->toContain("Ticket #6 (a guest's) has 1 attachment(s)")
-        ->toContain('1 imported ticket files are older than "Keep ticket files" (180 days)');
+        // CF-413: files come, so "Keep ticket files" (180 days here) becomes 0 (kept) before the first is copied, and says so.
+        ->toContain('"Keep ticket files" (Support settings) was changed from 180 days to 0 (kept)')
+        ->and($config['mod_support']['ticket_files_days'])->toBe('0');
 });
 
 test('a batch that rolls back takes its copied files with it, and a second run copies nothing again', function (): void {

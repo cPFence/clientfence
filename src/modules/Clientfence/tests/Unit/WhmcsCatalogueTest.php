@@ -15,6 +15,7 @@ use ClientFence\Mod\Clientfence\Whmcs\Map;
 use ClientFence\Mod\Clientfence\Whmcs\Money;
 use ClientFence\Mod\Clientfence\Whmcs\Services;
 use ClientFence\Mod\Clientfence\Whmcs\Source;
+use ClientFence\Mod\Clientfence\Whmcs\Text;
 use ClientFence\Mod\Product\CurrencyPrices;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -118,7 +119,7 @@ function whmcsCatalogueTarget(): Connection
     $payment = implode(', ', array_map(fn (string $k): string => "{$k}_price REAL DEFAULT 0, {$k}_setup_price REAL DEFAULT 0, {$k}_enabled INTEGER DEFAULT 1", ['w', 'm', 'q', 'b', 'a', 'bia', 'tria']));
     foreach ([
         'CREATE TABLE currency (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, is_default INTEGER DEFAULT 0, conversion_rate REAL DEFAULT 1)',
-        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT, icon_url TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT, icon_url TEXT, hidden INTEGER NOT NULL DEFAULT 0, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY AUTOINCREMENT, product_category_id INTEGER, product_payment_id INTEGER, form_id INTEGER, title TEXT, slug TEXT UNIQUE, description TEXT, unit TEXT, active INTEGER, status TEXT, hidden INTEGER, is_addon INTEGER, setup TEXT, addons TEXT, icon_url TEXT, allow_quantity_select INTEGER, stock_control INTEGER, quantity_in_stock INTEGER, plugin TEXT, plugin_config TEXT, upgrades TEXT, priority INTEGER, config TEXT, created_at TEXT, updated_at TEXT, type TEXT)',
         "CREATE TABLE product_payment (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, once_price REAL DEFAULT 0, once_setup_price REAL DEFAULT 0, {$payment})",
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
@@ -551,6 +552,7 @@ function whmcsServicesTarget(): Connection
         'CREATE TABLE client (id INTEGER PRIMARY KEY, currency TEXT, email TEXT, company TEXT, first_name TEXT, last_name TEXT, address_1 TEXT, address_2 TEXT, city TEXT, state TEXT, postcode TEXT, country TEXT, phone_cc TEXT, phone TEXT)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, product_id INTEGER, form_id INTEGER, promo_id INTEGER, promo_recurring INTEGER, promo_used INTEGER, group_id TEXT, group_master INTEGER, invoice_option TEXT, title TEXT, currency TEXT, unpaid_invoice_id INTEGER, service_id INTEGER, service_type TEXT, period TEXT, quantity INTEGER, unit TEXT, price REAL, discount REAL, status TEXT, reason TEXT, notes TEXT, config TEXT, referred_by TEXT, expires_at TEXT, activated_at TEXT, suspended_at TEXT, unsuspended_at TEXT, canceled_at TEXT, created_at TEXT, updated_at TEXT, gateway_id INTEGER)',
         'CREATE TABLE client_order_status (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER, status TEXT, notes TEXT, created_at TEXT, updated_at TEXT)',
+        "CREATE TABLE promo_redemption (id INTEGER PRIMARY KEY AUTOINCREMENT, promo_id INTEGER, client_id INTEGER, client_order_id INTEGER, invoice_id INTEGER, phase TEXT NOT NULL DEFAULT 'checkout', status TEXT NOT NULL DEFAULT 'reserved', discount_amount REAL, currency TEXT, committed_at TEXT, released_at TEXT, release_reason TEXT, created_at TEXT, updated_at TEXT)",
         'CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_order_cancel_request (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER, client_id INTEGER, type TEXT, reason TEXT, status TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, service_hosting_server_id INTEGER, service_hosting_hp_id INTEGER, sld TEXT, tld TEXT, ip TEXT, username TEXT, pass TEXT, reseller INTEGER, created_at TEXT, updated_at TEXT)',
@@ -1335,3 +1337,81 @@ test('a service keeps its WHMCS payment method; Bank Transfer is the one enabled
         ->and($id($target->fetchOne('SELECT gateway_id FROM invoice WHERE id = 12')))->toBe($manual)
         ->and(in_array('Payment gateway "banktransfer": this install has no such gateway; its services, invoices and transactions show none (the transactions name it in their note).', $warnings, true))->toBe($second);
 })->with(['one manual gateway' => [false], 'two manual gateways' => [true]]);
+
+test('a WHMCS licence product keeps its key prefix and length; a length below the minimum is raised, with a warning (CF-416)', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->executeStatement("ALTER TABLE tblproducts ADD COLUMN configoption2 TEXT DEFAULT ''");
+    $source->update('tblproducts', ['configoption1' => '12', 'configoption2' => 'APP-'], ['id' => 2]);
+    $source->insert('tblproducts', ['id' => 6, 'type' => 'other', 'gid' => 1, 'name' => 'Big licence', 'paytype' => 'free', 'servertype' => 'licensing', 'configoption1' => '32', 'configoption2' => 'BIG-']);
+    $target = whmcsCatalogueTarget();
+    $warnings = implode("\n", whmcsCatalogueAll($source, $target, null)->warnings());
+
+    expect(json_decode((string) whmcsProductByTitle($target, 'App licence')['config'], true))->toMatchArray(['plugin' => 'Simple', 'prefix' => 'APP-', 'length' => 20])
+        ->and(json_decode((string) whmcsProductByTitle($target, 'Big licence')['config'], true))->toMatchArray(['prefix' => 'BIG-', 'length' => 32])
+        ->and($warnings)->toContain('Product "App licence": its WHMCS licence key length 12 is below ClientFence\'s minimum; it was set to 20.')
+        ->not->toContain('Product "Big licence": its WHMCS licence key length');
+});
+
+test('WHMCS product descriptions become the store card\'s points and highlight (CF-417)', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->update('tblproducts', ['description' => "<strong>10 GB</strong> SSD storage<br />\r\nFree SSL &amp; backups<br />\r\n<strong>Best value</strong><br />"], ['id' => 1]);
+    $target = whmcsCatalogueTarget();
+    whmcsCatalogueAll($source, $target, null);
+
+    expect(whmcsProductByTitle($target, 'Starter')['description'])->toBe("- 10 GB SSD storage\n- Free SSL & backups\n- **Best value**")
+        // Text without tags stays as it is; the card has one highlight, the last wholly bold line.
+        ->and(Text::points("Small sites\nFast"))->toBe("Small sites\nFast")
+        ->and(Text::points('<b>Fast</b><br><strong>One</strong> and <strong>two</strong><br><b>Last</b>'))->toBe("- Fast\n- One and two\n- **Last**")
+        ->and(Text::points('<ul><li>- Daily backups</li><li><em>Support</em></li></ul>'))->toBe("- Daily backups\n- Support")
+        ->and(Text::points('Disk: 10GB<br />Up to <5 sites (<3 GB)'))->toBe("- Disk: 10GB\n- Up to <5 sites (<3 GB)")
+        ->and(Text::points('<table><tr><td>Disk</td><td>10GB</td></tr><tr><td>Bandwidth</td><td>100GB</td></tr></table>'))->toBe("- Disk 10GB\n- Bandwidth 100GB");
+});
+
+test('hidden WHMCS groups stay hidden; a WHMCS without domain sales leaves the installer\'s domain product and category hidden (CF-418)', function (bool $prices, array $settings, int $hidden): void {
+    $source = whmcsCatalogueSource();
+    if (!$prices) {
+        $source->executeStatement('DELETE FROM tbldomainpricing');
+    }
+    foreach ($settings as $setting => $value) {
+        $source->insert('tblconfiguration', ['setting' => $setting, 'value' => $value]);
+    }
+    $target = whmcsCatalogueTarget();
+    $target->update('product', ['product_category_id' => 1], ['type' => 'domain']);
+    $warnings = implode("\n", whmcsCatalogueAll($source, $target, null)->warnings());
+
+    expect(array_map('intval', $target->fetchAllKeyValue('SELECT title, hidden FROM product_category ORDER BY id')))->toBe(['Default category' => $hidden, 'Hosting' => 0, 'Secret deals' => 1])
+        ->and((int) $target->fetchOne("SELECT hidden FROM product WHERE type = 'domain'"))->toBe($hidden)
+        ->and(str_contains($warnings, 'WHMCS sold no domains, so the domain product "Domains registration and transfer"'))->toBe($hidden === 1);
+})->with([
+    'no domain prices' => [false, [], 1],
+    'prices, registration and transfer off' => [true, ['AllowRegister' => '', 'AllowTransfer' => ''], 1],
+    'prices, transfer on' => [true, ['AllowRegister' => '', 'AllowTransfer' => 'on'], 0],
+    'prices, settings the source lacks' => [true, [], 0],
+]);
+
+test('a promotion a client used in WHMCS counts as used once for that client, on a second run too (CF-411)', function (): void {
+    $source = whmcsServicesSource();
+    $source->update('tbldomains', ['promoid' => 1], ['id' => 1]);
+    $target = whmcsServicesTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    whmcsServicesAll($source, $target);
+    whmcsServicesAll($source, $target);
+
+    expect($target->fetchAllAssociative('SELECT promo_id, client_id, client_order_id, invoice_id, phase, status FROM promo_redemption'))->toBe([
+        ['promo_id' => (new Map($target))->get('promo', 1), 'client_id' => 1, 'client_order_id' => whmcsOrderOf($target, 'service', 1)['id'], 'invoice_id' => null, 'phase' => 'checkout', 'status' => 'committed'],
+    ]);
+});
+
+test('invoice line titles and order form labels WHMCS kept HTML-escaped come over as text (CF-409)', function (): void {
+    $source = whmcsMoneySource();
+    $source->update('tblinvoiceitems', ['description' => 'Backups &amp; restore'], ['description' => 'Backups']);
+    $source->update('tblcustomfields', ['fieldname' => 'Plan &amp; size'], ['id' => 7]);
+    $target = whmcsMoneyTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    whmcsServicesAll($source, $target);
+    whmcsMoneyAll($source, $target);
+
+    expect($target->fetchFirstColumn('SELECT title FROM invoice_item WHERE invoice_id = 10'))->toContain('Backups & restore')
+        ->and($target->fetchOne("SELECT label FROM form_field WHERE name = 'whmcs_field_7'"))->toBe('Plan & size')
+        ->and(Catalogue::fieldType(['fieldtype' => 'tickbox', 'fieldname' => 'Terms &amp; rules']))->toBe(['checkbox', '{"Terms & rules":"on"}']);
+});

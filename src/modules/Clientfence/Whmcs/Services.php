@@ -677,6 +677,15 @@ final class Services
             'notes' => sprintf('Imported from %s (%s, status %s)', $this->system, $name, (string) ($row['domainstatus'] ?? $row['status'] ?? '')),
             'created_at' => $this->now, 'updated_at' => $this->now,
         ]);
+        // CF-411: the client used this promotion in WHMCS; one redemption per client keeps "once per client" true.
+        $promoId = $values['promo_id'] ?? null;
+        if ($promoId !== null && $this->db->fetchOne('SELECT 1 FROM promo_redemption WHERE promo_id = ? AND client_id = ?', [$promoId, $values['client_id']]) === false) {
+            $this->db->insert('promo_redemption', [
+                'promo_id' => $promoId, 'client_id' => $values['client_id'], 'client_order_id' => $orderId, 'invoice_id' => null,
+                'phase' => 'checkout', 'status' => 'committed', 'currency' => $values['currency'] ?? null,
+                'committed_at' => $created, 'created_at' => $created, 'updated_at' => $this->now,
+            ]);
+        }
         $subscription = trim((string) ($row['subscriptionid'] ?? ''));
         if ($subscription !== '') {
             $this->meta($orderId, 'whmcs_subscription_id', $subscription);

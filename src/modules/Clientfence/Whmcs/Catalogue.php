@@ -89,6 +89,9 @@ final class Catalogue
 
     private const PAYMENT_KEYS = ['w', 'm', 'q', 'b', 'a', 'bia', 'tria'];
 
+    /** The shortest licence key length the Simple licence plugin makes (Servicelicense/Plugin/Simple.php). */
+    private const LICENCE_KEY_MIN = 20;
+
     /** @var list<string> */
     private array $warnings = [];
 
@@ -144,11 +147,12 @@ final class Catalogue
         if ($step === 'categories' && $after === 0) {
             $this->languageWarnings();
         }
-        if (!$this->source->hasTable($table)) {
-            return [null, 0];
-        }
-        $rows = $this->source->rows('SELECT * FROM ' . $table . ' WHERE id > ? ORDER BY id LIMIT ' . $limit, [$after]);
+        $rows = $this->source->hasTable($table) ? $this->source->rows('SELECT * FROM ' . $table . ' WHERE id > ? ORDER BY id LIMIT ' . $limit, [$after]) : [];
         if ($rows === []) {
+            if ($step === 'tlds') {
+                $this->noDomains();
+            }
+
             return [null, 0];
         }
         $done = 0;
@@ -184,6 +188,8 @@ final class Catalogue
         $base = (new Tools())->slug($title);
         $this->db->insert('product_category', [
             'title' => $title,
+            // CF-418: a group WHMCS hid stays hidden from the store (its direct link still opens).
+            'hidden' => (int) ($row['hidden'] ?? 0) === 1 ? 1 : 0,
             'slug' => $base === '' ? null : ProductService::availableCategorySlug($this->db, $base),
             'description' => $description === '' ? null : $description,
             'created_at' => $this->now, 'updated_at' => $this->now,
@@ -289,7 +295,7 @@ final class Catalogue
             'product_payment_id' => $paymentId,
             'title' => $title,
             'slug' => $this->slug((string) ($row['slug'] ?? '') ?: $title),
-            'description' => trim((string) ($row['description'] ?? '')) ?: null,
+            'description' => Text::points((string) ($row['description'] ?? '')) ?: null,
             'status' => (int) ($row['retired'] ?? 0) === 1 ? 'disabled' : 'enabled',
             'hidden' => (int) ($row['hidden'] ?? 0) === 1 || $groupHidden ? 1 : 0,
             'is_addon' => 0,
@@ -340,8 +346,15 @@ final class Catalogue
         if ($module === 'licensing') {
             $this->warn(sprintf('Product "%s" is a WHMCS Licensing product: it is a licence product; check its licence settings (validation of IP, domain, directory).', $title));
 
+            // CF-416: the Licensing Addon's key length (configoption1) and prefix (configoption2) for new keys (Plugin/Simple.php).
+            $key = array_filter(['prefix' => self::cut($row['configoption2'] ?? '', 236), 'length' => min(255, (int) ($row['configoption1'] ?? 0))]);
+            if (isset($key['length']) && $key['length'] < self::LICENCE_KEY_MIN) {
+                $this->warn(sprintf('Product "%s": its WHMCS licence key length %d is below ClientFence\'s minimum; it was set to %d.', $title, $key['length'], self::LICENCE_KEY_MIN));
+                $key['length'] = self::LICENCE_KEY_MIN;
+            }
+
             // Its software checks at WHMCS's address: those checks get WHMCS-style answers (Servicelicense/WhmcsCheck.php).
-            return ['license', ['plugin' => 'Simple', 'validate_ip' => true, 'validate_host' => true, 'validate_path' => false, 'validate_version' => false, 'whmcs_check' => true]];
+            return ['license', ['plugin' => 'Simple', 'validate_ip' => true, 'validate_host' => true, 'validate_path' => false, 'validate_version' => false, 'whmcs_check' => true] + $key];
         }
         // Staff's choice on the plan's Products list (Import::saveProducts()); the name check guards against a source read again with other ids.
         $choice = $this->choices[(string) $row['id']] ?? null;
@@ -691,7 +704,7 @@ final class Catalogue
             $this->db->insert('form_field', [
                 'form_id' => $formId,
                 'name' => 'whmcs_field_' . (int) $field['id'],
-                'label' => self::cut($field['fieldname'] ?? '', 255) ?: 'Field ' . $field['id'],
+                'label' => self::cut(Text::plain($field['fieldname'] ?? ''), 255) ?: 'Field ' . $field['id'],
                 'hide_label' => 0,
                 'description' => self::cut($field['description'] ?? '', 255) ?: null,
                 'type' => $type,
@@ -734,7 +747,7 @@ final class Catalogue
             return ['select', json_encode($options, JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE) ?: null];
         }
         if ($kind === 'tickbox') {
-            return ['checkbox', json_encode([(string) ($field['fieldname'] ?? 'Yes') => 'on'], JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE) ?: null];
+            return ['checkbox', json_encode([Text::plain($field['fieldname'] ?? 'Yes') => 'on'], JSON_FORCE_OBJECT | JSON_UNESCAPED_UNICODE) ?: null];
         }
         if ($kind === 'textarea') {
             return ['textarea', json_encode(['height' => '100', 'width' => '300'], JSON_FORCE_OBJECT)];
@@ -793,7 +806,7 @@ final class Catalogue
             'product_payment_id' => $paymentId,
             'title' => $title,
             'slug' => $this->slug($title),
-            'description' => trim((string) ($row['description'] ?? '')) ?: null,
+            'description' => Text::points((string) ($row['description'] ?? '')) ?: null,
             'status' => (int) ($row['retired'] ?? 0) === 1 ? 'disabled' : 'enabled',
             'hidden' => (int) ($row['hidden'] ?? 0) === 1 || (int) ($row['showorder'] ?? 1) !== 1 ? 1 : 0,
             'is_addon' => 1,
@@ -1166,6 +1179,40 @@ final class Catalogue
     }
 
     /**
+     * CF-418: a WHMCS that sold no domains (no domain prices, or Allow Register and Allow Transfer both
+     * off) leaves the installer's domain product, and its category when nothing else is in it,
+     * hidden from the store; neither is deleted (domain orders use the product). Once per import.
+     */
+    private function noDomains(): void
+    {
+        // A source without WHMCS's domain price table is not a WHMCS whose domain sales are known.
+        if (!$this->source->hasTable('tbldomainpricing') || $this->map->has('skipped', 'notice:domains')) {
+            return;
+        }
+        $this->map->put('skipped', 'notice:domains', 0);
+        // A setting the source does not have (an import from another system) is not "off".
+        $off = function (string $name): bool {
+            $value = $this->source->value('SELECT value FROM tblconfiguration WHERE setting = ?', [$name]);
+
+            return $value !== false && !in_array(strtolower(trim((string) $value)), ['on', '1', 'yes'], true);
+        };
+        if ($this->source->count('tbldomainpricing') > 0 && !($off('AllowRegister') && $off('AllowTransfer'))) {
+            return;
+        }
+        $product = $this->db->fetchAssociative("SELECT id, title, product_category_id FROM product WHERE type = 'domain' ORDER BY id");
+        if ($product === false) {
+            return;
+        }
+        $this->db->update('product', ['hidden' => 1, 'updated_at' => $this->now], ['id' => (int) $product['id']]);
+        $category = (int) $product['product_category_id'];
+        if ($category > 0 && !in_array($category, $this->map->all('category'), true)
+            && (int) $this->db->fetchOne('SELECT COUNT(*) FROM product WHERE product_category_id = ? AND id <> ?', [$category, (int) $product['id']]) === 0) {
+            $this->db->update('product_category', ['hidden' => 1, 'updated_at' => $this->now], ['id' => $category]);
+        }
+        $this->warn(sprintf('WHMCS sold no domains, so the domain product "%s" and its category (when nothing else is in it) were hidden from the store, not deleted; show them again under Products if you sell domains.', $product['title']));
+    }
+
+    /**
      * A TLD's terms from its WHMCS price rows in one currency: the years offered, the
      * registration price for the first of them (so that registration + renewals per further year
      * gives WHMCS's price for that term), the one-year renewal and transfer prices, and the terms
@@ -1430,7 +1477,7 @@ final class Catalogue
             $description = $type === 'product_group'
                 ? trim(implode("\n\n", array_filter([$t['headline'] ?? trim((string) ($row['headline'] ?? '')), $t['tagline'] ?? trim((string) ($row['tagline'] ?? ''))])))
                 // A help desk has no description in ClientFence.
-                : ($kind === 'helpdesk' ? '' : ($t['description'] ?? ''));
+                : ($kind === 'helpdesk' ? '' : ($kind === 'product' ? Text::points($t['description'] ?? '') : ($t['description'] ?? '')));
             $title = self::cut($t['name'] ?? '', $kind === 'category' ? 100 : 255);
             if (($title === '' && $description === '') || array_intersect_key($t, ['name' => 1, 'description' => 1, 'headline' => 1, 'tagline' => 1]) === []) {
                 continue;

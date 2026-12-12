@@ -341,7 +341,7 @@ final class Money
             'rel_id' => $order !== false ? (string) $order['id'] : ($promoted !== null ? (string) $promoted : null),
             'task' => $task,
             'status' => $paid ? 'executed' : 'pending_payment',
-            'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($item['description'] ?? '')) ?? '') ?: 'Invoice line', 0, 255),
+            'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', Text::plain($item['description'] ?? '')) ?? '') ?: 'Invoice line', 0, 255),
             'period' => $order !== false ? $order['period'] : null,
             'quantity' => 1,
             'unit' => $unit ?? ($order !== false ? 'product' : ($promoted !== null ? 'discount' : null)),
@@ -533,7 +533,7 @@ final class Money
             $this->db->insert('invoice_item', [
                 'invoice_id' => $invoiceId, 'type' => 'custom', 'rel_id' => null, 'task' => null,
                 'status' => $status === 'unpaid' ? 'pending_payment' : 'executed',
-                'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($item['description'] ?? '')) ?? '') ?: ucfirst($kind) . ' note', 0, 255),
+                'title' => mb_substr(trim(preg_replace('/\s+/u', ' ', Text::plain($item['description'] ?? '')) ?? '') ?: ucfirst($kind) . ' note', 0, 255),
                 'period' => null, 'quantity' => 1, 'unit' => null,
                 'price' => $price,
                 'charged' => $status === 'unpaid' ? 0 : 1,

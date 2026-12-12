@@ -57,7 +57,7 @@ final class Accounts
         'arabic' => 'ar_SA', 'azerbaijani' => 'az_AZ', 'bengali' => 'bn_BD', 'bosnian' => 'bs_BA', 'bulgarian' => 'bg_BG', 'chinese' => 'zh_CN', 'croatian' => 'hr_HR', 'czech' => 'cs_CZ', 'danish' => 'da_DK', 'dutch' => 'nl_NL',
         'english' => 'en_US', 'estonian' => 'et_EE', 'farsi' => 'fa_IR', 'finnish' => 'fi_FI', 'french' => 'fr_FR', 'georgian' => 'ka_GE', 'german' => 'de_DE',
         'greek' => 'el_GR', 'hebrew' => 'he_IL', 'hindi' => 'hi_IN', 'hungarian' => 'hu_HU', 'indonesian' => 'id_ID', 'italian' => 'it_IT', 'kannada' => 'kn_IN', 'korean' => 'ko_KR', 'norwegian' => 'nb_NO', 'persian' => 'fa_IR',
-        'polish' => 'pl_PL', 'portuguese-br' => 'pt_BR', 'portuguese-pt' => 'pt_PT', 'romanian' => 'ro_RO',
+        'polish' => 'pl_PL', 'portuguese' => 'pt_PT', 'portuguese-br' => 'pt_BR', 'portuguese-pt' => 'pt_PT', 'romanian' => 'ro_RO',
         'russian' => 'ru_RU', 'serbian' => 'sr_RS', 'slovak' => 'sk_SK', 'slovenian' => 'sl_SI', 'spanish' => 'es_ES', 'swedish' => 'sv_SE', 'thai' => 'th_TH', 'turkish' => 'tr_TR',
         'ukranian' => 'uk_UA', 'ukrainian' => 'uk_UA', 'uzbek' => 'uz_UZ', 'vietnamese' => 'vi_VN',
     ];
@@ -228,7 +228,7 @@ final class Accounts
                 continue;
             }
             ++$slot;
-            $title = trim((string) $row['fieldname']);
+            $title = trim(Text::plain($row['fieldname']));
             if ($slot > self::CUSTOM_SLOTS) {
                 $this->map->put('customfield', (int) $row['id'], 0);
                 $this->warn(sprintf('Client custom field "%s": ClientFence has %d client custom fields; its answers are in the client notes.', $title, self::CUSTOM_SLOTS));
@@ -359,11 +359,11 @@ final class Accounts
                 'auto_charge' => self::on($row['disableautocc'] ?? '') ? 0 : 1,
                 'status_update' => self::on($row['overrideautoclose'] ?? '') ? 0 : 1,
                 'type' => trim((string) $row['companyname']) !== '' ? 'company' : 'individual',
-                'first_name' => self::cut($row['firstname'] ?? '', 100),
-                'last_name' => self::cut($row['lastname'] ?? '', 100),
+                'first_name' => self::cut(Text::plain($row['firstname'] ?? ''), 100),
+                'last_name' => self::cut(Text::plain($row['lastname'] ?? ''), 100),
                 'phone_cc' => $cc,
                 'phone' => self::cut($phone, 100),
-                'company' => self::cut($row['companyname'] ?? '', 100),
+                'company' => self::cut(Text::plain($row['companyname'] ?? ''), 100),
                 'company_vat' => self::cut($row['tax_id'] ?? '', 100),
                 'address_1' => self::cut($row['address1'] ?? '', 100),
                 'address_2' => self::cut($row['address2'] ?? '', 100),
@@ -530,9 +530,9 @@ final class Accounts
             [$cc, $phone] = self::phone((string) ($row['phonenumber'] ?? ''));
             $this->db->insert(Contacts::TABLE, [
                 'client_id' => $clientId,
-                'first_name' => self::cut($row['firstname'] ?? '', 100),
-                'last_name' => self::cut($row['lastname'] ?? '', 100),
-                'company' => self::cut($row['companyname'] ?? '', 100),
+                'first_name' => self::cut(Text::plain($row['firstname'] ?? ''), 100),
+                'last_name' => self::cut(Text::plain($row['lastname'] ?? ''), 100),
+                'company' => self::cut(Text::plain($row['companyname'] ?? ''), 100),
                 'email' => self::cut($email, 255),
                 'phone_cc' => $cc,
                 'phone' => self::cut($phone, 100),
@@ -583,8 +583,8 @@ final class Accounts
         }
         $this->db->insert('client_user', [
             'email' => self::cut($email, 255),
-            'first_name' => self::cut($user['first_name'] ?? '', 100),
-            'last_name' => self::cut($user['last_name'] ?? '', 100),
+            'first_name' => self::cut(Text::plain($user['first_name'] ?? ''), 100),
+            'last_name' => self::cut(Text::plain($user['last_name'] ?? ''), 100),
             'pass' => $this->hash((string) ($user['password'] ?? ''), 'Login ' . $email),
             'lang' => self::locale((string) ($user['language'] ?? '')),
             'status' => 'active',
@@ -820,7 +820,7 @@ final class Accounts
                 $value = $this->cipher?->decrypt($value) ?? '';
             }
             if ($this->map->get('customfield', (int) $row['fieldid']) === 0 && $value !== '') {
-                $value = $row['fieldname'] . ': ' . $value;
+                $value = Text::plain($row['fieldname']) . ': ' . $value;
             } elseif ($row['fieldtype'] === 'password') {
                 // Stored encrypted with this install's key, as the settings page's Password fields are (Client/CustomFields.php).
                 $value = CustomFields::seal($this->encrypt, $value);

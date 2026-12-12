@@ -221,6 +221,21 @@ test('WHMCS custom client field settings come over: type, options, description, 
         ->and(array_keys(ClientFence\Mod\Client\CustomFields::clean($fields)))->toBe(['custom_1', 'custom_2', 'custom_3', 'custom_4']);
 });
 
+test('names, companies and field labels WHMCS kept HTML-escaped come over as text (CF-409)', function (): void {
+    $source = whmcsAccountsSource();
+    $source->update('tblclients', ['firstname' => 'Ann&#039;s', 'companyname' => 'Ann &amp; Co'], ['id' => 1]);
+    $source->update('tblcontacts', ['firstname' => 'Acc &amp; Co'], ['id' => 1]);
+    $source->update('tblusers', ['last_name' => 'O&#039;Helper'], ['id' => 12]);
+    $source->update('tblcustomfields', ['fieldname' => 'Passport &amp; ID'], ['id' => 1]);
+    $target = whmcsAccountsTarget();
+    [, $config] = whmcsImportAll($source, $target, Cipher::withKey(WHMCS_TEST_KEY));
+
+    expect($target->fetchAssociative('SELECT first_name, company FROM client WHERE id = 1'))->toBe(['first_name' => "Ann's", 'company' => 'Ann & Co'])
+        ->and($target->fetchOne("SELECT first_name FROM client_contact WHERE email = 'accounts@acct.test'"))->toBe('Acc & Co')
+        ->and($target->fetchOne("SELECT last_name FROM client_user WHERE email = 'cy@help.test'"))->toBe("O'Helper")
+        ->and($config['mod_client']['custom_fields']['custom_1']['title'])->toBe('Passport & ID');
+});
+
 test('the client language survives the account import', function (string $language, string $locale): void {
     $source = whmcsAccountsSource();
     $source->update('tblusers', ['language' => $language], ['id' => 10]);
@@ -234,6 +249,8 @@ test('the client language survives the account import', function (string $langua
     'Swedish' => ['swedish', 'sv_SE'],
     'Croatian' => ['croatian', 'hr_HR'],
     'Norwegian' => ['norwegian', 'nb_NO'],
+    // WHMCS's "portuguese" language file is Portugal's.
+    'Portuguese' => ['portuguese', 'pt_PT'],
 ]);
 
 test('a locale code as the Blesta and Upmind reads leave it becomes the client\'s locale; one this install lacks, or two fit, is none', function (): void {

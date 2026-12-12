@@ -41,8 +41,8 @@ use Doctrine\DBAL\Connection;
  * Attachments are copied from WHMCS's attachments folder (Import settings, owner decision
  * 2026-10-19) into the ticket files folder (TicketFiles); a file WHMCS had removed, or that is not
  * in the folder, shows as removed on its message, and a type ClientFence never serves (TicketFiles::
- * TYPES) is left out; both are named in the warnings. The files keep their WHMCS dates, so
- * "Keep ticket files" applies to them as to any file (owner decision 2026-10-19).
+ * TYPES) is left out; both are named in the warnings. The files keep their WHMCS dates, so an
+ * import that brings files sets "Keep ticket files" to 0 (kept) first, and says so (CF-413).
  *
  * The knowledge base, announcements and predefined replies get new ids (a fresh install's samples
  * stay); a hidden category stays hidden from clients (HiddenKbCategories, owner decision 2026-10-19);
@@ -166,6 +166,14 @@ final class Support
         if (!$this->source->hasTable($table)) {
             return [null, 0];
         }
+        // CF-413 (owner decision): the files keep their WHMCS dates, so the cleanup would delete the older ones; kept until staff choose otherwise.
+        if ($step === 'tickets' && $this->attachments !== '' && $this->keepDays > 0 && !$this->map->has('notice', 'ticketfiles')) {
+            $this->map->put('notice', 'ticketfiles', 0);
+            if ($this->attachmentTotal() > 0) {
+                ($this->config)('mod_support', ['ticket_files_days' => '0']);
+                $this->warn(sprintf('The import brings ticket files, so "Keep ticket files" (Support settings) was changed from %d days to 0 (kept): the cleanup would have removed the older ones. Change it there if you want files removed again.', $this->keepDays));
+            }
+        }
         $rows = $this->source->rows('SELECT * FROM ' . $table . ' WHERE id > ? ORDER BY id LIMIT ' . $limit, [$after]);
         if ($rows === []) {
             $this->finish($step);
@@ -221,13 +229,6 @@ final class Support
             $this->map->put('notice', 'tickets', 0);
             $this->ticketIds();
             $this->mergedMessages();
-        }
-        if ($step === 'replies' && !$this->map->has('notice', 'replies') && $this->attachments !== '') {
-            $this->map->put('notice', 'replies', 0);
-            $old = (int) $this->db->fetchOne('SELECT COUNT(*) FROM support_ticket_file WHERE uploader_kind IN (?, ?) AND removed_at IS NULL AND created_at < ?', ['whmcs', 'whmcsstaff', date('Y-m-d H:i:s', time() - $this->keepDays * 86400)]);
-            if ($this->keepDays > 0 && $old > 0) {
-                $this->warn(sprintf('%d imported ticket files are older than "Keep ticket files" (%d days): the next cron run removes them unless you raise the setting (Support settings).', $old, $this->keepDays));
-            }
         }
     }
 
@@ -334,7 +335,7 @@ final class Support
         if ($this->map->has('helpdesk', $id)) {
             return 0;
         }
-        $name = self::cut($row['name'] ?? '', 255) ?: 'Department ' . $id;
+        $name = self::cut(Text::plain($row['name'] ?? ''), 255) ?: 'Department ' . $id;
         $hours = (int) $this->setting('CloseInactiveTickets');
         $values = [
             'name' => $name,
@@ -376,7 +377,11 @@ final class Support
         }
         $port = (int) ($row['port'] ?? 0) ?: 993;
         $password = '';
-        if (trim((string) ($row['mail_auth_config'] ?? '')) !== '') {
+        // WHMCS 9 keeps mail_auth_config (encrypted JSON) for password sign-in too, with auth_type "plain".
+        $auth = trim((string) ($row['mail_auth_config'] ?? ''));
+        $authConfig = $auth === '' ? null : json_decode($this->cipher?->decrypt($auth) ?? $auth, true);
+        $passwordSignIn = is_array($authConfig) && strtolower(trim((string) ($authConfig['auth_type'] ?? ''))) === 'plain';
+        if ($auth !== '' && !$passwordSignIn) {
             $this->warn(sprintf('Help desk "%s": WHMCS signed in to its mailbox with OAuth (Google or Microsoft); enter a password or app password on the help desk page before switching mail import on.', $name));
         } elseif (trim((string) ($row['password'] ?? '')) !== '') {
             $plain = $this->cipher?->decrypt((string) $row['password']);
@@ -483,10 +488,10 @@ final class Support
             'support_helpdesk_id' => $helpdeskId,
             'client_id' => $clientId,
             'access_hash' => $clientId === null ? bin2hex(random_bytes(24)) : null,
-            'author_name' => self::cut($client === false ? ($row['name'] ?? '') : trim($client['first_name'] . ' ' . $client['last_name']), 255),
+            'author_name' => self::cut($client === false ? Text::plain($row['name'] ?? '') : trim($client['first_name'] . ' ' . $client['last_name']), 255),
             'author_email' => self::cut($client === false ? ($row['email'] ?? '') : $client['email'], 255),
             'priority' => TicketPriority::LEVELS[strtolower(trim((string) ($row['urgency'] ?? '')))] ?? TicketPriority::MEDIUM,
-            'subject' => self::cut($row['title'] ?? '', 255) ?: '(no subject)',
+            'subject' => self::cut(Text::plain($row['title'] ?? ''), 255) ?: '(no subject)',
             'status' => $this->status((string) ($row['status'] ?? '')),
             'rel_type' => $relType,
             'rel_id' => $relId,
@@ -557,7 +562,7 @@ final class Support
             'ticket_id' => $id,
             'merged_into' => $target,
             'access_hash' => null,
-            'subject' => self::cut($row['title'] ?? '', 255),
+            'subject' => self::cut(Text::plain($row['title'] ?? ''), 255),
             'merged_by' => null,
             'merged_at' => Accounts::date($row['lastreply'] ?? null) ?? $this->now,
         ]);
@@ -823,7 +828,7 @@ final class Support
         if ($this->map->has('kbarticle', $id) || $this->map->has('skipped', 'kbarticle:' . $id)) {
             return 0;
         }
-        $title = self::cut($row['title'] ?? '', 100) ?: 'Article ' . $id;
+        $title = self::cut(Text::plain($row['title'] ?? ''), 100) ?: 'Article ' . $id;
         if ((int) ($row['parentid'] ?? 0) > 0 || trim((string) ($row['language'] ?? '')) !== '') {
             $this->map->put('skipped', 'kbarticle:' . $id, 0);
             $this->warn(sprintf('Knowledge base article "%s" is a WHMCS translation; translations were not imported.', $title));

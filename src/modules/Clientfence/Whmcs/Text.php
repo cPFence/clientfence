@@ -40,6 +40,49 @@ final class Text
     }
 
     /**
+     * A plain-text field WHMCS keeps HTML-escaped ("A &amp; B", "O&#039;Neil": names, subjects, titles,
+     * labels) as its text; the pages here escape it themselves. Never for HTML or Markdown.
+     */
+    public static function plain(mixed $value): string
+    {
+        return html_entity_decode(is_scalar($value) ? (string) $value : '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * A WHMCS product description (HTML lines with <strong> and <br>) as the store card's points: each
+     * non-empty line a "- " point, a line wholly in <strong>/<b> the "- **...**" highlight; other tags
+     * are dropped. The card shows one highlight, so only the last such line stays bold (the others
+     * stay points). Text without tags comes back as it is.
+     */
+    public static function points(string $html): string
+    {
+        if (preg_match('/<\s*[a-z][^>]*>/i', $html) !== 1) {
+            return trim($html);
+        }
+        $points = [];
+        $highlight = null;
+        // Table cells are words of one line, rows are lines.
+        $html = (string) preg_replace('#</t[dh]>#i', ' ', $html);
+        foreach (preg_split('#<br\s*/?>|</(?:p|div|li|tr|h[1-6])>|\R#i', $html) ?: [] as $line) {
+            $bold = preg_match('#^\s*<(strong|b)\b[^>]*>(.*)</\1>\s*$#is', $line, $m) === 1 && preg_match('#</(strong|b)>#i', $m[2]) !== 1;
+            // A line WHMCS already started with a dash or bullet is not a point within a point.
+            $text = (string) preg_replace('/^[-*•]\s+/u', '', trim((string) preg_replace('/\s+/u', ' ', self::plain((string) preg_replace('#</?[a-z!][^>]*>#i', '', $bold ? $m[2] : $line)))));
+            if ($text === '') {
+                continue;
+            }
+            if ($bold) {
+                $highlight = count($points);
+            }
+            $points[] = '- ' . $text;
+        }
+        if ($highlight !== null) {
+            $points[$highlight] = '- **' . substr($points[$highlight], 2) . '**';
+        }
+
+        return implode("\n", $points);
+    }
+
+    /**
      * A message whose single line breaks show as breaks (WHMCS shows them so; Markdown would join the
      * lines). Fenced code is left as it is.
      */
