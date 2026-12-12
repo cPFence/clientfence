@@ -388,7 +388,7 @@ test('a new run counts what each step reads', function (): void {
         'services' => 0, 'serviceaddons' => 0, 'domains' => 0,
         'invoices' => 0, 'transactions' => 0, 'credits' => 0, 'balances' => 4, 'notes' => 0, 'agreements' => 0,
         'affiliates' => 0,
-        'staff' => 0, 'departments' => 0, 'predefined' => 0, 'tickets' => 0, 'replies' => 0, 'ticketnotes' => 0, 'feedback' => 0,
+        'staff' => 0, 'departments' => 0, 'predefined' => 0, 'emailtemplates' => 0, 'tickets' => 0, 'replies' => 0, 'ticketnotes' => 0, 'feedback' => 0,
         'kbcategories' => 0, 'kbarticles' => 0, 'announcements' => 0, 'networkissues' => 0, 'emails' => 0,
         'licencebans' => 0, 'licencelog' => 0, 'archive' => 0,
     ])->and($state)->toMatchArray(['version' => '9.0.4-release.1', 'step' => 'currencies', 'finished_at' => null]);

@@ -16,9 +16,9 @@ use Doctrine\DBAL\Connection;
 
 /**
  * ClientFence: the WHMCS import's support steps (Run.php runs them in batches, after the money
- * steps): staff, departments, predefined replies, tickets with their replies, attachments, notes and
- * feedback, the knowledge base, announcements, network issues and the email log. Rows are written
- * directly, as in Accounts.php; nothing is emailed.
+ * steps): staff, departments, predefined replies, custom email templates, tickets with their replies,
+ * attachments, notes and feedback, the knowledge base, announcements, network issues and the email
+ * log. Rows are written directly, as in Accounts.php; nothing is emailed.
  *
  * Staff (owner decision 2026-10-19: imported switched off): a WHMCS admin whose email is already
  * staff here is that staff member; the others become inactive staff with their WHMCS password hash
@@ -47,6 +47,9 @@ use Doctrine\DBAL\Connection;
  * The knowledge base, announcements and predefined replies get new ids (a fresh install's samples
  * stay); a hidden category stays hidden from clients (HiddenKbCategories, owner decision 2026-10-19);
  * WHMCS translations are left out. The email log becomes each client's email history.
+ *
+ * Custom email templates (default language) stay custom templates (CF-454) with MERGE_FIELDS turned
+ * into Twig; one using any other WHMCS field or tag comes over switched off, named in the warnings.
  */
 final class Support
 {
@@ -55,6 +58,7 @@ final class Support
         'staff' => ['Staff', 'tbladmins'],
         'departments' => ['Support departments', 'tblticketdepartments'],
         'predefined' => ['Predefined replies', 'tblticketpredefinedreplies'],
+        'emailtemplates' => ['Custom email templates', 'tblemailtemplates'],
         'tickets' => ['Tickets', 'tbltickets'],
         'replies' => ['Ticket replies', 'tblticketreplies'],
         'ticketnotes' => ['Ticket notes', 'tblticketnotes'],
@@ -71,6 +75,18 @@ final class Support
 
     /** The warning of a ticket whose WHMCS number was not its id; old WHMCS ticket links are found by it (Links). */
     public const RENUMBERED = 'Ticket #%d was numbered %s in WHMCS; it is #%d now.';
+
+    /** WHMCS merge fields => what a custom template gets here (Email\Service::sendTemplate(): `c` the client's API array, `guest` the company). */
+    private const MERGE_FIELDS = [
+        'client_name' => '{{ c.first_name }} {{ c.last_name }}',
+        'client_first_name' => '{{ c.first_name }}',
+        'client_last_name' => '{{ c.last_name }}',
+        'client_email' => '{{ c.email }}',
+        'client_company_name' => '{{ c.company }}',
+        'company_name' => '{{ guest.system_company.name }}',
+        'signature' => '{{ guest.system_email.signature }}',
+        'whmcs_url' => '{{ guest.system_company.www }}',
+    ];
 
     /** WHMCS network issue values => ClientFence's (NetworkIssues). */
     private const ISSUE_STATUSES = ['reported' => 'reported', 'investigating' => 'investigating', 'in progress' => 'in_progress', 'outage' => 'outage', 'scheduled' => 'scheduled', 'resolved' => 'resolved'];
@@ -129,6 +145,9 @@ final class Support
 
     public function total(string $step): int
     {
+        if ($step === 'emailtemplates') {
+            return $this->source->count('tblemailtemplates', "custom = 1 AND COALESCE(language, '') = ''");
+        }
         $table = self::STEPS[$step][1];
 
         return $this->source->hasTable($table) ? $this->source->count($table) : 0;
@@ -186,6 +205,7 @@ final class Support
                 'staff' => $this->staff($row),
                 'departments' => $this->department($row),
                 'predefined' => $this->predefined($row),
+                'emailtemplates' => $this->emailTemplate($row),
                 'tickets' => $this->ticket($row),
                 'replies' => $this->reply($row),
                 'ticketnotes' => $this->note($row),
@@ -428,6 +448,75 @@ final class Support
             'updated_at' => $this->now,
         ]);
         $this->map->put('predefined', $id, (int) $this->db->lastInsertId());
+
+        return 1;
+    }
+
+    /** @param array<string, mixed> $row */
+    private function emailTemplate(array $row): int
+    {
+        $id = (int) $row['id'];
+        // Translations stay out (Catalogue::languageWarnings()); WHMCS's own templates are ClientFence's built-in ones.
+        if ((int) ($row['custom'] ?? 0) !== 1 || trim((string) ($row['language'] ?? '')) !== '' || $this->map->has('emailtemplate', $id) || $this->map->has('skipped', 'emailtemplate:' . $id)) {
+            return 0;
+        }
+        $name = self::cut(Text::plain($row['name'] ?? ''), 255) ?: 'Template ' . $id;
+        $skip = function (string $why) use ($id, $name): int {
+            $this->map->put('skipped', 'emailtemplate:' . $id, 0);
+            $this->warn(sprintf('Email template "%s" was not imported: %s.', $name, $why));
+
+            return 0;
+        };
+        $code = 'custom_' . (trim(substr((string) preg_replace('/[^a-z0-9]+/', '_', strtolower($name)), 0, 100), '_') ?: (string) $id);
+        if ($this->db->fetchOne('SELECT id FROM email_template WHERE action_code = ?', [$code]) !== false) {
+            return $skip(sprintf('this install already has a template with the code %s', $code));
+        }
+        // Smarty comments ({* ... *}) are staff's notes, never sent.
+        [$subject, $message] = array_map(static fn (string $text): string => (string) preg_replace('/\{\*.*?\*\}/s', '', $text), [(string) ($row['subject'] ?? ''), (string) ($row['message'] ?? '')]);
+        // Twig-like text WHMCS sent as it is would fail here on an unknown variable: named as a field to edit.
+        preg_match_all('/\{\{.*?\}\}|\{%.*?%\}/s', $subject . "\n" . $message, $twigLike);
+        if ((int) ($row['plaintext'] ?? 0) === 1) {
+            $message = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'), false);
+        }
+        $convert = static fn (string $text): string => (string) preg_replace_callback('/\{\$([a-z0-9_]+)\}/i', static fn (array $m): string => self::MERGE_FIELDS[$m[1]] ?? $m[0], $text);
+        $subject = trim($convert($subject));
+        if (mb_strlen($subject) > 255) {
+            return $skip(sprintf('its subject is too long after conversion (%d characters, 255 allowed)', mb_strlen($subject)));
+        }
+        $content = $convert($message);
+        $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader());
+        try {
+            foreach ([$subject, $content] as $text) {
+                $twig->parse($twig->tokenize(new \Twig\Source($text, $name)));
+            }
+        } catch (\Twig\Error\SyntaxError $e) {
+            return $skip(sprintf('its text is not a valid template here (%s); copy it over by hand', $e->getRawMessage()));
+        }
+        // Smarty fields and tags ClientFence does not fill: "{$invoice_num}", "{if ...}", "{/foreach}".
+        preg_match_all('#\{[$/a-z][^{}]*\}#i', $subject . "\n" . $content, $left);
+        $left = array_values(array_unique([...$twigLike[0], ...$left[0]]));
+        $notes = $left === [] ? [] : ['it uses fields ClientFence does not fill from a client: ' . implode(', ', $left)];
+        $dropped = array_keys(array_filter([
+            'its attachments' => !in_array(trim((string) ($row['attachments'] ?? '')), ['', '[]'], true),
+            'its copy recipients' => trim((string) ($row['copyto'] ?? '')) !== '' || trim((string) ($row['blind_copy_to'] ?? '')) !== '',
+        ]));
+        if ($dropped !== []) {
+            $notes[] = implode(' and ', $dropped) . ' were not brought over';
+        }
+        $this->db->insert('email_template', [
+            'action_code' => $code,
+            'category' => self::cut($row['type'] ?? '', 30) ?: null,
+            'enabled' => $notes === [] && (int) ($row['disabled'] ?? 0) !== 1 ? 1 : 0,
+            'is_custom' => 1,
+            'is_overridden' => 0,
+            'subject' => $subject,
+            'content' => $content,
+            'description' => $name,
+        ]);
+        $this->map->put('emailtemplate', $id, (int) $this->db->lastInsertId());
+        if ($notes !== []) {
+            $this->warn(sprintf('Email template "%s" was imported switched off: %s.', $name, implode('; ', $notes)));
+        }
 
         return 1;
     }

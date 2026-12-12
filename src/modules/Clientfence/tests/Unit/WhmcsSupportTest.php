@@ -514,3 +514,56 @@ test('WHMCS HTML becomes Markdown and message line breaks stay', function (): vo
         ->and(Text::markdown('<p>2 * 3 and <a href="javascript:alert(1)">bad</a> <img src="https://host.test/a.png" alt="pic"></p>'))->toBe('2 \\* 3 and bad ![pic](https://host.test/a.png)')
         ->and(Text::breaks("one\ntwo\n\nthree\n```\ncode\nmore\n```\nafter"))->toBe("one  \ntwo\n\nthree\n```\ncode\nmore\n```\nafter");
 });
+
+test('staff\'s own email templates become custom templates; other fields leave them switched off (CF-454)', function (): void {
+    $source = whmcsSupportSource();
+    $source->executeStatement("CREATE TABLE tblemailtemplates (id INTEGER PRIMARY KEY, type TEXT, name TEXT, subject TEXT, message TEXT, custom INTEGER DEFAULT 0, disabled INTEGER DEFAULT 0, language TEXT DEFAULT '', plaintext INTEGER DEFAULT 0, attachments TEXT DEFAULT '', copyto TEXT DEFAULT '', blind_copy_to TEXT DEFAULT '')");
+    foreach ([
+        // WHMCS's own template and a translation of a custom one stay out.
+        ['id' => 1, 'type' => 'invoice', 'name' => 'Invoice Created', 'subject' => 'Invoice', 'message' => '{$invoice_num}'],
+        ['id' => 2, 'type' => 'general', 'name' => 'Welcome Offer!', 'custom' => 1, 'subject' => 'Hello {$client_first_name}', 'message' => '<p>Dear {$client_name} of {$client_company_name},</p><p>Write to {$client_email}. {$company_name} {$whmcs_url}</p>{$signature}'],
+        ['id' => 3, 'type' => 'general', 'name' => 'Welcome Offer!', 'custom' => 1, 'language' => 'german', 'subject' => 'Hallo', 'message' => 'Hallo'],
+        ['id' => 4, 'type' => 'product', 'name' => 'Renewal note', 'custom' => 1, 'plaintext' => 1, 'subject' => 'Renewal', 'message' => "Hi {\$client_first_name} & co,\nYour {\$service_domain} renews.\n{if \$service_status}x{/if}"],
+        ['id' => 5, 'type' => 'general', 'name' => 'Paused', 'custom' => 1, 'disabled' => 1, 'subject' => 'Paused', 'message' => 'Hi {$client_first_name}'],
+        // A code this install already has, and a text Twig cannot read.
+        ['id' => 6, 'type' => 'general', 'name' => 'Old promo', 'custom' => 1, 'subject' => 'Promo', 'message' => 'New text'],
+        ['id' => 7, 'type' => 'general', 'name' => 'Broken', 'custom' => 1, 'subject' => 'Broken', 'message' => 'Hi {{ unclosed'],
+        // Smarty comments are dropped; Twig-like WHMCS text, attachments and copy recipients leave a template switched off.
+        ['id' => 8, 'type' => 'general', 'name' => 'Notes', 'custom' => 1, 'subject' => 'Hi {* staff note *}{$client_first_name}', 'message' => "Hello{* one\ntwo *} there {\$client_first_name}"],
+        ['id' => 9, 'type' => 'general', 'name' => 'Twig text', 'custom' => 1, 'subject' => 'Coupon', 'message' => 'Use {{ coupon }} today'],
+        ['id' => 10, 'type' => 'general', 'name' => 'With files', 'custom' => 1, 'subject' => 'Files', 'message' => 'Hi {$service_domain}', 'attachments' => 'terms.pdf', 'blind_copy_to' => 'boss@host.test'],
+        // A subject longer than 255 characters once its fields are converted.
+        ['id' => 11, 'type' => 'general', 'name' => 'Long subject', 'custom' => 1, 'subject' => str_repeat('{$client_name} ', 10), 'message' => 'Hi'],
+    ] as $row) {
+        $source->insert('tblemailtemplates', $row);
+    }
+    $target = whmcsSupportTarget();
+    $target->executeStatement('CREATE TABLE email_template (id INTEGER PRIMARY KEY AUTOINCREMENT, action_code TEXT UNIQUE, category TEXT, enabled INTEGER, is_custom INTEGER, is_overridden INTEGER, subject TEXT, content TEXT, description TEXT, vars TEXT, last_error TEXT, error_checked_at TEXT)');
+    $target->insert('email_template', ['action_code' => 'custom_old_promo', 'enabled' => 1, 'is_custom' => 1, 'subject' => 'Promo', 'content' => 'Old text']);
+    $support = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
+
+    expect($support->total('emailtemplates'))->toBe(9)
+        ->and($target->fetchAllAssociative('SELECT action_code, category, enabled, is_custom, subject, content, description FROM email_template ORDER BY id'))->toBe([
+            ['action_code' => 'custom_old_promo', 'category' => null, 'enabled' => 1, 'is_custom' => 1, 'subject' => 'Promo', 'content' => 'Old text', 'description' => null],
+            ['action_code' => 'custom_welcome_offer', 'category' => 'general', 'enabled' => 1, 'is_custom' => 1, 'subject' => 'Hello {{ c.first_name }}', 'content' => '<p>Dear {{ c.first_name }} {{ c.last_name }} of {{ c.company }},</p><p>Write to {{ c.email }}. {{ guest.system_company.name }} {{ guest.system_company.www }}</p>{{ guest.system_email.signature }}', 'description' => 'Welcome Offer!'],
+            ['action_code' => 'custom_renewal_note', 'category' => 'product', 'enabled' => 0, 'is_custom' => 1, 'subject' => 'Renewal', 'content' => "Hi {{ c.first_name }} &amp; co,<br>\nYour {\$service_domain} renews.<br>\n{if \$service_status}x{/if}", 'description' => 'Renewal note'],
+            ['action_code' => 'custom_paused', 'category' => 'general', 'enabled' => 0, 'is_custom' => 1, 'subject' => 'Paused', 'content' => 'Hi {{ c.first_name }}', 'description' => 'Paused'],
+            ['action_code' => 'custom_notes', 'category' => 'general', 'enabled' => 1, 'is_custom' => 1, 'subject' => 'Hi {{ c.first_name }}', 'content' => 'Hello there {{ c.first_name }}', 'description' => 'Notes'],
+            ['action_code' => 'custom_twig_text', 'category' => 'general', 'enabled' => 0, 'is_custom' => 1, 'subject' => 'Coupon', 'content' => 'Use {{ coupon }} today', 'description' => 'Twig text'],
+            ['action_code' => 'custom_with_files', 'category' => 'general', 'enabled' => 0, 'is_custom' => 1, 'subject' => 'Files', 'content' => 'Hi {$service_domain}', 'description' => 'With files'],
+        ]);
+    $warnings = implode("\n", $support->warnings());
+    expect($warnings)->toContain('Email template "Renewal note" was imported switched off: it uses fields ClientFence does not fill from a client: {$service_domain}, {if $service_status}, {/if}.')
+        ->toContain('Email template "Old promo" was not imported: this install already has a template with the code custom_old_promo.')
+        ->toContain('Email template "Broken" was not imported: its text is not a valid template here')
+        ->toContain('Email template "Twig text" was imported switched off: it uses fields ClientFence does not fill from a client: {{ coupon }}.')
+        ->toContain('Email template "With files" was imported switched off: it uses fields ClientFence does not fill from a client: {$service_domain}; its attachments and its copy recipients were not brought over.')
+        ->toContain('Email template "Long subject" was not imported: its subject is too long after conversion (369 characters, 255 allowed).')
+        ->not->toContain('"Paused"')
+        ->not->toContain('"Notes"');
+
+    // A second run adds nothing and warns of nothing again.
+    $again = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files2'));
+    expect((int) $target->fetchOne('SELECT COUNT(*) FROM email_template'))->toBe(7)
+        ->and(array_filter($again->warnings(), fn (string $w): bool => str_contains($w, 'Email template')))->toBe([]);
+});

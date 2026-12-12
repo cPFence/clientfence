@@ -42,7 +42,7 @@ final class Run
         'services' => 'service', 'serviceaddons' => 'serviceaddon', 'domains' => 'domain',
         'invoices' => 'invoice', 'transactions' => 'transaction', 'credits' => 'credit', 'balances' => 'balance', 'notes' => 'note', 'agreements' => 'agreement',
         'affiliates' => 'affiliate',
-        'staff' => 'staff', 'departments' => 'helpdesk', 'predefined' => 'predefined', 'tickets' => 'ticket', 'replies' => 'reply',
+        'staff' => 'staff', 'departments' => 'helpdesk', 'predefined' => 'predefined', 'emailtemplates' => 'emailtemplate', 'tickets' => 'ticket', 'replies' => 'reply',
         'ticketnotes' => 'ticketnote', 'feedback' => 'feedback', 'kbcategories' => 'kbcategory', 'kbarticles' => 'kbarticle',
         'announcements' => 'announcement', 'networkissues' => 'networkissue', 'emails' => 'email',
         'licencebans' => 'licenceban',
