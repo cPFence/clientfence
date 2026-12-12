@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.68-beta.8 (2026-12-12)
+
+Automatic payments charge the client's primary saved method first and can try their other saved methods after a refusal, and the gateway switch that hides a gateway from checkout now says so.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 stays the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Try other saved methods:** when the provider refuses an automatic charge, the client's other saved methods are charged at once, the invoice's own payment method first; the client gets one email only when all of them are refused. On by default, in System → Settings → Invoices. Guide: [Saved cards and PayPal accounts](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts).
+
+### Changed
+
+- **Automatic payments:** the client's primary saved method is now the first one charged for the invoices paid automatically, whatever payment method the invoice or its service has (invoices set to bank transfer or another manual method are still not charged). The Payment methods page marks it **Primary**, the other methods have **Set as primary** (were "Pays invoices automatically" and "Use for invoices"), and an info icon by the title explains it.
+- **Payment gateways:** the **Allow One Time Payments** switch is now **Show at checkout and on invoices**, which is what it does; automatic charges of saved methods do not depend on it. Guide: [Payment gateways](https://clientfence.com/docs/clients-and-billing/payment-gateways/).
+
+### Fixed
+
+- A renewal invoice was not charged automatically when the service had another payment method than the one the client had saved (for example a service on the card gateway of a client with only PayPal saved).
+
 ## 1.0.68-beta.7 (2026-12-12)
 
 An icon for each payment method, with built-in ones for the included gateways, a card security box for PayTabs and eWAY, code blocks in the editor, Dismiss all in the bells, and fixes for service emails, staying signed in, tickets and the WHMCS import. Guide: [Payment gateways](https://clientfence.com/docs/clients-and-billing/payment-gateways/#payment-method-icons).
