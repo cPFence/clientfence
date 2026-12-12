@@ -1070,7 +1070,7 @@ test('a page, document or email made for site B shows B\'s company values, in th
     ]);
     $di = recordSiteDi($shop);
     $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
-    foreach (['company_name' => 'Acme', 'company_vat_number' => 'VAT-A', 'company_tel' => '+1 555', 'company_address_1' => 'Main 1', 'company_logo' => 'public/branding/logo.png'] as $param => $value) {
+    foreach (['company_name' => 'Acme', 'company_vat_number' => 'VAT-A', 'company_tel' => '+1 555', 'company_address_1' => 'Main 1', 'company_logo' => 'public/branding/logo.png', 'company_logo_dark' => 'public/uploads/brand/logo-dark-0123456789abcdef.png'] as $param => $value) {
         $di['dbal']->insert('setting', ['param' => $param, 'value' => $value]);
     }
     $system = new ClientFence\Mod\System\Service();
@@ -1084,6 +1084,8 @@ test('a page, document or email made for site B shows B\'s company values, in th
 
     expect($fields($b))->toEqual(['www' => 'https://b.example.test/', 'name' => 'Shop B', 'vat_number' => 'VAT-B', 'tel' => null, 'address_1' => 'Main 1', 'logo_url' => 'https://b.example.test/logo.png', 'logo_url_email' => $emailLogo])
         ->and($b['logo_url_dark'])->toBe('https://b.example.test/logo.png')
+        ->and($b['logo_url_email_dark'])->toBeNull()
+        ->and($system->getCompany()['logo_url_email_dark'])->toBe(SYSTEM_URL . 'public/uploads/brand/logo-dark-0123456789abcdef.png')
         ->and($bGerman['name'])->toBe('Shop B GmbH')
         ->and($fields($system->getCompany()))->toEqual(['www' => SYSTEM_URL, 'name' => 'Acme', 'vat_number' => 'VAT-A', 'tel' => '+1 555', 'address_1' => 'Main 1', 'logo_url' => SYSTEM_URL . 'public/branding/logo.png', 'logo_url_email' => SYSTEM_URL . 'public/branding/logo.png'])
         ->and($shop->asked)->toBe(['shop/b']);

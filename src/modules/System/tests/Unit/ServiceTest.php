@@ -41,6 +41,33 @@ test('emails show the email logo, else the raster logo', function (string $logo,
     'SVG email URL' => ['public/branding/logo.png', 'https://cdn.example.com/mail-logo.SVG?v=2', null],
 ]);
 
+test('emails put an uploaded dark logo on the dark header', function (string $dark, string $emailLogo, ?string $expected, string $logo = 'public/uploads/brand/logo-0123456789abcdef.png'): void {
+    $result = Mockery::mock(Doctrine\DBAL\Result::class);
+    $result->shouldReceive('fetchAllAssociative')->andReturn([
+        ['param' => 'company_logo', 'value' => $logo],
+        ['param' => 'company_logo_dark', 'value' => $dark],
+        ['param' => 'company_logo_email', 'value' => $emailLogo],
+    ]);
+    $query = Mockery::mock(Doctrine\DBAL\Query\QueryBuilder::class);
+    $query->shouldReceive('select', 'from', 'where', 'setParameter')->andReturnSelf();
+    $query->shouldReceive('executeQuery')->andReturn($result);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('createQueryBuilder')->andReturn($query);
+    $di = container();
+    $di['dbal'] = $dbal;
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->getCompany()['logo_url_email_dark'])->toBe($expected);
+})->with([
+    'uploaded' => ['public/uploads/brand/logo-dark-0123456789abcdef.png', '', SYSTEM_URL . 'public/uploads/brand/logo-dark-0123456789abcdef.png'],
+    'built-in dark logo' => ['public/branding/logo-dark.png', '', null],
+    'own email logo' => ['public/uploads/brand/logo-dark-0123456789abcdef.png', 'public/uploads/brand/logo-email-0123456789abcdef.png', null],
+    'SVG' => ['public/uploads/brand/logo-dark-0123456789abcdef.svg', '', null],
+    'SVG logo, PNG dark logo' => ['public/uploads/brand/logo-dark-0123456789abcdef.png', '', SYSTEM_URL . 'public/uploads/brand/logo-dark-0123456789abcdef.png', 'public/uploads/brand/logo-0123456789abcdef.svg'],
+    'email logo URL equal to the logo' => ['public/uploads/brand/logo-dark-0123456789abcdef.png', 'https://cdn.example.com/logo.png', null, 'https://cdn.example.com/logo.png'],
+]);
+
 test('getParamValue throws exception when key parameter is missing', function (): void {
     $service = new Service();
     $param = '';
@@ -61,6 +88,7 @@ test('getCompany returns company information', function (): void {
         'logo_url' => null,
         'logo_url_dark' => null,
         'logo_url_email' => null,
+        'logo_url_email_dark' => null,
         'favicon_url' => null,
         'address_1' => null,
         'address_2' => null,

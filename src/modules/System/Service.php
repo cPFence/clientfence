@@ -296,6 +296,9 @@ class Service
             $logoUrlEmail = null;
         }
 
+        // ClientFence core patch (CF-452): an uploaded dark logo sits on the email header's dark band without the white card (no email logo of its own, no SVG).
+        $logoUrlEmailDark = !in_array((string) ($results['company_logo_dark'] ?? ''), ['', \ClientFence\Mod\Clientfence\Branding::ASSETS['logo_dark']['default']], true) && (string) ($results['company_logo_email'] ?? '') === '' && !str_ends_with(strtolower((string) parse_url((string) $logoUrlDark, PHP_URL_PATH)), '.svg') ? $logoUrlDark : null;
+
         $faviconUrl = $results['company_favicon'] ?? null;
         if ($faviconUrl !== null && !str_contains((string) $faviconUrl, 'http')) {
             $faviconUrl = $site . $faviconUrl;
@@ -314,6 +317,7 @@ class Service
             'logo_url' => $logoUrl,
             'logo_url_dark' => $logoUrlDark,
             'logo_url_email' => $logoUrlEmail,
+            'logo_url_email_dark' => $logoUrlEmailDark,
             'favicon_url' => $faviconUrl,
             'address_1' => isset($results['company_address_1']) ? (string) $results['company_address_1'] : null,
             'address_2' => isset($results['company_address_2']) ? (string) $results['company_address_2'] : null,
@@ -352,6 +356,10 @@ class Service
                 // Mail apps need a full address, as for the portal's own email logo.
                 'logo_url_email' => $logo === '' || str_contains($logo, 'http') ? $siteCompany['logo_url'] : $site . ltrim($logo, '/'),
             ];
+        }
+        // A site with a logo of its own never shows the portal's dark logo in its emails.
+        if (array_key_exists('logo_url', $siteCompany) || array_key_exists('logo_url_email', $siteCompany)) {
+            $siteCompany += ['logo_url_email_dark' => null];
         }
         // Mail apps that omit SVG show the company name, as for the portal's email logo.
         if (str_ends_with(strtolower((string) parse_url((string) ($siteCompany['logo_url_email'] ?? ''), PHP_URL_PATH)), '.svg')) {
