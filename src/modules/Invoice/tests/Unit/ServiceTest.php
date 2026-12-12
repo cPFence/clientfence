@@ -42,10 +42,11 @@ test('markAsPaid leaves a concurrently paid invoice and its items alone', functi
 
     $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
     $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:credit_payment:client:7', 10])->ordered()->andReturn(1);
+    $dbal->shouldReceive('getDatabase')->andReturn('clientfence');
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($dbal, 'fb:credit_payment:client:7'), 10])->ordered()->andReturn(1);
     $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM invoice WHERE id = ?', [10])->ordered()
         ->andReturn(['id' => 10, 'client_id' => 7, 'status' => Model_Invoice::STATUS_PAID]);
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:credit_payment:client:7'])->ordered()->andReturn(1);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($dbal, 'fb:credit_payment:client:7')])->ordered()->andReturn(1);
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldNotReceive('find', 'store', 'dispense');
     $itemService = Mockery::mock(ServiceInvoiceItem::class);
@@ -2899,7 +2900,10 @@ test('gets total with tax', function (): void {
 
 function expectCreditPaymentLock(Mockery\MockInterface $dbalMock, int $clientId, string $status, array $row = []): void
 {
-    $lockName = 'fb:credit_payment:client:' . $clientId;
+    // CF-436: the lock name carries the database; Tools::withLock() still runs the work straight away (not MySQL).
+    $dbalMock->shouldReceive('getDatabase')->byDefault()->andReturn('clientfence');
+    $dbalMock->shouldReceive('getDatabasePlatform')->byDefault()->andReturn(new Doctrine\DBAL\Platforms\SQLitePlatform());
+    $lockName = ClientFence\Tools::lockName($dbalMock, 'fb:credit_payment:client:' . $clientId);
     // No bank debit of the invoice is clearing (Invoice/PendingPayments.php).
     $dbalMock->shouldReceive('fetchAssociative')
         ->with(Mockery::pattern("/txn_status = 'processing'/"), Mockery::any())
@@ -2946,7 +2950,7 @@ test('pays a zero-total invoice without recording a balance transaction', functi
     $balanceService = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(0.0);
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     // QA r7 X-02: a staff save that took the lock first set 19%; the payment charges the invoice as it is now.
     $invoice->taxrate = '0';
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID, ['taxrate' => '19']);
@@ -2986,7 +2990,7 @@ test('records a balance transaction for a one-cent invoice', function (): void {
     $balanceService = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(0.01);
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
 
     $db = Mockery::mock(\ClientFence\Database::class);
@@ -3026,7 +3030,7 @@ test('pays a fully funded invoice despite floating-point rounding dust', functio
     // 0.30 and 0.1 * 3 are equal at two-decimal scale but not as raw floats.
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(0.30);
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
 
     $db = Mockery::mock(\ClientFence\Database::class);
@@ -3065,7 +3069,7 @@ test('pays an invoice with credits and records a balance transaction', function 
     $balanceService = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(100.0);
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
 
     $db = Mockery::mock(\ClientFence\Database::class);
@@ -3103,7 +3107,7 @@ test('does not pay an invoice from credit in another currency', function (): voi
     $client->id = 20;
     $client->currency = 'EGP';
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
     $db = Mockery::mock(\ClientFence\Database::class);
     $db->shouldReceive('load')->once()->with('Client', 20)->andReturn($client);
@@ -3127,7 +3131,7 @@ test('does not deduct credits when the invoice was paid, refunded or canceled be
     $invoice->approved = 1;
     $invoice->status = Model_Invoice::STATUS_UNPAID;
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     // Stand in for another request having paid this invoice while we waited on the lock.
     expectCreditPaymentLock($dbalMock, 20, $status);
 
@@ -3164,7 +3168,7 @@ test('does not deduct credits when the locked balance is insufficient', function
     // Another request spent the credit first, so the locked read sees the reduced balance.
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(10.0);
 
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
 
     $db = Mockery::mock(\ClientFence\Database::class);
@@ -4580,10 +4584,10 @@ test('renewal usage uses the order refreshed under lock and the observed part of
     ]);
     $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
     $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:renewal:order:21', 10])->ordered()->andReturn(1);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($dbal, 'fb:renewal:order:21'), 10])->ordered()->andReturn(1);
     $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])->ordered()->andReturn($current);
     $dbal->shouldReceive('fetchOne')->once()->with('SELECT COALESCE(MAX(id), 0) FROM invoice_item WHERE invoice_id = ?', [77])->ordered()->andReturn(0);
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:renewal:order:21'])->ordered()->andReturn(1);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($dbal, 'fb:renewal:order:21')])->ordered()->andReturn(1);
     $di['dbal'] = $dbal;
 
     $invoice = new Model_Invoice();
@@ -4650,10 +4654,10 @@ test('renewal with usage refuses an order moved to another client while it waite
     $order->loadBean($bean);
     $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
     $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:renewal:order:21', 10])->andReturn(1);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($dbal, 'fb:renewal:order:21'), 10])->andReturn(1);
     $dbal->shouldReceive('fetchAssociative')->once()->with('SELECT * FROM client_order WHERE id = ?', [21])
         ->andReturn(['id' => 21, 'client_id' => 6, 'unpaid_invoice_id' => null]);
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:renewal:order:21'])->andReturn(1);
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($dbal, 'fb:renewal:order:21')])->andReturn(1);
     $di['dbal'] = $dbal;
     $service = new Service();
     $service->setDi($di);
@@ -4962,13 +4966,14 @@ test('does not invoice or charge an order renewed since the expiring-order selec
     $locked = $recheckedUnderLock = false;
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:renewal:order:1', 10])
+    $connection->shouldReceive('getDatabase')->andReturn('clientfence');
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($connection, 'fb:renewal:order:1'), 10])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = true;
 
             return 1;
         });
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:renewal:order:1'])
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($connection, 'fb:renewal:order:1')])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = false;
 
@@ -5270,7 +5275,7 @@ test('account credit alone pays without the gateway fee and removes its line; th
     $balanceService->shouldReceive('getClientBalance')->with($client)->andReturn($balance);
     $items = Mockery::mock(ClientFence\Mod\Invoice\ServiceInvoiceItem::class);
     $items->shouldReceive('remove')->times($withoutFee && $paid === 0.0 ? 1 : 0)->with($fee)->andReturnTrue();
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
     $dbalMock->shouldReceive('fetchOne')->with('SELECT status FROM invoice WHERE id = ?', [10])->andReturn(Model_Invoice::STATUS_UNPAID);
     $taken = new Model_ClientBalance();
@@ -6837,7 +6842,7 @@ test('credit set aside for another unpaid invoice does not pay this one', functi
     $client->id = 20;
     $balanceService = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(4.0);
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
     $db = Mockery::mock(\ClientFence\Database::class);
     $db->shouldReceive('load')->once()->with('Client', 20)->andReturn($client);
@@ -6870,7 +6875,7 @@ test('a card payment pays its own invoice when an old debt holds the balance bel
     $balanceService = Mockery::mock(ClientFence\Mod\Client\ServiceBalance::class);
     // -5.00 of old debt, then the 10.00 card payment of this invoice.
     $balanceService->shouldReceive('getClientBalance')->once()->with($client)->andReturn(5.0);
-    $dbalMock = Mockery::mock();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
     expectCreditPaymentLock($dbalMock, 20, Model_Invoice::STATUS_UNPAID);
     $debit = new Model_ClientBalance();
     $debit->loadBean(new Tests\Helpers\DummyBean());

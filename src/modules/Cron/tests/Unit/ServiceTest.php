@@ -170,7 +170,8 @@ test('runCrons restores the previous cron context when update finalization inter
 test('runCrons marks a run skipped while another one holds the cron lock', function (): void {
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MariaDBPlatform());
-    $db->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:cron', 0])->andReturn(0);
+    $db->shouldReceive('getDatabase')->andReturn('clientfence');
+    $db->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [\ClientFence\Tools::lockName($db, 'fb:cron'), 0])->andReturn(0);
     $di = container();
     $di['dbal'] = $db;
 

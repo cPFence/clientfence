@@ -2223,8 +2223,10 @@ test('a change takes the client money lock that refunds take (D-09)', function (
     $di = upgradesContainer($db);
     $dbal = Mockery::mock(Connection::class);
     $dbal->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, 10)', ['fb:credit_payment:client:5'])->andReturn($got);
-    $dbal->shouldReceive('fetchOne')->times($got)->with('SELECT RELEASE_LOCK(?)', ['fb:credit_payment:client:5']);
+    $dbal->shouldReceive('getDatabase')->andReturn('clientfence');
+    $lock = ClientFence\Tools::lockName($dbal, 'fb:credit_payment:client:5');
+    $dbal->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, 10)', [$lock])->andReturn($got);
+    $dbal->shouldReceive('fetchOne')->times($got)->with('SELECT RELEASE_LOCK(?)', [$lock]);
     // The applied credit looks for the paid invoice whose commission it takes back (none here).
     $dbal->shouldReceive('fetchOne')->times($got)->with(Mockery::pattern('/FROM invoice_item ii/'), ['3'])->andReturn(null);
     $di['dbal'] = $dbal;

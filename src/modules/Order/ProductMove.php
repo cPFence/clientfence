@@ -450,7 +450,7 @@ final class ProductMove
         if (!$db->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
             return static function (): void {};
         }
-        $name = 'cf:panel:' . sha1($link['org'] . '/' . $link['subscription']);
+        $name = \ClientFence\Tools::lockName($db, 'cf:panel:' . sha1($link['org'] . '/' . $link['subscription']));
         if ((int) $db->fetchOne('SELECT GET_LOCK(?, 10)', [$name]) !== 1) {
             throw new InformationException('Another move or link of this account is running. Try again in a moment.');
         }

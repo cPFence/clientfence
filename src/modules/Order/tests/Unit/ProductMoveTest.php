@@ -484,12 +484,13 @@ test('on MySQL one move or link of an account runs at a time', function (int $go
     $calls = [];
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $db->shouldReceive('getDatabase')->andReturn('clientfence');
     $db->shouldReceive('fetchOne')->andReturnUsing(function (string $sql, array $params) use (&$calls, $got): int {
         $calls[] = [$sql, $params];
 
         return str_contains($sql, 'GET_LOCK') ? $got : 1;
     });
-    $name = 'cf:panel:' . sha1('O1/71');
+    $name = ClientFence\Tools::lockName($db, 'cf:panel:' . sha1('O1/71'));
     $lock = Closure::bind(fn (): Closure => ProductMove::lock($db, ['org' => 'O1', 'subscription' => 71]), null, ProductMove::class);
 
     if ($got === 1) {

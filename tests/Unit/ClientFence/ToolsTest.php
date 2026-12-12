@@ -234,8 +234,10 @@ test('Arabic and Persian digits are read as digits in phone numbers', function (
 test('withLock runs the work under a MySQL named lock and always releases it', function (): void {
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MariaDBPlatform());
-    $db->shouldReceive('fetchOne')->once()->ordered()->with('SELECT GET_LOCK(?, ?)', ['fb:test', 10])->andReturn(1);
-    $db->shouldReceive('fetchOne')->once()->ordered()->with('SELECT RELEASE_LOCK(?)', ['fb:test'])->andReturn(1);
+    $db->shouldReceive('getDatabase')->andReturn('clientfence');
+    $name = ClientFence\Tools::lockName($db, 'fb:test');
+    $db->shouldReceive('fetchOne')->once()->ordered()->with('SELECT GET_LOCK(?, ?)', [$name, 10])->andReturn(1);
+    $db->shouldReceive('fetchOne')->once()->ordered()->with('SELECT RELEASE_LOCK(?)', [$name])->andReturn(1);
     $di = new Pimple\Container();
     $di['dbal'] = $db;
 
@@ -244,10 +246,26 @@ test('withLock runs the work under a MySQL named lock and always releases it', f
     }))->toThrow(RuntimeException::class, 'work failed');
 });
 
+test('lock names are per database: two installs on one database server never share a lock (CF-436)', function (): void {
+    $connection = function (string $database): Doctrine\DBAL\Connection {
+        $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $db->shouldReceive('getDatabase')->andReturn($database);
+
+        return $db;
+    };
+    $shop = ClientFence\Tools::lockName($connection('shop_billing'), 'fb:cron');
+
+    expect($shop)->not->toBe(ClientFence\Tools::lockName($connection('other_billing'), 'fb:cron'))
+        ->and(ClientFence\Tools::lockName($connection('shop_billing'), 'fb:cron'))->toBe($shop)
+        ->and($shop)->toEndWith(':fb:cron')
+        ->and(strlen($shop))->toBe(strlen('fb:cron') + 9);
+});
+
 test('withLock refuses when the lock is busy and runs without MySQL', function (): void {
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MariaDBPlatform());
-    $db->shouldReceive('fetchOne')->twice()->with('SELECT GET_LOCK(?, ?)', ['fb:cron', 0])->andReturn(0);
+    $db->shouldReceive('getDatabase')->andReturn('clientfence');
+    $db->shouldReceive('fetchOne')->twice()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($db, 'fb:cron'), 0])->andReturn(0);
     $di = new Pimple\Container();
     $di['dbal'] = $db;
     $ran = false;

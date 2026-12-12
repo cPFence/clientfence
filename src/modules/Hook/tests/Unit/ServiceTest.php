@@ -180,8 +180,9 @@ test('batch connects', function (): void {
     $di['validator'] = $validatorMock;
 
     $connectionMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connectionMock->shouldReceive('getDatabase')->andReturn('clientfence');
     $connectionMock->shouldReceive('fetchOne')
-        ->with('SELECT GET_LOCK(:name, 5)', ['name' => 'clientfence_hook_batch_connect'])
+        ->with('SELECT GET_LOCK(:name, 5)', ['name' => ClientFence\Tools::lockName($connectionMock, 'clientfence_hook_batch_connect')])
         ->andReturn(1);
     /** @var Mockery\Expectation $expectation4 */
     $expectation4 = $connectionMock->shouldReceive('fetchOne')
@@ -191,7 +192,7 @@ test('batch connects', function (): void {
     $connectionMock->shouldReceive('executeStatement')
         ->byDefault();
     $connectionMock->shouldReceive('executeStatement')
-        ->with('SELECT RELEASE_LOCK(:name)', ['name' => 'clientfence_hook_batch_connect'])
+        ->with('SELECT RELEASE_LOCK(:name)', ['name' => ClientFence\Tools::lockName($connectionMock, 'clientfence_hook_batch_connect')])
         ->once();
     $connectionMock->shouldReceive('transactional')
         ->once()
@@ -225,9 +226,10 @@ test('batch connect returns false without rebuilding when the lock is held by an
     $service = new ClientFence\Mod\Hook\Service();
 
     $connectionMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connectionMock->shouldReceive('getDatabase')->andReturn('clientfence');
     $connectionMock->shouldReceive('fetchOne')
         ->once()
-        ->with('SELECT GET_LOCK(:name, 5)', ['name' => 'clientfence_hook_batch_connect'])
+        ->with('SELECT GET_LOCK(:name, 5)', ['name' => ClientFence\Tools::lockName($connectionMock, 'clientfence_hook_batch_connect')])
         ->andReturn(0);
     $connectionMock->shouldNotReceive('transactional');
     $connectionMock->shouldNotReceive('executeStatement');

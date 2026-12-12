@@ -23,6 +23,8 @@ class Tools
 {
     protected ?\Pimple\Container $di = null;
     private Filesystem $filesystem;
+    /** @var \WeakMap<\Doctrine\DBAL\Connection, string>|null */
+    private static ?\WeakMap $lockPrefixes = null;
 
     public function __construct()
     {
@@ -565,6 +567,7 @@ class Tools
         if (!$db instanceof \Doctrine\DBAL\Connection || !$db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
             return $work();
         }
+        $name = self::lockName($db, $name);
         if ((int) $db->fetchOne('SELECT GET_LOCK(?, ?)', [$name, $timeout]) !== 1) {
             return $onBusy !== null ? $onBusy() : throw new InformationException('Another request is being processed. Please try again.');
         }
@@ -574,5 +577,16 @@ class Tools
         } finally {
             $db->fetchOne('SELECT RELEASE_LOCK(?)', [$name]);
         }
+    }
+
+    /**
+     * ClientFence core patch (CF-436): named locks are server-wide, so two installs on one database server
+     * shared every lock; the name gets a short part of the database name (9 characters; MySQL allows 64).
+     */
+    public static function lockName(\Doctrine\DBAL\Connection $db, string $name): string
+    {
+        self::$lockPrefixes ??= new \WeakMap();
+
+        return (self::$lockPrefixes[$db] ??= substr(sha1((string) $db->getDatabase()), 0, 8)) . ':' . $name;
     }
 }

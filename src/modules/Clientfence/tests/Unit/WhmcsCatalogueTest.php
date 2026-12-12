@@ -752,7 +752,8 @@ test('a source with hundreds of products keeps a small plan, and choices too lon
 test('a save waits for the import lock: none while a run holds it (CF-183)', function (): void {
     $db = Mockery::mock(Connection::class);
     $db->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
-    $db->shouldReceive('fetchOne')->with("SELECT GET_LOCK('clientfence_whmcs_import', 0)")->andReturn(0);
+    $db->shouldReceive('getDatabase')->andReturn('clientfence');
+    $db->shouldReceive('fetchOne')->with('SELECT GET_LOCK(?, 0)', [ClientFence\Tools::lockName($db, 'clientfence_whmcs_import')])->andReturn(0);
     $di = new Pimple\Container();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);

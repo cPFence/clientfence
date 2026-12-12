@@ -195,14 +195,15 @@ test('batchSuspendExpired rechecks renewed orders under the paid-task lock', fun
     $locked = $refreshedUnderLock = false;
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $connection->shouldReceive('getDatabase')->andReturn('clientfence');
     $connection->shouldReceive('fetchFirstColumn')->andReturn([]);
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:order_task:1', 10])
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($connection, 'fb:order_task:1'), 10])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = true;
 
             return 1;
         });
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:order_task:1'])
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($connection, 'fb:order_task:1')])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = false;
 
@@ -322,14 +323,15 @@ test('batchCancelSuspended skips orders renewed since selection under the paid-t
     $locked = $refreshedUnderLock = false;
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\MySQLPlatform());
+    $connection->shouldReceive('getDatabase')->andReturn('clientfence');
     $connection->shouldReceive('fetchAllAssociative')->once()->andReturn([['id' => 1]]);
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', ['fb:order_task:1', 10])
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(?, ?)', [ClientFence\Tools::lockName($connection, 'fb:order_task:1'), 10])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = true;
 
             return 1;
         });
-    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', ['fb:order_task:1'])
+    $connection->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(?)', [ClientFence\Tools::lockName($connection, 'fb:order_task:1')])
         ->andReturnUsing(function () use (&$locked): int {
             $locked = false;
 

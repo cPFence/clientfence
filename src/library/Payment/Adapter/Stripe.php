@@ -1277,7 +1277,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
     private function withStripeObjectLock(string $objectId, int $gatewayId, callable $callback, ?callable $isDuplicate = null): mixed
     {
-        $lockName = 'fb:stripe:' . substr(hash('sha256', $gatewayId . ':' . $objectId), 0, 54);
+        // ClientFence core patch (CF-436): the lock name is per database; 45 characters keep it within 64.
+        $lockName = ClientFence\Tools::lockName($this->di['dbal'], 'fb:stripe:' . substr(hash('sha256', $gatewayId . ':' . $objectId), 0, 45));
         $waitStartedAt = hrtime(true);
         $acquired = (int) $this->di['dbal']->fetchOne(
             'SELECT GET_LOCK(:lock_name, 10)',

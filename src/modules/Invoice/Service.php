@@ -1722,7 +1722,8 @@ class Service implements InjectionAwareInterface
         // database connections here, and holding a row lock open on one while writing through the
         // other would block that write on itself for the lifetime of the request.
         $clientId = (int) $invoice->client_id;
-        $lockName = 'fb:credit_payment:client:' . $clientId;
+        // ClientFence core patch (CF-436): the same per-database name Tools::withLock() takes.
+        $lockName = Tools::lockName($this->di['dbal'], 'fb:credit_payment:client:' . $clientId);
         $acquired = (int) $this->di['dbal']->fetchOne('SELECT GET_LOCK(:lock_name, 10)', ['lock_name' => $lockName]);
         if ($acquired !== 1) {
             throw new \ClientFence\Exception('Timed out waiting to process this credit payment.');

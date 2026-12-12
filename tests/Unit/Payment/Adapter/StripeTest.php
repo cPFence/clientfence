@@ -128,7 +128,8 @@ function setPrivateProperty(object $obj, string $property, mixed $value): void
 
 function expectPaymentIntentLock(Mockery\MockInterface $dbalMock, string $paymentIntentId, int $gatewayId): void
 {
-    $lockName = 'fb:stripe:' . substr(hash('sha256', $gatewayId . ':' . $paymentIntentId), 0, 54);
+    $dbalMock->shouldReceive('getDatabase')->byDefault()->andReturn('clientfence');
+    $lockName = ClientFence\Tools::lockName($dbalMock, 'fb:stripe:' . substr(hash('sha256', $gatewayId . ':' . $paymentIntentId), 0, 45));
     $dbalMock->shouldReceive('fetchOne')
         ->once()
         ->with('SELECT GET_LOCK(:lock_name, 10)', ['lock_name' => $lockName])
@@ -885,7 +886,8 @@ describe('handleInvoicePaymentSucceeded invoice linking', function (): void {
         $transactionService->shouldReceive('claimForProcessing')
             ->andReturn(false);
 
-        $dbalMock = Mockery::mock();
+        $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbalMock->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\SQLitePlatform());
         expectPaymentIntentLock($dbalMock, 'in_123', 1);
 
         $di = container();
@@ -989,7 +991,8 @@ describe('handleInvoicePaymentSucceeded invoice linking', function (): void {
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldReceive('client_balance_add_funds')->once();
 
-        $dbalMock = Mockery::mock();
+        $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbalMock->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\SQLitePlatform());
         expectPaymentIntentLock($dbalMock, 'in_456', 1);
         $dbalMock->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/FROM client_balance b JOIN `transaction` t/'), Mockery::any())->andReturnFalse();
 
@@ -1205,7 +1208,8 @@ describe('handleInvoicePaymentSucceeded with invoice_payment event (API 2026-06-
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldReceive('client_balance_add_funds')->once();
 
-        $dbalMock = Mockery::mock();
+        $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbalMock->shouldReceive('getDatabasePlatform')->andReturn(new Doctrine\DBAL\Platforms\SQLitePlatform());
         expectPaymentIntentLock($dbalMock, 'in_1TnBdC', 4);
         $dbalMock->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/FROM client_balance b JOIN `transaction` t/'), Mockery::any())->andReturnFalse();
 
@@ -1484,8 +1488,9 @@ test('releases the PaymentIntent lock when processing fails', function (): void 
 });
 
 test('logs PaymentIntent lock timeouts with lock context', function (): void {
-    $lockName = 'fb:stripe:' . substr(hash('sha256', '2:pi_timeout'), 0, 54);
     $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbalMock->shouldReceive('getDatabase')->andReturn('clientfence');
+    $lockName = ClientFence\Tools::lockName($dbalMock, 'fb:stripe:' . substr(hash('sha256', '2:pi_timeout'), 0, 45));
     $dbalMock->shouldReceive('fetchOne')
         ->once()
         ->with('SELECT GET_LOCK(:lock_name, 10)', ['lock_name' => $lockName])
@@ -1518,6 +1523,7 @@ test('a payment_intent.succeeded webhook that times out on the lock is dropped w
     $existing->status = Model_Transaction::STATUS_PROCESSING;
 
     $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbalMock->shouldReceive('getDatabase')->andReturn('clientfence');
     $dbalMock->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(:lock_name, 10)', Mockery::any())->andReturn(0);
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('findOne')->once()
@@ -3021,7 +3027,7 @@ test('a subscription payment is stored as claimed and processed before its Strip
     setPrivateProperty($this->adapter, 'stripe', $stripe);
     $steps = [];
     $di = container();
-    $lockName = 'fb:stripe:' . substr(hash('sha256', '1:in_renewal'), 0, 54);
+    $lockName = ClientFence\Tools::lockName($di['dbal'], 'fb:stripe:' . substr(hash('sha256', '1:in_renewal'), 0, 45));
     $di['dbal']->shouldReceive('fetchOne')->once()->with('SELECT GET_LOCK(:lock_name, 10)', ['lock_name' => $lockName])->andReturn(1);
     $di['dbal']->shouldReceive('fetchOne')->once()->with('SELECT RELEASE_LOCK(:lock_name)', ['lock_name' => $lockName])->andReturnUsing(function () use (&$steps): int {
         $steps[] = 'lock released';

@@ -488,13 +488,13 @@ final class Run
             return true;
         }
 
-        return (int) $db->fetchOne("SELECT GET_LOCK('clientfence_whmcs_import', 0)") === 1;
+        return (int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [\ClientFence\Tools::lockName($db, 'clientfence_whmcs_import')]) === 1;
     }
 
     public static function unlock(Connection $db): void
     {
         if ($db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
-            $db->fetchOne("SELECT RELEASE_LOCK('clientfence_whmcs_import')");
+            $db->fetchOne('SELECT RELEASE_LOCK(?)', [\ClientFence\Tools::lockName($db, 'clientfence_whmcs_import')]);
         }
     }
 }

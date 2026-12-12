@@ -220,7 +220,7 @@ final class Backups
             return null;
         }
         $db = $di['em']->getConnection();
-        if ((int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [self::LOCK]) !== 1) {
+        if ((int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [\ClientFence\Tools::lockName($db, self::LOCK)]) !== 1) {
             throw new InformationException('A backup is being made right now; try again in a minute.');
         }
         $previous = self::state($di, self::STATUS);
@@ -261,7 +261,7 @@ final class Backups
             if ($file !== null && is_file($file)) {
                 @unlink($file);
             }
-            $db->fetchOne('SELECT RELEASE_LOCK(?)', [self::LOCK]);
+            $db->fetchOne('SELECT RELEASE_LOCK(?)', [\ClientFence\Tools::lockName($db, self::LOCK)]);
         }
         if ($status['ok']) {
             $status['last_ok_at'] = $status['ran_at'];

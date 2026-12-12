@@ -330,7 +330,7 @@ final class CloudBackups
     public static function run(\Pimple\Container $di, array $kinds, int $now): void
     {
         $db = $di['em']->getConnection();
-        if ((int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [self::LOCK]) !== 1) {
+        if ((int) $db->fetchOne('SELECT GET_LOCK(?, 0)', [\ClientFence\Tools::lockName($db, self::LOCK)]) !== 1) {
             return;
         }
         try {
@@ -354,7 +354,7 @@ final class CloudBackups
                 Backups::saveState($di, self::STATUS, $status);
             }
         } finally {
-            $db->fetchOne('SELECT RELEASE_LOCK(?)', [self::LOCK]);
+            $db->fetchOne('SELECT RELEASE_LOCK(?)', [\ClientFence\Tools::lockName($db, self::LOCK)]);
         }
     }
 

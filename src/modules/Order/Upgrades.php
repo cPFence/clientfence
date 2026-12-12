@@ -327,7 +327,7 @@ final class Upgrades
         // One request per service at a time (two sign-ins or two users of the account), each priced
         // on the service as the one before left it.
         $db = self::db($di);
-        $lock = 'clientfence_upgrade_' . (int) $order->id;
+        $lock = \ClientFence\Tools::lockName($db, 'clientfence_upgrade_' . (int) $order->id);
         if (self::isMysql($db) && (int) $db->fetchOne('SELECT GET_LOCK(?, 15)', [$lock]) !== 1) {
             throw new InformationException('This service is being changed. Please try again in a moment.');
         }
@@ -563,11 +563,11 @@ final class Upgrades
         $optionsNote = '';
         $opt = null;
         $locked = false;
-        $renewalLock = 'fb:renewal:order:' . $orderId;
+        $renewalLock = \ClientFence\Tools::lockName($db, 'fb:renewal:order:' . $orderId);
         $renewalLocked = false;
         try {
             // A paid invoice may already hold the money lock; waiting for renewal here would reverse the lock order.
-            if (self::isMysql($db) && (int) $db->fetchOne('SELECT IS_USED_LOCK(?) = CONNECTION_ID()', ['fb:credit_payment:client:' . (int) $up['client_id']]) !== 1) {
+            if (self::isMysql($db) && (int) $db->fetchOne('SELECT IS_USED_LOCK(?) = CONNECTION_ID()', [\ClientFence\Tools::lockName($db, 'fb:credit_payment:client:' . (int) $up['client_id'])]) !== 1) {
                 if ((int) $db->fetchOne('SELECT GET_LOCK(?, 10)', [$renewalLock]) !== 1) {
                     throw new InformationException('Another request is being processed. Please try again.');
                 }
@@ -725,7 +725,7 @@ final class Upgrades
             return false;
         } finally {
             if ($locked) {
-                $di['dbal']->fetchOne('SELECT RELEASE_LOCK(?)', ['fb:credit_payment:client:' . (int) $up['client_id']]);
+                $di['dbal']->fetchOne('SELECT RELEASE_LOCK(?)', [\ClientFence\Tools::lockName($di['dbal'], 'fb:credit_payment:client:' . (int) $up['client_id'])]);
             }
             if ($renewalLocked) {
                 $db->fetchOne('SELECT RELEASE_LOCK(?)', [$renewalLock]);
@@ -1554,7 +1554,7 @@ final class Upgrades
         if (!$dbal instanceof Connection || !self::isMysql($dbal)) {
             return false;
         }
-        if ((int) $dbal->fetchOne('SELECT GET_LOCK(?, 10)', ['fb:credit_payment:client:' . $clientId]) !== 1) {
+        if ((int) $dbal->fetchOne('SELECT GET_LOCK(?, 10)', [\ClientFence\Tools::lockName($dbal, 'fb:credit_payment:client:' . $clientId)]) !== 1) {
             throw new InformationException('Another request is being processed. Please try again.');
         }
 

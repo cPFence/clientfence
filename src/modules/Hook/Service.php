@@ -138,7 +138,9 @@ class Service implements InjectionAwareInterface
     public function batchConnect($mod_name = null): bool
     {
         $connection = $this->di['em']->getConnection();
-        if ((int) $connection->fetchOne('SELECT GET_LOCK(:name, 5)', ['name' => self::BATCH_CONNECT_LOCK]) !== 1) {
+        // ClientFence core patch (CF-436): the lock name is per database (named locks are server-wide).
+        $lock = \ClientFence\Tools::lockName($connection, self::BATCH_CONNECT_LOCK);
+        if ((int) $connection->fetchOne('SELECT GET_LOCK(:name, 5)', ['name' => $lock]) !== 1) {
             // Another process is already rebuilding the listener set and holding the lock
             // past our wait. Report failure rather than claiming a rebuild we didn't run or
             // wait for actually completed.
@@ -180,7 +182,7 @@ class Service implements InjectionAwareInterface
 
             return true;
         } finally {
-            $connection->executeStatement('SELECT RELEASE_LOCK(:name)', ['name' => self::BATCH_CONNECT_LOCK]);
+            $connection->executeStatement('SELECT RELEASE_LOCK(:name)', ['name' => $lock]);
             \ClientFence\RequestCache::forget($this->di, 'hook.');
         }
     }
