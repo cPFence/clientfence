@@ -10,6 +10,8 @@ import { AutoImage, Image, ImageStyle, ImageInsertViaUrl, ImageToolbar } from '@
 import { BlockQuote } from '@ckeditor/ckeditor5-block-quote/dist/index.js';
 import { Bold, Code, Italic, Strikethrough, Underline } from '@ckeditor/ckeditor5-basic-styles/dist/index.js';
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic/dist/index.js';
+// ClientFence core patch (CF-450): code blocks (Markdown ``` fences) in replies and texts.
+import { CodeBlock } from '@ckeditor/ckeditor5-code-block/dist/index.js';
 import { Essentials } from '@ckeditor/ckeditor5-essentials/dist/index.js';
 import { Heading } from '@ckeditor/ckeditor5-heading/dist/index.js';
 // ClientFence (CF-437): the line between a ticket reply and the signature stays a line (Markdown ---).
@@ -41,6 +43,7 @@ import '@ckeditor/ckeditor5-autoformat/dist/index.css';
 import '@ckeditor/ckeditor5-image/dist/index.css';
 import '@ckeditor/ckeditor5-block-quote/dist/index.css';
 import '@ckeditor/ckeditor5-basic-styles/dist/index.css';
+import '@ckeditor/ckeditor5-code-block/dist/index.css';
 import '@ckeditor/ckeditor5-editor-classic/dist/index.css';
 import '@ckeditor/ckeditor5-essentials/dist/index.css';
 import '@ckeditor/ckeditor5-heading/dist/index.css';
@@ -51,7 +54,24 @@ import '@ckeditor/ckeditor5-markdown-gfm/dist/index.css';
 import '@ckeditor/ckeditor5-paste-from-office/dist/index.css';
 import '@ckeditor/ckeditor5-source-editing/dist/index.css';
 import '@ckeditor/ckeditor5-table/dist/index.css';
+import './ckeditor.css';
 import { escapeTags } from '../core/markdown-tags.mts';
+import { UpcastWriter } from '@ckeditor/ckeditor5-engine/dist/index.js';
+
+// Plain text with a ``` line (a drafted reply with commands) is pasted as Markdown, so its code blocks stay code blocks.
+function PasteCodeFence(editor) {
+  editor.plugins.get('ClipboardPipeline').on('inputTransformation', (evt, data) => {
+    const text = data.dataTransfer.getData('text/plain');
+    if (/^[ \t]*```/m.test(text) && !editor.model.document.selection.anchor.parent.is('element', 'codeBlock')) {
+      const content = editor.data.processor.toView(escapeTags(text));
+      // An empty paragraph at either end keeps a code block from merging with the text around the caret.
+      const writer = new UpcastWriter(editor.editing.view.document);
+      if (content.getChild(0)?.is('element', 'pre')) writer.insertChild(0, writer.createElement('p'), content);
+      if (content.getChild(content.childCount - 1)?.is('element', 'pre')) writer.appendChild(writer.createElement('p'), content);
+      data.content = content;
+    }
+  });
+}
 
 class ClientFenceCKEditor extends ClassicEditor {
   static builtinPlugins = [
@@ -60,6 +80,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     BlockQuote,
     Bold,
     Code,
+    CodeBlock,
     Essentials,
     Heading,
     HorizontalLine,
@@ -73,6 +94,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     Markdown,
     Paragraph,
     PasteFromOffice,
+    PasteCodeFence,
     SourceEditing,
     Strikethrough,
     Table,
@@ -87,10 +109,14 @@ class ClientFenceCKEditor extends ClassicEditor {
     language: { ui: 'en', content: document.documentElement.lang.slice(0, 2) || 'en' },
     toolbar: {
       items: [ 'undo', 'redo', '|', 'sourceEditing', '|', 'heading', '|',
-        'bold', 'italic', 'underline', 'strikethrough', 'code', '|',
+        'bold', 'italic', 'underline', 'strikethrough', 'code', 'codeBlock', '|',
         'bulletedList', 'numberedList', '|', 'link', 'insertTable', 'blockQuote', '|',
         'insertImage', 'imageStyle:inline', 'imageStyle:wrapText', 'imageStyle:breakText'
       ],
+    },
+    // One language with no class, so a code block is saved as a plain ``` fence.
+    codeBlock: {
+      languages: [ { language: 'plaintext', label: 'Plain text', class: '' } ],
     },
     image: {
       toolbar: [ 'imageTextAlternative' ]

@@ -1,0 +1,12 @@
+/* ClientFence (CF-450): code blocks have one language, so no language picker or label. */
+.ck.ck-code-block-dropdown .ck-splitbutton__arrow,
+.ck.ck-editor__editable pre[data-language]::after {
+  display: none;
+}
+
+/* A code block looks as it will in the message, and stays readable in the dark admin theme. */
+.ck.ck-editor__editable pre {
+  color: #e6edf3;
+  background: #161b22;
+  direction: ltr;
+}

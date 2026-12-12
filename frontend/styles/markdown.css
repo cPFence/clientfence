@@ -1,1 +1,11 @@
 @import "github-markdown-css/github-markdown-light.css";
+
+/* ClientFence core patch (CF-450): code blocks are dark, in the light and dark themes alike; inline code stays as it is. */
+.markdown-body .highlight pre,
+.markdown-body pre {
+  color: #e6edf3;
+  background-color: #161b22;
+  color-scheme: dark;
+  direction: ltr;
+  text-align: left;
+}
