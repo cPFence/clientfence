@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.0.68-beta.6 (2026-12-12)
+
+A knowledge base for signed-in clients only, the domain renewal reminder as a staff email, a System Health script check that a single page view cannot trigger, and fixes for checkout, ticket replies, the Pro install and the WHMCS import. Guide: [Knowledge base](https://clientfence.com/docs/support/knowledge-base/).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 is out. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Pro install:** a first install switches on AI reply drafts, To-do tasks and Reminders; the other modules are installed switched off, ready to switch on in the **Modules** list on the Pro page. An update upgrades the modules that are on and leaves the ones you switched off as they are; before, every install and update switched every module on. Guide: [ClientFence Pro](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Knowledge base for signed-in clients:** turn on **Only signed-in clients can read it** in the Support settings. Visitors are sent to sign in first and then back to the article, and search engines do not list the articles. Guide: [Knowledge base](https://clientfence.com/docs/support/knowledge-base/).
+
+### Changed
+
+- **Domain renewal reminders:** the staff reminder of domains that expire soon or have expired is now a staff email template, sent to each active staff member who may manage orders. Edit it, translate it or switch it off like the other staff emails; before, a fixed English email went to the company address. Guide: [Domains](https://clientfence.com/docs/hosting-and-domains/domains/). ([#134](https://github.com/cPFence/clientfence/issues/134))
+- **System Health:** **Script policy** turns into a warning only when browsers reported the same blocked script on three visits at least a minute apart, so a single page view (for example with a browser add-on) no longer causes it, and reports from an add-on's blank frame are ignored. Guide: [Security checks](https://clientfence.com/docs/accounts-and-security/security-checks/).
+- **Ticket replies:** the staff reply box (after the greeting) and the new ticket form have an empty line for your message, then a line, then the signature.
+- **Invoice page:** a payment gateway's second notice of a payment already recorded is no longer listed on the invoice page; **Invoices > Transactions** still lists it.
+- **Import from WHMCS:** brings over help desk mailbox passwords, the mail sending (SMTP) setup and the reCAPTCHA keys (the CAPTCHA stays off), promotion use history, the key prefix and length of licence products, the seller details on invoices, and the display name and currency conversion of PayTabs and PayPal Auto-Pay. Old knowledge base addresses open the imported articles, hidden product groups stay hidden, the domain product is hidden from the store when WHMCS sold no domains, ticket files are kept, names with HTML codes show as plain text, product descriptions become points, payments whose invoice no longer exists show under their client, and Portuguese clients keep Portuguese. Guide: [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/).
+
+### Fixed
+
+- A slow or failing hosting panel during checkout no longer makes other clients' checkouts wait or fail; when the panel fails, the checkout still completes and the order shows the setup error. ([#132](https://github.com/cPFence/clientfence/issues/132))
+- Sites that share one database server no longer stop each other's cron runs.
+- Staff-only order form fields are no longer sent to the order's client through the client API or the personal data export.
+- A promo link on a hosting product shows its discount before the domain is typed.
+- Staff can save a payment that has no invoice without attaching one.
+
 ## 1.0.68-beta.5 (2026-12-12)
 
 Choose one date format for the whole site, an optional EU contract withdrawal function, corrected Romanian, sell VPS on VMware vCenter with ClientFence Business, let clients pick the Enhance server group in the cart, send staff alerts to Google Chat, choose the ticket attachment types, an automatic payment note in invoice emails, ticket reply drafts that survive a page refresh, domain contact changes that keep the owner, a store order and opening cycle per category, currencies for payments only, promotions for new clients only, old WHMCS links that open the right page, a Saved cards switch for PayTabs, eWAY and PayPal, and fixes for Openprovider, SMTP, Pay all payments, ticket emails and sign-in across brands. Guide: [VPS](https://clientfence.com/docs/pro/vps/#vmware-vcenter).
