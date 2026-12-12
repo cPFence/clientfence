@@ -544,7 +544,7 @@ test('deleting a promotion discount line gives its reserved use back, and the or
     expect($service->remove($line))->toBeTrue();
 })->with(['the order\'s first use' => [true, 0.0], 'a renewal\'s' => [false, 0.0], 'a checkout free setup in the setup line' => [true, 20.0]]);
 
-test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = []): void {
+test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = [], ?string $licenceIps = null): void {
     $invoice = model(Model_Invoice::class, ['id' => 10]);
     $client = model(Model_Client::class, ['id' => 7, 'lang' => 'en_US']);
     $order = model(Model_ClientOrder::class, [
@@ -555,8 +555,8 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
         'expires_at' => '2026-12-01 00:00:00',
         'activated_at' => '2025-12-01 00:00:00',
         'quantity' => 1,
-        'service_type' => $domain ? 'domain' : 'custom',
-        'service_id' => $domain ? 5 : null,
+        'service_type' => $domain ? 'domain' : ($licenceIps !== null ? 'license' : 'custom'),
+        'service_id' => $domain || $licenceIps !== null ? 5 : null,
     ]);
     $item = model(Model_InvoiceItem::class);
 
@@ -564,6 +564,11 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
     if ($domain) {
         $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
         $dbal->allows('fetchAssociative')->with('SELECT sld, tld FROM service_domain WHERE id = ?', [5])->andReturn($domain);
+        $di['dbal'] = $dbal;
+    }
+    if ($licenceIps !== null) {
+        $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+        $dbal->expects('fetchOne')->with('SELECT ips FROM service_license WHERE id = ?', [5])->andReturn($licenceIps);
         $di['dbal'] = $dbal;
     }
     $db = $di['db'];
@@ -594,6 +599,10 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
     'activation' => [Model_InvoiceItem::TASK_ACTIVATE, 'example.it'],
     // Forum #196: a domain ordered as a registration renews as a renewal.
     'domain renewal' => [Model_InvoiceItem::TASK_RENEW, 'Domain example.it renewal (Dec 1, 2026 - Nov 30, 2027)', ['sld' => 'example', 'tld' => '.it']],
+    // CF-457: a licence's line names its server IPs, so two alike licences can be told apart.
+    'licence renewal with IPs' => [Model_InvoiceItem::TASK_RENEW, 'example.it, Server IP: 1.2.3.4, 5.6.7.8 (Dec 1, 2026 - Nov 30, 2027)', [], '["1.2.3.4","5.6.7.8"]'],
+    'licence renewal without IPs' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)', [], '[]'],
+    'licence renewal whose IPs do not fit' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)', [], json_encode(array_fill(0, 20, '2001:db8::1234:5678'))],
 ]);
 
 test('generates for add funds', function (): void {

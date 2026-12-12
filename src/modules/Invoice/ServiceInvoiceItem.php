@@ -450,11 +450,21 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         }
         // ClientFence core patch: configurable options (Product/Options.php) are listed on the line.
         $orderConfig = json_decode((string) ($order->config ?? ''), true);
-        $pi->title = \ClientFence\Mod\Product\Options::titleWith(
+        $line = \ClientFence\Mod\Product\Options::titleWith(
             $title,
             is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : [],
             255 - mb_strlen($range),
-        ) . $range;
+        );
+        // ClientFence core patch (CF-457): a licence's line names the server IPs it is in use on, so alike licences can be told apart.
+        // Before the dates, which end the line (InvoicePdf); left out when it does not fit.
+        if ($order->service_type === \ClientFence\Mod\Product\Service::LICENSE && $order->service_id) {
+            $ips = json_decode((string) $this->di['dbal']->fetchOne('SELECT ips FROM service_license WHERE id = ?', [(int) $order->service_id]), true);
+            if (is_array($ips) && $ips !== []) {
+                $named = $line . ', ' . \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => __trans('Server IP: :ips', [':ips' => implode(', ', $ips)]));
+                $line = mb_strlen($named . $range) <= 255 ? $named : $line;
+            }
+        }
+        $pi->title = $line . $range;
         $pi->period = $period;
         $pi->quantity = $quantity;
         $pi->unit = $unit;
