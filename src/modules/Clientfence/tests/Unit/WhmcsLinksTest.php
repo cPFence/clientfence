@@ -167,3 +167,18 @@ test('a Redirect entry for an index.php?rp= path wins; a switched-off one or ext
     'a switched-off entry' => [['redirect'], false, 'support/kb/getting-started/first-steps'],
     'the extension off' => [[], true, 'support/kb/getting-started/first-steps'],
 ]);
+
+// CF-446: an article or category that moved elsewhere follows its Redirect entry, from every old link form.
+test('a Redirect entry for an old knowledge base id wins over the imported copy', function (string $page, array $query, string $expected): void {
+    $links = whmcsLinks(signedIn: false, active: ['redirect'], redirects: ['knowledgebase/article/12' => true, 'knowledgebase/category/19' => true, 'knowledgebase/article/13' => false]);
+
+    expect($links->target($page, $query))->toBe($expected);
+})->with([
+    'an article (knowledgebase.php)' => ['knowledgebase.php', ['action' => 'displayarticle', 'id' => '12'], 'knowledgebase/article/12'],
+    'an article (friendly address)' => ['knowledgebase/12/Setting-Up-Your-Account.html', [], 'knowledgebase/article/12'],
+    'an article (index.php?rp=)' => ['index', ['rp' => '/knowledgebase/12/Setting-Up-Your-Account.html'], 'knowledgebase/article/12'],
+    'a category (knowledgebase.php)' => ['knowledgebase.php', ['action' => 'displaycat', 'catid' => '19'], 'knowledgebase/category/19'],
+    'a category (friendly address)' => ['knowledgebase/19/Getting-Started', [], 'knowledgebase/category/19'],
+    'a switched-off entry' => ['knowledgebase.php', ['action' => 'displayarticle', 'id' => '13'], 'support/kb'],
+    'an id without an entry' => ['knowledgebase/14/Internal.html', [], 'support/kb'],
+]);

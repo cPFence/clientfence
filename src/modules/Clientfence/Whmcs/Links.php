@@ -14,7 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
  * (the pages that need it ask to sign in first, then come back); anything else opens the list or home page.
  * A knowledge base article or category is found through the id map for anyone (CF-412: knowledgebase.php?action=
  * displayarticle&id=, ?action=displaycat&catid=, /knowledgebase/<id>/<slug>.html, /knowledgebase/<id>/<name> and the
- * same as index.php?rp=): it moved for good, so 301. Everything else is 302: staff may add a Redirect entry later.
+ * same as index.php?rp=): it moved for good, so 301. A Redirect entry for knowledgebase/article/<WHMCS id> or
+ * knowledgebase/category/<WHMCS id> wins over the imported copy, whatever form the old link has (CF-446), also with
+ * the knowledge base off. Everything else is 302: staff may add a Redirect entry later.
  */
 final class Links implements \ClientFence\InjectionAwareInterface
 {
@@ -68,7 +70,7 @@ final class Links implements \ClientFence\InjectionAwareInterface
         $page = trim((string) $app->uri, '/');
         $target = $this->target($page === '' ? 'index' : $page, $this->di['request']->query->all());
         // An imported knowledge base article or category (CF-412).
-        $response = str_starts_with($target, 'support/kb/') ? $app->permanentRedirect($target) : $app->redirect($target);
+        $response = str_starts_with($target, 'support/kb/') || str_starts_with($target, 'knowledgebase/') ? $app->permanentRedirect($target) : $app->redirect($target);
         // It can depend on who is signed in.
         $response->headers->set('Cache-Control', 'no-store');
 
@@ -105,7 +107,7 @@ final class Links implements \ClientFence\InjectionAwareInterface
         if ($rp === '') {
             return null;
         }
-        if ($this->di['mod_service']('extension')->isExtensionActive('mod', 'redirect') && ($this->di['mod_service']('redirect')->getRedirectByPath($rp)['enabled'] ?? false)) {
+        if ($this->redirected($rp)) {
             return $rp;
         }
 
@@ -178,10 +180,16 @@ final class Links implements \ClientFence\InjectionAwareInterface
     /** The knowledge base page of an imported article or category ($entity, by its WHMCS id), else its index ('' when off). */
     private function kb(string $entity = '', string $whmcsId = ''): string
     {
+        $found = $entity !== '' && preg_match('/^[1-9]\d{0,17}$/D', $whmcsId) === 1;
+        // The article or category moved elsewhere: its Redirect entry answers it (CF-446).
+        $moved = 'knowledgebase/' . ($entity === 'kbarticle' ? 'article' : 'category') . '/' . $whmcsId;
+        if ($found && $this->redirected($moved)) {
+            return $moved;
+        }
         if (!$this->di['mod']('support')->getService()->kbEnabled()) {
             return '';
         }
-        if ($entity === '' || preg_match('/^[1-9]\d{0,17}$/D', $whmcsId) !== 1) {
+        if (!$found) {
             return 'support/kb';
         }
         // A draft article, or a category clients do not see (and its articles), is not shown to clients.
@@ -193,5 +201,11 @@ final class Links implements \ClientFence\InjectionAwareInterface
         }
 
         return in_array('', array_map('strval', $row), true) ? 'support/kb' : 'support/kb/' . implode('/', $row);
+    }
+
+    /** A switched-on Redirect entry answers this path. */
+    private function redirected(string $path): bool
+    {
+        return $this->di['mod_service']('extension')->isExtensionActive('mod', 'redirect') && ($this->di['mod_service']('redirect')->getRedirectByPath($path)['enabled'] ?? false);
     }
 }
