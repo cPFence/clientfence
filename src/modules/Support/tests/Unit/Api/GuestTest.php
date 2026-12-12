@@ -39,6 +39,7 @@ function guestSupportServiceMock(): Mockery\MockInterface
     $service->shouldReceive('kbEnabled')->byDefault()->andReturn(true);
     $service->shouldReceive('kbSuggestionsEnabled')->byDefault()->andReturn(true);
     $service->shouldReceive('kbArticleViewsEnabled')->byDefault()->andReturn(true);
+    $service->shouldReceive('kbClientsOnly')->byDefault()->andReturn(false);
 
     return $service;
 }
@@ -356,6 +357,27 @@ test('kb article get list disabled exception', function (): void {
 
     expect(fn (): array => $guestApi->kb_article_get_list([]))->toThrow(ClientFence\Exception::class);
 });
+
+test('a knowledge base for signed-in clients only is closed to visitors and open to clients (CF-433)', function (bool $clientsOnly, bool $signedIn, bool $open): void {
+    $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
+    $auth = Mockery::mock(ClientFence\Authorization::class);
+    $auth->allows('isClientLoggedIn')->andReturn($signedIn);
+    $guestApi->getDi()['auth'] = $auth;
+    $service = guestSupportServiceMock();
+    $service->shouldReceive('kbClientsOnly')->andReturn($clientsOnly);
+    $guestApi->setService($service);
+
+    expect($guestApi->kb_enabled())->toBe($open)
+        ->and($guestApi->kb_suggestions_enabled(['area' => 'contact']))->toBe($open);
+    if (!$open) {
+        expect(fn (): array => $guestApi->kb_article_get(['slug' => 'article-slug']))->toThrow(fn (ClientFence\InformationException $e): bool => $e->getCode() === 403)
+            ->and(fn (): array => $guestApi->kb_category_get_list([]))->toThrow(fn (ClientFence\InformationException $e): bool => $e->getCode() === 403);
+    }
+})->with([
+    'option off, visitor' => [false, false, true],
+    'option on, visitor' => [true, false, false],
+    'option on, signed-in client' => [true, true, true],
+]);
 
 test('kb article get not found by id', function (): void {
     $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());

@@ -183,6 +183,13 @@
                                                 <input class="form-check-input" name="kb_enable" type="checkbox" value="true" {% if kb_enabled %} checked="checked"{% endif %}>
                                                 <span class="form-check-label">{{ 'Enable Knowledge Base'|trans }}</span>
                                             </label>
+                                            {# ClientFence core patch: the knowledge base for signed-in clients only (CF-433). #}
+                                            <label class="form-check form-switch form-switch-2 mb-1">
+                                                <input name="kb_clients_only" type="hidden" value="false">
+                                                <input class="form-check-input" name="kb_clients_only" type="checkbox" value="true" {% if params.kb_clients_only|default(false) is same as(true) or params.kb_clients_only|default(false) in [1, '1', 'true', 'on', 'yes'] %} checked="checked"{% endif %}>
+                                                <span class="form-check-label">{{ 'Only signed-in clients can read it'|trans }}</span>
+                                            </label>
+                                            <small class="form-hint d-block mb-2">{{ 'Visitors are sent to sign in first, and search engines do not list the articles.'|trans }}</small>
                                             <label class="form-check form-switch form-switch-2">
                                                 <input class="form-check-input" name="kb_suggestions_ticket" type="checkbox" {% if params.kb_suggestions_ticket|default(false) %} checked="checked"{% endif %}>
                                                 <span class="form-check-label">{{ 'Show KB suggestions on the client ticket form'|trans }}</span>

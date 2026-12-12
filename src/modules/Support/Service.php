@@ -1842,6 +1842,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         return Tools::normalizeBoolean($config['kb_enable'] ?? true, true);
     }
 
+    /** ClientFence core patch: the knowledge base for signed-in clients only (Support settings, CF-433). */
+    public function kbClientsOnly(): bool
+    {
+        return Tools::normalizeBoolean($this->di['mod_service']('extension')->getConfig('mod_support')['kb_clients_only'] ?? false);
+    }
+
     public function kbArticleViewsEnabled(): bool
     {
         $extensionService = $this->di['mod_service']('extension');

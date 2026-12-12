@@ -225,7 +225,8 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function kb_enabled(): bool
     {
-        return $this->getService()->kbEnabled();
+        // ClientFence core patch: off for visitors while the knowledge base is for signed-in clients only (CF-433).
+        return $this->getService()->kbEnabled() && $this->kbOpenToViewer();
     }
 
     /**
@@ -233,7 +234,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      */
     public function kb_suggestions_enabled(array $data): bool
     {
-        return $this->getService()->kbSuggestionsEnabled($data['area'] ?? '');
+        return $this->getService()->kbSuggestionsEnabled($data['area'] ?? '') && $this->kbOpenToViewer();
     }
 
     /**
@@ -353,6 +354,14 @@ class Guest extends \ClientFence\Api\AbstractApi
         if (!$this->getService()->kbEnabled()) {
             throw new \ClientFence\InformationException('Knowledge Base is disabled');
         }
+        if (!$this->kbOpenToViewer()) {
+            throw new \ClientFence\InformationException('Sign in to read the knowledge base.', [], 403);
+        }
+    }
+
+    private function kbOpenToViewer(): bool
+    {
+        return !$this->getService()->kbClientsOnly() || $this->getDi()['auth']->isClientLoggedIn();
     }
 
     /**

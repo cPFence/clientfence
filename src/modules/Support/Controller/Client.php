@@ -161,11 +161,14 @@ class Client implements \ClientFence\InjectionAwareInterface
     */
     public function get_kb_index(\ClientFence\App $app): string
     {
+        $this->kbSignIn();
+
         return $app->render('mod_support_kb_index');
     }
 
     public function get_kb_category(\ClientFence\App $app, $category): string
     {
+        $this->kbSignIn();
         $api = $this->di['api_guest'];
         $data = ['slug' => $category];
         $model = $api->support_kb_category_get($data);
@@ -175,11 +178,20 @@ class Client implements \ClientFence\InjectionAwareInterface
 
     public function get_kb_article(\ClientFence\App $app, $category, $slug): string
     {
+        $this->kbSignIn();
         $api = $this->di['api_guest'];
         $data = ['slug' => $slug];
         $article = $api->support_kb_article_get($data);
 
         return $app->render('mod_support_kb_article', ['article' => $article]);
+    }
+
+    /** ClientFence core patch: a knowledge base for signed-in clients only (Support settings, CF-433) sends visitors to sign in, then back to the page. */
+    private function kbSignIn(): void
+    {
+        if ($this->di['mod']('support')->getService()->kbClientsOnly()) {
+            $this->di['is_client_logged'];
+        }
     }
 
     /**

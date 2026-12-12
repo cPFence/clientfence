@@ -51,6 +51,7 @@ function hiddenKbGuestApi(EntityManager $em, Pimple\Container $di): ClientFence\
 {
     $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
     $service->shouldReceive('kbEnabled')->andReturn(true);
+    $service->shouldReceive('kbClientsOnly')->andReturn(false);
     $service->shouldReceive('kbArticleViewsEnabled')->andReturn(false);
     $service->shouldReceive('getKbArticleRepository')->andReturn($em->getRepository(KbArticle::class));
     $service->shouldReceive('getKbArticleCategoryRepository')->andReturn($em->getRepository(KbArticleCategory::class));
