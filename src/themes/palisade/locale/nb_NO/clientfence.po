@@ -40723,3 +40723,36 @@ msgstr "Du skriver inn kortopplysningene dine på den sikre betalingssiden hos :
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Kortet ditt er trygt hos :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Kundene kan lagre et kort hos Stripe, eller PayPal-kontoen sin (PayPal-innstillinger: Lagrede PayPal-kontoer), når de betaler eller på siden Betalingsmåter. Betalingsmåten de lagret eller valgte sist (den primære), belastes automatisk for ubetalte fakturaer, bortsett fra de som har en manuell betalingsmåte, for eksempel bankoverføring."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Slik brukes betalingsmåtene dine"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Angi som primær"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Prøv andre lagrede måter"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Når den primære betalingsmåten avvises, belastes kundens andre lagrede måter med en gang; kunden får én e-post hvis alle avvises."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Den primære betalingsmåten din betaler fakturaene dine når de forfaller. Hvis en belastning avvises, sender vi deg en lenke på e-post for å betale fakturaen. \"Angi som primær\" gjelder hele kontoen din."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Den primære betalingsmåten din betaler fakturaene dine når de forfaller. Hvis en belastning avvises, prøves de andre lagrede betalingsmåtene dine. \"Angi som primær\" gjelder hele kontoen din."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Den primære betalingsmåten din betaler fakturaene dine når de forfaller. Du kan også lagre en når du betaler en faktura."

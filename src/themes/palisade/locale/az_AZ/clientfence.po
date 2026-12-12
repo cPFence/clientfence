@@ -40723,3 +40723,36 @@ msgstr "Kart məlumatlarınızı bizim saytda yox, :name provayderinin təhlük�
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Kartınız :name ilə təhlükəsizdir"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Müştərilər ödəyərkən və ya «Ödəniş üsulları» səhifəsində Stripe ilə kart və ya PayPal hesablarını (PayPal parametrləri: Yadda saxlanmış PayPal hesabları) yadda saxlaya bilər. Sonuncu dəfə yadda saxladıqları və ya seçdikləri üsuldan (əsas üsullarından) ödənilməmiş hesab-fakturalar üçün avtomatik ödəniş alınır; bank köçürməsi kimi əl ilə ödəniş üsulu seçilmiş hesab-fakturalar istisnadır."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Ödəniş üsullarınızdan necə istifadə olunur"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Əsas olaraq təyin et"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Digər yadda saxlanmış üsulları sına"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Əsas üsuldan imtina edildikdə müştərinin digər yadda saxlanmış üsullarından dərhal ödəniş alınır; hamısından imtina edilərsə, müştəriyə bir e-poçt göndərilir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Əsas üsulunuz hesab-fakturalarınızı ödəmə vaxtı çatdıqda ödəyir. Ödənişdən imtina edilərsə, hesab-fakturanı ödəmək üçün sizə e-poçtla keçid göndəririk. «Əsas olaraq təyin et» bütün hesabınıza aiddir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Əsas üsulunuz hesab-fakturalarınızı ödəmə vaxtı çatdıqda ödəyir. Ödənişdən imtina edilərsə, digər yadda saxlanmış üsullarınız sınanır. «Əsas olaraq təyin et» bütün hesabınıza aiddir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Əsas ödəniş üsulunuz hesab-fakturalarınızı ödəmə vaxtı çatdıqda ödəyir. Hesab-fakturanı ödəyərkən də birini yadda saxlaya bilərsiniz."

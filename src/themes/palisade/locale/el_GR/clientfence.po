@@ -37153,3 +37153,36 @@ msgstr "Πληκτρολογείτε τα στοιχεία της κάρτας �
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Η κάρτα σας είναι ασφαλής με τον πάροχο :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα με το Stripe ή τον λογαριασμό τους στο PayPal (ρυθμίσεις PayPal: Αποθηκευμένοι λογαριασμοί PayPal), όταν πληρώνουν ή στη σελίδα Τρόποι πληρωμής. Ο τρόπος που αποθήκευσαν ή επέλεξαν τελευταίος (ο κύριος τρόπος τους) χρεώνεται αυτόματα για απλήρωτα παραστατικά, εκτός από εκείνα με χειροκίνητο τρόπο πληρωμής, όπως η τραπεζική μεταφορά."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Πώς χρησιμοποιούνται οι τρόποι πληρωμής σας"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Ορισμός ως κύριου"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Δοκιμή άλλων αποθηκευμένων τρόπων"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Όταν ο κύριος τρόπος απορρίπτεται, οι άλλοι αποθηκευμένοι τρόποι του πελάτη χρεώνονται αμέσως· ο πελάτης λαμβάνει ένα email αν απορριφθούν όλοι."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Ο κύριος τρόπος σας πληρώνει τα παραστατικά σας όταν λήξουν. Αν μια χρέωση απορριφθεί, σας στέλνουμε με email έναν σύνδεσμο για να πληρώσετε το παραστατικό. Το «Ορισμός ως κύριου» ισχύει για ολόκληρο τον λογαριασμό σας."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Ο κύριος τρόπος σας πληρώνει τα παραστατικά σας όταν λήξουν. Αν μια χρέωση απορριφθεί, δοκιμάζονται οι άλλοι αποθηκευμένοι τρόποι σας. Το «Ορισμός ως κύριου» ισχύει για ολόκληρο τον λογαριασμό σας."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Ο κύριος τρόπος πληρωμής σας πληρώνει τα παραστατικά σας όταν λήξουν. Μπορείτε επίσης να αποθηκεύσετε έναν όταν πληρώνετε ένα παραστατικό."

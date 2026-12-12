@@ -7,10 +7,11 @@ declare(strict_types=1);
  * file (owner decisions 2026-11-06 and 2026-11-07). A client saves a Stripe card or their PayPal account (PayPal
  * Email with its REST API keys and "Saved PayPal accounts" on), agrees to a PayPal billing agreement (PayPal Auto-Pay),
  * or saves a card on PayTabs' or eWAY's payment page (PayTabs, eWAY) or a card or bank account at Mollie (Mollie) or sets up a Direct Debit on GoCardless' page, when paying an invoice or on the client area's Payment methods page (/payment-methods). Each gateway keeps the saved method in pay_gateway_customer
- * (default_payment_method); the one the client saved or chose last (auto_pay_at) pays. The cron charges it for unpaid
- * invoices without a payment method; an invoice with one of these gateways is charged only with the client's saved method on
- * that gateway (WHMCS), else left for the client to pay. Both the set number of days before the due date, then
- * every set number of days up to the set number of retries (invoice_card_charge counts the tries). A failed charge
+ * (default_payment_method); the one the client saved or chose last (auto_pay_at, the primary one) pays. The cron charges it
+ * for unpaid invoices, whatever their payment method, except one the client pays by transfer (a manual method); when it is
+ * refused, the client's other saved methods are tried at once (card_try_other_methods, on by default; CF-470): the
+ * invoice's own gateway's first. Both the set number of days before the due date, then
+ * every set number of days up to the set number of retries (invoice_card_charge counts the tries). A failed try
  * emails the client (mod_invoice_card_failed). Invoices of orders that a gateway subscription pays are left to it.
  * Staff can charge the saved method from the invoice page. A client with Disable CC Processing on (client.auto_charge 0,
  * WHMCS) is never charged by the cron, and their PayPal subscriptions are kept.
@@ -26,7 +27,7 @@ final class SavedCards
     /** invoice_card_charge.attempts of an invoice that is never charged automatically again (hold()). */
     private const HELD = 99;
 
-    /** {days_before, every, retries} from the Invoices settings page. */
+    /** {days_before, every, retries, try_others} from the Invoices settings page. */
     public static function settings(\Pimple\Container $di): array
     {
         $config = $di['mod_service']('extension')->getConfig('mod_invoice');
@@ -37,6 +38,7 @@ final class SavedCards
             'days_before' => max(0, min(30, (int) ($config['card_days_before'] ?? 0))),
             'every' => max(1, min(30, (int) ($config['card_retry_every'] ?? 7))),
             'retries' => max(0, min(5, (int) $retries)),
+            'try_others' => (string) ($config['card_try_other_methods'] ?? '1') !== '0',
         ];
     }
 
@@ -60,7 +62,7 @@ final class SavedCards
             'card_retry_every' => (string) $every,
             'card_retry_count' => (string) $retries,
             'ext' => 'mod_invoice',
-        ]));
+        ], isset($data['card_try_other_methods']) ? ['card_try_other_methods' => (string) $data['card_try_other_methods'] === '0' ? '0' : '1'] : []));
         $di['logger']->info('Invoice: saved payment methods are charged %s days before the due date, retried %s times every %s days', $days, $retries, $every);
     }
 
@@ -228,7 +230,6 @@ final class SavedCards
                   JOIN client cl ON cl.id = i.client_id AND cl.auto_charge = 1
                   LEFT JOIN invoice_card_charge c ON c.invoice_id = i.id
                  WHERE i.status = 'unpaid' AND i.approved = 1 AND i.due_at IS NOT NULL
-                   AND (i.gateway_id IS NULL OR i.gateway_id = g.pay_gateway_id)
                    AND NOT " . PendingPayments::sql('i.id') . '
                    AND NOT ' . MassPay::sql('i.id') . "
                    AND NOT EXISTS (SELECT 1 FROM invoice_item ii
@@ -237,25 +238,64 @@ final class SavedCards
                         WHERE ii.invoice_id = i.id AND ii.type = 'order')";
     }
 
+    /**
+     * The saved methods the cron charges an invoice with, in order ({adapter, payment_method, card, auto_pay_at}; CF-470):
+     * the client's primary one (as method()), then the one on the invoice's own gateway, then the rest, newest first; with
+     * card_try_other_methods off, only the account's primary one (on any site) or else the own gateway's. Only gateways the invoice's site saves methods on, its
+     * products' categories allow and that take its currency; none for an invoice on a manual method (the client pays it by
+     * transfer: a receipt sets it, Receipts.php).
+     */
+    public static function methods(\Pimple\Container $di, \Model_Invoice $invoice, ?Site $site): array
+    {
+        $own = (int) $invoice->gateway_id;
+        $adapters = self::adapters($di, $site);
+        // A gateway that saves methods is never a manual one: no need to look.
+        if ($own > 0 && !in_array($own, array_map(static fn (object $adapter): int => $adapter->gatewayId(), $adapters), true) && PaymentReversal::isCustom($di, $own)) {
+            return [];
+        }
+        $methods = [];
+        foreach ($adapters as $adapter) {
+            $saved = $adapter->savedCard((int) $invoice->client_id);
+            if ($saved !== null) {
+                $methods[] = $saved + ['adapter' => $adapter];
+            }
+        }
+        // Newest first; the sort is stable, so on a tie the first adapter leads, as in method().
+        usort($methods, static fn (array $a, array $b): int => (string) ($b['auto_pay_at'] ?? '') <=> (string) ($a['auto_pay_at'] ?? ''));
+        $at = array_search($own, array_map(static fn (array $method): int => $method['adapter']->gatewayId(), $methods), true);
+        if ($at > 1) {
+            array_splice($methods, 1, 0, array_splice($methods, $at, 1));
+        }
+        // Without the fallback: the account's primary method (newest on any site), or the own gateway's when it cannot pay this invoice.
+        $tryOthers = self::settings($di)['try_others'];
+        if (!$tryOthers) {
+            $primary = null;
+            foreach (self::all($di) as $adapter) {
+                $saved = $adapter->savedCard((int) $invoice->client_id);
+                if ($saved !== null && ($primary === null || (string) ($saved['auto_pay_at'] ?? '') > $primary[1])) {
+                    $primary = [$adapter->gatewayId(), (string) ($saved['auto_pay_at'] ?? '')];
+                }
+            }
+            $methods = array_filter($methods, static fn (array $method): bool => in_array($method['adapter']->gatewayId(), [$primary[0] ?? null, $own], true));
+        }
+        // Only methods the invoice's product categories allow and whose gateway takes its currency; not the checkout switch (allow_single).
+        $allowed = $methods === [] ? null : ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+        $gateways = $di['mod_service']('Invoice', 'PayGateway');
+        $methods = array_values(array_filter($methods, static fn (array $method): bool => ($allowed === null || in_array($method['adapter']->gatewayId(), $allowed, true))
+            && $gateways->acceptsCurrency($di['db']->load('PayGateway', $method['adapter']->gatewayId()), (string) $invoice->currency)));
+
+        return $tryOthers ? $methods : array_slice($methods, 0, 1);
+    }
+
     public static function nextCharge(\Pimple\Container $di, \Model_Invoice $invoice): ?array
     {
         $clientId = (int) $invoice->client_id;
-        $site = Site::forRecord($di, 'invoice', (int) $invoice->id);
-        if ($invoice->gateway_id === null) {
-            $method = self::method($di, $clientId, $site);
-            $adapter = $method['adapter'] ?? null;
-        } else {
-            $adapter = array_find(self::adapters($di, $site), static fn (object $gateway): bool => $gateway->gatewayId() === (int) $invoice->gateway_id);
-            $method = $adapter?->savedCard($clientId);
-        }
+        $method = self::methods($di, $invoice, Site::forRecord($di, 'invoice', (int) $invoice->id))[0] ?? null;
+        $adapter = $method['adapter'] ?? null;
         if ($method === null || $di['dbal']->fetchOne(
             'SELECT 1 ' . self::chargeableInvoicesSql() . ' AND i.id = ? AND c.invoice_id IS NULL',
             [$adapter->gatewayId(), (int) $adapter->testMode(), (int) $invoice->id]
         ) === false) {
-            return null;
-        }
-        $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
-        if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
             return null;
         }
         if (self::creditPays($di, $invoice)) {
@@ -330,7 +370,6 @@ final class SavedCards
             }
         }
         $settings = self::settings($di);
-        $siteGateways = [];
         foreach ($adapters as $adapter) {
             $rows = $di['dbal']->fetchAllAssociative(
                 'SELECT i.id, i.client_id, i.due_at, i.gateway_id, COALESCE(c.attempts, 0) AS attempts ' . self::chargeableInvoicesSql() . '
@@ -342,24 +381,17 @@ final class SavedCards
             );
             $today = date('Y-m-d');
             foreach ($rows as $row) {
-                // An invoice with a payment method (the service's, as WHMCS) is charged only with the client's saved method on
-                // that gateway (the join above); one without, with the method that pays the client's invoices.
                 if (self::tryDate((string) $row['due_at'], (int) $row['attempts'], $settings) > $today) {
                     continue;
                 }
-                $site = Site::forRecord($di, 'invoice', (int) $row['id']);
-                $gatewayId = $row['gateway_id'] !== null
-                    ? (int) $row['gateway_id']
-                    : (self::method($di, (int) $row['client_id'], $site)['adapter'] ?? null)?->gatewayId();
-                // Only a gateway the invoice's site saves methods on: the client sees and removes that card on its Payment methods page.
-                $siteGateways[(string) $site->key] ??= array_map(static fn (object $siteAdapter): int => $siteAdapter->gatewayId(), self::adapters($di, $site));
-                if ($gatewayId !== $adapter->gatewayId() || !in_array($gatewayId, $siteGateways[(string) $site->key], true)) {
+                $invoice = $di['db']->load('Invoice', (int) $row['id']);
+                // Only gateways the invoice's site saves methods on: the client sees and removes those on its Payment methods page.
+                $methods = $invoice instanceof \Model_Invoice ? array_column(self::methods($di, $invoice, Site::forRecord($di, 'invoice', (int) $row['id'])), 'adapter') : [];
+                // Each saved method's gateway reads the invoice: it is charged once, in its primary method's turn.
+                if (($methods[0] ?? null)?->gatewayId() !== $adapter->gatewayId()) {
                     continue;
                 }
-                $invoice = $di['db']->load('Invoice', (int) $row['id']);
-                if ($invoice instanceof \Model_Invoice) {
-                    self::charge($di, $invoice, $adapter, false);
-                }
+                self::charge($di, $invoice, $methods[0], false, false, array_slice($methods, 1));
             }
         }
     }
@@ -399,11 +431,12 @@ final class SavedCards
 
     /**
      * Charges the saved method for the invoice's balance and records the payment: {paid, error}. A try of the cron
-     * counts towards the retries and a failure emails the client; staff tries do neither.
+     * counts towards the retries and a failure emails the client; staff tries do neither. $others (methods()' adapters)
+     * are charged in turn after a clear refusal, in the same try: one attempt counted, one email when all are refused.
      */
-    public static function charge(\Pimple\Container $di, \Model_Invoice $invoice, \Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless $adapter, bool $byStaff, bool $byClient = false): array
+    public static function charge(\Pimple\Container $di, \Model_Invoice $invoice, \Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless $adapter, bool $byStaff, bool $byClient = false, array $others = []): array
     {
-        return \ClientFence\Tools::withLock($di, 'cf:card-charge:' . (int) $invoice->id, static function () use ($di, $invoice, $adapter, $byStaff, $byClient): array {
+        return \ClientFence\Tools::withLock($di, 'cf:card-charge:' . (int) $invoice->id, static function () use ($di, $invoice, $adapter, $byStaff, $byClient, $others): array {
             $db = $di['dbal'];
             $row = $db->fetchAssociative('SELECT status, approved, gateway_id FROM invoice WHERE id = ?', [(int) $invoice->id]) ?: [];
             if (($row['status'] ?? null) !== \Model_Invoice::STATUS_UNPAID) {
@@ -419,9 +452,9 @@ final class SavedCards
             if ($byClient && !\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))) {
                 return ['paid' => false, 'error' => __trans('Payment method not found')];
             }
-            // A cron try charges only the invoice's own gateway: it leaves an invoice the client chose to pay another way after
-            // runDue read it (a receipt sent meanwhile), and one whose payment method is another gateway.
-            if (!$byStaff && $row['gateway_id'] !== null && (int) $row['gateway_id'] !== $adapter->gatewayId()) {
+            // A cron try leaves an invoice whose payment method changed after runDue chose its saved methods (the client chose
+            // to pay another way, a receipt sent meanwhile).
+            if (!$byStaff && (int) $row['gateway_id'] !== (int) $invoice->gateway_id) {
                 return ['paid' => false, 'error' => null];
             }
             $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
@@ -450,27 +483,43 @@ final class SavedCards
             if (!$byStaff && $db->executeStatement('UPDATE invoice_card_charge SET attempts = attempts + 1, last_attempt_at = ? WHERE invoice_id = ?', [date('Y-m-d H:i:s'), (int) $invoice->id]) === 0) {
                 $db->insert('invoice_card_charge', ['invoice_id' => (int) $invoice->id, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]);
             }
-            // The saved method's gateway takes the payment, with its fee (GatewayFees.php).
-            GatewayFees::apply($di, $invoice, $adapter->gatewayId());
-            $card = (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
+            $methods = [$adapter, ...$others];
+            $gatewayBefore = $invoice->gateway_id === null ? null : (int) $invoice->gateway_id;
+            $paymentId = ''; // set by the loop's break; every other way out returns
+            foreach ($methods as $i => $adapter) {
+                // The saved method's gateway takes the payment, with its fee (GatewayFees.php).
+                GatewayFees::apply($di, $invoice, $adapter->gatewayId());
+                $card = (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
 
-            try {
-                $charge = static fn (): string => $adapter->chargeSavedCard($invoice, $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1));
-                // The client's own Pay now stays where the payer is; cron and staff charge on the invoice's site (ClientFence\Site::on()).
-                $paymentId = $byClient ? $charge() : \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, $charge);
-            } catch (\Throwable $e) {
-                $error = $e instanceof InformationException ? $e->getMessage() : __trans('The payment service did not answer. Please try again later.');
-                $db->executeStatement('UPDATE invoice_card_charge SET last_error = ? WHERE invoice_id = ?', [mb_substr($error, 0, 255), (int) $invoice->id]);
-                if (!$e instanceof InformationException) {
-                    // Maybe taken without an answer (a timeout): a new try could charge twice (owner decision 2026-11-07).
-                    self::hold($di, (int) $invoice->id, 'No answer: ' . $e->getMessage());
-                }
-                $di['logger']->warning('Invoice #%s: charging the saved method %s failed: %s', $invoice->id, $card, $e->getMessage());
-                if (!$byStaff && $e instanceof InformationException) {
-                    self::emailFailure($di, $invoice, $card, $error, $attempt + 1);
-                }
+                try {
+                    $charge = static fn (): string => $adapter->chargeSavedCard($invoice, $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1));
+                    // The client's own Pay now stays where the payer is; cron and staff charge on the invoice's site (ClientFence\Site::on()).
+                    $paymentId = $byClient ? $charge() : \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, $charge);
+                    break;
+                } catch (\Throwable $e) {
+                    $error = $e instanceof InformationException ? $e->getMessage() : __trans('The payment service did not answer. Please try again later.');
+                    $db->executeStatement('UPDATE invoice_card_charge SET last_error = ? WHERE invoice_id = ?', [mb_substr($error, 0, 255), (int) $invoice->id]);
+                    if (!$e instanceof InformationException) {
+                        // Maybe taken without an answer (a timeout): a new try could charge twice (owner decision 2026-11-07).
+                        self::hold($di, (int) $invoice->id, 'No answer: ' . $e->getMessage());
+                    }
+                    $di['logger']->warning('Invoice #%s: charging the saved method %s failed: %s', $invoice->id, $card, $e->getMessage());
+                    // An InformationException means nothing was taken (the provider refused, or this method cannot pay it): the next may.
+                    $failed ??= [$card, $error];
+                    if ($e instanceof InformationException && isset($methods[$i + 1])) {
+                        continue;
+                    }
+                    if (!$byStaff && $e instanceof InformationException) {
+                        // All refused: the invoice keeps its own payment method and fee, not the last one tried (CF-470).
+                        if ($gatewayBefore !== null && $gatewayBefore !== $adapter->gatewayId()) {
+                            GatewayFees::apply($di, $invoice, $gatewayBefore);
+                        }
+                        // The primary method's refusal: the one the client looks after.
+                        self::emailFailure($di, $invoice, $failed[0], $failed[1], $attempt + 1);
+                    }
 
-                return ['paid' => false, 'error' => $error];
+                    return ['paid' => false, 'error' => $error];
+                }
             }
             // Taken: until it is recorded as paid (PayPal may hold it, or reading it back may fail), never charged again.
             self::hold($di, (int) $invoice->id, 'Payment ' . $paymentId . ' is not completed yet.');

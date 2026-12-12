@@ -40715,3 +40715,36 @@ msgstr "카드 정보는 저희 사이트가 아니라 :name의 보안 결제 �
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "고객님의 카드는 :name에서 안전합니다"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "고객은 결제할 때나 결제 수단 페이지에서 Stripe로 카드를 저장하거나 PayPal 계정을 저장할 수 있습니다(PayPal 설정: 저장된 PayPal 계정). 고객이 마지막으로 저장하거나 선택한 수단(기본 결제 수단)은 미결제 청구서에 자동 청구되며, 은행 송금 같은 수동 결제 수단이 지정된 청구서는 제외됩니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "결제 수단이 사용되는 방식"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "기본으로 설정"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "저장된 다른 수단 시도"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "기본 결제 수단이 거부되면 고객의 저장된 다른 수단으로 즉시 청구하며, 모두 거부되면 고객에게 이메일을 한 번 보냅니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "기본 결제 수단이 납부 기한에 청구서를 결제합니다. 청구가 거부되면 청구서를 결제할 수 있는 링크를 이메일로 보내 드립니다. \"기본으로 설정\"은 계정 전체에 적용됩니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "기본 결제 수단이 납부 기한에 청구서를 결제합니다. 청구가 거부되면 저장된 다른 결제 수단을 시도합니다. \"기본으로 설정\"은 계정 전체에 적용됩니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "기본 결제 수단이 납부 기한에 청구서를 결제합니다. 청구서를 결제할 때 하나를 저장할 수도 있습니다."

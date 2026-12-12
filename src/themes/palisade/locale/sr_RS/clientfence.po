@@ -37033,3 +37033,36 @@ msgstr "Podatke o kartici unosite na bezbednoj stranici za plaćanje pružaoca :
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Vaša kartica je bezbedna uz :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Klijenti mogu da sačuvaju karticu preko Stripe-a ili svoj PayPal nalog (PayPal podešavanja: Sačuvani PayPal nalozi) prilikom plaćanja ili na stranici Opcije plaćanja. Način koji su poslednji sačuvali ili izabrali (njihov primarni način) automatski se naplaćuje za neplaćene račune, osim onih sa ručnim načinom plaćanja, kao što je bankovni prenos."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Kako se koriste vaši načini plaćanja"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Postavi kao primarni"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Pokušaj sa drugim sačuvanim načinima"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Kada je primarni način odbijen, drugi sačuvani načini klijenta naplaćuju se odmah; klijent dobija jednu e-poštu ako su svi odbijeni."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Vaš primarni način plaća vaše račune kada dospeju. Ako je naplata odbijena, e-poštom vam šaljemo link za plaćanje računa. „Postavi kao primarni“ važi za ceo vaš nalog."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Vaš primarni način plaća vaše račune kada dospeju. Ako je naplata odbijena, pokušavaju se vaši drugi sačuvani načini. „Postavi kao primarni“ važi za ceo vaš nalog."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Vaš primarni način plaćanja plaća vaše račune kada dospeju. Možete sačuvati jedan i prilikom plaćanja računa."

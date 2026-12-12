@@ -296,7 +296,7 @@ class Client extends \ClientFence\Api\AbstractApi
      * accounts, autopay null without PayPal Auto-Pay (add: the client may set it up here), paytabs null without PayTabs, eway without eWAY,
      * mollie without Mollie's saved payment methods, gocardless without GoCardless (add: the same; trust: the card box of
      * PayTabs and eWAY, CardTrust::of());
-     * default marks the method that pays the invoices.
+     * default marks the method that pays the invoices; try_others: a refused charge tries the other saved methods (CF-470).
      */
     public function card_list(): array
     {
@@ -327,6 +327,7 @@ class Client extends \ClientFence\Api\AbstractApi
             // ClientFence core patch: staff turned automatic charges off for this client (Disable CC Processing).
             'auto_charge' => $di['dbal']->fetchOne('SELECT auto_charge FROM client WHERE id = ?', [$clientId]) == 1,
             'available' => $stripe !== null,
+            'try_others' => SavedCards::settings($di)['try_others'],
             'bank' => $stripe?->bankDebit($clientId) ?? false,
             'cards' => $cards,
             'paypal' => $paypal === null ? null : ['account' => $account['card'] ?? null, 'default' => $account !== null && $paying instanceof \Payment_Adapter_PayPalEmail],

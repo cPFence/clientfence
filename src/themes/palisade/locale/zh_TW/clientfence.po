@@ -37601,3 +37601,36 @@ msgstr "您在 :name 的安全付款頁面輸入信用卡資料，而不是在�
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "使用 :name，您的信用卡安全有保障"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "客戶可以在付款時或在「付款方式」頁面透過 Stripe 儲存卡片，或儲存其 PayPal 帳戶（PayPal 設定：已儲存的 PayPal 帳戶）。對於未付發票，會自動使用客戶最後儲存或選擇的方式（其主要方式）扣款，但已設為手動付款方式（例如銀行轉帳）的發票除外。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "如何使用您的付款方式"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "設為主要"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "嘗試其他已儲存的方式"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "主要方式被拒絕時，會立即從客戶其他已儲存的方式扣款；若全部被拒絕，客戶會收到一封電子郵件。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "您的主要方式會在發票到期時支付您的發票。若扣款被拒絕，我們會透過電子郵件寄給您支付發票的連結。「設為主要」適用於您的整個帳戶。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "您的主要方式會在發票到期時支付您的發票。若扣款被拒絕，會嘗試您其他已儲存的方式。「設為主要」適用於您的整個帳戶。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "您的主要付款方式會在發票到期時支付您的發票。您也可以在支付發票時儲存一個。"

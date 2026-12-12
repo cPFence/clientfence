@@ -37209,3 +37209,36 @@ msgstr "Anda mengetik data kartu di halaman pembayaran aman milik :name, bukan d
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Kartu Anda aman bersama :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Klien dapat menyimpan kartu dengan Stripe, atau akun PayPal mereka (pengaturan PayPal: Akun PayPal tersimpan), saat membayar atau di halaman Metode pembayaran. Metode yang terakhir disimpan atau dipilih (metode utama mereka) ditagih otomatis untuk tagihan yang belum dibayar, kecuali yang diatur ke metode pembayaran manual seperti transfer bank."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Cara metode pembayaran Anda digunakan"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Jadikan utama"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Coba metode tersimpan lainnya"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Saat metode utama ditolak, metode tersimpan lain milik klien langsung ditagih; klien menerima satu email jika semuanya ditolak."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Metode utama Anda membayar tagihan Anda saat jatuh tempo. Jika penagihan ditolak, kami mengirim email berisi tautan untuk membayar tagihan. \"Jadikan utama\" berlaku untuk seluruh akun Anda."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Metode utama Anda membayar tagihan Anda saat jatuh tempo. Jika penagihan ditolak, metode tersimpan Anda yang lain dicoba. \"Jadikan utama\" berlaku untuk seluruh akun Anda."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Metode pembayaran utama Anda membayar tagihan Anda saat jatuh tempo. Anda juga dapat menyimpan satu metode saat membayar tagihan."

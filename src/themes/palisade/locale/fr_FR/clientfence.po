@@ -36471,3 +36471,36 @@ msgstr "Vous saisissez les données de votre carte sur la page de paiement sécu
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Votre carte est en sécurité avec :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Les clients peuvent enregistrer une carte avec Stripe, ou leur compte PayPal (réglages PayPal : Comptes PayPal enregistrés), lors du paiement ou sur leur page Moyens de paiement. Le moyen enregistré ou choisi en dernier (leur moyen principal) est prélevé automatiquement pour les factures impayées, sauf celles qui ont un moyen de paiement manuel, comme le virement bancaire."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Comment vos moyens de paiement sont utilisés"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Définir comme principal"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Essayer les autres moyens enregistrés"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Lorsque le moyen principal est refusé, les autres moyens enregistrés du client sont prélevés aussitôt ; le client reçoit un e-mail si tous sont refusés."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Votre moyen principal paie vos factures à leur échéance. Si un prélèvement est refusé, nous vous envoyons par e-mail un lien pour payer la facture. « Définir comme principal » s'applique à l'ensemble de votre compte."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Votre moyen principal paie vos factures à leur échéance. Si un prélèvement est refusé, vos autres moyens enregistrés sont essayés. « Définir comme principal » s'applique à l'ensemble de votre compte."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Votre moyen de paiement principal paie vos factures à leur échéance. Vous pouvez aussi en enregistrer un lorsque vous payez une facture."

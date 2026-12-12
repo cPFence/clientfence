@@ -9,12 +9,22 @@
 {% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">{{ 'Payment methods'|trans }}</li>{% endblock %}
 
 {% block content %}
+{# ClientFence (CF-470): the badge on the primary method and the button on the others, named once here. #}
+{% set primary_badge = 'Primary'|trans %}
+{% set primary_button = 'Set as primary'|trans %}
 {# ClientFence core patch: the shared page head; each saved method as a row with its icon tile, the one that pays invoices lit in the accent (CF-135 redesign). #}
 <div class="bf-page-head mb-4">
     <div>
-        <h1 class="bf-page-title">{{ 'Payment methods'|trans }}</h1>
-        {% if cards.available or cards.paypal or cards.autopay or cards.paytabs or cards.eway or cards.mollie or cards.gocardless %}
-        <p class="bf-hint mb-0">{{ 'The payment method marked "Pays invoices automatically" pays your invoices when they are due. You can also save one when you pay an invoice.'|trans }}</p>
+        {% set has_methods = cards.available or cards.paypal or cards.autopay or cards.paytabs or cards.eway or cards.mollie or cards.gocardless %}
+        <h1 class="bf-page-title">{{ 'Payment methods'|trans }}
+            {% if has_methods %}
+            {# ClientFence (CF-470): which method pays, and what a refused charge does. #}
+            <button type="button" class="btn btn-link p-0 align-baseline text-secondary" aria-label="{{ 'How your payment methods are used'|trans }}" data-bs-toggle="tooltip"
+                data-bs-title="{{ cards.try_others ? 'Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account.'|trans : 'Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account.'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#info-circle"/></svg></button>
+            {% endif %}
+        </h1>
+        {% if has_methods %}
+        <p class="bf-hint mb-0">{{ 'Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice.'|trans }}</p>
         {% endif %}
     </div>
 </div>
@@ -36,9 +46,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#wallet"/></svg></span><span dir="ltr">{{ cards.paypal.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.paypal.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/paypal_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/paypal_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/paypal_remove" data-confirm="{{ 'Remove this PayPal account?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -62,9 +72,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#wallet"/></svg></span><span dir="ltr">{{ cards.autopay.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.autopay.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/autopay_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/autopay_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/autopay_remove" data-confirm="{{ 'Stop automatic payments with PayPal?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -88,9 +98,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#credit-card"/></svg></span><span dir="ltr">{{ cards.paytabs.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.paytabs.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/paytabs_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/paytabs_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/paytabs_remove" data-confirm="{{ 'Remove this card?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -115,9 +125,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#credit-card"/></svg></span><span dir="ltr">{{ cards.eway.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.eway.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/eway_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/eway_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/eway_remove" data-confirm="{{ 'Remove this card?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -142,9 +152,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#wallet"/></svg></span><span dir="ltr">{{ cards.gocardless.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.gocardless.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/gocardless_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/gocardless_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/gocardless_remove" data-confirm="{{ 'Cancel this Direct Debit?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -168,9 +178,9 @@
                     <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#wallet"/></svg></span><span dir="ltr">{{ cards.mollie.account }}</span></span>
                     <span class="d-flex flex-wrap align-items-center gap-2">
                         {% if cards.mollie.default %}
-                            <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                            <span class="badge text-bg-success">{{ primary_badge }}</span>
                         {% else %}
-                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/mollie_default">{{ 'Use for invoices'|trans }}</button>
+                            <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/mollie_default">{{ primary_button }}</button>
                         {% endif %}
                         <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/mollie_remove" data-confirm="{{ 'Remove this payment method?'|trans }}">{{ 'Remove'|trans }}</button>
                     </span>
@@ -196,9 +206,9 @@
                         <span class="cf-acct-who"><span class="cf-acct-icon" aria-hidden="true"><svg class="icon"><use href="#credit-card"/></svg></span><span dir="ltr">{{ card.card }}</span></span>
                         <span class="d-flex flex-wrap align-items-center gap-2">
                             {% if card.default %}
-                                <span class="badge text-bg-success">{{ 'Pays invoices automatically'|trans }}</span>
+                                <span class="badge text-bg-success">{{ primary_badge }}</span>
                             {% else %}
-                                <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/card_default" data-id="{{ card.id }}">{{ 'Use for invoices'|trans }}</button>
+                                <button class="btn btn-sm btn-outline-primary" type="button" data-clientfence-card-call="invoice/card_default" data-id="{{ card.id }}">{{ primary_button }}</button>
                             {% endif %}
                             <button class="btn btn-sm btn-outline-danger" type="button" data-clientfence-card-call="invoice/card_remove" data-id="{{ card.id }}" data-confirm="{{ cards.bank ? 'Remove this payment method?'|trans : 'Remove this card?'|trans }}">{{ 'Remove'|trans }}</button>
                         </span>

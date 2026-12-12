@@ -40723,3 +40723,36 @@ msgstr "ბარათის მონაცემებს თქვენ შ
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "თქვენი ბარათი უსაფრთხოა :name-თან"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "კლიენტებს შეუძლიათ Stripe-ით ბარათის ან თავიანთი PayPal ანგარიშის (PayPal-ის პარამეტრები: შენახული PayPal ანგარიშები) შენახვა გადახდისას ან „გადახდის მეთოდების“ გვერდზე. ბოლოს შენახული ან არჩეული მეთოდიდან (მათი ძირითადი მეთოდიდან) ავტომატურად ჩამოიჭრება თანხა გადაუხდელი ინვოისებისთვის, გარდა იმ ინვოისებისა, რომლებზეც ხელით გადახდის მეთოდია დაყენებული, მაგალითად, საბანკო გადარიცხვა."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "როგორ გამოიყენება თქვენი გადახდის მეთოდები"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "ძირითადად დაყენება"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "სხვა შენახული მეთოდების ცდა"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "როდესაც ძირითადი მეთოდი უარყოფილია, კლიენტის სხვა შენახული მეთოდებიდან თანხა დაუყოვნებლივ ჩამოიჭრება; თუ ყველა უარყოფილია, კლიენტი ერთ ელფოსტას მიიღებს."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "თქვენი ძირითადი მეთოდი თქვენს ინვოისებს მათი ვადის დადგომისას იხდის. თუ ჩამოჭრა უარყოფილია, ელფოსტით გამოგიგზავნით ინვოისის გადახდის ბმულს. „ძირითადად დაყენება“ ვრცელდება თქვენს მთელ ანგარიშზე."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "თქვენი ძირითადი მეთოდი თქვენს ინვოისებს მათი ვადის დადგომისას იხდის. თუ ჩამოჭრა უარყოფილია, სცდება თქვენი სხვა შენახული მეთოდები. „ძირითადად დაყენება“ ვრცელდება თქვენს მთელ ანგარიშზე."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "თქვენი ძირითადი გადახდის მეთოდი თქვენს ინვოისებს მათი ვადის დადგომისას იხდის. შეგიძლიათ ასევე შეინახოთ ერთი ინვოისის გადახდისას."

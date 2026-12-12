@@ -37496,3 +37496,36 @@ msgstr "Syötät korttitietosi palveluntarjoajan :name suojatulla maksusivulla, 
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Korttisi on turvassa palveluntarjoajalla :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Asiakkaat voivat tallentaa kortin Stripen avulla tai PayPal-tilinsä (PayPalin asetukset: Tallennetut PayPal-tilit) maksaessaan tai Maksutavat-sivullaan. Viimeksi tallennettu tai valittu tapa (heidän ensisijainen tapansa) veloitetaan automaattisesti maksamattomista laskuista, paitsi niistä, joilla on manuaalinen maksutapa, kuten pankkisiirto."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Miten maksutapojasi käytetään"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Aseta ensisijaiseksi"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Kokeile muita tallennettuja tapoja"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Kun ensisijainen tapa hylätään, asiakkaan muut tallennetut tavat veloitetaan heti; asiakas saa yhden sähköpostin, jos kaikki hylätään."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Ensisijainen tapasi maksaa laskusi niiden erääntyessä. Jos veloitus hylätään, lähetämme sinulle sähköpostitse linkin laskun maksamiseen. ”Aseta ensisijaiseksi” koskee koko tiliäsi."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Ensisijainen tapasi maksaa laskusi niiden erääntyessä. Jos veloitus hylätään, kokeillaan muita tallennettuja tapojasi. ”Aseta ensisijaiseksi” koskee koko tiliäsi."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Ensisijainen maksutapasi maksaa laskusi niiden erääntyessä. Voit tallentaa sellaisen myös laskua maksaessasi."

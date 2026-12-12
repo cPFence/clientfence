@@ -250,7 +250,7 @@ final class PaymentReversal
     }
 
     /** A Custom payment method (CustomConvert extends it): staff record its payments, no gateway takes money. */
-    private static function isCustom(\Pimple\Container $di, int $gatewayId): bool
+    public static function isCustom(\Pimple\Container $di, int $gatewayId): bool
     {
         $gateway = $di['db']->load('PayGateway', $gatewayId);
         $code = $gateway instanceof \Model_PayGateway ? (string) $gateway->gateway : '';

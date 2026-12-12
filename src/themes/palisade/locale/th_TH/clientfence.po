@@ -34774,3 +34774,36 @@ msgstr "คุณกรอกข้อมูลบัตรในหน้าช
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "บัตรของคุณปลอดภัยกับ :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "ลูกค้าสามารถบันทึกบัตรกับ Stripe หรือบัญชี PayPal ของตน (การตั้งค่า PayPal: บัญชี PayPal ที่บันทึกไว้) ตอนชำระเงินหรือในหน้าวิธีการชำระเงิน ระบบจะเรียกเก็บเงินอัตโนมัติด้วยวิธีที่บันทึกหรือเลือกล่าสุด (วิธีหลักของลูกค้า) สำหรับใบแจ้งหนี้ที่ยังไม่ชำระ ยกเว้นใบแจ้งหนี้ที่ตั้งเป็นวิธีการชำระเงินแบบแมนนวล เช่น การโอนเงินผ่านธนาคาร"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "วิธีการชำระเงินของคุณถูกใช้อย่างไร"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "ตั้งเป็นวิธีหลัก"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "ลองใช้วิธีอื่นที่บันทึกไว้"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "เมื่อวิธีหลักถูกปฏิเสธ ระบบจะเรียกเก็บเงินจากวิธีอื่นที่ลูกค้าบันทึกไว้ทันที และลูกค้าจะได้รับอีเมลหนึ่งฉบับหากถูกปฏิเสธทั้งหมด"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "วิธีหลักของคุณจะชำระใบแจ้งหนี้ของคุณเมื่อถึงกำหนด หากการเรียกเก็บเงินถูกปฏิเสธ เราจะส่งลิงก์สำหรับชำระใบแจ้งหนี้ให้คุณทางอีเมล \"ตั้งเป็นวิธีหลัก\" มีผลกับทั้งบัญชีของคุณ"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "วิธีหลักของคุณจะชำระใบแจ้งหนี้ของคุณเมื่อถึงกำหนด หากการเรียกเก็บเงินถูกปฏิเสธ ระบบจะลองใช้วิธีอื่นที่คุณบันทึกไว้ \"ตั้งเป็นวิธีหลัก\" มีผลกับทั้งบัญชีของคุณ"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "วิธีการชำระเงินหลักของคุณจะชำระใบแจ้งหนี้ของคุณเมื่อถึงกำหนด คุณยังบันทึกวิธีการชำระเงินได้ตอนชำระใบแจ้งหนี้"

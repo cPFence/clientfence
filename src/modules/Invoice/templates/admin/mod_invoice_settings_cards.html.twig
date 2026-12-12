@@ -7,7 +7,7 @@
 	<form method="post" action="{{ 'invoice/card_settings_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
 		<div class="clientfence-settings-intro cf-section-head border-0">
 			<h3 class="card-title">{{ 'Automatic payments'|trans }}</h3>
-			<p>{{ 'Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these.'|trans }}</p>
+			<p>{{ 'Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer.'|trans }}</p>
 		</div>
 		<div class="clientfence-setting clientfence-setting-row">
 			<div class="clientfence-setting-label">
@@ -34,6 +34,18 @@
 			</div>
 			<div class="clientfence-setting-control">
 				<input class="form-control" type="number" min="1" max="30" id="card_retry_every" name="card_retry_every" value="{{ cards.card_retry_every|default(7) }}">
+			</div>
+		</div>
+		<div class="clientfence-setting clientfence-setting-row">
+			<div class="clientfence-setting-label">
+				<label class="form-label" for="card_try_other_methods">{{ 'Try other saved methods'|trans }}</label>
+				<div class="clientfence-setting-hint">{{ 'When the primary method is refused, the client\'s other saved methods are charged at once; the client gets one email if all are refused.'|trans }}</div>
+			</div>
+			<div class="clientfence-setting-control">
+				<input type="hidden" name="card_try_other_methods" value="0">
+				<label class="form-check form-switch">
+					<input class="form-check-input" type="checkbox" id="card_try_other_methods" name="card_try_other_methods" value="1"{% if cards.card_try_other_methods|default('1') != '0' %} checked{% endif %}>
+				</label>
 			</div>
 		</div>
 		<div class="clientfence-settings-actions cf-set-save">

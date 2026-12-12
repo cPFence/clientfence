@@ -36928,3 +36928,36 @@ msgstr "Introduceți datele cardului dvs. pe pagina de plată securizată a furn
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Cardul dvs. este în siguranță cu :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Clienții pot salva un card cu Stripe sau contul lor PayPal (setările PayPal: Conturi PayPal salvate) când plătesc sau pe pagina Metode de plată. Metoda salvată sau aleasă ultima (metoda lor principală) este debitată automat pentru facturile neplătite, cu excepția celor setate pe o metodă de plată manuală, cum ar fi transferul bancar."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Cum sunt folosite metodele dumneavoastră de plată"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Setează ca principală"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Încearcă și alte metode salvate"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Când metoda principală este refuzată, celelalte metode salvate ale clientului sunt debitate imediat; clientul primește un singur e-mail dacă toate sunt refuzate."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Metoda dumneavoastră principală vă plătește facturile la scadență. Dacă o debitare este refuzată, vă trimitem pe e-mail un link pentru a plăti factura. „Setează ca principală” se aplică întregului dumneavoastră cont."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Metoda dumneavoastră principală vă plătește facturile la scadență. Dacă o debitare este refuzată, sunt încercate celelalte metode salvate ale dumneavoastră. „Setează ca principală” se aplică întregului dumneavoastră cont."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Metoda dumneavoastră principală de plată vă plătește facturile la scadență. Puteți salva una și când plătiți o factură."

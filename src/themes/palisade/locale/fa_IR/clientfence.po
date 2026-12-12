@@ -36550,3 +36550,36 @@ msgstr "اطلاعات کارت خود را در صفحه پرداخت امن :n
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "کارت شما نزد :name در امان است"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "مشتریان می‌توانند هنگام پرداخت یا در صفحه روش پرداخت خود، با Stripe یک کارت یا حساب PayPal خود را (تنظیمات PayPal: حساب‌های PayPal ذخیره‌شده) ذخیره کنند. از روشی که آخرین بار ذخیره یا انتخاب کرده‌اند (روش اصلی آن‌ها)، به‌طور خودکار برای فاکتورهای پرداخت‌نشده برداشت می‌شود، به‌جز فاکتورهایی که روش پرداخت دستی مانند حواله بانکی دارند."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "روش‌های پرداخت شما چگونه استفاده می‌شوند"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "تعیین به‌عنوان اصلی"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "امتحان روش‌های ذخیره‌شده دیگر"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "وقتی روش اصلی رد شود، از روش‌های ذخیره‌شده دیگر مشتری بلافاصله برداشت می‌شود؛ اگر همه رد شوند، مشتری یک ایمیل دریافت می‌کند."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "روش اصلی شما فاکتورهای شما را در سررسید پرداخت می‌کند. اگر برداشتی رد شود، پیوندی برای پرداخت فاکتور برایتان ایمیل می‌کنیم. «تعیین به‌عنوان اصلی» برای کل حساب شما اعمال می‌شود."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "روش اصلی شما فاکتورهای شما را در سررسید پرداخت می‌کند. اگر برداشتی رد شود، روش‌های ذخیره‌شده دیگر شما امتحان می‌شوند. «تعیین به‌عنوان اصلی» برای کل حساب شما اعمال می‌شود."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "روش پرداخت اصلی شما فاکتورهای شما را در سررسید پرداخت می‌کند. همچنین می‌توانید هنگام پرداخت یک فاکتور، یکی را ذخیره کنید."

@@ -36525,3 +36525,36 @@ msgstr "U voert uw kaartgegevens in op de beveiligde betaalpagina van :name, nie
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Uw kaart is veilig bij :name"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Klanten kunnen een kaart opslaan met Stripe, of hun PayPal-account (PayPal-instellingen: Opgeslagen PayPal-accounts), wanneer ze betalen of op hun pagina Betaalmethodes. De laatst opgeslagen of gekozen methode (hun primaire methode) wordt automatisch belast voor onbetaalde facturen, behalve voor facturen met een handmatige betaalmethode, zoals bankoverschrijving."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Hoe uw betaalmethodes worden gebruikt"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Instellen als primair"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Andere opgeslagen methodes proberen"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Wanneer de primaire methode wordt geweigerd, worden de andere opgeslagen methodes van de klant meteen belast; de klant krijgt één e-mail als alle worden geweigerd."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Uw primaire methode betaalt uw facturen wanneer ze vervallen. Als een afschrijving wordt geweigerd, sturen we u een e-mail met een link om de factuur te betalen. „Instellen als primair” geldt voor uw hele account."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Uw primaire methode betaalt uw facturen wanneer ze vervallen. Als een afschrijving wordt geweigerd, worden uw andere opgeslagen methodes geprobeerd. „Instellen als primair” geldt voor uw hele account."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Uw primaire betaalmethode betaalt uw facturen wanneer ze vervallen. U kunt er ook een opslaan wanneer u een factuur betaalt."

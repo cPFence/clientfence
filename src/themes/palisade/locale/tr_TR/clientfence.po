@@ -34706,3 +34706,36 @@ msgstr "Kart bilgilerinizi bizim sitemize değil, :name sağlayıcısının güv
 #: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
 msgid "Your card is safe with :name"
 msgstr "Kartınız :name ile güvende"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Müşteriler ödeme yaparken veya Ödeme yöntemleri sayfalarında Stripe ile bir kart ya da PayPal hesaplarını (PayPal ayarları: Kayıtlı PayPal hesapları) kaydedebilir. En son kaydettikleri veya seçtikleri yöntem (birincil yöntemleri), banka havalesi gibi manuel ödeme yöntemine ayarlanmış olanlar dışındaki ödenmemiş faturalar için otomatik olarak ücretlendirilir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
+msgstr "Ödeme yöntemleriniz nasıl kullanılır"
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr "Birincil yap"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr "Diğer kayıtlı yöntemleri dene"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
+msgstr "Birincil yöntem reddedildiğinde müşterinin diğer kayıtlı yöntemleri hemen ücretlendirilir; hepsi reddedilirse müşteri bir e-posta alır."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr "Birincil yönteminiz faturalarınızı vadesi geldiğinde öder. Bir ücretlendirme reddedilirse faturayı ödemeniz için size e-postayla bir bağlantı göndeririz. \"Birincil yap\" tüm hesabınız için geçerlidir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr "Birincil yönteminiz faturalarınızı vadesi geldiğinde öder. Bir ücretlendirme reddedilirse diğer kayıtlı yöntemleriniz denenir. \"Birincil yap\" tüm hesabınız için geçerlidir."
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
+msgstr "Birincil ödeme yönteminiz faturalarınızı vadesi geldiğinde öder. Bir faturayı öderken de bir tane kaydedebilirsiniz."

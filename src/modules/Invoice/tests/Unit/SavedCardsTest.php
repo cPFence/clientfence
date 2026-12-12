@@ -80,6 +80,9 @@ function savedCardsWorld(): object
     $payGateway = Mockery::mock();
     // A new adapter per lookup, as ServicePayGateway::getPaymentAdapter() builds one.
     $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (): object => clone $adapter)->byDefault();
+    $payGateway->allows('getAdapterClassName')->andReturnUsing(fn (Model_PayGateway $gateway): string => 'Payment_Adapter_' . $gateway->gateway);
+    // Every gateway takes the invoice's currency (ServicePayGateway::acceptsCurrency()).
+    $payGateway->allows('acceptsCurrency')->andReturnTrue()->byDefault();
     $transactions = Mockery::mock();
     $transactions->allows('createAndProcess')->andReturnUsing(function (array $data) use ($world, $db): int {
         $world->recorded[] = $data;
@@ -136,10 +139,10 @@ test('the retry settings default to two retries a week apart, and the old on/off
 
     expect(SavedCards::settings($di))->toBe($settings);
 })->with([
-    'nothing set' => [null, ['days_before' => 0, 'every' => 7, 'retries' => 2]],
-    'retries switched off before the count' => [['card_retries' => '0'], ['days_before' => 0, 'every' => 7, 'retries' => 0]],
-    'the new fields' => [['card_days_before' => '2', 'card_retry_every' => '3', 'card_retry_count' => '4', 'card_retries' => '0'], ['days_before' => 2, 'every' => 3, 'retries' => 4]],
-    'out of range' => [['card_retry_every' => '0', 'card_retry_count' => '9'], ['days_before' => 0, 'every' => 1, 'retries' => 5]],
+    'nothing set' => [null, ['days_before' => 0, 'every' => 7, 'retries' => 2, 'try_others' => true]],
+    'retries switched off before the count' => [['card_retries' => '0'], ['days_before' => 0, 'every' => 7, 'retries' => 0, 'try_others' => true]],
+    'the new fields' => [['card_days_before' => '2', 'card_retry_every' => '3', 'card_retry_count' => '4', 'card_retries' => '0', 'card_try_other_methods' => '0'], ['days_before' => 2, 'every' => 3, 'retries' => 4, 'try_others' => false]],
+    'out of range' => [['card_retry_every' => '0', 'card_retry_count' => '9'], ['days_before' => 0, 'every' => 1, 'retries' => 5, 'try_others' => true]],
 ]);
 
 test('the retry settings refuse values out of range', function (array $data, string $error): void {
@@ -150,6 +153,27 @@ test('the retry settings refuse values out of range', function (array $data, str
     [['card_days_before' => 0, 'card_retry_every' => 7, 'card_retry_count' => 6], 'Retries must be'],
 ]);
 
+test('saving the retry settings keeps the stored "Try other saved methods" when the request has none', function (array $stored, array $data, ?string $saved): void {
+    $extension = Mockery::mock();
+    $extension->allows('getConfig')->andReturn($stored);
+    $config = [];
+    $extension->allows('setConfig')->andReturnUsing(function (array $values) use (&$config): bool {
+        $config = $values;
+
+        return true;
+    });
+    $di = Tests\Helpers\container();
+    $di['mod_service'] = $di->protect(fn () => $extension);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+
+    SavedCards::saveSettings($di, ['card_days_before' => 0, 'card_retry_every' => 7, 'card_retry_count' => 2] + $data);
+
+    expect($config['card_try_other_methods'] ?? null)->toBe($saved);
+})->with([
+    'an API call with the retry fields only keeps it off' => [['card_try_other_methods' => '0'], [], '0'],
+    'the admin form switches it on' => [['card_try_other_methods' => '0'], ['card_try_other_methods' => '1'], '1'],
+]);
+
 test('the invoice email gives the saved method and first charge date only for invoices the cron can charge', function (): void {
     $world = savedCardsWorld();
     savedCardsPaypal($world);
@@ -158,7 +182,13 @@ test('the invoice email gives the saved method and first charge date only for in
     SavedCards::remember($di, 2, false, 7, 'paypal-customer', 'vault-token', 'PayPal buyer@example.com');
     $day = fn (int $days): string => date('Y-m-d', strtotime("{$days} days"));
     $invoice = fn (int $id, int $client, int $days, ?int $gateway = null) => $world->db->insert('invoice', ['id' => $id, 'client_id' => $client, 'status' => 'unpaid', 'approved' => 1, 'due_at' => $day($days), 'gateway_id' => $gateway]);
+    // The product categories' payment methods (ServicePayGateway::invoiceCategoryGateways()).
+    $world->db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, gateways TEXT)');
+    $world->db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, is_addon INTEGER DEFAULT 0)');
+    $world->db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, product_id INTEGER, config TEXT, group_id TEXT, client_id INTEGER)');
     $invoice(1, 7, 10);
+    // A manual method (bank transfer): the client pays it themselves.
+    $world->db->insert('pay_gateway', ['id' => 3, 'gateway' => 'Custom', 'enabled' => 1]);
     $invoice(2, 7, 10, 3);
     $invoice(3, 8, 10, 1);
     $invoice(4, 7, -1, 1);
@@ -171,17 +201,16 @@ test('the invoice email gives the saved method and first charge date only for in
     expect($charge(1))->toBe(['method' => 'PayPal buyer@example.com', 'charge_on' => $day(7), 'expired' => false])
         ->and($charge(2))->toBeNull()
         ->and($charge(3))->toBeNull()
-        ->and($charge(4))->toBe(['method' => 'Visa •••• 4242 (12/2030)', 'charge_on' => $day(0), 'expired' => false])
+        // On Stripe, but the PayPal account saved later is the primary method (CF-470).
+        ->and($charge(4))->toBe(['method' => 'PayPal buyer@example.com', 'charge_on' => $day(0), 'expired' => false])
         ->and($charge(5))->toBeNull();
 
     $world->db->insert('invoice_card_charge', ['invoice_id' => 4, 'attempts' => 1]);
     expect($charge(4))->toBeNull();
 
     $invoice(6, 7, 10);
-    $world->db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, gateways TEXT)');
-    $world->db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, is_addon INTEGER DEFAULT 0)');
-    $world->db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, product_id INTEGER, config TEXT, group_id TEXT, client_id INTEGER)');
-    $world->db->insert('product_category', ['id' => 1, 'gateways' => '[1]']);
+    // The categories allow a gateway the client saved nothing on.
+    $world->db->insert('product_category', ['id' => 1, 'gateways' => '[4]']);
     $world->db->insert('product', ['id' => 1, 'product_category_id' => 1]);
     $world->db->insert('client_order', ['id' => 10, 'product_id' => 1]);
     $world->db->insert('invoice_item', ['invoice_id' => 6, 'type' => 'order', 'rel_id' => 10]);
@@ -247,7 +276,8 @@ test('the cron charges due invoices without a payment method or with Stripe, nev
     $day = fn (int $days): string => date('Y-m-d 00:00:00', strtotime("{$days} days"));
     $invoice = fn (int $id, int $client, string $due, ?int $gateway = null, string $status = 'unpaid') => $world->db->insert('invoice', ['id' => $id, 'client_id' => $client, 'status' => $status, 'approved' => 1, 'due_at' => $due, 'gateway_id' => $gateway]);
     $invoice(1, 7, $day(0));          // due today, no payment method: charged
-    $invoice(2, 7, $day(0), 2);       // the client chose another payment method
+    $world->db->insert('pay_gateway', ['id' => 2, 'gateway' => 'Custom', 'enabled' => 1]);
+    $invoice(2, 7, $day(0), 2);       // the client chose to pay by bank transfer
     $invoice(3, 8, $day(0));          // a Stripe customer without a saved card
     $invoice(4, 7, $day(1));          // not due yet
     $invoice(5, 7, $day(0), 1);       // paid by a Stripe subscription (its order's first invoice started it)
@@ -310,7 +340,7 @@ test('a staff charge does not count as a try and emails nobody', function (): vo
         ->and($world->emails)->toBe([]);
 });
 
-test('cron leaves an invoice on a second gateway copy unpaid when no site offers that copy for saved methods', function (): void {
+test('cron charges an invoice on a second gateway copy no site offers for saved methods with the primary method, never on that copy', function (): void {
     $world = savedCardsWorld();
     $di = $world->di;
     $db = $world->db;
@@ -318,13 +348,15 @@ test('cron leaves an invoice on a second gateway copy unpaid when no site offers
     $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_second']);
     $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'gateway_id' => 2]);
     $second = Mockery::mock(Payment_Adapter_Stripe::class);
-    $second->allows(['gatewayId' => 2, 'testMode' => false, 'savedCard' => ['card' => 'Second card'], 'chargeSavedCard' => 'pi_second']);
+    $second->allows(['gatewayId' => 2, 'testMode' => false, 'savedCard' => ['card' => 'Second card']]);
     $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')
         ->with(Mockery::on(fn (Model_PayGateway $gateway): bool => (int) $gateway->id === 2))->andReturn($second);
 
+    $second->shouldNotReceive('chargeSavedCard');
+
     SavedCards::runDue($di);
 
-    expect($db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 10'))->toBeFalse();
+    expect(array_column($world->recorded, 'gateway_id'))->toBe([1]);
 });
 
 describe('saved methods on sites with separate gateways', function (): void {
@@ -369,7 +401,7 @@ describe('saved methods on sites with separate gateways', function (): void {
         $second = Mockery::mock(Payment_Adapter_Stripe::class);
         $second->allows(['gatewayId' => 2, 'testMode' => false]);
         $second->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, 2, false, $clientId));
-        $second->expects('chargeSavedCard')->times(count($charged))->andReturn('pi_10');
+        $second->expects('chargeSavedCard')->times(count(array_keys($charged, 2, true)))->andReturn('pi_10');
         $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')
             ->with(Mockery::on(fn (Model_PayGateway $gateway): bool => (int) $gateway->id === 2))->andReturn($second);
         $site = $di['site'];
@@ -384,8 +416,40 @@ describe('saved methods on sites with separate gateways', function (): void {
         expect(array_column($world->recorded, 'gateway_id'))->toBe($charged);
     })->with([
         'the brand\'s invoice without a gateway' => ['shop/b', null, [2]],
-        // The main site saves cards on gateway 1 only: its Payment methods page would not show the card on 2.
-        'a main-site invoice on the copy the brand uses' => ['', 2, []],
+        // The main site saves cards on gateway 1 only (its Payment methods page would not show the card on 2): that card pays.
+        'a main-site invoice on the copy the brand uses' => ['', 2, [1]],
+    ]);
+
+    test('with "Try other saved methods" off only the account\'s primary method or the invoice\'s own gateway\'s is charged, never one the brand offers instead (CF-470)', function (bool $tryOthers, array $charged): void {
+        $world = $this->world;
+        $di = $world->di;
+        $db = $world->db;
+        // The primary card is on gateway 1, which only the main site offers; the brand offers an older card on gateway 2.
+        $db->update('pay_gateway_customer', ['auto_pay_at' => '2026-11-05 10:00:00'], ['client_id' => 7]);
+        $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'Stripe', 'enabled' => 1]);
+        $db->insert('pay_gateway', ['id' => 3, 'gateway' => 'Stripe', 'enabled' => 0]);
+        $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_second', 'default_card' => 'Second card', 'auto_pay_at' => '2026-11-01 10:00:00']);
+        $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+        // A brand invoice on a third gateway.
+        $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'site' => 'shop/b', 'gateway_id' => 3]);
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(function (Model_PayGateway $gateway) use ($di): Payment_Adapter_Stripe {
+            $id = (int) $gateway->id;
+            $adapter = Mockery::mock(Payment_Adapter_Stripe::class);
+            $adapter->allows(['gatewayId' => $id, 'testMode' => false, 'chargeSavedCard' => 'pi_' . $id]);
+            $adapter->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, $id, false, $clientId));
+
+            return $adapter;
+        });
+        $di['mod_service']('extension')->allows('getConfig')->with('mod_invoice')->andReturn(['card_try_other_methods' => $tryOthers ? '1' : '0']);
+        unset($di['site']);
+        $di['request'] = Symfony\Component\HttpFoundation\Request::create(SYSTEM_URL . 'api/admin/invoice/card_get');
+
+        SavedCards::runDue($di);
+
+        expect(array_column($world->recorded, 'gateway_id'))->toBe($charged);
+    })->with([
+        'off' => [false, []],
+        'on' => [true, [2]],
     ]);
 
     test('a client on the brand pays a main-site invoice with the main-site account', function (): void {
@@ -619,28 +683,79 @@ test('the method a client saved or chose last pays: a saved PayPal account over 
     expect(SavedCards::method($world->di, 7)['adapter'])->toBe($stripe);
 });
 
-test('an invoice with a payment method is charged only with the client\'s saved method on that gateway, as WHMCS', function (): void {
+test('the cron charges the primary method; after a clear refusal, with the setting on, the invoice\'s own gateway\'s, then the rest (CF-470)', function (array $saved, int $gateway, array $answers, bool $tryOthers, array $charged, int $emails, ?int $attempts): void {
     $world = savedCardsWorld();
-    // Client 7 saved a card and, later, a PayPal account; client 8 only a PayPal account (its Stripe customer has no card).
-    $world->db->update('pay_gateway_customer', ['auto_pay_at' => '2026-11-01 10:00:00'], ['client_id' => 7]);
-    foreach ([7, 8] as $client) {
-        $world->db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => $client, 'test_mode' => 0, 'external_customer_id' => 'paypal-' . $client, 'saved_cards' => 1, 'default_payment_method' => 'vault-' . $client, 'default_card' => 'PayPal', 'auto_pay_at' => '2026-11-05 10:00:00']);
+    $db = $world->db;
+    $di = $world->di;
+    $db->executeStatement('DELETE FROM pay_gateway_customer');
+    $db->executeStatement('ALTER TABLE pay_gateway ADD COLUMN allow_single INTEGER DEFAULT 1');
+    $db->executeStatement('ALTER TABLE pay_gateway ADD COLUMN accepted_currencies TEXT');
+    $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
+    $db->insert('pay_gateway', ['id' => 3, 'gateway' => 'GoCardless', 'enabled' => 1]);
+    $db->insert('pay_gateway', ['id' => 4, 'gateway' => 'Custom', 'enabled' => 1]);
+    foreach ($saved as $id => $at) {
+        $db->insert('pay_gateway_customer', ['pay_gateway_id' => $id, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_' . $id, 'default_card' => 'Method ' . $id, 'auto_pay_at' => $at]);
     }
-    $paypal = savedCardsPaypal($world);
-    // Both invoices have Stripe as their payment method (the service's).
-    foreach ([1 => 7, 2 => 8] as $id => $client) {
-        $world->db->insert('invoice', ['id' => $id, 'client_id' => $client, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => 1]);
+    foreach ($answers as $id => $answer) {
+        match ($answer) {
+            'not this currency' => $db->update('pay_gateway', ['accepted_currencies' => '["EUR"]'], ['id' => $id]),
+            // Hidden at checkout and on invoices: automatic charges still use it.
+            'not at checkout' => $db->update('pay_gateway', ['allow_single' => 0], ['id' => $id]),
+            default => null,
+        };
     }
+    $db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => $gateway]);
+    $adapters = [];
+    foreach ([1 => Payment_Adapter_Stripe::class, 2 => Payment_Adapter_PayPalEmail::class, 3 => Payment_Adapter_GoCardless::class] as $id => $class) {
+        $adapters[$id] = Mockery::mock($class);
+        $adapters[$id]->allows(['gatewayId' => $id, 'testMode' => false] + ($id === 2 ? ['canVault' => true] : []));
+        $adapters[$id]->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, $id, false, $clientId));
+        $adapters[$id]->allows('chargeSavedCard')->andReturnUsing(function (Model_Invoice $invoice, string $attempt) use ($world, $id, $answers): string {
+            $world->charged[] = [$id, $attempt];
 
-    SavedCards::runDue($world->di);
+            return match ($answers[$id] ?? 'paid') {
+                'refused' => throw new InformationException('Refused'),
+                'no answer' => throw new RuntimeException('Operation timed out'),
+                'held' => 'pending-' . $id,
+                default => 'paid-' . $id,
+            };
+        });
+    }
+    $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): object => $adapters[(int) $gateway->id]);
+    $di['mod_service']('Invoice', 'PayGateway')->allows('acceptsCurrency')->andReturnUsing(fn (Model_PayGateway $gateway, string $currency): bool => in_array($currency, json_decode((string) ($gateway->accepted_currencies ?? '["USD"]'), true), true));
+    $di['mod_service']('extension')->allows('getConfig')->with('mod_invoice')->andReturn(['card_try_other_methods' => $tryOthers ? '1' : '0']);
 
-    // The card pays #1 over the newer PayPal account; #2 is left for the client to pay.
-    expect($world->charged)->toBe([[1, 'attempt_1']])
-        ->and($world->recorded[0])->toMatchArray(['invoice_id' => 1, 'gateway_id' => 1])
-        // Checked again under the charge's lock: a cron try never takes #2 with PayPal.
-        ->and(SavedCards::charge($world->di, $world->di['db']->load('Invoice', 2), $paypal, false))->toBe(['paid' => false, 'error' => null])
-        ->and($world->charged)->toHaveCount(1);
-});
+    // The invoice email names the method the cron tries first.
+    expect(SavedCards::nextCharge($di, $di['db']->load('Invoice', 1))['method'] ?? null)->toBe($charged === [] ? null : 'Method ' . $charged[0]);
+
+    SavedCards::runDue($di);
+
+    expect(array_column($world->charged, 0))->toBe($charged)
+        // One try, counted once, whatever the number of methods charged in it.
+        ->and(array_unique(array_column($world->charged, 1)))->toBe($charged === [] ? [] : ['attempt_1'])
+        ->and($db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 1'))->toBe($attempts ?? false)
+        ->and($world->emails)->toHaveCount($emails);
+    if ($emails > 0) {
+        // The primary method's refusal is the one the client reads; the invoice keeps its own payment method.
+        expect($world->emails[0])->toMatchArray(['code' => 'mod_invoice_card_failed', 'card' => 'Method ' . $charged[0]])
+            ->and((int) $db->fetchOne('SELECT gateway_id FROM invoice WHERE id = 1'))->toBe($gateway);
+    }
+})->with([
+    'the invoice\'s own gateway is the only one saved' => [[1 => '2026-11-01 10:00:00'], 1, [], true, [1], 0, 99],
+    'only another gateway saved' => [[2 => '2026-11-01 10:00:00'], 1, [], true, [2], 0, 99],
+    'the primary method over the invoice\'s own gateway' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [], true, [2], 0, 99],
+    'primary refused: the own gateway\'s pays' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'refused'], true, [2, 1], 0, 99],
+    'all refused: one email' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'refused', 1 => 'refused'], true, [2, 1], 1, 1],
+    'primary, then the own gateway\'s, then the rest' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00', 3 => '2026-11-03 10:00:00'], 1, [1 => 'refused', 2 => 'refused', 3 => 'refused'], true, [2, 1, 3], 1, 1],
+    'setting off: no other method' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'refused'], false, [2], 1, 1],
+    'held by the payment service: no other method' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'held'], true, [2], 0, 99],
+    'no answer: no other method' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'no answer'], true, [2], 0, 99],
+    'setting off, primary cannot pay this invoice: the own gateway\'s' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00', 3 => '2026-11-03 10:00:00'], 1, [2 => 'not this currency'], false, [1], 0, 99],
+    'setting off, primary cannot pay and nothing on the own gateway: never another method' => [[2 => '2026-11-05 10:00:00', 3 => '2026-11-03 10:00:00'], 1, [2 => 'not this currency'], false, [], 0, null],
+    'a gateway that does not take the invoice\'s currency is skipped' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'not this currency'], true, [1], 0, 99],
+    'a gateway hidden at checkout still charges its saved method' => [[1 => '2026-11-01 10:00:00', 2 => '2026-11-05 10:00:00'], 1, [2 => 'not at checkout'], false, [2], 0, 99],
+    'an invoice the client pays by transfer' => [[2 => '2026-11-05 10:00:00'], 4, [], true, [], 0, null],
+]);
 
 test('a payment taken but not completed, or maybe taken without an answer, is never charged again automatically', function (bool $byStaff, Closure $charge): void {
     $world = savedCardsWorld();
@@ -730,6 +845,7 @@ function savedCardsPaypal(object $world): Mockery\MockInterface
     $world->db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
     $payGateway = Mockery::mock();
     $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): object => (int) $gateway->id === 2 ? $paypal : $stripe);
+    $payGateway->allows('acceptsCurrency')->andReturnTrue();
     $services = $world->di['mod_service'];
     $world->di['mod_service'] = $world->di->protect(fn (string $mod, string $sub = '') => strtolower($mod) . $sub === 'invoicePayGateway' ? $payGateway : $services($mod, $sub));
 

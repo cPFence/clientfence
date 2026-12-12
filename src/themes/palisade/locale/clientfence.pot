@@ -7155,7 +7155,7 @@ msgid "Clients can save a card or bank account at Mollie and their invoices are 
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalEmail.php
@@ -14280,6 +14280,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_support_feedback.html.twig
 msgid "How would you rate how :name handled your ticket?"
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "How your payment methods are used"
 msgstr ""
 
 #: src/themes/palisade/html/mod_invoice_quote.html.twig
@@ -22418,10 +22422,6 @@ msgstr ""
 msgid "Payouts"
 msgstr ""
 
-#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
-msgid "Pays invoices automatically"
-msgstr ""
-
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Pays on time"
 msgstr ""
@@ -23170,7 +23170,7 @@ msgstr ""
 msgid "Pricing your choice…"
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
 msgid "Primary"
 msgstr ""
 
@@ -27038,6 +27038,10 @@ msgstr ""
 msgid "Set as Default"
 msgstr ""
 
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Set as primary"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Set clients Inactive"
 msgstr ""
@@ -30843,10 +30847,6 @@ msgstr ""
 msgid "The payment gateway does not support cancellation at the end of the billing period."
 msgstr ""
 
-#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
-msgid "The payment method marked \"Pays invoices automatically\" pays your invoices when they are due. You can also save one when you pay an invoice."
-msgstr ""
-
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment method was not saved. Please try again."
 msgstr ""
@@ -33311,6 +33311,10 @@ msgstr ""
 msgid "Try again"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Try other saved methods"
+msgstr ""
+
 #: src/modules/Support/templates/client/mod_support_kb_suggestions.html.twig
 msgid "Try the knowledge base before opening a ticket."
 msgstr ""
@@ -34463,10 +34467,6 @@ msgstr ""
 msgid "Use custom CSS"
 msgstr ""
 
-#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
-msgid "Use for invoices"
-msgstr ""
-
 #: src/modules/Staff/templates/admin/mod_staff_settings.html.twig
 msgid "Use groups to grant permissions and control which staff accounts can be managed by delegated staff."
 msgstr ""
@@ -35557,6 +35557,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "When on, saving sets the price from the product for this billing cycle and its options, at the current exchange rate. The amount typed above is ignored."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "When the primary method is refused, the client's other saved methods are charged at once; the client gets one email if all are refused."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
@@ -36857,6 +36861,18 @@ msgstr ""
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Your price"
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
+msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_profile.html.twig src/themes/palisade/html/mod_client_profile.html.twig
