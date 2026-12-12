@@ -1236,8 +1236,9 @@ class Service implements InjectionAwareInterface
         $previousAutoPromo = $this->autoPromo;
         $this->autoPromo = $autoPromo;
 
+        $setUp = null;
         try {
-            return $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $hasGateway, $gatewayOffered, $creditOnly, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount) {
+            $result = $this->di['em']->wrapInTransaction(function () use ($ca, $cart, $client, $legacyClient, $currency, $currencyCode, $gateway_id, $hasGateway, $gatewayOffered, $creditOnly, $taxed, $promo, $promoProductService, $staff, $hold, &$reservedOrderIds, &$reservedCount, &$setUp) {
                 if ($promo instanceof Promo) {
                     $this->assertClientAbleToUsePromoForUpdate($client, $promo);
                 }
@@ -1474,7 +1475,7 @@ class Service implements InjectionAwareInterface
                     // A staff order applies the credit, or marks it paid, as staff chose. A held order's invoice stays a draft (Order/Holds.php).
                     if ($hold === null) {
                         $staff === null
-                            ? $invoiceService->approveInvoice($invoiceModel, ['id' => $invoiceModel->id, 'use_credits' => true])
+                            ? $invoiceService->approveInvoice($invoiceModel, ['id' => $invoiceModel->id, 'use_credits' => true], true)
                             : $this->di['mod_service']('order')->approveStaffInvoice($invoiceModel, $staff);
                     }
 
@@ -1504,55 +1505,68 @@ class Service implements InjectionAwareInterface
                     $promoProductService->createCheckoutPromoRedemptions($promo, $client, array_values(array_filter($orders, static fn ($o): bool => in_array($o->getId(), $reservedOrderIds, true))), $checkoutInvoice, $redemptionStatus);
                 }
 
-                // Order rows have been flushed. The legacy service modules
-                // can read them through the shared checkout connection.
-                $orderService = $this->di['mod_service']('Order');
                 $ids = [];
                 foreach ($orders as $order) {
                     $ids[] = $order->getId();
-                    if ($hold !== null) {
-                        continue;
-                    }
-                    $oa = $orderService->toApiArray($order, false, $client);
-                    $product = $this->getProductService()->findProductById((int) $oa['product_id']);
-
-                    try {
-                        if ($product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_ORDER) {
-                            $orderService->activateOrder($order);
-                        }
-
-                        // ClientFence core patch: an add-on charged nothing for the days left to its service's due date is free now (Order/AddonOrders.php).
-                        if ($ca['total'] <= 0 && $product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_PAYMENT && ($oa['total'] - $oa['discount'] <= 0 || in_array($order->getId(), $firstPeriodOnly, true))) {
-                            $orderService->activateOrder($order);
-                        }
-
-                        $isPaid = $invoiceModel instanceof \Model_Invoice
-                            && $invoiceModel->status === \Model_Invoice::STATUS_PAID;
-
-                        // ClientFence core patch: paying from the balance already ran the invoice's activation
-                        // task; activating again sent a second "activated" email (read fresh: it ran outside Doctrine).
-                        if ($ca['total'] > 0 && $product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_PAYMENT && $isPaid
-                            && $this->di['dbal']->fetchOne('SELECT status FROM client_order WHERE id = ?', [$order->getId()]) === Order::STATUS_PENDING_SETUP) {
-                            $orderService->activateOrder($order);
-                        }
-
-                        // ClientFence core patch: staff may activate the orders at once, before payment (Add New Order "Active").
-                        if (!empty($staff['activate']) && $this->di['dbal']->fetchOne('SELECT status FROM client_order WHERE id = ?', [$order->getId()]) === Order::STATUS_PENDING_SETUP) {
-                            $orderService->activateOrder($order);
-                        }
-                    } catch (\Throwable $e) {
-                        // An escaped failure here would roll back the whole
-                        // wrapInTransaction() below, including every order
-                        // already created for this cart - not just this one.
-                        $this->di['logger']->error('Order activation failed after checkout: %s', $e->getMessage());
-                        // ClientFence core patch: one full stop after a checkout activation error that ends with its own.
-                        $notes = 'Order could not be activated after checkout due to error: ' . rtrim($e->getMessage(), '.') . '.';
-                        $orderService->orderStatusAdd($order, Order::STATUS_FAILED_SETUP, $notes);
-                    }
                 }
 
                 if ($hold !== null) {
                     \ClientFence\Mod\Order\Holds::add($this->di['em']->getConnection(), $ids, $this->clientId($client), isset($invoiceModel) ? (int) $invoiceModel->id : null, $hold['reason'], $hold['note']);
+                } else {
+                    // ClientFence core patch (CF-430): the setup runs after the commit (below), so a slow hosting panel or
+                    // registrar never keeps the invoice number locked and other checkouts waiting.
+                    $setUp = function () use ($orders, $ca, $client, $staff, $invoiceModel, $invoiceService, $firstPeriodOnly): void {
+                        $isPaid = $invoiceModel instanceof \Model_Invoice
+                            && $invoiceModel->status === \Model_Invoice::STATUS_PAID;
+                        // The paid event and tasks approveInvoice() left for now (a staff order's invoice ran its own).
+                        if ($staff === null && $isPaid) {
+                            try {
+                                $invoiceService->firePaymentReceivedEvent($invoiceModel);
+                                $invoiceService->executeInvoiceItemTasks($invoiceModel);
+                            } catch (\Throwable $e) {
+                                // The orders are committed: an error now would keep the cart for a second checkout of them.
+                                $this->di['logger']->error('Invoice #%s: the payment tasks after checkout failed: %s', $invoiceModel->id, $e->getMessage());
+                            }
+                        }
+                        $orderService = $this->di['mod_service']('Order');
+                        foreach ($orders as $order) {
+                            try {
+                                $oa = $orderService->toApiArray($order, false, $client);
+                                $product = $this->getProductService()->findProductById((int) $oa['product_id']);
+                                if ($product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_ORDER) {
+                                    $orderService->activateOrder($order);
+                                }
+
+                                // ClientFence core patch: an add-on charged nothing for the days left to its service's due date is free now (Order/AddonOrders.php).
+                                if ($ca['total'] <= 0 && $product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_PAYMENT && ($oa['total'] - $oa['discount'] <= 0 || in_array($order->getId(), $firstPeriodOnly, true))) {
+                                    $orderService->activateOrder($order);
+                                }
+
+                                // ClientFence core patch: paying from the balance already ran the invoice's activation
+                                // task; activating again sent a second "activated" email (read fresh: it ran outside Doctrine).
+                                if ($ca['total'] > 0 && $product->getSetup() == \ClientFence\Mod\Product\Service::SETUP_AFTER_PAYMENT && $isPaid
+                                    && $this->di['dbal']->fetchOne('SELECT status FROM client_order WHERE id = ?', [$order->getId()]) === Order::STATUS_PENDING_SETUP) {
+                                    $orderService->activateOrder($order);
+                                }
+
+                                // ClientFence core patch: staff may activate the orders at once, before payment (Add New Order "Active").
+                                if (!empty($staff['activate']) && $this->di['dbal']->fetchOne('SELECT status FROM client_order WHERE id = ?', [$order->getId()]) === Order::STATUS_PENDING_SETUP) {
+                                    $orderService->activateOrder($order);
+                                }
+                            } catch (\Throwable $e) {
+                                // One order's failed setup never undoes the checkout or the setup of the others.
+                                $this->di['logger']->error('Order activation failed after checkout: %s', $e->getMessage());
+                                // ClientFence core patch: one full stop after a checkout activation error that ends with its own.
+                                $notes = 'Order could not be activated after checkout due to error: ' . rtrim($e->getMessage(), '.') . '.';
+                                // The orders are committed: an error here must not reach checkout, which then keeps the cart for a resubmit.
+                                try {
+                                    $orderService->orderStatusAdd($order, Order::STATUS_FAILED_SETUP, $notes);
+                                } catch (\Throwable $noteError) {
+                                    $this->di['logger']->error('Order failed-setup note not saved after checkout: %s', $noteError->getMessage());
+                                }
+                            }
+                        }
+                    };
                 }
 
                 return [
@@ -1577,6 +1591,12 @@ class Service implements InjectionAwareInterface
         } finally {
             $this->autoPromo = $previousAutoPromo;
         }
+        // After the commit, outside the catch above: the orders and their promotion uses stay whatever the setup does.
+        if ($setUp !== null) {
+            $setUp();
+        }
+
+        return $result;
     }
 
     /**

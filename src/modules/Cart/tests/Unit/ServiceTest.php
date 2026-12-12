@@ -800,6 +800,9 @@ test('checkout uses the offered category methods and the final balance to decide
 
         return true;
     });
+    // CF-430: the payment from credit's event and tasks run once, after the checkout's transaction.
+    $invoices->shouldReceive('firePaymentReceivedEvent')->times($credit > 0 ? 1 : 0)->with($invoice);
+    $invoices->shouldReceive('executeInvoiceItemTasks')->times($credit > 0 ? 1 : 0)->with($invoice);
     $gateway = new Model_PayGateway();
     $gateway->loadBean(new Tests\Helpers\DummyBean());
     $gateway->id = 8;
@@ -1219,7 +1222,7 @@ test('createFromCart normalizes legacy invoice id before setting it on the order
     $invoiceService = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
     $invoiceService->shouldReceive('prepareInvoice')->once()->andReturn($invoiceModel);
     // The credit check belongs to tryPayWithCredits(): the cart total (default currency) is not compared with the balance.
-    $invoiceService->shouldReceive('approveInvoice')->once()->with($invoiceModel, Mockery::on(fn (array $data): bool => $data['use_credits'] === true))->andReturn(true);
+    $invoiceService->shouldReceive('approveInvoice')->once()->with($invoiceModel, Mockery::on(fn (array $data): bool => $data['use_credits'] === true), true)->andReturn(true);
 
 
     $dbMock = Mockery::mock(\ClientFence\Database::class)->shouldIgnoreMissing();
@@ -1700,6 +1703,108 @@ test('createFromCart does not roll back order creation when synchronous activati
 
     expect($result[0])->toBeInstanceOf(Order::class);
 });
+
+test('createFromCart sets up the orders and runs the credit payment\'s tasks after the transaction commits (CF-430)', function (bool $noteFails): void {
+    // A slow panel during checkout kept the invoice number row locked and other checkouts waiting.
+    $committed = false;
+    $calls = [];
+    $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);
+    $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);
+    $line = createEntity(CartProduct::class, ['id' => 13]);
+    $item = [
+        'product_id' => 5, 'form_id' => null, 'title' => 'Example product', 'type' => 'service', 'unit' => 'service',
+        'period' => '1M', 'quantity' => 1, 'price' => 100, 'discount_price' => 0, 'setup_price' => 0, 'discount_setup' => 0, 'notes' => null,
+    ];
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('getSessionCart')->andReturn($cart);
+    $service->allows('toApiArray')->andReturn(['items' => [['id' => 1]], 'total' => 100]);
+    $service->allows('getCartProducts')->andReturn([$line]);
+    $service->allows('cartProductToApiArray')->andReturn($item);
+    $service->allows('isStockAvailable')->andReturn(true);
+    $currencies = Mockery::mock(CurrencyRepository::class);
+    $currencies->allows('find')->with(2)->andReturn(createEntity(Currency::class, ['code' => 'USD', 'conversion_rate' => 1.0]));
+    $currency = Mockery::mock(CurrencyService::class);
+    $currency->allows('getCurrencyRepository')->andReturn($currencies);
+    $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $clients->allows('isClientTaxable')->andReturn(false);
+    $products = Mockery::mock(ProductService::class);
+    $products->allows('findProductById')->with(5)->andReturn(createEntity(Product::class, ['id' => 5, 'status' => 'enabled', 'type' => 'service', 'setup' => ProductService::SETUP_AFTER_ORDER]));
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 456;
+    $invoice->status = Model_Invoice::STATUS_UNPAID;
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->allows('prepareInvoice')->andReturn($invoice);
+    $record = function (string $call) use (&$calls, &$committed): void {
+        $calls[] = [$call, $committed];
+    };
+    // Paid in full from credit inside the transaction; its paid event and tasks are left for after the commit.
+    $invoices->shouldReceive('approveInvoice')->once()->with($invoice, Mockery::type('array'), true)->andReturnUsing(function (Model_Invoice $model) use ($record): bool {
+        $record('approveInvoice');
+        $model->status = Model_Invoice::STATUS_PAID;
+
+        return true;
+    });
+    $invoices->shouldReceive('firePaymentReceivedEvent')->once()->with($invoice)->andReturnUsing(fn () => $record('firePaymentReceivedEvent'));
+    $invoices->shouldReceive('executeInvoiceItemTasks')->once()->with($invoice)->andReturnUsing(fn () => $record('executeInvoiceItemTasks'));
+    $orders = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orders->allows('saveStatusChange');
+    $orders->allows('toApiArray')->andReturn(['product_id' => 5, 'total' => 100, 'discount' => 0]);
+    $orders->shouldReceive('activateOrder')->once()->andReturnUsing(function () use ($record): never {
+        $record('activateOrder');
+
+        throw new ClientFence\Exception('The panel timed out');
+    });
+    $orders->shouldReceive('orderStatusAdd')->once()
+        ->with(Mockery::type(Order::class), Order::STATUS_FAILED_SETUP, 'Order could not be activated after checkout due to error: The panel timed out.')
+        ->andReturnUsing(function () use ($record, $noteFails): bool {
+            $record('orderStatusAdd');
+            // A closed entity manager after a failed flush: checkout must still return, so the cart is removed.
+            return $noteFails ? throw new RuntimeException('The EntityManager is closed.') : true;
+        });
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('wrapInTransaction')->andReturnUsing(function (Closure $work) use (&$committed): mixed {
+        $result = $work();
+        $committed = true;
+
+        return $result;
+    });
+    $em->allows('persist')->andReturnUsing(function (object $entity): void {
+        if ($entity instanceof Order) {
+            (new ReflectionProperty($entity, 'id'))->setValue($entity, 99);
+        }
+    });
+    $em->allows('flush');
+    $di = container();
+    $di['db']->allows('getExistingModelById')->andReturn(cartServiceCreateLegacyClient());
+    $di['em'] = $em;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => match ($name) {
+        'currency' => $currency,
+        'Invoice' => $invoices,
+        'client' => $clients,
+        'order', 'Order' => $orders,
+        'Product' => $products,
+        'extension' => extensionServiceWithoutClientfence(),
+    });
+    $service->setDi($di);
+
+    $result = $service->createFromCart($client);
+
+    // The checkout returns as before; only the approval (with the credit payment) ran inside the transaction.
+    expect($result[1])->toBe($invoice)
+        ->and($result[2])->toBe([99])
+        ->and($calls)->toBe([
+            ['approveInvoice', false],
+            ['firePaymentReceivedEvent', true],
+            ['executeInvoiceItemTasks', true],
+            ['activateOrder', true],
+            ['orderStatusAdd', true],
+        ]);
+    $service->mockery_verify();
+    $invoices->mockery_verify();
+    $orders->mockery_verify();
+})->with(['the note is saved' => [false], 'the note cannot be saved' => [true]]);
 
 test('usePromo throws exception when limit reached', function (): void {
     $promo = createPromoEntity(1);

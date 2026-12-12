@@ -1007,7 +1007,7 @@ class Service implements InjectionAwareInterface
         return true;
     }
 
-    private function firePaymentReceivedEvent(\Model_Invoice $invoice): void
+    public function firePaymentReceivedEvent(\Model_Invoice $invoice): void
     {
         $this->di['events_manager']->fire(['event' => 'onAfterAdminInvoicePaymentReceived', 'params' => ['id' => $invoice->id]]);
     }
@@ -1034,7 +1034,7 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    private function executeInvoiceItemTasks(\Model_Invoice $invoice): void
+    public function executeInvoiceItemTasks(\Model_Invoice $invoice): void
     {
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
         $items = $this->di['db']->find('InvoiceItem', 'invoice_id = ?', [$invoice->id]);
@@ -1644,7 +1644,11 @@ class Service implements InjectionAwareInterface
         });
     }
 
-    public function approveInvoice(\Model_Invoice $invoice, array $data): bool
+    /**
+     * ClientFence core patch (CF-430): $deferPaidTasks: a payment from credit leaves its paid event and tasks to the caller,
+     * which runs them after its transaction commits (firePaymentReceivedEvent(), executeInvoiceItemTasks()).
+     */
+    public function approveInvoice(\Model_Invoice $invoice, array $data, bool $deferPaidTasks = false): bool
     {
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminInvoiceApprove', 'params' => $this->toApiArray($invoice)]);
 
@@ -1655,7 +1659,7 @@ class Service implements InjectionAwareInterface
         $this->di['dbal']->executeStatement('UPDATE invoice SET approved = 1, updated_at = ? WHERE id = ?', [$invoice->updated_at, $invoice->id]);
 
         if (isset($data['use_credits']) && $data['use_credits']) {
-            $this->tryPayWithCredits($invoice, true);
+            $this->tryPayWithCredits($invoice, true, $deferPaidTasks);
         }
         // ClientFence core patch: an invoice issued with a gateway carries its fee on what credit left due (GatewayFees.php).
         if ($invoice->gateway_id) {

@@ -166,7 +166,9 @@ test('free hosting checkout provisions once through the legacy service', functio
     $adapter = Mockery::mock(Server_Manager::class);
     $adapter->shouldReceive('getPasswordLength')->andReturn(12);
     $adapter->shouldReceive('createAccount')->once()->andReturnUsing(function () use ($fail): void {
-        expect($this->connection->isTransactionActive())->toBeTrue();
+        // CF-430: the panel is called after the checkout committed, so its wait never holds the invoice number lock.
+        expect($this->connection->isTransactionActive())->toBeFalse()
+            ->and((int) $this->connection->fetchOne('SELECT COUNT(*) FROM client_order'))->toBe(1);
         if ($fail) {
             throw new RuntimeException('Provisioning unavailable');
         }
@@ -218,6 +220,10 @@ test('free hosting checkout provisions once through the legacy service', functio
     expect($this->em->find(Order::class, $order->getId())->getStatus())->toBe($order->getStatus());
     if (!$fail) {
         expect($this->db->getExistingModelById('ServiceHosting', $order->getServiceId())->username)->toBe('example');
+    } else {
+        // The failure is recorded on the committed order, as before.
+        expect((int) $this->connection->fetchOne('SELECT COUNT(*) FROM client_order_status WHERE client_order_id = ? AND status = ? AND notes LIKE ?', [$order->getId(), Order::STATUS_FAILED_SETUP, 'Order could not be activated after checkout due to error: %']))
+            ->toBe(1);
     }
 })->with([
     'after order' => [ClientFence\Mod\Product\Service::SETUP_AFTER_ORDER, false],
