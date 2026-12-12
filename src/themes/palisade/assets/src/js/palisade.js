@@ -268,6 +268,7 @@ function initBell() {
   const count = bell.querySelector('[data-cf-bell-count]');
   const list = bell.querySelector('[data-cf-bell-list]');
   const all = bell.querySelector('[data-cf-bell-all]');
+  const dismissAll = bell.querySelector('[data-cf-bell-dismiss]');
   const ago = new Intl.RelativeTimeFormat(document.documentElement.lang || undefined, { numeric: 'auto' });
   const age = (seconds) => {
     if (seconds < 60) return text.now || '';
@@ -303,6 +304,7 @@ function initBell() {
     count.hidden = unread === 0;
     count.textContent = unread > 99 ? '99+' : String(unread);
     all.hidden = unread === 0;
+    if (dismissAll) dismissAll.hidden = !result.items?.length;
     if (!result.items?.length) { note(text.empty); return; }
     list.replaceChildren(...result.items.map((item) => {
       const a = document.createElement('a');
@@ -332,7 +334,7 @@ function initBell() {
       return row;
     }));
   };
-  const load = () => api('client', 'clientfence/notifications_get').then(show, () => note(text.error));
+  const load = () => api('client', 'clientfence/notifications_get').then(show, () => { note(text.error); if (dismissAll) dismissAll.hidden = true; });
   // Rebuilding the list drops the keyboard focus: put it back in the bell.
   const reload = (id, index = 0) => load().then(() => {
     const links = [...list.querySelectorAll('.topbar-bell-item')];
@@ -342,6 +344,8 @@ function initBell() {
   load();
   bell.addEventListener('show.bs.dropdown', load);
   all.addEventListener('click', () => api('client', 'clientfence/notifications_read').catch(() => {}).then(() => reload()));
+  // A layout override from before CF-449 has no such button.
+  dismissAll?.addEventListener('click', () => api('client', 'clientfence/notifications_dismiss').catch(() => {}).then(() => reload()));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

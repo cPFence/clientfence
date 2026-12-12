@@ -388,7 +388,7 @@ body { font-family: var(--bf-font); }
 .bf-bell-count[hidden] { display: none; }
 .bf-bell-menu { width: min(360px, calc(100vw - 24px)); padding: 0; overflow: hidden; }
 .bf-bell-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--bf-line); }
-.bf-bell-title { font-weight: 600; font-size: 14px; color: var(--bf-ink); }
+.bf-bell-title { font-weight: 600; font-size: 14px; color: var(--bf-ink); margin-inline-end: auto; }
 .bf-bell-all { border: 0; background: none; padding: 0; color: var(--bf-brand); font: inherit; font-size: 12px; cursor: pointer; }
 .bf-bell-all:hover { text-decoration: underline; }
 .bf-bell-list { max-height: min(420px, 70vh); overflow-y: auto; }

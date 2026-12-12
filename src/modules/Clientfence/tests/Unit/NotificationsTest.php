@@ -94,6 +94,41 @@ test('mark all read leaves notices for pages a limited user cannot open unread',
         ->and(Notifications::unread($di, Notifications::CLIENT, 10))->toBe(1);
 })->with(['owner session' => [null], 'limited user' => [false], 'owner link' => [true]]);
 
+test('dismiss all leaves notices for pages a limited user cannot open in the bell', function (?bool $owner): void {
+    [$di, $db] = notificationsContainer();
+    $api = notificationsClientApi($di, $owner);
+    Notifications::client($di, 9, 'invoice_paid', ['number' => 'CF-1'], 'invoice/abc');
+    Notifications::client($di, 9, 'ticket_answered', ['id' => 4], 'support/ticket/4');
+    Notifications::client($di, 9, 'invoice_paid', ['number' => 'CF-3'], 'invoice/ghi');
+    Notifications::client($di, 10, 'invoice_paid', ['number' => 'CF-2'], 'invoice/def');
+    $read = (int) $db->fetchOne('SELECT id FROM ' . Notifications::TABLE . ' WHERE url = ?', ['invoice/ghi']);
+    Notifications::markRead($di, Notifications::CLIENT, 9, $read);
+
+    expect($api->notifications_dismiss([]))->toBe($owner === false ? 2 : 3)
+        ->and(array_column(Notifications::latest($di, Notifications::CLIENT, 9, fn (string $path): string => $path), 'url'))->toBe($owner === false ? ['support/ticket/4'] : [])
+        ->and(Notifications::unread($di, Notifications::CLIENT, 9))->toBe($owner === false ? 1 : 0)
+        ->and(Notifications::unread($di, Notifications::CLIENT, 10))->toBe(1)
+        ->and($api->notifications_dismiss([]))->toBe(0);
+})->with(['owner session' => [null], 'limited user' => [false], 'owner link' => [true]]);
+
+test('dismiss all on the staff bell hides only that staff member\'s notifications', function (array $data): void {
+    [$di] = notificationsContainer();
+    Notifications::staff($di, 'order_new', ['id' => 7, 'title' => 'Hosting'], 'order/manage/7', 'order');
+    Notifications::staff($di, 'payment_received', ['number' => 'CF-1', 'amount' => '5.00 USD'], 'invoice/manage/1', 'invoice');
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = 1;
+    $api = new ClientFence\Mod\Clientfence\Api\Admin();
+    $api->setDi($di);
+    $api->setIdentity($admin);
+
+    expect($api->notifications_dismiss($data))->toBe(2)
+        ->and(Notifications::latest($di, Notifications::STAFF, 1, fn (string $path): string => $path))->toBe([])
+        ->and(Notifications::unread($di, Notifications::STAFF, 1))->toBe(0)
+        ->and(Notifications::unread($di, Notifications::STAFF, 2))->toBe(1)
+        ->and($api->notifications_dismiss($data))->toBe(0);
+})->with(['no id' => [[]], 'id 0' => [['id' => 0]]]);
+
 test('the client badge counts every visible unread notice beyond the newest fifty', function (?bool $owner): void {
     [$di] = notificationsContainer();
     $api = notificationsClientApi($di, $owner);

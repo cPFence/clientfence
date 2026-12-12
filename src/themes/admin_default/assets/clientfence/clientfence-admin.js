@@ -1548,6 +1548,7 @@ if (bell) {
   const count = bell.querySelector('[data-bf-bell-count]');
   const list = bell.querySelector('[data-bf-bell-list]');
   const all = bell.querySelector('[data-bf-bell-all]');
+  const dismissAll = bell.querySelector('[data-bf-bell-dismiss]');
   const ago = new Intl.RelativeTimeFormat(document.documentElement.lang || undefined, { numeric: 'auto' });
   const age = (seconds) => {
     if (seconds < 60) return text.now || '';
@@ -1579,11 +1580,12 @@ if (bell) {
     list.replaceChildren(p);
   };
   const show = (result) => {
-    if (!result) { note(text.error); return; }
+    if (!result) { note(text.error); if (dismissAll) dismissAll.hidden = true; return; }
     const unread = Number(result.unread) || 0;
     count.hidden = unread === 0;
     count.textContent = unread > 99 ? '99+' : String(unread);
     all.hidden = unread === 0;
+    if (dismissAll) dismissAll.hidden = !result.items?.length;
     if (!result.items?.length) { note(text.empty); return; }
     list.replaceChildren(...result.items.map((item) => {
       const a = document.createElement('a');
@@ -1625,6 +1627,8 @@ if (bell) {
   load();
   bell.addEventListener('show.bs.dropdown', load);
   all.addEventListener('click', () => apiPost('clientfence/notifications_read', {}).then(() => reload()));
+  // A layout override from before CF-449 has no such button.
+  dismissAll?.addEventListener('click', () => apiPost('clientfence/notifications_dismiss', {}).then(() => reload()));
 }
 
 // ---- Client summary cards (mod_client_summary_cards): a created invoice opens, and a chosen

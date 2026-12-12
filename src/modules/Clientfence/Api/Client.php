@@ -55,12 +55,28 @@ class Client extends \ClientFence\Api\AbstractApi
         return Notifications::markRead($di, Notifications::CLIENT, $this->clientId(), $id > 0 ? $id : null);
     }
 
-    /** Hides one notification (`id`) from the bell. */
+    /** Hides one notification (`id`) or all of them from the bell. */
     public function notifications_dismiss($data): int
     {
+        $di = $this->getDi();
         $id = (int) ($data['id'] ?? 0);
+        if ($id > 0) {
+            return $this->visible($id) ? Notifications::dismiss($di, Notifications::CLIENT, $this->clientId(), $id) : 0;
+        }
 
-        return $id > 0 && $this->visible($id) ? Notifications::dismiss($this->getDi(), Notifications::CLIENT, $this->clientId(), $id) : 0;
+        // Shared rows: a limited user leaves the notices of pages they cannot open in the bell.
+        if (($context = Users::context($di)) !== null && !$context['owner']) {
+            $dismissed = 0;
+            foreach (Notifications::unreadRows($di, Notifications::CLIENT, $this->clientId(), true) as $item) {
+                if (Users::pageDenied($di, $item['url']) === null) {
+                    $dismissed += Notifications::dismiss($di, Notifications::CLIENT, $this->clientId(), $item['id']);
+                }
+            }
+
+            return $dismissed;
+        }
+
+        return Notifications::dismiss($di, Notifications::CLIENT, $this->clientId());
     }
 
     /** Whether the signed-in user's bell lists this notification (an authorized user sees only the pages they may open). */

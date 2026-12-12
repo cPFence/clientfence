@@ -1282,12 +1282,12 @@ class Admin extends \ClientFence\Api\AbstractApi
         return Notifications::markRead($this->getDi(), Notifications::STAFF, (int) $this->adminId(), $id > 0 ? $id : null);
     }
 
-    /** Hides one of this staff member's notifications (`id`) from the bell. */
+    /** Hides one of this staff member's notifications (`id`) or all of them from the bell. */
     public function notifications_dismiss($data): int
     {
         $id = (int) ($data['id'] ?? 0);
 
-        return $id > 0 ? Notifications::dismiss($this->getDi(), Notifications::STAFF, (int) $this->adminId(), $id) : 0;
+        return Notifications::dismiss($this->getDi(), Notifications::STAFF, (int) $this->adminId(), $id > 0 ? $id : null);
     }
 
     /**

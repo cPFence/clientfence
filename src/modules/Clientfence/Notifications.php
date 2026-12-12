@@ -87,12 +87,16 @@ final class Notifications
         }
     }
 
-    /** @return list<array{id: int, url: string}> */
-    public static function unreadRows(\Pimple\Container $di, string $audience, int $recipientId): array
+    /**
+     * The recipient's unread notifications in the bell (with `$read`, the read ones too).
+     *
+     * @return list<array{id: int, url: string}>
+     */
+    public static function unreadRows(\Pimple\Container $di, string $audience, int $recipientId, bool $read = false): array
     {
         try {
             [$site, $siteArgs] = self::siteFilter($di, $audience);
-            $rows = self::db($di)->fetchAllAssociative('SELECT id, url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ? AND read_at IS NULL AND kind <> ?' . $site, [$audience, $recipientId, self::DISMISSED, ...$siteArgs]);
+            $rows = self::db($di)->fetchAllAssociative('SELECT id, url FROM ' . self::TABLE . ' WHERE audience = ? AND recipient_id = ?' . ($read ? '' : ' AND read_at IS NULL') . ' AND kind <> ?' . $site, [$audience, $recipientId, self::DISMISSED, ...$siteArgs]);
         } catch (\Throwable) {
             return [];
         }
@@ -162,11 +166,16 @@ final class Notifications
         return $url === false ? null : (string) $url;
     }
 
-    /** Hides one notification of the recipient from the bell for good (it counts as read). */
-    public static function dismiss(\Pimple\Container $di, string $audience, int $recipientId, int $id): int
+    /** Hides one notification of the recipient (`$id`) or all of them on this site (null) from the bell for good (they count as read). */
+    public static function dismiss(\Pimple\Container $di, string $audience, int $recipientId, ?int $id = null): int
     {
+        [$where, $args] = [' AND id = ?', [$id]];
+        if ($id === null) {
+            [$site, $siteArgs] = self::siteFilter($di, $audience);
+            [$where, $args] = [' AND kind <> ?' . $site, [self::DISMISSED, ...$siteArgs]];
+        }
         try {
-            return (int) self::db($di)->executeStatement('UPDATE ' . self::TABLE . ' SET kind = ?, read_at = COALESCE(read_at, ?) WHERE audience = ? AND recipient_id = ? AND id = ?', [self::DISMISSED, date('Y-m-d H:i:s'), $audience, $recipientId, $id]);
+            return (int) self::db($di)->executeStatement('UPDATE ' . self::TABLE . ' SET kind = ?, read_at = COALESCE(read_at, ?) WHERE audience = ? AND recipient_id = ?' . $where, [self::DISMISSED, date('Y-m-d H:i:s'), $audience, $recipientId, ...$args]);
         } catch (\Throwable) {
             return 0;
         }
