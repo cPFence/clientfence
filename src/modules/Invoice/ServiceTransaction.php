@@ -53,7 +53,8 @@ class ServiceTransaction implements InjectionAwareInterface
     {
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminTransactionUpdate', 'params' => ['id' => $model->id]]);
 
-        $model->invoice_id = $data['invoice_id'] ?? $model->invoice_id;
+        // ClientFence core patch (CF-414): the edit form sends an empty invoice for a payment without one (imported from WHMCS).
+        $model->invoice_id = ($data['invoice_id'] ?? null) === '' ? null : ($data['invoice_id'] ?? $model->invoice_id);
         $model->txn_id = $data['txn_id'] ?? $model->txn_id;
         $model->txn_status = $data['txn_status'] ?? $model->txn_status;
         $model->gateway_id = $data['gateway_id'] ?? $model->gateway_id;

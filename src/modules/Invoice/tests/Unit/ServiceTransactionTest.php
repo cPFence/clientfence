@@ -55,7 +55,12 @@ test('updates a transaction', function (): void {
         'validate_ipn' => '',
     ];
     $result = $service->update($transactionModel, $data);
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and($transactionModel->invoice_id)->toBe(1);
+
+    // A payment without an invoice (imported from WHMCS): the edit form's empty invoice saves as none (CF-414).
+    $service->update($transactionModel, ['invoice_id' => ''] + $data);
+    expect($transactionModel->invoice_id)->toBeNull();
 });
 
 test('throws exception when creating transaction with missing invoice id', function (): void {

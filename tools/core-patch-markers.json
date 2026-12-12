@@ -11992,10 +11992,6 @@
         "done": "ClientFence core patch: every category, hidden ones too (the store's list leaves them out and saving would clear the category)."
     },
     {
-        "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','37'"
-    },
-    {
         "file": "install/sql/structure.sql",
         "done": "gateways` mediumtext DEFAULT NULL"
     },
@@ -12794,5 +12790,113 @@
     {
         "file": "modules/Servicelicense/templates/client/mod_servicelicense_manage.html.twig",
         "done": "ClientFence core patch: an empty list reads \"Set on the first check\", not \"All IPs\": the first check saves its value and the licence keeps to it (CF-432)."
+    },
+    {
+        "file": "library/ClientFence/Tools.php",
+        "done": "ClientFence core patch (CF-436): named locks are server-wide, so two installs on one database server"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-436): the lock name is per database; 45 characters keep it within 64."
+    },
+    {
+        "file": "modules/Hook/Service.php",
+        "done": "ClientFence core patch (CF-436): the lock name is per database (named locks are server-wide)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-436): the same per-database name Tools::withLock() takes."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
+        "done": "ClientFence core patch (CF-437): an empty line to write in, then a line (Markdown ---) above the staff and help desk signatures."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_new_ticket_form.html.twig",
+        "done": "ClientFence core patch (CF-437): an empty line to write in, then a line (Markdown ---) above the staff signature."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "(33,'clientfence_patch','38'"
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: the client of a payment without an invoice (an imported one whose invoice is gone)."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-414): staff also see the client's payments without an invoice; the client area does not."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-414): with the client's payments without an invoice (transaction.client_id), as the list shows them."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transactions.html.twig",
+        "done": "ClientFence core patch (CF-414): a payment without an invoice names its client."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-414): staff see the payments of their sites' invoices, one without an invoice by its client's site"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch: the knowledge base for signed-in clients only (Support settings, CF-433)."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: off for visitors while the knowledge base is for signed-in clients only (CF-433)."
+    },
+    {
+        "file": "modules/Support/Controller/Client.php",
+        "done": "ClientFence core patch: a knowledge base for signed-in clients only (Support settings, CF-433) sends visitors to sign in, then back to the page."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_settings.html.twig",
+        "done": "ClientFence core patch: the knowledge base for signed-in clients only (CF-433)."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-439): nor the answers to the order form's staff-only fields."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-439): custom and API key services keep a copy of the order config; a client"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-440): a quote's hosting plan needs no domain yet"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-440): the module's own check sees a quote too"
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "if (empty($data[\\ClientFence\\Mod\\Cart\\Service::CART_QUOTE_KEY]) || isset($data['domain'])) {"
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch (CF-440): a quote before its domain is chosen has none to name"
+    },
+    {
+        "file": "modules/Staff/templates/email/mod_staff_domain_renewals.html.twig",
+        "done": "ClientFence core patch: the message only; the email layout (Email Settings > Email Layout) adds the page, header and footer (CF-234)."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-430): the setup runs after the commit (below), so a slow hosting panel or"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-430): $deferPaidTasks: a payment from credit leaves its paid event and tasks to the caller,"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch (CF-443): a gateway's repeat notice of a payment already recorded here (no amount, same payment ID) is not shown."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch (CF-414): the edit form sends an empty invoice for a payment without one (imported from WHMCS)."
     }
 ]

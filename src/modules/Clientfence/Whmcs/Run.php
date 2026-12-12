@@ -365,7 +365,7 @@ final class Run
     {
         $map = new Map($source->connection());
         if (isset(Accounts::STEPS[$step])) {
-            return (new Accounts($source, $source->connection(), $map, null, static fn (string $t): string => $t, static fn (string $e, array $c) => null, ''))->total($step);
+            return (new Accounts($source, $source->connection(), $map, null, static fn (string $t): string => $t, static fn (string $e, array $c): array => [], ''))->total($step);
         }
 
         $catalogue = new Catalogue($source, $source->connection(), $map, null, static fn (string $t): string => $t, static fn (string $m): array => [], [], '');

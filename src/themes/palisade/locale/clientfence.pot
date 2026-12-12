@@ -6882,6 +6882,10 @@ msgstr ""
 msgid "Client's choice"
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Client: %client%"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "ClientExec was read on :date. Make the plan below."
 msgstr ""
@@ -6920,6 +6924,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Notifications.php src/modules/Staff/templates/email/mod_staff_clientfence_pro_update.html.twig
 msgid "ClientFence Pro :version is ready to install"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "ClientFence Pro is installed. Only the modules that are on by default were switched on; the others are off, and you can switch them on in the Modules list on this page. The page reloads in a moment."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -10102,6 +10110,18 @@ msgstr ""
 msgid "Domain registration tld parameter missing."
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Domain renewal: %domain%"
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Domain renewals"
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Domain renewals (%count%)"
+msgstr ""
+
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_renewed.html.twig
 msgid "Domain renewed"
 msgstr ""
@@ -12006,6 +12026,10 @@ msgstr ""
 msgid "Expired :count day(s) ago"
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Expired on %date%"
+msgstr ""
+
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig src/modules/Invoice/Reports.php …
 msgid "Expires"
 msgstr ""
@@ -12016,6 +12040,14 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 msgid "Expires on"
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Expires on %date% (days left: %days%)"
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Expires on %date% (less than a day left)"
 msgstr ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
@@ -17146,6 +17178,10 @@ msgstr ""
 msgid "Manage news"
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Manage order #%id%"
+msgstr ""
+
 #: src/modules/Order/Service.php
 msgid "Manage orders"
 msgstr ""
@@ -18207,7 +18243,7 @@ msgid "Need help? Email"
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php
-msgid "Needed by Usage billing, which the install switches on with the other modules."
+msgid "Needed by Usage billing."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
@@ -19264,6 +19300,10 @@ msgstr ""
 
 #: src/modules/Support/templates/client/mod_support_kb_article.html.twig
 msgid "No related articles yet."
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "No renewal invoice is issued for this domain. Renew it at the registrar if it should be kept."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
@@ -20324,6 +20364,10 @@ msgstr ""
 
 #: src/modules/Order/Upgrades.php
 msgid "Only services billed by period can be changed."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Only signed-in clients can read it"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig
@@ -24502,6 +24546,10 @@ msgstr ""
 msgid "Registrar missing"
 msgstr ""
 
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "Registrar: %registrar%"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Registrar: :name"
 msgstr ""
@@ -27451,6 +27499,10 @@ msgid "Sign in to place your order; you come back to this cart."
 msgstr ""
 
 #: src/modules/Support/Api/Guest.php
+msgid "Sign in to read the knowledge base."
+msgstr ""
+
+#: src/modules/Support/Api/Guest.php
 msgid "Sign in to see the network status."
 msgstr ""
 
@@ -28426,7 +28478,7 @@ msgstr ""
 msgid "Switch account"
 msgstr ""
 
-#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/modules/Staff/templates/admin/mod_staff_profile.html.twig
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
 msgid "Switch off"
 msgstr ""
 
@@ -28450,7 +28502,7 @@ msgstr ""
 msgid "Switch off two-factor sign-in? Your password alone will sign you in again."
 msgstr ""
 
-#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Switch on"
 msgstr ""
 
@@ -29728,6 +29780,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/Panel/Enhance/Panel.php
 msgid "The client email :email: is a staff login on the :panel: server. Give the client a different email address."
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "The client gets a renewal invoice of %amount%. Once it is paid, check that the domain was renewed at the registrar."
 msgstr ""
 
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
@@ -31453,6 +31509,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
 msgid "These choices are too long to save: use shorter plan names, or leave more products on Automatic."
+msgstr ""
+
+#: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
+msgid "These domains expire soon or have expired. Make sure each one is renewed in time, or let it go if it should not be kept."
 msgstr ""
 
 #: src/modules/Support/Api/Admin.php
@@ -34933,6 +34993,10 @@ msgstr ""
 
 #: src/themes/admin_default/html/layout_default.html.twig src/themes/admin_default/html_custom/layout_default.html.twig
 msgid "Visitors and clients see the maintenance page; signed-in staff still see the client area."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Visitors are sent to sign in first, and search engines do not list the articles."
 msgstr ""
 
 #: src/modules/Clientfence/Health.php

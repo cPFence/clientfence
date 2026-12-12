@@ -81,7 +81,7 @@ final class Accounts
 
     /**
      * @param \Closure(string): string                 $encrypt   this install's encryption (two-factor secrets)
-     * @param \Closure(string, array<string, mixed>): void $config merges settings into a module's settings
+     * @param \Closure(string, array<string, mixed>): array<string, mixed> $config merges settings into a module's settings
      */
     public function __construct(
         private readonly Source $source,

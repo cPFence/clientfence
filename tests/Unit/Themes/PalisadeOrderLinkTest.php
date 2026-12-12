@@ -107,7 +107,7 @@ test('a promo code in the order link is applied through the promo box and kept t
     expect(palisadeOrderLinkData($html)['promo'])->toBe('FREETRIAL')
         ->and((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
         ->toContain("\$('[data-bf-promo-input]').value = data.promo;")
-            ->toContain('let pending = !(Number(data.cartCount) > 0) || data.linkRedo;')
+            ->toContain('let pending = !(Number(data.cartCount) > 0) || data.linkRedo ? 2 : 0;')
         // The sign-in and Google sign-up come back to this order with its cycle and code.
         ->and($html)->toContain('href="/login?back=%2Forder%2Ftrial%3Fperiod%3D1Y%26promo%3DFREETRIAL"')
         ->and($html)->toContain('order/trial?period=1Y&amp;promo=FREETRIAL');
