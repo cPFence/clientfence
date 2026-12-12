@@ -6790,10 +6790,6 @@ msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ಇನ್‌ವಾಯ್ಸ್ ಪಾ�
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "ಕ್ಲೈಂಟ್‌ಗಳು Mollie ನಲ್ಲಿ ಕಾರ್ಡ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ಖಾತೆಯನ್ನು ಉಳಿಸಬಹುದು ಮತ್ತು ನಂತರ ಅವರ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಅದರಿಂದ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುತ್ತದೆ. ನಿಮ್ಮ Mollie ಖಾತೆಗೆ ಮರುಕಳಿಸುವ ಪಾವತಿಗಳು ಸಕ್ರಿಯವಾಗಿಲ್ಲದಿದ್ದರೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ; ಆಗ ಕ್ಲೈಂಟ್‌ಗಳು ಪ್ರತಿ ಇನ್‌ವಾಯ್ಸ್ ಅನ್ನು Mollie ಪುಟದಲ್ಲಿ ಪಾವತಿಸುತ್ತಾರೆ."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ಪಾವತಿಸುವಾಗ ಅಥವಾ ತಮ್ಮ ಪಾವತಿ ವಿಧಾನಗಳ ಪುಟದಲ್ಲಿ Stripe ನಲ್ಲಿ ಕಾರ್ಡ್ ಅಥವಾ ತಮ್ಮ PayPal ಖಾತೆಯನ್ನು (PayPal ಸೆಟ್ಟಿಂಗ್‌ಗಳು: ಉಳಿಸಿದ PayPal ಖಾತೆಗಳು) ಉಳಿಸಬಹುದು. ಪಾವತಿ ವಿಧಾನವಿಲ್ಲದ ಅಥವಾ ಇವುಗಳಲ್ಲಿ ಒಂದಿರುವ ಪಾವತಿಯಾಗದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ, ಅವರು ಕೊನೆಯದಾಗಿ ಉಳಿಸಿದ ಅಥವಾ ಆಯ್ಕೆಮಾಡಿದ ವಿಧಾನಕ್ಕೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುತ್ತದೆ."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ಪಾವತಿಸುವಾಗ ಅಥವಾ ತಮ್ಮ ಪಾವತಿ ವಿಧಾನಗಳ ಪುಟದಲ್ಲಿ ತಮ್ಮ PayPal ಖಾತೆಯನ್ನು ಉಳಿಸಬಹುದು, ಮತ್ತು ನಂತರ ಉಳಿಸಿದ ಕಾರ್ಡ್‌ಗಳಂತೆಯೇ ಅವರ ಇನ್‌ವಾಯ್ಸ್‌ಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪಾವತಿಯಾಗುತ್ತವೆ. ನಿಮ್ಮ PayPal REST ಆ್ಯಪ್‌ನಲ್ಲಿ REST API ಕೀಗಳು ಮತ್ತು Vault (\"Save payment methods\") ಬೇಕು, ಇದನ್ನು PayPal ಕೆಲವು ದೇಶಗಳಲ್ಲಿ ಮಾತ್ರ ನೀಡುತ್ತದೆ."
@@ -40724,11 +40720,6 @@ msgstr "ನೀವು ಕಾರ್ಡ್ ವಿವರಗಳನ್ನು ನಮ್
 msgid "Your card is safe with :name"
 msgstr ":name ಜೊತೆ ನಿಮ್ಮ ಕಾರ್ಡ್ ಸುರಕ್ಷಿತವಾಗಿದೆ"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ಪಾವತಿಸುವಾಗ ಅಥವಾ ತಮ್ಮ ಪಾವತಿ ವಿಧಾನಗಳ ಪುಟದಲ್ಲಿ Stripe ನಲ್ಲಿ ಕಾರ್ಡ್ ಅಥವಾ ತಮ್ಮ PayPal ಖಾತೆಯನ್ನು (PayPal ಸೆಟ್ಟಿಂಗ್‌ಗಳು: ಉಳಿಸಿದ PayPal ಖಾತೆಗಳು) ಉಳಿಸಬಹುದು. ಅವರು ಕೊನೆಯದಾಗಿ ಉಳಿಸಿದ ಅಥವಾ ಆಯ್ಕೆಮಾಡಿದ ವಿಧಾನಕ್ಕೆ (ಅವರ ಪ್ರಾಥಮಿಕ ವಿಧಾನ) ಪಾವತಿಯಾಗದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುತ್ತದೆ; ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆಯಂತಹ ಕೈಯಾರೆ ಪಾವತಿ ವಿಧಾನ ಹೊಂದಿಸಿದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಇದು ಅನ್ವಯಿಸುವುದಿಲ್ಲ."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "ನಿಮ್ಮ ಪಾವತಿ ವಿಧಾನಗಳನ್ನು ಹೇಗೆ ಬಳಸಲಾಗುತ್ತದೆ"
@@ -40773,3 +40764,8 @@ msgstr "ಚಂದಾದಾರಿಕೆಗಳನ್ನು ನೀಡುತ್ತ�
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "ಚೆಕ್‌ಔಟ್ ಮತ್ತು ಇನ್‌ವಾಯ್ಸ್‌ಗಳಲ್ಲಿ ತೋರಿಸಿ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ಪಾವತಿಸುವಾಗ ಅಥವಾ ತಮ್ಮ ಪಾವತಿ ವಿಧಾನಗಳ ಪುಟದಲ್ಲಿ Stripe ನಲ್ಲಿ ಕಾರ್ಡ್ ಅಥವಾ ತಮ್ಮ PayPal ಖಾತೆಯನ್ನು (PayPal ಸೆಟ್ಟಿಂಗ್‌ಗಳು: ಉಳಿಸಿದ PayPal ಖಾತೆಗಳು) ಉಳಿಸಬಹುದು. ಅವರ ಪಾವತಿ ವಿಧಾನಗಳ ಪುಟದಲ್ಲಿ ಪ್ರಾಥಮಿಕ ಎಂದು ಗುರುತಿಸಲಾದ ವಿಧಾನಕ್ಕೆ ಪಾವತಿಯಾಗದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಶುಲ್ಕ ವಿಧಿಸಲಾಗುತ್ತದೆ; ಬ್ಯಾಂಕ್ ವರ್ಗಾವಣೆಯಂತಹ ಕೈಯಾರೆ ಪಾವತಿ ವಿಧಾನ ಹೊಂದಿಸಿದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಇದು ಅನ್ವಯಿಸುವುದಿಲ್ಲ."

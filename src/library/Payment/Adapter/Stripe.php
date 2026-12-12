@@ -2108,8 +2108,9 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
      * Charges the client's saved card for an invoice's balance (the cron or staff), off session.
      * $attempt names the try, so each one is its own idempotent charge. Returns the PaymentIntent id;
      * a declined card throws ClientFence\InformationException with Stripe's reason.
+     * ClientFence core patch (CF-472): $paymentMethod charges another of the client's cards from cards() instead of the default one.
      */
-    public function chargeSavedCard(Model_Invoice $invoice, string $attempt): string
+    public function chargeSavedCard(Model_Invoice $invoice, string $attempt, ?string $paymentMethod = null): string
     {
         $card = $this->savedCard((int) $invoice->client_id);
         $customerId = $this->ownedCustomer((int) $invoice->client_id);
@@ -2120,7 +2121,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             'amount' => $this->getAmountInMinorUnits($invoice),
             'currency' => strtolower($invoice->currency),
             'customer' => $customerId,
-            'payment_method' => $card['payment_method'],
+            'payment_method' => $paymentMethod ?? $card['payment_method'],
             'off_session' => true,
             'confirm' => true,
             // A saved method needs no redirect; without this Stripe asks for a return_url and refuses.

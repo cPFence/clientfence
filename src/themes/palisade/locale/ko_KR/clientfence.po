@@ -6786,10 +6786,6 @@ msgstr "고객은 청구서를 결제하지 않고도 결제 수단 페이지에
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "고객은 Mollie에 카드나 은행 계좌를 저장할 수 있으며, 이후 청구서가 자동으로 그것으로 청구됩니다. Mollie 계정에서 정기 결제가 활성화되어 있지 않으면 끄세요. 그러면 고객이 Mollie 페이지에서 청구서마다 결제합니다."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "고객은 결제할 때나 결제 수단 페이지에서 Stripe로 카드를 저장하거나 PayPal 계정을 저장할 수 있습니다(PayPal 설정: 저장된 PayPal 계정). 결제 수단이 없거나 이 중 하나인 미결제 청구서에는 고객이 마지막으로 저장하거나 선택한 수단으로 자동 청구됩니다."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "고객은 결제할 때나 결제 수단 페이지에서 PayPal 계정을 저장할 수 있으며, 저장된 카드와 마찬가지로 이후 청구서가 자동으로 결제됩니다. PayPal REST 앱에 REST API 키와 Vault(\"Save payment methods\")가 필요하며, PayPal은 일부 국가에서만 이를 제공합니다."
@@ -40716,11 +40712,6 @@ msgstr "카드 정보는 저희 사이트가 아니라 :name의 보안 결제 �
 msgid "Your card is safe with :name"
 msgstr "고객님의 카드는 :name에서 안전합니다"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "고객은 결제할 때나 결제 수단 페이지에서 Stripe로 카드를 저장하거나 PayPal 계정을 저장할 수 있습니다(PayPal 설정: 저장된 PayPal 계정). 고객이 마지막으로 저장하거나 선택한 수단(기본 결제 수단)은 미결제 청구서에 자동 청구되며, 은행 송금 같은 수동 결제 수단이 지정된 청구서는 제외됩니다."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "결제 수단이 사용되는 방식"
@@ -40765,3 +40756,8 @@ msgstr "구독을 제공 중일 때 끄면: 구독이 될 수 있는 주문과 �
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "결제 페이지와 청구서에 표시"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "고객은 결제할 때나 결제 수단 페이지에서 Stripe로 카드를 저장하거나 PayPal 계정을 저장할 수 있습니다(PayPal 설정: 저장된 PayPal 계정). 고객의 결제 수단 페이지에서 ‘기본’으로 표시된 수단은 미결제 청구서에 자동 청구되며, 은행 송금 같은 수동 결제 수단이 지정된 청구서는 제외됩니다."

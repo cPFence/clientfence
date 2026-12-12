@@ -19073,10 +19073,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Yinelenen PayPal ödemesi işlenemiyor"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Müşteriler ödeme yaparken veya Ödeme yöntemleri sayfalarında Stripe ile bir kart ya da PayPal hesaplarını (PayPal ayarları: Saved PayPal accounts) kaydedebilir. En son kaydettikleri veya seçtikleri yöntem, ödeme yöntemi olmayan veya bunlardan birine sahip ödenmemiş faturalar için otomatik olarak ücretlendirilir."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Yeniden denemeler arasındaki gün"
 
@@ -34707,11 +34703,6 @@ msgstr "Kart bilgilerinizi bizim sitemize değil, :name sağlayıcısının güv
 msgid "Your card is safe with :name"
 msgstr "Kartınız :name ile güvende"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Müşteriler ödeme yaparken veya Ödeme yöntemleri sayfalarında Stripe ile bir kart ya da PayPal hesaplarını (PayPal ayarları: Kayıtlı PayPal hesapları) kaydedebilir. En son kaydettikleri veya seçtikleri yöntem (birincil yöntemleri), banka havalesi gibi manuel ödeme yöntemine ayarlanmış olanlar dışındaki ödenmemiş faturalar için otomatik olarak ücretlendirilir."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Ödeme yöntemleriniz nasıl kullanılır"
@@ -34756,3 +34747,8 @@ msgstr "Abonelikler sunulurken kapalı: aboneliğe dönüşebilecek siparişler 
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Ödeme sayfasında ve faturalarda göster"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Müşteriler ödeme yaparken veya Ödeme yöntemleri sayfalarında Stripe ile bir kart ya da PayPal hesaplarını (PayPal ayarları: Kayıtlı PayPal hesapları) kaydedebilir. Ödeme yöntemleri sayfalarında Birincil olarak işaretlenen yöntem, banka havalesi gibi manuel ödeme yöntemine ayarlanmış olanlar dışındaki ödenmemiş faturalar için otomatik olarak ücretlendirilir."

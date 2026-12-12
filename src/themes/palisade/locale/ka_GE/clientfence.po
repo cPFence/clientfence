@@ -6790,10 +6790,6 @@ msgstr "კლიენტებს შეუძლიათ ბარათი�
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "კლიენტებს შეუძლიათ Mollie-ში ბარათის ან საბანკო ანგარიშის შენახვა და შემდეგ მათი ინვოისები ავტომატურად ჩამოიჭრება მისგან. გამორთეთ, თუ თქვენი Mollie ანგარიშისთვის პერიოდული გადახდები ჩართული არ არის; მაშინ კლიენტები ყოველ ინვოისს Mollie-ს გვერდზე იხდიან."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "კლიენტებს შეუძლიათ Stripe-ით ბარათის ან თავიანთი PayPal ანგარიშის (PayPal-ის პარამეტრები: შენახული PayPal ანგარიშები) შენახვა გადახდისას ან „გადახდის მეთოდების“ გვერდზე. ბოლოს შენახული ან არჩეული მეთოდიდან ავტომატურად ჩამოიჭრება თანხა გადაუხდელი ინვოისებისთვის, რომლებსაც გადახდის მეთოდი არ აქვთ ან აქვთ ერთ-ერთი ამათგანი."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "კლიენტებს შეუძლიათ PayPal ანგარიშის შენახვა გადახდისას ან „გადახდის მეთოდების“ გვერდზე და შემდეგ მათი ინვოისები ავტომატურად გადაიხდება, როგორც შენახული ბარათებით. საჭიროა REST API გასაღებები და Vault („Save payment methods“) თქვენს PayPal REST აპლიკაციაზე, რომელსაც PayPal მხოლოდ ზოგიერთ ქვეყანაში გვთავაზობს."
@@ -40724,11 +40720,6 @@ msgstr "ბარათის მონაცემებს თქვენ შ
 msgid "Your card is safe with :name"
 msgstr "თქვენი ბარათი უსაფრთხოა :name-თან"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "კლიენტებს შეუძლიათ Stripe-ით ბარათის ან თავიანთი PayPal ანგარიშის (PayPal-ის პარამეტრები: შენახული PayPal ანგარიშები) შენახვა გადახდისას ან „გადახდის მეთოდების“ გვერდზე. ბოლოს შენახული ან არჩეული მეთოდიდან (მათი ძირითადი მეთოდიდან) ავტომატურად ჩამოიჭრება თანხა გადაუხდელი ინვოისებისთვის, გარდა იმ ინვოისებისა, რომლებზეც ხელით გადახდის მეთოდია დაყენებული, მაგალითად, საბანკო გადარიცხვა."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "როგორ გამოიყენება თქვენი გადახდის მეთოდები"
@@ -40773,3 +40764,8 @@ msgstr "გამორთულია, სანამ გამოწერე
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "ჩვენება შეკვეთის გაფორმებისას და ინვოისებზე"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "კლიენტებს შეუძლიათ Stripe-ით ბარათის ან თავიანთი PayPal ანგარიშის (PayPal-ის პარამეტრები: შენახული PayPal ანგარიშები) შენახვა გადახდისას ან „გადახდის მეთოდების“ გვერდზე. „გადახდის მეთოდების“ გვერდზე „ძირითადი“ ნიშნით მონიშნული მეთოდიდან ავტომატურად ჩამოიჭრება თანხა გადაუხდელი ინვოისებისთვის, გარდა იმ ინვოისებისა, რომლებზეც ხელით გადახდის მეთოდია დაყენებული, მაგალითად, საბანკო გადარიცხვა."

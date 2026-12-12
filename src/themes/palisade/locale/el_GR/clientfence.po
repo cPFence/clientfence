@@ -21484,10 +21484,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Δεν είναι δυνατή η επεξεργασία διπλής πληρωμής PayPal"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα με το Stripe ή τον λογαριασμό τους στο PayPal (ρυθμίσεις PayPal: Saved PayPal accounts), όταν πληρώνουν ή στη σελίδα Τρόποι πληρωμής. Ο τρόπος που αποθήκευσαν ή επέλεξαν τελευταίος χρεώνεται αυτόματα για απλήρωτα παραστατικά που δεν έχουν τρόπο πληρωμής ή έχουν έναν από αυτούς."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Ημέρες ανάμεσα στις προσπάθειες"
 
@@ -37154,11 +37150,6 @@ msgstr "Πληκτρολογείτε τα στοιχεία της κάρτας �
 msgid "Your card is safe with :name"
 msgstr "Η κάρτα σας είναι ασφαλής με τον πάροχο :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα με το Stripe ή τον λογαριασμό τους στο PayPal (ρυθμίσεις PayPal: Αποθηκευμένοι λογαριασμοί PayPal), όταν πληρώνουν ή στη σελίδα Τρόποι πληρωμής. Ο τρόπος που αποθήκευσαν ή επέλεξαν τελευταίος (ο κύριος τρόπος τους) χρεώνεται αυτόματα για απλήρωτα παραστατικά, εκτός από εκείνα με χειροκίνητο τρόπο πληρωμής, όπως η τραπεζική μεταφορά."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Πώς χρησιμοποιούνται οι τρόποι πληρωμής σας"
@@ -37203,3 +37194,8 @@ msgstr "Ανενεργό ενώ προσφέρονται συνδρομές: ε�
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Εμφάνιση στο ταμείο και στα παραστατικά"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Οι πελάτες μπορούν να αποθηκεύσουν μια κάρτα με το Stripe ή τον λογαριασμό τους στο PayPal (ρυθμίσεις PayPal: Αποθηκευμένοι λογαριασμοί PayPal), όταν πληρώνουν ή στη σελίδα Τρόποι πληρωμής. Ο τρόπος με την ένδειξη Κύριο στη σελίδα Τρόποι πληρωμής τους χρεώνεται αυτόματα για απλήρωτα παραστατικά, εκτός από εκείνα με χειροκίνητο τρόπο πληρωμής, όπως η τραπεζική μεταφορά."

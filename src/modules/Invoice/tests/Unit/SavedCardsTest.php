@@ -757,6 +757,65 @@ test('the cron charges the primary method; after a clear refusal, with the setti
     'an invoice the client pays by transfer' => [[2 => '2026-11-05 10:00:00'], 4, [], true, [], 0, null],
 ]);
 
+test('a refused Stripe card: with the setting on, the client\'s other Stripe cards are charged next, before the other gateways (CF-472)', function (array $answers, bool $tryOthers, array $charged, int $emails, int $attempts): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $di = $world->di;
+    $db->executeStatement('DELETE FROM pay_gateway_customer');
+    $db->executeStatement('ALTER TABLE pay_gateway ADD COLUMN allow_single INTEGER DEFAULT 1');
+    $db->executeStatement('ALTER TABLE pay_gateway ADD COLUMN accepted_currencies TEXT');
+    $db->insert('pay_gateway', ['id' => 2, 'gateway' => 'PayPalEmail', 'enabled' => 1]);
+    $db->insert('pay_gateway_customer', ['pay_gateway_id' => 1, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_1', 'default_card' => 'Visa 4242', 'auto_pay_at' => '2026-11-05 10:00:00']);
+    $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 7, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_2', 'default_card' => 'PayPal', 'auto_pay_at' => '2026-11-01 10:00:00']);
+    $db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => 1]);
+    $adapters = [];
+    foreach ([1 => Payment_Adapter_Stripe::class, 2 => Payment_Adapter_PayPalEmail::class] as $id => $class) {
+        $adapters[$id] = Mockery::mock($class);
+        $adapters[$id]->allows(['gatewayId' => $id, 'testMode' => false] + ($id === 2 ? ['canVault' => true] : []));
+        $adapters[$id]->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, $id, false, $clientId));
+        $adapters[$id]->allows('chargeSavedCard')->andReturnUsing(function (Model_Invoice $invoice, string $attempt, ?string $method = null) use ($world, $id, $answers): string {
+            $method ??= 'pm_' . $id;
+            $world->charged[] = [$method, $attempt];
+
+            return match ($answers[$method] ?? 'paid') {
+                'refused' => throw new InformationException('Refused ' . $method),
+                'no answer' => throw new RuntimeException('Operation timed out'),
+                'held' => 'pending-' . $method,
+                default => 'paid-' . $method,
+            };
+        });
+    }
+    // The client's cards at Stripe, the saved (default) one among them.
+    $adapters[1]->allows('cards')->with(7)->andReturn([
+        ['id' => 'pm_1b', 'card' => 'Mastercard 4444', 'default' => false],
+        ['id' => 'pm_1', 'card' => 'Visa 4242', 'default' => true],
+    ]);
+    $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): object => $adapters[(int) $gateway->id]);
+    $di['mod_service']('extension')->allows('getConfig')->with('mod_invoice')->andReturn(['card_try_other_methods' => $tryOthers ? '1' : '0']);
+
+    SavedCards::runDue($di);
+
+    expect(array_column($world->charged, 0))->toBe($charged)
+        ->and(array_unique(array_column($world->charged, 1)))->toBe(['attempt_1'])
+        ->and((int) $db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 1'))->toBe($attempts)
+        ->and($world->emails)->toHaveCount($emails);
+    if ($emails > 0) {
+        // The saved card's refusal is the one the client reads.
+        expect($world->emails[0])->toMatchArray(['card' => 'Visa 4242', 'reason' => 'Refused pm_1']);
+    } elseif (($answers[end($charged)] ?? 'paid') !== 'no answer') {
+        // The last method charged is recorded on its own gateway.
+        expect(end($world->recorded))->toMatchArray(['gateway_id' => end($charged) === 'pm_2' ? 2 : 1]);
+        expect(current(end($world->recorded)['get']))->toBe((($answers[end($charged)] ?? 'paid') === 'held' ? 'pending-' : 'paid-') . end($charged));
+    }
+})->with([
+    'saved card refused: the other Stripe card pays' => [['pm_1' => 'refused'], true, ['pm_1', 'pm_1b'], 0, 99],
+    'both Stripe cards refused: the next gateway\'s method pays' => [['pm_1' => 'refused', 'pm_1b' => 'refused'], true, ['pm_1', 'pm_1b', 'pm_2'], 0, 99],
+    'all refused: one email' => [['pm_1' => 'refused', 'pm_1b' => 'refused', 'pm_2' => 'refused'], true, ['pm_1', 'pm_1b', 'pm_2'], 1, 1],
+    'setting off: the other Stripe card is not tried' => [['pm_1' => 'refused'], false, ['pm_1'], 1, 1],
+    'the other Stripe card held by Stripe: nothing else' => [['pm_1' => 'refused', 'pm_1b' => 'held'], true, ['pm_1', 'pm_1b'], 0, 99],
+    'no answer for the other Stripe card: nothing else' => [['pm_1' => 'refused', 'pm_1b' => 'no answer'], true, ['pm_1', 'pm_1b'], 0, 99],
+]);
+
 test('a payment taken but not completed, or maybe taken without an answer, is never charged again automatically', function (bool $byStaff, Closure $charge): void {
     $world = savedCardsWorld();
     $world->db->insert('invoice', ['id' => 12, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);

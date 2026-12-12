@@ -20893,10 +20893,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "پرداخت تکراری PayPal قابل پردازش نیست"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "مشتریان می‌توانند هنگام پرداخت یا در صفحه روش پرداخت خود، یک کارت را با Stripe یا حساب PayPal خود را ذخیره کنند (تنظیمات PayPal: Saved PayPal accounts). از روشی که آخرین بار ذخیره یا انتخاب کرده‌اند، به‌طور خودکار برای فاکتورهای پرداخت‌نشده‌ای که روش پرداخت ندارند یا یکی از این دو را دارند برداشت می‌شود."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "روزهای بین تلاش‌های مجدد"
 
@@ -36551,11 +36547,6 @@ msgstr "اطلاعات کارت خود را در صفحه پرداخت امن :n
 msgid "Your card is safe with :name"
 msgstr "کارت شما نزد :name در امان است"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "مشتریان می‌توانند هنگام پرداخت یا در صفحه روش پرداخت خود، با Stripe یک کارت یا حساب PayPal خود را (تنظیمات PayPal: حساب‌های PayPal ذخیره‌شده) ذخیره کنند. از روشی که آخرین بار ذخیره یا انتخاب کرده‌اند (روش اصلی آن‌ها)، به‌طور خودکار برای فاکتورهای پرداخت‌نشده برداشت می‌شود، به‌جز فاکتورهایی که روش پرداخت دستی مانند حواله بانکی دارند."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "روش‌های پرداخت شما چگونه استفاده می‌شوند"
@@ -36600,3 +36591,8 @@ msgstr "خاموش در زمانی که اشتراک ارائه می‌شود: �
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "نمایش در صفحه پرداخت و در فاکتورها"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "مشتریان می‌توانند هنگام پرداخت یا در صفحه روش پرداخت خود، با Stripe یک کارت یا حساب PayPal خود را (تنظیمات PayPal: حساب‌های PayPal ذخیره‌شده) ذخیره کنند. از روشی که در صفحه روش پرداخت آن‌ها با برچسب «اصلی» مشخص شده است، به‌طور خودکار برای فاکتورهای پرداخت‌نشده برداشت می‌شود، به‌جز فاکتورهایی که روش پرداخت دستی مانند حواله بانکی دارند."

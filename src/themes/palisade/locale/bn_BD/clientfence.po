@@ -6790,10 +6790,6 @@ msgstr "ক্লায়েন্টরা ইনভয়েস পরিশ�
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "ক্লায়েন্টরা Mollie-তে কার্ড বা ব্যাংক অ্যাকাউন্ট সংরক্ষণ করতে পারেন এবং তারপর তাদের ইনভয়েস স্বয়ংক্রিয়ভাবে তাতে চার্জ হয়। আপনার Mollie অ্যাকাউন্টে পুনরাবৃত্ত পেমেন্ট চালু না থাকলে এটি বন্ধ করুন; তখন ক্লায়েন্টরা প্রতিটি ইনভয়েস Mollie-এর পেজে পরিশোধ করেন।"
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "ক্লায়েন্টরা পরিশোধের সময় বা তাদের পেমেন্ট পদ্ধতি পেজে Stripe দিয়ে কার্ড, অথবা তাদের PayPal অ্যাকাউন্ট (PayPal সেটিংস: Saved PayPal accounts) সংরক্ষণ করতে পারেন। যেসব অপরিশোধিত ইনভয়েসের কোনো পেমেন্ট পদ্ধতি নেই বা এগুলোর একটি আছে, সেগুলোর জন্য তারা সর্বশেষ যে পদ্ধতি সংরক্ষণ বা বেছে নিয়েছেন তা স্বয়ংক্রিয়ভাবে চার্জ হয়।"
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "ক্লায়েন্টরা পরিশোধের সময় বা তাদের পেমেন্ট পদ্ধতি পেজে তাদের PayPal অ্যাকাউন্ট সংরক্ষণ করতে পারেন, এবং তারপর সংরক্ষিত কার্ডের মতোই তাদের ইনভয়েস স্বয়ংক্রিয়ভাবে পরিশোধ হয়। এর জন্য আপনার PayPal REST অ্যাপে REST API কী ও Vault (\"Save payment methods\") প্রয়োজন, যা PayPal শুধু কিছু দেশে দেয়।"
@@ -40724,11 +40720,6 @@ msgstr "আপনি কার্ডের তথ্য আমাদের স�
 msgid "Your card is safe with :name"
 msgstr "আপনার কার্ড :name-এর কাছে নিরাপদ"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "ক্লায়েন্টরা পরিশোধের সময় বা তাদের পেমেন্ট পদ্ধতি পেজে Stripe দিয়ে কার্ড, অথবা তাদের PayPal অ্যাকাউন্ট (PayPal সেটিংস: সংরক্ষিত PayPal অ্যাকাউন্ট) সংরক্ষণ করতে পারেন। তারা সর্বশেষ যে পদ্ধতি সংরক্ষণ বা বেছে নিয়েছেন (তাদের প্রাথমিক পদ্ধতি), অপরিশোধিত ইনভয়েসের জন্য তা স্বয়ংক্রিয়ভাবে চার্জ হয়; তবে যেসব ইনভয়েসে ব্যাংক ট্রান্সফারের মতো ম্যানুয়াল পেমেন্ট পদ্ধতি নির্ধারিত, সেগুলো এর বাইরে।"
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "আপনার পেমেন্ট পদ্ধতিগুলো কীভাবে ব্যবহার হয়"
@@ -40773,3 +40764,8 @@ msgstr "সাবস্ক্রিপশন অফার করা অবস্
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "চেকআউটে ও ইনভয়েসে দেখান"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "ক্লায়েন্টরা পরিশোধের সময় বা তাদের পেমেন্ট পদ্ধতি পেজে Stripe দিয়ে কার্ড, অথবা তাদের PayPal অ্যাকাউন্ট (PayPal সেটিংস: সংরক্ষিত PayPal অ্যাকাউন্ট) সংরক্ষণ করতে পারেন। তাদের পেমেন্ট পদ্ধতি পেজে যে পদ্ধতিটি প্রাথমিক হিসেবে চিহ্নিত, অপরিশোধিত ইনভয়েসের জন্য তা স্বয়ংক্রিয়ভাবে চার্জ হয়; তবে যেসব ইনভয়েসে ব্যাংক ট্রান্সফারের মতো ম্যানুয়াল পেমেন্ট পদ্ধতি নির্ধারিত, সেগুলো এর বাইরে।"

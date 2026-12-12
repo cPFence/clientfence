@@ -21928,10 +21928,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Дублирано плащане с PayPal не може да бъде обработено"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Клиентите могат да запазят карта чрез Stripe или своя PayPal акаунт (настройки на PayPal: Saved PayPal accounts) при плащане или на страницата си Методи за плащане. Запазеният или избран последно метод се таксува автоматично за неплатени фактури, които нямат начин на плащане или имат един от тези."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Дни между повторните опити"
 
@@ -37562,11 +37558,6 @@ msgstr "Данните на картата си въвеждате на защи
 msgid "Your card is safe with :name"
 msgstr "Картата ви е в безопасност с :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Клиентите могат да запазят карта чрез Stripe или своя PayPal акаунт (настройки на PayPal: Запазени PayPal акаунти) при плащане или на страницата си Методи за плащане. Методът, запазен или избран последно (основният им метод), се таксува автоматично за неплатени фактури, освен за тези с ръчен метод на плащане, например банков превод."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Как се използват вашите методи за плащане"
@@ -37611,3 +37602,8 @@ msgstr "Изключено, докато се предлагат абонаме�
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Показване при поръчка и във фактурите"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Клиентите могат да запазят карта чрез Stripe или своя PayPal акаунт (настройки на PayPal: Запазени PayPal акаунти) при плащане или на страницата си Методи за плащане. Методът, отбелязан като Основен на страницата им Методи за плащане, се таксува автоматично за неплатени фактури, освен за тези с ръчен метод на плащане, например банков превод."

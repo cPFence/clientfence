@@ -3323,20 +3323,21 @@ describe('saved cards', function (): void {
         'already confirmed' => [['status' => 'succeeded'], null],
     ]);
 
-    test('the saved card is charged off session for the balance; a card that needs the client fails', function (string $status, ?string $error): void {
+    test('the saved card, or another of the client\'s cards, is charged off session for the balance; a card that needs the client fails', function (string $status, ?string $error, ?string $other = null): void {
         $this->cards->update('pay_gateway_customer', ['default_payment_method' => 'pm_1', 'default_card' => 'Visa'], ['client_id' => 9]);
         $this->stripe->paymentIntents = Mockery::mock();
         $this->stripe->paymentIntents->shouldReceive('create')->once()
-            ->withArgs(fn (array $params, array $options): bool => $params['amount'] === 2550 && $params['customer'] === 'cus_9' && $params['payment_method'] === 'pm_1'
+            ->withArgs(fn (array $params, array $options): bool => $params['amount'] === 2550 && $params['customer'] === 'cus_9' && $params['payment_method'] === ($other ?? 'pm_1')
                 && $params['off_session'] === true && $params['confirm'] === true && $params['metadata']['invoice_id'] === '70' && $params['metadata']['auto_pay'] === '1'
                 && $params['automatic_payment_methods'] === ['enabled' => true, 'allow_redirects' => 'never']
                 && str_starts_with($options['idempotency_key'], 'saved_card_invoice_70_attempt_2_'))
             ->andReturn((object) ['id' => 'pi_70', 'status' => $status]);
 
-        $charge = fn (): string => $this->adapter->chargeSavedCard($this->invoice, 'attempt_2');
+        $charge = fn (): string => $this->adapter->chargeSavedCard($this->invoice, 'attempt_2', $other);
         $error === null ? expect($charge())->toBe('pi_70') : expect($charge)->toThrow(ClientFence\InformationException::class, $error);
     })->with([
         'charged' => ['succeeded', null],
+        'another of the client\'s cards (CF-472)' => ['succeeded', null, 'pm_2'],
         'a bank debit started' => ['processing', null],
         'needs the client' => ['requires_action', 'The card needs the client to confirm the payment.'],
     ]);

@@ -4413,7 +4413,7 @@
     },
     {
         "file": "library/Payment/Adapter/Stripe.php",
-        "done": "public function chargeSavedCard(Model_Invoice $invoice, string $attempt): string"
+        "done": "public function chargeSavedCard(Model_Invoice $invoice, string $attempt, ?string $paymentMethod = null): string"
     },
     {
         "file": "modules/Invoice/Service.php",
@@ -13006,5 +13006,9 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_gateways.html.twig",
         "done": "ClientFence core patch: the filter and column say \"At checkout\""
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-472): $paymentMethod charges another of the client's cards from cards() instead of the default one."
     }
 ]

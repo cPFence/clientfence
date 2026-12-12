@@ -20863,10 +20863,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "无法处理重复的 PayPal 付款"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "客户可以在付款时或在“支付方式”页面通过 Stripe 保存卡，或保存其 PayPal 账户（PayPal 设置：Saved PayPal accounts）。对于没有支付方式或使用上述方式之一的未付发票，会自动使用客户最后保存或选择的方式扣款。"
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "重试间隔天数"
 
@@ -36495,11 +36491,6 @@ msgstr "您在 :name 的安全付款页面上输入银行卡信息，而不是�
 msgid "Your card is safe with :name"
 msgstr "使用 :name，您的银行卡安全有保障"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "客户可以在付款时或在“支付方式”页面通过 Stripe 保存卡，或保存其 PayPal 账户（PayPal 设置：已保存的 PayPal 账户）。对于未付发票，会自动使用客户最后保存或选择的方式（其主要方式）扣款，但已设为手动支付方式（如银行转账）的发票除外。"
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "如何使用您的支付方式"
@@ -36544,3 +36535,8 @@ msgstr "在提供订阅期间关闭：此网关仍会显示在可转为订阅的
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "在结账页面和发票上显示"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "客户可以在付款时或在“支付方式”页面通过 Stripe 保存卡，或保存其 PayPal 账户（PayPal 设置：已保存的 PayPal 账户）。对于未付发票，会自动使用在客户“支付方式”页面中标记为“主要”的方式扣款，但已设为手动支付方式（如银行转账）的发票除外。"

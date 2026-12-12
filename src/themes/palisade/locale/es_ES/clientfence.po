@@ -20643,10 +20643,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "No se puede procesar un pago de PayPal duplicado"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Los clientes pueden guardar una tarjeta con Stripe, o su cuenta de PayPal (ajustes de PayPal: Saved PayPal accounts), al pagar o en su página de Métodos de pago. El método que guardaron o eligieron por última vez se cobra automáticamente en las facturas impagadas que no tienen método de pago o tienen uno de estos."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Días entre reintentos"
 
@@ -36305,11 +36301,6 @@ msgstr "Los datos de su tarjeta se introducen en la página de pago segura de :n
 msgid "Your card is safe with :name"
 msgstr "Su tarjeta está segura con :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Los clientes pueden guardar una tarjeta con Stripe, o su cuenta de PayPal (ajustes de PayPal: Cuentas de PayPal guardadas), al pagar o en su página de Métodos de pago. El método que guardaron o eligieron por última vez (su método principal) se cobra automáticamente en las facturas impagadas, excepto en las que tienen un método de pago manual, como la transferencia bancaria."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Cómo se usan sus métodos de pago"
@@ -36354,3 +36345,8 @@ msgstr "Desactivado mientras se ofrecen suscripciones: se sigue mostrando en los
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Mostrar en el pago y en las facturas"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Los clientes pueden guardar una tarjeta con Stripe, o su cuenta de PayPal (ajustes de PayPal: Cuentas de PayPal guardadas), al pagar o en su página de Métodos de pago. El método marcado como Principal en su página de Métodos de pago se cobra automáticamente en las facturas impagadas, excepto en las que tienen un método de pago manual, como la transferencia bancaria."

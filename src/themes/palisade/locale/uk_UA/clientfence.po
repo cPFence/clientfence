@@ -21415,10 +21415,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Повторний платіж PayPal неможливо обробити"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Клієнти можуть зберегти картку через Stripe або свій обліковий запис PayPal (налаштування PayPal: Saved PayPal accounts) під час оплати або на сторінці «Методи оплати». Метод, збережений або обраний останнім, списується автоматично за неоплаченими рахунками, які не мають методу оплати або мають один із цих."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Днів між повторами"
 
@@ -37093,11 +37089,6 @@ msgstr "Дані картки ви вводите на захищеній пла
 msgid "Your card is safe with :name"
 msgstr "Ваша картка під захистом :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Клієнти можуть зберегти картку через Stripe або свій обліковий запис PayPal (налаштування PayPal: Збережені облікові записи PayPal) під час оплати або на сторінці «Методи оплати». Метод, збережений або обраний останнім (їхній основний), списується автоматично за неоплаченими рахунками, крім тих, для яких указано ручний метод оплати, наприклад банківський переказ."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Як використовуються ваші методи оплати"
@@ -37142,3 +37133,8 @@ msgstr "Вимкнено, поки пропонуються підписки: в
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Показувати під час оформлення замовлення й у рахунках"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Клієнти можуть зберегти картку через Stripe або свій обліковий запис PayPal (налаштування PayPal: Збережені облікові записи PayPal) під час оплати або на сторінці «Методи оплати». Метод, позначений як «Основний» на сторінці «Методи оплати», списується автоматично за неоплаченими рахунками, крім тих, для яких указано ручний метод оплати, наприклад банківський переказ."

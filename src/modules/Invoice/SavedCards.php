@@ -433,6 +433,7 @@ final class SavedCards
      * Charges the saved method for the invoice's balance and records the payment: {paid, error}. A try of the cron
      * counts towards the retries and a failure emails the client; staff tries do neither. $others (methods()' adapters)
      * are charged in turn after a clear refusal, in the same try: one attempt counted, one email when all are refused.
+     * With card_try_other_methods on, a cron try also charges a refused Stripe method's other cards at Stripe (cards()) next.
      */
     public static function charge(\Pimple\Container $di, \Model_Invoice $invoice, \Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless $adapter, bool $byStaff, bool $byClient = false, array $others = []): array
     {
@@ -483,16 +484,24 @@ final class SavedCards
             if (!$byStaff && $db->executeStatement('UPDATE invoice_card_charge SET attempts = attempts + 1, last_attempt_at = ? WHERE invoice_id = ?', [date('Y-m-d H:i:s'), (int) $invoice->id]) === 0) {
                 $db->insert('invoice_card_charge', ['invoice_id' => (int) $invoice->id, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]);
             }
-            $methods = [$adapter, ...$others];
+            // {adapter, Stripe payment method (null: the saved one), its label}
+            $methods = array_map(static fn ($method): array => [$method, null, null], [$adapter, ...$others]);
+            $tryOthers = !$byStaff && self::settings($di)['try_others'];
             $gatewayBefore = $invoice->gateway_id === null ? null : (int) $invoice->gateway_id;
-            $paymentId = ''; // set by the loop's break; every other way out returns
-            foreach ($methods as $i => $adapter) {
+            $paymentId = $card = ''; // set by the loop's break; every other way out returns
+            for ($i = 0; isset($methods[$i]); ++$i) {
+                /**
+                 * @var ?string $paymentMethod
+                 * @var ?string $card
+                 */
+                [$adapter, $paymentMethod, $card] = $methods[$i];
                 // The saved method's gateway takes the payment, with its fee (GatewayFees.php).
                 GatewayFees::apply($di, $invoice, $adapter->gatewayId());
-                $card = (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
+                $card ??= (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
 
                 try {
-                    $charge = static fn (): string => $adapter->chargeSavedCard($invoice, $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1));
+                    $reference = $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1);
+                    $charge = static fn (): string => $paymentMethod === null ? $adapter->chargeSavedCard($invoice, $reference) : $adapter->chargeSavedCard($invoice, $reference, $paymentMethod);
                     // The client's own Pay now stays where the payer is; cron and staff charge on the invoice's site (ClientFence\Site::on()).
                     $paymentId = $byClient ? $charge() : \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, $charge);
                     break;
@@ -506,6 +515,17 @@ final class SavedCards
                     $di['logger']->warning('Invoice #%s: charging the saved method %s failed: %s', $invoice->id, $card, $e->getMessage());
                     // An InformationException means nothing was taken (the provider refused, or this method cannot pay it): the next may.
                     $failed ??= [$card, $error];
+                    // Only Stripe keeps several of a client's methods on one gateway: its others are tried right after its saved one (CF-472).
+                    if ($tryOthers && $e instanceof InformationException && $paymentMethod === null && $adapter instanceof \Payment_Adapter_Stripe) {
+                        try {
+                            $cards = $adapter->cards((int) $invoice->client_id);
+                        } catch (\Throwable $listing) {
+                            $cards = [];
+                            $di['logger']->warning('Invoice #%s: the client\'s other Stripe methods were not read: %s', $invoice->id, $listing->getMessage());
+                        }
+                        $stripeOthers = array_map(static fn (array $other): array => [$adapter, $other['id'], $other['card']], array_filter($cards, static fn (array $other): bool => !$other['default']));
+                        array_splice($methods, $i + 1, 0, $stripeOthers);
+                    }
                     if ($e instanceof InformationException && isset($methods[$i + 1])) {
                         continue;
                     }

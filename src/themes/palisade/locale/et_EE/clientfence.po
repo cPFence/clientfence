@@ -6790,10 +6790,6 @@ msgstr "Kliendid saavad salvestada kaardi või PayPali konto oma makseviiside le
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "Kliendid saavad Mollie's salvestada kaardi või pangakonto ja seejärel võetakse nende arvete makse sealt automaatselt. Lülitage see välja, kui teie Mollie kontol ei ole korduvmaksed lubatud; siis maksavad kliendid iga arve Mollie lehel."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Kliendid saavad maksmisel või oma makseviiside lehel salvestada kaardi Stripe'iga või oma PayPali konto (PayPali seaded: Salvestatud PayPali kontod). Maksmata arvete puhul, millel makseviisi pole või on üks neist, võetakse makse automaatselt viimati salvestatud või valitud makseviisilt."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "Kliendid saavad maksmisel või oma makseviiside lehel salvestada oma PayPali konto ja seejärel makstakse nende arved automaatselt, nagu salvestatud kaartide puhul. Vajab teie PayPali REST-rakenduses REST API võtmeid ja Vaulti („Save payment methods“), mida PayPal pakub ainult mõnes riigis."
@@ -40724,11 +40720,6 @@ msgstr "Sisestate oma kaardiandmed :name turvalisel maksulehel, mitte meie saidi
 msgid "Your card is safe with :name"
 msgstr "Teie kaart on :name juures turvaline"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Kliendid saavad maksmisel või oma makseviiside lehel salvestada kaardi Stripe'iga või oma PayPali konto (PayPali seaded: Salvestatud PayPali kontod). Maksmata arvete eest võetakse makse automaatselt viimati salvestatud või valitud makseviisilt, mis on nende peamine makseviis, välja arvatud arved, millel on käsitsi makseviis, näiteks pangaülekanne."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Kuidas teie makseviise kasutatakse"
@@ -40773,3 +40764,8 @@ msgstr "Väljas, kui püsimakseid pakutakse: seda kuvatakse siiski tellimustel j
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Kuva kassas ja arvetel"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Kliendid saavad maksmisel või oma makseviiside lehel salvestada kaardi Stripe'iga või oma PayPali konto (PayPali seaded: Salvestatud PayPali kontod). Maksmata arvete eest võetakse makse automaatselt nende makseviiside lehel märkega Peamine tähistatud makseviisilt, välja arvatud arved, millel on käsitsi makseviis, näiteks pangaülekanne."

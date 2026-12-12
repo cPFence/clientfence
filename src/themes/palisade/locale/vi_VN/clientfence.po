@@ -21450,10 +21450,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Không thể xử lý khoản thanh toán PayPal trùng lặp"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Khách hàng có thể lưu thẻ bằng Stripe, hoặc tài khoản PayPal của họ (cài đặt PayPal: Saved PayPal accounts), khi thanh toán hoặc trên trang Phương thức thanh toán. Phương thức họ lưu hoặc chọn gần nhất được trừ tiền tự động cho các hóa đơn chưa thanh toán không có phương thức thanh toán hoặc dùng một trong số này."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Số ngày giữa các lần thử lại"
 
@@ -37118,11 +37114,6 @@ msgstr "Bạn nhập thông tin thẻ trên trang thanh toán bảo mật của 
 msgid "Your card is safe with :name"
 msgstr "Thẻ của bạn an toàn với :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Khách hàng có thể lưu thẻ bằng Stripe, hoặc tài khoản PayPal của họ (cài đặt PayPal: Tài khoản PayPal đã lưu), khi thanh toán hoặc trên trang Phương thức thanh toán. Phương thức họ lưu hoặc chọn gần nhất (phương thức chính của họ) được trừ tiền tự động cho các hóa đơn chưa thanh toán, trừ những hóa đơn đặt phương thức thanh toán thủ công như chuyển khoản ngân hàng."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Cách sử dụng các phương thức thanh toán của bạn"
@@ -37167,3 +37158,8 @@ msgstr "Tắt khi đang cung cấp thuê bao: cổng vẫn hiển thị cho đơ
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Hiển thị tại trang thanh toán và trên hóa đơn"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Khách hàng có thể lưu thẻ bằng Stripe, hoặc tài khoản PayPal của họ (cài đặt PayPal: Tài khoản PayPal đã lưu), khi thanh toán hoặc trên trang Phương thức thanh toán. Phương thức được đánh dấu là Chính trên trang Phương thức thanh toán của họ được trừ tiền tự động cho các hóa đơn chưa thanh toán, trừ những hóa đơn đặt phương thức thanh toán thủ công như chuyển khoản ngân hàng."

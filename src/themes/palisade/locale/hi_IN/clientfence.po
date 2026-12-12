@@ -6790,10 +6790,6 @@ msgstr "क्लाइंट इनवॉइस का भुगतान क�
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "क्लाइंट Mollie पर कार्ड या बैंक खाता सहेज सकते हैं और फिर उनके इनवॉइस का शुल्क उससे अपने आप लिया जाता है। अगर आपके Mollie खाते में आवर्ती भुगतान सक्षम नहीं हैं तो इसे बंद करें; तब क्लाइंट हर इनवॉइस का भुगतान Mollie के पेज पर करते हैं।"
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "क्लाइंट भुगतान करते समय या अपने भुगतान विधियाँ पेज पर Stripe के साथ कार्ड, या अपना PayPal खाता (PayPal सेटिंग्स: सहेजे गए PayPal खाते) सहेज सकते हैं। जिन बकाया इनवॉइस की कोई भुगतान विधि नहीं है या इनमें से कोई है, उनके लिए उनकी आख़िरी बार सहेजी या चुनी गई विधि से अपने आप शुल्क लिया जाता है।"
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "क्लाइंट भुगतान करते समय या अपने भुगतान विधियाँ पेज पर अपना PayPal खाता सहेज सकते हैं, और फिर सहेजे गए कार्ड की तरह उनके इनवॉइस का भुगतान अपने आप होता है। इसके लिए आपके PayPal REST ऐप पर REST API कुंजियाँ और Vault (\"Save payment methods\") आवश्यक हैं, जो PayPal केवल कुछ देशों में देता है।"
@@ -40724,11 +40720,6 @@ msgstr "आप अपने कार्ड का विवरण हमार�
 msgid "Your card is safe with :name"
 msgstr ":name के साथ आपका कार्ड सुरक्षित है"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "क्लाइंट भुगतान करते समय या अपने भुगतान विधियाँ पेज पर Stripe के साथ कार्ड, या अपना PayPal खाता (PayPal सेटिंग्स: सहेजे गए PayPal खाते) सहेज सकते हैं। उनकी आख़िरी बार सहेजी या चुनी गई विधि (उनकी प्राथमिक विधि) से बकाया इनवॉइस के लिए अपने आप शुल्क लिया जाता है, सिवाय उन इनवॉइस के जिनकी भुगतान विधि मैन्युअल है, जैसे बैंक ट्रांसफ़र।"
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "आपकी भुगतान विधियों का उपयोग कैसे होता है"
@@ -40773,3 +40764,8 @@ msgstr "सब्सक्रिप्शन दिए जाने के द�
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "चेकआउट और इनवॉइस पर दिखाएँ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "क्लाइंट भुगतान करते समय या अपने भुगतान विधियाँ पेज पर Stripe के साथ कार्ड, या अपना PayPal खाता (PayPal सेटिंग्स: सहेजे गए PayPal खाते) सहेज सकते हैं। उनके भुगतान विधियाँ पेज पर जिस विधि को प्राथमिक के रूप में चिह्नित किया गया है, उससे बकाया इनवॉइस के लिए अपने आप शुल्क लिया जाता है, सिवाय उन इनवॉइस के जिनकी भुगतान विधि मैन्युअल है, जैसे बैंक ट्रांसफ़र।"

@@ -6790,10 +6790,6 @@ msgstr "Müştərilər hesab-faktura ödəmədən «Ödəniş üsulları» səhi
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "Müştərilər Mollie-də kart və ya bank hesabı yadda saxlaya bilər və bundan sonra hesab-fakturaları avtomatik olaraq ondan ödənilir. Mollie hesabınız üçün təkrarlanan ödənişlər aktiv deyilsə, bunu söndürün; onda müştərilər hər hesab-fakturanı Mollie səhifəsində ödəyir."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Müştərilər ödəyərkən və ya «Ödəniş üsulları» səhifəsində Stripe ilə kart və ya PayPal hesablarını (PayPal parametrləri: Yadda saxlanmış PayPal hesabları) yadda saxlaya bilər. Ödəniş üsulu olmayan və ya bunlardan biri olan ödənilməmiş hesab-fakturalar üçün onların sonuncu dəfə yadda saxladığı və ya seçdiyi üsuldan avtomatik ödəniş alınır."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "Müştərilər ödəyərkən və ya «Ödəniş üsulları» səhifəsində PayPal hesablarını yadda saxlaya bilər və bundan sonra hesab-fakturaları yadda saxlanmış kartlarda olduğu kimi avtomatik ödənilir. PayPal REST tətbiqinizdə REST API açarları və Vault («Save payment methods») tələb olunur, PayPal bunu yalnız bəzi ölkələrdə təklif edir."
@@ -40724,11 +40720,6 @@ msgstr "Kart məlumatlarınızı bizim saytda yox, :name provayderinin təhlük�
 msgid "Your card is safe with :name"
 msgstr "Kartınız :name ilə təhlükəsizdir"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Müştərilər ödəyərkən və ya «Ödəniş üsulları» səhifəsində Stripe ilə kart və ya PayPal hesablarını (PayPal parametrləri: Yadda saxlanmış PayPal hesabları) yadda saxlaya bilər. Sonuncu dəfə yadda saxladıqları və ya seçdikləri üsuldan (əsas üsullarından) ödənilməmiş hesab-fakturalar üçün avtomatik ödəniş alınır; bank köçürməsi kimi əl ilə ödəniş üsulu seçilmiş hesab-fakturalar istisnadır."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Ödəniş üsullarınızdan necə istifadə olunur"
@@ -40773,3 +40764,8 @@ msgstr "Abunələr təklif edildiyi halda söndürülüdür: abunəyə çevrilə
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Sifarişin rəsmiləşdirilməsində və hesab-fakturalarda göstər"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Müştərilər ödəyərkən və ya «Ödəniş üsulları» səhifəsində Stripe ilə kart və ya PayPal hesablarını (PayPal parametrləri: Yadda saxlanmış PayPal hesabları) yadda saxlaya bilər. Onların «Ödəniş üsulları» səhifəsində «Əsas» kimi qeyd olunmuş üsuldan ödənilməmiş hesab-fakturalar üçün avtomatik ödəniş alınır; bank köçürməsi kimi əl ilə ödəniş üsulu seçilmiş hesab-fakturalar istisnadır."

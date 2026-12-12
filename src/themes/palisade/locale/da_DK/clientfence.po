@@ -6790,10 +6790,6 @@ msgstr "Kunderne kan gemme et kort eller en PayPal-konto på deres side Betaling
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "Kunderne kan gemme et kort eller en bankkonto hos Mollie, og deres fakturaer trækkes derefter automatisk på det. Slå det fra, hvis tilbagevendende betalinger ikke er aktiveret for din Mollie-konto; kunderne betaler så hver faktura på Mollies side."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Kunderne kan gemme et kort hos Stripe eller deres PayPal-konto (PayPal-indstillinger: Gemte PayPal-konti), når de betaler eller på deres side Betalingsmetoder. Den metode, de senest har gemt eller valgt, trækkes automatisk for ubetalte fakturaer, der ikke har nogen betalingsmetode eller en af disse."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "Kunderne kan gemme deres PayPal-konto, når de betaler eller på deres side Betalingsmetoder, og deres fakturaer betales derefter automatisk, som med gemte kort. Kræver REST API-nøglerne og Vault (\"Save payment methods\") i din PayPal REST-app, som PayPal kun tilbyder i nogle lande."
@@ -40724,11 +40720,6 @@ msgstr "Du indtaster dine kortoplysninger på den sikre betalingsside hos :name,
 msgid "Your card is safe with :name"
 msgstr "Dit kort er sikkert hos :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Kunderne kan gemme et kort hos Stripe eller deres PayPal-konto (PayPal-indstillinger: Gemte PayPal-konti), når de betaler eller på deres side Betalingsmetoder. Den metode, de senest har gemt eller valgt (deres primære), trækkes automatisk for ubetalte fakturaer, undtagen dem med en manuel betalingsmetode som bankoverførsel."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Sådan bruges dine betalingsmetoder"
@@ -40773,3 +40764,8 @@ msgstr "Slået fra, mens abonnementer tilbydes: den vises stadig for ordrer og f
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Vis i kassen og på fakturaer"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Kunderne kan gemme et kort hos Stripe eller deres PayPal-konto (PayPal-indstillinger: Gemte PayPal-konti), når de betaler eller på deres side Betalingsmetoder. Den metode, der er markeret som Primær på deres side Betalingsmetoder, trækkes automatisk for ubetalte fakturaer, undtagen dem med en manuel betalingsmetode som bankoverførsel."

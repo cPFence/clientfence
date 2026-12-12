@@ -20864,10 +20864,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "Dubbele PayPal-betaling kan niet worden verwerkt"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Klanten kunnen een kaart opslaan met Stripe, of hun PayPal-account (PayPal-instellingen: Saved PayPal accounts), wanneer ze betalen of op hun pagina Betaalmethodes. De laatst opgeslagen of gekozen methode wordt automatisch belast voor onbetaalde facturen zonder betaalmethode of met een van deze."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "Dagen tussen nieuwe pogingen"
 
@@ -36526,11 +36522,6 @@ msgstr "U voert uw kaartgegevens in op de beveiligde betaalpagina van :name, nie
 msgid "Your card is safe with :name"
 msgstr "Uw kaart is veilig bij :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Klanten kunnen een kaart opslaan met Stripe, of hun PayPal-account (PayPal-instellingen: Opgeslagen PayPal-accounts), wanneer ze betalen of op hun pagina Betaalmethodes. De laatst opgeslagen of gekozen methode (hun primaire methode) wordt automatisch belast voor onbetaalde facturen, behalve voor facturen met een handmatige betaalmethode, zoals bankoverschrijving."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Hoe uw betaalmethodes worden gebruikt"
@@ -36575,3 +36566,8 @@ msgstr "Uit zolang abonnementen worden aangeboden: de gateway wordt toch getoond
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Tonen bij het afrekenen en op facturen"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Klanten kunnen een kaart opslaan met Stripe, of hun PayPal-account (PayPal-instellingen: Opgeslagen PayPal-accounts), wanneer ze betalen of op hun pagina Betaalmethodes. De methode die op hun pagina Betaalmethodes als Primair is gemarkeerd, wordt automatisch belast voor onbetaalde facturen, behalve voor facturen met een handmatige betaalmethode, zoals bankoverschrijving."

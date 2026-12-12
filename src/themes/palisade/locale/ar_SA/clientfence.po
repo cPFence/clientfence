@@ -20470,10 +20470,6 @@ msgid "Cannot process duplicate PayPal payment"
 msgstr "لا يمكن معالجة دفعة PayPal مكررة"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "يمكن للعملاء حفظ بطاقة عبر Stripe، أو حسابهم في PayPal (إعدادات PayPal: Saved PayPal accounts)، عند الدفع أو في صفحة طرق الدفع. يتم الخصم تلقائيًا بالطريقة التي حفظوها أو اختاروها آخر مرة للفواتير غير المدفوعة التي ليس لها طريقة دفع أو التي لها إحدى هاتين الطريقتين."
-
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Days between retries"
 msgstr "الأيام بين المحاولات"
 
@@ -35975,11 +35971,6 @@ msgstr "تُدخل بيانات بطاقتك في صفحة الدفع الآمن
 msgid "Your card is safe with :name"
 msgstr "بطاقتك في أمان مع :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "يمكن للعملاء حفظ بطاقة عبر Stripe، أو حسابهم في PayPal (إعدادات PayPal: حسابات PayPal المحفوظة)، عند الدفع أو في صفحة طرق الدفع. يتم الخصم تلقائيًا من الطريقة التي حفظوها أو اختاروها آخر مرة (طريقتهم الأساسية) للفواتير غير المدفوعة، باستثناء الفواتير التي طريقة دفعها يدوية مثل التحويل المصرفي."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "كيف تُستخدم طرق الدفع الخاصة بك"
@@ -36024,3 +36015,8 @@ msgstr "عند الإيقاف مع تقديم الاشتراكات: تظل ال�
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "عرض عند إتمام الشراء وفي الفواتير"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "يمكن للعملاء حفظ بطاقة عبر Stripe، أو حسابهم في PayPal (إعدادات PayPal: حسابات PayPal المحفوظة)، عند الدفع أو في صفحة طرق الدفع. يتم الخصم تلقائيًا من الطريقة المعلَّمة بـ«الأساسي» في صفحة طرق الدفع الخاصة بهم للفواتير غير المدفوعة، باستثناء الفواتير التي طريقة دفعها يدوية مثل التحويل المصرفي."

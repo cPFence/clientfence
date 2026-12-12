@@ -7,7 +7,7 @@
 	<form method="post" action="{{ 'invoice/card_settings_update'|api_url }}" {{ fb_api_form({ message: 'Settings Updated'|trans, reload: true }) }}>
 		<div class="clientfence-settings-intro cf-section-head border-0">
 			<h3 class="card-title">{{ 'Automatic payments'|trans }}</h3>
-			<p>{{ 'Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer.'|trans }}</p>
+			<p>{{ 'Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer.'|trans }}</p>
 		</div>
 		<div class="clientfence-setting clientfence-setting-row">
 			<div class="clientfence-setting-label">

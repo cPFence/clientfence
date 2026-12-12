@@ -6794,10 +6794,6 @@ msgstr "Klijenti mogu sačuvati karticu ili PayPal račun na stranici Načini pl
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "Klijenti mogu sačuvati karticu ili bankovni račun kod Mollie, a njihove fakture se zatim automatski naplaćuju s njih. Isključite ovo ako ponavljajuća plaćanja nisu omogućena za vaš Mollie račun; klijenti tada svaku fakturu plaćaju na stranici Mollie."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Klijenti mogu sačuvati karticu kod Stripea ili svoj PayPal račun (PayPal postavke: Sačuvani PayPal računi) kada plaćaju ili na stranici Načini plaćanja. Način koji su posljednji sačuvali ili odabrali automatski se naplaćuje za neplaćene fakture koje nemaju način plaćanja ili imaju jedan od ovih."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "Klijenti mogu sačuvati svoj PayPal račun kada plaćaju ili na stranici Načini plaćanja, a njihove fakture se zatim plaćaju automatski, kao sa sačuvanim karticama. Trebaju REST API ključevi i Vault (\"Save payment methods\") na vašoj PayPal REST aplikaciji, koji PayPal nudi samo u nekim državama."
@@ -40732,11 +40728,6 @@ msgstr "Podatke o kartici unosite na sigurnoj stranici za plaćanje pružaoca :n
 msgid "Your card is safe with :name"
 msgstr "Vaša kartica je sigurna uz :name"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Klijenti mogu sačuvati karticu kod Stripea ili svoj PayPal račun (PayPal postavke: Sačuvani PayPal računi) kada plaćaju ili na stranici Načini plaćanja. Način koji su posljednji sačuvali ili odabrali (njihov primarni način) automatski se naplaćuje za neplaćene fakture, osim onih za koje je postavljen ručni način plaćanja, kao što je bankovni transfer."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Kako se koriste vaši načini plaćanja"
@@ -40781,3 +40772,8 @@ msgstr "Isključeno dok se nude pretplate: i dalje se prikazuje za narudžbe i f
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Prikaži pri završetku kupovine i na fakturama"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Klijenti mogu sačuvati karticu kod Stripea ili svoj PayPal račun (PayPal postavke: Sačuvani PayPal računi) kada plaćaju ili na stranici Načini plaćanja. Način označen oznakom Primarno na njihovoj stranici Načini plaćanja automatski se naplaćuje za neplaćene fakture, osim onih za koje je postavljen ručni način plaćanja, kao što je bankovni transfer."

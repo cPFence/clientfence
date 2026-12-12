@@ -6798,10 +6798,6 @@ msgstr "Stranke lahko na strani Načini plačila shranijo kartico ali račun Pay
 msgid "Clients can save a card or bank account at Mollie and their invoices are then charged to it automatically. Turn it off if recurring payments are not enabled for your Mollie account; clients then pay each invoice on Mollie's page."
 msgstr "Stranke lahko pri Mollie shranijo kartico ali bančni račun in njihovi računi se nato samodejno bremenijo nanj. Izklopite to, če ponavljajoča se plačila za vaš račun Mollie niso omogočena; stranke nato vsak račun plačajo na strani Mollie."
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last is charged automatically for unpaid invoices that have no payment method or one of these."
-msgstr "Stranke lahko ob plačilu ali na strani Načini plačila shranijo kartico pri Stripe ali svoj račun PayPal (nastavitve PayPal: shranjeni računi PayPal). Za neplačane račune brez načina plačila ali z enim od teh se samodejno bremeni način, ki so ga shranile ali izbrale nazadnje."
-
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Clients can save their PayPal account when they pay or on their Payment methods page, and their invoices are then paid automatically, as with saved cards. Needs the REST API keys and the Vault (\"Save payment methods\") on your PayPal REST app, which PayPal offers in some countries only."
 msgstr "Stranke lahko ob plačilu ali na strani Načini plačila shranijo svoj račun PayPal in njihovi računi se nato plačujejo samodejno, kot s shranjenimi karticami. Potrebni so ključi REST API in Vault (\"Save payment methods\") v vaši aplikaciji PayPal REST, ki jo PayPal ponuja le v nekaterih državah."
@@ -40740,11 +40736,6 @@ msgstr "Podatke o kartici vnesete na varni plačilni strani ponudnika :name, ne 
 msgid "Your card is safe with :name"
 msgstr "Vaša kartica je pri :name na varnem"
 
-# To translate (tools/locales.py starter).
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
-msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method they saved or chose last (their primary one) is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
-msgstr "Stranke lahko ob plačilu ali na strani Načini plačila shranijo kartico pri Stripe ali svoj račun PayPal (nastavitve PayPal: shranjeni računi PayPal). Za neplačane račune se samodejno bremeni način, ki so ga shranile ali izbrale nazadnje (njihov glavni način), razen za račune z ročnim načinom plačila, na primer bančnim nakazilom."
-
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "How your payment methods are used"
 msgstr "Kako se uporabljajo vaši načini plačila"
@@ -40789,3 +40780,8 @@ msgstr "Izklopljeno, dokler se ponujajo naročnine: še vedno je prikazan pri na
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
 msgid "Show at checkout and on invoices"
 msgstr "Prikaži ob zaključku nakupa in na računih"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
+msgstr "Stranke lahko ob plačilu ali na strani Načini plačila shranijo kartico pri Stripe ali svoj račun PayPal (nastavitve PayPal: shranjeni računi PayPal). Za neplačane račune se samodejno bremeni način z oznako Glavno na strani Načini plačila, razen za račune z ročnim načinom plačila, na primer bančnim nakazilom."
