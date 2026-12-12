@@ -40674,3 +40674,44 @@ msgstr "您的卡未能儲存。您可以再試一次。"
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "您的付款方式未能儲存。您可以再試一次。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "信用卡標識"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "信用卡安全提示框"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "客戶會在付款按鈕下方看到一個方框，說明他們的信用卡資料是在供應商的安全頁面輸入的，此處只保留卡類型、卡號最後 4 位及有效日期。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr ":name 如何保護您的付款"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "安全頁面連結"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "供應商介紹其如何保護付款的頁面。留空則不顯示連結。"
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "安全頁面連結必須是以 http:// 或 https:// 開頭的網址。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "勾選此付款網關接受的信用卡和錢包；全部不勾選則不顯示任何標識。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "您在 :name 的安全付款頁面輸入信用卡資料，而不是在我們的網站。我們不會看到或儲存您的卡號，只保留卡類型、卡號最後 4 位及有效日期。"
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "使用 :name，您的信用卡安全有保障"

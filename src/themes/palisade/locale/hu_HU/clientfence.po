@@ -37011,3 +37011,44 @@ msgstr "A kártyája nem került mentésre. Újra megpróbálhatja."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "A fizetési módja nem lett elmentve. Újra megpróbálhatja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Kártyalogók"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Kártyabiztonsági doboz"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Az ügyfelek a fizetés gomb alatt egy dobozt látnak, amely szerint a kártyaadataikat a szolgáltató biztonságos oldalán adják meg, és itt csak a kártya típusa, az utolsó 4 számjegye és a lejárati dátuma kerül tárolásra."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Hogyan védi :name az Ön fizetését"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Hivatkozás a biztonsági oldalra"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "A szolgáltató oldala arról, hogyan védi a fizetéseket. Hagyja üresen, ha nem szeretne hivatkozást megjeleníteni."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "A biztonsági oldalra mutató hivatkozásnak olyan webcímnek kell lennie, amely http:// vagy https:// előtaggal kezdődik."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Jelölje be azokat a kártyákat és digitális pénztárcákat, amelyeket ez a fizetési átjáró elfogad; ha egyiket sem jelöli be, nem jelenik meg logó."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "A kártyaadatait :name biztonságos fizetési oldalán adja meg, nem a mi webhelyünkön. A kártyaszámát soha nem látjuk és nem tároljuk: csak a kártya típusát, az utolsó 4 számjegyét és a lejárati dátumát őrizzük meg."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Kártyája biztonságban van :name oldalán"

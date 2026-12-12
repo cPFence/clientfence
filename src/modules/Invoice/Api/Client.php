@@ -294,7 +294,8 @@ class Client extends \ClientFence\Api\AbstractApi
      * card, default}], paypal: {account, default} or null, autopay: {account, default, add} or null, paytabs, eway, mollie and gocardless:
      * {account, default, add} or null}. available is false without an enabled Stripe gateway, paypal null when clients cannot save PayPal
      * accounts, autopay null without PayPal Auto-Pay (add: the client may set it up here), paytabs null without PayTabs, eway without eWAY,
-     * mollie without Mollie's saved payment methods, gocardless without GoCardless (add: the same);
+     * mollie without Mollie's saved payment methods, gocardless without GoCardless (add: the same; trust: the card box of
+     * PayTabs and eWAY, CardTrust::of());
      * default marks the method that pays the invoices.
      */
     public function card_list(): array
@@ -319,6 +320,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $mandate = $gocardless?->savedCard($clientId);
         $mollie = SavedCards::mollie($di);
         $mollieMethod = $mollie?->savedCard($clientId);
+        // ClientFence core patch (CF-467): the "Your card is safe with ..." box under the gateway's button (CardTrust.php).
+        $trust = static fn (\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie $adapter): ?array => \ClientFence\Mod\Invoice\CardTrust::of($di, $di['db']->load('PayGateway', $adapter->gatewayId()));
 
         return [
             // ClientFence core patch: staff turned automatic charges off for this client (Disable CC Processing).
@@ -328,10 +331,10 @@ class Client extends \ClientFence\Api\AbstractApi
             'cards' => $cards,
             'paypal' => $paypal === null ? null : ['account' => $account['card'] ?? null, 'default' => $account !== null && $paying instanceof \Payment_Adapter_PayPalEmail],
             'autopay' => $autopay === null ? null : ['account' => $agreement['card'] ?? null, 'default' => $agreement !== null && $paying instanceof \Payment_Adapter_PayPalAutoPay, 'add' => $autopay->option('save_only')],
-            'paytabs' => $paytabs === null ? null : ['account' => $paytabsCard['card'] ?? null, 'default' => $paytabsCard !== null && $paying instanceof \Payment_Adapter_PayTabs, 'add' => $paytabs->option('save_only')],
-            'eway' => $eway === null ? null : ['account' => $ewayCard['card'] ?? null, 'default' => $ewayCard !== null && $paying instanceof \Payment_Adapter_Eway, 'add' => $eway->option('save_only')],
+            'paytabs' => $paytabs === null ? null : ['account' => $paytabsCard['card'] ?? null, 'default' => $paytabsCard !== null && $paying instanceof \Payment_Adapter_PayTabs, 'add' => $paytabs->option('save_only'), 'trust' => $trust($paytabs)],
+            'eway' => $eway === null ? null : ['account' => $ewayCard['card'] ?? null, 'default' => $ewayCard !== null && $paying instanceof \Payment_Adapter_Eway, 'add' => $eway->option('save_only'), 'trust' => $trust($eway)],
             'gocardless' => $gocardless === null ? null : ['account' => $mandate['card'] ?? null, 'default' => $mandate !== null && $paying instanceof \Payment_Adapter_GoCardless, 'add' => $gocardless->option('save_only')],
-            'mollie' => $mollie === null ? null : ['account' => $mollieMethod['card'] ?? null, 'default' => $mollieMethod !== null && $paying instanceof \Payment_Adapter_Mollie, 'add' => $mollie->option('save_only')],
+            'mollie' => $mollie === null ? null : ['account' => $mollieMethod['card'] ?? null, 'default' => $mollieMethod !== null && $paying instanceof \Payment_Adapter_Mollie, 'add' => $mollie->option('save_only'), 'trust' => $trust($mollie)],
         ];
     }
 

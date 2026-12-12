@@ -123,6 +123,8 @@
                                 {% else %}
                                     <a class="btn btn-primary bf-btn-lg bf-self-start" href="{{ banklink }}">{{ 'Pay :amount with :method'|trans({ ':amount': amount_text, ':method': m.title|trans }) }}</a>
                                 {% endif %}
+                                {# ClientFence core patch (CF-467): "Your card is safe with ..." for a gateway whose card form is the provider's own page. #}
+                                {% if m.trust|default(null) %}{{ include('mod_invoice_card_trust.html.twig', { trust: m.trust }) }}{% endif %}
                             </section>
                         {% else %}
                             <section class="card bf-card bf-section" aria-labelledby="bf-h-steps-{{ m.id }}" data-bf-panel="{{ m.id }}"{% if m.id ~ '' != picked %} hidden{% endif %}>

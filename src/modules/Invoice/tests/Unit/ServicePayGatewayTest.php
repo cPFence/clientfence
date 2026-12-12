@@ -170,6 +170,7 @@ test('converts to api array', function (): void {
         'test_mode' => null,
         'callback' => SYSTEM_URL . 'ipn.php?',
         'unpaid_invoices' => 0,
+        'card_marks' => null,
     ];
 
     $di = container();

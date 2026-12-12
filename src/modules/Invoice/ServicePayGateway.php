@@ -233,6 +233,8 @@ class ServicePayGateway implements InjectionAwareInterface
             $result['callback'] = $this->getCallbackUrl($model);
             // ClientFence: the edit form asks for a replacement when an enabled gateway with unpaid invoices is turned off.
             $result['unpaid_invoices'] = (int) $this->di['em']->getConnection()->fetchOne('SELECT COUNT(*) FROM invoice WHERE gateway_id = ? AND status = ?', [$model->id, \Model_Invoice::STATUS_UNPAID]);
+            // ClientFence core patch (CF-467): the card marks the gateway page offers; null for a gateway without the card box (CardTrust.php).
+            $result['card_marks'] = isset(\ClientFence\Mod\Invoice\CardTrust::PROVIDERS[(string) $model->gateway]) ? \ClientFence\Mod\Invoice\CardTrust::MARKS : null;
         }
 
         return $result;
@@ -357,6 +359,10 @@ class ServicePayGateway implements InjectionAwareInterface
             // ClientFence core patch: the gateway fee (GatewayFees.php) is saved in its bounds.
             if (isset($data['config']['fee'])) {
                 $mergedConfig['fee'] = \ClientFence\Mod\Invoice\GatewayFees::clean((array) $data['config']['fee']);
+            }
+            // ClientFence core patch (CF-467): the card box's security page link (http or https only) and card marks (CardTrust.php).
+            if (isset($data['config']['trust'])) {
+                $mergedConfig['trust'] = \ClientFence\Mod\Invoice\CardTrust::clean((array) $data['config']['trust']);
             }
         }
 

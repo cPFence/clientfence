@@ -36263,3 +36263,44 @@ msgstr "Su tarjeta no se guardó. Puede intentarlo de nuevo."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "Su método de pago no se guardó. Puede intentarlo de nuevo."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Logotipos de tarjetas"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Cuadro de seguridad de la tarjeta"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Los clientes ven bajo el botón de pago un cuadro que explica que los datos de su tarjeta se introducen en la página segura del proveedor y que aquí solo se guardan el tipo de tarjeta, sus últimos 4 dígitos y su fecha de caducidad."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Cómo protege :name su pago"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Enlace a la página de seguridad"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "La página del proveedor sobre cómo protege los pagos. Déjelo vacío para no mostrar ningún enlace."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "El enlace a la página de seguridad debe ser una dirección web que empiece por http:// o https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Marque las tarjetas y los monederos digitales que acepta esta pasarela de pago; si no marca ninguno, no se muestran logotipos."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "Los datos de su tarjeta se introducen en la página de pago segura de :name, no en nuestro sitio. Nunca vemos ni guardamos el número de su tarjeta: solo conservamos el tipo de tarjeta, sus últimos 4 dígitos y su fecha de caducidad."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Su tarjeta está segura con :name"

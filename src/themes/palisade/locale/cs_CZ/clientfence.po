@@ -36787,3 +36787,44 @@ msgstr "Vaše karta nebyla uložena. Můžete to zkusit znovu."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "Váš způsob platby nebyl uložen. Můžete to zkusit znovu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Loga karet"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Box zabezpečení karty"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Klienti pod tlačítkem platby vidí box, který říká, že údaje o kartě zadávají na zabezpečené stránce poskytovatele a že se tu uchovává jen typ karty, její poslední 4 číslice a datum platnosti."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Jak :name chrání vaši platbu"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Odkaz na stránku o zabezpečení"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "Stránka poskytovatele o tom, jak chrání platby. Nechte prázdné, pokud se nemá zobrazit žádný odkaz."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "Odkaz na stránku o zabezpečení musí být webová adresa začínající http:// nebo https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Zaškrtněte karty a peněženky, které tato platební brána přijímá; když nezaškrtnete žádné, nezobrazí se žádná loga."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "Údaje o kartě zadáváte na zabezpečené platební stránce poskytovatele :name, ne na našem webu. Číslo vaší karty nikdy nevidíme ani neukládáme: uchováváme jen typ karty, její poslední 4 číslice a datum platnosti."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Vaše karta je u :name v bezpečí"

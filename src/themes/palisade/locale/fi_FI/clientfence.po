@@ -37455,3 +37455,44 @@ msgstr "Korttiasi ei tallennettu. Voit yrittää uudelleen."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "Maksutapaasi ei tallennettu. Voit yrittää uudelleen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Korttilogot"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Korttiturvallisuuden ruutu"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Asiakkaat näkevät maksupainikkeen alla ruudun, jossa kerrotaan, että korttitiedot syötetään palveluntarjoajan suojatulla sivulla ja että täällä säilytetään vain korttityyppi, sen 4 viimeistä numeroa ja voimassaoloaika."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Näin :name suojaa maksusi"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Tietoturvasivun linkki"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "Palveluntarjoajan sivu siitä, miten se suojaa maksuja. Jätä tyhjäksi, jos et halua näyttää linkkiä."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "Tietoturvasivun linkin on oltava verkko-osoite, joka alkaa merkeillä http:// tai https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Valitse kortit ja lompakot, joita tämä maksuyhdyskäytävä ottaa vastaan; jos mitään ei valita, logoja ei näytetä."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "Syötät korttitietosi palveluntarjoajan :name suojatulla maksusivulla, et meidän sivustollamme. Emme koskaan näe tai tallenna korttisi numeroa: säilytämme vain korttityypin, sen 4 viimeistä numeroa ja voimassaoloajan."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Korttisi on turvassa palveluntarjoajalla :name"

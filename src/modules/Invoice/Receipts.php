@@ -53,7 +53,7 @@ class Receipts
      * (GatewayFees.php), and total what the client pays with it: for $invoice, its balance without its fee line plus
      * this method's fee and its tax. Without an invoice, $taxed is what the taxed lines of the order's invoice will come
      * to before tax (the cart page): a taxed fee adds its tax at the client's rate. fee_terms: the method's
-     * {percent, fixed, taxable} for this client.
+     * {percent, fixed, taxable} for this client. trust: the card box (CardTrust::of()), null for most gateways.
      */
     public static function paymentMethods(\Pimple\Container $di, float $amount, string $currency, bool $subscribable = false, ?\Model_Invoice $invoice = null, ?float $taxed = null, ?array $categoryGateways = null): array
     {
@@ -112,6 +112,8 @@ class Receipts
                 // The one-page checkout works out the fee of the total it shows (checkout.js).
                 'fee_terms' => $deposit ? ['percent' => 0.0, 'fixed' => 0.0, 'taxable' => false] : GatewayFees::terms($di, $gateway, $currency, $clientId),
                 'total' => $total,
+                // The "Your card is safe with ..." box of a card gateway, or null (CF-467, CardTrust.php).
+                'trust' => CardTrust::of($di, $gateway),
             ];
         }
         foreach ($methods as $i => &$method) {

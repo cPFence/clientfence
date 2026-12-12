@@ -37168,3 +37168,44 @@ msgstr "Kartu Anda tidak tersimpan. Anda dapat mencoba lagi."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "Metode pembayaran Anda tidak disimpan. Anda dapat mencoba lagi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Logo kartu"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Kotak keamanan kartu"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Klien melihat kotak di bawah tombol pembayaran yang menyatakan bahwa data kartu mereka diketik di halaman aman milik penyedia, dan bahwa di sini hanya jenis kartu, 4 digit terakhir, dan tanggal kedaluwarsanya yang disimpan."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Cara :name melindungi pembayaran Anda"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Tautan halaman keamanan"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "Halaman penyedia tentang cara mereka melindungi pembayaran. Kosongkan agar tidak ada tautan yang ditampilkan."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "Tautan halaman keamanan harus berupa alamat web yang diawali dengan http:// atau https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Centang kartu dan dompet digital yang diterima gateway ini; jika tidak ada yang dicentang, tidak ada logo yang ditampilkan."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "Anda mengetik data kartu di halaman pembayaran aman milik :name, bukan di situs kami. Kami tidak pernah melihat atau menyimpan nomor kartu Anda: kami hanya menyimpan jenis kartu, 4 digit terakhir, dan tanggal kedaluwarsanya."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Kartu Anda aman bersama :name"

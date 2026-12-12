@@ -40674,3 +40674,44 @@ msgstr "카드가 저장되지 않았습니다. 다시 시도할 수 있습니�
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "결제 수단이 저장되지 않았습니다. 다시 시도할 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "카드 로고"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "카드 보안 안내 상자"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "고객은 결제 버튼 아래에서 카드 정보를 제공업체의 보안 페이지에 입력하며 이곳에는 카드 종류, 마지막 4자리, 유효기간만 보관된다고 알려 주는 상자를 보게 됩니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr ":name의 결제 보호 방식"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "보안 페이지 링크"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "제공업체가 결제를 어떻게 보호하는지 설명하는 페이지입니다. 링크를 표시하지 않으려면 비워 두세요."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "보안 페이지 링크는 http:// 또는 https://로 시작하는 웹 주소여야 합니다."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "이 결제 게이트웨이가 받는 카드와 지갑을 선택하세요. 아무것도 선택하지 않으면 로고가 표시되지 않습니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "카드 정보는 저희 사이트가 아니라 :name의 보안 결제 페이지에 입력합니다. 저희는 카드 번호를 보거나 저장하지 않으며, 카드 종류, 마지막 4자리, 유효기간만 보관합니다."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "고객님의 카드는 :name에서 안전합니다"

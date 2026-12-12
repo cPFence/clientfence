@@ -5634,6 +5634,10 @@ msgstr ""
 msgid "Card in the bottom corner"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr ""
+
 #: src/library/Payment/Adapter/PayTabs.php
 msgid "Card payments on PayTabs' payment page. Clients can save their card there and their invoices are then charged to it automatically (ask PayTabs to turn on Recurring mode for the profile)."
 msgstr ""
@@ -5648,6 +5652,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Card saved with eWAY"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
@@ -7216,6 +7224,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ratings.html.twig
 msgid "Clients rate each staff reply from 1 to 5 stars, and score each staff member from 1 to 10 in the feedback form emailed when a ticket closes. Reply ratings are switched on in Support settings; the feedback email on each help desk."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
@@ -14192,6 +14204,10 @@ msgstr ""
 
 #: src/modules/Currency/templates/admin/mod_currency_settings.html.twig
 msgid "Hourly"
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
 msgstr ""
 
 #: src/themes/palisade/html/mod_support_feedback.html.twig
@@ -26194,6 +26210,10 @@ msgstr ""
 msgid "Security headers"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr ""
+
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Security settings"
 msgstr ""
@@ -30967,6 +30987,10 @@ msgstr ""
 msgid "The provider that hosts the zones of this product, and its API access. Existing zones on the same provider use these settings too."
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
 msgid "The quote is in the client's currency."
 msgstr ""
@@ -31085,6 +31109,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Spaceship.php
 msgid "The secret shown with the new API key."
+msgstr ""
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
 msgstr ""
 
 #: src/modules/Invoice/PdfPresentation.php
@@ -32517,6 +32545,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/PriceSync.php src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Tick at least one TLD."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig
@@ -36291,6 +36323,10 @@ msgstr ""
 msgid "You signed up with your Google account. Right after, you choose a password: next time, sign in with your email and that password."
 msgstr ""
 
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr ""
+
 #: src/modules/Client/templates/client/mod_client_user_invite.html.twig
 msgid "You were invited to this account. Choose your name and a password to sign in with :email."
 msgstr ""
@@ -36577,6 +36613,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Your business"
+msgstr ""
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
 msgstr ""
 
 #: src/modules/Invoice/Controller/Client.php

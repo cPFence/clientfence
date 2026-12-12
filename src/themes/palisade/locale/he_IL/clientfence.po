@@ -41529,3 +41529,44 @@ msgstr "הכרטיס שלכם לא נשמר. אפשר לנסות שוב."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "אמצעי התשלום שלכם לא נשמר. אפשר לנסות שוב."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "לוגואים של כרטיסים"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "תיבת אבטחת כרטיס"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "הלקוחות רואים מתחת לכפתור התשלום תיבה שמסבירה שפרטי הכרטיס שלהם מוקלדים בדף המאובטח של הספק, ושכאן נשמרים רק סוג הכרטיס, 4 הספרות האחרונות שלו ותאריך התפוגה שלו."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "כך :name מגנה על התשלום שלכם"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "קישור לדף האבטחה"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "הדף של הספק שמסביר איך הוא מגן על תשלומים. השאירו ריק כדי לא להציג קישור."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "הקישור לדף האבטחה חייב להיות כתובת אינטרנט שמתחילה ב-http:// או https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "סמנו את הכרטיסים והארנקים שהשער הזה מקבל; אם לא יסומן אף אחד, לא יוצגו לוגואים."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "אתם מקלידים את פרטי הכרטיס בדף התשלום המאובטח של :name, ולא באתר שלנו. אנחנו אף פעם לא רואים או שומרים את מספר הכרטיס שלכם: אנחנו שומרים רק את סוג הכרטיס, את 4 הספרות האחרונות שלו ואת תאריך התפוגה שלו."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "הכרטיס שלכם בטוח עם :name"

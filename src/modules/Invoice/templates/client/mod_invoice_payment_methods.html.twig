@@ -79,7 +79,7 @@
     </div>
     {% endif %}
     {% if cards.paytabs and (cards.paytabs.account or cards.paytabs.add) %}
-    {# ClientFence: a card saved on PayTabs' payment page (Payment_Adapter_PayTabs), here or while paying an invoice. #}
+    {# ClientFence: a card saved on PayTabs' payment page (Payment_Adapter_PayTabs), here or while paying an invoice; under its button the card box (CF-467). #}
     <div class="card mb-4 cf-acct-list">
         <div class="card-header"><h2>{{ 'Card saved with PayTabs'|trans }}</h2></div>
         {% if cards.paytabs.account %}
@@ -100,6 +100,7 @@
             <div class="card-body">
                 <p class="text-secondary">{{ 'Save a card at PayTabs and your invoices are then charged to it automatically.'|trans }}</p>
                 <a class="btn btn-primary" href="{{ 'payment-methods/paytabs'|url }}">{{ 'Save a card for automatic payments'|trans }}</a>
+                {% if cards.paytabs.trust %}{{ include('mod_invoice_card_trust.html.twig', { trust: cards.paytabs.trust }) }}{% endif %}
             </div>
         {% endif %}
     </div>
@@ -126,6 +127,7 @@
             <div class="card-body">
                 <p class="text-secondary">{{ 'Save a card at eWAY and your invoices are then charged to it automatically.'|trans }}</p>
                 <a class="btn btn-primary" href="{{ 'payment-methods/eway'|url }}">{{ 'Save a card for automatic payments'|trans }}</a>
+                {% if cards.eway.trust %}{{ include('mod_invoice_card_trust.html.twig', { trust: cards.eway.trust }) }}{% endif %}
             </div>
         {% endif %}
     </div>

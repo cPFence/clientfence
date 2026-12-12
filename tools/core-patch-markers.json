@@ -12966,5 +12966,33 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_gateways.html.twig",
         "done": "ClientFence core patch (CF-464): the gateway's icon (uploaded, else built in) on its tile."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch (CF-467): the card box's security page link (http or https only) and card marks (CardTrust.php)."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch (CF-467): the card marks the gateway page offers; null for a gateway without the card box (CardTrust.php)."
+    },
+    {
+        "file": "modules/Invoice/Api/Client.php",
+        "done": "ClientFence core patch (CF-467): the \"Your card is safe with ...\" box under the gateway's button (CardTrust.php)."
+    },
+    {
+        "file": "modules/Invoice/Receipts.php",
+        "done": "'trust' => CardTrust::of($di, $gateway)"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_gateway.html.twig",
+        "done": "ClientFence core patch (CF-467): the \"Your card is safe with ...\" box clients see under this gateway's button"
+    },
+    {
+        "file": "modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig",
+        "done": "{{ include('mod_invoice_card_trust.html.twig', { trust: cards.paytabs.trust }) }}"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch (CF-467): \"Your card is safe with ...\" for a gateway whose card form is the provider's own page."
     }
 ]

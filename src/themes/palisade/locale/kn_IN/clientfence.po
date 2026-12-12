@@ -40682,3 +40682,44 @@ msgstr "ನಿಮ್ಮ ಕಾರ್ಡ್ ಉಳಿಸಲಾಗಿಲ್ಲ. �
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "ನಿಮ್ಮ ಪಾವತಿ ವಿಧಾನವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ. ನೀವು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "ಕಾರ್ಡ್ ಲೋಗೊಗಳು"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "ಕಾರ್ಡ್ ಭದ್ರತಾ ಬಾಕ್ಸ್"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಪಾವತಿ ಬಟನ್ ಕೆಳಗೆ ಒಂದು ಬಾಕ್ಸ್ ಕಾಣಿಸುತ್ತದೆ; ಅದು ಅವರ ಕಾರ್ಡ್ ವಿವರಗಳನ್ನು ಒದಗಿಸುವವರ ಸುರಕ್ಷಿತ ಪುಟದಲ್ಲಿ ನಮೂದಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಇಲ್ಲಿ ಕಾರ್ಡ್‌ನ ಪ್ರಕಾರ, ಅದರ ಕೊನೆಯ 4 ಅಂಕಿಗಳು ಮತ್ತು ಅವಧಿ ಮುಗಿಯುವ ದಿನಾಂಕ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ ಎಂದು ತಿಳಿಸುತ್ತದೆ."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "ನಿಮ್ಮ ಪಾವತಿಯನ್ನು :name ಹೇಗೆ ರಕ್ಷಿಸುತ್ತದೆ"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "ಭದ್ರತಾ ಪುಟದ ಲಿಂಕ್"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "ಒದಗಿಸುವವರು ಪಾವತಿಗಳನ್ನು ಹೇಗೆ ರಕ್ಷಿಸುತ್ತಾರೆ ಎಂಬ ಬಗ್ಗೆ ಅವರ ಪುಟ. ಲಿಂಕ್ ತೋರಿಸಬಾರದೆಂದರೆ ಖಾಲಿ ಬಿಡಿ."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "ಭದ್ರತಾ ಪುಟದ ಲಿಂಕ್ http:// ಅಥವಾ https:// ನಿಂದ ಆರಂಭವಾಗುವ ವೆಬ್ ವಿಳಾಸವಾಗಿರಬೇಕು."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "ಈ ಗೇಟ್‌ವೇ ಸ್ವೀಕರಿಸುವ ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ವಾಲೆಟ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ; ಯಾವುದನ್ನೂ ಆಯ್ಕೆಮಾಡದಿದ್ದರೆ ಯಾವುದೇ ಲೋಗೊ ತೋರಿಸುವುದಿಲ್ಲ."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "ನೀವು ಕಾರ್ಡ್ ವಿವರಗಳನ್ನು ನಮ್ಮ ಸೈಟ್‌ನಲ್ಲಿ ಅಲ್ಲ, :name ನ ಸುರಕ್ಷಿತ ಪಾವತಿ ಪುಟದಲ್ಲಿ ನಮೂದಿಸುತ್ತೀರಿ. ನಿಮ್ಮ ಕಾರ್ಡ್ ಸಂಖ್ಯೆಯನ್ನು ನಾವು ಎಂದಿಗೂ ನೋಡುವುದಿಲ್ಲ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ: ಕಾರ್ಡ್‌ನ ಪ್ರಕಾರ, ಕೊನೆಯ 4 ಅಂಕಿಗಳು ಮತ್ತು ಅವಧಿ ಮುಗಿಯುವ ದಿನಾಂಕ ಮಾತ್ರ ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇವೆ."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr ":name ಜೊತೆ ನಿಮ್ಮ ಕಾರ್ಡ್ ಸುರಕ್ಷಿತವಾಗಿದೆ"

@@ -40682,3 +40682,44 @@ msgstr "თქვენი ბარათი არ შეინახა. შ�
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "თქვენი გადახდის მეთოდი არ შეინახა. შეგიძლიათ ხელახლა სცადოთ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "ბარათების ლოგოები"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "ბარათის უსაფრთხოების ბლოკი"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "კლიენტები გადახდის ღილაკის ქვემოთ ხედავენ ბლოკს, რომელიც ამბობს, რომ მათი ბარათის მონაცემები შეჰყავთ მომწოდებლის დაცულ გვერდზე და აქ ინახება მხოლოდ ბარათის ტიპი, მისი ბოლო 4 ციფრი და ვადის გასვლის თარიღი."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "როგორ იცავს :name თქვენს გადახდას"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "უსაფრთხოების გვერდის ბმული"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "მომწოდებლის გვერდი იმის შესახებ, თუ როგორ იცავს ის გადახდებს. ბმულის ჩვენების გასაუქმებლად დატოვეთ ცარიელი."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "უსაფრთხოების გვერდის ბმული უნდა იყოს ვებმისამართი, რომელიც იწყება http:// ან https:// პრეფიქსით."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "მონიშნეთ ბარათები და საფულეები, რომლებსაც ეს გადახდის სისტემა იღებს; თუ არაფერია მონიშნული, ლოგოები არ გამოჩნდება."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "ბარათის მონაცემებს თქვენ შეჰყავთ :name-ის დაცულ გადახდის გვერდზე და არა ჩვენს საიტზე. ჩვენ არასოდეს ვხედავთ და არ ვინახავთ თქვენი ბარათის ნომერს: ვინახავთ მხოლოდ ბარათის ტიპს, მის ბოლო 4 ციფრს და ვადის გასვლის თარიღს."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "თქვენი ბარათი უსაფრთხოა :name-თან"

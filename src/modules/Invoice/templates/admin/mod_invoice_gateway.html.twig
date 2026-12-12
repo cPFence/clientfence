@@ -129,6 +129,37 @@
             {% endembed %}
             {% endif %}
 
+            {# ClientFence core patch (CF-467): the "Your card is safe with ..." box clients see under this gateway's button
+               (CardTrust.php, config "trust"): its security page link and card marks. Only for the gateways that show it. #}
+            {% if gateway.card_marks|default(null) %}
+            {% set trust = gateway.config.trust|default({}) %}
+            {% embed 'partial_admin_form_card.html.twig' with {
+                title: 'Card security box'|trans,
+                subtitle: "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."|trans,
+                card_class: 'mb-4'
+            } %}
+                {% block form_content %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="gateway-trust-url">{{ 'Security page link'|trans }}</label>
+                            <input class="form-control" id="gateway-trust-url" type="url" name="config[trust][url]" value="{{ trust.url|default('') }}" placeholder="https://" dir="ltr">
+                            <small class="form-hint">{{ "The provider's page about how it protects payments. Leave it empty to show no link."|trans }}</small>
+                        </div>
+                        <fieldset class="col-12">
+                            <legend class="form-label">{{ 'Card marks'|trans }}</legend>
+                            {% for key, label in gateway.card_marks %}
+                            <label class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="config[trust][marks][]" value="{{ key }}"{% if key in trust.marks|default([]) %} checked{% endif %}>
+                                <span class="form-check-label">{{ label }}</span>
+                            </label>
+                            {% endfor %}
+                            <small class="form-hint d-block">{{ 'Tick the cards and wallets this gateway takes; none shows no marks.'|trans }}</small>
+                        </fieldset>
+                    </div>
+                {% endblock %}
+            {% endembed %}
+            {% endif %}
+
             {% if gateway.form %}
             {% embed 'partial_admin_form_card.html.twig' with {
                 title: 'Gateway Credentials and Adapter Settings'|trans,

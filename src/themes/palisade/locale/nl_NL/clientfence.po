@@ -36484,3 +36484,44 @@ msgstr "Uw kaart is niet opgeslagen. U kunt het opnieuw proberen."
 #: src/modules/Invoice/Controller/Client.php
 msgid "Your payment method was not saved. You can try again."
 msgstr "Uw betaalmethode is niet opgeslagen. U kunt het opnieuw proberen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card marks"
+msgstr "Kaartlogo's"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Card security box"
+msgstr "Kaartbeveiligingsvak"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Clients see a box under the payment button that says their card details are typed on the provider's secure page and that only the card type, its last 4 digits and its expiry date are kept here."
+msgstr "Klanten zien onder de betaalknop een vak waarin staat dat ze hun kaartgegevens invoeren op de beveiligde pagina van de provider en dat hier alleen het kaarttype, de laatste 4 cijfers en de vervaldatum worden bewaard."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "How :name protects your payment"
+msgstr "Zo beschermt :name uw betaling"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Security page link"
+msgstr "Link naar beveiligingspagina"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "The provider's page about how it protects payments. Leave it empty to show no link."
+msgstr "De pagina van de provider over hoe deze betalingen beschermt. Laat leeg om geen link te tonen."
+
+#: src/modules/Invoice/CardTrust.php
+msgid "The security page link must be a web address that starts with http:// or https://."
+msgstr "De link naar de beveiligingspagina moet een webadres zijn dat begint met http:// of https://."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
+msgid "Tick the cards and wallets this gateway takes; none shows no marks."
+msgstr "Vink de kaarten en wallets aan die deze gateway accepteert; zonder vinkje worden er geen logo's getoond."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."
+msgstr "U voert uw kaartgegevens in op de beveiligde betaalpagina van :name, niet op onze site. Wij zien of bewaren uw kaartnummer nooit: we bewaren alleen het kaarttype, de laatste 4 cijfers en de vervaldatum."
+
+#: src/modules/Invoice/templates/client/mod_invoice_card_trust.html.twig
+msgid "Your card is safe with :name"
+msgstr "Uw kaart is veilig bij :name"

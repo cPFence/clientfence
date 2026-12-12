@@ -1,0 +1,15 @@
+{# ClientFence (CF-467): "Your card is safe with ..." under a card gateway's button on the Payment methods and invoice
+   pages. trust: CardTrust::of() {name, url, marks: [{label, src}]}. #}
+<div class="cf-card-trust">
+    <svg class="icon cf-card-trust-icon" aria-hidden="true"><use href="#shield-check"/></svg>
+    <div class="cf-card-trust-text">
+        <strong>{{ 'Your card is safe with :name'|trans({ ':name': trust.name }) }}</strong>
+        <p class="mb-0">{{ "You type your card details on :name's secure payment page, not on our site. We never see or store your card number: we keep only the card type, its last 4 digits and its expiry date."|trans({ ':name': trust.name }) }}
+            {% if trust.url %}<a href="{{ trust.url }}" target="_blank" rel="noopener noreferrer">{{ 'How :name protects your payment'|trans({ ':name': trust.name }) }}</a>{% endif %}</p>
+        {% if trust.marks %}
+        <ul class="cf-card-trust-marks">
+            {% for mark in trust.marks %}<li><img src="{{ mark.src }}" alt="{{ mark.label }}" title="{{ mark.label }}" width="34" height="22" loading="lazy"></li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
