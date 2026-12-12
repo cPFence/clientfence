@@ -549,6 +549,9 @@
 
             {# ClientFence core patch: the payments only for staff who may see transactions (the page crashed for the others). #}
             {% set transactions = has_permission('invoice', 'manage_transactions') ? admin.invoice_transaction_get_list({ 'invoice_id': invoice.id, 'per_page': 100 }).list : [] %}
+            {# ClientFence core patch (CF-443): a gateway's repeat notice of a payment already recorded here (no amount, same payment ID) is not shown. #}
+            {% set paid_ids = transactions|filter(t => t.amount != 0 and t.txn_id)|map(t => t.txn_id) %}
+            {% set transactions = transactions|filter(t => not (t.amount == 0 and t.status == 'processed' and t.txn_id and t.txn_id in paid_ids)) %}
             {% if transactions|length > 0 %}
             {% embed 'partial_admin_related_section.html.twig' with {
                 title: 'Transactions'|trans,
