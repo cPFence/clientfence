@@ -945,15 +945,21 @@ class Service implements \ClientFence\InjectionAwareInterface
         $systemService = $this->di['mod_service']('System');
         $layout = $this->getLayout();
         try {
-            return $systemService->renderEmailTplString(Layout::wrap($content, $layout), $vars, $timezone, $locale);
+            return self::darkCode($systemService->renderEmailTplString(Layout::wrap($content, $layout), $vars, $timezone, $locale));
         } catch (\ClientFence\Exception $e) {
             if ($layout === Layout::defaults() || Layout::isPage($content)) {
                 throw $e;
             }
             $this->di['logger']->setChannel('email')->warning('The email layout failed, the built-in layout was used: ' . $e->getMessage());
 
-            return $systemService->renderEmailTplString(Layout::wrap($content, Layout::defaults()), $vars, $timezone, $locale);
+            return self::darkCode($systemService->renderEmailTplString(Layout::wrap($content, Layout::defaults()), $vars, $timezone, $locale));
         }
+    }
+
+    /** ClientFence core patch (CF-451): code blocks in an email are dark, as on the ticket page; inline styles, as mail apps drop most CSS. */
+    private static function darkCode(string $html): string
+    {
+        return str_replace('<pre><code', '<pre style="margin:0 0 16px; padding:12px 16px; background-color:#161b22; color:#e6edf3; border-radius:6px; font-family:Consolas, Menlo, monospace; font-size:13px; line-height:20px; white-space:pre-wrap; direction:ltr; text-align:left;"><code', $html);
     }
 
     /**

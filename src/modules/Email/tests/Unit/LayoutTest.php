@@ -131,3 +131,20 @@ test('an unclosed variable at the end of a box names that box, though alone it f
     expect(fn () => $service->saveLayout(['layout_header' => '', 'layout_footer' => '{{ broken', 'layout_css' => '']))
         ->toThrow(ClientFence\InformationException::class, 'Footer: Unexpected token "end of template"');
 });
+
+test('a code block in an email is dark', function (): void {
+    $di = container();
+    $di['mod'] = $di->protect(fn (): object => new class {
+        public function getConfig(): array
+        {
+            return [];
+        }
+    });
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->allows('renderEmailTplString')->andReturn("<pre>Main St 1\nCairo</pre><p>Run:</p><pre><code>hostname\n</code></pre>");
+    $di['mod_service'] = $di->protect(fn (): object => $system);
+    $service = new ClientFence\Mod\Email\Service();
+    $service->setDi($di);
+
+    expect($service->renderMessage('x', []))->toContain('<pre style="margin:0 0 16px; padding:12px 16px; background-color:#161b22;')->toContain('<pre>Main St 1')->not->toContain('<pre><code>');
+});
