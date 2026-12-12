@@ -198,7 +198,8 @@
                                 {% endif %}
                                 {% if order.active_tickets > 0 %}
                                 {# ClientFence core patch (CF-453): the count includes On Hold tickets, so the link lists all of the order's tickets. #}
-                                <div><dt>{{ 'Active Support Tickets'|trans }}</dt><dd><a class="badge bg-red-lt" href="{{ 'support'|url(query: { 'order_id': order.id }) }}">{{ order.active_tickets }}</a></dd></div>
+                                {# ClientFence core patch (CF-462): staff who may not view tickets get the count without a link. #}
+                                <div><dt>{{ 'Active Support Tickets'|trans }}</dt><dd>{% if has_permission('support', 'view') %}<a class="badge bg-red-lt" href="{{ 'support'|url(query: { 'order_id': order.id }) }}">{{ order.active_tickets }}</a>{% else %}<span class="badge bg-red-lt">{{ order.active_tickets }}</span>{% endif %}</dd></div>
                                 {% endif %}
                                 {% if order_options.lines %}
                                 <div class="cf-facts-wide"><dt>{{ 'Options'|trans }}</dt><dd>{% for line in order_options.lines %}{{ line.title }}: {% if line.type == 'yesno' %}{{ 'Yes'|trans }}{% elseif line.type == 'quantity' %}{{ line.quantity }}{% if line.unit %} {{ line.unit }}{% endif %}{% else %}{{ line.value }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
