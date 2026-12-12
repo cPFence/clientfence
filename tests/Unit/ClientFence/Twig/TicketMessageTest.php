@@ -180,7 +180,10 @@ test('the staff reply box starts with room to write, then a line above the signa
     expect($replyBox([]))->toBe("Hello Test,\n\n\n")
         ->and($replyBox($signed))->toBe("Hello Test,\n\n\n\u{a0}\n\n---\n\nKind regards,\nJane\nSupport Team")
         // No greeting (help desks imported from WHMCS): the editor drops the leading blank lines.
-        ->and(ltrim($replyBox(['ticket' => ['helpdesk' => ['greeting' => '', 'signature' => 'Support Team']]]), "\n"))->toBe("\u{a0}\n\n---\n\nSupport Team");
+        ->and(ltrim($replyBox(['ticket' => ['helpdesk' => ['greeting' => '', 'signature' => 'Support Team']]]), "\n"))->toBe("\u{a0}\n\n---\n\nSupport Team")
+        // A signature that starts with its own line (from WHMCS) gets no second one (CF-463).
+        ->and($replyBox(['profile' => ['signature' => "\n\n______________\nKind regards,\nJane"]]))->toBe("Hello Test,\n\n\n\u{a0}\n\n______________\nKind regards,\nJane")
+        ->and($replyBox(['profile' => ['signature' => "---------------------\nBest regards,\nJane"]]))->toBe("Hello Test,\n\n\n\u{a0}\n\n---------------------\nBest regards,\nJane");
 });
 
 test('a reply\'s line above the signature shows as a line to the client and in the email (CF-437)', function (): void {
