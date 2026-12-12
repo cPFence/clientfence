@@ -12,8 +12,9 @@ declare(strict_types=1);
  *    isExemptFromAutoSuspension(); settings on System → Settings → Orders).
  *
  * 3. Domain renewal reminders for staff. After each cron run, every active domain order whose
- *    domain expires within 30 days, within 7 days, or has expired gets one email per stage to
- *    the company address, so free and manually registered domains are renewed in time too.
+ *    domain expires within 30 days, within 7 days, or has expired is listed once per stage in the
+ *    staff email mod_staff_domain_renewals (to the staff who may manage orders), so free and
+ *    manually registered domains are renewed in time too.
  *    Sent stages are recorded in client_order_meta (clientfence_domain_reminder = expiry:stage).
  *
  * 4. No updates from FOSSBilling: ClientFence is maintained as its own software, with its own
@@ -890,7 +891,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
     }
 
     /**
-     * Emails staff about domains that expire soon or have expired, once per stage.
+     * Emails staff about domains that expire soon or have expired, once per stage (mod_staff_domain_renewals).
      *
      * @return int the number of domains in the email (0 when nothing was sent)
      */
@@ -899,8 +900,8 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
         $db = $di['em']->getConnection();
         $now = time();
         $rows = $db->fetchAllAssociative(
-            "SELECT o.id, o.price, o.currency, o.invoice_option, o.period, d.sld, d.tld, d.expires_at, r.registrar,
-                    CONCAT_WS(' ', c.first_name, c.last_name) AS client, c.company
+            "SELECT o.id, o.price, o.currency, o.invoice_option, o.period, d.sld, d.tld, d.expires_at, r.name AS registrar,
+                    c.first_name, c.last_name, c.company, " . \ClientFence\Site::keySql($di, 'o.site', 'c.site') . " AS site
                FROM client_order o
                JOIN service_domain d ON d.id = o.service_id
                JOIN client c ON c.id = o.client_id
@@ -939,44 +940,42 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
             return count($due);
         }
 
-        $system = $di['mod_service']('system');
-        $to = (string) $system->getParamValue('company_email');
-        $items = '';
+        // One email per site, so it reaches only the staff who may view that site's orders (to_staff_record).
+        $bySite = [];
         foreach ($due as $row) {
-            $domain = $row['sld'] . $row['tld'];
-            $when = $row['days_left'] < 0
-                ? 'expired ' . -$row['days_left'] . ' day(s) ago'
-                : ($row['days_left'] === 0 ? 'expires today' : 'expires in ' . $row['days_left'] . ' day(s)');
-            $paid = (float) $row['price'] > 0 && $row['invoice_option'] === 'issue-invoice' && !empty($row['period']);
-            $auto = strcasecmp((string) $row['registrar'], 'Dynadot') === 0;
-            $action = $paid
-                ? 'The client gets a renewal invoice (' . $row['price'] . ' ' . $row['currency'] . ') 10 days before expiry. '
-                    . ($auto ? 'Once it is paid, Dynadot renews the domain automatically; check that it did.' : 'Once it is paid, renew the domain at the registrar.')
-                : 'No invoice is issued for this domain. Renew it at the registrar' . ($auto ? ' (Dynadot)' : '') . ' if it should be kept.';
-            $items .= '<li><strong>' . htmlspecialchars($domain) . '</strong>, ' . htmlspecialchars($when)
-                . ' (' . substr((string) $row['expires_at'], 0, 10) . ')<br>Client: ' . htmlspecialchars(trim($row['client'] . ($row['company'] ? ', ' . $row['company'] : '')))
-                . '<br>Registrar: ' . htmlspecialchars((string) ($row['registrar'] ?: 'none')) . '<br>' . htmlspecialchars($action)
-                . '<br><a href="' . htmlspecialchars($di['url']->adminLink('order/manage/' . $row['id'])) . '">Order #' . (int) $row['id'] . '</a></li>';
+            $bySite[(string) $row['site']][] = $row;
         }
-        $subject = count($due) === 1
-            ? 'Domain renewal: ' . $due[0]['sld'] . $due[0]['tld']
-            : 'Domain renewals: ' . count($due) . ' domains';
-        $content = '<p>These domains need attention:</p><ul>' . $items . '</ul><p>Sent by ClientFence.</p>';
-
-        $company = (string) ($di['mod_service']('system')->getCompany()['name'] ?? '') ?: 'ClientFence';
-        // The staff email layout (Email/Layout.php) around the list.
-        $content = $di['mod_service']('email')->renderHtmlInLayout($content, 'staff');
-        $di['mod_service']('email')->sendMail($to, $to, $subject, $content, $company, $company);
-
         $stamp = date('Y-m-d H:i:s', $now);
-        foreach ($due as $row) {
-            $db->insert('client_order_meta', [
-                'client_order_id' => $row['id'],
-                'name' => self::DOMAIN_REMINDER_META,
-                'value' => $row['key'],
-                'created_at' => $stamp,
-                'updated_at' => $stamp,
+        foreach ($bySite as $group) {
+            $di['mod_service']('email')->sendTemplate([
+                'to_staff' => true,
+                'to_staff_permission' => ['order', 'manage'],
+                'to_staff_record' => ['order', (int) $group[0]['id']],
+                'code' => 'mod_staff_domain_renewals',
+                'domains' => array_map(static fn (array $row): array => [
+                    'domain' => $row['sld'] . $row['tld'],
+                    'expires_at' => $row['expires_at'],
+                    'days_left' => $row['days_left'],
+                    'client' => trim($row['first_name'] . ' ' . $row['last_name']),
+                    'company' => (string) $row['company'],
+                    'registrar' => (string) $row['registrar'],
+                    'renewal_invoice' => (float) $row['price'] > 0 && $row['invoice_option'] === 'issue-invoice' && !empty($row['period']),
+                    'amount' => (float) $row['price'],
+                    'currency' => (string) $row['currency'],
+                    'order_id' => (int) $row['id'],
+                    // Staff emails link to the primary site, where staff sign in (ClientFence\Site).
+                    'url' => \ClientFence\Site::within($di, \ClientFence\Site::primary(), static fn (): string => $di['url']->adminLink('order/manage/' . $row['id'])),
+                ], $group),
             ]);
+            foreach ($group as $row) {
+                $db->insert('client_order_meta', [
+                    'client_order_id' => $row['id'],
+                    'name' => self::DOMAIN_REMINDER_META,
+                    'value' => $row['key'],
+                    'created_at' => $stamp,
+                    'updated_at' => $stamp,
+                ]);
+            }
         }
         $di['logger']->info('ClientFence: domain renewal reminder sent for %s domain(s)', count($due));
 
