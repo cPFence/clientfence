@@ -353,12 +353,17 @@
                             </div>
 
                             {# ClientFence core patch (CF-366): an unsent reply is kept as a draft in the browser (data-draft-key, frontend/core/clientfence.ts). #}
+                            {# ClientFence core patch (CF-437): an empty line to write in, then a line (Markdown ---) above the staff and help desk signatures. #}
+                            {% set cf_signature = (profile.signature|default('')|trim ~ "\n" ~ ticket.helpdesk.signature|default('')|trim)|trim %}
                             <textarea class="editor-textarea" id="rt" name="content" rows="10" required data-draft-key="ticket-{{ ticket.id }}">{# ClientFence core patch: help desk greeting in the reply box (ClientFence; empty means none). #}{% if ticket.helpdesk.greeting is defined %}{% if ticket.helpdesk.greeting %}{{ ticket.helpdesk.greeting|replace({ '{name}': ticket.author.first_name|default(ticket.author.name) }) }}
 {% endif %}{% else %}{{ 'Hello'|trans }} {{ ticket.author.first_name|default(ticket.author.name) }},
 {% endif %}{{ canned_delay_message }}
 
-{{ profile.signature }}
-{{ ticket.helpdesk.signature|default('') }}</textarea>
+{% if cf_signature %}&nbsp;
+
+---
+
+{{ cf_signature }}{% endif %}</textarea>
                             {# ClientFence core patch: ticket attachments (files for the reply, Support/TicketFiles.php). #}
                             {# Not on guest tickets: guests cannot download ticket files. #}
                             {% if ticket.author.role|default('') != 'guest' %}

@@ -58,7 +58,11 @@
                             <label class="form-label" for="new-client-ticket-message">{{ 'Message'|trans }}</label>
                             {# ClientFence core patch (CF-366): an unsent message is kept as a draft in the browser (data-draft-key, frontend/core/clientfence.ts); a client's page keeps its own. #}
                             <textarea class="form-control" name="content" rows="10" required id="new-client-ticket-message" data-draft-key="ticket-new{{ bf_new_client|default(null) ? '-client-' ~ bf_new_client.id }}"
-                                      data-bf-editor="{{ {js: 'editor/ckeditor.js'|public_asset_url, css: 'editor/ckeditor.css'|public_asset_url, v: include('partial_clientfence_asset_version.html.twig')|trim}|json_encode }}">{{ profile.signature }}</textarea>
+                                      data-bf-editor="{{ {js: 'editor/ckeditor.js'|public_asset_url, css: 'editor/ckeditor.css'|public_asset_url, v: include('partial_clientfence_asset_version.html.twig')|trim}|json_encode }}">{# ClientFence core patch (CF-437): an empty line to write in, then a line (Markdown ---) above the staff signature. #}{% if profile.signature|default('')|trim %}&nbsp;
+
+---
+
+{{ profile.signature|trim }}{% endif %}</textarea>
                         </div>
                     </div>
                 </section>

@@ -12,6 +12,8 @@ import { Bold, Code, Italic, Strikethrough, Underline } from '@ckeditor/ckeditor
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic/dist/index.js';
 import { Essentials } from '@ckeditor/ckeditor5-essentials/dist/index.js';
 import { Heading } from '@ckeditor/ckeditor5-heading/dist/index.js';
+// ClientFence (CF-437): the line between a ticket reply and the signature stays a line (Markdown ---).
+import { HorizontalLine } from '@ckeditor/ckeditor5-horizontal-line/dist/index.js';
 import { Link } from '@ckeditor/ckeditor5-link/dist/index.js';
 import { List } from '@ckeditor/ckeditor5-list/dist/index.js';
 import { Markdown } from '@ckeditor/ckeditor5-markdown-gfm/dist/index.js';
@@ -42,6 +44,7 @@ import '@ckeditor/ckeditor5-basic-styles/dist/index.css';
 import '@ckeditor/ckeditor5-editor-classic/dist/index.css';
 import '@ckeditor/ckeditor5-essentials/dist/index.css';
 import '@ckeditor/ckeditor5-heading/dist/index.css';
+import '@ckeditor/ckeditor5-horizontal-line/dist/index.css';
 import '@ckeditor/ckeditor5-link/dist/index.css';
 import '@ckeditor/ckeditor5-list/dist/index.css';
 import '@ckeditor/ckeditor5-markdown-gfm/dist/index.css';
@@ -59,6 +62,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     Code,
     Essentials,
     Heading,
+    HorizontalLine,
     Image,
     ImageStyle,
     ImageInsertViaUrl,

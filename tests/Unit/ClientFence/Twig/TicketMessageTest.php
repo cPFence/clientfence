@@ -167,3 +167,24 @@ test('a module\'s reply tools render in the staff reply form with the ticket; st
     expect($tool(renderAdminTicket([], static fn (string $module, ?string $permission = null): bool => true, $widgets)))->toBe('1')
         ->and($tool(renderAdminTicket([], static fn (string $module, ?string $permission = null): bool => $permission !== 'manage_tickets', $widgets)))->toBeNull();
 });
+
+test('the staff reply box starts with room to write, then a line above the signatures; without signatures it has no line (CF-437)', function (): void {
+    $replyBox = static function (array $overrides): string {
+        $document = new DOMDocument();
+        @$document->loadHTML(renderAdminTicket($overrides, static fn (string $module, ?string $permission = null): bool => true), LIBXML_NONET);
+
+        return $document->getElementById('rt')->textContent;
+    };
+    $signed = ['profile' => ['signature' => "Kind regards,\nJane"], 'ticket' => ['helpdesk' => ['signature' => 'Support Team']]];
+
+    expect($replyBox([]))->toBe("Hello Test,\n\n\n")
+        ->and($replyBox($signed))->toBe("Hello Test,\n\n\n\u{a0}\n\n---\n\nKind regards,\nJane\nSupport Team")
+        // No greeting (help desks imported from WHMCS): the editor drops the leading blank lines.
+        ->and(ltrim($replyBox(['ticket' => ['helpdesk' => ['greeting' => '', 'signature' => 'Support Team']]]), "\n"))->toBe("\u{a0}\n\n---\n\nSupport Team");
+});
+
+test('a reply\'s line above the signature shows as a line to the client and in the email (CF-437)', function (): void {
+    $html = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}')->render(['text' => "Thanks, fixed.\n\n\u{a0}\n\n---\n\nKind regards,\nJane"]);
+
+    expect($html)->toContain("<p>Thanks, fixed.</p>\n")->toContain("<hr />\n<p>Kind regards,<br />\nJane</p>");
+});
