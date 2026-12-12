@@ -25,19 +25,61 @@ test('a report is kept as one kind with a count, without query strings', functio
     try {
         expect(CspReports::record(cspReportBody([]), $file, 1000))->toBeTrue()
             ->and(CspReports::record(cspReportBody([]), $file, 2000))->toBeTrue()
+            ->and(CspReports::record(cspReportBody([]), $file, 3000))->toBeTrue()
             ->and(CspReports::record(cspReportBody(['blocked-uri' => 'inline', 'line-number' => 3]), $file, 2000))->toBeTrue();
 
-        $recent = CspReports::recent($file, 2000);
-        expect($recent)->toHaveCount(2)
-            ->and($recent[0])->toBe(['page' => '/invoice/abc', 'directive' => 'script-src-elem', 'blocked' => 'https://cdn.example', 'source' => '/invoice/abc', 'line' => 12, 'count' => 2, 'first' => 1000, 'last' => 2000])
-            ->and($recent[1]['blocked'])->toBe('inline')
+        // The inline kind came on one visit only, so it does not warn.
+        $recent = CspReports::recent($file, 3000);
+        expect($recent)->toBe([['page' => '/invoice/abc', 'directive' => 'script-src-elem', 'blocked' => 'https://cdn.example', 'source' => '/invoice/abc', 'line' => 12, 'count' => 3, 'visits' => 3, 'first' => 1000, 'last' => 3000]])
             // Only the last 7 days count.
-            ->and(CspReports::recent($file, 2000 + 8 * 86400))->toBe([]);
+            ->and(CspReports::recent($file, 3000 + 8 * 86400))->toBe([]);
 
-        // Staff running the checks clear what the last run showed; a later report still warns.
-        expect(CspReports::record(cspReportBody(['line-number' => 7]), $file, 3000))->toBeTrue();
-        CspReports::clear(2500, $file);
-        expect(array_column(CspReports::recent($file, 3000), 'line'))->toBe([7]);
+        // Staff running the checks clear what the last run showed; a later kind seen on three visits still warns.
+        foreach ([4000, 4100, 4200] as $at) {
+            CspReports::record(cspReportBody(['line-number' => 7]), $file, $at);
+        }
+        CspReports::clear(3500, $file);
+        expect(array_column(CspReports::recent($file, 4200), 'line'))->toBe([7]);
+    } finally {
+        @unlink($file);
+    }
+});
+
+test('one visitor never makes a warning: a kind warns only after three separate visits', function (): void {
+    $file = sys_get_temp_dir() . '/cf-csp-' . bin2hex(random_bytes(4)) . '.json';
+
+    try {
+        // One page view reports the same block several times in the same second.
+        foreach ([1, 2, 3, 4, 5] as $i) {
+            CspReports::record(cspReportBody(['blocked-uri' => 'inline']), $file, 1000);
+        }
+        CspReports::record(cspReportBody(['blocked-uri' => 'inline']), $file, 1030);
+        expect(CspReports::recent($file, 1030))->toBe([]);
+
+        CspReports::record(cspReportBody(['blocked-uri' => 'inline']), $file, 1100);
+        expect(CspReports::recent($file, 1100))->toBe([]);
+
+        CspReports::record(cspReportBody(['blocked-uri' => 'inline']), $file, 1200);
+        expect(CspReports::recent($file, 1200)[0])->toMatchArray(['count' => 8, 'visits' => 3]);
+    } finally {
+        @unlink($file);
+    }
+});
+
+test('a block on a page per record (an invoice) is one kind, and the count starts again after a quiet week', function (): void {
+    $file = sys_get_temp_dir() . '/cf-csp-' . bin2hex(random_bytes(4)) . '.json';
+
+    try {
+        foreach (['aaa1', 'bbb2', 'ccc3'] as $i => $hash) {
+            CspReports::record(cspReportBody(['document-uri' => 'https://billing.example/invoice/' . $hash, 'source-file' => 'https://billing.example/invoice/' . $hash, 'blocked-uri' => 'inline', 'line-number' => 40 + $i]), $file, 1000 + $i * 3600);
+        }
+        expect(CspReports::recent($file, 1000 + 2 * 3600))->toHaveCount(1)
+            ->and(CspReports::recent($file, 1000 + 2 * 3600)[0])->toMatchArray(['page' => '/invoice/:id', 'source' => '/invoice/:id', 'visits' => 3]);
+
+        // Visits long ago do not add up with a new one.
+        $later = 1000 + 2 * 3600 + 8 * 86400;
+        CspReports::record(cspReportBody(['document-uri' => 'https://billing.example/invoice/ddd4', 'source-file' => 'https://billing.example/invoice/ddd4', 'blocked-uri' => 'inline']), $file, $later);
+        expect(CspReports::recent($file, $later))->toBe([]);
     } finally {
         @unlink($file);
     }
@@ -50,13 +92,15 @@ test('noise is not kept, and the list stays bounded', function (): void {
         expect(CspReports::record('not json', $file))->toBeFalse()
             ->and(CspReports::record('123', $file))->toBeFalse()
             ->and(CspReports::record(cspReportBody(['source-file' => 'chrome-extension://abc/content.js']), $file))->toBeFalse()
+            ->and(CspReports::record(cspReportBody(['blocked-uri' => 'inline', 'source-file' => 'about', 'line-number' => 1029]), $file))->toBeFalse()
+            ->and(CspReports::record(cspReportBody(['blocked-uri' => 'inline', 'source-file' => 'about:srcdoc']), $file))->toBeFalse()
             ->and(CspReports::record(cspReportBody(['blocked-uri' => 'https://portal.example/cdn-cgi/challenge-platform/scripts/jsd/main.js']), $file))->toBeFalse()
             ->and(CspReports::record(str_repeat('x', 20000), $file))->toBeFalse();
 
         for ($i = 0; $i <= CspReports::MAX; ++$i) {
-            CspReports::record(cspReportBody(['line-number' => $i]), $file, 1000 + $i);
+            CspReports::record(cspReportBody(['blocked-uri' => 'https://cdn' . $i . '.example/x.js', 'line-number' => $i]), $file, 1000 + $i);
         }
-        $lines = array_column(CspReports::recent($file, 1000 + CspReports::MAX), 'line');
+        $lines = array_column(array_values(json_decode((string) file_get_contents($file), true)), 'line');
         // The oldest kind made room for the newest.
         expect($lines)->toHaveCount(CspReports::MAX)
             ->and($lines)->not->toContain(0)
