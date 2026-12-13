@@ -5,6 +5,11 @@ declare(strict_types=1);
 use ClientFence\Mod\Client\Entity\Client;
 use ClientFence\Mod\Client\Repository\ClientRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\QueryBuilder;
 
 use function Tests\Helpers\createEntity;
@@ -28,8 +33,11 @@ test('builds a Doctrine client search with the legacy filters', function (): voi
 
     $repository = Mockery::mock(ClientRepository::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $repository->shouldReceive('createQueryBuilder')->once()->with('c')->andReturn($queryBuilder);
+    $connection = Mockery::mock(Connection::class);
+    $connection->shouldReceive('getDatabasePlatform')->once()->andReturn(new SQLitePlatform());
     // ClientFence: the group filter finds every client in the group (Client/Groups.php).
-    $repository->shouldReceive('getEntityManager->getConnection->fetchFirstColumn')->twice()->andReturn([7, 8], []);
+    $connection->shouldReceive('fetchFirstColumn')->twice()->andReturn([7, 8], []);
+    $repository->shouldReceive('getEntityManager->getConnection')->andReturn($connection);
 
     $result = $repository->getSearchQueryBuilder([
         'id' => '7',
@@ -58,21 +66,33 @@ test('builds a Doctrine client search with the legacy filters', function (): voi
         ->and($parameters['created_from'])->toBeInstanceOf(DateTimeImmutable::class);
 });
 
-test('finds client accounts by authorized user email or full name', function (): void {
-    $queryBuilder = Mockery::mock(QueryBuilder::class);
-    $queryBuilder->shouldReceive('andWhere')->once()->with("(c.company LIKE :search OR c.firstName LIKE :search OR c.lastName LIKE :search OR c.email LIKE :search OR CONCAT(CONCAT(c.firstName, ' '), c.lastName) LIKE :search OR c.id IN (:user_clients))")->andReturn($queryBuilder);
-    $queryBuilder->shouldReceive('setParameter')->once()->with('user_clients', [12], ArrayParameterType::INTEGER)->andReturn($queryBuilder);
-    $queryBuilder->shouldReceive('setParameter')->once()->with('search', '%jane@example.com%')->andReturn($queryBuilder);
-    $queryBuilder->shouldReceive('orderBy')->once()->andReturn($queryBuilder);
+test('finds client accounts by linked owner or separate user email and name', function (): void {
+    $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $connection->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, company TEXT, created_at TEXT)');
+    $connection->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, own_client_id INTEGER)');
+    $connection->executeStatement('CREATE TABLE client_user_account (user_id INTEGER, client_id INTEGER)');
+    $connection->executeStatement("INSERT INTO client (id, email, first_name, last_name) VALUES (1, 'ann@example.com', 'Ann', 'Wright'), (12, NULL, NULL, NULL), (13, NULL, NULL, NULL)");
+    $connection->executeStatement("INSERT INTO client_user (id, email, first_name, last_name, own_client_id) VALUES (10, 'owner-1@clientfence.invalid', '', '', 1), (11, 'jane@example.com', 'Jane', 'Smith', NULL)");
+    $connection->executeStatement('INSERT INTO client_user_account (user_id, client_id) VALUES (10, 12), (10, 13), (11, 12)');
 
-    $repository = Mockery::mock(ClientRepository::class)->makePartial()->shouldAllowMockingProtectedMethods();
-    $repository->shouldReceive('createQueryBuilder')->once()->with('c')->andReturn($queryBuilder);
-    $repository->shouldReceive('getEntityManager->getConnection->fetchFirstColumn')->once()->with(
-        "SELECT DISTINCT a.client_id FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE u.own_client_id IS NULL AND (u.email LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)",
-        ['%jane@example.com%', '%jane@example.com%'],
-    )->andReturn([12]);
+    $entityManager = new EntityManager($connection, ORMSetup::createAttributeMetadataConfiguration([__DIR__ . '/../../../Entity'], true));
+    $repository = $entityManager->getRepository(Client::class);
 
-    expect($repository->getSearchQueryBuilder(['search' => 'jane@example.com']))->toBe($queryBuilder);
+    foreach ([
+        ['ann@example.com', [12, 13], [1, 12, 13]],
+        ['Ann Wright', [12, 13], [1, 12, 13]],
+        ['jane@example.com', [12], [12]],
+        ['Jane Smith', [12], [12]],
+        ['owner-1@clientfence.invalid', [], []],
+    ] as [$search, $linkedIds, $resultIds]) {
+        $queryBuilder = $repository->getSearchQueryBuilder(['search' => $search]);
+        expect($queryBuilder->getParameter('user_clients')?->getValue() ?? [])->toEqualCanonicalizing($linkedIds)
+            ->and($queryBuilder->select('c.id')->getQuery()->getSingleColumnResult())->toEqualCanonicalizing($resultIds);
+    }
+
+    $connection->update('client', ['last_name' => null], ['id' => 1]);
+    $queryBuilder = $repository->getSearchQueryBuilder(['search' => 'Ann']);
+    expect($queryBuilder->getParameter('user_clients')?->getValue())->toEqualCanonicalizing([12, 13]);
 });
 
 test('uses exact id matching for a numeric smart search', function (): void {
