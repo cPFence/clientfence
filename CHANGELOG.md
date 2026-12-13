@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.68-beta.9 (2026-12-13)
+
+Account owners can now use one login across multiple accounts. This update also changes how income is reported and lets you set the portal [time zone](https://clientfence.com/docs/getting-started/languages/#time-zone) without editing a configuration file.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Account switching.** Client account owners can accept invitations with their existing login and use **Switch account** to access another account with the permissions they were granted.
+- **Client search.** Staff can find client accounts by an authorized user’s name or email in the client list and with **Ctrl+K**.
+- **Portal time zone.** Choose the time zone in the setup wizard or on the **Localization** tab under **System → Settings → System**. It determines when the dashboard day starts and when scheduled announcements and emails go out.
+
+### Changed
+
+- **Income reporting.** Add Funds payments count as income again. When a client pays an invoice partly or entirely with account credit, only new money received counts as income. Refunds paid out reduce income. Refunds to account credit leave income unchanged.
+
+### Fixed
+
+- Code blocks enclosed in triple backticks now work when typed or pasted on a phone.
+- The WHMCS 9 importer now records credit used to pay an invoice as **Credit applied**. This prevents duplicate income and incorrect refunds.
+- The admin order page now shows the domain’s next renewal amount, including applicable discounts. ([#140](https://github.com/cPFence/clientfence/issues/140))
+- Clients can open tickets even when a message’s author has been deleted. ([#141](https://github.com/cPFence/clientfence/issues/141))
+
+### Check after updating
+
+- **Review historical income reports.** The update recalculates income for past invoices created in ClientFence, so totals for earlier periods may change. Imported invoices keep their existing figures.
+
 ## 1.0.68-beta.8 (2026-12-12)
 
 Automatic payments charge the client's primary saved method first and can try their other saved methods after a refusal, and the gateway switch that hides a gateway from checkout now says so.
