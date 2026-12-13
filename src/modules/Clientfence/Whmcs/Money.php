@@ -29,7 +29,10 @@ use Doctrine\DBAL\Connection;
  * credit WHMCS holds, an opening balance line makes up the difference. Credit and debit notes (owner
  * decision 2026-10-19): a credit note becomes a ClientFence credit note (a refund invoice with
  * negative lines in the credit note series; a document, outside income, which counts the refund on
- * its invoice), a debit note an invoice.
+ * its invoice), a debit note an invoice. WHMCS 9's own notes (CF-475) come in as WHMCS 8 data does:
+ * credit applied (less credit removed or an overpayment returned to credit) is the invoice's "Credit
+ * applied" line, a note that lowered a paid or unpaid invoice a line of its own, a cancelled
+ * invoice's note nothing; only a refund's note stays a credit note, and no note row is a transaction.
  */
 final class Money
 {
@@ -238,18 +241,59 @@ final class Money
         }
         $currency = (string) ($client['currency'] ?? '') ?: $this->defaultCurrency();
         $rate = $this->rate($currency);
-        // WHMCS's total is its lines less the credit applied to it; ClientFence totals the lines, so
-        // the credit becomes a line of its own (the client's balance history already has it spent).
-        $applied = max(0.0, round((float) ($row['credit'] ?? 0), 2));
-        $subtotal = round((float) ($row['subtotal'] ?? 0) - $applied, 2);
-        $paid = in_array($status, ['paid', 'refunded'], true);
         // The money WHMCS recorded against it: payments in (an unpaid invoice may be partly paid)
         // and refunds out (a paid invoice may be partly refunded). Income counts each once.
-        $money = $this->source->rows('SELECT COALESCE(SUM(amountin), 0) AS paid_in, COALESCE(SUM(amountout), 0) AS paid_out FROM tblaccounts WHERE invoiceid = ?', [$id])[0] ?? [];
-        $paidIn = round((float) ($money['paid_in'] ?? 0) - (float) ($money['paid_out'] ?? 0), 2);
+        $accounts = $this->source->rows('SELECT * FROM tblaccounts WHERE invoiceid = ?', [$id]);
+        $paidInSum = $paidOutSum = $credited = 0.0;
+        $refunds = $adjustments = $notes = [];
+        foreach ($accounts as $account) {
+            if ($this->noteRow($account)) {
+                $notes[] = $account;
+                continue;
+            }
+            $paidInSum += (float) $account['amountin'];
+            $paidOutSum += (float) $account['amountout'];
+            if ((float) $account['amountout'] > 0) {
+                $refunds[] = round((float) $account['amountout'], 2);
+            }
+        }
+        // WHMCS 9 (CF-475): a credit or debit note's row moved no money; it comes in as WHMCS 8 data does.
+        foreach ($notes as $account) {
+            $note = (int) $account['billingnoteid'];
+            $in = round((float) $account['amountin'], 2);
+            if ($account['type'] === 'invoice_credit_applied') {
+                $credited += $in;
+            } elseif ($account['type'] !== 'invoice_billing_adjustment_credit') {
+                // Credit taken off again, or an overpayment that went back to the client's credit.
+                $credited -= (float) $account['amountout'];
+            } elseif (($refund = array_search($in, $refunds, true)) !== false) {
+                // A refund's note stays a credit note: its money is the gateway refund on this invoice.
+                unset($refunds[$refund]);
+
+                continue;
+            } elseif ($status !== 'canceled' && $in > 0) {
+                // A cancelled invoice stays as it is; else the note lowered what was due (marked paid, lines cancelled).
+                $adjustments[$note] = $in;
+            }
+            if (!$this->map->has('skipped', 'note:' . $note)) {
+                $this->map->put('skipped', 'note:' . $note, 0);
+            }
+        }
+        // WHMCS's total is its lines less the credit applied to it; ClientFence totals the lines, so
+        // the credit becomes a line of its own (the client's balance history already has it spent).
+        // WHMCS 9's total still holds its credit and notes, so they come off it here.
+        $credited = max(0.0, round($credited, 2));
+        $applied = round(max(0.0, round((float) ($row['credit'] ?? 0), 2)) + $credited, 2);
+        // Credit and adjustments hold tax; income leaves it out, so they take off their share without tax (as refunds below).
+        $subtotal = (float) ($row['subtotal'] ?? 0);
+        $gross = $subtotal + abs((float) ($row['tax'] ?? 0)) + abs((float) ($row['tax2'] ?? 0));
+        $deducted = $applied + array_sum($adjustments);
+        $subtotal = round($subtotal - ($gross > $subtotal ? $deducted * $subtotal / $gross : $deducted), 2);
+        $paid = in_array($status, ['paid', 'refunded'], true);
+        $paidIn = round($paidInSum - $paidOutSum, 2);
         // Income leaves tax out (as countIncome() does), so a refund counts its share without tax.
-        $refunded = round((float) ($money['paid_out'] ?? 0), 2);
-        $total = round((float) ($row['total'] ?? 0), 2);
+        $refunded = round($paidOutSum, 2);
+        $total = round((float) ($row['total'] ?? 0) - $credited - array_sum($adjustments), 2);
         // The money given back as WHMCS recorded it (with tax), kept for invoice.refund: rebuilt from the rounded net share it lost a cent.
         $cap = $total > 0 ? $total : max(0.0, $subtotal);
         $refundedGross = $status === 'refunded' && $refunded <= 0 ? $cap : min($refunded, $cap);
@@ -302,6 +346,11 @@ final class Money
         if ($applied > 0) {
             $this->line($id, ['type' => 'credit', 'description' => self::CREDIT_TITLE, 'amount' => -$applied, 'taxed' => 0], $status, false);
             $lines -= $applied;
+        }
+        foreach ($adjustments as $note => $amount) {
+            $number = trim((string) $this->source->value('SELECT custom_number FROM tblbillingnotes WHERE id = ?', [$note])) ?: (string) $note;
+            $this->line($id, ['type' => 'adjustment', 'description' => sprintf('Adjusted by %s credit note %s', $this->system, $number), 'amount' => -$amount, 'taxed' => 0], $status, false);
+            $lines -= $amount;
         }
         // The total as Invoice\Service::getTotalWithTax() makes it (tax rounded once on the taxed lines); a last line
         // keeps WHMCS's total where its rounding differs.
@@ -371,7 +420,8 @@ final class Money
     private function transaction(array $row): int
     {
         $id = (int) $row['id'];
-        if ($this->map->has('transaction', $id)) {
+        // A WHMCS 9 note's row moved no money: the credit log has the credit, the invoice its lines (CF-475).
+        if ($this->map->has('transaction', $id) || $this->noteRow($row)) {
             return 0;
         }
         $invoiceId = (int) ($row['invoiceid'] ?? 0);
@@ -406,6 +456,24 @@ final class Money
         $this->map->put('transaction', $id, (int) $this->db->lastInsertId());
 
         return 1;
+    }
+
+    /**
+     * A WHMCS 9 credit or debit note's row that invoice() carries into its invoice (CF-475): credit applied, a credit note,
+     * and credit taken back or an overpayment moved to credit when the credit log has it. Other rows (a late fee's debit
+     * note) go as they always did.
+     *
+     * @param array<string, mixed> $row a tblaccounts row
+     */
+    private function noteRow(array $row): bool
+    {
+        $note = (int) ($row['billingnoteid'] ?? 0);
+
+        return $note > 0 && match ((string) ($row['type'] ?? '')) {
+            'invoice_credit_applied', 'invoice_billing_adjustment_credit' => true,
+            'invoice_credit_removed', 'invoice_billing_adjustment_debit' => $this->source->value('SELECT 1 FROM tblcredit WHERE billing_note_id = ?', [$note]) !== false,
+            default => false,
+        };
     }
 
     /** @param array<string, mixed> $row */

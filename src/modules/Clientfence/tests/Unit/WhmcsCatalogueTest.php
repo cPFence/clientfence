@@ -999,8 +999,8 @@ function whmcsMoneySource(): Connection
         'CREATE TABLE tblclients (id INTEGER PRIMARY KEY, credit REAL DEFAULT 0)',
         "CREATE TABLE tblinvoices (id INTEGER PRIMARY KEY, userid INTEGER, invoicenum TEXT DEFAULT '', date TEXT, duedate TEXT, datepaid TEXT DEFAULT '0000-00-00 00:00:00', subtotal REAL DEFAULT 0, credit REAL DEFAULT 0, tax REAL DEFAULT 0, tax2 REAL DEFAULT 0, total REAL DEFAULT 0, taxrate REAL DEFAULT 0, status TEXT, paymentmethod TEXT DEFAULT '', notes TEXT DEFAULT '')",
         "CREATE TABLE tblinvoiceitems (id INTEGER PRIMARY KEY, invoiceid INTEGER, userid INTEGER, type TEXT DEFAULT '', relid INTEGER DEFAULT 0, description TEXT, amount REAL, taxed INTEGER DEFAULT 0)",
-        "CREATE TABLE tblaccounts (id INTEGER PRIMARY KEY, userid INTEGER, currency INTEGER DEFAULT 0, gateway TEXT DEFAULT '', date TEXT, description TEXT DEFAULT '', amountin REAL DEFAULT 0, fees REAL DEFAULT 0, amountout REAL DEFAULT 0, transid TEXT DEFAULT '', invoiceid INTEGER DEFAULT 0)",
-        'CREATE TABLE tblcredit (id INTEGER PRIMARY KEY, clientid INTEGER, date TEXT, description TEXT, amount REAL, relid INTEGER DEFAULT 0)',
+        "CREATE TABLE tblaccounts (id INTEGER PRIMARY KEY, userid INTEGER, currency INTEGER DEFAULT 0, gateway TEXT DEFAULT '', date TEXT, description TEXT DEFAULT '', amountin REAL DEFAULT 0, fees REAL DEFAULT 0, amountout REAL DEFAULT 0, transid TEXT DEFAULT '', invoiceid INTEGER DEFAULT 0, type TEXT DEFAULT '', billingnoteid INTEGER DEFAULT 0)",
+        'CREATE TABLE tblcredit (id INTEGER PRIMARY KEY, clientid INTEGER, date TEXT, description TEXT, amount REAL, relid INTEGER DEFAULT 0, billing_note_id INTEGER DEFAULT 0)',
         "CREATE TABLE tblbillingnotes (id INTEGER PRIMARY KEY, note_type TEXT, custom_number TEXT DEFAULT '', client_id INTEGER, date_issued TEXT, subtotal REAL, total REAL, taxrate REAL DEFAULT 0, status TEXT, notes TEXT DEFAULT '')",
         'CREATE TABLE tblbillingnoteitems (id INTEGER PRIMARY KEY, billingnote_id INTEGER, description TEXT, amount REAL, taxed INTEGER DEFAULT 0)',
     ] as $sql) {
@@ -1218,6 +1218,93 @@ test('credit note text names the source system', function (): void {
         expect($target->fetchOne('SELECT notes FROM invoice'))->toBe("Credit note 7 from {$system}. Refund of consulting")
             ->and($target->fetchOne('SELECT title FROM invoice_item ORDER BY id DESC LIMIT 1'))->toBe("Rounding to the {$system} total");
     }
+});
+
+test('WHMCS 9 credit and debit notes come in as WHMCS 8 data does; only a refund\'s stays a credit note (CF-475)', function (): void {
+    $source = whmcsMoneySource();
+    $invoice = function (int $id, string $status, float $total, array $lines) use ($source): void {
+        $source->insert('tblinvoices', ['id' => $id, 'userid' => 1, 'date' => '2026-11-01', 'duedate' => '2026-11-01', 'datepaid' => '2026-11-01 00:00:00', 'subtotal' => $total, 'total' => $total, 'status' => $status]);
+        foreach ($lines as $amount) {
+            $source->insert('tblinvoiceitems', ['invoiceid' => $id, 'userid' => 1, 'description' => 'Licence', 'amount' => $amount]);
+        }
+    };
+    // A note row of tblaccounts (no gateway, moved no money) with its note; 0: a gateway payment or refund. A debit note
+    // that put credit back is in the credit log ($logged).
+    $row = function (int $invoiceId, string $type, float $in, float $out, int $note = 0, bool $logged = true) use ($source): void {
+        $source->insert('tblaccounts', ['userid' => 1, 'gateway' => $note === 0 ? 'paypal' : '', 'date' => '2026-11-01 00:00:00', 'amountin' => $in, 'amountout' => $out, 'invoiceid' => $invoiceId, 'type' => $type, 'billingnoteid' => $note]);
+        if ($note > 0) {
+            $source->insert('tblbillingnotes', ['id' => $note, 'note_type' => $out > 0 ? 'debit' : 'credit', 'client_id' => 1, 'date_issued' => '2026-11-01 00:00:00', 'subtotal' => $in + $out, 'total' => $in + $out, 'status' => 'closed']);
+            $source->insert('tblbillingnoteitems', ['billingnote_id' => $note, 'description' => 'Note line', 'amount' => $in + $out]);
+        }
+        if ($out > 0 && $note > 0 && $logged) {
+            $source->insert('tblcredit', ['clientid' => 1, 'date' => '2026-11-01', 'description' => 'Overpayment', 'amount' => $out, 'billing_note_id' => $note]);
+        }
+    };
+    // 20: paid from credit. 21: credit applied, then paid in full and the credit returned. 22: unpaid, part from credit.
+    $invoice(20, 'Paid', 10, [10]);
+    $row(20, 'invoice_credit_applied', 10, 0, 11);
+    $invoice(21, 'Paid', 13.6, [13.6]);
+    $row(21, 'invoice_credit_applied', 8, 0, 12);
+    $row(21, 'gateway_funds_in', 13.6, 0);
+    $row(21, 'invoice_billing_adjustment_debit', 0, 8, 13);
+    $invoice(22, 'Unpaid', 7.4, [7.4]);
+    $row(22, 'invoice_credit_applied', 1.99, 0, 14);
+    // 23: cancelled. 24: one of two lines cancelled, the other paid. 25: refunded.
+    $invoice(23, 'Cancelled', 5, [5]);
+    $row(23, 'invoice_billing_adjustment_credit', 5, 0, 15);
+    $invoice(24, 'Paid', 10, [5, 5]);
+    $row(24, 'invoice_billing_adjustment_credit', 5, 0, 16);
+    $row(24, 'gateway_funds_in', 5, 0);
+    $invoice(25, 'Refunded', 45, [45]);
+    $row(25, 'gateway_funds_in', 45, 0);
+    $row(25, 'gateway_funds_out', 0, 45);
+    $row(25, 'invoice_billing_adjustment_credit', 45, 0, 17);
+    // 26: taxed, paid wholly from credit. 27: 110 paid on 100, the 10 over moved to credit; 29: the same in WHMCS 8 data.
+    $source->insert('tblinvoices', ['id' => 26, 'userid' => 1, 'date' => '2026-11-01', 'duedate' => '2026-11-01', 'datepaid' => '2026-11-01 00:00:00', 'subtotal' => 100, 'tax' => 20, 'total' => 120, 'taxrate' => 20, 'status' => 'Paid']);
+    $source->insert('tblinvoiceitems', ['invoiceid' => 26, 'userid' => 1, 'description' => 'Licence', 'amount' => 100, 'taxed' => 1]);
+    $row(26, 'invoice_credit_applied', 120, 0, 18);
+    $invoice(27, 'Paid', 100, [100]);
+    $row(27, 'gateway_funds_in', 110, 0);
+    $row(27, 'invoice_billing_adjustment_debit', 0, 10, 19);
+    $invoice(29, 'Paid', 100, [100]);
+    $row(29, '', 110, 0);
+    $source->insert('tblcredit', ['clientid' => 1, 'date' => '2026-11-01', 'description' => 'Invoice #29 Overpayment', 'amount' => 10, 'relid' => 29]);
+    // 28: a debit note the credit log does not have (a late fee): it comes in as before, its row too.
+    $invoice(28, 'Unpaid', 10, [10]);
+    $row(28, 'invoice_billing_adjustment_debit', 0, 2, 21, false);
+    $target = whmcsMoneyTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    whmcsServicesAll($source, $target);
+    whmcsMoneyAll($source, $target);
+
+    $lines = fn (int $id): array => $target->fetchAllAssociative('SELECT title, price, unit FROM invoice_item WHERE invoice_id = ? ORDER BY id', [$id]);
+    $money = fn (int $id): array => $target->fetchAssociative('SELECT status, base_income, base_refund, refund FROM invoice WHERE id = ?', [$id]);
+    expect($lines(20))->toBe([['title' => 'Licence', 'price' => 10.0, 'unit' => null], ['title' => Money::CREDIT_TITLE, 'price' => -10.0, 'unit' => null]])
+        ->and($money(20))->toBe(['status' => 'paid', 'base_income' => 0.0, 'base_refund' => null, 'refund' => null])
+        ->and($lines(21))->toBe([['title' => 'Licence', 'price' => 13.6, 'unit' => null]])
+        ->and($money(21))->toBe(['status' => 'paid', 'base_income' => 13.6, 'base_refund' => null, 'refund' => null])
+        ->and($lines(22))->toBe([['title' => 'Licence', 'price' => 7.4, 'unit' => null], ['title' => Money::CREDIT_TITLE, 'price' => -1.99, 'unit' => null]])
+        ->and($lines(23))->toBe([['title' => 'Licence', 'price' => 5.0, 'unit' => null]])
+        ->and($money(23)['status'])->toBe('canceled')
+        ->and($lines(24))->toBe([['title' => 'Licence', 'price' => 5.0, 'unit' => null], ['title' => 'Licence', 'price' => 5.0, 'unit' => null], ['title' => 'Adjusted by WHMCS credit note 16', 'price' => -5.0, 'unit' => null]])
+        ->and($money(24))->toBe(['status' => 'paid', 'base_income' => 5.0, 'base_refund' => null, 'refund' => null])
+        ->and($money(25))->toBe(['status' => 'refunded', 'base_income' => 45.0, 'base_refund' => 45.0, 'refund' => 45.0])
+        ->and($lines(26))->toBe([['title' => 'Licence', 'price' => 100.0, 'unit' => null], ['title' => Money::CREDIT_TITLE, 'price' => -120.0, 'unit' => null]])
+        ->and($money(26)['base_income'])->toBe(0.0)
+        ->and($lines(27))->toBe([['title' => 'Licence', 'price' => 100.0, 'unit' => null]])
+        ->and($money(27))->toBe(['status' => 'paid', 'base_income' => 100.0, 'base_refund' => null, 'refund' => null])
+        ->and($money(29))->toBe($money(27))
+        // Only the refund's note and the late fee's are documents; only gateway money (and the late fee's row) are transactions.
+        ->and($target->fetchFirstColumn("SELECT notes FROM invoice WHERE notes LIKE '%note #__ from WHMCS%' ORDER BY id"))->toBe(['Credit note #17 from WHMCS.', 'Debit note #21 from WHMCS.'])
+        ->and($target->fetchAllAssociative('SELECT invoice_id, amount, type FROM "transaction" WHERE invoice_id >= 20 ORDER BY id'))->toBe([
+            ['invoice_id' => 21, 'amount' => '13.60', 'type' => 'payment'],
+            ['invoice_id' => 24, 'amount' => '5.00', 'type' => 'payment'],
+            ['invoice_id' => 25, 'amount' => '45.00', 'type' => 'payment'],
+            ['invoice_id' => 25, 'amount' => '45.00', 'type' => 'refund'],
+            ['invoice_id' => 27, 'amount' => '110.00', 'type' => 'payment'],
+            ['invoice_id' => 29, 'amount' => '110.00', 'type' => 'payment'],
+            ['invoice_id' => 28, 'amount' => '2.00', 'type' => 'refund'],
+        ]);
 });
 
 test('WHMCS invoice numbers split into series and number', function (): void {
