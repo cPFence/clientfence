@@ -103,7 +103,8 @@ class ActivityClientEmailRepository extends EntityRepository
     {
         $email = $this->find($id);
         if (!$email instanceof ActivityClientEmail) {
-            throw new \ClientFence\InformationException('Email not found');
+            // ClientFence core patch: staff may follow an old link after the email or its client was deleted.
+            throw new \ClientFence\InformationException('Email not found', [], 404);
         }
 
         return $email;
