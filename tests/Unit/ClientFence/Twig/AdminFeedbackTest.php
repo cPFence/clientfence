@@ -16,4 +16,5 @@ test('bulk actions supply the translated labels for their results', function (st
 })->with([
     'invoice counts' => ['Invoice/templates/admin/mod_invoice_index', ['processed' => 'Processed']],
     'tickets and senders' => ['Support/templates/admin/mod_support_tickets_bulk', ['tickets' => 'Tickets', 'blocked' => 'Blocked senders']],
+    'renewals' => ['Client/templates/admin/mod_client_manage', ['invoices' => 'Invoices', 'services' => 'Services', 'skipped' => 'Skipped']],
 ]);

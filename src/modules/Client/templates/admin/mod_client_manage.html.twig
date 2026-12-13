@@ -793,7 +793,9 @@
                         data-bf-invoice-confirm="{{ 'Issue invoices'|trans }}"
                         data-bf-cancel="{{ 'Cancel'|trans }}"
                         data-bf-deleted="{{ 'Deleted.'|trans }}"
-                        data-bf-services="{{ 'Services'|trans }}">
+                        data-bf-invoices="{{ 'Invoices'|trans }}"
+                        data-bf-services="{{ 'Services'|trans }}"
+                        data-bf-skipped="{{ 'Skipped'|trans }}">
                         <span class="bf-bulk-label">{{ 'With Selected:'|trans }}</span>
                         {% if can_manage_invoices %}
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="invoice" data-bf-bulk-call="invoice/batch_renewal_invoice" data-bf-bulk-ask="Invoice">{{ 'Invoice Selected Items'|trans }}</button>

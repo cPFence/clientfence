@@ -1161,9 +1161,11 @@ if (document.querySelector('[data-bf-bulk]')) {
       return;
     }
     // The page reloads and says what the call did (a deletion true, pin, unpin and close how many changed, Block
-    // Sender & Delete the senders newly blocked). A call that skips some (the invoice list's) lists them and what was done first.
+    // Sender & Delete the senders newly blocked). A call that skips some (the invoice list's, the services' renewal
+    // invoices) lists them and what was done first.
     const post = (call) => window.ClientFence.api.admin.post(call, { ids }, (result) => {
       const count = (label, n) => `${label}: ${n}`;
+      const numbers = (list) => list.map((id) => `#${id}`).join(', ');
       if (result === true) {
         reloadWith(`${bar.dataset.bfDeleted} ${count(bar.dataset.bfTickets || bar.dataset.bfServices, ids.length)}`);
         return;
@@ -1179,8 +1181,16 @@ if (document.querySelector('[data-bf-bulk]')) {
       const content = document.createElement('div');
       const title = document.createElement('span');
       if (Array.isArray(result?.invoice_ids)) {
-        window.location.reload();
-        return;
+        const invoices = result.invoice_ids;
+        const skipped = result.skipped_order_ids || [];
+        const made = invoices.length ? count(bar.dataset.bfInvoices, numbers(invoices)) : '';
+        if (!skipped.length) {
+          reloadWith(made, 'success');
+          return;
+        }
+        if (made) content.appendChild(document.createElement('p')).textContent = made;
+        content.appendChild(document.createElement('p')).textContent = count(bar.dataset.bfSkipped, `${bar.dataset.bfServices} ${numbers(skipped)}`);
+        title.textContent = button.textContent.trim();
       } else {
         const done = result?.done || [];
         const skipped = Object.entries(result?.skipped || {});
