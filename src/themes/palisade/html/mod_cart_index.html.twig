@@ -45,9 +45,11 @@
     {% set back = 'cart' %}
     <script nonce="{{ csp_nonce }}" type="application/json" data-bf-cart-data>{{ {
         urls: { invoice: 'invoice'|url, banklink: 'invoice/banklink'|url, service: 'order/service/manage'|url },
+        tax: tax,
         texts: {
             remove: 'Remove :item from your cart?'|trans,
             failed: 'The order could not be placed: :error'|trans,
+            totalChanged: 'The total is now :amount. Check the summary, then select the button again.'|trans,
         },
     }|json_encode|raw }}</script>
 
@@ -108,7 +110,7 @@
                 <section class="card bf-card bf-section" aria-labelledby="bf-h-pay">
                     <h2 id="bf-h-pay">{{ 'Payment method'|trans }}</h2>
                     {% if methods %}
-                        {{ include('partials/pay_methods.html.twig', { methods: methods, context: 'checkout', amount: due, currency: cur.code }) }}
+                        {{ include('partials/pay_methods.html.twig', { methods: methods, context: 'checkout', amount: due, currency: cur.code, selected: request.gateway is iterable ? '' : request.gateway|default('') }) }}
                     {% else %}
                         <p class="mb-0 bf-hint">{{ 'These products cannot be paid with the same payment method. Please order them separately.'|trans }}</p>
                     {% endif %}

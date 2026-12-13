@@ -21,6 +21,7 @@ ClientFence Pro 1.0.23 remains the current version. See the [Pro plans](https://
 ### Fixed
 
 - **Top 10 Clients by Income** and **Monthly Transactions** now deduct refunds recorded manually. Refunds to account credit leave income unchanged.
+- When you enter your country at domain checkout, the cart keeps your selected payment method if it’s still available.
 - Code blocks enclosed in triple backticks now work when typed or pasted on a phone.
 - The WHMCS 9 importer now records credit used to pay an invoice as **Credit applied**. This prevents duplicate income and incorrect refunds.
 - The admin order page now shows the domain’s next renewal amount, including applicable discounts. ([#140](https://github.com/cPFence/clientfence/issues/140))

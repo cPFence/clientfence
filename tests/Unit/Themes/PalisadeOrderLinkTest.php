@@ -36,8 +36,9 @@ final class PalisadeOrderLinkGuestStub
  * @param string               $type   the product type: a domain product has its own order form, configured on the page and paid on the cart page
  * @param array<string, mixed> $config the product's public config
  * @param array<string, mixed>|null $client the signed-in client's API answers (null: a guest)
+ * @param list<array<string, mixed>> $methods the cart's available payment methods
  */
-function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false): string
+function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = []): string
 {
     $loader = new ChainLoader([
         new ArrayLoader([
@@ -46,7 +47,6 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
             'mod_product_options_form.html.twig' => '',
             'mod_order_addons.html.twig' => '',
             'mod_servicedomain_order_form.html.twig' => '',
-            'partials/pay_methods.html.twig' => '',
         ]),
         new FilesystemLoader(PATH_THEMES . '/palisade/html'),
         new FilesystemLoader([PATH_MODS . '/Servicehosting/templates/client', PATH_MODS . '/Servicedomain/templates/client']),
@@ -85,7 +85,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
             'cart_get' => $cart ?? ['promocode' => null, 'subtotal' => 0, 'discount' => 0, 'total' => 0, 'items' => [
                 ['id' => 1, 'product_id' => 7, 'title' => 'Trial', 'type' => 'hosting', 'period' => '1Y', 'quantity' => 1, 'setup_price' => 0, 'discount_setup' => 0, 'total' => 0, 'discount_price' => 0],
             ]],
-            'invoice_payment_methods' => [],
+            'invoice_payment_methods' => $methods,
             'client_required' => [],
             'client_custom_fields' => [],
         ]),
@@ -282,5 +282,26 @@ test('a signed-in client is asked only the registrant details the profile lacks,
     expect($page([$hosting], ['postcode']))->toBe('')
         ->and($page([['id' => 2, 'action' => 'register'] + $line], []))->toBe('')
         ->and((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/cart.js'))
-        ->toContain("await api('client', 'profile/update', Object.fromEntries(registrant.map((input) => [input.name, input.value.trim()])));");
+        ->toContain("await api('client', 'profile/update', saved);");
+});
+
+test('the domain cart restores the chosen payment method after a country changes the tax', function (): void {
+    $cart = ['promocode' => null, 'subtotal' => 10, 'discount' => 0, 'total' => 10, 'items' => [
+        ['id' => 1, 'title' => 'mine.com', 'type' => 'domain', 'action' => 'register', 'period' => '1Y', 'quantity' => 1, 'setup_price' => 0, 'total' => 10, 'discount_price' => 0],
+    ]];
+    $client = [
+        'profile_get' => ['first_name' => 'Ann', 'last_name' => 'Lee', 'country' => 'DE', 'currency' => 'USD'],
+        'clientfence_tax' => ['name' => 'VAT', 'rate' => 20],
+        'client_balance_get_total' => 0,
+        'cart_registrant_missing' => [],
+    ];
+    $method = ['converts' => false, 'quote' => null, 'tone' => 'blue'];
+    $methods = [
+        ['id' => 12, 'title' => 'PayPal', 'code' => 'PayPalEmail', 'manual' => false, 'mark' => 'PP'] + $method,
+        ['id' => 23, 'title' => 'Bank transfer', 'code' => 'Banklink', 'manual' => true, 'mark' => 'BT'] + $method,
+    ];
+    $html = renderPalisadeOrderLink('mod_cart_index.html.twig', ['gateway' => '23'], cart: $cart, client: $client, methods: $methods);
+
+    expect($html)->toContain('name="gateway_id" value="23" checked')
+        ->not->toContain('name="gateway_id" value="12" checked');
 });

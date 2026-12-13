@@ -39,15 +39,22 @@ export default function initCart(root) {
   const labels = JSON.parse(payButton?.dataset.labels || '{}');
   const dueOut = root.querySelector('[data-bf-cart-due]');
   const dues = JSON.parse(dueOut?.dataset.dues || '{}');
-  root.querySelector('[data-bf-pay-list]')?.addEventListener('change', (event) => {
-    const key = `m${event.target.value}`;
+  const showMethod = (id) => {
+    const key = `m${id}`;
     if (labels[key]) {
       payButton.textContent = labels[key];
     }
     if (dues[key]) {
       dueOut.textContent = dues[key];
     }
-  });
+  };
+  root.querySelector('[data-bf-pay-list]')?.addEventListener('change', (event) => showMethod(event.target.value));
+  // Back after a new country changed the tax (below): the chosen method, if still offered, and the new total.
+  if (dueOut && new URLSearchParams(window.location.search).has('gateway')) {
+    window.history.replaceState(null, '', window.location.pathname);
+    showMethod(root.querySelector('[data-bf-pay-list] input:checked')?.value);
+    ClientFence.message(fill(t.totalChanged, { amount: dueOut.textContent }), 'info');
+  }
   checkout?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const pay = checkout.querySelector('[data-bf-cart-pay]');
@@ -62,11 +69,16 @@ export default function initCart(root) {
     pay.disabled = true;
     try {
       if (registrant.length) {
-        await api('client', 'profile/update', Object.fromEntries(registrant.map((input) => [input.name, input.value.trim()])));
-        // A new country can change the tax: the page shows the new total (as after a promo code), then Pay again.
-        if (registrant.some((input) => input.name === 'country')) {
-          window.location.reload();
-          return;
+        const saved = Object.fromEntries(registrant.map((input) => [input.name, input.value.trim()]));
+        await api('client', 'profile/update', saved);
+        // A new country can change the tax (as checkout.js compares it): the page then shows the new total and fees, then Pay again.
+        if ('country' in saved) {
+          const tax = await api('client', 'clientfence/tax');
+          // The rate matters even with inclusive prices: taxable gateway fees still add it.
+          if (tax.rate !== data.tax.rate || tax.deduct !== data.tax.deduct) {
+            window.location.assign(`${window.location.pathname}?${new URLSearchParams({ gateway: method?.value ?? '' })}`);
+            return;
+          }
         }
       }
       const result = await api('client', 'cart/checkout', method ? { gateway_id: method.value } : {});
