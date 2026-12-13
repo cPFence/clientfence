@@ -150,7 +150,17 @@ class ClientRepository extends EntityRepository
                     ->setParameter('search_id', $search);
             } else {
                 $search = '%' . $search . '%';
-                $qb->andWhere("(c.company LIKE :search OR c.firstName LIKE :search OR c.lastName LIKE :search OR c.email LIKE :search OR CONCAT(CONCAT(c.firstName, ' '), c.lastName) LIKE :search)")
+                // ClientFence core patch (CF-478): account owners already match on their own client records.
+                $userClients = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+                    "SELECT DISTINCT a.client_id FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE u.own_client_id IS NULL AND (u.email LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)",
+                    [$search, $search],
+                );
+                $condition = "c.company LIKE :search OR c.firstName LIKE :search OR c.lastName LIKE :search OR c.email LIKE :search OR CONCAT(CONCAT(c.firstName, ' '), c.lastName) LIKE :search";
+                if ($userClients !== []) {
+                    $condition .= ' OR c.id IN (:user_clients)';
+                    $qb->setParameter('user_clients', $userClients, ArrayParameterType::INTEGER);
+                }
+                $qb->andWhere('(' . $condition . ')')
                     ->setParameter('search', $search);
             }
         }

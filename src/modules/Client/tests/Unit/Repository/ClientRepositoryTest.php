@@ -29,7 +29,7 @@ test('builds a Doctrine client search with the legacy filters', function (): voi
     $repository = Mockery::mock(ClientRepository::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $repository->shouldReceive('createQueryBuilder')->once()->with('c')->andReturn($queryBuilder);
     // ClientFence: the group filter finds every client in the group (Client/Groups.php).
-    $repository->shouldReceive('getEntityManager->getConnection->fetchFirstColumn')->once()->andReturn([7, 8]);
+    $repository->shouldReceive('getEntityManager->getConnection->fetchFirstColumn')->twice()->andReturn([7, 8], []);
 
     $result = $repository->getSearchQueryBuilder([
         'id' => '7',
@@ -56,6 +56,23 @@ test('builds a Doctrine client search with the legacy filters', function (): voi
         ->and($parameters['name'])->toBe('%Ada%')
         ->and($parameters['search'])->toBe('%Lovelace%')
         ->and($parameters['created_from'])->toBeInstanceOf(DateTimeImmutable::class);
+});
+
+test('finds client accounts by authorized user email or full name', function (): void {
+    $queryBuilder = Mockery::mock(QueryBuilder::class);
+    $queryBuilder->shouldReceive('andWhere')->once()->with("(c.company LIKE :search OR c.firstName LIKE :search OR c.lastName LIKE :search OR c.email LIKE :search OR CONCAT(CONCAT(c.firstName, ' '), c.lastName) LIKE :search OR c.id IN (:user_clients))")->andReturn($queryBuilder);
+    $queryBuilder->shouldReceive('setParameter')->once()->with('user_clients', [12], ArrayParameterType::INTEGER)->andReturn($queryBuilder);
+    $queryBuilder->shouldReceive('setParameter')->once()->with('search', '%jane@example.com%')->andReturn($queryBuilder);
+    $queryBuilder->shouldReceive('orderBy')->once()->andReturn($queryBuilder);
+
+    $repository = Mockery::mock(ClientRepository::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $repository->shouldReceive('createQueryBuilder')->once()->with('c')->andReturn($queryBuilder);
+    $repository->shouldReceive('getEntityManager->getConnection->fetchFirstColumn')->once()->with(
+        "SELECT DISTINCT a.client_id FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE u.own_client_id IS NULL AND (u.email LIKE ? OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?)",
+        ['%jane@example.com%', '%jane@example.com%'],
+    )->andReturn([12]);
+
+    expect($repository->getSearchQueryBuilder(['search' => 'jane@example.com']))->toBe($queryBuilder);
 });
 
 test('uses exact id matching for a numeric smart search', function (): void {
