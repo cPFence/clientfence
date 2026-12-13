@@ -87,6 +87,22 @@ test('Servicednshosting provider sends the expected zone and record requests and
     expect($requests)->toBe([]);
 })->with('DNS providers');
 
+test('Servicednshosting ClouDNS sends only the selected API sub-user identifier', function (string $type, string $id, string $key): void {
+    $sent = [];
+    $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {
+        parse_str($options['body'], $sent);
+
+        return new MockResponse('{"status":"Success"}');
+    });
+    $provider = new ClouDNS($http, ['auth_type' => $type, 'auth_id' => $id, 'password' => 'test-token']);
+    $provider->createZone('example.com');
+
+    expect($sent)->toEqual(['zone-type' => 'master', 'domain-name' => 'example.com', $key => $id, 'auth-password' => 'test-token']);
+})->with([
+    ['sub_id', '34', 'sub-auth-id'],
+    ['sub_user', 'dns-sub', 'sub-auth-user'],
+]);
+
 test('Servicednshosting sends a long TXT value as 255-byte strings and reads several strings as one value', function (): void {
     $sent = null;
     $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {

@@ -127,9 +127,15 @@ final class ClouDNS extends Provider
 
     private function call(string $endpoint, string $domain, array $params = []): mixed
     {
+        $authKey = match ($this->config['auth_type'] ?? 'main') {
+            'sub_id' => 'sub-auth-id',
+            'sub_user' => 'sub-auth-user',
+            default => 'auth-id',
+        };
+
         return $this->request('POST', self::BASE . $endpoint . '.json', ['body' => $params + [
             'domain-name' => $domain,
-            'auth-id' => $this->config['auth_id'],
+            $authKey => $this->config['auth_id'],
             'auth-password' => $this->config['password'],
         ]], 200);
     }
