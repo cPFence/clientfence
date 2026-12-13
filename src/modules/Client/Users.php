@@ -40,6 +40,14 @@ use ClientFence\Security\AuthenticationRequiredException;
  * existing user accept with the user's password. A user keeps a name and password on
  * /profile. Tickets and replies a user writes record the user
  * (support_ticket_author), so the owner and staff see who wrote them.
+ *
+ * An account owner's own sign-in can be a user of other accounts too (CF-474, as in WHMCS): the
+ * owner accepts the invitation with the account's password, and the account's proxy user
+ * (client_user.own_client_id, made once by proxyFor(); its email a placeholder, its password one
+ * nobody knows) gets the links. Signed in to their own account, the owner switches to the others
+ * (switchTo()) and acts there as the proxy user, with that account's permissions; switching back
+ * gives the owner's session again. The sign-in, its two-factor, passkeys and Google link stay the
+ * account's own (loginOf()); lists show the account's email and name.
  */
 final class Users
 {
@@ -265,10 +273,12 @@ final class Users
         }
         try {
             $row = $di['em']->getConnection()->fetchAssociative(
-                'SELECT u.email, u.first_name, u.last_name, u.status, u.session_version, l.owner, l.permissions
+                'SELECT COALESCE(o.email, u.email) AS email, COALESCE(o.first_name, u.first_name) AS first_name, COALESCE(o.last_name, u.last_name) AS last_name,
+                    u.status, u.session_version, u.own_client_id, l.owner, l.permissions
                  FROM client_user u
                  JOIN client_user_account l ON l.user_id = u.id AND l.client_id = ?
                  JOIN client c ON c.id = l.client_id AND c.status IN (?, ?)
+                 LEFT JOIN client o ON o.id = u.own_client_id
                  WHERE u.id = ?',
                 [$clientId, ...\Model_Client::OPEN, $userId]
             );
@@ -287,7 +297,48 @@ final class Users
             'email' => (string) $row['email'],
             'first_name' => (string) $row['first_name'],
             'last_name' => (string) $row['last_name'],
+            // A proxy user's own client account (CF-474), else null.
+            'own' => isset($row['own_client_id']) ? (int) $row['own_client_id'] : null,
         ];
+    }
+
+    /**
+     * The login that signs in for a session (['client', id] or ['user', id]): $user is null for the owner; a proxy
+     * user's ('own') is its own client account's sign-in.
+     */
+    public static function loginOf(?array $user, int $clientId): array
+    {
+        if ($user === null) {
+            return ['client', $clientId];
+        }
+
+        return isset($user['own']) ? ['client', (int) $user['own']] : ['user', (int) $user['user_id']];
+    }
+
+    /**
+     * Client $clientId's proxy user (CF-474), made once: the owner's own sign-in where it is a user of other accounts.
+     */
+    public static function proxyFor(\Doctrine\DBAL\Connection $db, int $clientId): int
+    {
+        $id = $db->fetchOne('SELECT id FROM client_user WHERE own_client_id = ?', [$clientId]);
+        if ($id !== false) {
+            return (int) $id;
+        }
+        $now = date('Y-m-d H:i:s');
+        $db->insert('client_user', [
+            // .invalid never receives mail; the password is one nobody knows: the proxy never signs in itself.
+            'email' => 'owner-' . $clientId . '@clientfence.invalid',
+            'first_name' => '',
+            'last_name' => '',
+            'pass' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+            'status' => 'active',
+            'session_version' => 1,
+            'own_client_id' => $clientId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return (int) $db->lastInsertId();
     }
 
     /**
@@ -299,7 +350,7 @@ final class Users
     {
         try {
             $user = $di['em']->getConnection()->fetchAssociative(
-                'SELECT id, pass, status, session_version FROM client_user WHERE email = ?',
+                'SELECT id, pass, status, session_version FROM client_user WHERE email = ? AND own_client_id IS NULL',
                 [$email]
             );
         } catch (\Throwable) {
@@ -409,13 +460,34 @@ final class Users
     }
 
     /**
-     * Moves the signed-in user to another account the user is linked to.
+     * Moves the signed-in user to another account the user is linked to. An account owner whose sign-in was
+     * added to other accounts moves there as the account's proxy user, and back to the own account as the owner.
      */
     public static function switchTo(\Pimple\Container $di, int $clientId): void
     {
         $context = self::context($di);
+        $session = $di['session'];
         if ($context === null) {
-            throw new InformationException('Only authorized users can switch accounts.', null, 403);
+            $own = (int) $session->get('client_id');
+            $proxy = $di['em']->getConnection()->fetchOne('SELECT id FROM client_user WHERE own_client_id = ?', [$own]);
+            if ($proxy === false) {
+                throw new InformationException('Only authorized users can switch accounts.', null, 403);
+            }
+            $context = ['user_id' => (int) $proxy, 'own' => $own];
+        } elseif ($clientId === $context['own']) {
+            // As at sign-in: a passkey-only owner of an account that requires two-factor needs the passkey sign-in.
+            TwoFactor::refusePasswordOnly($di, $clientId, 'client', $clientId);
+            if (!\ClientFence\Site::admitsClient($di, $clientId, 'switch')) {
+                throw new InformationException('Account not found.', null, 404);
+            }
+            // The owner's session again; the new session id follows the owner's sign-in (SignInHistory::moved()).
+            $session->set('client_id', $clientId);
+            $session->delete(self::SESSION);
+            $session->regenerateId();
+            self::startSession($di, null);
+            TwoFactor::checkRequired($di, $clientId, null);
+
+            return;
         }
         $version = $di['em']->getConnection()->fetchOne(
             'SELECT u.session_version FROM client_user u
@@ -427,15 +499,14 @@ final class Users
         if ($version === false) {
             throw new InformationException('Account not found.', null, 404);
         }
-        TwoFactor::refusePasswordOnly($di, $clientId, 'user', (int) $context['user_id']);
+        TwoFactor::refusePasswordOnly($di, $clientId, ...self::loginOf($context, $clientId));
         // A site module may refuse that account on this site (ClientFence\Site::admitsClient()).
         if (!\ClientFence\Site::admitsClient($di, $clientId, 'switch')) {
             throw new InformationException('Account not found.', null, 404);
         }
-        $session = $di['session'];
         $session->regenerateId();
         $session->set('client_id', $clientId);
-        $user = ['user_id' => $context['user_id'], 'client_id' => $clientId, 'version' => (int) $version];
+        $user = ['user_id' => $context['user_id'], 'client_id' => $clientId, 'version' => (int) $version, 'own' => $context['own']];
         self::startSession($di, $user, 'switched to this account');
         // The other account may require two-factor sign-in (Client settings, Sign-in tab).
         TwoFactor::checkRequired($di, $clientId, $user);
@@ -451,16 +522,7 @@ final class Users
         if ($context === null) {
             return null;
         }
-        $accounts = $di['em']->getConnection()->fetchAllAssociative(
-            'SELECT c.id, c.first_name, c.last_name, c.company FROM client_user_account l
-             JOIN client c ON c.id = l.client_id AND c.status IN (?, ?)
-             WHERE l.user_id = ? ORDER BY c.company, c.first_name, c.last_name, c.id',
-            [...\Model_Client::OPEN, $context['user_id']]
-        );
-        // Only the accounts this site lets in can be switched to here (switchTo()); the others are used on their own site.
-        $accounts = array_filter($accounts, static fn (array $c): bool => (int) $c['id'] === $context['client_id'] || \ClientFence\Site::admitsClient($di, (int) $c['id'], 'choose'));
-        $name = static fn (array $c): string => trim((string) $c['company']) !== '' ? trim((string) $c['company']) : trim($c['first_name'] . ' ' . $c['last_name']);
-        $list = array_map(static fn (array $c): array => ['id' => (int) $c['id'], 'name' => $name($c), 'current' => (int) $c['id'] === $context['client_id']], $accounts);
+        $list = self::switchList($di, $context['user_id'], $context['own'] ?? 0, $context['client_id']);
         $current = array_values(array_filter($list, static fn (array $a): bool => $a['current']))[0] ?? ['id' => $context['client_id'], 'name' => ''];
 
         return [
@@ -469,7 +531,41 @@ final class Users
             'owner' => $context['owner'],
             'permissions' => $context['owner'] ? self::PERMISSIONS : $context['permissions'],
             'accounts' => $list,
+            // A proxy user (CF-474): the sign-in and its profile are the own account's.
+            'own' => $context['own'],
         ];
+    }
+
+    /**
+     * An owner session's Switch account list (CF-474): the own account and the accounts its sign-in was added to,
+     * or [] when there are none.
+     */
+    public static function ownAccounts(\Pimple\Container $di): array
+    {
+        // The owner's own list: a user of the account (an owner link too) never sees the owner's other accounts.
+        if (self::context($di) !== null) {
+            return [];
+        }
+        $own = (int) $di['session']->get('client_id');
+        $proxy = $di['em']->getConnection()->fetchOne('SELECT id FROM client_user WHERE own_client_id = ? AND status = ?', [$own, 'active']);
+
+        return $proxy === false ? [] : self::switchList($di, (int) $proxy, $own, $own);
+    }
+
+    /** The accounts user $userId can switch to on this site (and its own account $own, 0 for none); $current is marked. */
+    private static function switchList(\Pimple\Container $di, int $userId, int $own, int $current): array
+    {
+        $accounts = $di['em']->getConnection()->fetchAllAssociative(
+            'SELECT c.id, c.first_name, c.last_name, c.company FROM client c
+             WHERE c.status IN (?, ?) AND (c.id = ? OR c.id IN (SELECT l.client_id FROM client_user_account l WHERE l.user_id = ?))
+             ORDER BY c.company, c.first_name, c.last_name, c.id',
+            [...\Model_Client::OPEN, $own, $userId]
+        );
+        // Only the accounts this site lets in can be switched to here (switchTo()); the others are used on their own site.
+        $accounts = array_filter($accounts, static fn (array $c): bool => (int) $c['id'] === $current || \ClientFence\Site::admitsClient($di, (int) $c['id'], 'choose'));
+        $name = static fn (array $c): string => trim((string) $c['company']) !== '' ? trim((string) $c['company']) : trim($c['first_name'] . ' ' . $c['last_name']);
+
+        return array_values(array_map(static fn (array $c): array => ['id' => (int) $c['id'], 'name' => $name($c), 'current' => (int) $c['id'] === $current], $accounts));
     }
 
     /**
@@ -629,7 +725,7 @@ final class Users
             // The user's language, else that of the first account they were added to (their emails go out in it).
             $user = $db->fetchAssociative(
                 'SELECT u.id, u.email, u.first_name, u.last_name, COALESCE(u.lang, (SELECT c.lang FROM client_user_account l JOIN client c ON c.id = l.client_id WHERE l.user_id = u.id ORDER BY l.id LIMIT 1)) AS lang
-                 FROM client_user u WHERE u.email = ? AND u.status = ?',
+                 FROM client_user u WHERE u.email = ? AND u.status = ? AND u.own_client_id IS NULL',
                 [$email, 'active']
             );
         } catch (\Throwable) {
@@ -652,7 +748,7 @@ final class Users
         $db = $di['em']->getConnection();
         $user = $db->fetchAssociative(
             'SELECT u.id, u.email, u.first_name, u.last_name, u.status, COALESCE(u.lang, c.lang) AS lang FROM client_user u
-             JOIN client_user_account l ON l.user_id = u.id AND l.client_id = ? JOIN client c ON c.id = l.client_id WHERE u.id = ?',
+             JOIN client_user_account l ON l.user_id = u.id AND l.client_id = ? JOIN client c ON c.id = l.client_id WHERE u.id = ? AND u.own_client_id IS NULL',
             [$clientId, $userId]
         );
         if ($user === false) {
@@ -854,7 +950,7 @@ final class Users
         if (strcasecmp($email, (string) $client['email']) === 0) {
             throw new InformationException('This is the account\'s own email.');
         }
-        if ($db->fetchOne('SELECT l.id FROM client_user_account l JOIN client_user u ON u.id = l.user_id WHERE l.client_id = ? AND u.email = ?', [$clientId, $email]) !== false) {
+        if ($db->fetchOne('SELECT l.id FROM client_user_account l JOIN client_user u ON u.id = l.user_id LEFT JOIN client o ON o.id = u.own_client_id WHERE l.client_id = ? AND COALESCE(o.email, u.email) = ?', [$clientId, $email]) !== false) {
             throw new InformationException('This user already has access to the account.');
         }
         self::checkInviteRate($db, $clientId);
@@ -1041,7 +1137,8 @@ final class Users
 
     /**
      * What the invitation page shows, or null for a link that is not valid (any more):
-     * {email, account, existing: the email already has a user, taken: a client signs in with it}.
+     * {email, account, existing: the email already has a user or signs in to a client account here (CF-474),
+     * own_login: it is that client account's sign-in, taken: a client account elsewhere signs in with it}.
      */
     public static function inviteView(\Pimple\Container $di, string $token): ?array
     {
@@ -1051,18 +1148,24 @@ final class Users
         }
         $db = $di['em']->getConnection();
 
+        $user = $db->fetchOne('SELECT id FROM client_user WHERE email = ?', [$invite['email']]) !== false;
+        $own = !$user && $di['mod_service']('client')->accountForSignIn((string) $invite['email']) !== null;
+
         return [
             'email' => (string) $invite['email'],
             'account' => self::accountName($invite),
-            'existing' => $db->fetchOne('SELECT id FROM client_user WHERE email = ?', [$invite['email']]) !== false,
+            'existing' => $user || $own,
+            'own_login' => $own,
             'taken' => $db->fetchOne('SELECT id FROM client WHERE email = ?', [$invite['email']]) !== false,
         ];
     }
 
     /**
-     * Accepts an invitation: an existing user confirms with the user's password; a new email
-     * gets a user with `first_name`, `last_name` and `password` (`password_confirm`). Returns
-     * the session to start ({user_id, client_id, version}).
+     * Accepts an invitation: an existing user confirms with the user's password; an account owner
+     * with the account's password (its proxy user gets the access, CF-474; no session: `own` is set
+     * and the owner then signs in as the account, with all its checks); a new email gets a user
+     * with `first_name`, `last_name` and `password` (`password_confirm`). Returns the session to
+     * start ({user_id, client_id, version, own}).
      */
     public static function acceptInvite(\Pimple\Container $di, string $token, array $data, string $ip): array
     {
@@ -1077,6 +1180,8 @@ final class Users
         }
         $db = $di['em']->getConnection();
         $user = $db->fetchAssociative('SELECT id, pass, status FROM client_user WHERE email = ?', [$invite['email']]);
+        // The client account this site signs in with this email (the pool of the site, as the client login).
+        $own = $user === false ? $di['mod_service']('client')->accountForSignIn((string) $invite['email']) : null;
         $now = date('Y-m-d H:i:s');
         [$userId, $first] = [0, ''];
         if ($user !== false) {
@@ -1085,6 +1190,13 @@ final class Users
                 throw new InformationException('Please check your login details.', [], 401);
             }
             $userId = (int) $user['id'];
+        } elseif ($own !== null) {
+            $di['rate_limiter']->consumeOrThrow('api_login', $ip);
+            $client = is_string($data['password'] ?? null) ? $di['mod_service']('client')->authorizeClient((string) $invite['email'], $data['password']) : null;
+            if ($client === null || (int) $client->getId() === (int) $invite['client_id']) {
+                throw new InformationException('Please check your login details.', [], 401);
+            }
+            $own = (int) $client->getId();
         } else {
             if ($db->fetchOne('SELECT id FROM client WHERE email = ?', [$invite['email']]) !== false) {
                 throw new InformationException('This email already signs in to a client account. Ask the account owner to invite another address.');
@@ -1101,7 +1213,9 @@ final class Users
         if (($user === false || !TwoFactor::isOn($di, 'user', (int) $user['id'])) && !\ClientFence\Site::admitsClient($di, (int) $invite['client_id'], 'sign-in')) {
             throw new InformationException('Please check your login details.', [], 401);
         }
-        if ($user === false) {
+        if ($own !== null) {
+            $userId = self::proxyFor($db, $own);
+        } elseif ($user === false) {
             $db->insert('client_user', [
                 'email' => (string) $invite['email'],
                 'first_name' => $first,
@@ -1127,9 +1241,9 @@ final class Users
         $db->delete('client_user_invite', ['id' => (int) $invite['id']]);
         self::forget();
         $di['logger']->info('Authorized user #%s accepted an invitation to client #%s', $userId, $invite['client_id']);
-        self::activity($di, [(int) $invite['client_id']], sprintf('%s accepted the invitation and is now an authorized user (%s)', $invite['email'], $user !== false ? 'existing user' : 'new user'));
+        self::activity($di, [(int) $invite['client_id']], sprintf('%s accepted the invitation and is now an authorized user (%s)', $invite['email'], $own !== null ? 'with the sign-in of client #' . $own : ($user !== false ? 'existing user' : 'new user')));
 
-        return ['user_id' => $userId, 'client_id' => (int) $invite['client_id'], 'version' => (int) $db->fetchOne('SELECT session_version FROM client_user WHERE id = ?', [$userId])];
+        return ['user_id' => $userId, 'client_id' => (int) $invite['client_id'], 'version' => (int) $db->fetchOne('SELECT session_version FROM client_user WHERE id = ?', [$userId]), 'own' => $own];
     }
 
     /**
@@ -1194,9 +1308,10 @@ final class Users
     public static function listFor(\Pimple\Container $di, int $clientId): array
     {
         $rows = $di['em']->getConnection()->fetchAllAssociative(
-            'SELECT u.id, u.email, u.first_name, u.last_name, u.status, u.last_login_at, l.owner, l.permissions, l.last_login_at AS account_login_at, l.created_at
-             FROM client_user_account l JOIN client_user u ON u.id = l.user_id
-             WHERE l.client_id = ? ORDER BY u.email',
+            'SELECT u.id, COALESCE(o.email, u.email) AS email, COALESCE(o.first_name, u.first_name) AS first_name, COALESCE(o.last_name, u.last_name) AS last_name,
+                u.status, u.last_login_at, u.own_client_id, l.owner, l.permissions, l.last_login_at AS account_login_at, l.created_at
+             FROM client_user_account l JOIN client_user u ON u.id = l.user_id LEFT JOIN client o ON o.id = u.own_client_id
+             WHERE l.client_id = ? ORDER BY email',
             [$clientId]
         );
 
@@ -1213,12 +1328,15 @@ final class Users
             'twofactor' => TwoFactor::isOn($di, 'user', (int) $r['id']),
             'passkeys' => Passkeys::count($di, 'user', (int) $r['id'], allSites: true),
             'google' => Google::linkOf($di, 'user', (int) $r['id']) !== null,
+            // Another client account's own sign-in (CF-474): its password and sign-in are managed on that client.
+            'own_client_id' => isset($r['own_client_id']) ? (int) $r['own_client_id'] : null,
         ], $rows);
     }
 
     /**
      * Gives a user access to a client account. A new email makes a new user (password required);
-     * an existing user's own details and password stay as they are. Returns the user id.
+     * an existing user's own details and password stay as they are. A client account's own email is
+     * refused: its owner gets access by accepting an invitation (CF-474). Returns the user id.
      */
     public static function add(\Pimple\Container $di, int $clientId, array $data): int
     {
@@ -1232,7 +1350,11 @@ final class Users
         $now = date('Y-m-d H:i:s');
         $userId = $db->fetchOne('SELECT id FROM client_user WHERE email = ?', [$email]);
         if ($userId === false) {
-            if ($db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]) !== false) {
+            $account = $db->fetchOne('SELECT id FROM client WHERE email = ?', [$email]);
+            if ((int) $account === $clientId) {
+                throw new InformationException('This is the account\'s own email.');
+            }
+            if ($account !== false) {
                 throw new InformationException('A client account already signs in with this email.');
             }
             $di['validator']->isPasswordStrong($data['password'] ?? '');
@@ -1271,8 +1393,8 @@ final class Users
     {
         $db = $di['em']->getConnection();
         $before = $db->fetchAssociative(
-            'SELECT u.email, u.status, l.owner, l.permissions FROM client_user_account l JOIN client_user u ON u.id = l.user_id
-             WHERE l.user_id = ? AND l.client_id = ?',
+            'SELECT COALESCE(o.email, u.email) AS email, u.status, l.owner, l.permissions FROM client_user_account l JOIN client_user u ON u.id = l.user_id
+             LEFT JOIN client o ON o.id = u.own_client_id WHERE l.user_id = ? AND l.client_id = ?',
             [$userId, $clientId]
         );
         if ($before === false) {
@@ -1347,6 +1469,12 @@ final class Users
             TicketFiles::forgetClient($db, $clientId);
             Contacts::forgetClient($db, $clientId);
             BalanceAlert::forgetClient($db, $clientId);
+            // The client's own sign-in leaves the other accounts it was added to (CF-474).
+            $proxy = $db->fetchOne('SELECT id FROM client_user WHERE own_client_id = ?', [$clientId]);
+            if ($proxy !== false) {
+                $db->delete('client_user_account', ['user_id' => (int) $proxy]);
+                $users[] = $proxy;
+            }
         } catch (\Throwable) {
             // No tables yet: nothing to remove.
             return;
@@ -1426,7 +1554,7 @@ final class Users
 
     public static function userEmail(\Doctrine\DBAL\Connection $db, int $userId): string
     {
-        return (string) $db->fetchOne('SELECT email FROM client_user WHERE id = ?', [$userId]);
+        return (string) $db->fetchOne('SELECT COALESCE(o.email, u.email) FROM client_user u LEFT JOIN client o ON o.id = u.own_client_id WHERE u.id = ?', [$userId]);
     }
 
     /**

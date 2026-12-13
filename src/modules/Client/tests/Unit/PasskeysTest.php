@@ -28,7 +28,7 @@ final class PasskeysTestWorld
         $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
         $db->executeStatement('CREATE TABLE client_passkey (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, subject_id INTEGER NOT NULL, credential_id TEXT NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INTEGER NOT NULL, sign_count INTEGER NOT NULL DEFAULT 0, name TEXT NOT NULL, user_handle TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT, rp_id TEXT)');
         foreach (['client', 'client_user', 'admin'] as $table) {
-            $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, pass TEXT, email TEXT, first_name TEXT, last_name TEXT, lang TEXT)");
+            $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY, pass TEXT, email TEXT, first_name TEXT, last_name TEXT, lang TEXT, own_client_id INTEGER)");
         }
         $db->executeStatement('CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER)');
         $db->insert('client_user_account', ['user_id' => 8, 'client_id' => 7]);

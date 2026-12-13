@@ -101,7 +101,8 @@ final class TicketBulk
             $hasAuthors = false;
         }
         $user = $hasAuthors
-            ? '(SELECT u.email FROM support_ticket_author a JOIN client_user u ON u.id = a.user_id WHERE a.ticket_id = t.id ORDER BY a.message_id LIMIT 1)'
+            // An account owner's sign-in acting in another account (Client\Users, CF-474) has that owner's email.
+            ? '(SELECT COALESCE(o.email, u.email) FROM support_ticket_author a JOIN client_user u ON u.id = a.user_id LEFT JOIN client o ON o.id = u.own_client_id WHERE a.ticket_id = t.id ORDER BY a.message_id LIMIT 1)'
             : 'NULL';
         // Only when the first message is the user's: a later reply by a user does not make them the sender.
         $first = $hasAuthors

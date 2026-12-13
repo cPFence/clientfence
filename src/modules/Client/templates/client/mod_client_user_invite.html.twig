@@ -1,6 +1,8 @@
 {# ClientFence, invitation (/invite/<token>, Users.php): a new user chooses a name and
    password; an existing user accepts with the user's password. Either way the user is signed in
-   to the account. token is null when the link is not valid (any more). #}
+   to the account. An account owner accepts with the account's password and then signs in on the
+   sign-in page (CF-474): the account is then in Switch account. token is null when the link is not
+   valid (any more). #}
 {% extends "layout_public.html.twig" %}
 {% set allow_guest = true %}
 
@@ -17,7 +19,7 @@
             <h1>{{ 'Join :account'|trans({ ':account': invite.account }) }}</h1>
             {% if invite.existing %}
                 <p class="auth-lead">{{ 'You were invited to this account. Enter the password you sign in with to accept.'|trans }}</p>
-                <form method="post" action="{{ 'client/user_invite_accept'|api_url(role: 'guest') }}" class="auth" {{ fb_api_form({callback: 'clientfenceSignIn'}) }} data-clientfence-sign-in data-redirect="{{ '/'|url }}" data-twofactor="{{ 'two-factor/code'|url }}" data-clientfence-invite="existing">
+                <form method="post" action="{{ 'client/user_invite_accept'|api_url(role: 'guest') }}" class="auth" {{ fb_api_form({callback: 'clientfenceSignIn'}) }} data-clientfence-sign-in data-redirect="{{ invite.own_login ? 'login'|url({email: invite.email, invited: 1}) : '/'|url }}" data-twofactor="{{ 'two-factor/code'|url }}" data-clientfence-invite="existing">
                     <input type="hidden" name="token" value="{{ token }}">
                     <div class="mb-3">
                         <label class="form-label" for="email">{{ 'Email'|trans }}</label>

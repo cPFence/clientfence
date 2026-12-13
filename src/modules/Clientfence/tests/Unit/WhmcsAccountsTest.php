@@ -87,7 +87,7 @@ function whmcsAccountsTarget(): Connection
         'CREATE TABLE currency (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, is_default INTEGER DEFAULT 0, conversion_rate REAL DEFAULT 1, is_rate_manual INTEGER DEFAULT 0, format_pattern TEXT, fraction_digits INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_group (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, created_at TEXT, updated_at TEXT)',
         "CREATE TABLE client (id INTEGER PRIMARY KEY, aid TEXT, client_group_id INTEGER, role TEXT, auth_type TEXT, email TEXT UNIQUE, billing_email TEXT, pass TEXT, salt TEXT, status TEXT, email_approved INTEGER, tax_exempt INTEGER, type TEXT, first_name TEXT, last_name TEXT, gender TEXT, birthday TEXT, phone_cc TEXT, phone TEXT, company TEXT, company_vat TEXT, company_number TEXT, address_1 TEXT, address_2 TEXT, city TEXT, state TEXT, postcode TEXT, country TEXT, notes TEXT, currency TEXT, lang TEXT, timezone TEXT, ip TEXT, api_token TEXT, referred_by TEXT, $custom, created_at TEXT, updated_at TEXT, overdue_notices INTEGER DEFAULT 1, separate_invoices INTEGER DEFAULT 0, auto_charge INTEGER DEFAULT 1, allow_sso INTEGER DEFAULT 1, status_update INTEGER DEFAULT 1)",
-        'CREATE TABLE client_user (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, first_name TEXT, last_name TEXT, pass TEXT, lang TEXT, status TEXT, session_version INTEGER, last_login_at TEXT, last_ip TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, first_name TEXT, last_name TEXT, pass TEXT, lang TEXT, status TEXT, session_version INTEGER, last_login_at TEXT, last_ip TEXT, own_client_id INTEGER UNIQUE, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT, last_login_at TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_twofactor (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, subject_id INTEGER, secret TEXT, backup_hash TEXT, last_step INTEGER, enabled_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_google (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, subject_id INTEGER, google_sub TEXT UNIQUE, email TEXT, created_at TEXT, last_used_at TEXT)',
@@ -293,7 +293,7 @@ test('owner logins sign in to their account; the others are named in warnings', 
         ->not->toContain('Client #3: the WHMCS password');
 });
 
-test('two-factor secrets and Google links come over; authorized users keep their WHMCS permissions', function (): void {
+test('two-factor secrets and Google links come over; authorized users keep their WHMCS permissions, an owner login as its account\'s sign-in', function (): void {
     $target = whmcsAccountsTarget();
     [$accounts] = whmcsImportAll(whmcsAccountsSource(), $target, Cipher::withKey(WHMCS_TEST_KEY));
 
@@ -301,13 +301,31 @@ test('two-factor secrets and Google links come over; authorized users keep their
         ->and($target->fetchAllAssociative('SELECT kind, subject_id, google_sub, email FROM client_google'))->toBe([['kind' => 'client', 'subject_id' => 1, 'google_sub' => 'google-sub-10', 'email' => 'ann.g@gmail.test']])
         ->and($target->fetchAllAssociative('SELECT u.email, a.client_id, a.owner, a.permissions, a.created_at FROM client_user_account a JOIN client_user u ON u.id = a.user_id'))->toBe([
             ['email' => 'cy@help.test', 'client_id' => 1, 'owner' => 0, 'permissions' => 'products,invoices', 'created_at' => '2025-01-01 00:00:00'],
+            // Ann's login is client #1's sign-in: client #1's proxy user gets her access to Bob's account (CF-474).
+            ['email' => 'owner-1@clientfence.invalid', 'client_id' => 2, 'owner' => 0, 'permissions' => 'tickets', 'created_at' => '2025-01-01 00:00:00'],
         ])
+        ->and($target->fetchOne('SELECT own_client_id FROM client_user WHERE email = ?', ['owner-1@clientfence.invalid']))->toBe(1)
         ->and($target->fetchOne('SELECT last_login_at FROM client_user'))->toBe('2026-01-01 09:00:00')
         ->and(implode("\n", $accounts->warnings()))
         // Cy's WHMCS two-factor setting does not decrypt: no two-factor, and a warning.
         ->toContain('Login cy@help.test used two-factor sign-in (totp) in WHMCS, which could not be carried over')
-        // Ann's login is an owner: it cannot also be Bob's authorized user.
-        ->toContain('Login ann@acct.test: it signs in to client #1, so its access to client #2 was not imported');
+        ->not->toContain('Login ann@acct.test');
+});
+
+test('a login is linked to other accounts as the proxy user of the account it owns, also when another client signs in with its email', function (): void {
+    $source = whmcsAccountsSource();
+    // Client #4 (no owner login) has the account email dan@d.test, so it signs in with it; Dan's login owns #5,
+    // which gets its account email instead, and Dan is also a user of #2.
+    $source->update('tblclients', ['email' => 'dan@d.test'], ['id' => 4]);
+    $source->insert('tblclients', ['id' => 5, 'firstname' => 'Dan', 'lastname' => 'D', 'companyname' => '', 'email' => 'dan-co@d.test', 'phonenumber' => '', 'currency' => 1, 'status' => 'Active', 'address1' => '1 Main St', 'city' => 'Town', 'country' => 'gb', 'datecreated' => '2024-01-02', 'notes' => '', 'ip' => '203.0.113.9', 'language' => '']);
+    $source->insert('tblusers', ['id' => 14, 'first_name' => 'Dan', 'last_name' => 'D', 'email' => 'dan@d.test', 'password' => password_hash('secret', PASSWORD_BCRYPT), 'language' => '', 'created_at' => '2025-01-01 00:00:00']);
+    $source->insert('tblusers_clients', ['auth_user_id' => 14, 'client_id' => 5, 'owner' => 1, 'permissions' => '', 'created_at' => '2025-01-01 00:00:00']);
+    $source->insert('tblusers_clients', ['auth_user_id' => 14, 'client_id' => 2, 'owner' => 0, 'permissions' => 'invoices', 'created_at' => '2025-01-01 00:00:00']);
+    $target = whmcsAccountsTarget();
+    whmcsImportAll($source, $target, Cipher::withKey(WHMCS_TEST_KEY));
+
+    expect($target->fetchAllKeyValue('SELECT id, email FROM client WHERE id IN (4, 5) ORDER BY id'))->toBe([4 => 'dan@d.test', 5 => 'dan-co@d.test'])
+        ->and($target->fetchOne("SELECT u.own_client_id FROM client_user u JOIN client_user_account a ON a.user_id = u.id WHERE a.client_id = 2 AND a.permissions = 'invoices'"))->toBe(5);
 });
 
 test('without the encryption key two-factor is not carried over, and says so; settings WHMCS never encrypted are', function (): void {
@@ -348,7 +366,8 @@ test('a second run imports nothing twice, and the check compares WHMCS with the 
         ->and($again->warnings())->toBe([])
         ->and($target->fetchOne('SELECT COUNT(*) FROM client'))->toEqual(4)
         ->and($check['clients'])->toMatchArray(['whmcs' => 4, 'imported' => 4])
-        ->and($check['users'])->toMatchArray(['whmcs' => 2, 'imported' => 1])
+        // Ann's access to Bob's account comes over too, as client #1's proxy user (CF-474).
+        ->and($check['users'])->toMatchArray(['whmcs' => 2, 'imported' => 2])
         ->and($check['contacts'])->toMatchArray(['whmcs' => 3, 'imported' => 1])
         ->and($check['fields'])->toMatchArray(['whmcs' => 2, 'imported' => 2])
         ->and($check['twofactor'])->toMatchArray(['whmcs' => 2, 'imported' => 1])

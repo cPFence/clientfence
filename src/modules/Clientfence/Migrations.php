@@ -63,6 +63,7 @@ final class Migrations
         36 => 'm36CurrencyInStore',
         37 => 'm37PromoNewClients',
         38 => 'm38TransactionClient',
+        39 => 'm39ClientUserOwnClient',
     ];
 
     public static function latest(): int
@@ -619,6 +620,15 @@ final class Migrations
         $schema = $di['dbal']->createSchemaManager();
         if ($schema->tablesExist(['transaction']) && !isset($schema->listTableColumns('transaction')['client_id'])) {
             $di['dbal']->executeStatement('ALTER TABLE `transaction` ADD COLUMN `client_id` bigint(20) DEFAULT NULL, ADD KEY `transaction_client_id_idx` (`client_id`)');
+        }
+    }
+
+    /** CF-474: an account owner's own sign-in as a user of other accounts (Client\Users, the proxy user). */
+    private static function m39ClientUserOwnClient(\Pimple\Container $di): void
+    {
+        $schema = $di['dbal']->createSchemaManager();
+        if ($schema->tablesExist(['client_user']) && !isset($schema->listTableColumns('client_user')['own_client_id'])) {
+            $di['dbal']->executeStatement('ALTER TABLE `client_user` ADD COLUMN `own_client_id` bigint(20) DEFAULT NULL, ADD UNIQUE KEY `own_client_id` (`own_client_id`)');
         }
     }
 }

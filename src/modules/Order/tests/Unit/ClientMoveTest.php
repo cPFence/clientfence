@@ -32,6 +32,7 @@ function clientMoveDb(): Connection
         'CREATE TABLE client_affiliate (id INTEGER PRIMARY KEY, client_id INTEGER)',
         'CREATE TABLE client_affiliate_referral (id INTEGER PRIMARY KEY, affiliate_id INTEGER, client_id INTEGER, client_order_id INTEGER)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, own_client_id INTEGER)',
         'CREATE TABLE client_order_status (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER, status TEXT, notes TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_note (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, admin_id INTEGER, note TEXT, pinned INTEGER, created_at TEXT, updated_at TEXT)',
     ] as $sql) {

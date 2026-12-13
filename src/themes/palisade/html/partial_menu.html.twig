@@ -75,7 +75,8 @@
     {# An authorized user (ClientFence) sees only what the user's permissions open. #}
     {# Profile is the user's own (/profile); the account's details are in the top bar menu. #}
     {% set needs = { services: 'products', domains: 'domains', invoices: 'invoices', support: 'tickets', hosting: 'products', order: 'orders', payments: 'invoices', emails: 'emails', affiliates: 'affiliates' } %}
-    {% set menu = menu|filter(item => needs[item.key] is not defined or needs[item.key] in clientfence_user.permissions)|map(item => item.key == 'profile' ? item|merge({ url: 'profile'|url, label: 'My profile'|trans }) : item) %}
+    {# An account owner working in another account (clientfence_user.own) has no user profile there. #}
+    {% set menu = menu|filter(item => (needs[item.key] is not defined or needs[item.key] in clientfence_user.permissions) and (item.key != 'profile' or clientfence_user.own|default(null) is null))|map(item => item.key == 'profile' ? item|merge({ url: 'profile'|url, label: 'My profile'|trans }) : item) %}
 {% endif %}
 {% if guest.extension_is_on({ mod: 'custompages' }) %}
     {% set menu = menu|merge(guest.custompages_links|filter(custom => custom.menu)|map(custom => { key: 'page-' ~ custom.slug, url: ('page/' ~ custom.slug)|url, icon: 'link', label: custom.title })) %}

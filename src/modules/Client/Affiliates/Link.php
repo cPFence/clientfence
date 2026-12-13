@@ -73,11 +73,12 @@ final class Link
         }
     }
 
-    /** Whether the client is the affiliate's own account, or an authorized user is linked to both. */
+    /** Whether the client is the affiliate's own account, an authorized user is linked to both, or the owner of one is a user of the other (CF-474). */
     public static function related(Connection $db, int $affiliateClientId, int $clientId): bool
     {
         return $affiliateClientId === $clientId
-            || $db->fetchOne('SELECT 1 FROM client_user_account a JOIN client_user_account b ON b.user_id = a.user_id WHERE a.client_id = ? AND b.client_id = ?', [$affiliateClientId, $clientId]) !== false;
+            || $db->fetchOne('SELECT 1 FROM client_user_account a JOIN client_user_account b ON b.user_id = a.user_id WHERE a.client_id = ? AND b.client_id = ?', [$affiliateClientId, $clientId]) !== false
+            || $db->fetchOne('SELECT 1 FROM client_user u JOIN client_user_account l ON l.user_id = u.id WHERE (u.own_client_id = ? AND l.client_id = ?) OR (u.own_client_id = ? AND l.client_id = ?)', [$affiliateClientId, $clientId, $clientId, $affiliateClientId]) !== false;
     }
 
     /** Staff: refers an order to an affiliate (replacing any other); it earns on invoices paid from now on. */

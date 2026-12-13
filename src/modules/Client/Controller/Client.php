@@ -228,6 +228,10 @@ class Client implements \ClientFence\InjectionAwareInterface
         if ($session === null) {
             return $app->redirect('client/profile');
         }
+        // An account owner acting in another account (CF-474): the sign-in is changed in the own account.
+        if ($session['own'] !== null) {
+            return $app->redirect('/');
+        }
 
         return $app->render('mod_client_user_profile', ['clientfence_user' => $session]);
     }

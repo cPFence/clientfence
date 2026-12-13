@@ -175,23 +175,28 @@
                         <li class="px-3 pb-2 small text-body-secondary text-truncate">{{ person.email }}</li>
                         {% if clientfence_user %}
                             <li class="px-3 pb-2 small text-truncate" data-clientfence-account="{{ clientfence_user.account.id }}">{{ 'Account: :name'|trans({ ':name': clientfence_user.account.name }) }}</li>
-                            {% if clientfence_user.accounts|length > 1 %}
-                                <li><hr class="dropdown-divider"></li>
-                                <li><h6 class="dropdown-header">{{ 'Switch account'|trans }}</h6></li>
-                                {% for account in clientfence_user.accounts %}
-                                    <li>
-                                        {% if account.current %}
-                                            <span class="dropdown-item active" aria-current="true"><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg>{{ account.name }}</span>
-                                        {% else %}
-                                            <button type="button" class="dropdown-item js-clientfence-switch" data-client-id="{{ account.id }}" data-home="{{ '/'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg>{{ account.name }}</button>
-                                        {% endif %}
-                                    </li>
-                                {% endfor %}
-                            {% endif %}
+                        {% endif %}
+                        {# An account owner whose sign-in was added to other accounts switches too (Client/Users.php, CF-474). #}
+                        {% set switch_accounts = clientfence_user ? clientfence_user.accounts : client.client_user_accounts %}
+                        {% if switch_accounts|length > 1 %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header">{{ 'Switch account'|trans }}</h6></li>
+                            {% for account in switch_accounts %}
+                                <li>
+                                    {% if account.current %}
+                                        <span class="dropdown-item active" aria-current="true"><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg>{{ account.name }}</span>
+                                    {% else %}
+                                        <button type="button" class="dropdown-item js-clientfence-switch" data-client-id="{{ account.id }}" data-home="{{ '/'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg>{{ account.name }}</button>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
                         {% endif %}
                         <li><hr class="dropdown-divider"></li>
                         {% if clientfence_user %}
-                            <li><a class="dropdown-item" href="{{ 'profile'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#user"/></svg>{{ 'My profile'|trans }}</a></li>
+                            {# An account owner acting in another account (CF-474) changes the sign-in in the own account. #}
+                            {% if clientfence_user.own is null %}
+                                <li><a class="dropdown-item" href="{{ 'profile'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#user"/></svg>{{ 'My profile'|trans }}</a></li>
+                            {% endif %}
                             {% if 'profile' in clientfence_user.permissions %}
                                 <li><a class="dropdown-item" href="{{ 'client/profile'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#user-circle"/></svg>{{ 'Account details'|trans }}</a></li>
                             {% endif %}

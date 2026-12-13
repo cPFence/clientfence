@@ -32,6 +32,7 @@ function affiliateDb(): Connection
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT, price REAL, quantity INTEGER, unit TEXT, task TEXT)',
         'CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, description TEXT, amount REAL, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, own_client_id INTEGER)',
         'CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)',
         'CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, updated_at TEXT)',
         'CREATE TABLE client_affiliate (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER UNIQUE, code TEXT UNIQUE, status TEXT, commission_type TEXT, commission_amount REAL, onetime INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT)',

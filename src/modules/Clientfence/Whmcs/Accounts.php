@@ -555,8 +555,9 @@ final class Accounts
     }
 
     /**
-     * The authorized user of a WHMCS login, made once (several links share it). Null when its
-     * email signs in to a client account (ClientFence keeps the two apart).
+     * The authorized user of a WHMCS login, made once (several links share it). A login that owns an
+     * imported account gets the access as that account's proxy user (Users, CF-474); another login whose
+     * email signs in to a client account is not imported (ClientFence keeps the two apart).
      */
     private function user(array $user, string $where): ?int
     {
@@ -569,6 +570,14 @@ final class Accounts
             $this->warn(sprintf('A login without an email was not imported (access to %s).', $where));
 
             return null;
+        }
+        // The account this login owns, as imported (its email there may be another one: freeEmail()).
+        $owned = $this->map->get('owner', (string) $user['id']);
+        if ($owned !== null) {
+            $proxy = Users::proxyFor($this->db, $owned);
+            $this->map->put('user', (string) $user['id'], $proxy);
+
+            return $proxy;
         }
         if (isset($this->logins()[strtolower($email)])) {
             $this->warn(sprintf('Login %s: it signs in to client #%d, so its access to %s was not imported; that account\'s owner can invite another address.', $email, $this->logins()[strtolower($email)], $where));

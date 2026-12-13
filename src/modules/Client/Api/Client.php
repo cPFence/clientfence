@@ -114,7 +114,17 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Moves the signed-in authorized user to another account the user is linked to (`client_id`).
+     * ClientFence: the account owner's Switch account list (Users.php, CF-474): the own account and the
+     * accounts the owner's sign-in was added to as a user, or [] when there are none.
+     */
+    public function user_accounts(): array
+    {
+        return Users::ownAccounts($this->getDi());
+    }
+
+    /**
+     * Moves the signed-in authorized user to another account the user is linked to (`client_id`), or the
+     * account owner to an account their sign-in was added to, and back.
      */
     public function user_switch($data): bool
     {

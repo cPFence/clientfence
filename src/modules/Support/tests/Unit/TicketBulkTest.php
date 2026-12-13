@@ -120,7 +120,7 @@ test('blocking adds new senders only, never our own addresses', function (): voi
 test('a client ticket an authorized user opened blocks that user, not the account owner', function (): void {
     $db = ticketBulkDb();
     foreach ([
-        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, own_client_id INTEGER)',
         'CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY, support_ticket_id INTEGER)',
         'CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, client_id INTEGER, user_id INTEGER, name TEXT, created_at TEXT)',
     ] as $sql) {

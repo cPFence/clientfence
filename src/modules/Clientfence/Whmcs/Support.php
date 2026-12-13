@@ -747,7 +747,7 @@ final class Support
         if ($userId === null || $this->db->fetchOne('SELECT id FROM client_user_account WHERE user_id = ? AND client_id = ?', [$userId, $clientId]) === false) {
             return;
         }
-        $user = $this->db->fetchAssociative('SELECT first_name, last_name, email FROM client_user WHERE id = ?', [$userId]);
+        $user = $this->db->fetchAssociative('SELECT COALESCE(o.first_name, u.first_name) AS first_name, COALESCE(o.last_name, u.last_name) AS last_name, COALESCE(o.email, u.email) AS email FROM client_user u LEFT JOIN client o ON o.id = u.own_client_id WHERE u.id = ?', [$userId]);
         $name = $user === false ? '' : trim($user['first_name'] . ' ' . $user['last_name']);
         $this->db->insert('support_ticket_author', [
             'message_id' => $messageId, 'ticket_id' => $ticketId, 'client_id' => $clientId, 'user_id' => $userId,

@@ -106,7 +106,7 @@ function whmcsSupportTarget(): Connection
         'CREATE TABLE ' . Map::TABLE . ' (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER, created_at TEXT, PRIMARY KEY (source, entity, source_id))',
         'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER)',
-        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, own_client_id INTEGER)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY AUTOINCREMENT, system_name TEXT, email TEXT UNIQUE, pass TEXT, salt TEXT, name TEXT, signature TEXT, status TEXT, api_token TEXT, timezone TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE admin_group (id INTEGER PRIMARY KEY, name TEXT, system_name TEXT)',

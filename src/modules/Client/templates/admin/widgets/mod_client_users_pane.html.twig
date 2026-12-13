@@ -107,7 +107,8 @@
                                         <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (user.first_name|first ~ user.last_name|first)|upper }}</span>
                                         <div>
                                             <div class="fw-medium">{{ user.first_name }} {{ user.last_name }}</div>
-                                            <div class="text-secondary small" dir="ltr">{{ user.email }}</div>
+                                            {# Another client's own sign-in (CF-474): its password and sign-in are on that client's page. #}
+                                            <div class="text-secondary small" dir="ltr">{% if user.own_client_id %}<a href="{{ ('client/manage/' ~ user.own_client_id)|url }}">{{ user.email }}</a>{% else %}{{ user.email }}{% endif %}</div>
                                         </div>
                                     </div>
                                 </td>
@@ -136,7 +137,7 @@
                                         <div class="btn-list flex-nowrap">
                                             <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#clientfence-staff-user-{{ user.id }}" aria-expanded="false" aria-controls="clientfence-staff-user-{{ user.id }}">{{ 'Change access'|trans }}</button>
                                             {% if user.status == 'active' %}
-                                                <a class="btn btn-sm btn-outline-secondary" {{ fb_api_link({ href: 'client/user_password_reset'|api_url(query: { user_id: user.id, client_id: client.id }), modal: { type: 'confirm', title: 'Email this user a password reset link?'|trans }, message: 'The password reset link was sent.'|trans }) }}>{{ 'Send password reset'|trans }}</a>
+                                                {% if not user.own_client_id %}<a class="btn btn-sm btn-outline-secondary" {{ fb_api_link({ href: 'client/user_password_reset'|api_url(query: { user_id: user.id, client_id: client.id }), modal: { type: 'confirm', title: 'Email this user a password reset link?'|trans }, message: 'The password reset link was sent.'|trans }) }}>{{ 'Send password reset'|trans }}</a>{% endif %}
                                                 <a class="btn btn-sm btn-outline-warning" {{ fb_api_link({ href: 'client/user_update'|api_url(query: { user_id: user.id, client_id: client.id, status: 'disabled' }), modal: { type: 'confirm', title: 'Switch off this user\'s sign-in? It stops on every account the user has, until it is switched on again.'|trans }, reload: true }) }}>{{ 'Switch off'|trans }}</a>
                                             {% else %}
                                                 <a class="btn btn-sm btn-outline-success" {{ fb_api_link({ href: 'client/user_update'|api_url(query: { user_id: user.id, client_id: client.id, status: 'active' }), reload: true }) }}>{{ 'Switch on'|trans }}</a>

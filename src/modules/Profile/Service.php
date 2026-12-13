@@ -335,6 +335,11 @@ class Service implements InjectionAwareInterface
             throw new \ClientFence\Exception('Unable to invalidate sessions, an invalid type was used');
         }
 
+        // ClientFence core patch: a client's own sign-in also ends where it acts in other accounts (Client\Users proxy user, CF-474).
+        if ($type === 'client') {
+            $this->di['em']->getConnection()->executeStatement('UPDATE client_user SET session_version = session_version + 1 WHERE own_client_id = ?', [$id]);
+        }
+
         $sessions = $this->getSessions();
         foreach ($sessions as $session) {
             // ClientFence core patch (QA r6 A-01): the session making the change stays signed in. Its row used to be

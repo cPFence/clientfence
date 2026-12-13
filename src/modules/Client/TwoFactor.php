@@ -57,7 +57,7 @@ final class TwoFactor
         'client/twofactor_status', 'client/twofactor_setup', 'client/twofactor_enable', 'client/twofactor_disable', 'client/twofactor_backup',
         // A passkey meets it too (Passkeys.php); the layout asks for the offer card.
         'client/passkey_list', 'client/passkey_options', 'client/passkey_add', 'client/passkey_offer',
-        'client/user_session', 'profile/get', 'profile/logout', 'invoice/card_available',
+        'client/user_session', 'client/user_accounts', 'profile/get', 'profile/logout', 'invoice/card_available',
         // An account made by Google sign-up chooses its first password: enable() asks for it.
         'client/google_status', 'client/google_password',
     ];
@@ -190,7 +190,7 @@ final class TwoFactor
      */
     public static function checkRequired(\Pimple\Container $di, int $clientId, ?array $user): void
     {
-        [$kind, $id] = $user !== null ? ['user', (int) $user['user_id']] : ['client', $clientId];
+        [$kind, $id] = Users::loginOf($user, $clientId);
         if (self::inScope($di, $clientId) && !self::hasSecondFactor($di, $kind, $id)) {
             $di['session']->set(self::REQUIRED, true);
         }
@@ -226,7 +226,7 @@ final class TwoFactor
      */
     public static function challenge(\Pimple\Container $di, int $clientId, ?array $user): bool
     {
-        [$kind, $id] = $user !== null ? ['user', (int) $user['user_id']] : ['client', $clientId];
+        [$kind, $id] = Users::loginOf($user, $clientId);
         // A sign-in without a passkey: an earlier passkey sign-in in this browser no longer counts (it survives logout).
         $di['session']->delete(Passkeys::SIGNED_IN);
         if (!self::isOn($di, $kind, $id)) {
@@ -415,7 +415,7 @@ final class TwoFactor
         }
         $di['mod_service']('cart')->transferFromOtherSession($oldSession);
         // The next page may offer a passkey (Passkeys.php); a passkey sign-in has one already.
-        Passkeys::offer($di, ...($user !== null ? ['user', (int) $user['user_id']] : ['client', (int) $client->getId()]));
+        Passkeys::offer($di, ...Users::loginOf($user, (int) $client->getId()));
     }
 
     /**
@@ -425,9 +425,7 @@ final class TwoFactor
      */
     public static function subject(\Pimple\Container $di, int $clientId): array
     {
-        $context = Users::context($di);
-
-        return $context !== null ? ['user', (int) $context['user_id']] : ['client', $clientId];
+        return Users::loginOf(Users::context($di), $clientId);
     }
 
     /**
@@ -674,6 +672,7 @@ final class TwoFactor
 
             return;
         }
-        Users::activity($di, [$clientId], 'Account owner: ' . $what, $adminId);
+        // Under the owner's own account, also for a change made while acting in another one (Users::loginOf()).
+        Users::activity($di, [$id], 'Account owner: ' . $what, $adminId);
     }
 }

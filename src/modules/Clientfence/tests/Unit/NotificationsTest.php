@@ -58,10 +58,10 @@ function notificationsClientApi(Pimple\Container $di, ?bool $owner): ClientFence
     Users::forget();
     if ($owner !== null) {
         $db = $di['em']->getConnection();
-        $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, status TEXT)');
-        $db->executeStatement("INSERT INTO client VALUES (9, 'active')");
-        $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, status TEXT, session_version INTEGER)');
-        $db->executeStatement("INSERT INTO client_user VALUES (1, 'user@example.com', 'Test', 'User', 'active', 1)");
+        $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, status TEXT, email TEXT, first_name TEXT, last_name TEXT)');
+        $db->executeStatement("INSERT INTO client (id, status) VALUES (9, 'active')");
+        $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, status TEXT, session_version INTEGER, own_client_id INTEGER)');
+        $db->executeStatement("INSERT INTO client_user VALUES (1, 'user@example.com', 'Test', 'User', 'active', 1, NULL)");
         $db->executeStatement('CREATE TABLE client_user_account (user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT)');
         $db->executeStatement('INSERT INTO client_user_account VALUES (1, 9, ?, ?)', [(int) $owner, 'invoices']);
     }

@@ -175,13 +175,13 @@ test('authorized-user password and token consumption roll back together on a sto
 test('authorized-user reset and invitation emails go out in the user\'s language, else the account\'s', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, company TEXT, lang TEXT)');
-    $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, lang TEXT, status TEXT)');
+    $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, lang TEXT, status TEXT, own_client_id INTEGER)');
     $db->executeStatement('CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER)');
     $db->executeStatement('CREATE TABLE client_user_password_reset (token_hash TEXT, user_id INTEGER, created_at TEXT, expires_at TEXT)');
     $db->executeStatement('CREATE TABLE client_user_invite (id INTEGER PRIMARY KEY, client_id INTEGER, email TEXT, permissions TEXT, token_hash TEXT, created_at TEXT, expires_at TEXT)');
     $db->executeStatement('CREATE TABLE client_user_invite_log (client_id INTEGER, sent_at TEXT)');
     $db->executeStatement("INSERT INTO client VALUES (1, 'one@example.com', 'One', '', '', 'de_DE'), (2, 'two@example.com', 'Two', '', '', 'fr_FR')");
-    $db->executeStatement("INSERT INTO client_user VALUES (1, 'ann@example.com', 'Ann', '', NULL, 'active'), (2, 'bob@example.com', 'Bob', '', 'it_IT', 'active')");
+    $db->executeStatement("INSERT INTO client_user VALUES (1, 'ann@example.com', 'Ann', '', NULL, 'active', NULL), (2, 'bob@example.com', 'Bob', '', 'it_IT', 'active', NULL)");
     $db->executeStatement('INSERT INTO client_user_account VALUES (1, 1, 1), (2, 1, 2), (3, 2, 2)');
     $sent = [];
     $email = Mockery::mock(ClientFence\Mod\Email\Service::class);

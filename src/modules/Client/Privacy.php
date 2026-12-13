@@ -89,7 +89,7 @@ final class Privacy
             'exported_at' => date('c'),
             'client' => $client,
             'marketing_email' => self::optedOut($db, $clientId) ? 'off' : 'on',
-            'authorized_users' => self::rows($db, 'SELECT u.email, u.first_name, u.last_name, a.permissions, a.owner, a.created_at, a.last_login_at FROM client_user_account a JOIN client_user u ON u.id = a.user_id WHERE a.client_id = ?', [$clientId]),
+            'authorized_users' => self::rows($db, 'SELECT COALESCE(o.email, u.email) AS email, COALESCE(o.first_name, u.first_name) AS first_name, COALESCE(o.last_name, u.last_name) AS last_name, a.permissions, a.owner, a.created_at, a.last_login_at FROM client_user_account a JOIN client_user u ON u.id = a.user_id LEFT JOIN client o ON o.id = u.own_client_id WHERE a.client_id = ?', [$clientId]),
             'contacts' => self::rows($db, 'SELECT first_name, last_name, company, email, phone_cc, phone, address_1, address_2, city, state, postcode, country, tax_id, emails, created_at FROM ' . Contacts::TABLE . ' WHERE client_id = ? ORDER BY id', [$clientId]),
             'orders' => self::rows($db, 'SELECT id, title, status, period, quantity, price, discount, currency, form_id, config, created_at, activated_at, expires_at, suspended_at, canceled_at FROM client_order WHERE client_id = ? ORDER BY id', [$clientId]),
             'domains' => self::rows($db, 'SELECT sld, tld, ns1, ns2, ns3, ns4, ns5, period, privacy, contact_email, contact_company, contact_first_name, contact_last_name, contact_address1, contact_address2, contact_city, contact_state, contact_postcode, contact_country, contact_phone_cc, contact_phone, registered_at, expires_at FROM service_domain WHERE client_id = ?', [$clientId]),
@@ -101,7 +101,7 @@ final class Privacy
             'tickets' => $tickets,
             'emails_sent' => self::rows($db, 'SELECT sender, recipients, subject, content_text, created_at FROM activity_client_email WHERE client_id = ? ORDER BY id', [$clientId]),
             // The sign-in details too (Clientfence/SignInHistory.php), not the session id: it would sign in as that session.
-            'sign_ins' => self::rows($db, 'SELECT h.ip, h.created_at, u.email AS authorized_user, h.country, h.asn, h.network, h.browser FROM activity_client_history h LEFT JOIN client_user u ON u.id = h.user_id WHERE h.client_id = ? ORDER BY h.id', [$clientId]),
+            'sign_ins' => self::rows($db, 'SELECT h.ip, h.created_at, COALESCE(o.email, u.email) AS authorized_user, h.country, h.asn, h.network, h.browser FROM activity_client_history h LEFT JOIN client_user u ON u.id = h.user_id LEFT JOIN client o ON o.id = u.own_client_id WHERE h.client_id = ? ORDER BY h.id', [$clientId]),
             // The client's own affiliate account (Affiliates/); referred clients are other people.
             'affiliate' => self::rows($db, 'SELECT code, status, commission_type, commission_amount, onetime, created_at FROM client_affiliate WHERE client_id = ?', [$clientId]),
             'affiliate_entries' => self::rows($db, 'SELECT e.type, e.status, e.amount, e.currency, e.note, e.clears_at, e.created_at FROM client_affiliate_entry e JOIN client_affiliate a ON a.id = e.affiliate_id WHERE a.client_id = ? ORDER BY e.id', [$clientId]),

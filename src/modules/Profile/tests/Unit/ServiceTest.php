@@ -389,6 +389,10 @@ function profileTestService(array $rows, array &$deletedIds): Service
         ->andReturn($rows);
     $connection->shouldReceive('executeStatement')
         ->andReturnUsing(function (string $sql, array $params) use (&$deletedIds): int {
+            // Not the client's proxy user's session_version (Client\Users, CF-474).
+            if (str_starts_with($sql, 'UPDATE client_user')) {
+                return 0;
+            }
             $deletedIds[] = $params['id'];
 
             return 1;

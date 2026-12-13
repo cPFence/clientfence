@@ -126,7 +126,7 @@ function siteUsersDb(Pimple\Container $di): Doctrine\DBAL\Connection
 {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, status TEXT, site TEXT, email TEXT, first_name TEXT, last_name TEXT, company TEXT, lang TEXT)');
-    $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, pass TEXT, status TEXT, session_version INTEGER, lang TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, pass TEXT, status TEXT, session_version INTEGER, lang TEXT, own_client_id INTEGER, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER, owner INTEGER DEFAULT 0, permissions TEXT, last_login_at TEXT, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE client_user_invite (id INTEGER PRIMARY KEY, client_id INTEGER, email TEXT, permissions TEXT, token_hash TEXT, created_at TEXT, expires_at TEXT)');
     $db->insert('client', ['id' => 7, 'status' => 'active', 'site' => 'shop/a', 'email' => 'a@example.test', 'first_name' => 'Ann', 'last_name' => 'A', 'company' => '', 'lang' => 'en_US']);

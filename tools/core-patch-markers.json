@@ -116,6 +116,14 @@
         "done": "ClientFence core patch: reset links sent to a previous sign-in email must stop working."
     },
     {
+        "file": "modules/Profile/Service.php",
+        "done": "ClientFence core patch: a client's own sign-in also ends where it acts in other accounts"
+    },
+    {
+        "file": "themes/palisade/html/mod_page_login.html.twig",
+        "done": "ClientFence core patch: an account owner who accepted an invitation with the account's password signs in here"
+    },
+    {
         "file": "modules/Staff/Service.php",
         "done": "ClientFence core patch: staff email edits revoke reset links sent to the old address."
     },
@@ -12841,7 +12849,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','38'"
+        "done": "(33,'clientfence_patch','39'"
     },
     {
         "file": "install/sql/structure.sql",

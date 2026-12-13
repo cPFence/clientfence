@@ -44,7 +44,7 @@ function privacyDb(): Connection
         'CREATE TABLE client_password_reset (id INTEGER PRIMARY KEY, client_id INTEGER)',
         'CREATE TABLE email_queue (id INTEGER PRIMARY KEY, client_id INTEGER)',
         'CREATE TABLE extension_meta (id INTEGER PRIMARY KEY, client_id INTEGER, meta_key TEXT)',
-        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, own_client_id INTEGER)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT, created_at TEXT, last_login_at TEXT)',
         'CREATE TABLE ' . Privacy::OPTOUT_TABLE . ' (client_id INTEGER PRIMARY KEY, source TEXT, opted_out_at TEXT)',
         'CREATE TABLE ' . Privacy::UNSUBSCRIBE_TABLE . ' (queue_id INTEGER PRIMARY KEY, url TEXT, created_at TEXT)',

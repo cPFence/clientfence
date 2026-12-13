@@ -529,12 +529,16 @@ class Guest extends \ClientFence\Api\AbstractApi
      * Accepts an invitation (`token`): an existing user sends `password`; a new user
      * `first_name`, `last_name`, `password` and `password_confirm`. Signs the user in to the
      * account; a user with two-factor sign-in gets {clientfence_twofactor: true} and the code page
-     * signs in.
+     * signs in. An account owner's own sign-in (CF-474) gets the access without a session: the
+     * invitation page sends the owner to the sign-in page, where all of the account's checks apply.
      */
     public function user_invite_accept($data): bool|array
     {
         $di = $this->getDi();
         $user = Users::acceptInvite($di, (string) ($data['token'] ?? ''), is_array($data) ? $data : [], (string) $this->getIp());
+        if ($user['own'] !== null) {
+            return true;
+        }
         if (TwoFactor::challenge($di, $user['client_id'], $user)) {
             return ['clientfence_twofactor' => true];
         }

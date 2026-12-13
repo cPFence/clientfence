@@ -9,6 +9,10 @@
     {% block auth_content %}
         <h1>{{ 'Welcome back'|trans }}</h1>
         <p class="auth-lead">{{ 'Sign in to manage your services, invoices and support tickets.'|trans }}</p>
+        {# ClientFence core patch: an account owner who accepted an invitation with the account's password signs in here (Client/Users.php, CF-474). #}
+        {% if request.invited|default('') == '1' %}
+            <div class="alert alert-info" role="status" data-clientfence-invited>{{ 'Please sign in to your client area to continue.'|trans }}</div>
+        {% endif %}
         {{ render_widgets('client.page.login.form.before') }}
         {# ?back=<path on this site> (the checkout's "Sign in"): where the sign-in goes next, also
            after the two-factor code; otherwise FOSSBilling's redirect_uri. Same rule as the
