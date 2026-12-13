@@ -1103,11 +1103,14 @@ class Service implements \ClientFence\InjectionAwareInterface
                 ];
             }
 
-            return [];
+            // ClientFence core patch (CF-479): ticket views need a name even when the message author is unavailable.
+            return ['name' => __trans('Unknown'), 'role' => ''];
         }
 
         if ($author === null) {
-            return [];
+            return $role === 'admin'
+                ? ['name' => __trans('Staff'), 'role' => 'admin']
+                : ['name' => __trans('Deleted client'), 'role' => ''];
         }
 
         $result = [

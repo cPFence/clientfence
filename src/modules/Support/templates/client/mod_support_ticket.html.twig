@@ -93,7 +93,7 @@
                                             <span class="badge text-bg-primary">
                                                     {{ 'Operator'|trans }}
                                                 </span>
-                                        {% else %}
+                                        {% elseif message.author.role|default('') in ['client', 'guest'] %}
                                             <span class="badge text-bg-secondary">
                                                     {{ 'You'|trans }}
                                                 </span>

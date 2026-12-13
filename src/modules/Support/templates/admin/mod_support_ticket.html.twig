@@ -253,7 +253,7 @@
                                                 <span class="badge text-bg-info">{{ 'Authorized user'|trans }}</span>
                                                 {% elseif role == 'guest' %}
                                                 <span class="badge text-bg-secondary">{{ 'Guest'|trans }}</span>
-                                                {% else %}
+                                                {% elseif role == 'client' %}
                                                 <span class="badge text-bg-secondary">{{ 'Client'|trans }}</span>
                                                 {% endif %}
                                             </div>

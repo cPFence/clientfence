@@ -2506,6 +2506,27 @@ test('message get author details client with null last name', function (): void 
     expect($result['name'])->toBe('Client');
 });
 
+test('message get author details when the author is missing', function (?int $adminId, ?int $clientId, array $expected): void {
+    $service = new Service();
+    $dbalMock = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbalMock->shouldReceive('fetchAssociative')->andReturn(false);
+
+    $di = container();
+    $di['dbal'] = $dbalMock;
+    $service->setDi($di);
+
+    $ticketMsg = new SupportTicketMessage();
+    $ticketMsg->setSupportTicket(new SupportTicket());
+    $ticketMsg->setAdminId($adminId);
+    $ticketMsg->setClientId($clientId);
+
+    expect($service->messageGetAuthorDetails($ticketMsg))->toBe($expected);
+})->with([
+    'missing staff' => [1, null, ['name' => 'Staff', 'role' => 'admin']],
+    'missing client' => [null, 1, ['name' => 'Deleted client', 'role' => '']],
+    'neither id' => [null, null, ['name' => 'Unknown', 'role' => '']],
+]);
+
 test('message to api array', function (): void {
     $service = new Service();
 

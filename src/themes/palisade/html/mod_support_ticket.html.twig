@@ -86,7 +86,7 @@
                                 <span class="badge text-bg-info" data-clientfence-ticket-user>
                                         {{ 'Authorized user'|trans }}
                                     </span>
-                            {% else %}
+                            {% elseif message.author.role|default('') in ['client', 'guest'] %}
                                 <span class="badge text-bg-secondary">
                                         {{ 'You'|trans }}
                                     </span>
