@@ -575,6 +575,8 @@
                             <span class="bf-muted bf-small">
                                 {% if row.client is defined %}{{ 'Client'|trans }}: {{ bf.client_link(row.client.id, row.client.name, can.client) }}{% endif %}
                                 {% if row.staff is defined %}{% if row.client is defined %} · {% endif %}{{ 'Staff'|trans }}: {{ row.staff.name }}{% endif %}
+                                {# ClientFence core patch: a deleted staff member's recent activity names them by ID. #}
+                                {% if row.staff is not defined and row.admin_id|default(false) %}{% if row.client is defined %} · {% endif %}{{ 'Staff'|trans }}: {{ 'Deleted staff member'|trans }} #{{ row.admin_id }}{% endif %}
                                 {% if row.ip|default('') %} · {{ bf.ip_link(row.ip) }}{% endif %}
                             </span>
                         </span>

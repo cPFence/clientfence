@@ -412,10 +412,15 @@
                                         {% for i, event in events.list %}
                                         <tr>
                                             <td>
+                                                {# ClientFence core patch: a deleted staff member's dashboard activity names them by ID, without a profile link. #}
+                                                {% if event.staff is defined %}
                                                 <a href='{{ "staff/manage/#{event.staff.id}"|url }}'>
                                                     {{ avatar(event.staff.email, 24, 'avatar avatar-xs') }}
                                                 </a>&nbsp;
                                                 <a href='{{ "staff/manage/#{event.staff.id}"|url }}'>{{ event.staff.name }}</a>
+                                                {% else %}
+                                                {{ 'Deleted staff member'|trans }} #{{ event.admin_id }}
+                                                {% endif %}
                                             </td>
                                             <td>{{ event.message|truncate(50) }}</td>
                                             <td class="text-center">{{ event.created_at|format_datetime }} ({{ event.created_at|timeago }} {{ 'ago'|trans }})</td>

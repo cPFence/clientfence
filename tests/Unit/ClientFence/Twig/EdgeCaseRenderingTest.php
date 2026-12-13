@@ -258,7 +258,7 @@ test('activity index renders a staff-only event (no client key)', function (): v
     expect($html)->toBeString();
 });
 
-test('activity index labels a server event System and a visitor with an IP Guest', function (?string $ip, string $label): void {
+test('activity index identifies events without a current staff or client profile', function (?string $ip, ?int $adminId, string $label): void {
     $html = (new StrictTemplateRenderer())->renderTemplate(
         PATH_MODS . '/Activity/templates/admin/mod_activity_index.html.twig',
         [
@@ -270,11 +270,11 @@ test('activity index labels a server event System and a visitor with an IP Guest
                         [
                             'id' => 1,
                             'priority' => 6,
-                            'message' => 'System cron ran',
+                            'message' => 'Activity',
                             'ip' => $ip,
                             'created_at' => '2026-01-01 00:00:00',
                             'client_id' => null,
-                            'admin_id' => null,
+                            'admin_id' => $adminId,
                             'staff_id' => null,
                         ],
                     ],
@@ -288,9 +288,14 @@ test('activity index labels a server event System and a visitor with an IP Guest
     );
 
     expect($html)->toMatch('~<td>\\s*' . $label . '\\s*</td>~');
+    if ($adminId !== null) {
+        expect($html)->not->toContain('staff/manage/' . $adminId);
+    }
 })->with([
-    'cron, no IP' => [null, 'System'],
-    'visitor' => ['127.0.0.1', 'Guest'],
+    'cron, no IP' => [null, null, 'System'],
+    'visitor' => ['127.0.0.1', null, 'Guest'],
+    'deleted staff' => ['127.0.0.1', 42, 'Deleted staff member #42'],
+    'deleted staff without IP' => [null, 42, 'Deleted staff member #42'],
 ]);
 
 test('activity index renders a mixed list of all three event shapes', function (): void {
