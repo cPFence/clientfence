@@ -501,6 +501,24 @@ test('the date format is saved only when it is an offered one', function (): voi
     }
 });
 
+test('localization saves a valid time zone and keeps it when omitted', function (): void {
+    $original = Config::getConfig();
+    try {
+        $api = apiEndpoint(new ClientFence\Mod\System\Api\Admin());
+        expect(fn () => $api->update_localization_settings(['timezone' => 'Mars/Base', 'auto_detect_locale' => false]))
+            ->toThrow(ClientFence\InformationException::class, 'Invalid timezone: Mars/Base')
+            ->and(Config::getConfig())->toBe($original);
+
+        $api->update_localization_settings(['timezone' => 'Australia/Sydney']);
+        expect($api->localization_settings()['timezone'])->toBe('Australia/Sydney');
+
+        $api->update_localization_settings([]);
+        expect(Config::getProperty('i18n.timezone'))->toBe('Australia/Sydney');
+    } finally {
+        Config::setConfig($original, false);
+    }
+});
+
 test('the core update checks the permission before asking for the latest version', function (): void {
     $di = container();
     $updater = Mockery::mock();

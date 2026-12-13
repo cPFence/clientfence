@@ -47,6 +47,7 @@ class Admin extends \ClientFence\Api\AbstractApi
             // ClientFence core patch (CF-403): the site's date format ('' = the language's own) and the formats offered.
             'date_pattern' => (string) Config::getProperty('i18n.date_pattern', ''),
             'date_patterns' => \ClientFence\Twig\Extension\RtlDateExtension::DATE_PATTERNS,
+            'timezone' => (string) Config::getProperty('i18n.timezone', 'UTC'),
         ];
     }
 
@@ -78,6 +79,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         if ($datePattern !== null && $datePattern !== '' && !in_array($datePattern, \ClientFence\Twig\Extension\RtlDateExtension::DATE_PATTERNS, true)) {
             throw new \ClientFence\InformationException('Invalid date format');
         }
+        // ClientFence core patch (CF-482): an unknown portal time zone must leave all localization settings untouched.
+        $timezone = \ClientFence\i18n::validateTimezone(isset($data['timezone']) ? (string) $data['timezone'] : null);
 
         if (isset($data['locale']) && $data['locale'] !== '') {
             // ClientFence core patch: only an enabled language can be the default (any text was written to config.php).
@@ -90,6 +93,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         Config::setProperty('i18n.auto_detect_locale', Tools::normalizeBoolean($data['auto_detect_locale'] ?? true, true));
         if ($datePattern !== null) {
             Config::setProperty('i18n.date_pattern', $datePattern);
+        }
+        if ($timezone !== null) {
+            Config::setProperty('i18n.timezone', $timezone);
         }
 
         return true;

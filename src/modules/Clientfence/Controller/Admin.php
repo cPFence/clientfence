@@ -148,6 +148,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'pending' => Setup::pending($di),
                 'speed' => Health::speed($di),
                 'company' => $params,
+                'timezone' => (string) \ClientFence\Config::getProperty('i18n.timezone', 'UTC'),
                 'logo_url' => $company['logo_url'] ?? null,
                 'logo_dark_url' => (string) ($params['company_logo_dark'] ?? '') !== '' ? $company['logo_url_dark'] : null,
                 'logo_email_url' => (string) ($params['company_logo_email'] ?? '') !== '' ? $company['logo_url_email'] : null,

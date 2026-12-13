@@ -6,6 +6,7 @@ declare(strict_types=1);
  * ClientFence setup wizard (Setup.php): the checks each step makes before it saves anything.
  */
 
+use ClientFence\Config;
 use ClientFence\InformationException;
 use ClientFence\Mod\Clientfence\Setup;
 
@@ -171,4 +172,23 @@ test('the company step gives its email to the help desks that still have the ins
     $api->setup_company(['company_name' => 'Acme', 'company_email' => 'help@acme.test']);
 
     expect($db->fetchAllKeyValue('SELECT id, email FROM support_helpdesk ORDER BY id'))->toBe([1 => 'help@acme.test', 2 => 'sales@example.com']);
+});
+
+test('the company step validates the portal time zone before saving company details', function (): void {
+    $api = apiEndpoint(new ClientFence\Mod\Clientfence\Api\Admin());
+    $di = $api->getDi();
+    $di['loggedin_admin'] = (object) ['id' => 1];
+    $di['mod_service']('staff')->allows('isSuperAdministrator')->andReturnTrue();
+    $di['api_admin'] = Mockery::mock();
+    $original = Config::getConfig();
+    try {
+        expect(fn () => $api->setup_company(['company_name' => 'Acme', 'timezone' => 'Mars/Base']))
+            ->toThrow(InformationException::class, 'Invalid timezone: Mars/Base');
+
+        $di['api_admin']->expects('system_update_params')->andReturnTrue();
+        $api->setup_company(['company_name' => 'Acme', 'timezone' => 'Asia/Tokyo']);
+        expect(Config::getProperty('i18n.timezone'))->toBe('Asia/Tokyo');
+    } finally {
+        Config::setConfig($original, false);
+    }
 });

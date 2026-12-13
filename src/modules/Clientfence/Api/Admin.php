@@ -1169,11 +1169,15 @@ class Admin extends \ClientFence\Api\AbstractApi
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new InformationException('Enter a valid business email address.');
         }
+        $timezone = \ClientFence\i18n::validateTimezone(isset($data['timezone']) ? (string) $data['timezone'] : null);
         $params = ['company_name' => $name, 'company_email' => $email];
         foreach (['company_tel', 'company_address_1', 'company_address_2', 'company_address_3'] as $key) {
             $params[$key] = trim((string) ($data[$key] ?? ''));
         }
         $saved = (bool) $this->getDi()['api_admin']->system_update_params($params);
+        if ($timezone !== null) {
+            \ClientFence\Config::setProperty('i18n.timezone', $timezone);
+        }
         if ($email !== '') {
             // New ticket notices of the installer's help desk would go to its placeholder address.
             $this->getDi()['em']->getConnection()->executeStatement('UPDATE support_helpdesk SET email = ? WHERE email = ?', [$email, Setup::PLACEHOLDER_EMAIL]);

@@ -317,6 +317,24 @@
                                     </select>
                                     <div class="form-hint">{{ 'Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language.'|trans }}</div>
                                 </div>
+                                {# ClientFence core patch (CF-482): the portal time zone (i18n.timezone in config.php). #}
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="timezone">{{ 'Timezone'|trans }}</label>
+                                    <select class="form-select" name="timezone" id="timezone">
+                                        {# A saved zone the list does not offer (an older name such as US/Eastern) stays selected and sends nothing, so saving this tab keeps it. #}
+                                        {% if localization.timezone not in guest.system_timezones[localization.timezone|split('/')|first]|default([]) %}
+                                            <option value="" selected="selected">{{ localization.timezone }}</option>
+                                        {% endif %}
+                                        {% for region, identifiers in guest.system_timezones %}
+                                            <optgroup label="{{ region }}">
+                                                {% for identifier in identifiers %}
+                                                    <option value="{{ identifier }}" {% if identifier == localization.timezone %}selected="selected"{% endif %}>{{ identifier }}</option>
+                                                {% endfor %}
+                                            </optgroup>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-hint">{{ 'Dates and times are saved and shown in this zone; staff and clients can choose their own in their profile. Times already saved keep their clock time.'|trans }} <a href="https://clientfence.com/docs/getting-started/languages/#time-zone" target="_blank" rel="noopener">{{ 'Guide'|trans }}</a></div>
+                                </div>
                             </div>
                             <div class="mt-3">
                                 <label class="form-check form-switch form-switch-2">

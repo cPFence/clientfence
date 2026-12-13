@@ -40761,3 +40761,16 @@ msgstr "결제 페이지와 청구서에 표시"
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
 msgid "Clients can save a card with Stripe, or their PayPal account (PayPal settings: Saved PayPal accounts), when they pay or on their Payment methods page. The method marked Primary on their Payment methods page is charged automatically for unpaid invoices, except those set to a manual payment method such as bank transfer."
 msgstr "고객은 결제할 때나 결제 수단 페이지에서 Stripe로 카드를 저장하거나 PayPal 계정을 저장할 수 있습니다(PayPal 설정: 저장된 PayPal 계정). 고객의 결제 수단 페이지에서 ‘기본’으로 표시된 수단은 미결제 청구서에 자동 청구되며, 은행 송금 같은 수동 결제 수단이 지정된 청구서는 제외됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Choose your time zone"
+msgstr "시간대를 선택하세요"
+
+#: src/modules/System/templates/admin/mod_system_settings.html.twig
+msgid "Dates and times are saved and shown in this zone; staff and clients can choose their own in their profile. Times already saved keep their clock time."
+msgstr "날짜와 시간은 이 시간대로 저장되고 표시됩니다. 직원과 고객은 프로필에서 각자의 시간대를 선택할 수 있습니다. 이미 저장된 시간은 시각 그대로 유지됩니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Used for dates, the dashboard day and scheduled times."
+msgstr "날짜, 대시보드의 날짜 기준, 예약된 시간에 사용됩니다."

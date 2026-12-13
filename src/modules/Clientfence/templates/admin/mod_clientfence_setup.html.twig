@@ -95,6 +95,23 @@
                         <label class="form-label" for="cf-company-tel">{{ 'Phone'|trans }}</label>
                         <input class="form-control" type="tel" id="cf-company-tel" name="company_tel" value="{{ biz.company_tel }}" maxlength="100" autocomplete="tel">
                     </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cf-company-timezone">{{ 'Timezone'|trans }}</label>
+                        <select class="form-select" name="timezone" id="cf-company-timezone" data-timezone-select>
+                            <option value="">{{ 'Choose your time zone'|trans }}</option>
+                            {% if setup.timezone != 'UTC' and setup.timezone not in guest.system_timezones[setup.timezone|split('/')|first]|default([]) %}
+                                <option value="" selected="selected">{{ setup.timezone }}</option>
+                            {% endif %}
+                            {% for region, identifiers in guest.system_timezones %}
+                                <optgroup label="{{ region }}">
+                                    {% for identifier in identifiers %}
+                                        <option value="{{ identifier }}" {% if setup.timezone != 'UTC' and identifier == setup.timezone %}selected="selected"{% endif %}>{{ identifier }}</option>
+                                    {% endfor %}
+                                </optgroup>
+                            {% endfor %}
+                        </select>
+                        <div class="form-hint">{{ 'Used for dates, the dashboard day and scheduled times.'|trans }} <a href="https://clientfence.com/docs/getting-started/languages/#time-zone" target="_blank" rel="noopener">{{ 'Guide'|trans }}</a></div>
+                    </div>
                     <div class="col-12">
                         <label class="form-label" for="cf-company-address-1">{{ 'Address'|trans }}</label>
                         <input class="form-control mb-2" id="cf-company-address-1" name="company_address_1" value="{{ biz.company_address_1 }}" maxlength="255" autocomplete="address-line1">
