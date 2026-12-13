@@ -2447,7 +2447,8 @@ test('money received before the invoice came here counts as income', function ()
     expect($invoiceModel->base_income)->toBe(50.0);
 });
 
-test('an Add Funds line is not income: the credit counts when it pays an invoice', function (): void {
+// CF-476: income is counted when the money comes in (owner 2026-12-13): a paid Add Funds invoice is income.
+test('an Add Funds line is income: the money came in when it was paid', function (): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('getTotal')->andReturn(100.0);
 
@@ -2464,7 +2465,7 @@ test('an Add Funds line is not income: the credit counts when it pays an invoice
     $deposit->quantity = 1;
 
     $currencyService = Mockery::mock(CurrencyService::class)->makePartial()->shouldAllowMockingProtectedMethods();
-    $currencyService->shouldReceive('toBaseCurrency')->once()->with('USD', 0.0)->andReturn(0.0);
+    $currencyService->shouldReceive('toBaseCurrency')->once()->with('USD', 100.0)->andReturn(100.0);
 
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('find')->with('InvoiceItem', 'invoice_id = ?', [17])->andReturn([$deposit]);
@@ -2472,12 +2473,140 @@ test('an Add Funds line is not income: the credit counts when it pays an invoice
 
     $di = container();
     $di['db'] = $dbMock;
+    // Account credit never pays an Add funds invoice: what it took from the balance is not asked.
+    $di['dbal'] = Mockery::mock(Doctrine\DBAL\Connection::class);
     $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
 
     $serviceMock->setDi($di);
     $serviceMock->countIncome($invoiceModel);
-    expect($invoiceModel->base_income)->toBe(0.0);
+    expect($invoiceModel->base_income)->toBe(100.0);
 });
+
+/** The tables Service::creditUsed() reads, on SQLite: invoice #30 of client 7. */
+function incomeCreditDb(): Doctrine\DBAL\Connection
+{
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, refund REAL)');
+    $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT, price REAL, quantity REAL)');
+    $db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT)');
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT)');
+    $db->executeStatement('CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL)');
+    $db->executeStatement('CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER)');
+    $db->executeStatement('CREATE TABLE extension_meta (id INTEGER PRIMARY KEY, client_id INTEGER, extension TEXT, rel_type TEXT, rel_id TEXT, meta_key TEXT, meta_value TEXT)');
+    $db->insert('invoice', ['id' => 30, 'client_id' => 7, 'status' => 'paid']);
+
+    return $db;
+}
+
+// CF-476: migration 40 recounts an old invoice at the rate stored on it (amount / rate), not today's.
+test('a recount at the invoice\'s stored rate converts with it', function (): void {
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('getTotal')->andReturn(100.0);
+    $invoiceModel = new Model_Invoice();
+    $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
+    $invoiceModel->id = 30;
+    $invoiceModel->client_id = 7;
+    $invoiceModel->currency = 'EUR';
+    $invoiceModel->refund = 20.0;
+    $currencyService = Mockery::mock(CurrencyService::class);
+    $currencyService->shouldNotReceive('toBaseCurrency');
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('find')->andReturn([]);
+    $dbMock->shouldReceive('store')->once();
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['dbal'] = incomeCreditDb();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
+    $serviceMock->setDi($di);
+
+    $serviceMock->countIncome($invoiceModel, 0.5);
+
+    expect($invoiceModel->base_income)->toBe(200.0)->and($invoiceModel->base_refund)->toBe(40.0);
+});
+
+// CF-476: money refunded to account credit stays with the business: still income, and spending that credit adds none.
+test('a part refund to account credit stays income, and the invoice its credit pays counts nothing', function (): void {
+    $db = incomeCreditDb();
+    $db->insert('invoice', ['id' => 31, 'client_id' => 7, 'status' => 'paid']);
+    // #30: 100 by a gateway through the balance, then 30 of it refunded to credit (credit note #50); #31 is paid with that 30.
+    foreach ([['transaction', '1', 100], ['invoice', '30', -100], ['invoice', '50', 30], ['invoice', '31', -30]] as [$type, $rel, $amount]) {
+        $db->insert('client_balance', ['client_id' => 7, 'type' => $type, 'rel_id' => $rel, 'amount' => $amount]);
+    }
+    $db->insert('`transaction`', ['id' => 1, 'invoice_id' => 30]);
+    $db->insert('extension_meta', ['client_id' => 7, 'extension' => 'mod_invoice', 'rel_type' => 'invoice', 'rel_id' => '30', 'meta_key' => Service::REFUND_TO_CREDIT, 'meta_value' => '30']);
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('getTotal')->andReturnUsing(fn (Model_Invoice $i): float => (int) $i->id === 30 ? 100.0 : 30.0);
+    $serviceMock->shouldReceive('getTotalWithTax')->andReturnUsing(fn (Model_Invoice $i): float => (int) $i->id === 30 ? 100.0 : 30.0);
+    $currencyService = Mockery::mock(CurrencyService::class)->makePartial();
+    $currencyService->shouldReceive('toBaseCurrency')->andReturnUsing(fn (string $code, float $amount): float => $amount);
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('find')->andReturn([]);
+    $dbMock->shouldReceive('store');
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['dbal'] = $db;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
+    $serviceMock->setDi($di);
+    $invoices = [];
+    foreach ([30 => 30.0, 31 => null] as $id => $refund) {
+        $invoice = new Model_Invoice();
+        $invoice->loadBean(new Tests\Helpers\DummyBean());
+        [$invoice->id, $invoice->client_id, $invoice->currency, $invoice->refund] = [$id, 7, 'USD', $refund];
+        $serviceMock->countIncome($invoice);
+        $invoices[$id] = $invoice;
+    }
+
+    expect($invoices[30]->base_income)->toBe(100.0)
+        ->and($invoices[30]->base_refund)->toBe(0.0)
+        ->and($invoices[31]->base_income)->toBe(0.0);
+});
+
+// CF-476: a gateway payment passes through the balance (added, then the invoice takes it): only credit from before it is left out.
+test('income is the money received for the invoice, not account credit from before its payment', function (array $rows, float $income, ?float $refund = null, ?float $refunded = null, float $total = 100.0, float $gross = 100.0): void {
+    $db = incomeCreditDb();
+    foreach ($rows as [$table, $row]) {
+        $db->insert($table, $row);
+    }
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('getTotal')->andReturn($total);
+    $serviceMock->shouldReceive('getTotalWithTax')->andReturn($gross);
+    $invoiceModel = new Model_Invoice();
+    $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
+    $invoiceModel->id = 30;
+    $invoiceModel->client_id = 7;
+    $invoiceModel->currency = 'USD';
+    $invoiceModel->refund = $refund;
+    $currencyService = Mockery::mock(CurrencyService::class)->makePartial();
+    $currencyService->shouldReceive('toBaseCurrency')->andReturnUsing(fn (string $code, float $amount): float => $amount);
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('find')->andReturn([]);
+    $dbMock->shouldReceive('store')->once();
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['dbal'] = $db;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $currencyService);
+    $serviceMock->setDi($di);
+
+    $serviceMock->countIncome($invoiceModel);
+
+    expect($invoiceModel->base_income)->toBe($income)->and($invoiceModel->base_refund)->toBe($refunded);
+})->with([
+    'paid in full from earlier credit' => [[['client_balance', ['client_id' => 7, 'type' => 'gift', 'amount' => 100]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 0.0],
+    'part credit, the rest by the gateway' => [[['`transaction`', ['id' => 1, 'invoice_id' => 30]], ['client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '1', 'amount' => 40]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 40.0],
+    'a gateway payment through the balance, under its own type' => [[['`transaction`', ['id' => 2, 'invoice_id' => 30, 'txn_id' => 'PAY-9']], ['client_balance', ['client_id' => 7, 'type' => 'PayPal', 'rel_id' => 'PAY-9', 'amount' => 100]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 100.0],
+    // 50.00 at 24%: 31.00 of the 62.00 was credit, so half of the 50.00 income.
+    'part credit on a taxed invoice' => [[['`transaction`', ['id' => 1, 'invoice_id' => 30]], ['client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '1', 'amount' => 31]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -62]]], 25.0, null, null, 50.0, 62.0],
+    // Mass Pay invoice #40 paid 100 and applied it to #30: its lines are not income, so #30 counts it.
+    'paid by a Mass Pay payment' => [[['invoice', ['id' => 40, 'client_id' => 7, 'status' => 'paid']], ['invoice_item', ['invoice_id' => 40, 'type' => 'deposit', 'task' => 'mass_pay:30', 'price' => 100, 'quantity' => 1]], ['invoice_credit', ['invoice_id' => 30, 'amount' => 100]], ['`transaction`', ['id' => 3, 'invoice_id' => 40]], ['client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '3', 'amount' => 100]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 100.0],
+    'credit applied by staff, the rest marked paid' => [[['invoice_credit', ['invoice_id' => 30, 'amount' => 25]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -25]]], 75.0],
+    // Before 1.0.58 a bank transfer went to the balance as a "gift" row without rel_id, named after its transaction.
+    'an old bank transfer' => [[['`transaction`', ['id' => 2, 'invoice_id' => 30, 'txn_id' => 'BANK-1']], ['client_balance', ['client_id' => 7, 'type' => 'gift', 'amount' => 100, 'description' => 'Bank transfer transaction No: BANK-1']], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 100.0],
+    'a gift, not a transfer of the invoice' => [[['`transaction`', ['id' => 2, 'invoice_id' => 30, 'txn_id' => 'BANK-1']], ['client_balance', ['client_id' => 7, 'type' => 'gift', 'amount' => 100, 'description' => 'Bank transfer transaction No: BANK-12']], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 0.0],
+    // A WHMCS import's credit row: the import took it off with its "Credit applied" line.
+    'credit an import recorded' => [[['client_balance', ['id' => 5, 'client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -30]], ['mod_clientfence_import_map', ['source' => 'whmcs', 'entity' => 'credit', 'source_id' => '77', 'target_id' => 5]]], 100.0],
+    // The money left: a refund paid out comes off in full, however the invoice was paid.
+    'a refund paid out comes off in full' => [[['`transaction`', ['id' => 1, 'invoice_id' => 30]], ['client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '1', 'amount' => 40]], ['client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '30', 'amount' => -100]]], 40.0, 70.0, 70.0],
+]);
 
 test('a refund of a taxed invoice counts without its tax, as the income does', function (float $refund, float $counted, float $received = 0.0, float $income = 50.0): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
@@ -3288,6 +3417,89 @@ test('refunds invoice with negative invoice logic', function (): void {
     expect($result)->toBeInt()->toBe($newId)
         ->and($invoiceModel->nr)->toBe(1)
         ->and($serviceMock->getNextInvoiceNumber())->toBe(2);
+});
+
+// CF-476: money comes off income when it goes out: a full refund paid out takes off its whole amount, however the invoice was paid.
+test('a full refund paid out takes off its whole amount', function (?float $counted, float $refunded): void {
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('getTotal')->andReturn(100.0);
+    $serviceMock->shouldReceive('getTax')->andReturn(0.0);
+    $serviceMock->shouldReceive('countIncome')->once()->andReturnUsing(function (Model_Invoice $new): void {
+        $new->base_income = -100.0;
+    });
+    $serviceMock->shouldReceive('addNote', 'toApiArray');
+
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 5;
+    $invoice->status = Model_Invoice::STATUS_PAID;
+    $invoice->base_income = $counted;
+    $new = new Model_Invoice();
+    $new->loadBean(new Tests\Helpers\DummyBean());
+    $new->id = 6;
+    $item = new Model_InvoiceItem();
+    $item->loadBean(new Tests\Helpers\DummyBean());
+
+    $systemService = Mockery::mock(SystemService::class);
+    $systemService->shouldReceive('getParamValue')->andReturn('negative_invoice');
+    $systemService->shouldReceive('reserveNextNumericParamValue')->andReturn(1);
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('dispense')->with('Invoice')->andReturn($new);
+    $dbMock->shouldReceive('dispense')->with('InvoiceItem')->andReturn($item);
+    $dbMock->shouldReceive('store');
+    $dbMock->shouldReceive('find')->andReturn([$item]);
+    $dbMock->shouldReceive('getAll')->andReturn([]);
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $systemService);
+    $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldIgnoreMissing();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $serviceMock->setDi($di);
+
+    expect($serviceMock->refundInvoice($invoice))->toBe(6)
+        ->and($new->base_income)->toBe($refunded);
+})->with([
+    '40 counted, 60 was credit' => [40.0, -100.0],
+    'all of it counted' => [100.0, -100.0],
+]);
+
+// CF-476: a full refund to account credit keeps the money as income: its credit note takes nothing off.
+test('a full refund to account credit takes nothing off income', function (): void {
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('getTotal')->andReturn(100.0);
+    $serviceMock->shouldReceive('getTax')->andReturn(0.0);
+    $serviceMock->shouldReceive('countIncome')->once()->andReturnUsing(function (Model_Invoice $new): void {
+        $new->base_income = -100.0;
+    });
+    $serviceMock->shouldReceive('addNote', 'toApiArray');
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    [$invoice->id, $invoice->client_id, $invoice->status, $invoice->base_income] = [5, 7, Model_Invoice::STATUS_PAID, 100.0];
+    $new = new Model_Invoice();
+    $new->loadBean(new Tests\Helpers\DummyBean());
+    $new->id = 6;
+    $item = new Model_InvoiceItem();
+    $item->loadBean(new Tests\Helpers\DummyBean());
+    $systemService = Mockery::mock(SystemService::class);
+    $systemService->shouldReceive('getParamValue')->andReturn('negative_invoice');
+    $systemService->shouldReceive('reserveNextNumericParamValue')->andReturn(1);
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('dispense')->with('Invoice')->andReturn($new);
+    $dbMock->shouldReceive('dispense')->with('InvoiceItem')->andReturn($item);
+    $dbMock->shouldReceive('store');
+    $dbMock->shouldReceive('find')->andReturn([$item]);
+    $dbMock->shouldReceive('getAll')->andReturn([]);
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $systemService);
+    $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldIgnoreMissing();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['dbal']->shouldReceive('insert')->once()->with('client_balance', Mockery::on(fn (array $row): bool => $row['amount'] === 100.0 && $row['rel_id'] === '6'));
+    $di['dbal']->shouldReceive('insert')->once()->with('extension_meta', Mockery::on(fn (array $row): bool => $row['rel_id'] === '5' && $row['meta_value'] === '100'));
+    $di['dbal']->shouldReceive('executeStatement')->once()->with('UPDATE invoice SET base_income = 0 WHERE id = ? AND base_income IS NOT NULL', [6]);
+    $serviceMock->setDi($di);
+
+    expect($serviceMock->refundInvoice($invoice, null, null, true))->toBe(6);
 });
 
 // ClientFence (QA r4 F-01): the refund of an invoice of a downgraded service takes the downgrade's credit back, once.
@@ -7054,6 +7266,8 @@ test('a part refund keeps the invoice paid, can go to credit, the last part mark
     }
     if ($toCredit && $error === null) {
         $di['dbal']->shouldReceive('insert')->once()->with('client_balance', Mockery::on(fn (array $row): bool => $row['amount'] === $amount && $row['rel_id'] === '99' && $row['client_id'] === 20));
+        // CF-476: noted on the invoice, so its income keeps what went back to credit.
+        $di['dbal']->shouldReceive('insert')->once()->with('extension_meta', Mockery::on(fn (array $row): bool => $row['rel_id'] === '10' && $row['meta_key'] === Service::REFUND_TO_CREDIT && $row['meta_value'] === (string) $amount));
     } else {
         $di['dbal']->shouldNotReceive('insert');
     }

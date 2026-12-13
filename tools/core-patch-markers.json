@@ -9657,7 +9657,23 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: Add Funds is not income either: the credit counts when it pays an invoice."
+        "done": "ClientFence core patch (CF-476): income is the money received, Add Funds included: account credit that paid the invoice"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-476): what went back to account credit stays income (refundToCredit())."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-476): money refunded to account credit stays with the business, so it stays income (and"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-476): a recount of an old invoice (Migrations 40) converts at the rate it was paid at."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-476): what the invoice (alias m) took from the client's balance, less what its own payments put"
     },
     {
         "file": "library/ClientFence/UpdatePatcher.php",
@@ -12849,7 +12865,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','39'"
+        "done": "(33,'clientfence_patch','40'"
     },
     {
         "file": "install/sql/structure.sql",

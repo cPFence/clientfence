@@ -64,6 +64,7 @@ final class Migrations
         37 => 'm37PromoNewClients',
         38 => 'm38TransactionClient',
         39 => 'm39ClientUserOwnClient',
+        40 => 'm40IncomeWhenReceived',
     ];
 
     public static function latest(): int
@@ -629,6 +630,58 @@ final class Migrations
         $schema = $di['dbal']->createSchemaManager();
         if ($schema->tablesExist(['client_user']) && !isset($schema->listTableColumns('client_user')['own_client_id'])) {
             $di['dbal']->executeStatement('ALTER TABLE `client_user` ADD COLUMN `own_client_id` bigint(20) DEFAULT NULL, ADD UNIQUE KEY `own_client_id` (`own_client_id`)');
+        }
+    }
+
+    /**
+     * 40 (CF-476): income is counted when the money comes in and taken off when it goes out (Invoice\Service::countIncome()).
+     * Counted again: paid Add funds invoices and their credit notes (patch 130 and the earlier rule took them out), invoices
+     * paid with account credit (now only what else paid them; a refund paid out still takes off its whole amount), and
+     * invoices refunded to account credit (that money stays income). Left as they are: imported invoices (the import counted
+     * them its way) and Mass Pay invoices (unchanged).
+     */
+    private static function m40IncomeWhenReceived(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $meta = \ClientFence\Mod\Invoice\Service::REFUND_TO_CREDIT;
+        $toCredit = "b.type = 'invoice' AND b.amount > 0 AND b.description LIKE 'Refund of invoice % to account credit'";
+        // A full refund to account credit kept the money: its credit note takes nothing off (Service::refundToCredit() now).
+        // Read first, then written by id: rel_id is text, and strict mode refuses an UPDATE that converts it to a number.
+        $notes = $db->fetchFirstColumn("SELECT i.id FROM invoice i WHERE i.base_income < 0 AND EXISTS (SELECT 1 FROM client_balance b WHERE b.client_id = i.client_id AND b.rel_id = i.id AND {$toCredit})");
+        if ($notes !== []) {
+            $db->executeStatement('UPDATE invoice SET base_income = 0 WHERE id IN (' . implode(',', array_map('intval', $notes)) . ')');
+        }
+        // A part refund to credit made before: noted on its invoice as refundToCredit() notes one now, unless that invoice has a
+        // note already (a run repeated). Its credit note has no income; the invoice notes "... to account credit, credit note #N."
+        $noted = [];
+        foreach ($db->fetchAllAssociative("SELECT b.client_id, b.rel_id, b.amount FROM client_balance b JOIN invoice cn ON cn.id = b.rel_id AND cn.base_income IS NULL WHERE {$toCredit} ORDER BY b.id") as $row) {
+            $source = (int) $db->fetchOne("SELECT i.id FROM invoice i WHERE i.client_id = ? AND i.notes LIKE ? AND NOT EXISTS (SELECT 1 FROM mod_clientfence_import_map im WHERE im.entity IN ('invoice', 'note') AND im.target_id = i.id)", [(int) $row['client_id'], '%to account credit, credit note #' . $row['rel_id'] . '.%']);
+            if ($source === 0 || (!isset($noted[$source]) && $db->fetchOne("SELECT 1 FROM extension_meta WHERE extension = 'mod_invoice' AND rel_type = 'invoice' AND rel_id = ? AND meta_key = ?", [(string) $source, $meta]) !== false)) {
+                continue;
+            }
+            $noted[$source] = true;
+            $now = date('Y-m-d H:i:s');
+            $db->insert('extension_meta', ['client_id' => (int) $row['client_id'], 'extension' => 'mod_invoice', 'rel_type' => 'invoice', 'rel_id' => (string) $source, 'meta_key' => $meta, 'meta_value' => (string) round((float) $row['amount'], 2), 'created_at' => $now, 'updated_at' => $now]);
+        }
+        $deposit = "EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = 'deposit')";
+        $ids = array_map('intval', $db->fetchFirstColumn(
+            "SELECT m.id FROM invoice m WHERE NOT EXISTS (SELECT 1 FROM mod_clientfence_import_map im WHERE im.entity IN ('invoice', 'note') AND im.target_id = m.id)
+               AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('m.id') . "
+               AND ((m.status IN ('paid', 'refunded') AND {$deposit})
+                 OR (m.status IN ('paid', 'refunded') AND NOT {$deposit} AND (SELECT SUM(l.price * l.quantity) FROM invoice_item l WHERE l.invoice_id = m.id) > 0
+                   AND " . \ClientFence\Mod\Invoice\Service::CREDIT_SQL . ' > 0.005))'
+        ));
+        $ids = array_unique([...$ids, ...array_keys($noted)]);
+        sort($ids);
+        foreach ($ids as $id) {
+            $invoice = $di['db']->getExistingModelById('Invoice', $id, 'Invoice not found');
+            // At the rate stored when it was paid (amount / rate, as the import counts); one without (a credit note): today's,
+            // so one whose currency was deleted since is left as it is.
+            $rate = (float) $invoice->currency_rate ?: null;
+            if ($rate === null && $db->fetchOne('SELECT 1 FROM currency WHERE code = ?', [(string) $invoice->currency]) === false) {
+                continue;
+            }
+            $di['mod_service']('Invoice')->countIncome($invoice, $rate);
         }
     }
 }

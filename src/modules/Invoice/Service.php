@@ -34,6 +34,8 @@ class Service implements InjectionAwareInterface
     public const string CREDIT_NOTE_TASK = 'account_credit';
     // ClientFence: the task of such a line once a refund took its credit back (it leaves the sales tax report).
     public const string CREDIT_NOTE_TAKEN_BACK_TASK = 'account_credit_taken_back';
+    // ClientFence (CF-476): extension_meta key of an amount refunded to account credit (refundToCredit()), one row per refund.
+    public const string REFUND_TO_CREDIT = 'refund_to_credit';
 
     /**
      * Columns on the `invoice` table permitted in CSV exports.
@@ -1386,9 +1388,11 @@ class Service implements InjectionAwareInterface
         return $next_nr;
     }
 
-    public function countIncome(\Model_Invoice $invoice): void
+    public function countIncome(\Model_Invoice $invoice, ?float $rate = null): void
     {
         $table = $this->di['mod_service']('currency');
+        // ClientFence core patch (CF-476): a recount of an old invoice (Migrations 40) converts at the rate it was paid at.
+        $toBase = fn (float $amount): float => $rate > 0 ? $amount / $rate : $table->toBaseCurrency($invoice->currency, $amount);
 
         // ClientFence core patch: money received before this invoice came to ClientFence (a payment
         // a WHMCS import found on a partly paid invoice: a negative line of unit "received", which
@@ -1397,31 +1401,66 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-182): a Mass Pay invoice's lines (and its credit note's) are not income: each invoice it
         // pays counts its own, and a refund gives back account credit first (Invoice/MassPay.php). Only its fee is income.
         $lines = 0.0;
+        $deposit = false;
         foreach ($this->di['db']->find('InvoiceItem', 'invoice_id = ?', [$invoice->id]) ?? [] as $item) {
+            $deposit = $deposit || $item->type === \Model_InvoiceItem::TYPE_DEPOSIT;
             if ($item->unit === \ClientFence\Mod\Clientfence\Whmcs\Money::RECEIVED_UNIT) {
                 $received -= (float) $item->price * (float) $item->quantity;
-            } elseif (MassPay::inItems([$item]) || $item->type === \Model_InvoiceItem::TYPE_DEPOSIT) {
-                // ClientFence core patch: Add Funds is not income either: the credit counts when it pays an invoice.
+            } elseif (MassPay::inItems([$item])) {
                 $lines += (float) $item->price * (float) $item->quantity;
             }
         }
-        $invoice->base_income = $table->toBaseCurrency($invoice->currency, $this->getTotal($invoice) + $received - $lines);
+        $total = $this->getTotal($invoice);
+        $income = $total + $received - $lines;
+        // ClientFence core patch (CF-476): income is the money received, Add Funds included: account credit that paid the invoice
+        // was counted when it came in. Its share without tax, as income leaves tax out. Credit never pays an Add funds invoice.
+        $credit = $deposit ? 0.0 : $this->creditUsed($invoice);
+        $gross = $credit > 0 ? $this->getTotalWithTax($invoice) : 0.0;
+        $counted = $gross > 0 ? $income - $credit * $total / $gross : $income;
+        $invoice->base_income = $toBase($counted);
         if ($invoice->refund !== null) {
             // ClientFence core patch: the refund counts without its tax, as the income does (a part refund of a taxed invoice
             // took the tax off the income too; the WHMCS import counts it the same way).
             // The tax's share is taken against the income (Mass Pay lines and money received before are not income).
-            $refund = max(0.0, (float) $invoice->refund - $lines);
-            $income = $this->getTotal($invoice) + $received - $lines;
-            $tax = $refund > 0 ? $this->getTotalWithTax($invoice) - $this->getTotal($invoice) : 0.0;
+            // ClientFence core patch (CF-476): what went back to account credit stays income (refundToCredit()).
+            $kept = (float) $this->di['dbal']->fetchOne('SELECT COALESCE(SUM(meta_value), 0) FROM extension_meta WHERE extension = ? AND rel_type = ? AND rel_id = ? AND meta_key = ?', ['mod_invoice', 'invoice', (string) $invoice->id, self::REFUND_TO_CREDIT]);
+            $refund = max(0.0, (float) $invoice->refund - $lines - $kept);
+            $tax = $refund > 0 ? $this->getTotalWithTax($invoice) - $total : 0.0;
             if ($tax > 0 && $income > 0) {
                 $refund = round($refund * $income / ($income + $tax), 2);
             }
-            $invoice->base_refund = $table->toBaseCurrency($invoice->currency, $refund);
+            $invoice->base_refund = $toBase($refund);
         } else {
             $invoice->base_refund = null;
         }
 
         $this->di['db']->store($invoice);
+    }
+
+    /**
+     * ClientFence core patch (CF-476): what the invoice (alias m) took from the client's balance, less what its own payments put
+     * there: a gateway payment passes through the balance, on a row of type "transaction" (rel_id: the transaction) or of the
+     * gateway's own type (rel_id: its payment ID, the transaction's txn_id); a bank transfer before 1.0.58 on a "gift" row
+     * without rel_id, described "<method> transaction No: <txn_id>" (Payment_Adapter_Custom). Rows an import wrote are left
+     * out: the import counted that credit (Clientfence/Whmcs/Money.php).
+     */
+    public const CREDIT_SQL = "((SELECT COALESCE(-SUM(b.amount), 0) FROM client_balance b WHERE b.client_id = m.client_id AND b.type = 'invoice' AND b.rel_id = m.id AND b.amount < 0
+            AND NOT EXISTS (SELECT 1 FROM mod_clientfence_import_map im WHERE im.entity = 'credit' AND im.target_id = b.id))
+        - (SELECT COALESCE(SUM(b.amount), 0) FROM client_balance b WHERE b.client_id = m.client_id AND b.type NOT IN ('invoice', 'credit', 'affiliate', 'default')
+            AND EXISTS (SELECT 1 FROM `transaction` t WHERE t.invoice_id = m.id AND ((b.type = 'transaction' AND b.rel_id = t.id) OR (b.type NOT IN ('transaction', 'gift') AND b.rel_id = t.txn_id)
+                OR (b.type = 'gift' AND b.rel_id IS NULL AND t.txn_id <> '' AND SUBSTR(b.description, -LENGTH(t.txn_id)) = t.txn_id AND SUBSTR(b.description, -(LENGTH(t.txn_id) + 17), 17) = ' transaction No: ')))))";
+
+    /** ClientFence core patch (CF-476): the account credit, from before its payment, that paid the invoice. */
+    private function creditUsed(\Model_Invoice $invoice): float
+    {
+        // A Mass Pay payment applied to it is money, not credit: its lines are not income (MassPay.php).
+        return max(0.0, round((float) $this->di['dbal']->fetchOne(
+            'SELECT x.credit - CASE WHEN x.applied < x.mass_pay THEN x.applied ELSE x.mass_pay END FROM (SELECT ' . self::CREDIT_SQL . ' AS credit,
+                (SELECT COALESCE(SUM(c.amount), 0) FROM invoice_credit c WHERE c.invoice_id = m.id) AS applied,
+                (SELECT COALESCE(SUM(l.price * l.quantity), 0) FROM invoice_item l JOIN invoice g ON g.id = l.invoice_id WHERE l.type = ? AND l.task = ? AND g.status = ?) AS mass_pay
+             FROM invoice m WHERE m.id = ?) x',
+            [\Model_InvoiceItem::TYPE_DEPOSIT, MassPay::TASK . $invoice->id, \Model_Invoice::STATUS_PAID, $invoice->id],
+        ), 2));
     }
 
     public function prepareInvoice(\Model_Client $client, array $data)
@@ -2200,6 +2239,11 @@ class Service implements InjectionAwareInterface
         }
         $now = date('Y-m-d H:i:s');
         $this->di['dbal']->insert('client_balance', ['client_id' => (int) $invoice->client_id, 'type' => 'invoice', 'rel_id' => (string) $creditNote, 'description' => 'Refund of invoice ' . $this->serieNr($invoice) . ' to account credit', 'amount' => $amount, 'created_at' => $now, 'updated_at' => $now]);
+        // ClientFence core patch (CF-476): money refunded to account credit stays with the business, so it stays income (and
+        // counts nothing again when spent, creditUsed()): a full refund's credit note takes nothing off, a part refund is kept
+        // out of the invoice's refund (countIncome()).
+        $this->di['dbal']->executeStatement('UPDATE invoice SET base_income = 0 WHERE id = ? AND base_income IS NOT NULL', [$creditNote]);
+        $this->di['dbal']->insert('extension_meta', ['client_id' => (int) $invoice->client_id, 'extension' => 'mod_invoice', 'rel_type' => 'invoice', 'rel_id' => (string) $invoice->id, 'meta_key' => self::REFUND_TO_CREDIT, 'meta_value' => (string) $amount, 'created_at' => $now, 'updated_at' => $now]);
     }
 
     private function refundInvoiceLocked(\Model_Invoice $invoice, $note = null): ?int

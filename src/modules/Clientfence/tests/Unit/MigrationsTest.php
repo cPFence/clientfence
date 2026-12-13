@@ -23,6 +23,19 @@ function migrationsPdo(?string $level = null): PDO
     return $pdo;
 }
 
+/** The tables migration 40 reads (the invoice table too, unless the test makes its own). */
+function migration40Tables(Doctrine\DBAL\Connection $db, bool $invoice = true): void
+{
+    if ($invoice) {
+        $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, refund REAL, notes TEXT, base_income REAL)');
+    }
+    $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT, price REAL, quantity REAL)');
+    $db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT)');
+    // With 38's client_id (its MySQL DDL then finds it there).
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT, client_id INTEGER)');
+    $db->executeStatement('CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER)');
+}
+
 test('pending migrations run in order and the level is recorded after each', function (): void {
     $pdo = migrationsPdo();
     $log = [];
@@ -155,8 +168,10 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY)');
-    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, refund REAL, notes TEXT, base_income REAL)');
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    // 40 reads the invoices, their lines, balance rows and payments, and the import's map.
+    migration40Tables($db, false);
     $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     // 19 adds the client profile switches and checks the import's state.
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
@@ -179,10 +194,10 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
-        ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'po_number', 'buyer_custom', 'site']])
+        ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site']])
         ->and($columns('activity_client_history'))->toBe(['id', 'client_id', 'ip', 'created_at', 'user_id', ...$details])
         ->and($columns('activity_admin_history'))->toBe(['id', 'admin_id', 'ip', 'created_at', ...$details])
         ->and($db->createSchemaManager()->listTableIndexes('activity_client_history'))->toHaveKey('user_id_idx')
@@ -197,7 +212,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     (new ReflectionMethod(Migrations::class, 'm24PasskeyRpId'))->invoke(null, $di);
     expect($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and($columns('activity_client_history'))->toBe(['id', 'client_id', 'ip', 'created_at', 'user_id', ...$details])
-        ->and($columns('invoice'))->toBe(['id', 'po_number', 'buyer_custom', 'site'])
+        ->and($columns('invoice'))->toBe(['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site'])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site']);
 });
 
@@ -329,6 +344,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE promo (id INTEGER PRIMARY KEY)');
+    migration40Tables($db);
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
     $columns = static fn (): array => array_map(static fn ($c): string => $c->getName(), array_values($db->createSchemaManager()->listTableColumns('client_passkey')));
@@ -336,7 +352,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])
@@ -428,3 +444,97 @@ test('migration 34 writes the brand stylesheet again for a saved custom color on
     'the default color' => ['#0e5a7a', '', false],
     'the default before 1.0.56, saved without a stylesheet' => ['#2672e3', '', false],
 ]);
+
+test('migration 40 counts again the income of paid Add funds invoices and of invoices paid with credit, never imported ones', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    migration40Tables($db);
+    $db->executeStatement('CREATE TABLE extension_meta (id INTEGER PRIMARY KEY, client_id INTEGER, extension TEXT, rel_type TEXT, rel_id TEXT, meta_key TEXT, meta_value TEXT, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE currency (code TEXT)');
+    $db->insert('currency', ['code' => 'USD']);
+    $recounted = [];
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->shouldReceive('countIncome')->andReturnUsing(function (Model_Invoice $invoice, ?float $rate) use (&$recounted): void {
+        $recounted[(int) $invoice->id] = $rate;
+    });
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $invoices);
+    $di['db']->shouldReceive('getExistingModelById')->andReturnUsing(function (string $model, int $id): Model_Invoice {
+        $invoice = new Model_Invoice();
+        $invoice->loadBean(new Tests\Helpers\DummyBean());
+        $invoice->id = $id;
+        // #4 was paid in a currency at 0.5 to the default one; #2 and #14, credit notes, have no rate stored, and #14's
+        // currency was deleted since.
+        $invoice->currency_rate = [1 => '1.000000', 4 => '0.500000', 7 => '1.000000', 8 => '1.000000', 15 => '1.000000'][$id] ?? null;
+        $invoice->currency = $id === 14 ? 'XYZ' : 'USD';
+
+        return $invoice;
+    });
+    $migration = new ReflectionMethod(Migrations::class, 'm40IncomeWhenReceived');
+
+    // An install without such invoices: nothing to count again.
+    $migration->invoke(null, $di);
+    expect($recounted)->toBe([]);
+
+    // [id, status, refund, lines, balance rows of the invoice]
+    $rows = [
+        [1, 'paid', null, ['deposit'], []],                                 // Add funds
+        [2, 'refunded', null, ['deposit'], []],                             // the credit note of a refunded Add funds
+        [3, 'paid', null, ['deposit'], []],                                 // an imported Add funds
+        [4, 'paid', null, ['order'], [['invoice', '4', -50]]],              // paid from earlier credit
+        [5, 'paid', null, ['order'], [['transaction', '1', 50], ['invoice', '5', -50]]], // by a gateway, through the balance
+        [6, 'paid', null, ['deposit:mass_pay:4'], []],                      // a Mass Pay invoice
+        [7, 'refunded', null, ['order'], [['invoice', '7', -50]]],          // paid from credit, refunded in full (paid out)
+        [8, 'refunded', 20.0, ['order'], [['invoice', '8', -50]]],          // paid from credit, refunded in parts
+        [9, 'paid', null, ['order'], [['invoice', '9', -50]]],              // an imported invoice (a WHMCS 9 note)
+        [10, 'unpaid', null, ['order'], [['invoice', '10', -50]]],
+        [14, 'refunded', null, ['deposit'], []],                            // an Add funds credit note in a deleted currency
+    ];
+    foreach ($rows as [$id, $status, $refund, $lines, $balance]) {
+        $db->insert('invoice', ['id' => $id, 'client_id' => 7, 'status' => $status, 'refund' => $refund]);
+        foreach ($lines as $line) {
+            [$type, $task] = explode(':', $line, 2) + [1 => null];
+            $db->insert('invoice_item', ['invoice_id' => $id, 'type' => $type, 'task' => $task, 'price' => 50, 'quantity' => 1]);
+        }
+        foreach ($balance as [$type, $rel, $amount]) {
+            $db->insert('client_balance', ['client_id' => 7, 'type' => $type, 'rel_id' => $rel, 'amount' => $amount]);
+        }
+    }
+    // #11 paid by a bank transfer before 1.0.58 (a "gift" row named after its transaction): its own money, left as it is.
+    $db->insert('invoice', ['id' => 11, 'client_id' => 7, 'status' => 'paid', 'base_income' => 100]);
+    $db->insert('invoice_item', ['invoice_id' => 11, 'type' => 'order', 'price' => 100, 'quantity' => 1]);
+    $db->insert('`transaction`', ['id' => 2, 'invoice_id' => 11, 'txn_id' => 'BANK-1']);
+    $db->insert('client_balance', ['client_id' => 7, 'type' => 'gift', 'amount' => 100, 'description' => 'Bank transfer transaction No: BANK-1']);
+    $db->insert('client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '11', 'amount' => -100]);
+    // #12 the credit note of a full refund to account credit, #13 of a part refund to credit (no income of its own).
+    $db->insert('invoice', ['id' => 12, 'client_id' => 7, 'status' => 'refunded', 'base_income' => -60]);
+    $db->insert('invoice', ['id' => 13, 'client_id' => 7, 'status' => 'refunded']);
+    foreach (['12', '13'] as $note) {
+        $db->insert('client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => $note, 'amount' => 60, 'description' => 'Refund of invoice CF00007 to account credit']);
+    }
+    $db->insert('`transaction`', ['id' => 1, 'invoice_id' => 5]);
+    // #15 paid 100 by a gateway, then 30 refunded to account credit before the upgrade (credit note #16): not noted apart then.
+    $db->insert('invoice', ['id' => 15, 'client_id' => 7, 'status' => 'paid', 'refund' => 30, 'notes' => '2026-11-03 10:00:00: Refunded 30.00 USD to account credit, credit note #16.       ']);
+    $db->insert('invoice_item', ['invoice_id' => 15, 'type' => 'order', 'price' => 100, 'quantity' => 1]);
+    $db->insert('`transaction`', ['id' => 3, 'invoice_id' => 15]);
+    $db->insert('client_balance', ['client_id' => 7, 'type' => 'transaction', 'rel_id' => '3', 'amount' => 100]);
+    $db->insert('client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '15', 'amount' => -100]);
+    $db->insert('invoice', ['id' => 16, 'client_id' => 7, 'status' => 'refunded']);
+    $db->insert('invoice_item', ['invoice_id' => 16, 'type' => 'custom', 'price' => -30, 'quantity' => 1]);
+    $db->insert('client_balance', ['client_id' => 7, 'type' => 'invoice', 'rel_id' => '16', 'amount' => 30, 'description' => 'Refund of invoice CF00015 to account credit']);
+    $db->insert('mod_clientfence_import_map', ['source' => 'whmcs', 'entity' => 'invoice', 'source_id' => '33', 'target_id' => 3]);
+    $db->insert('mod_clientfence_import_map', ['source' => 'whmcs', 'entity' => 'note', 'source_id' => '2', 'target_id' => 9]);
+
+    $migration->invoke(null, $di);
+
+    // Each at the rate it was paid at, not today's; the credit note at today's; #14 (no rate, its currency gone) left.
+    expect($recounted)->toBe([1 => 1.0, 2 => null, 4 => 0.5, 7 => 1.0, 8 => 1.0, 15 => 1.0])
+        // The money kept on a full refund to credit stays income; a part refund's note had none.
+        ->and($db->fetchAllKeyValue('SELECT id, base_income FROM invoice WHERE id IN (11, 12, 13) ORDER BY id'))->toBe([11 => 100.0, 12 => 0.0, 13 => null])
+        // #15's old part refund to credit is noted, so its recount keeps that money as income.
+        ->and($db->fetchAllAssociative("SELECT rel_id, meta_value FROM extension_meta WHERE meta_key = 'refund_to_credit'"))->toBe([['rel_id' => '15', 'meta_value' => '30']]);
+
+    // Run again (an interrupted update repeats it): the note is not written twice.
+    $migration->invoke(null, $di);
+    expect((int) $db->fetchOne('SELECT COUNT(*) FROM extension_meta'))->toBe(1);
+});
