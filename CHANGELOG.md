@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.68-beta.10 (2026-12-13)
+
+Staff can set a renewal price for a single domain. They can also see what bulk actions processed, what was skipped and which renewal invoices were created.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Domain renewal pricing.** In **Edit Order**, set an annual **Renewal Price Override** for one domain. It replaces promotional discounts. Clear it to return to the extension’s normal rate and any applicable discounts. Existing invoices keep their amounts. ([#140](https://github.com/cPFence/clientfence/issues/140))
+
+### Fixed
+
+- **Domain orders.** The order summary now shows the renewal price as the main amount. If an invoice is unpaid, the page explains that the new rate applies to future invoices. ([#140](https://github.com/cPFence/clientfence/issues/140))
+- **Bulk actions.** Invoice and ticket actions show how many items were processed. Skipped invoices include a reason. **Block Sender & Delete** shows separate counts for deleted tickets and newly blocked senders.
+- **Renewal invoices.** The **Products & Services** tab now lists the new invoice IDs and any skipped service IDs after you issue renewal invoices.
+- **Confirmations.** Success messages stay visible after the page reloads when you request a cancellation, sync a domain or add a passkey.
+- **Delete Selected.** The list shows “Deleted.” once after a successful deletion. Protected built-in email templates can’t be selected for deletion.
+- **Activity history.** The dashboard, System Activity and API log identify deleted staff by their original ID without linking to a missing profile.
+
+### Check after updating
+
+- **Custom admin themes.** If you copied `admin_default`, update your copy with the latest files, including `assets/clientfence/` and `html_custom/partial_clientfence_asset_version.html.twig`, so confirmations work after reload.
+
 ## 1.0.68-beta.9 (2026-12-13)
 
 Account owners can now use one login across multiple accounts. This update also changes how income is reported and lets you set the portal [time zone](https://clientfence.com/docs/getting-started/languages/#time-zone) without editing a configuration file.
