@@ -465,10 +465,8 @@
                 event.preventDefault();
 
                 ClientFence.api.client.post('order/cancel_request', ClientFence.tools.serializeFormDataToObject(new FormData(cancelRequestForm)),
-                    () => {
-                        ClientFence.message({{ 'Service cancellation request received'|trans|json_encode|raw }});
-                        window.location.reload();
-                    },
+                    {# ClientFence core patch: the cancellation request message is kept across the reload (flashMessage). #}
+                    () => flashMessage({ message: {{ 'Service cancellation request received'|trans|json_encode|raw }}, reload: true }),
                     (res) => {
                         ClientFence.message(res.message, 'error');
                     });

@@ -99,10 +99,8 @@
             syncButton.disabled = true;
 
             ClientFence.api.admin.post('servicedomain/sync', { order_id: {{ order.id }} },
-                (result) => {
-                    ClientFence.message({{ 'Domain synchronized with registrar'|trans|json_encode|raw }});
-                    window.location.reload();
-                },
+                {# ClientFence core patch: the sync message is shown after the reload (clientfence-admin.js). #}
+                () => window.clientfenceReloadWith({{ 'Domain synchronized with registrar'|trans|json_encode|raw }}),
                 (error) => {
                     syncButton.disabled = false;
                     ClientFence.message(`${error.message} (${error.code})`, 'error');

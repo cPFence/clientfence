@@ -132,10 +132,7 @@ function initList(root) {
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     create(root, form.elements.password.value)
-      .then(() => {
-        ClientFence.message(root.dataset.saved, 'success');
-        window.location.reload();
-      })
+      .then(() => flashMessage({ message: root.dataset.saved, reload: true }))
       .catch((error) => {
         button.disabled = false;
         if (!quiet(error)) {

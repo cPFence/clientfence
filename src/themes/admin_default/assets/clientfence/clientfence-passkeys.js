@@ -118,10 +118,7 @@ function initList(root) {
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
     create(root, form.elements.password.value)
-      .then(() => {
-        window.ClientFence?.message?.(root.dataset.saved, 'success');
-        window.location.reload();
-      })
+      .then(() => window.clientfenceReloadWith(root.dataset.saved))
       .catch((error) => {
         button.disabled = false;
         say(error);
