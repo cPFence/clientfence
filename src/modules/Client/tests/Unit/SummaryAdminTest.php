@@ -123,13 +123,25 @@ test('summary adds up the active services a year by type and what renews within 
     foreach ([
         ['hosting', 'active', 10, 1, '1M', 'USD', $soon],
         ['hosting', 'active', 50, 2, '1Y', 'USD', $later],
+        ['domain', 'active', 12, 1, '2Y', 'USD', $soon],
         ['domain', 'active', 12, 1, '1Y', 'USD', $soon],
         ['hosting', 'suspended', 99, 1, '1M', 'USD', $soon],
         ['hosting', 'active', 99, 1, '1M', 'EUR', $soon],
         ['custom', 'active', 99, 1, null, 'USD', null],
-    ] as [$type, $status, $price, $quantity, $period, $currency, $expires]) {
-        $di['dbal']->insert('client_order', ['client_id' => 7, 'service_type' => $type, 'status' => $status, 'group_master' => 1, 'price' => $price, 'quantity' => $quantity, 'period' => $period, 'currency' => $currency, 'expires_at' => $expires]);
+        ['domain', 'active', 12, 1, '1Y', 'USD', $soon],
+    ] as $i => [$type, $status, $price, $quantity, $period, $currency, $expires]) {
+        $di['dbal']->insert('client_order', ['id' => $i + 1, 'client_id' => 7, 'service_type' => $type, 'status' => $status, 'group_master' => 1, 'price' => $price, 'quantity' => $quantity, 'period' => $period, 'currency' => $currency, 'expires_at' => $expires]);
     }
+    // CF-477: a domain counts what its next renewal invoice bills, not its order price; one that does not renew adds nothing, nor counts as renewing; a free renewal still counts.
+    $di['db']->shouldReceive('load')->with('ClientOrder', Mockery::type('int'))->andReturnUsing(static fn (string $type, int $id) => Tests\Helpers\model(Model_ClientOrder::class, ['id' => $id]));
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->shouldReceive('getFreeCredit')->andReturn(0.0);
+    $invoices->shouldReceive('domainRenewal')->times(3)->andReturnUsing(static fn (Model_ClientOrder $order): ?array => match ($order->id) {
+        3 => ['amount' => 30.0, 'years' => 2, 'free' => false],
+        8 => ['amount' => 0.0, 'years' => 1, 'free' => true],
+        default => null,
+    });
+    $di['mod_service'] = $di->protect(moduleService(['invoice' => $invoices]));
     $service = new Service();
     $service->setDi($di);
     $api = clientSummaryApi($di);
@@ -137,9 +149,10 @@ test('summary adds up the active services a year by type and what renews within 
 
     $summary = $api->summary(['id' => 7]);
 
-    // 10 a month is 120 a year; 2 x 50 a year is 100. Suspended, other-currency and one-time services do not count.
-    expect($summary['recurring'])->toBe(['hosting' => 220.0, 'domain' => 12.0])
-        ->and($summary['renewing'])->toBe(['count' => 2, 'total' => 22.0]);
+    // 10 a month is 120 a year; 2 x 50 a year is 100; the domain renews at 30 every 2 years, 15 a year (not its price of 12).
+    // Suspended, other-currency and one-time services do not count.
+    expect($summary['recurring'])->toBe(['hosting' => 220.0, 'domain' => 15.0])
+        ->and($summary['renewing'])->toBe(['count' => 3, 'total' => 40.0]);
 });
 
 test('balance deduction refuses amounts above the balance and creates a negative entry at the floor', function (float $amount, bool $allowed): void {

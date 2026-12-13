@@ -1130,13 +1130,23 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         $renewing = ['count' => 0, 'total' => 0.0];
         $soon = date('Y-m-d H:i:s', strtotime('+30 days'));
         foreach ($db->fetchAllAssociative(
-            "SELECT service_type, price, quantity, period, expires_at FROM client_order
+            "SELECT id, service_type, price, quantity, period, expires_at FROM client_order
               WHERE client_id = ? AND status = 'active' AND currency = ? AND period IS NOT NULL AND period <> ''" . $site('order', 'client_order'),
             [$clientId, $client['currency']]
         ) as $row) {
             $amount = (float) $row['price'] * (int) $row['quantity'];
-            $recurring[$row['service_type']] = ($recurring[$row['service_type']] ?? 0.0) + $amount * 12 / (new \ClientFence\Period($row['period']))->getMonths();
-            if ($row['expires_at'] !== null && $row['expires_at'] <= $soon) {
+            $yearly = $amount * 12 / (new \ClientFence\Period($row['period']))->getMonths();
+            $renews = true;
+            // ClientFence core patch (CF-477): a domain renews at what its next renewal invoice bills (Invoice\Service::domainRenewal()), not its order price; one that does not renew adds nothing.
+            if ($row['service_type'] === 'domain') {
+                $order = $this->di['db']->load('ClientOrder', (int) $row['id']);
+                $renewal = $order instanceof \Model_ClientOrder ? $this->di['mod_service']('Invoice')->domainRenewal($order) : null;
+                $amount = (float) ($renewal['amount'] ?? 0);
+                $renews = $renewal !== null;
+                $yearly = $renews ? $amount / max(1, $renewal['years']) : 0.0;
+            }
+            $recurring[$row['service_type']] = ($recurring[$row['service_type']] ?? 0.0) + $yearly;
+            if ($row['expires_at'] !== null && $row['expires_at'] <= $soon && $renews) {
                 ++$renewing['count'];
                 $renewing['total'] += $amount;
             }

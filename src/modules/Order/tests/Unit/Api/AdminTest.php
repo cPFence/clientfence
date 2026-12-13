@@ -35,6 +35,29 @@ test('gets an order', function (): void {
     expect($result)->toBeArray();
 });
 
+test('gets a domain order with its next renewal and other orders without it (CF-477)', function (string $type, bool $renewal): void {
+    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 5]);
+    $legacy = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 5]);
+    $api = apiEndpoint(Mockery::mock(Admin::class)->makePartial());
+    $api->shouldAllowMockingProtectedMethods();
+    $api->shouldReceive('_getOrder')->andReturn($order);
+    $service = Mockery::mock(Service::class);
+    $service->shouldReceive('toApiArray')->andReturn(['id' => 5, 'service_type' => $type]);
+    $api->setService($service);
+    $di = $api->getDi();
+    $di['db']->shouldReceive('load')->times((int) $renewal)->with('ClientOrder', 5)->andReturn($legacy);
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->shouldReceive('domainRenewal')->times((int) $renewal)->with($legacy)->andReturn(['amount' => 27.0, 'years' => 1, 'free' => false]);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['invoice' => $invoices]));
+
+    $result = $api->get(['id' => 5]);
+
+    expect(array_key_exists('domain_renewal', $result))->toBe($renewal);
+    if ($renewal) {
+        expect($result['domain_renewal'])->toBe(['amount' => 27.0, 'years' => 1, 'free' => false]);
+    }
+})->with([['domain', true], ['hosting', false]]);
+
 test('gets list of orders', function (): void {
     $api = apiEndpoint(new Admin());
 

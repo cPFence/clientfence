@@ -102,6 +102,10 @@
 
     {% block detail_tab_content %}
         {% import 'macro_functions.html.twig' as mf %}
+        {# ClientFence core patch (CF-477): a domain renews at what its next renewal invoice bills, worded as the client's page (Invoice\Service::domainRenewal()); "-" when it does not renew. #}
+        {% set renewal = order.domain_renewal ?? null %}
+        {% set renew_amount = renewal ? renewal.amount|format_currency(order.currency ?? default_currency) : '' %}
+        {% set renewal_text = not renewal ? '-' : (renewal.free ? 'The domain renews free while this plan is active.'|trans : (renewal.years > 1 ? 'The domain renews at :amount every :years years.'|trans({':amount': renew_amount, ':years': renewal.years}) : 'The domain renews at :amount a year.'|trans({':amount': renew_amount}))) %}
         <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
             <div class="card-body">
                 {% embed 'partial_admin_summary_card.html.twig' with {
@@ -120,6 +124,7 @@
                                     <div class="cf-client-name"><a href='{{ "product/manage/#{order.product_id}"|url }}'>{{ order.title }}</a></div>
                                     <div class="cf-inv-figure cf-tone-{{ tone }}">{{ order.total|format_currency(cur) }}</div>
                                     <div class="text-secondary">{{ 'Payment Amount'|trans }} · {% if order.period %}{{ order.period|period_title }}{% else %}{{ 'Not recurrent'|trans }}{% endif %}{% if order.quantity > 1 %} · {{ order.quantity }} x {{ order.price|format_currency(cur) }}{% endif %}</div>
+                                    {% if renewal %}<div class="text-secondary" data-cf-domain-renewal>{{ renewal_text }}</div>{% endif %}
                                 </div>
                                 <div class="cf-inv-chips">
                                     {{ mf.status_badge(order.status, 'order') }}
@@ -585,6 +590,14 @@
                                         {% else %}-{% endif %}
                                     </div>
                                 </div>
+                                {% if order.service_type == 'domain' and order.status in ['active', 'failed_renew', 'suspended'] %}
+                                {# ClientFence core patch (CF-477): a domain's renewal is priced from its TLD, so it is shown read-only; the stored price is sent back unchanged. A domain not yet active keeps the input: its first invoice uses the stored price. #}
+                                <div class="col-lg-6">
+                                    <label class="form-label">{{ 'Recurring Amount'|trans }}</label>
+                                    <div class="form-control-plaintext" data-cf-domain-renewal>{{ renewal_text }}</div>
+                                    <input type="hidden" name="price" value="{{ order.price }}">
+                                </div>
+                                {% else %}
                                 <div class="col-lg-6">
                                     <label class="form-label" for="order_price">{{ 'Recurring Amount'|trans }}</label>
                                     <input class="form-control" id="order_price" type="number" min="0" step="any" name="price" value="{{ order.price }}" required>
@@ -597,6 +610,7 @@
                                     <div class="form-hint">{{ 'When on, saving sets the price from the product for this billing cycle and its options, at the current exchange rate. The amount typed above is ignored.'|trans }}</div>
                                     {% endif %}
                                 </div>
+                                {% endif %}
                                 {# ClientFence core patch: the service's payment method, as WHMCS: its renewal invoices preselect it (Invoice/Service.php finishRenewalInvoice()). #}
                                 <div class="col-lg-6">
                                     <label class="form-label" for="order_gateway_id">{{ 'Payment Method'|trans }}</label>

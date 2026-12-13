@@ -45,9 +45,14 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('order', 'view');
 
         $deep = isset($data['deep']) ? (bool) $data['deep'] : true;
-        $order = $this->_getOrder($data);
+        $model = $this->_getOrder($data);
+        $order = $this->getService()->toApiArray($model, $deep, $this->getIdentity());
+        // ClientFence core patch (CF-477): a domain's next renewal, as the client's page shows it (Invoice\Service::domainRenewal()).
+        if (($order['service_type'] ?? null) === 'domain' && ($legacy = $this->getDi()['db']->load('ClientOrder', (int) $model->getId())) instanceof \Model_ClientOrder) {
+            $order['domain_renewal'] = $this->getDi()['mod_service']('Invoice')->domainRenewal($legacy);
+        }
 
-        return $this->getService()->toApiArray($order, $deep, $this->getIdentity());
+        return $order;
     }
 
     /**
