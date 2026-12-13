@@ -271,6 +271,7 @@
               </div>
                 <div class="card-footer d-flex align-items-center justify-content-between gap-3 flex-wrap">
                     {# ClientFence core patch: the "With Selected" bar, as WHMCS (Invoice Api batch_mark_paid() and the others, clientfence-admin.js). #}
+                    {# ClientFence core patch: after the reload the bar says how many invoices were processed. #}
                     <div class="bf-bulk" data-bf-bulk
                         data-bf-none-title="{{ 'No invoices selected'|trans }}"
                         data-bf-none-text="{{ 'Tick the invoices first.'|trans }}"
@@ -290,7 +291,8 @@
                         data-bf-delete-title="{{ 'Delete invoices?'|trans }}"
                         data-bf-delete-text="{{ 'Invoices %list% will be deleted. This cannot be undone.'|trans }}"
                         data-bf-delete-confirm="{{ 'Delete'|trans }}"
-                        data-bf-cancel="{{ 'Close'|trans }}">
+                        data-bf-cancel="{{ 'Close'|trans }}"
+                        data-bf-processed="{{ 'Processed'|trans }}">
                         <span class="bf-bulk-label">{{ 'With Selected:'|trans }}</span>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="paid" data-bf-bulk-call="invoice/batch_mark_paid" data-bf-bulk-ask="Paid">{{ 'Mark Paid'|trans }}</button>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="unpaid" data-bf-bulk-call="invoice/batch_mark_unpaid" data-bf-bulk-ask="Unpaid">{{ 'Mark Unpaid'|trans }}</button>

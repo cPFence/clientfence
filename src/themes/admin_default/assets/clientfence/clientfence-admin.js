@@ -66,9 +66,17 @@ try {
   sessionStorage.removeItem(FLASH_KEY);
   if (flash && typeof flash.message === 'string' && Date.now() - flash.at < 30000
     && typeof window.ClientFence?.message === 'function') {
-    window.ClientFence.message(flash.message, 'success');
+    window.ClientFence.message(flash.message, flash.type === 'info' ? 'info' : 'success');
   }
 } catch (e) { /* nothing kept */ }
+// Reloads the page, which then shows the message ('info' for one that is not a success). Also for page scripts.
+function reloadWith(message, type = 'success') {
+  try {
+    if (message) sessionStorage.setItem(FLASH_KEY, JSON.stringify({ message, type, at: Date.now() }));
+  } catch (e) { /* private mode: no message */ }
+  window.location.reload();
+}
+window.clientfenceReloadWith = reloadWith;
 
 // ---- Menu drawer (small screens) and collapsed menu (large screens)
 const backdrop = document.querySelector('.bf-backdrop');
@@ -1152,18 +1160,40 @@ if (document.querySelector('[data-bf-bulk]')) {
       bulkNotice(bar, bar.dataset.bfNoneText || '');
       return;
     }
-    // A call that skips some (the invoice list's) lists them, then reloads.
+    // The page reloads and says what the call did (a deletion true, pin, unpin and close how many changed, Block
+    // Sender & Delete the senders newly blocked). A call that skips some (the invoice list's) lists them and what was done first.
     const post = (call) => window.ClientFence.api.admin.post(call, { ids }, (result) => {
-      const skipped = Object.entries(result?.skipped || {});
-      if (!skipped.length) {
-        window.location.reload();
+      const count = (label, n) => `${label}: ${n}`;
+      if (result === true) {
+        reloadWith(`${bar.dataset.bfDeleted} ${count(bar.dataset.bfTickets || bar.dataset.bfServices, ids.length)}`);
         return;
       }
-      const list = document.createElement('ul');
-      skipped.forEach(([id, why]) => { list.appendChild(document.createElement('li')).textContent = `#${id}: ${why}`; });
+      if (typeof result === 'number') {
+        reloadWith(count(bar.dataset.bfProcessed, result), result > 0 ? 'success' : 'info');
+        return;
+      }
+      if (Array.isArray(result)) {
+        reloadWith(`${bar.dataset.bfDeleted} ${count(bar.dataset.bfTickets, ids.length)} · ${count(bar.dataset.bfBlocked, result.length)}`);
+        return;
+      }
+      const content = document.createElement('div');
       const title = document.createElement('span');
-      title.textContent = bar.dataset.bfSkippedTitle || '';
-      window.Modals.create({ type: 'small', title: title.innerHTML, content: list.outerHTML, closeCallback: () => window.location.reload() });
+      if (Array.isArray(result?.invoice_ids)) {
+        window.location.reload();
+        return;
+      } else {
+        const done = result?.done || [];
+        const skipped = Object.entries(result?.skipped || {});
+        if (!skipped.length) {
+          reloadWith(count(bar.dataset.bfProcessed, done.length), done.length ? 'success' : 'info');
+          return;
+        }
+        if (done.length) content.appendChild(document.createElement('p')).textContent = count(bar.dataset.bfProcessed, done.length);
+        const list = content.appendChild(document.createElement('ul'));
+        skipped.forEach(([id, why]) => { list.appendChild(document.createElement('li')).textContent = `#${id}: ${why}`; });
+        title.textContent = bar.dataset.bfSkippedTitle || '';
+      }
+      window.Modals.create({ type: 'small', title: title.innerHTML, content: content.innerHTML, closeCallback: () => window.location.reload() });
     });
     // Other lists name their call (and the confirm texts' kind) on the button.
     if (button.dataset.bfBulkCall) {
