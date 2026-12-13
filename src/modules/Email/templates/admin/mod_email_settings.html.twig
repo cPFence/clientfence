@@ -229,7 +229,10 @@
                                 <tr>
                                     {% if can_manage_templates %}
                                     <td>
+                                        {# ClientFence core patch: only a template that can be deleted gets a batch delete tick box, as its own Delete. #}
+                                        {% if template.is_custom or not template.has_default %}
                                         <input class="form-check-input m-0 align-middle batch-delete-checkbox" type="checkbox" data-item-id="{{ template.id }}">
+                                        {% endif %}
                                     </td>
                                     {% endif %}
                                     <td class="text-wrap">

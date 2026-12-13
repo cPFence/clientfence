@@ -29,4 +29,5 @@ test('admin actions keep the confirmation for the reloaded page', function (stri
     expect($html)->toContain('window.clientfenceReloadWith("' . $message . '")');
 })->with([
     'domain sync' => ['modules/Servicedomain/templates/admin/mod_servicedomain_commands', 'Domain synchronized with registrar'],
+    'delete selected' => ['themes/admin_default/html/partial_batch_delete', 'Deleted.'],
 ]);

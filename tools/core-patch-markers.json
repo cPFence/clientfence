@@ -13088,6 +13088,10 @@
         "done": "ClientFence core patch: after the services' bar acts, the invoices made, the services skipped or Deleted."
     },
     {
+        "file": "themes/admin_default/html/partial_batch_delete.html.twig",
+        "done": "ClientFence core patch: a batch delete says Deleted after the reload (clientfence-admin.js)."
+    },
+    {
         "file": "themes/palisade/html/mod_order_manage.html.twig",
         "done": "ClientFence core patch: the cancellation request message is kept across the reload (flashMessage)."
     },
@@ -13102,5 +13106,9 @@
     {
         "file": "modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig",
         "done": "ClientFence core patch: the sync message is shown after the reload (clientfence-admin.js)."
+    },
+    {
+        "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
+        "done": "ClientFence core patch: only a template that can be deleted gets a batch delete tick box, as its own Delete."
     }
 ]

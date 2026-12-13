@@ -39,8 +39,13 @@
                         const ids = Array.from(checkedBoxes).map(function(checkbox) {
                             return checkbox.getAttribute("data-item-id");
                         });
+                        {# ClientFence core patch: a batch delete says Deleted after the reload (clientfence-admin.js). #}
                         ClientFence.api.admin.post('{{ action }}', { ids: ids },
                             (result) => {
+                                if (result === true) {
+                                    window.clientfenceReloadWith({{ 'Deleted.'|trans|json_encode|raw }});
+                                    return;
+                                }
                                 window.location.reload();
                             });
                     }
