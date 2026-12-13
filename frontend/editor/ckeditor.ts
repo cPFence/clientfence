@@ -56,6 +56,7 @@ import '@ckeditor/ckeditor5-source-editing/dist/index.css';
 import '@ckeditor/ckeditor5-table/dist/index.css';
 import './ckeditor.css';
 import { escapeTags } from '../core/markdown-tags.mts';
+import { findCodeFences } from '../core/code-fence.mts';
 import { UpcastWriter } from '@ckeditor/ckeditor5-engine/dist/index.js';
 
 // Plain text with a ``` line (a drafted reply with commands) is pasted as Markdown, so its code blocks stay code blocks.
@@ -73,6 +74,55 @@ function PasteCodeFence(editor) {
   });
 }
 
+// ClientFence (CF-473): paragraphs between ``` lines become a code block however they arrived (a phone keyboard or a paste
+// without plain text never reaches PasteCodeFence).
+function CodeFenceParagraphs(editor) {
+  // null for a paragraph holding anything but text (an image): it ends the run, so nothing in it is dropped.
+  const textOf = (block) => {
+    const parts = Array.from(block.getChildren(), (node) => (node.is('$text') ? node.data : node.is('element', 'softBreak') ? '\n' : null));
+    return parts.includes(null) ? null : parts.join('');
+  };
+
+  editor.model.document.registerPostFixer((writer) => {
+    const parents = new Set();
+    for (const change of editor.model.document.differ.getChanges()) {
+      if (change.type === 'attribute') continue;
+      const parent = change.position.parent;
+      parents.add(parent.is('element', 'paragraph') ? parent.parent : parent);
+    }
+
+    let changed = false;
+    for (const parent of parents) {
+      if (!parent || parent.root.rootName === '$graveyard' || !editor.model.schema.checkChild(parent, 'codeBlock')) continue;
+      const children = Array.from(parent.getChildren());
+      const blocks = findCodeFences(children.map((child) => (child.is('element', 'paragraph') ? textOf(child) : null)));
+      for (const { start, end, code } of blocks) {
+        const codeBlock = writer.createElement('codeBlock', { language: 'plaintext' });
+        code.split('\n').forEach((line, i) => {
+          if (i) writer.appendElement('softBreak', codeBlock);
+          if (line) writer.appendText(line, codeBlock);
+        });
+        const caret = editor.model.document.selection.getFirstPosition();
+        const typing = caret && children.slice(start, end + 1).includes(caret.parent);
+        writer.insert(codeBlock, children[start], 'before');
+        writer.remove(writer.createRange(writer.createPositionBefore(children[start]), writer.createPositionAfter(children[end])));
+        // The closing ``` was just typed: go on writing below the block, not inside it.
+        if (typing) {
+          let next = codeBlock.nextSibling;
+          if (!next?.is('element', 'paragraph')) {
+            next = writer.createElement('paragraph');
+            writer.insert(next, codeBlock, 'after');
+          }
+          writer.setSelection(next, 0);
+        }
+        changed = true;
+      }
+    }
+
+    return changed;
+  });
+}
+
 class ClientFenceCKEditor extends ClassicEditor {
   static builtinPlugins = [
     Autoformat,
@@ -81,6 +131,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     Bold,
     Code,
     CodeBlock,
+    CodeFenceParagraphs,
     Essentials,
     Heading,
     HorizontalLine,
