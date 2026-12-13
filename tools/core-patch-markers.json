@@ -2808,6 +2808,10 @@
         "done": "document.getElementById(\"toggle\")?.addEventListener(\"click\", toggle);"
     },
     {
+        "file": "library/ClientFence/ErrorPage.php",
+        "done": "ClientFence core patch: reserve the installation ID for staff diagnostics."
+    },
+    {
         "file": "library/Payment/Adapter/Stripe.php",
         "done": "<script nonce=\"' . \\ClientFence\\Csp::nonce() . '\" src=\"https://js.stripe.com/v3/\"></script>"
     },
@@ -3402,6 +3406,10 @@
     {
         "file": "library/ClientFence/Http/ExceptionResponseFactory.php",
         "done": "ClientFence core patch: database, template and PHP errors can carry SQL and account names, so only staff"
+    },
+    {
+        "file": "library/ClientFence/Http/ExceptionResponseFactory.php",
+        "done": "showInstanceId: $showDetails"
     },
     {
         "file": "modules/Servicehosting/Service.php",

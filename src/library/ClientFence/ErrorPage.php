@@ -144,15 +144,14 @@ class ErrorPage
      * @param int    $code    Error code
      * @param string $message The original exception message
      */
-    public function renderPage(int $code, string $message): string
+    public function renderPage(int $code, string $message, bool $showInstanceId = false): string
     {
         $error = static::getCodeInfo($code);
         $error['message'] ??= "You've received a generic error message: <code>$message</code>";
-        if (defined('INSTANCE_ID')) {
-            $instanceID = INSTANCE_ID;
-        } else {
-            $instanceID = 'Unknown';
-        }
+        // ClientFence core patch: reserve the installation ID for staff diagnostics.
+        $instanceItem = $showInstanceId
+            ? '<li>Instance ' . htmlspecialchars(defined('INSTANCE_ID') ? (string) INSTANCE_ID : 'Unknown') . '</li>'
+            : '';
         $home = htmlspecialchars(defined('SYSTEM_URL') ? SYSTEM_URL : '/');
 
         return '<!DOCTYPE html>
@@ -311,8 +310,7 @@ class ErrorPage
         <h1 class="error-title">' . $error['title'] . '</h1>
         <ul class="error-meta">
             <li>' . "Error code #$code" . '</li>
-            <li>' . $error['category'] . '</li>
-            <li>' . "Instance $instanceID" . '</li>
+            <li>' . $error['category'] . '</li>' . $instanceItem . '
         </ul>
 
         <p class="error-message" id="specialized">' . $error['message'] . '</p>

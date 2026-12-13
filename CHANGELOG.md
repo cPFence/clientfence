@@ -24,6 +24,7 @@ ClientFence Pro 1.0.23 remains the current version. See the [Pro plans](https://
 - The WHMCS 9 importer now records credit used to pay an invoice as **Credit applied**. This prevents duplicate income and incorrect refunds.
 - The admin order page now shows the domain’s next renewal amount, including applicable discounts. ([#140](https://github.com/cPFence/clientfence/issues/140))
 - Clients can open tickets even when a message’s author has been deleted. ([#141](https://github.com/cPFence/clientfence/issues/141))
+- Error pages no longer show the installation’s Instance ID to guests or clients. ([#141](https://github.com/cPFence/clientfence/issues/141))
 
 ### Check after updating
 

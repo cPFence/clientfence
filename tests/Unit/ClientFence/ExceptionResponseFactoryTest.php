@@ -48,10 +48,11 @@ test('error page can render without sending output', function (): void {
 
     expect($page)->toContain('<title>An error has occurred. · ClientFence</title>')
         ->and($page)->toContain('Error code #404')
-        ->and($page)->toContain('Missing route');
+        ->and($page)->toContain('Missing route')
+        ->and($page)->not->toContain('<li>Instance');
 });
 
-test('exception error pages disclose database details only to signed-in staff', function (array $session, bool $showDetails): void {
+test('exception error pages disclose database details and the installation ID only to signed-in staff', function (array $session, bool $showDetails): void {
     $previousSession = $_SESSION ?? [];
     $_SESSION = $session;
     $message = "SQLSTATE[42S22]: SELECT denied to user 'billing'@'localhost' for table `private_db`.`invoice` <query>";
@@ -64,15 +65,16 @@ test('exception error pages disclose database details only to signed-in staff', 
         $_SESSION = $previousSession;
     }
 
+    $instanceId = htmlspecialchars((string) INSTANCE_ID);
     expect($response->getStatusCode())->toBe(Response::HTTP_INTERNAL_SERVER_ERROR)
-        ->and($response->getContent())->toContain('Error code #0', 'Instance ' . INSTANCE_ID)
+        ->and($response->getContent())->toContain('Error code #0')
         ->and($response->getContent())->not->toContain($message);
 
     if ($showDetails) {
-        expect($response->getContent())->toContain(htmlspecialchars($message));
+        expect($response->getContent())->toContain(htmlspecialchars($message), '<li>Instance ' . $instanceId . '</li>');
     } else {
         expect($response->getContent())->toContain('An unexpected error occurred. Please contact support.')
-            ->and($response->getContent())->not->toContain('SQLSTATE', 'billing', 'localhost', 'private_db', '&lt;query&gt;');
+            ->and($response->getContent())->not->toContain('SQLSTATE', 'billing', 'localhost', 'private_db', '&lt;query&gt;', '<li>Instance');
     }
 })->with([
     'guest' => [[], false],
