@@ -37151,3 +37151,33 @@ msgstr "Дати й час зберігаються та показуються 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "Використовується для дат, дня на панелі та запланованого часу."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "Скасуйте підписку в платіжному шлюзі перед зміною ціни продовження."
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "Введіть коректну ціну щонайбільше з двома десятковими знаками."
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "Лише домен, який можна продовжити, може мати власну ціну продовження."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "Ціна за рік для цього домену. Замінює акції. Залиште порожнім, щоб застосовувати звичайні ціни. Продовження, безкоштовно включені в тариф, залишаються безкоштовними."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "Власна ціна продовження"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "Вкажіть власну ціну продовження в окремому полі."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "Цей тариф застосовується до майбутніх рахунків. Неоплачений рахунок зберігає початкову суму."

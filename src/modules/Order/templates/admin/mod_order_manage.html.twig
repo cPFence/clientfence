@@ -106,6 +106,8 @@
         {% set renewal = order.domain_renewal ?? null %}
         {% set renew_amount = renewal ? renewal.amount|format_currency(order.currency ?? default_currency) : '' %}
         {% set renewal_text = not renewal ? '-' : (renewal.free ? 'The domain renews free while this plan is active.'|trans : (renewal.years > 1 ? 'The domain renews at :amount every :years years.'|trans({':amount': renew_amount, ':years': renewal.years}) : 'The domain renews at :amount a year.'|trans({':amount': renew_amount}))) %}
+        {# ClientFence core patch: with an unpaid invoice open, the computed renewal rate is marked as future pricing so it is not read as that bill. #}
+        {% set renewal_unpaid_notice = renewal and order.unpaid_invoice_id ? 'This rate applies to future invoices. The unpaid invoice keeps its original amount.'|trans : '' %}
         <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
             <div class="card-body">
                 {% embed 'partial_admin_summary_card.html.twig' with {
@@ -122,9 +124,15 @@
                             <div class="cf-inv-hero">
                                 <div>
                                     <div class="cf-client-name"><a href='{{ "product/manage/#{order.product_id}"|url }}'>{{ order.title }}</a></div>
+                                    {# ClientFence core patch: a renewing domain's summary shows its next renewal amount and term instead of the order total. #}
+                                    {% if renewal %}
+                                    <div class="cf-inv-figure cf-tone-{{ tone }}">{{ renew_amount }}</div>
+                                    <div class="text-secondary" data-cf-domain-renewal>{{ renewal_unpaid_notice ? 'Renewal Price'|trans : 'Next renewal'|trans }} · {{ (renewal.years ~ 'Y')|period_title }}{% if renewal.free %} · {{ renewal_text }}{% endif %}</div>
+                                    {% if renewal_unpaid_notice %}<div class="text-secondary">{{ renewal_unpaid_notice }}</div>{% endif %}
+                                    {% else %}
                                     <div class="cf-inv-figure cf-tone-{{ tone }}">{{ order.total|format_currency(cur) }}</div>
                                     <div class="text-secondary">{{ 'Payment Amount'|trans }} · {% if order.period %}{{ order.period|period_title }}{% else %}{{ 'Not recurrent'|trans }}{% endif %}{% if order.quantity > 1 %} · {{ order.quantity }} x {{ order.price|format_currency(cur) }}{% endif %}</div>
-                                    {% if renewal %}<div class="text-secondary" data-cf-domain-renewal>{{ renewal_text }}</div>{% endif %}
+                                    {% endif %}
                                 </div>
                                 <div class="cf-inv-chips">
                                     {{ mf.status_badge(order.status, 'order') }}
@@ -596,6 +604,16 @@
                                     <label class="form-label">{{ 'Recurring Amount'|trans }}</label>
                                     <div class="form-control-plaintext" data-cf-domain-renewal>{{ renewal_text }}</div>
                                     <input type="hidden" name="price" value="{{ order.price }}">
+                                </div>
+                                {# ClientFence core patch: an optional per-year renewal price for this domain; blank keeps normal pricing. #}
+                                <div class="col-lg-6">
+                                    <label class="form-label" for="domain_renewal_price">{{ 'Renewal Price Override'|trans }}</label>
+                                    <div class="input-group">
+                                        <input class="form-control" id="domain_renewal_price" type="number" min="0" step="0.01" name="domain_renewal_price" value="{{ order.meta.domain_renewal_price ?? '' }}">
+                                        <span class="input-group-text">{{ order.currency ?? default_currency }}</span>
+                                    </div>
+                                    <div class="form-hint">{{ 'Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free.'|trans }}</div>
+                                    {% if renewal_unpaid_notice %}<div class="form-hint">{{ renewal_unpaid_notice }}</div>{% endif %}
                                 </div>
                                 {% else %}
                                 <div class="col-lg-6">

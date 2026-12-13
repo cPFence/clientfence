@@ -630,7 +630,7 @@ test('a renewal invoice cannot subscribe an order that already has another activ
     'the invoice\'s own subscription' => [26, true],
 ]);
 
-test('a domain invoice can subscribe only at its renewal price in the order currency', function (float $price, bool $subscribable, bool $priced = true): void {
+test('a domain invoice can subscribe only at its renewal price in the order currency', function (float $price, bool $subscribable, bool $priced = true, ?float $override = null, bool $inclusive = false): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->id = 10;
@@ -663,9 +663,23 @@ test('a domain invoice can subscribe only at its renewal price in the order curr
     $di = container();
     $di['db'] = $db;
     $di['dbal'] = createSubscriptionDbal();
+    if ($override !== null) {
+        $di['dbal']->insert('client_order_meta', ['client_order_id' => 10, 'name' => 'domain_renewal_price', 'value' => $override]);
+    }
     $di['dbal']->update('subscription', ['rel_id' => 26], ['id' => 7]);
     $di['dbal']->update('invoice_item', ['invoice_id' => 26], ['invoice_id' => 25]);
-    $di['mod_service'] = $di->protect(fn (string $module) => $module === 'Product' ? $productService : $currencyService);
+    $invoice = Mockery::mock(\ClientFence\Mod\Invoice\Service::class);
+    $invoice->allows('pricesIncludeTax')->andReturn($inclusive);
+    $tax = Mockery::mock(\ClientFence\Mod\Invoice\ServiceTax::class);
+    if ($inclusive) {
+        $db->shouldReceive('load')->once()->with('Client', 0)->andReturn(new Model_Client());
+        $tax->shouldReceive('getLocationTaxRate')->once()->andReturn(20);
+    }
+    $di['mod_service'] = $di->protect(fn (string $module, ?string $sub = null) => match ($module) {
+        'Product' => $productService,
+        'Invoice' => $sub === 'Tax' ? $tax : $invoice,
+        default => $currencyService,
+    });
     $service = new ServiceSubscription();
     $service->setDi($di);
 
@@ -673,6 +687,10 @@ test('a domain invoice can subscribe only at its renewal price in the order curr
 })->with([
     'registration 10, renewal 20' => [10.0, false],
     'registration 20, renewal 20' => [20.0, true],
+    'agreed renewal amount' => [12.5, true, true, 12.5],
+    'tax included in the agreed price' => [16.67, true, true, 20.0, true],
+    'old net price matches the new gross amount' => [20.0, false, true, 20.0, true],
+    'old price no longer matches' => [20.0, false, true, 12.5],
     'TLD no longer priced' => [20.0, false, false],
 ]);
 

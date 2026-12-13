@@ -2829,6 +2829,22 @@ test('stockSale throws when quantity would go negative', function (): void {
         ->toThrow(ClientFence\InformationException::class, 'Product 1 is out of stock.');
 });
 
+test('a renewal price override is only set through the domain field on a renewing domain', function (string $type, string $status, array $data): void {
+    $di = container();
+    $di['events_manager'] = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $service = new Service();
+    $service->setDi($di);
+    $order = createEntity(Order::class, ['id' => 12, 'serviceType' => $type, 'status' => $status]);
+
+    expect(fn () => $service->updateOrder($order, $data))->toThrow(\ClientFence\InformationException::class);
+})->with([
+    ['hosting', 'active', ['domain_renewal_price' => 10]],
+    ['domain', 'pending_setup', ['domain_renewal_price' => 10]],
+    ['domain', 'active', ['domain_renewal_price' => -1]],
+    ['domain', 'active', ['domain_renewal_price' => '1.234']],
+    ['domain', 'active', ['meta' => ['domain_renewal_price' => '5']]],
+]);
+
 test('updateOrder updates fields', function (): void {
     $clientOrderModel = createEntity(Order::class);
 

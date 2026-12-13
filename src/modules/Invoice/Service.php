@@ -3203,7 +3203,7 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch: a domain's renewal line, the TLD's renewal price in the order's currency for the order's
      * term, shared by the renewal invoice (generateForOrderLocked()) and the client's domain page (domainRenewal()).
      *
-     * @return array{price: float, quantity: mixed}
+     * @return array{price: float, quantity: mixed, overridden: bool}
      */
     private function domainRenewalLine(\Model_ClientOrder $order, \ClientFence\Mod\Product\Service $productService, \ClientFence\Mod\Product\Entity\Product $product): array
     {
@@ -3216,13 +3216,15 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php).
         // ClientFence core patch: the renewal price of the order's own site, on the invoice and the domain page alike.
         $renewalLine = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($this->di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
-        $price = $renewalLine['price'] * $rate;
+        // ClientFence core patch: a negotiated annual domain price already uses the order currency.
+        $override = \ClientFence\Mod\Order\Service::domainRenewalPrice($this->di['dbal'], (int) $order->id);
+        $price = $override ?? $renewalLine['price'] * $rate;
         // ClientFence core patch: a free domain renews free while its hosting lasts (WHMCS free domain renewal).
         if ($productService->hasFreeDomainRenewal((int) $order->id)) {
             $price = 0.0;
         }
 
-        return ['price' => $price, 'quantity' => $renewalLine['quantity']];
+        return ['price' => $price, 'quantity' => $renewalLine['quantity'], 'overridden' => $override !== null];
     }
 
     /**
@@ -3257,7 +3259,7 @@ class Service implements InjectionAwareInterface
             $line = $this->domainRenewalLine($order, $productService, $product);
             $years = (int) $line['quantity'];
             // As the renewal invoice: the order's recurring promotion, else the client's recurring automatic one (not stored here).
-            $promo = $productService->getRenewalPromoAdjustment($order, (float) $line['price'], (float) $years)
+            $promo = $line['overridden'] ? null : $productService->getRenewalPromoAdjustment($order, (float) $line['price'], (float) $years)
                 ?? $productService->getAutoRenewalPromoAdjustment($order, $client, (float) $line['price'], (float) $years, true);
             // ClientFence core patch: a site that cannot price the renewal now leaves the line out too.
         } catch (\ClientFence\Exception|\ClientFence\SiteUnavailableException) {

@@ -40790,3 +40790,33 @@ msgstr "Datumi i vremena spremaju se i prikazuju u ovoj zoni; osoblje i klijenti
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "Koristi se za datume, dan na nadzornoj ploči i zakazana vremena."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "Otkažite pretplatu na pristupnik za plaćanje prije promjene cijene obnove."
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "Unesite valjanu cijenu s najviše dvije decimale."
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "Samo domena koja se može obnoviti može imati nadjačavanje cijene obnove."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "Cijena po godini za ovu domenu. Zamjenjuje promocije. Ostavite prazno za uobičajeno određivanje cijena. Obnove uključene besplatno uz paket ostaju besplatne."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "Nadjačavanje cijene obnove"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "Postavite nadjačavanje cijene obnove u njegovom zasebnom polju."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "Ova cijena vrijedi za buduće račune. Neplaćeni račun zadržava izvorni iznos."

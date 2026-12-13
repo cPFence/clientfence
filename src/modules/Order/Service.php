@@ -61,7 +61,8 @@ class Service implements InjectionAwareInterface
     // end). Staff-only meta never reaches clients.
     public const string META_AUTO_SUSPEND_OVERRIDE = 'auto_suspend_override';
     public const string META_AUTO_SUSPEND_UNTIL = 'auto_suspend_until';
-    public const array STAFF_ONLY_META = [self::META_AUTO_SUSPEND_OVERRIDE, self::META_AUTO_SUSPEND_UNTIL];
+    public const string META_DOMAIN_RENEWAL_PRICE = 'domain_renewal_price';
+    public const array STAFF_ONLY_META = [self::META_AUTO_SUSPEND_OVERRIDE, self::META_AUTO_SUSPEND_UNTIL, self::META_DOMAIN_RENEWAL_PRICE];
 
     private const array BUILT_IN_SERVICE_TYPES = [
         \ClientFence\Mod\Product\Service::CUSTOM,
@@ -1796,7 +1797,7 @@ class Service implements InjectionAwareInterface
         $orderId = $this->orderId($order);
 
         if (empty($meta)) {
-            $this->di['dbal']->executeStatement('DELETE FROM client_order_meta WHERE client_order_id = ?', [$orderId]);
+            $this->di['dbal']->executeStatement('DELETE FROM client_order_meta WHERE client_order_id = ? AND name <> ?', [$orderId, self::META_DOMAIN_RENEWAL_PRICE]);
 
             return 1;
         }
@@ -1834,6 +1835,14 @@ class Service implements InjectionAwareInterface
         return 2;
     }
 
+    // ClientFence core patch: the annual price in the order currency, with zero distinct from no override.
+    public static function domainRenewalPrice(\Doctrine\DBAL\Connection $db, int $orderId): ?float
+    {
+        $price = $db->fetchOne('SELECT value FROM client_order_meta WHERE client_order_id = ? AND name = ?', [$orderId, self::META_DOMAIN_RENEWAL_PRICE]);
+
+        return is_numeric($price) ? (float) $price : null;
+    }
+
     public function updateOrder(Order|\Model_ClientOrder $order, array $data): bool
     {
         $orderId = $this->orderId($order);
@@ -1841,6 +1850,25 @@ class Service implements InjectionAwareInterface
         // ClientFence: checked before anything changes (a wrong date saves nothing).
         $this->refuseOverrideInMeta($data);
         $overrideMeta = array_key_exists(self::META_AUTO_SUSPEND_OVERRIDE, $data) ? $this->autoSuspendOverrideMeta($data) : null;
+        $renewalChange = null;
+        if (array_key_exists(self::META_DOMAIN_RENEWAL_PRICE, $data)) {
+            if ($this->orderServiceType($order) !== 'domain' || !in_array($this->orderStatus($order), [Order::STATUS_ACTIVE, Order::STATUS_SUSPENDED, Order::STATUS_FAILED_RENEW], true)) {
+                throw new InformationException('Only a domain that can renew has a renewal price override.');
+            }
+            $value = $data[self::META_DOMAIN_RENEWAL_PRICE];
+            $price = $value === '' || $value === null ? null : PriceValidator::validateAmount($value);
+            if ($price !== null && ($price >= 1e16 || round($price, 2) !== $price)) {
+                throw new InformationException('Enter a valid price with up to two decimal places.');
+            }
+            $previous = self::domainRenewalPrice($this->di['dbal'], $orderId);
+            if ($price !== $previous) {
+                $model = $this->di['db']->getExistingModelById('ClientOrder', $orderId);
+                if ($this->di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($model)) {
+                    throw new InformationException('Cancel the gateway subscription before changing the renewal price.');
+                }
+                $renewalChange = $price === null ? '' : number_format($price, 2, '.', '');
+            }
+        }
         // Compared as updatePeriod() writes it ("1m" stored by an older order is "1M"), so a save that keeps the cycle, or
         // leaves it out, never counts as a change; an unreadable stored cycle stays as it is.
         $cycle = function (string $period): string {
@@ -1995,6 +2023,10 @@ class Service implements InjectionAwareInterface
         $priceNote .= $stopped;
 
         $this->updateOrderMeta($order, $data['meta'] ?? null);
+        if ($renewalChange !== null) {
+            $overrideMeta[self::META_DOMAIN_RENEWAL_PRICE] = $renewalChange;
+            $priceNote .= ($priceNote === '' ? '' : '. ') . 'Domain renewal price override: ' . ($renewalChange === '' ? 'cleared' : $renewalChange . ' ' . $this->orderCurrency($order));
+        }
         if ($overrideMeta !== null) {
             $this->updateOrderMeta($order, $overrideMeta);
         }
@@ -2674,6 +2706,9 @@ class Service implements InjectionAwareInterface
             return;
         }
         $names = array_map(fn ($name): string => strtolower(trim((string) $name)), array_keys($data['meta']));
+        if (in_array(self::META_DOMAIN_RENEWAL_PRICE, $names, true)) {
+            throw new InformationException('Set the renewal price override in its own field.');
+        }
         if (array_intersect($names, self::STAFF_ONLY_META) !== []) {
             throw new InformationException('Set the auto-suspend override with auto_suspend_override and auto_suspend_until, not in meta.');
         }
@@ -2687,6 +2722,9 @@ class Service implements InjectionAwareInterface
      */
     private function withAudience(array $data, mixed $identity): array
     {
+        if (is_numeric($data['meta'][self::META_DOMAIN_RENEWAL_PRICE] ?? null)) {
+            $data['promo_renews'] = false;
+        }
         if ($identity instanceof ClientEntity || $identity instanceof \Model_Client) {
             unset($data['notes']);
             $data['meta'] = array_diff_key($data['meta'] ?? [], array_flip(self::STAFF_ONLY_META));

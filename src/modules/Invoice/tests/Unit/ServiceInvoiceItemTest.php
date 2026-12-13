@@ -544,7 +544,7 @@ test('deleting a promotion discount line gives its reserved use back, and the or
     expect($service->remove($line))->toBeTrue();
 })->with(['the order\'s first use' => [true, 0.0], 'a renewal\'s' => [false, 0.0], 'a checkout free setup in the setup line' => [true, 20.0]]);
 
-test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = [], ?string $licenceIps = null): void {
+test('shows the paid period on renewal invoice lines', function (string $task, string $expectedTitle, array $domain = [], ?string $licenceIps = null, bool $overridden = false): void {
     $invoice = model(Model_Invoice::class, ['id' => 10]);
     $client = model(Model_Client::class, ['id' => 7, 'lang' => 'en_US']);
     $order = model(Model_ClientOrder::class, [
@@ -588,17 +588,22 @@ test('shows the paid period on renewal invoice lines', function (string $task, s
     $clientService = Mockery::mock(ClientService::class);
     $clientService->allows('isClientTaxable')->andReturn(false);
     $productService = Mockery::mock(ProductService::class);
-    $productService->allows(['getRenewalPromoAdjustment' => null, 'getAutoRenewalPromoAdjustment' => null]);
+    if ($overridden) {
+        $productService->shouldNotReceive('getRenewalPromoAdjustment', 'getAutoRenewalPromoAdjustment');
+    } else {
+        $productService->allows(['getRenewalPromoAdjustment' => null, 'getAutoRenewalPromoAdjustment' => null]);
+    }
     $di['mod_service'] = $di->protect(moduleService(['order' => $orderService, 'client' => $clientService, 'product' => $productService]));
     $service = new ServiceInvoiceItem();
     $service->setDi($di);
 
-    $service->generateFromOrder($invoice, $order, $task, 10.0, ['period' => '1Y']);
+    $service->generateFromOrder($invoice, $order, $task, 10.0, ['period' => '1Y', 'overridden' => $overridden]);
 })->with([
     'renewal' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)'],
     'activation' => [Model_InvoiceItem::TASK_ACTIVATE, 'example.it'],
     // Forum #196: a domain ordered as a registration renews as a renewal.
     'domain renewal' => [Model_InvoiceItem::TASK_RENEW, 'Domain example.it renewal (Dec 1, 2026 - Nov 30, 2027)', ['sld' => 'example', 'tld' => '.it']],
+    'domain renewal at an agreed price' => [Model_InvoiceItem::TASK_RENEW, 'Domain example.it renewal (Dec 1, 2026 - Nov 30, 2027)', ['sld' => 'example', 'tld' => '.it'], null, true],
     // CF-457: a licence's line names its server IPs, so two alike licences can be told apart.
     'licence renewal with IPs' => [Model_InvoiceItem::TASK_RENEW, 'example.it, Server IP: 1.2.3.4, 5.6.7.8 (Dec 1, 2026 - Nov 30, 2027)', [], '["1.2.3.4","5.6.7.8"]'],
     'licence renewal without IPs' => [Model_InvoiceItem::TASK_RENEW, 'example.it (Dec 1, 2026 - Nov 30, 2027)', [], '[]'],

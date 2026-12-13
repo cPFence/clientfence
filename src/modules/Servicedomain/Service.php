@@ -286,7 +286,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     // ClientFence core patch: pending domain orders have their name in the order config until provisioning;
     // the expiry is the registrar's (as the domain's page shows it), the order's due date until it is known; the
-    // price sorts go by the TLD's yearly renewal price, which the list shows (one currency per client).
+    // price sorts use the annual renewal rate in the client's currency.
     private function clientDomainQuery(int $clientId): array
     {
         [$orders, $params] = $this->di['mod_service']('order')->getSearchQuery(['client_id' => $clientId, 'type' => 'domain', 'hide_addons' => true], true);
@@ -294,13 +294,17 @@ class Service implements \ClientFence\InjectionAwareInterface
         $prefix = "CASE o.action WHEN 'register' THEN '$.register' WHEN 'transfer' THEN '$.transfer' END";
         $sld = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(o.domain_config, CONCAT($prefix, '_sld'))), '')";
         $tld = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(o.domain_config, CONCAT($prefix, '_tld'))), '')";
+        // ClientFence core patch: use each domain's negotiated price when sorting before pagination.
         $sql = "SELECT o.id AS order_id, LOWER(COALESCE(CONCAT(d.sld, d.tld), CONCAT($sld, $tld), o.title)) AS domain,
                        LOWER(COALESCE(d.tld, $tld)) AS tld, o.status, d.registered_at, COALESCE(d.expires_at, o.expires_at) AS expires_at,
                        DATEDIFF(COALESCE(d.expires_at, o.expires_at), NOW()) AS days_left, o.period, COALESCE(o.price, 0) * COALESCE(o.quantity, 1) - COALESCE(o.discount, 0) AS price, o.currency, o.action,
-                       COALESCE(t.price_renew, o.price) AS renew_price
+                       COALESCE((SELECT CAST(NULLIF(m.value, '') AS DECIMAL(18,2)) FROM client_order_meta m
+                                 WHERE m.client_order_id = o.id AND m.name = 'domain_renewal_price' LIMIT 1),
+                                t.price_renew * COALESCE(c.conversion_rate, 1), o.price) AS renew_price
                 FROM (SELECT co.*, $config AS domain_config, JSON_UNQUOTE(JSON_EXTRACT($config, '$.action')) AS action
                       FROM ($orders) co) o
                 LEFT JOIN service_domain d ON d.id = o.service_id
+                LEFT JOIN currency c ON c.code = o.currency
                 LEFT JOIN tld t ON t.tld = LOWER(COALESCE(d.tld, $tld))";
 
         return [$sql, $params];

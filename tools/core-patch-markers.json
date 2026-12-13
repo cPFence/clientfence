@@ -13134,5 +13134,41 @@
     {
         "file": "modules/Email/templates/admin/mod_email_settings.html.twig",
         "done": "ClientFence core patch: only a template that can be deleted gets a batch delete tick box, as its own Delete."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: a negotiated annual domain price already uses the order currency."
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch: a fixed domain renewal replaces recurring and automatic promotions."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch: compare the subscription with the domain's agreed annual rate."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: annual domain renewal override in the order currency, blank to clear"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: the annual price in the order currency, with zero distinct from no override."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a renewing domain's summary shows its next renewal amount and term instead of the order total."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: an optional per-year renewal price for this domain; blank keeps normal pricing."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: with an unpaid invoice open, the computed renewal rate is marked as future pricing so it is not read as that bill."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: use each domain's negotiated price when sorting before pagination."
     }
 ]

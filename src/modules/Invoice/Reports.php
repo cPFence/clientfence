@@ -722,7 +722,9 @@ final class Reports
             }
             $line = $productService->getProductRenewalLineConfig($product, json_decode((string) $order['config'], true) ?: []);
 
-            return (float) $line['price'] * (float) $rate * max(1, (int) ($line['quantity'] ?? 1));
+            $price = \ClientFence\Mod\Order\Service::domainRenewalPrice($db, (int) $order['id']) ?? (float) $line['price'] * (float) $rate;
+
+            return $price * max(1, (int) ($line['quantity'] ?? 1));
         } catch (\Throwable) {
             return $amount;
         }

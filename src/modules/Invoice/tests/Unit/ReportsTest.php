@@ -29,6 +29,7 @@ function reportsDb(): Connection
         'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT, created_at TEXT)',
         'CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY, type TEXT)',
+        'CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, title TEXT, currency TEXT, period TEXT, price REAL, quantity INTEGER, config TEXT, status TEXT, reason TEXT, group_master INTEGER, expires_at TEXT, suspended_at TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT, system_name TEXT)',
         'CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY AUTOINCREMENT, admin_id INTEGER, created_at TEXT)',

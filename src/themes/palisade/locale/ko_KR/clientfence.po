@@ -40774,3 +40774,33 @@ msgstr "날짜와 시간은 이 시간대로 저장되고 표시됩니다. 직�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "날짜, 대시보드의 날짜 기준, 예약된 시간에 사용됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "갱신 가격을 변경하기 전에 결제 게이트웨이 구독을 취소하세요."
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "소수점 이하 두 자리까지의 올바른 가격을 입력하세요."
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "갱신할 수 있는 도메인만 갱신 가격 재정의를 사용할 수 있습니다."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "이 도메인의 연간 가격입니다. 프로모션을 대체합니다. 일반 가격을 사용하려면 비워 두세요. 플랜에 무료로 포함된 갱신은 계속 무료입니다."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "갱신 가격 재정의"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "갱신 가격 재정의는 해당 전용 필드에서 설정하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "이 요금은 이후 청구서에 적용됩니다. 미결제 청구서는 기존 금액이 유지됩니다."

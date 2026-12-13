@@ -450,7 +450,7 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         }
         // ClientFence core patch: configurable options (Product/Options.php) are listed on the line.
         $orderConfig = json_decode((string) ($order->config ?? ''), true);
-        $line = \ClientFence\Mod\Product\Options::titleWith(
+        $title = \ClientFence\Mod\Product\Options::titleWith(
             $title,
             is_array($orderConfig['option_lines'] ?? null) ? $orderConfig['option_lines'] : [],
             255 - mb_strlen($range),
@@ -460,11 +460,11 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         if ($order->service_type === \ClientFence\Mod\Product\Service::LICENSE && $order->service_id) {
             $ips = json_decode((string) $this->di['dbal']->fetchOne('SELECT ips FROM service_license WHERE id = ?', [(int) $order->service_id]), true);
             if (is_array($ips) && $ips !== []) {
-                $named = $line . ', ' . \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => __trans('Server IP: :ips', [':ips' => implode(', ', $ips)]));
-                $line = mb_strlen($named . $range) <= 255 ? $named : $line;
+                $named = $title . ', ' . \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => __trans('Server IP: :ips', [':ips' => implode(', ', $ips)]));
+                $title = mb_strlen($named . $range) <= 255 ? $named : $title;
             }
         }
-        $pi->title = $line . $range;
+        $pi->title = $title . $range;
         $pi->period = $period;
         $pi->quantity = $quantity;
         $pi->unit = $unit;
@@ -475,6 +475,11 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         $this->di['db']->store($pi);
 
         $corderService->setUnpaidInvoice($order, $proforma);
+
+        // ClientFence core patch: a fixed domain renewal replaces recurring and automatic promotions.
+        if (!empty($line['overridden'])) {
+            return;
+        }
 
         // apply discount for new invoice if promo code is recurrent
         $productService = $this->di['mod_service']('Product');

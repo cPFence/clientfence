@@ -232,6 +232,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         foreach ($orders as $order) {
             try {
                 $price = (float) $order->price;
+                $override = null;
                 $quantity = (float) $order->quantity;
                 $product = $productService->findProductById((int) $order->product_id);
                 if ($product->getType() === \ClientFence\Mod\Product\Service::DOMAIN) {
@@ -239,10 +240,14 @@ class Admin extends \ClientFence\Api\AbstractApi
                     // (with its fixed prices, Product/CurrencyPrices.php).
                     // The renewal price of the order's own site (CurrencyPrices::orderSite()).
                     $line = $productService->inCurrency((string) $order->currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order->id))->getProductRenewalLineConfig($product, json_decode($order->config ?? '', true) ?? []);
-                    $price = $productService->hasFreeDomainRenewal((int) $order->id) ? 0.0 : (float) $line['price'] * (float) $currencyService->getCurrencyRepository()->getRateByCode($order->currency);
+                    $override = \ClientFence\Mod\Order\Service::domainRenewalPrice($di['dbal'], (int) $order->id);
+                    $price = $productService->hasFreeDomainRenewal((int) $order->id) ? 0.0 : ($override ?? (float) $line['price'] * (float) $currencyService->getCurrencyRepository()->getRateByCode($order->currency));
                     $quantity = (float) $line['quantity'];
                 }
-                $amount = $price * $quantity - (float) ($productService->getRenewalPromoAdjustment($order, $price, $quantity)['discount_amount'] ?? 0);
+                $amount = $price * $quantity;
+                if ($override === null) {
+                    $amount -= (float) ($productService->getRenewalPromoAdjustment($order, $price, $quantity)['discount_amount'] ?? 0);
+                }
                 $months = (float) (new \ClientFence\Period((string) $order->period))->getMonths();
                 if ($amount <= 0 || $months <= 0) {
                     continue;

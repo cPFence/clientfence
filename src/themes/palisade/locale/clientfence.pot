@@ -5398,6 +5398,10 @@ msgstr ""
 msgid "Cancel subscription :id in PayPal: ClientFence marks it canceled when PayPal reports it."
 msgstr ""
 
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Cancel the order, service, and linked subscription now."
 msgstr ""
@@ -11344,6 +11348,10 @@ msgstr ""
 
 #: src/modules/Invoice/Quotes.php
 msgid "Enter a valid email for the prospect."
+msgstr ""
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
 msgstr ""
 
 #: src/modules/Client/CustomFields.php
@@ -18806,7 +18814,7 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Next renewal"
 msgstr ""
 
@@ -20260,6 +20268,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_settings_google.html.twig
 msgid "Only a browser that opened the store preview link (Settings → Orders) can sign up."
+msgstr ""
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
 msgstr ""
 
 #: src/modules/Invoice/Service.php
@@ -23110,6 +23122,10 @@ msgstr ""
 msgid "Price per unit a month"
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr ""
+
 #: src/modules/Product/templates/admin/mod_product_index.html.twig
 msgid "Priced choices on a product, such as more memory or extra IPs. Make a group, add its options, then attach it to products on their Options tab."
 msgstr ""
@@ -24910,8 +24926,12 @@ msgstr ""
 msgid "Renewal Logic"
 msgstr ""
 
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
 msgid "Renewal Price"
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
 msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig src/modules/Invoice/templates/email/mod_invoice_created.html.twig src/modules/Invoice/templates/email/mod_invoice_due_after.html.twig …
@@ -27108,6 +27128,10 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Set the registrar, prices and order settings of many domain extensions at once."
+msgstr ""
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
@@ -32321,6 +32345,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_invoice_quote.html.twig
 msgid "This quote was declined. Questions? Please contact us."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr ""
 
 #: src/modules/Redirect/templates/admin/mod_redirect_settings.html.twig

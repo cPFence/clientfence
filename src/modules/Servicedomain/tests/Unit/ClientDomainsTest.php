@@ -48,6 +48,8 @@ function seedClientDomainOrders(Pimple\Container $di): void
     $db->executeStatement("CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER DEFAULT 7, service_id INTEGER, service_type TEXT DEFAULT 'domain',
         group_master INTEGER DEFAULT 1, site TEXT, config TEXT, title TEXT, status TEXT DEFAULT 'active', expires_at TEXT, price REAL DEFAULT 10, quantity INTEGER DEFAULT 1, discount REAL, currency TEXT DEFAULT 'USD', period TEXT DEFAULT '1Y')");
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, sld TEXT, tld TEXT, registered_at TEXT, expires_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $db->executeStatement('CREATE TABLE currency (code TEXT, conversion_rate REAL)');
     $db->executeStatement('CREATE TABLE tld (tld TEXT, price_renew REAL)');
     $db->insert('tld', ['tld' => '.net', 'price_renew' => 5]);
     $db->insert('service_domain', ['id' => 11, 'sld' => 'Zulu', 'tld' => '.COM', 'registered_at' => '2025-03-04']);
@@ -71,6 +73,14 @@ function seedClientDomainOrders(Pimple\Container $di): void
     $di['pager'] = new Pagination();
     $di['pager']->setDi($di);
 }
+
+test('domain price sorting includes annual overrides before pagination', function (): void {
+    seedClientDomainOrders($this->di);
+    $this->db->insert('client_order_meta', ['client_order_id' => 2, 'name' => 'domain_renewal_price', 'value' => '25.00']);
+    $page = $this->api->get_list(['status' => 'active', 'sort' => 'price_desc', 'per_page' => 1]);
+
+    expect(array_column($page['list'], 'order_id'))->toBe([2]);
+});
 
 test('the domain list filters and sorts the scoped orders before pagination', function (array $filters, array $ids): void {
     seedClientDomainOrders($this->di);

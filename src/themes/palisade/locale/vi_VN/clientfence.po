@@ -37176,3 +37176,33 @@ msgstr "Ngày và giờ được lưu và hiển thị theo múi giờ này; nh�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "Dùng cho ngày tháng, ngày trên bảng điều khiển và giờ đã lên lịch."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "Hãy hủy đăng ký định kỳ trên cổng thanh toán trước khi thay đổi giá gia hạn."
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "Nhập giá hợp lệ có tối đa hai chữ số thập phân."
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "Chỉ tên miền có thể gia hạn mới có thể ghi đè giá gia hạn."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "Giá mỗi năm cho tên miền này. Giá này thay thế các khuyến mãi. Để trống để dùng giá thông thường. Các lượt gia hạn được tặng miễn phí kèm gói dịch vụ vẫn miễn phí."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "Ghi đè giá gia hạn"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "Hãy đặt phần ghi đè giá gia hạn trong trường riêng của nó."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "Mức giá này áp dụng cho các hóa đơn trong tương lai. Hóa đơn chưa thanh toán vẫn giữ nguyên số tiền ban đầu."

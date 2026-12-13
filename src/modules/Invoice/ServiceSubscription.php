@@ -472,7 +472,16 @@ class ServiceSubscription implements InjectionAwareInterface
                         return null;
                     }
                     $rate = $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($order->currency);
-                    if ($rate === null || round((float) $item['price'] * (float) $item['quantity'], 2) !== round($renewalLine['price'] * $rate * $renewalLine['quantity'], 2)) {
+                    // ClientFence core patch: compare the subscription with the domain's agreed annual rate.
+                    $override = \ClientFence\Mod\Order\Service::domainRenewalPrice($this->di['dbal'], (int) $order->id);
+                    $price = $override ?? $renewalLine['price'] * $rate;
+                    // Invoice lines are net even when the agreed price includes tax (Service::applyInclusiveTax()).
+                    if ($override !== null && $this->di['mod_service']('Invoice')->pricesIncludeTax((int) $order->client_id)) {
+                        $client = $this->di['db']->load('Client', (int) $order->client_id);
+                        $tax = (float) $this->di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client);
+                        $price = round($price * 100 / (100 + $tax), 2);
+                    }
+                    if ($rate === null || round((float) $item['price'] * (float) $item['quantity'], 2) !== round($price * $renewalLine['quantity'], 2)) {
                         return null;
                     }
                 }

@@ -36530,3 +36530,33 @@ msgstr "Les dates et heures sont enregistrées et affichées dans ce fuseau ; le
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "Utilisé pour les dates, le jour du tableau de bord et les heures planifiées."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "Annulez l'abonnement de la passerelle de paiement avant de modifier le prix de renouvellement."
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "Saisissez un prix valide comportant au maximum deux décimales."
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "Seul un domaine renouvelable peut avoir un prix de renouvellement imposé."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "Prix par an pour ce domaine. Il remplace les promotions. Laissez vide pour appliquer la tarification normale. Les renouvellements inclus gratuitement avec une offre restent gratuits."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "Prix de renouvellement imposé"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "Définissez le prix de renouvellement imposé dans le champ prévu à cet effet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "Ce tarif s’applique aux factures à venir. La facture impayée conserve son montant d’origine."

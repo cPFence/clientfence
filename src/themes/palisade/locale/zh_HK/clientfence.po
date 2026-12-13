@@ -40774,3 +40774,33 @@ msgstr "日期和時間按此時區儲存和顯示；職員和客戶可在各自
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
 msgstr "用於日期、主控台的日期和排程時間。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/Service.php
+msgid "Cancel the gateway subscription before changing the renewal price."
+msgstr "更改續期價格前，請先取消付款網關訂閱。"
+
+#: src/modules/Order/Service.php
+msgid "Enter a valid price with up to two decimal places."
+msgstr "請輸入有效價格，小數最多兩位。"
+
+#: src/modules/Order/Service.php
+msgid "Only a domain that can renew has a renewal price override."
+msgstr "只有可續期的域名才可設定續期價格覆寫。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free."
+msgstr "此域名的每年價格。此價格會取代推廣優惠。留空則使用一般定價。計劃中免費包含的續期仍維持免費。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "Renewal Price Override"
+msgstr "續期價格覆寫"
+
+#: src/modules/Order/Service.php
+msgid "Set the renewal price override in its own field."
+msgstr "請在專用欄位中設定續期價格覆寫。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
+msgstr "此費率適用於日後的帳單。未付款的帳單會保留原有金額。"

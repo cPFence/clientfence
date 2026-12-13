@@ -4618,7 +4618,7 @@ test('uses the order price and skips usage for activation or a provider without 
     expect($result)->toBeInstanceOf(Model_Invoice::class);
 })->with(['renewal without a usage hook' => [false], 'activation with a usage hook' => [true]]);
 
-test('a domain renewal is billed at the TLD price, or free while its hosting gives it free', function (bool $free, float $price): void {
+test('a domain renewal is billed at the TLD price, or free while its hosting gives it free', function (bool $free, float $price, ?float $override = null): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('setInvoiceDefaults')->once();
 
@@ -4661,6 +4661,7 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
 
     $di = container();
     $di['db'] = $dbMock;
+    $di['dbal']->shouldReceive('fetchOne')->with(Mockery::type('string'), [20, 'domain_renewal_price'])->once()->andReturn($override ?? false);
     $domainService = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class);
     $domainService->shouldReceive('capRenewalTerm')->once()->with($orderModel)->andReturn(false);
     $di['mod_service'] = $di->protect(fn (string $module): Mockery\MockInterface => match ($module) {
@@ -4674,6 +4675,8 @@ test('a domain renewal is billed at the TLD price, or free while its hosting giv
     expect($serviceMock->generateForOrder($orderModel))->toBeInstanceOf(Model_Invoice::class);
 })->with([
     'billed' => [false, 24.0],
+    'fixed price already in euros' => [false, 19.5, 19.5],
+    'free hosting benefit still applies' => [true, 0.0, 19.5],
     'free' => [true, 0.0],
 ]);
 
@@ -4938,7 +4941,7 @@ test('every switched-on module that declares usage bills it in name order; a fai
 })->with(['billed' => [false], 'paid by a gateway subscription' => [true]]);
 
 // The client's domain page shows what the renewal invoice will bill (WHMCS Recurring Amount), without storing anything.
-test('domainRenewal gives the next renewal of an active domain: 9 years at most, less the recurring promotion', function (string $period, int $years, float $price, float $discount, float $auto, bool $free, float $amount, bool $exemptInclusive = false, float $clientRate = 0.0): void {
+test('domainRenewal gives the next renewal of an active domain: 9 years at most, less the recurring promotion', function (string $period, int $years, float $price, float $discount, float $auto, bool $free, float $amount, bool $exemptInclusive = false, float $clientRate = 0.0, ?float $override = null): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->id = 20;
@@ -4955,15 +4958,18 @@ test('domainRenewal gives the next renewal of an active domain: 9 years at most,
     $productService->shouldReceive('getProductRenewalLineConfig')->once()
         ->with(Mockery::any(), Mockery::on(fn (array $config): bool => $config['period'] === "{$years}Y"))->andReturn(['price' => $price, 'quantity' => $years]);
     $productService->shouldReceive('hasFreeDomainRenewal')->with(20)->andReturn($free);
-    $productService->shouldReceive('getRenewalPromoAdjustment')->once()->andReturn($discount > 0 ? ['discount_amount' => $discount] : null);
+    $productService->shouldReceive('getRenewalPromoAdjustment')->times($override === null ? 1 : 0)->andReturn($discount > 0 ? ['discount_amount' => $discount] : null);
     $client = new Model_Client();
-    $productService->shouldReceive('getAutoRenewalPromoAdjustment')->times($discount > 0 ? 0 : 1)
+    $productService->shouldReceive('getAutoRenewalPromoAdjustment')->times($override !== null || $discount > 0 ? 0 : 1)
         ->with($order, $client, Mockery::any(), (float) $years, true)->andReturn($auto > 0 ? ['discount_amount' => $auto] : null);
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('getExistingModelById')->with('Client', 5)->andReturn($client);
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
     $dbal->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    if ($override !== null) {
+        $dbal->insert('client_order_meta', ['client_order_id' => 20, 'name' => 'domain_renewal_price', 'value' => $override]);
+    }
     if ($exemptInclusive) {
         $dbal->insert('setting', ['param' => 'tax_enabled', 'value' => '1']);
         $dbal->insert('setting', ['param' => 'tax_inclusive', 'value' => '1']);
@@ -4991,6 +4997,8 @@ test('domainRenewal gives the next renewal of an active domain: 9 years at most,
         ->and($order->period)->toBe($period);
 })->with([
     'a year' => ['1Y', 1, 7.0, 0.0, 0.0, false, 14.0],
+    'two years at the override plus tax, no promotions' => ['2Y', 2, 7.0, 5.5, 1.0, false, 33.0, false, 10.0, 15.0],
+    'zero override' => ['1Y', 1, 7.0, 0.0, 1.0, false, 0.0, false, 0.0, 0.0],
     'two years less a promotion' => ['2Y', 2, 7.0, 5.5, 0.0, false, 22.5],
     'less the client\'s automatic promotion' => ['1Y', 1, 7.0, 0.0, 1.404, false, 12.6],
     'rounded per year as the invoice line' => ['2Y', 2, 5.997, 0.0, 0.0, false, 23.98],
