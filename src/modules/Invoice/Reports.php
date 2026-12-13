@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Invoice;
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Clientfence\Whmcs\Map;
 use Doctrine\DBAL\Connection;
 use League\Csv\Bom;
 use League\Csv\EscapeFormula;
@@ -23,8 +24,8 @@ use Symfony\Component\Intl\Countries;
  * staff member's language), link ([label, admin path]).
  *
  * Money follows FOSSBilling's own rules: an invoice's total is its lines plus their tax (as
- * Invoice\Service::getTotalWithTax()), a payment is a processed transaction (refunds are stored
- * negative), and account credit is the client's balance entries, without the "transaction" ones (a
+ * Invoice\Service::getTotalWithTax()), cash movements come from processed transactions and refund
+ * documents, and account credit is the client's balance entries, without the "transaction" ones (a
  * gateway payment passing through the balance to its invoice, ServiceTransaction::debitTransaction()).
  * A positive "invoice" entry is a paid deposit (add funds) invoice, so it is credit.
  */
@@ -623,29 +624,63 @@ final class Reports
     }
 
     /**
-     * Processed payments and refunds in a currency and period, with `out` true for refunds and
-     * the amount positive. With `$withClient`, only those of an invoice, with its client.
+     * Processed transactions and recorded payouts in a currency and period, with `out` true for
+     * refunds and the amount positive. With `$withClient`, only those of an invoice, with its client.
      *
      * @return list<array<string, mixed>>
      */
     private static function transactions(Connection $db, string $currency, string $from, string $to, bool $withClient = false): array
     {
-        $default = self::defaultCurrency($db);
-        $sql = 'SELECT t.amount, t.type, t.created_at' . ($withClient ? ', i.client_id, c.first_name, c.last_name, c.company' : '')
-            . ' FROM ' . $db->quoteSingleIdentifier('transaction') . ' t LEFT JOIN invoice i ON i.id = t.invoice_id'
-            . ($withClient ? ' JOIN client c ON c.id = i.client_id' : '')
+        $columns = $withClient ? ', i.client_id, c.first_name, c.last_name, c.company' : '';
+        $client = $withClient ? ' JOIN client c ON c.id = i.client_id' : '';
+        $table = $db->quoteSingleIdentifier('transaction');
+        $sql = 'SELECT t.amount, t.type, t.created_at' . $columns
+            . ' FROM ' . $table . ' t LEFT JOIN invoice i ON i.id = t.invoice_id' . $client
             . " WHERE t.status = 'processed' AND COALESCE(NULLIF(t.currency, ''), i.currency, ?) = ?";
-        $args = [$default, $currency];
+
+        // The invoice notes link each native refund to its document (Service::refundPartLocked(), refundInvoiceLocked()).
+        $concat = $db->getDatabasePlatform()->getConcatExpression(...);
+        $partial = $concat("'%: Refunded % '", 'i.currency', "', credit note #'", 'i.id', "'.%'");
+        $full = $concat("'%: Refund invoice #'", 'i.id', "' generated.%'");
+        $balanceId = $concat("''", 'i.id');
+        $transactionNote = $concat("'%: Transaction '", 'r.id', "' refund %'");
+        $manualNote = $concat("'%: Refund for #'", 's.id', "' invoice.%'");
+        $paypalReference = "REPLACE(JSON_EXTRACT(CASE WHEN JSON_VALID(r.ipn) THEN r.ipn END, '$.post.parent_txn_id'), '\"', '')";
+        $paypalRefund = $concat("'%: PayPal refund '", $paypalReference, "' %'");
+        $paypalPayout = $concat("'%: PayPal refund '", 'r.txn_id', "' of payment %'");
+        $paypalChargeback = $concat("'%: PayPal chargeback '", 'r.txn_id', "' of payment %'");
+        $total = self::invoiceTotal();
+        $refunds = "SELECT {$total} AS amount, 'refund' AS type, i.created_at{$columns} FROM invoice i{$client}
+            WHERE i.status = 'refunded' AND i.currency = ? AND {$total} < 0
+            AND NOT EXISTS (SELECT 1 FROM " . Map::TABLE . " im WHERE im.entity IN ('invoice', 'note') AND im.target_id = i.id)
+            AND NOT EXISTS (SELECT 1 FROM client_balance b WHERE b.client_id = i.client_id AND b.type = 'invoice' AND b.rel_id = {$balanceId} AND b.amount > 0)
+            AND EXISTS (SELECT 1 FROM invoice s WHERE s.client_id = i.client_id AND s.currency = i.currency AND s.id <> i.id
+                AND (s.notes LIKE {$partial} OR s.notes LIKE {$full})
+                AND NOT EXISTS (SELECT 1 FROM {$table} r WHERE r.invoice_id = s.id AND r.status = 'processed' AND r.type = 'refund'
+                    AND CAST(r.amount AS DECIMAL(20, 2)) <> 0 AND i.notes LIKE {$transactionNote})
+                AND NOT EXISTS (SELECT 1 FROM {$table} p JOIN {$table} r ON r.gateway_id = p.gateway_id AND {$paypalReference} = p.txn_id
+                    WHERE p.invoice_id = s.id AND p.status = 'processed' AND p.txn_status = 'Completed'
+                    AND r.status = 'processed' AND r.txn_status = 'Refunded' AND r.error LIKE 'Partial PayPal refund of % must be settled by hand.'
+                    AND r.currency = i.currency AND CAST(r.amount AS DECIMAL(20, 2)) = ROUND({$total}, 2) AND r.created_at <= i.created_at
+                    AND s.notes LIKE {$partial} AND i.notes LIKE {$manualNote} AND i.notes NOT LIKE '%: PayPal refund % of payment %'))
+            AND NOT (i.notes LIKE '%: PayPal %' AND EXISTS (SELECT 1 FROM {$table} r WHERE r.status = 'processed'
+                AND (CAST(r.amount AS DECIMAL(20, 2)) < 0 OR (r.type = 'refund' AND CAST(r.amount AS DECIMAL(20, 2)) > 0))
+                AND ((r.txn_status = 'Refunded' AND (i.notes LIKE {$paypalRefund} OR i.notes LIKE {$paypalPayout}))
+                    OR (r.txn_status = 'Reversed' AND i.notes LIKE {$paypalChargeback}))))";
+
+        $dates = [];
         if ($from !== '') {
             $sql .= ' AND t.created_at >= ?';
-            $args[] = $from . ' 00:00:00';
+            $refunds .= ' AND i.created_at >= ?';
+            $dates[] = $from . ' 00:00:00';
         }
         if ($to !== '') {
             $sql .= ' AND t.created_at < ?';
-            $args[] = self::dayAfter($to);
+            $refunds .= ' AND i.created_at < ?';
+            $dates[] = self::dayAfter($to);
         }
         $result = [];
-        foreach ($db->fetchAllAssociative($sql, $args) as $row) {
+        foreach ($db->fetchAllAssociative($sql . ' UNION ALL ' . $refunds, [self::defaultCurrency($db), $currency, ...$dates, $currency, ...$dates]) as $row) {
             if (!is_numeric($row['amount'])) {
                 continue;
             }

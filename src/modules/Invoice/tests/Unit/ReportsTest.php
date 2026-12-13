@@ -23,10 +23,11 @@ function reportsDb(): Connection
     foreach ([
         'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER, conversion_rate REAL)',
         'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, country TEXT, currency TEXT, status TEXT)',
-        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, serie TEXT, nr TEXT, currency TEXT, status TEXT, taxname TEXT, taxrate TEXT, tax_adjust REAL DEFAULT 0, buyer_first_name TEXT, buyer_last_name TEXT, buyer_company TEXT, due_at TEXT, paid_at TEXT, created_at TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, serie TEXT, nr TEXT, currency TEXT, status TEXT, taxname TEXT, taxrate TEXT, tax_adjust REAL DEFAULT 0, buyer_first_name TEXT, buyer_last_name TEXT, buyer_company TEXT, due_at TEXT, paid_at TEXT, created_at TEXT, notes TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, type TEXT, task TEXT, rel_id TEXT, price REAL, quantity INTEGER, taxed INTEGER)',
-        'CREATE TABLE "transaction" (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, amount TEXT, currency TEXT, type TEXT, status TEXT, created_at TEXT)',
-        'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, type TEXT, amount REAL, description TEXT, created_at TEXT)',
+        'CREATE TABLE "transaction" (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, gateway_id INTEGER, amount TEXT, currency TEXT, type TEXT, status TEXT, created_at TEXT, txn_id TEXT, txn_status TEXT, ipn TEXT, error TEXT)',
+        'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT, created_at TEXT)',
+        'CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY, type TEXT)',
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, product_id INTEGER, title TEXT, currency TEXT, period TEXT, price REAL, quantity INTEGER, config TEXT, status TEXT, reason TEXT, group_master INTEGER, expires_at TEXT, suspended_at TEXT)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT, system_name TEXT)',
@@ -243,6 +244,57 @@ test('top clients ranks clients by payments net of refunds', function (): void {
         [['Bob Ltd', 'client/manage/2'], 300.0, 250.0, 50.0],
     ])->and($report['filters'])->toMatchArray(['from' => '', 'to' => '']);
     expect(Reports::run(reportsContainer($db), 'top_clients', ['to' => '2026-04-30'], reportsNow())['rows'])->toBe([]);
+});
+
+test('income reports include native payouts once on their refund day', function (): void {
+    $db = reportsDb();
+    $note = static fn (string $date, string $text): string => "$date 23:30:00: $text       \n";
+    reportsInvoice($db, 1, ['status' => 'refunded', 'paid_at' => '2026-10-02 23:30:00', 'taxrate' => '20', 'notes' =>
+        $note('2026-10-05', 'Refunded 7.00 USD, credit note #11.')
+        . $note('2026-10-06', 'Refunded 6.00 USD to account credit, credit note #12.')
+        . $note('2026-10-09', 'Refunded 7.00 USD, credit note #21.')
+        . $note('2026-10-10', 'Refunded 24.00 USD, credit note #13.')], [36.67], true);
+    reportsInvoice($db, 8, ['paid_at' => '2026-09-02 23:30:00', 'taxrate' => '20'], [36.67], true);
+    foreach ([
+        [2, 14, 2, 'USD', '2026-10-03', '2026-10-31', 20, '10', ''],
+        [3, 15, 2, 'EGP', '2026-09-10', '2026-10-09', 50, '0', ''],
+        [4, 16, 1, 'USD', '2026-09-10', '2026-11-01', 8, '0', ''],
+        [5, 17, 1, 'USD', '2026-09-10', '2026-10-09', 5, '0', $note('2026-10-09', 'PayPal refund ORIGINAL5')],
+        [6, 18, 1, 'USD', '2026-09-10', '2026-10-10', 8, '0', ''],
+        [7, 19, 1, 'USD', '2026-09-10', '2026-10-11', 9, '0', ''],
+    ] as [$source, $refund, $client, $currency, $paid, $day, $amount, $rate, $extra]) {
+        $fields = ['client_id' => $client, 'status' => 'refunded', 'currency' => $currency, 'taxrate' => $rate];
+        reportsInvoice($db, $source, $fields + ['paid_at' => "$paid 23:30:00", 'notes' => $note($day, "Refund invoice #$refund generated.")], [$amount], $rate !== '0');
+        reportsInvoice($db, $refund, $fields + ['paid_at' => "$day 23:30:00", 'created_at' => "$day 23:30:00", 'notes' => $note($day, "Refund for #$source invoice.") . $extra], [-$amount], $rate !== '0');
+    }
+    foreach ([[11, '2026-10-05', -5.83, 'Refund for #1 invoice.'], [12, '2026-10-06', -5, 'Refund for #1 invoice.'], [21, '2026-10-09', -5.83, 'Refund for #1 invoice.'], [13, '2026-10-10', -20, 'Transaction 3 refund']] as [$id, $day, $amount, $text]) {
+        reportsInvoice($db, $id, ['status' => 'refunded', 'paid_at' => "$day 23:30:00", 'created_at' => "$day 23:30:00", 'taxrate' => '20', 'notes' => $note($day, $text)], [$amount], true);
+    }
+    reportsInvoice($db, 20, ['status' => 'refunded', 'paid_at' => '2026-10-11 23:30:00', 'created_at' => '2026-10-11 23:30:00', 'notes' => $note('2026-10-11', 'Account credit for the downgrade of order #1.')], [-10]);
+    $db->insert('mod_clientfence_import_map', ['source' => 'whmcs', 'entity' => 'note', 'source_id' => '999', 'target_id' => 19]);
+    foreach ([12 => 6, 18 => 8] as $refund => $amount) {
+        $db->insert('client_balance', ['client_id' => 1, 'type' => 'invoice', 'rel_id' => (string) $refund, 'amount' => $amount, 'description' => 'Refund of invoice to account credit']);
+    }
+    foreach ([[1, '44.00', 'subscr_payment', '2026-10-02', 'RENEWAL1'], [2, '22.00', 'payment', '2026-10-03', null], [1, '-24.00', 'refund', '2026-10-10', null]] as [$invoice, $amount, $type, $day, $reference]) {
+        $db->insert('"transaction"', ['invoice_id' => $invoice, 'gateway_id' => 2, 'amount' => $amount, 'currency' => 'USD', 'type' => $type, 'status' => 'processed', 'created_at' => "$day 23:30:00", 'txn_id' => $reference, 'txn_status' => $reference === null ? null : 'Completed']);
+    }
+    $db->insert('"transaction"', ['invoice_id' => 5, 'amount' => '-5.00', 'currency' => 'USD', 'type' => 'web_accept', 'status' => 'processed', 'created_at' => '2026-10-09 23:30:00', 'txn_id' => 'REFUND5', 'txn_status' => 'Refunded', 'ipn' => '{"post":{"parent_txn_id":"ORIGINAL5"}}']);
+    $db->insert('"transaction"', ['invoice_id' => 8, 'gateway_id' => 2, 'amount' => '-7.00', 'currency' => 'USD', 'type' => 'subscr_payment', 'status' => 'processed', 'created_at' => '2026-10-08 23:30:00', 'txn_id' => 'PARTIAL1', 'txn_status' => 'Refunded', 'ipn' => '{"post":{"txn_type":"subscr_payment","payment_status":"Refunded","txn_id":"PARTIAL1","parent_txn_id":"RENEWAL1","mc_gross":"-7.00","mc_currency":"USD"}}', 'error' => 'Partial PayPal refund of 7.00 USD must be settled by hand.']);
+
+    $di = reportsContainer($db);
+    $monthly = Reports::run($di, 'monthly_transactions', ['month' => '2026-10'], reportsNow());
+    expect($monthly['rows'][4])->toBe(['2026-10-05', 0.0, 7.0, -7.0])
+        ->and($monthly['rows'][7])->toBe(['2026-10-08', 0.0, 7.0, -7.0])
+        ->and($monthly['rows'][8])->toBe(['2026-10-09', 0.0, 5.0, -5.0])
+        ->and($monthly['rows'][30])->toBe(['2026-10-31', 0.0, 22.0, -22.0])
+        ->and($monthly['total'])->toBe(['Total', 66.0, 65.0, 1.0]);
+    expect(Reports::run($di, 'top_clients', ['from' => '2026-10-01', 'to' => '2026-10-05'], reportsNow())['rows'][0])
+        ->toBe([['Alice Smith', 'client/manage/1'], 44.0, 7.0, 37.0]);
+    expect(Reports::run($di, 'top_clients', ['from' => '2026-10-01', 'to' => '2026-10-31'], reportsNow())['rows'])->toBe([
+        [['Alice Smith', 'client/manage/1'], 44.0, 43.0, 1.0],
+        [['Bob Ltd', 'client/manage/2'], 22.0, 22.0, 0.0],
+    ])->and(Reports::run($di, 'monthly_transactions', ['month' => '2026-10', 'currency' => 'EGP'], reportsNow())['total'])
+        ->toBe(['Total', 0.0, 50.0, -50.0]);
 });
 
 test('the credits reviewer lists account credit, not payments passing through', function (): void {
