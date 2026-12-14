@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.68-beta.11 (2026-12-14)
+
+Domain orders now show when the domain expires and when payment is due. You can [sync the billing date with domain expiry](https://clientfence.com/docs/hosting-and-domains/domains/#set-the-next-due-date-from-domain-expiry) or keep your current billing schedule.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Sync Next Due Date.** Under **System → Domain Registration → Sync**, choose how many days before expiry payment is due. Set **0** for the expiry date or **7** for a week earlier. This setting is off by default. When enabled, staff and scheduled syncs can update eligible active orders. Client syncs never move the billing date. Existing invoices keep their dates and amounts. ([#140](https://github.com/cPFence/clientfence/issues/140))
+
+### Changed
+
+- **Admin dashboard.** The smaller greeting uses your first name. **Needs attention** lists only open tickets waiting for staff, overdue invoices and suspended services. **Review** opens the matching overdue invoices.
+- **Draft invoices.** New items start with **Tax** checked when tax is enabled, the client is taxable and the invoice has a positive tax rate. Staff can untick it. A saved preference to start unchecked still applies. Turning off tax support hides the Tax column and preserves existing items.
+
+### Fixed
+
+- **Domain dates.** Staff and clients see **Domain Expiry** and **Next Due Date** separately. A past billing date no longer makes a domain look expired. Suspended domains keep their recorded expiry visible. ([#140](https://github.com/cPFence/clientfence/issues/140))
+- **Expiry alerts.** Domains expiring today stay under **Expiring soon** through the end of the day. The client dashboard alert opens the matching list.
+- **Email history.** Opening a deleted message now shows “Email not found” instead of a server error.
+
+### Check after updating
+
+- **Domain activation email.** If you customized `mod_servicedomain_activated`, change “Expiry date” to “Next due date” beside the order’s billing date. **Reset** restores the default template and removes your custom edits.
+- **Custom themes.** Update any copies of the dashboard, invoice, tax, domain, order and hosting templates, along with the admin theme assets.
+
 ## 1.0.68-beta.10 (2026-12-13)
 
 Staff can set a renewal price for a single domain. They can also see what bulk actions processed, what was skipped and which renewal invoices were created.
