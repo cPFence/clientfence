@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.0.68 (2026-12-14)
+
+Set a renewal price for one domain, sync billing with domain expiry and let clients switch accounts with one login. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.23 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- Business plans can provision VMware vCenter servers. vCenter and Proxmox VE can choose the storage with the most free space. [VPS](https://clientfence.com/docs/pro/vps/)
+- Each brand can have its own dark-mode logo. [Multi-Brand](https://clientfence.com/docs/pro/multi-brand/)
+- New usage stops accumulating when a licence ends. Recorded usage is still billed. [Usage billing](https://clientfence.com/docs/pro/usage-billing/)
+
+### Added in the free version
+
+- **Domains.** Set an annual renewal price per domain. Domain Expiry and Next Due Date now appear separately. Optional staff and scheduled syncs can set payment due on expiry or earlier. Existing invoices stay unchanged. ([#140](https://github.com/cPFence/clientfence/issues/140))
+- **Accounts.** Switch between accounts and find clients by an authorized user’s name or email.
+- **Localization.** Choose the portal time zone and date format. ([#93](https://github.com/cPFence/clientfence/issues/93))
+- **Support.** Save ticket drafts, insert code blocks, restrict knowledge base access and choose attachment types. ([#111](https://github.com/cPFence/clientfence/issues/111))
+- **Store.** Set category order, offer new-client promotions and enable an EU contract withdrawal form.
+- Let clients choose an Enhance server group at checkout. ([#106](https://github.com/cPFence/clientfence/issues/106))
+- Send staff alerts to Google Chat. ([#115](https://github.com/cPFence/clientfence/issues/115))
+
+### Changed
+
+- Automatic payments try the primary saved method first. **Try other saved methods** is on by default. Manual payments stay manual.
+- New draft lines default to taxed when tax applies, unless staff saved a different preference. Staff can untick Tax.
+- **Needs attention** lists tickets awaiting staff, overdue invoices and suspended services. Bulk actions report results and skipped items.
+- Supported registrars can update the existing owner contact in place. ([#121](https://github.com/cPFence/clientfence/issues/121))
+- Staff can customize domain renewal reminders. ([#134](https://github.com/cPFence/clientfence/issues/134))
+- Romanian translation corrected by [Eriohost](https://eriohost.ro).
+
+### Fixed
+
+- Income reports count new money once and deduct refunds paid out. WHMCS imports handle credit applied to invoices.
+- Slow hosting panels no longer hold up other checkouts. ([#132](https://github.com/cPFence/clientfence/issues/132))
+- Custom product actions run again. ([#133](https://github.com/cPFence/clientfence/issues/133))
+- Tickets open after an author is deleted. Client and guest error pages hide the installation ID. ([#141](https://github.com/cPFence/clientfence/issues/141))
+- Openprovider handles house number ranges, lost registration replies, company VAT numbers for .it domains and transfer codes. ([#118](https://github.com/cPFence/clientfence/issues/118)) ([#119](https://github.com/cPFence/clientfence/issues/119)) ([#120](https://github.com/cPFence/clientfence/issues/120)) ([#124](https://github.com/cPFence/clientfence/issues/124))
+- SMTP uses the portal hostname. ([#104](https://github.com/cPFence/clientfence/issues/104))
+- Dark-mode links stay readable with dark brand colours. ([#109](https://github.com/cPFence/clientfence/issues/109))
+- Apache blocks direct requests to .phar, .phtml and .pht files. ([#136](https://github.com/cPFence/clientfence/pull/136))
+
+### Check after updating
+
+- Review customized invoice, failed card payment, quote and domain activation emails for automatic payment details, right-to-left formatting, quote validity and billing dates. Reset removes edits. Review the new staff renewal and withdrawal templates.
+- Refresh custom themes and admin assets. Historical income totals may change.
+- Grant Spaceship `contacts:read` for contact checks. For old WHMCS links, see the [Nginx guide](https://clientfence.com/docs/getting-started/nginx/).
+
 ## 1.0.68-beta.11 (2026-12-14)
 
 Domain orders now show when the domain expires and when payment is due. You can [sync the billing date with domain expiry](https://clientfence.com/docs/hosting-and-domains/domains/#set-the-next-due-date-from-domain-expiry) or keep your current billing schedule.
