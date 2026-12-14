@@ -36393,3 +36393,32 @@ msgstr "Establezca el precio de renovación manual en su propio campo."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Esta tarifa se aplica a las facturas futuras. La factura impagada conserva su importe original."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "El valor 0 establece la fecha de vencimiento en la fecha de caducidad del registrador. Una sincronización puede adelantar o retrasar la fecha de vencimiento. Se omiten los pedidos con facturas sin pagar o con suscripciones activas en la pasarela de pago."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Todos los interruptores están desactivados de forma predeterminada. Las comprobaciones programadas requieren la tarea cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Se aplica a las sincronizaciones realizadas por el personal y a las programadas para dominios activos."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Días antes de la caducidad"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Los días antes de la caducidad deben ser un número entero de 0 a 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Cada día, una parte de los dominios obtiene su fecha de caducidad del registrador, de modo que cada dominio se comprueba aproximadamente una vez al mes sin una única ejecución grande. Una fecha del registrador anterior a la próxima fecha de vencimiento del pedido es una notificación para usted; la fecha del pedido solo cambia cuando «Sincronizar la próxima fecha de vencimiento» está activado. Desactivado: la antigua ejecución mensual."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Sincronizar la próxima fecha de vencimiento"

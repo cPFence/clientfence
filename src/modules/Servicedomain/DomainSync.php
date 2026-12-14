@@ -13,8 +13,8 @@ use Doctrine\DBAL\Connection;
  *
  * Daily sync (switch servicedomain_daily_sync, Off by default: then the monthly run stays as it was):
  * each day a share of the domains (all of them in about 30 days, at least 20 a day), oldest sync
- * first, get their expiry date from the registrar. It never changes the order's next due date; a
- * registrar date before it is a staff notification, once per domain and date.
+ * first, get their expiry date from the registrar. The order keeps its own due date unless staff
+ * enable due date sync. An earlier registrar expiry still prompts a staff notification.
  *
  * Transfers (switch servicedomain_track_transfers, Off by default): with a registrar that can tell
  * (Registrar_TransferStatus), an accepted transfer stays "transfer_pending" until the registrar
@@ -25,6 +25,8 @@ use Doctrine\DBAL\Connection;
 final class DomainSync
 {
     public const DAILY = 'servicedomain_daily_sync';
+    public const SYNC_DUE = 'servicedomain_sync_due_date';
+    public const DUE_DAYS = 'servicedomain_due_days';
     public const TRACK = 'servicedomain_track_transfers';
     public const PENDING = 'transfer_pending';
     public const FAILED = 'transfer_failed';
@@ -51,6 +53,54 @@ final class DomainSync
     public static function on(\Pimple\Container $di, string $switch): bool
     {
         return (bool) $di['mod_service']('system')->getParamValue($switch, '0');
+    }
+
+    /** Some adapters fall back to the date supplied to them. Only a fresh registrar date can move billing. */
+    public static function prepareDueSync(\Pimple\Container $di, \Model_ServiceDomain $model, \Registrar_Domain $domain, \Registrar_AdapterAbstract $adapter): ?int
+    {
+        if ($adapter instanceof \Registrar_Adapter_Custom || $adapter instanceof \Registrar_Adapter_Email
+            || in_array($model->action, [self::PENDING, self::FAILED], true) || !self::on($di, self::SYNC_DUE)) {
+            return null;
+        }
+
+        $domain->setExpirationTime(null);
+
+        return (int) $di['mod_service']('system')->getParamValue(self::DUE_DAYS, '0');
+    }
+
+    public static function syncDueDate(\Pimple\Container $di, \Model_ServiceDomain $domain, int $days): void
+    {
+        $orders = $di['mod_service']('order');
+        $order = $orders->getServiceOrder($domain);
+        if (!$order instanceof \Model_ClientOrder || $order->status !== 'active' || !$order->period || !$order->expires_at) {
+            return;
+        }
+
+        // Keep the billing time of day, including across daylight saving changes.
+        $old = (string) $order->expires_at;
+        $date = new \DateTimeImmutable((string) $domain->expires_at);
+        $due = $date->modify("-$days days")->format('Y-m-d') . substr($old, 10);
+        if ($old === $due) {
+            return;
+        }
+
+        $db = self::db($di);
+        $id = (int) $order->id;
+        // A renewal already billed, a gateway schedule or a pending cancellation owns the current period.
+        if ($db->fetchOne("SELECT 1 FROM invoice_item ii JOIN invoice i ON i.id = ii.invoice_id
+            WHERE ii.type = 'order' AND ii.rel_id = ? AND (i.status = 'unpaid'
+            OR (i.status = 'paid' AND ii.task = 'renew' AND ii.status <> 'executed')) LIMIT 1", [(string) $id])
+            || $di['mod_service']('Invoice', 'Subscription')->hasGatewaySubscriptionForOrder($order)
+            || \ClientFence\Mod\Order\CancelRequests::pending($di, $id) !== null
+            || $db->fetchOne("SELECT 1 FROM client_order_meta WHERE client_order_id = ? AND name = 'cancel_at_period_end' AND value = '1'", [$id])) {
+            return;
+        }
+
+        if ($db->update('client_order', ['expires_at' => $due, 'updated_at' => date('Y-m-d H:i:s')], [
+            'id' => $id, 'status' => 'active', 'expires_at' => $old,
+        ]) === 1) {
+            $orders->saveStatusChange($order, sprintf('Domain sync moved the next due date from %s to %s.', substr($old, 0, 10), substr($due, 0, 10)));
+        }
     }
 
     /**
@@ -107,11 +157,14 @@ final class DomainSync
     private const DOMAINS_SQL = 'SELECT d.id, d.sld, d.tld, o.id AS order_id, o.expires_at AS due_at' . self::DOMAINS_FROM . ' ORDER BY d.synced_at IS NOT NULL, d.synced_at, d.id';
     private const DOMAINS_SQL_COUNT = 'SELECT COUNT(*)' . self::DOMAINS_FROM;
 
-    /** A registrar expiry before the order's next due date: staff decide (the order's date is never changed here). */
+    /** Compare against the current due date when this batch could have moved it. */
     private static function expiryNotice(\Pimple\Container $di, \Model_ServiceDomain $model, array $row): void
     {
         $expires = substr((string) $model->expires_at, 0, 10);
         $due = substr((string) ($row['due_at'] ?? ''), 0, 10);
+        if ($expires !== '' && $expires < $due && self::on($di, self::SYNC_DUE)) {
+            $due = substr((string) self::db($di)->fetchOne('SELECT expires_at FROM client_order WHERE id = ?', [$row['order_id']]), 0, 10);
+        }
         if ($expires !== '' && $due !== '' && $expires < $due) {
             Notifications::staff($di, 'domain_expires_early', ['domain' => $model->sld . $model->tld, 'date' => $expires, 'due' => $due], 'order/manage/' . $row['order_id'], 'order', null, 'domain_expires_early:' . $model->id . ':' . $expires);
         }

@@ -37206,3 +37206,32 @@ msgstr "Hãy đặt phần ghi đè giá gia hạn trong trường riêng của 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Mức giá này áp dụng cho các hóa đơn trong tương lai. Hóa đơn chưa thanh toán vẫn giữ nguyên số tiền ban đầu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Giá trị 0 đặt ngày đến hạn thành ngày hết hạn tại nhà đăng ký tên miền. Việc đồng bộ có thể dời ngày đến hạn sớm hơn hoặc muộn hơn. Các đơn hàng có hóa đơn chưa thanh toán hoặc đăng ký đang hoạt động trên cổng thanh toán sẽ bị bỏ qua."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Tất cả công tắc đều tắt theo mặc định. Các lượt kiểm tra theo lịch cần có tác vụ cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Áp dụng cho các lượt đồng bộ do nhân viên thực hiện và các lượt đồng bộ theo lịch của tên miền đang hoạt động."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Số ngày trước khi hết hạn"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Số ngày trước khi hết hạn phải là số nguyên từ 0 đến 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Mỗi ngày, một phần số tên miền được lấy ngày hết hạn từ nhà đăng ký tên miền, nhờ đó mỗi tên miền được kiểm tra khoảng một lần mỗi tháng mà không cần một lượt chạy lớn. Ngày tại nhà đăng ký sớm hơn ngày đến hạn kế tiếp của đơn hàng sẽ là một thông báo dành cho bạn; ngày của đơn hàng chỉ thay đổi khi “Đồng bộ ngày đến hạn kế tiếp” được bật. Tắt: lượt chạy hằng tháng như trước đây."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Đồng bộ ngày đến hạn kế tiếp"

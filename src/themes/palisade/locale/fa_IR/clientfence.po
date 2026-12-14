@@ -36639,3 +36639,32 @@ msgstr "قیمت تمدید دلخواه را در فیلد مخصوص خودش 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "این نرخ برای صورتحساب‌های آینده اعمال می‌شود. صورتحساب پرداخت‌نشده مبلغ اولیه خود را حفظ می‌کند."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "مقدار 0 سررسید را روی تاریخ انقضا نزد ثبت‌کننده دامنه تنظیم می‌کند. همگام‌سازی می‌تواند سررسید را جلو یا عقب ببرد. سفارش‌هایی که صورت‌حساب پرداخت‌نشده یا اشتراک فعال درگاه پرداخت دارند نادیده گرفته می‌شوند."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "همه کلیدها به‌طور پیش‌فرض خاموش هستند. بررسی‌های زمان‌بندی‌شده به کار cron نیاز دارند."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "برای همگام‌سازی‌های انجام‌شده توسط کارکنان و همگام‌سازی‌های زمان‌بندی‌شده دامنه‌های فعال اعمال می‌شود."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "روزهای قبل از انقضا"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "روزهای قبل از انقضا باید یک عدد صحیح از 0 تا 365 باشد."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "هر روز بخشی از دامنه‌ها تاریخ انقضای خود را از ثبت‌کننده دریافت می‌کنند، به‌طوری که هر دامنه تقریباً ماهی یک بار بدون یک اجرای بزرگ بررسی می‌شود. اگر تاریخ نزد ثبت‌کننده زودتر از سررسید بعدی سفارش باشد، برای شما یک اعلان است؛ تاریخ سفارش فقط زمانی تغییر می‌کند که «همگام‌سازی سررسید بعدی» روشن باشد. خاموش: اجرای ماهانه قبلی."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "همگام‌سازی سررسید بعدی"

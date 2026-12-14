@@ -37122,3 +37122,32 @@ msgstr "Ručnu cenu obnove postavite u njenom zasebnom polju."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Ova cena važi za buduće račune. Neplaćeni račun zadržava prvobitni iznos."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Vrednost 0 postavlja rok dospeća na datum isteka kod registrara. Sinhronizacija može da pomeri rok dospeća ranije ili kasnije. Porudžbine sa neplaćenim fakturama ili aktivnim pretplatama preko platnog gejtveja se preskaču."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Svi prekidači su podrazumevano isključeni. Zakazane provere zahtevaju cron zadatak."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Odnosi se na sinhronizacije koje pokreće osoblje i na zakazane sinhronizacije aktivnih domena."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Dani pre isteka"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Broj dana pre isteka mora biti ceo broj od 0 do 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Svakog dana deo domena dobija datum isteka od registrara, tako da se svaki domen proverava otprilike jednom mesečno bez jednog velikog pokretanja. Datum kod registrara koji je pre sledećeg roka dospeća porudžbine jeste obaveštenje za vas; datum porudžbine se menja samo kada je uključeno „Sinhronizuj sledeći rok dospeća“. Isključeno: staro mesečno pokretanje."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Sinhronizuj sledeći rok dospeća"

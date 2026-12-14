@@ -37319,3 +37319,32 @@ msgstr "Ustaw niestandardową cenę odnowienia w osobnym polu."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Ta stawka obowiązuje dla przyszłych faktur. Nieopłacona faktura zachowuje pierwotną kwotę."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Wartość 0 ustawia termin płatności na datę wygaśnięcia u rejestratora. Synchronizacja może przesunąć termin płatności na wcześniejszą lub późniejszą datę. Zamówienia z nieopłaconymi fakturami lub aktywnymi subskrypcjami bramki płatności są pomijane."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Wszystkie przełączniki są domyślnie wyłączone. Zaplanowane kontrole wymagają zadania cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Dotyczy synchronizacji wykonywanych przez pracowników oraz zaplanowanych synchronizacji aktywnych domen."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Dni przed wygaśnięciem"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Liczba dni przed wygaśnięciem musi być liczbą całkowitą od 0 do 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Codziennie część domen otrzymuje datę wygaśnięcia od rejestratora, dzięki czemu każda domena jest sprawdzana mniej więcej raz w miesiącu bez jednego dużego przebiegu. Data u rejestratora wcześniejsza niż następny termin płatności zamówienia jest powiadomieniem dla Państwa; data zamówienia zmienia się tylko wtedy, gdy włączona jest opcja „Synchronizuj następny termin płatności”. Wyłączone: dotychczasowy przebieg miesięczny."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Synchronizuj następny termin płatności"

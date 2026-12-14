@@ -36583,3 +36583,32 @@ msgstr "请在专用字段中设置自定义续费价格。"
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "此费率适用于未来的账单。未付款账单将保留其原金额。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 表示将账单到期日设为注册商处的域名到期日期。同步可能使账单到期日提前或推后。存在未支付的发票或有效支付网关订阅的订单将被跳过。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "所有开关默认关闭。计划检查需要 cron 任务。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "适用于员工执行的同步以及针对有效域名的计划同步。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "到期前天数"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "到期前天数必须是 0 到 365 之间的整数。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "每天会有一部分域名从注册商处获取到期日期，因此每个域名大约每月检查一次，而无需一次大规模运行。如果注册商处的日期早于订单的下次到期日，您会收到通知；仅当“同步下次到期日”开启时，订单的日期才会更改。关闭：沿用此前的每月运行。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "同步下次到期日"

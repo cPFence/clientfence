@@ -34863,3 +34863,32 @@ msgstr "กำหนดราคาต่ออายุเองในช่อ
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "อัตรานี้ใช้กับใบแจ้งหนี้ในอนาคต ส่วนใบแจ้งหนี้ที่ยังไม่ชำระจะยังคงยอดเดิม"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "ค่า 0 จะตั้งวันครบกำหนดเป็นวันหมดอายุที่ผู้ให้บริการจดทะเบียนโดเมน การซิงค์อาจเลื่อนวันครบกำหนดให้เร็วขึ้นหรือช้าลง คำสั่งซื้อที่มีใบแจ้งหนี้ค้างชำระหรือการสมัครสมาชิกผ่านเกตเวย์ชำระเงินที่ยังใช้งานอยู่จะถูกข้าม"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "สวิตช์ทั้งหมดปิดอยู่ตามค่าเริ่มต้น การตรวจสอบตามกำหนดเวลาต้องใช้งาน cron"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "มีผลกับการซิงค์ที่ดำเนินการโดยเจ้าหน้าที่และการซิงค์ตามกำหนดเวลาสำหรับโดเมนที่ใช้งานอยู่"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "จำนวนวันก่อนหมดอายุ"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "จำนวนวันก่อนหมดอายุต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 365"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "ทุกวันจะมีโดเมนส่วนหนึ่งได้รับวันหมดอายุจากผู้ให้บริการจดทะเบียนโดเมน ทำให้ทุกโดเมนได้รับการตรวจสอบประมาณเดือนละครั้งโดยไม่ต้องรันครั้งใหญ่ครั้งเดียว หากวันที่ที่ผู้ให้บริการจดทะเบียนโดเมนเร็วกว่าวันครบกำหนดถัดไปของคำสั่งซื้อ ระบบจะแจ้งเตือนให้คุณทราบ วันที่ของคำสั่งซื้อจะเปลี่ยนเฉพาะเมื่อเปิด “ซิงค์วันครบกำหนดถัดไป” ไว้ ปิด: การรันรายเดือนแบบเดิม"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "ซิงค์วันครบกำหนดถัดไป"

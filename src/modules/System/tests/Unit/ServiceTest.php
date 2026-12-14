@@ -656,6 +656,15 @@ test('reserveNextNumericParamValue reserves from the winning row when seeding co
     expect($service->reserveNextNumericParamValue('invoice_starting_number', 101))->toBe(102);
 });
 
+test('invalid domain due date settings cannot partially enable billing sync', function (mixed $switch, mixed $days): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldNotReceive('setParamValue');
+    $service->setDi(container());
+
+    expect(fn () => $service->updateParams(['servicedomain_sync_due_date' => $switch, 'servicedomain_due_days' => $days]))
+        ->toThrow(ClientFence\InformationException::class);
+})->with([['1', -1], [1, '366'], ['1', '1.5'], [1, ''], [1, true], ['yes', 0]]);
+
 test('updateParams rejects invalid invoice counters before writing any settings', function (mixed $value): void {
     $di = container();
     $service = Mockery::mock(Service::class)->makePartial();

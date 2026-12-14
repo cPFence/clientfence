@@ -40812,3 +40812,32 @@ msgstr "Ange åsidosättningen av förnyelsepriset i dess eget fält."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Det här priset gäller för framtida fakturor. Den obetalda fakturan behåller sitt ursprungliga belopp."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 ställer in förfallodatumet på utgångsdatumet hos registraren. En synkronisering kan flytta förfallodatumet tidigare eller senare. Beställningar med obetalda fakturor eller aktiva prenumerationer hos betalningsgatewayen hoppas över."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Alla reglage är avstängda som standard. Schemalagda kontroller kräver cron-jobbet."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Gäller synkroniseringar som utförs av personal och schemalagda synkroniseringar av aktiva domäner."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Dagar före utgång"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Dagar före utgång måste vara ett heltal från 0 till 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Varje dag får en andel av domänerna sitt utgångsdatum från registraren, så att varje domän kontrolleras ungefär en gång i månaden utan en stor körning. Ett datum hos registraren som ligger före beställningens nästa förfallodatum är en avisering till dig; beställningens datum ändras bara när ”Synkronisera nästa förfallodatum” är på. Av: den gamla månatliga körningen."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Synkronisera nästa förfallodatum"

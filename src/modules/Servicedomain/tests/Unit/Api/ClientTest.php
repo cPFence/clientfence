@@ -133,7 +133,7 @@ test('synchronizes domain with registrar', function (): void {
     $serviceMock = Mockery::mock(Service::class);
     $serviceMock->shouldReceive('synchronizeDomain')
         ->atLeast()->once()
-        ->with($model);
+        ->with($model, false);
 
     $clientApiMock->setService($serviceMock);
 

@@ -37141,3 +37141,32 @@ msgstr "A megújítási ár felülbírálását a saját mezőjében adja meg."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Ez a díj a jövőbeli számlákra vonatkozik. A kifizetetlen számla megtartja eredeti összegét."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "A 0 érték az esedékesség dátumát a regisztrátornál nyilvántartott lejárati dátumra állítja. A szinkronizálás előbbre vagy hátrébb helyezheti az esedékesség dátumát. Kimaradnak azok a megrendelések, amelyekhez kiegyenlítetlen számla vagy aktív fizetési átjárós előfizetés tartozik."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Alapértelmezés szerint minden kapcsoló ki van kapcsolva. Az ütemezett ellenőrzésekhez cron-feladat szükséges."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "A munkatársak által indított és az ütemezett szinkronizálásokra vonatkozik az aktív domainek esetében."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Napok a lejárat előtt"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "A lejárat előtti napok száma 0 és 365 közötti egész szám lehet."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Naponta a domainek egy részének lejárati dátumát lekérdezi a rendszer a regisztrátortól, így minden domain ellenőrzése nagyjából havonta egyszer megtörténik egyetlen nagy futtatás nélkül. Ha a regisztrátornál lévő dátum korábbi a megrendelés következő esedékességénél, az értesítés az Ön számára; a megrendelés dátuma csak akkor változik, ha a „Következő esedékesség szinkronizálása” be van kapcsolva. Kikapcsolva: a korábbi havi futtatás."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Következő esedékesség szinkronizálása"

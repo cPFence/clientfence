@@ -40812,3 +40812,32 @@ msgstr "नवीनीकरण की कीमत ओवरराइड उ�
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "यह दर भविष्य के इनवॉइस पर लागू होती है। अवैतनिक इनवॉइस अपनी मूल राशि बनाए रखता है।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 देय तिथि को रजिस्ट्रार पर मौजूद समाप्ति तिथि पर सेट करता है। सिंक देय तिथि को पहले या बाद में खिसका सकता है। जिन ऑर्डर में अवैतनिक इनवॉइस या सक्रिय गेटवे सब्सक्रिप्शन हैं, उन्हें छोड़ दिया जाता है।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "सभी स्विच डिफ़ॉल्ट रूप से बंद हैं। निर्धारित जाँच के लिए cron जॉब आवश्यक है।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "यह स्टाफ़ द्वारा किए गए सिंक और सक्रिय डोमेन के निर्धारित सिंक पर लागू होता है।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "समाप्ति से पहले के दिन"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "समाप्ति से पहले के दिन 0 से 365 के बीच की पूर्ण संख्या होने चाहिए।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "हर दिन डोमेन के एक हिस्से की समाप्ति तिथि रजिस्ट्रार से प्राप्त की जाती है, जिससे एक बड़े रन के बिना हर डोमेन की जाँच लगभग महीने में एक बार हो जाती है। रजिस्ट्रार के यहाँ की कोई तिथि यदि ऑर्डर की अगली देय तिथि से पहले हो, तो वह आपके लिए एक सूचना होती है; ऑर्डर की तिथि केवल तब बदलती है जब “अगली देय तिथि सिंक करें” चालू हो। बंद होने पर: पहले वाला मासिक रन।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "अगली देय तिथि सिंक करें"

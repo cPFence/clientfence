@@ -294,6 +294,10 @@ msgstr ""
 msgid "0 keeps every check."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "0 suspends on the due date."
 msgstr ""
@@ -3166,6 +3170,10 @@ msgstr ""
 msgid "All stored data as a JSON file"
 msgstr ""
 
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr ""
+
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "All systems operational"
 msgstr ""
@@ -4130,6 +4138,10 @@ msgstr ""
 msgid "Applies to dates shown in the admin area, the client area, emails and PDFs. Month names follow the language."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "Apply"
 msgstr ""
@@ -5044,10 +5056,6 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
 msgid "Bot token"
-msgstr ""
-
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
-msgid "Both are off until you turn them on. They need the cron job."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -9234,6 +9242,14 @@ msgstr ""
 msgid "Days after a file was sent. Older files are removed by the cron; the message then shows that the file was removed. 0 keeps every file."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr ""
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr ""
+
 #: src/modules/Invoice/SavedCards.php
 msgid "Days before the due date must be a whole number from 0 to 30."
 msgstr ""
@@ -10423,7 +10439,7 @@ msgid "Each category feature must be a text label of at most 255 characters."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
-msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date is never changed. Off: the old monthly run."
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
 msgstr ""
 
 #: src/modules/Support/MailImport.php
@@ -15234,7 +15250,7 @@ msgstr ""
 msgid "Invalid timezone: :tz"
 msgstr ""
 
-#: src/modules/Product/Options.php
+#: src/modules/Product/Options.php src/modules/System/Service.php
 msgid "Invalid value"
 msgstr ""
 
@@ -28612,6 +28628,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_commands.html.twig
 msgid "Sync"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
 msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_head.html.twig

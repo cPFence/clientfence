@@ -40804,3 +40804,32 @@ msgstr "갱신 가격 재정의는 해당 전용 필드에서 설정하세요."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "이 요금은 이후 청구서에 적용됩니다. 미결제 청구서는 기존 금액이 유지됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0은 납부 기한을 등록 대행업체의 만료일로 설정합니다. 동기화로 납부 기한이 앞당겨지거나 늦춰질 수 있습니다. 미결제 청구서가 있거나 결제 게이트웨이 구독이 활성화된 주문은 건너뜁니다."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "모든 스위치는 기본적으로 꺼져 있습니다. 예약된 점검에는 cron 작업이 필요합니다."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "직원이 실행하는 동기화와 활성 도메인의 예약된 동기화에 적용됩니다."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "만료 전 일수"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "만료 전 일수는 0에서 365 사이의 정수여야 합니다."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "매일 일부 도메인의 만료일을 등록 대행업체에서 가져오므로, 한 번에 크게 실행하지 않고도 모든 도메인이 약 한 달에 한 번 점검됩니다. 등록 대행업체의 날짜가 주문의 다음 납부 기한보다 앞서면 알림으로 안내되며, 주문의 날짜는 “다음 납부 기한 동기화” 기능이 켜져 있을 때만 변경됩니다. 꺼짐: 기존 월 단위 실행."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "다음 납부 기한 동기화"

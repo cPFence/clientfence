@@ -37242,3 +37242,32 @@ msgstr "Ορίστε την αντικατάσταση τιμής ανανέωσ
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Αυτή η τιμή ισχύει για τα μελλοντικά τιμολόγια. Το απλήρωτο τιμολόγιο διατηρεί το αρχικό του ποσό."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Η τιμή 0 ορίζει ως ημερομηνία χρέωσης την ημερομηνία λήξης στον καταχωρητή. Ένας συγχρονισμός μπορεί να μετακινήσει την ημερομηνία χρέωσης νωρίτερα ή αργότερα. Οι παραγγελίες με απλήρωτα τιμολόγια ή ενεργές συνδρομές πύλης πληρωμών παραλείπονται."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Όλοι οι διακόπτες είναι απενεργοποιημένοι από προεπιλογή. Οι προγραμματισμένοι έλεγχοι απαιτούν την εργασία cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Ισχύει για συγχρονισμούς από το προσωπικό και για προγραμματισμένους συγχρονισμούς ενεργών τομέων."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Ημέρες πριν από τη λήξη"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Οι ημέρες πριν από τη λήξη πρέπει να είναι ακέραιος αριθμός από 0 έως 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Κάθε ημέρα ένα μέρος των τομέων λαμβάνει την ημερομηνία λήξης του από τον καταχωρητή, ώστε κάθε τομέας να ελέγχεται περίπου μία φορά τον μήνα χωρίς μία μεγάλη εκτέλεση. Μια ημερομηνία στον καταχωρητή πριν από την επόμενη ημερομηνία λήξης της παραγγελίας αποτελεί ειδοποίηση για εσάς· η ημερομηνία της παραγγελίας αλλάζει μόνο όταν είναι ενεργοποιημένο το «Συγχρονισμός επόμενης ημερομηνίας λήξης». Απενεργοποιημένο: η παλιά μηνιαία εκτέλεση."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Συγχρονισμός επόμενης ημερομηνίας λήξης"

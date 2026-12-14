@@ -345,7 +345,7 @@
                             <form method="post" action="{{ 'system/update_params'|api_url }}" {{ fb_api_form({message: 'Saved.'|trans}) }}>
                                 {% embed 'partial_admin_form_card.html.twig' with {
                                     title: 'Sync with registrars'|trans,
-                                    subtitle: 'Both are off until you turn them on. They need the cron job.'|trans
+                                    subtitle: 'All switches are off by default. Scheduled checks need the cron job.'|trans
                                 } %}
                                     {% block form_content %}
                                         {% set params = admin.system_get_params %}
@@ -356,7 +356,7 @@
                                                     <input class="form-check-input" type="checkbox" name="servicedomain_daily_sync" value="1"{% if params.servicedomain_daily_sync|default('0') == '1' %} checked{% endif %}>
                                                     <span class="form-check-label">{{ 'Sync expiry dates every day'|trans }}</span>
                                                 </label>
-                                                <div class="form-hint">{{ 'Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order\'s next due date is a notification for you; the order\'s date is never changed. Off: the old monthly run.'|trans }}</div>
+                                                <div class="form-hint">{{ 'Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order\'s next due date is a notification for you; the order\'s date changes only when Sync Next Due Date is on. Off: the old monthly run.'|trans }}</div>
                                             </div>
                                             <div>
                                                 <input type="hidden" name="servicedomain_track_transfers" value="0">
@@ -365,6 +365,20 @@
                                                     <span class="form-check-label">{{ 'Track transfers until they complete'|trans }}</span>
                                                 </label>
                                                 <div class="form-hint">{{ 'With a registrar that reports it, a transfer stays in progress until the registrar completes it: then the client is emailed. A failed transfer goes to Orders > Failed actions. Off: a transfer counts as done once the registrar accepts it.'|trans }}</div>
+                                            </div>
+                                            {# ClientFence core patch: the order's next due date follows the registrar expiry date. #}
+                                            <div>
+                                                <input type="hidden" name="servicedomain_sync_due_date" value="0">
+                                                <label class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" name="servicedomain_sync_due_date" value="1"{% if params.servicedomain_sync_due_date|default('0') == '1' %} checked{% endif %}>
+                                                    <span class="form-check-label">{{ 'Sync Next Due Date'|trans }}</span>
+                                                </label>
+                                                <div class="form-hint">{{ 'Applies to staff and scheduled syncs for active domains.'|trans }}</div>
+                                                <div class="mt-2">
+                                                    <label class="form-label" for="servicedomain_due_days">{{ 'Days before expiry'|trans }}</label>
+                                                    <input class="form-control w-auto" type="number" id="servicedomain_due_days" name="servicedomain_due_days" min="0" max="365" step="1" required value="{{ params.servicedomain_due_days|default('0') }}" aria-describedby="servicedomain_due_days_hint">
+                                                    <div class="form-hint" id="servicedomain_due_days_hint">{{ '0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped.'|trans }}</div>
+                                                </div>
                                             </div>
                                         </div>
                                     {% endblock %}

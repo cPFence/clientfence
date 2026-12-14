@@ -40812,3 +40812,32 @@ msgstr "নবায়নের মূল্য ওভাররাইড তা
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "এই হার ভবিষ্যতের ইনভয়েসের ক্ষেত্রে প্রযোজ্য হবে। অপরিশোধিত ইনভয়েস তার মূল পরিমাণই বজায় রাখবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 মান নির্ধারিত তারিখকে রেজিস্ট্রারের মেয়াদ শেষের তারিখে সেট করে। সিঙ্কের ফলে নির্ধারিত তারিখ আগে বা পরে সরে যেতে পারে। অপরিশোধিত ইনভয়েস বা সক্রিয় গেটওয়ে সাবস্ক্রিপশন থাকা অর্ডার বাদ দেওয়া হয়।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "সব সুইচ ডিফল্টভাবে বন্ধ থাকে। সময়সূচি অনুযায়ী পরীক্ষার জন্য cron জব প্রয়োজন।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "সক্রিয় ডোমেইনের ক্ষেত্রে কর্মীদের চালানো সিঙ্ক এবং সময়সূচি অনুযায়ী সিঙ্কে প্রযোজ্য।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "মেয়াদ শেষের আগের দিন"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "মেয়াদ শেষের আগের দিনের সংখ্যা অবশ্যই 0 থেকে 365 এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "প্রতিদিন ডোমেইনগুলোর একটি অংশের মেয়াদ শেষের তারিখ রেজিস্ট্রারের কাছ থেকে নেওয়া হয়, ফলে একটি বড় রান ছাড়াই প্রতিটি ডোমেইন মাসে প্রায় একবার পরীক্ষা করা হয়। রেজিস্ট্রারের তারিখ অর্ডারের পরবর্তী নির্ধারিত তারিখের আগে হলে সেটি আপনার জন্য একটি বিজ্ঞপ্তি; অর্ডারের তারিখ কেবল “পরবর্তী নির্ধারিত তারিখ সিঙ্ক করুন” চালু থাকলেই পরিবর্তিত হয়। বন্ধ থাকলে: আগের মাসিক রান।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "পরবর্তী নির্ধারিত তারিখ সিঙ্ক করুন"

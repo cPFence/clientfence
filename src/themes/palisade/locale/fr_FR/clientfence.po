@@ -36560,3 +36560,32 @@ msgstr "Définissez le prix de renouvellement imposé dans le champ prévu à ce
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Ce tarif s’applique aux factures à venir. La facture impayée conserve son montant d’origine."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "La valeur 0 fixe l’échéance à la date d’expiration auprès du bureau d’enregistrement. Une synchronisation peut avancer ou reculer l’échéance. Les commandes avec des factures impayées ou des abonnements actifs de la passerelle de paiement sont ignorées."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Tous les commutateurs sont désactivés par défaut. Les vérifications planifiées nécessitent la tâche cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "S’applique aux synchronisations lancées par le personnel et aux synchronisations planifiées des domaines actifs."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Jours avant l’expiration"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Le nombre de jours avant l’expiration doit être un nombre entier compris entre 0 et 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Chaque jour, une partie des domaines obtient sa date d’expiration auprès du bureau d’enregistrement, de sorte que chaque domaine est vérifié environ une fois par mois sans une seule grande exécution. Une date chez le bureau d’enregistrement antérieure à la prochaine échéance de la commande constitue une notification pour vous ; la date de la commande ne change que lorsque « Synchroniser la prochaine échéance » est activé. Désactivé : l’ancienne exécution mensuelle."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Synchroniser la prochaine échéance"

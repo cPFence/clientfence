@@ -36614,3 +36614,32 @@ msgstr "Stel de overschreven verlengprijs in het daarvoor bestemde veld in."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Dit tarief geldt voor toekomstige facturen. De onbetaalde factuur behoudt het oorspronkelijke bedrag."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 stelt de vervaldatum in op de verloopdatum bij de registrar. Een synchronisatie kan de vervaldatum eerder of later zetten. Bestellingen met onbetaalde facturen of actieve abonnementen bij de betalingsgateway worden overgeslagen."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Alle schakelaars staan standaard uit. Geplande controles vereisen de cronjob."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Geldt voor synchronisaties door medewerkers en geplande synchronisaties van actieve domeinen."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Dagen voor verloop"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Het aantal dagen voor verloop moet een geheel getal van 0 tot en met 365 zijn."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Elke dag krijgt een deel van de domeinen zijn verloopdatum van de registrar, zodat elk domein ongeveer eens per maand wordt gecontroleerd zonder één grote run. Een datum bij de registrar die vóór de volgende vervaldatum van de bestelling ligt, is een melding voor u; de datum van de bestelling wijzigt alleen als “Volgende vervaldatum synchroniseren” is ingeschakeld. Uit: de oude maandelijkse run."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Volgende vervaldatum synchroniseren"

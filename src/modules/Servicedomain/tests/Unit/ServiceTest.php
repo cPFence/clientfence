@@ -1796,7 +1796,7 @@ test('synchronizes domain with registrar', function (): void {
     $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $service->shouldReceive('syncWhois')
         ->once()
-        ->with($model, $order);
+        ->with($model, $order, true);
 
     $di = container();
     $di['mod_service'] = $di->protect(fn ($name): Mockery\MockInterface => $orderServiceMock);

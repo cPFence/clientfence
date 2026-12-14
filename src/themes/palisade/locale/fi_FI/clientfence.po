@@ -37585,3 +37585,32 @@ msgstr "Aseta uusintahinnan ohitus sille tarkoitettuun kenttään."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Tämä hinta koskee tulevia laskuja. Maksamaton lasku säilyttää alkuperäisen summansa."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Arvo 0 asettaa eräpäiväksi rekisteröijän ilmoittaman vanhenemispäivän. Synkronointi voi siirtää eräpäivää aikaisemmaksi tai myöhemmäksi. Tilaukset, joilla on maksamattomia laskuja tai aktiivisia maksuyhdyskäytävän kestotilauksia, ohitetaan."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Kaikki kytkimet ovat oletuksena pois päältä. Ajastetut tarkistukset vaativat cron-työn."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Koskee henkilökunnan suorittamia ja ajastettuja synkronointeja aktiivisille verkkotunnuksille."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Päiviä ennen vanhenemista"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Päivien määrä ennen vanhenemista on oltava kokonaisluku väliltä 0–365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Joka päivä osalle verkkotunnuksista haetaan vanhenemispäivä rekisteröijältä, joten jokainen verkkotunnus tarkistetaan noin kerran kuukaudessa ilman yhtä suurta ajoa. Jos rekisteröijän päivä on ennen tilauksen seuraavaa eräpäivää, siitä lähetetään ilmoitus; tilauksen päivä muuttuu vain, kun ”Synkronoi seuraava eräpäivä” on käytössä. Pois päältä: aiempi kuukausittainen ajo."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Synkronoi seuraava eräpäivä"

@@ -35168,3 +35168,32 @@ msgstr "Yangilash narxini o'zgartirishni o'zining alohida maydonida belgilang."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Bu tarif kelgusi hisob-fakturalarga qoʻllanadi. Toʻlanmagan hisob-faktura dastlabki miqdorini saqlab qoladi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 qiymati to'lov muddatini registratordagi tugash sanasiga o'rnatadi. Sinxronlash to'lov muddatini oldinga yoki orqaga surishi mumkin. To'lanmagan hisob-fakturalari yoki faol to'lov shlyuzi obunalari bor buyurtmalar o'tkazib yuboriladi."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Barcha almashtirgichlar sukut bo'yicha o'chirilgan. Rejalashtirilgan tekshiruvlar uchun cron vazifasi kerak."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Xodimlar bajargan sinxronlashlarga va faol domenlar uchun rejalashtirilgan sinxronlashlarga nisbatan qo'llanadi."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Tugashdan oldingi kunlar"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Tugashdan oldingi kunlar 0 dan 365 gacha bo'lgan butun son bo'lishi kerak."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Har kuni domenlarning bir qismi uchun tugash sanasi registratordan olinadi, shuning uchun har bir domen bitta katta ishga tushirishsiz taxminan oyda bir marta tekshiriladi. Registratordagi sana buyurtmaning keyingi to'lov muddatidan oldin bo'lsa, bu siz uchun xabarnoma bo'ladi; buyurtma sanasi faqat “Keyingi to'lov muddatini sinxronlash” yoqilgan bo'lsagina o'zgaradi. O'chirilgan: avvalgi oylik ishga tushirish."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Keyingi to'lov muddatini sinxronlash"

@@ -164,6 +164,63 @@ function domainSyncLoad(Pimple\Container $di, int $id): Model_ServiceDomain
     return $di['db']->load('ServiceDomain', $id);
 }
 
+test('only an opted-in registrar lookup can supply a fresh billing date', function (): void {
+    [$di] = domainSyncFixture([]);
+    $model = new Model_ServiceDomain();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $domain = (new Registrar_Domain())->setExpirationTime(1800000000);
+    $adapter = Mockery::mock(Registrar_Adapter_Namecheap::class);
+    expect(DomainSync::prepareDueSync($di, $model, $domain, $adapter))->toBeNull()
+        ->and($domain->getExpirationTime())->toBe(1800000000);
+
+    [$di] = domainSyncFixture([], [DomainSync::SYNC_DUE => '1']);
+    expect(DomainSync::prepareDueSync($di, $model, $domain, Mockery::mock(Registrar_Adapter_Custom::class)))->toBeNull()
+        ->and(DomainSync::prepareDueSync($di, $model, $domain, Mockery::mock(Registrar_Adapter_Email::class)))->toBeNull();
+    $model->action = DomainSync::PENDING;
+    expect(DomainSync::prepareDueSync($di, $model, $domain, $adapter))->toBeNull();
+    $model->action = null;
+    expect(DomainSync::prepareDueSync($di, $model, $domain, $adapter))->toBe(0)
+        ->and($domain->getExpirationTime())->toBeNull();
+});
+
+test('a registrar sync adjusts the billing day once and respects existing commitments', function (int $days, string $guard, string $expected): void {
+    [$di, $db, , $log] = domainSyncFixture([[1, null, 'active', '2028-01-01 10:11:12', null, null]]);
+    $db->executeStatement("ALTER TABLE client_order ADD period TEXT DEFAULT '1Y'");
+    $db->executeStatement('ALTER TABLE client_order ADD updated_at TEXT');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER, status TEXT)');
+    $db->executeStatement('CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, status TEXT)');
+    $db->executeStatement('CREATE TABLE client_order_cancel_request (id INTEGER, client_order_id INTEGER, status TEXT)');
+    $db->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $subscription = Mockery::mock();
+    $subscription->allows('hasGatewaySubscriptionForOrder')->andReturn($guard === 'subscription');
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(static fn (string $name) => $name === 'Invoice' ? $subscription : $services($name));
+    if ($guard === 'unpaid' || $guard === 'paid') {
+        $db->insert('invoice', ['id' => 3, 'status' => $guard]);
+        $db->executeStatement("INSERT INTO invoice_item VALUES (3, 'order', '1', 'renew', 'pending_payment')");
+    } elseif ($guard === 'cancellation') {
+        $db->executeStatement("INSERT INTO client_order_cancel_request VALUES (1, 1, 'pending')");
+    } elseif ($guard === 'suspended') {
+        $db->update('client_order', ['status' => 'suspended'], ['id' => 1]);
+    }
+
+    $model = domainSyncLoad($di, 1);
+    $model->expires_at = '2028-03-01 00:00:00';
+    DomainSync::syncDueDate($di, $model, $days);
+    DomainSync::syncDueDate($di, $model, $days);
+    expect($db->fetchOne('SELECT expires_at FROM client_order'))->toBe($expected . ' 10:11:12')
+        ->and($log['notes'])->toHaveCount($guard === '' ? 1 : 0);
+})->with([
+    'same day' => [0, '', '2028-03-01'],
+    'leap day' => [1, '', '2028-02-29'],
+    'earlier billing date' => [90, '', '2027-12-02'],
+    'unpaid invoice' => [0, 'unpaid', '2028-01-01'],
+    'paid renewal pending execution' => [0, 'paid', '2028-01-01'],
+    'active subscription' => [0, 'subscription', '2028-01-01'],
+    'pending cancellation' => [0, 'cancellation', '2028-01-01'],
+    'suspended' => [0, 'suspended', '2028-01-01'],
+]);
+
 test('a completed transfer leaves pending once: history, client email, earlier due date, failure closed', function (): void {
     [$di, $db, $registrar, $log] = domainSyncFixture([[1, DomainSync::PENDING, 'active', '2027-09-01 10:00:00', null, date('Y-m-d H:i:s', time() - 86400)]]);
     ActionFailures::record($db, 1, DomainSync::ACTION, 'stuck', '2026-11-05 10:00:00');

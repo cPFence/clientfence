@@ -120,7 +120,8 @@ class Client extends \ClientFence\Api\AbstractApi
     public function sync($data): bool
     {
         $s = $this->_getService($data);
-        $this->getService()->synchronizeDomain($s);
+        // ClientFence core patch: client refreshes cannot change the billing schedule.
+        $this->getService()->synchronizeDomain($s, false);
 
         return true;
     }

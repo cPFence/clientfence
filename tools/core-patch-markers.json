@@ -13174,5 +13174,25 @@
     {
         "file": "modules/Servicedomain/Service.php",
         "done": "ClientFence core patch: use each domain's negotiated price when sorting before pagination."
+    },
+    {
+        "file": "modules/Servicedomain/Api/Client.php",
+        "done": "ClientFence core patch: client refreshes cannot change the billing schedule."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: registration and renewal also refresh WHOIS, but handle billing themselves."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: daily and monthly checks use the same due date rule as a staff sync."
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig",
+        "done": "ClientFence core patch: the order's next due date follows the registrar expiry date."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch: validate both domain billing settings before saving any switch."
     }
 ]

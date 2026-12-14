@@ -720,10 +720,13 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
     }
 
-    protected function syncWhois(\Model_ServiceDomain $model, \Model_ClientOrder $order)
+    protected function syncWhois(\Model_ServiceDomain $model, \Model_ClientOrder $order, bool $syncDueDate = false)
     {
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
+
+        // ClientFence core patch: registration and renewal also refresh WHOIS, but handle billing themselves.
+        $days = $syncDueDate ? DomainSync::prepareDueSync($this->di, $model, $domain, $adapter) : null;
 
         // update whois
         $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null)->setNs5(null);
@@ -764,7 +767,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->contact_phone = $contact->getTel();
 
         $model->details = serialize($whois);
-        $model->expires_at = $this->formatRegistrarTimestamp($whois->getExpirationTime());
+        $expiresAt = $this->formatRegistrarTimestamp($whois->getExpirationTime());
+        if ($expiresAt !== null || $days === null) {
+            $model->expires_at = $expiresAt;
+        }
         // ClientFence core patch: keep the stored registration date when the registrar returns none (Enom).
         if ($whois->getRegistrationTime()) {
             $model->registered_at = $this->formatRegistrarTimestamp($whois->getRegistrationTime());
@@ -775,6 +781,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->updated_at = date('Y-m-d H:i:s');
 
         $this->di['db']->store($model);
+        if ($days !== null && $expiresAt !== null) {
+            DomainSync::syncDueDate($this->di, $model, $days);
+        }
     }
 
     /**
@@ -798,14 +807,14 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
     }
 
-    public function synchronizeDomain(\Model_ServiceDomain $model): void
+    public function synchronizeDomain(\Model_ServiceDomain $model, bool $syncDueDate = true): void
     {
         $order = $this->di['mod_service']('order')->getServiceOrder($model);
         if (!$order instanceof \Model_ClientOrder) {
             throw new \ClientFence\Exception('Domain order not found');
         }
 
-        $this->syncWhois($model, $order);
+        $this->syncWhois($model, $order, $syncDueDate);
     }
 
     // ClientFence core patch: saved defaults and registrar updates recognize the same internationalized nameservers.
@@ -1096,6 +1105,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
 
+        // ClientFence core patch: daily and monthly checks use the same due date rule as a staff sync.
+        $days = DomainSync::prepareDueSync($this->di, $model, $domain, $adapter);
         $whois = $adapter->getDomainDetails($domain);
 
         $expiresAt = $this->formatRegistrarTimestamp($whois->getExpirationTime());
@@ -1106,6 +1117,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->sync_error = null;
 
         $this->di['db']->store($model);
+        if ($days !== null && $expiresAt !== null) {
+            DomainSync::syncDueDate($this->di, $model, $days);
+        }
     }
 
     public function toApiArray(\Model_ServiceDomain $model, $deep = false, $identity = null): array

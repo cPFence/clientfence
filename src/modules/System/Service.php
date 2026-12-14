@@ -395,7 +395,17 @@ class Service
                 throw new \ClientFence\InformationException('You do not have permission to update the parameter :param', [':param' => $key]);
             }
 
-            if (strtolower((string) $key) === 'invoice_starting_number'
+            // ClientFence core patch: validate both domain billing settings before saving any switch.
+            $param = strtolower((string) $key);
+            if ($param === \ClientFence\Mod\Servicedomain\DomainSync::SYNC_DUE && !in_array($val, ['0', '1', 0, 1, false, true], true)) {
+                throw new \ClientFence\InformationException('Invalid value');
+            }
+            if ($param === \ClientFence\Mod\Servicedomain\DomainSync::DUE_DAYS
+                && ((!is_int($val) && !is_string($val)) || filter_var($val, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]) === false)) {
+                throw new \ClientFence\InformationException('Days before expiry must be a whole number from 0 to 365.');
+            }
+
+            if ($param === 'invoice_starting_number'
                 && ((!is_int($val) && !is_string($val))
                     || filter_var($val, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => PHP_INT_MAX - 1]]) === false)) {
                 throw new \ClientFence\InformationException('Next invoice number must be a positive whole number no greater than :max.', [':max' => PHP_INT_MAX - 1]);

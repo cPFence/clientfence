@@ -40812,3 +40812,32 @@ msgstr "ನವೀಕರಣ ಬೆಲೆ ಅತಿಕ್ರಮಣವನ್ನು 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "ಈ ದರವು ಭವಿಷ್ಯದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. ಪಾವತಿಸದ ಇನ್‌ವಾಯ್ಸ್ ತನ್ನ ಮೂಲ ಮೊತ್ತವನ್ನೇ ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "0 ಎಂದರೆ ಪಾವತಿ ಗಡುವನ್ನು ರಿಜಿಸ್ಟ್ರಾರ್‌ನಲ್ಲಿರುವ ಮುಕ್ತಾಯ ದಿನಾಂಕಕ್ಕೆ ಹೊಂದಿಸುತ್ತದೆ. ಸಿಂಕ್ ಮಾಡುವುದರಿಂದ ಪಾವತಿ ಗಡುವು ಮುಂಚಿತವಾಗಿ ಅಥವಾ ತಡವಾಗಿ ಬದಲಾಗಬಹುದು. ಪಾವತಿಯಾಗದ ಇನ್‌ವಾಯ್ಸ್‌ಗಳು ಅಥವಾ ಸಕ್ರಿಯ ಗೇಟ್‌ವೇ ಚಂದಾದಾರಿಕೆಗಳಿರುವ ಆರ್ಡರ್‌ಗಳನ್ನು ಬಿಟ್ಟುಬಿಡಲಾಗುತ್ತದೆ."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "ಎಲ್ಲಾ ಸ್ವಿಚ್‌ಗಳು ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತವೆ. ನಿಗದಿತ ಪರಿಶೀಲನೆಗಳಿಗೆ cron ಜಾಬ್ ಅಗತ್ಯ."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "ಸಿಬ್ಬಂದಿ ಮಾಡುವ ಸಿಂಕ್‌ಗಳಿಗೆ ಮತ್ತು ಸಕ್ರಿಯ ಡೊಮೇನ್‌ಗಳ ನಿಗದಿತ ಸಿಂಕ್‌ಗಳಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "ಮುಕ್ತಾಯಕ್ಕೆ ಮೊದಲಿನ ದಿನಗಳು"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "ಮುಕ್ತಾಯಕ್ಕೆ ಮೊದಲಿನ ದಿನಗಳು 0 ರಿಂದ 365 ರವರೆಗಿನ ಪೂರ್ಣಾಂಕವಾಗಿರಬೇಕು."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "ಪ್ರತಿದಿನ ಡೊಮೇನ್‌ಗಳ ಒಂದು ಭಾಗದ ಮುಕ್ತಾಯ ದಿನಾಂಕವನ್ನು ರಿಜಿಸ್ಟ್ರಾರ್‌ನಿಂದ ಪಡೆಯಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಒಂದು ದೊಡ್ಡ ರನ್ ಇಲ್ಲದೆ ಪ್ರತಿ ಡೊಮೇನ್ ಅನ್ನು ಸುಮಾರು ತಿಂಗಳಿಗೊಮ್ಮೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. ರಿಜಿಸ್ಟ್ರಾರ್‌ನಲ್ಲಿರುವ ದಿನಾಂಕವು ಆರ್ಡರ್‌ನ ಮುಂದಿನ ಪಾವತಿ ಗಡುವಿಗಿಂತ ಮೊದಲಿದ್ದರೆ ಅದು ನಿಮಗೆ ಒಂದು ಅಧಿಸೂಚನೆಯಾಗಿರುತ್ತದೆ; ಆರ್ಡರ್‌ನ ದಿನಾಂಕ “ಮುಂದಿನ ಪಾವತಿ ಗಡುವನ್ನು ಸಿಂಕ್ ಮಾಡಿ” ಆನ್ ಆಗಿದ್ದಾಗ ಮಾತ್ರ ಬದಲಾಗುತ್ತದೆ. ಆಫ್ ಆಗಿದ್ದರೆ: ಹಿಂದಿನ ಮಾಸಿಕ ರನ್."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "ಮುಂದಿನ ಪಾವತಿ ಗಡುವನ್ನು ಸಿಂಕ್ ಮಾಡಿ"

@@ -40820,3 +40820,32 @@ msgstr "Prepísanie ceny obnovenia nastavte v jeho vlastnom poli."
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Táto sadzba platí pre budúce faktúry. Nezaplatená faktúra si ponecháva pôvodnú sumu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Hodnota 0 nastaví dátum splatnosti na dátum skončenia platnosti u registrátora. Synchronizácia môže dátum splatnosti posunúť skôr alebo neskôr. Objednávky s neuhradenými faktúrami alebo aktívnymi predplatnými platobnej brány sa preskakujú."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Všetky prepínače sú predvolene vypnuté. Plánované kontroly vyžadujú úlohu cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Platí pre synchronizácie spúšťané zamestnancami a pre plánované synchronizácie aktívnych domén."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Dni pred skončením platnosti"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Počet dní pred skončením platnosti musí byť celé číslo od 0 do 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Každý deň sa pre časť domén získa dátum skončenia platnosti od registrátora, takže každá doména sa kontroluje približne raz mesačne bez jedného veľkého spustenia. Dátum u registrátora skorší ako ďalší dátum splatnosti objednávky je pre vás upozornením; dátum objednávky sa zmení iba vtedy, keď je zapnutá možnosť „Synchronizovať ďalší dátum splatnosti“. Vypnuté: pôvodné mesačné spustenie."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Synchronizovať ďalší dátum splatnosti"

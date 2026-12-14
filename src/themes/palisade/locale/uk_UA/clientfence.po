@@ -37181,3 +37181,32 @@ msgstr "Вкажіть власну ціну продовження в окре�
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "This rate applies to future invoices. The unpaid invoice keeps its original amount."
 msgstr "Цей тариф застосовується до майбутніх рахунків. Неоплачений рахунок зберігає початкову суму."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
+msgstr "Значення 0 встановлює строк оплати на дату закінчення у реєстратора. Синхронізація може змістити строк оплати на ранішу або пізнішу дату. Замовлення з неоплаченими рахунками або активними підписками платіжного шлюзу пропускаються."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "All switches are off by default. Scheduled checks need the cron job."
+msgstr "Усі перемикачі за замовчуванням вимкнені. Для запланованих перевірок потрібне завдання cron."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Applies to staff and scheduled syncs for active domains."
+msgstr "Застосовується до синхронізацій, запущених співробітниками, і запланованих синхронізацій активних доменів."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Days before expiry"
+msgstr "Днів до закінчення"
+
+#: src/modules/System/Service.php
+msgid "Days before expiry must be a whole number from 0 to 365."
+msgstr "Кількість днів до закінчення має бути цілим числом від 0 до 365."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date changes only when Sync Next Due Date is on. Off: the old monthly run."
+msgstr "Щодня для частини доменів дата закінчення отримується від реєстратора, тому кожен домен перевіряється приблизно раз на місяць без одного великого запуску. Дата у реєстратора, що передує наступному строку оплати замовлення, є для вас сповіщенням; дата замовлення змінюється лише тоді, коли ввімкнено опцію «Синхронізувати наступний строк оплати». Вимкнено: попередній щомісячний запуск."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
+msgid "Sync Next Due Date"
+msgstr "Синхронізувати наступний строк оплати"
