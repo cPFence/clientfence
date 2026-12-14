@@ -13294,5 +13294,13 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_tax.html.twig",
         "done": "ClientFence core patch: new lines staff add start taxed, as WHMCS Taxed Items for custom invoices (Invoice\\Controller\\Admin::get_invoice()); on until it is first saved, shown only while tax support is on (data-cf-shown-by keeps its value while hidden)."
+    },
+    {
+        "file": "themes/palisade/config/settings.html.twig",
+        "done": "ClientFence core patch: the Showcase for everyone or only for signed-out visitors (mod_index_dashboard.html.twig); a missing value is everyone."
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: Showcase visibility \"Guests\" leaves it out for signed-in clients and their users."
     }
 ]

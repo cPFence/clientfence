@@ -15,7 +15,8 @@
     {{ render_widgets('client.index.dashboard.content.before') }}
 
     {# Theme settings "Showcase": a note above the dashboard (Markdown) with an optional button. #}
-    {% if settings.showcase_enabled|default('0') and settings.showcase_text|default('')|trim %}
+    {# ClientFence core patch: Showcase visibility "Guests" leaves it out for signed-in clients and their users. #}
+    {% if settings.showcase_enabled|default('0') and settings.showcase_text|default('')|trim and not (client and settings.showcase_audience|default('everyone') == 'guests') %}
         <div class="card showcase-card mb-4">
             <div class="card-body">
                 <div class="showcase-text">{{ settings.showcase_text|trim|markdown_to_html }}</div>

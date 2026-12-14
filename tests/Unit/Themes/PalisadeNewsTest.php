@@ -32,7 +32,7 @@ final class PalisadeNewsStub
     }
 }
 
-function renderPalisadeNews(string $template, PalisadeNewsStub $guest): string
+function renderPalisadeNews(string $template, PalisadeNewsStub $guest, array $settings = [], bool $signedIn = true): string
 {
     $loader = new ChainLoader([
         new ArrayLoader(['layout_default.html.twig' => '{% block topbar_nav %}{% endblock %}{% block content %}{% endblock %}']),
@@ -50,7 +50,7 @@ function renderPalisadeNews(string $template, PalisadeNewsStub $guest): string
     $twig->addFunction(new TwigFunction('render_widgets', static fn (): string => ''));
     $twig->addFunction(new TwigFunction('fb_api_link', static fn (): string => ''));
 
-    return $twig->render($template, ['client' => $guest, 'guest' => $guest, 'request' => ['page' => 1], 'settings' => []]);
+    return $twig->render($template, ['client' => $signedIn ? $guest : null, 'guest' => $guest, 'request' => ['page' => 1], 'settings' => $settings]);
 }
 
 test('the dashboard shows the visible posts in a Recent News card while the extension is on', function (): void {
@@ -78,3 +78,22 @@ test('the news list links its further pages', function (): void {
         ->toContain('>Pinned</span>')
         ->and(renderPalisadeNews('mod_news_index.html.twig', new PalisadeNewsStub(true, [$post])))->not->toContain('aria-label="Pagination"');
 });
+
+test('the dashboard renders the Showcase and its button for the selected audience', function (array $options, bool $signedIn, bool $visible): void {
+    $settings = $options + [
+        'showcase_enabled' => '1',
+        'showcase_text' => 'Try our new plan',
+        'showcase_button_title' => 'Start trial',
+        'showcase_button_url' => '/order/trial',
+    ];
+    $html = renderPalisadeNews('mod_index_dashboard.html.twig', new PalisadeNewsStub(false, []), $settings, $signedIn);
+
+    expect(str_contains($html, 'Try our new plan'))->toBe($visible)
+        ->and(str_contains($html, 'href="/order/trial"'))->toBe($visible);
+})->with([
+    'existing settings' => [[], true, true],
+    'everyone' => [['showcase_audience' => 'everyone'], true, true],
+    'guest' => [['showcase_audience' => 'guests'], false, true],
+    'signed in' => [['showcase_audience' => 'guests'], true, false],
+    'disabled' => [['showcase_enabled' => '0', 'showcase_audience' => 'guests'], false, false],
+]);
