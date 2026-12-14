@@ -452,7 +452,15 @@ test('update throws exception for extensions that need manual update', function 
         ->toThrow(ClientFence\Exception::class, 'Visit the extension directory for more information on updating this extension.');
 });
 
-test('activate activates an extension', function (): void {
+function extensionExpectWidgetRefresh(Pimple\Container $di): void
+{
+    $widgets = Mockery::mock(ClientFence\Mod\Widgets\Service::class);
+    $widgets->shouldReceive('invalidateCache')->once();
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(static fn (string $name): object => strtolower($name) === 'widgets' ? $widgets : $services($name));
+}
+
+test('activating a module refreshes widgets even before hooks are connected', function (): void {
     $service = new Service();
     $ext = extensionCreateEntity(1, 'mod', 'testExtension', 'deactivated');
 
@@ -489,6 +497,7 @@ test('activate activates an extension', function (): void {
     $di['mod'] = $di->protect(fn ($name): Mockery\MockInterface => $modMock);
     $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $staffService);
 
+    extensionExpectWidgetRefresh($di);
     $service->setDi($di);
     $result = $service->activate($ext);
     expect($result)->toBeArray();
@@ -498,7 +507,7 @@ test('activate activates an extension', function (): void {
     expect($result['has_settings'])->toBeTrue();
 });
 
-test('deactivate deactivates an extension', function (): void {
+test('deactivating a module refreshes widgets even before hooks are connected', function (): void {
     $service = new Service();
     $ext = extensionCreateEntity(1, 'mod', 'extensionTest', 'installed');
 
@@ -520,6 +529,7 @@ test('deactivate deactivates an extension', function (): void {
     $di['mod'] = $di->protect(fn ($name): Mockery\MockInterface => $modMock);
     $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $staffService);
 
+    extensionExpectWidgetRefresh($di);
     $service->setDi($di);
 
     $result = $service->deactivate($ext);
@@ -598,6 +608,7 @@ test('deactivate deactivates module', function (): void {
     $di['mod'] = $di->protect(fn ($name): Mockery\MockInterface => $modMock);
     $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $staffService);
 
+    extensionExpectWidgetRefresh($di);
     $service = new Service();
     $service->setDi($di);
 
@@ -1344,6 +1355,7 @@ test('a module with newer files runs its upgrade from the installed version, onc
         }
     };
     $service = extensionVersionedService(extensionVersionedModule(['version' => '1.2.0'], $moduleService));
+    extensionExpectWidgetRefresh($service->getDi());
     $ext = extensionCreateEntity(1, 'mod', 'hello', 'installed', '1.0.0');
 
     expect($service->upgradeModule($ext))->toBeTrue()

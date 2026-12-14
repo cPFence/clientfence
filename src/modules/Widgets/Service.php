@@ -109,7 +109,7 @@ class Service implements InjectionAwareInterface
     }
 
     /**
-     * Invalidate the widget cache, forcing a rebuild on next access.
+     * ClientFence core patch: the extension service invalidates the registry directly after module changes.
      */
     public function invalidateCache(): void
     {
@@ -197,39 +197,5 @@ class Service implements InjectionAwareInterface
         usort($result, fn ($a, $b): int => strcmp($a['slot'], $b['slot']));
 
         return $result;
-    }
-
-    /**
-     * Event handler: Invalidate cache when a module is activated.
-     */
-    public static function onAfterAdminActivateExtension(\ClientFence\Event $event): void
-    {
-        $params = $event->getParameters();
-
-        if (isset($params['id'])) {
-            $di = $event->getDi();
-            $ext = $di['db']->load('extension', $params['id']);
-
-            if (is_object($ext) && isset($ext->type) && $ext->type === 'mod') {
-                $di['mod_service']('Widgets')->invalidateCache();
-            }
-        }
-
-        $event->setReturnValue(true);
-    }
-
-    /**
-     * Event handler: Invalidate cache when a module is deactivated.
-     */
-    public static function onAfterAdminDeactivateExtension(\ClientFence\Event $event): void
-    {
-        $params = $event->getParameters();
-
-        if (($params['type'] ?? null) === 'mod') {
-            $di = $event->getDi();
-            $di['mod_service']('Widgets')->invalidateCache();
-        }
-
-        $event->setReturnValue(true);
     }
 }

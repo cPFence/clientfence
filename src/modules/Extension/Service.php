@@ -468,6 +468,8 @@ class Service implements InjectionAwareInterface
         $this->di['mod_service']('hook')->batchConnect($model->getName());
         $model->setVersion($to);
         $this->di['em']->flush();
+        // ClientFence core patch: an upgrade can change the module's widget declarations.
+        $this->di['mod_service']('Widgets')->invalidateCache();
         $this->di['logger']->info('Upgraded extension "%s" from %s to %s', $model->getName(), $from, $to);
 
         return true;
@@ -526,6 +528,10 @@ class Service implements InjectionAwareInterface
 
         $ext->setStatus(Extension::STATUS_INSTALLED);
         $this->di['em']->flush();
+        // ClientFence core patch: modules can be switched on or off before cron connects event listeners.
+        if ($ext->getType() === Extension::TYPE_MOD) {
+            $this->di['mod_service']('Widgets')->invalidateCache();
+        }
 
         return $result;
     }
@@ -578,6 +584,10 @@ class Service implements InjectionAwareInterface
 
         $this->di['em']->remove($ext);
         $this->di['em']->flush();
+        // ClientFence core patch: drop the disabled module's widgets even when hooks are unavailable.
+        if ($ext->getType() === Extension::TYPE_MOD) {
+            $this->di['mod_service']('Widgets')->invalidateCache();
+        }
 
         return true;
     }

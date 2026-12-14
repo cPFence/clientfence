@@ -340,6 +340,9 @@ test('staff can open and turn off a gateway whose module cannot run, without loa
 test('an upgrade connects the new version\'s listeners on the PHP that ran it', function (): void {
     $di = requirementsContainer(['zzreqok']);
     $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $key = ClientFence\Mod\Widgets\Service::CACHE_KEY;
+    $di['cache']->get($key, static fn (): array => ['old' => []]);
     $hook = Mockery::mock(ClientFence\Mod\Hook\Service::class);
     $hook->shouldReceive('batchConnect')->once()->with('zzreqok')->andReturn(true);
     $extension = $di['mod_service']('extension');
@@ -354,6 +357,7 @@ test('an upgrade connects the new version\'s listeners on the PHP that ran it', 
     $installed->setVersion('0.9.0');
 
     expect($extension->upgradeModule($installed))->toBeTrue()
+        ->and($di['cache']->hasItem($key))->toBeFalse()
         ->and($installed->getVersion())->toBe('1.0.0');
 });
 

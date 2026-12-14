@@ -13292,6 +13292,22 @@
         "done": "ClientFence core patch: no Tax column while tax support is off for the invoice's site; a taxed line stays taxed on save."
     },
     {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch: an upgrade can change the module's widget declarations."
+    },
+    {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch: modules can be switched on or off before cron connects event listeners."
+    },
+    {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch: drop the disabled module's widgets even when hooks are unavailable."
+    },
+    {
+        "file": "modules/Widgets/Service.php",
+        "done": "ClientFence core patch: the extension service invalidates the registry directly after module changes."
+    },
+    {
         "file": "modules/Invoice/templates/admin/mod_invoice_tax.html.twig",
         "done": "ClientFence core patch: new lines staff add start taxed, as WHMCS Taxed Items for custom invoices (Invoice\\Controller\\Admin::get_invoice()); on until it is first saved, shown only while tax support is on (data-cf-shown-by keeps its value while hidden)."
     },
