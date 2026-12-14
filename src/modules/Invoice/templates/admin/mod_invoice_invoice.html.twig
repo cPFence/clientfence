@@ -401,6 +401,8 @@
                 {# ClientFence core patch: keep wide invoice items inside the card on phones. #}
                 <div class="table-responsive">
                 {% if not invoice.approved and has_permission('invoice', 'manage_invoices') %}
+                {# ClientFence core patch: no Tax column while tax support is off for the invoice's site; a taxed line stays taxed on save. #}
+                {% set show_tax = tax_enabled ?? true %}
                 <form method="post" action="{{ 'invoice/update'|api_url }}" {{ fb_api_form({reload: true}) }}>
                     <table class="table card-table table-vcenter table-striped text-nowrap">
                         <thead>
@@ -408,7 +410,7 @@
                                 <th>{{ 'Title'|trans }}</th>
                                 <th class="text-center w-10">{{ 'Quantity'|trans }}</th>
                                 <th class="text-center w-25">{{ 'Price'|trans }}</th>
-                                <th class="w-1">{{ 'Tax'|trans }}</th>
+                                {% if show_tax %}<th class="w-1">{{ 'Tax'|trans }}</th>{% endif %}
                                 <th class="w-1"></th>
                             </tr>
                         </thead>
@@ -428,10 +430,13 @@
                                         <span class="input-group-text">{{ invoice.currency|currency_symbol }}</span>
                                     </div>
                                 </td>
+                                {% if show_tax %}
                                 <td class="text-center">
                                     <input class="form-check-input m-0 align-middle" type="checkbox" name="items[{{ item.id }}][taxed]" value="1"{% if item.taxed %} checked{% endif %}>
                                 </td>
+                                {% endif %}
                                 <td>
+                                    {% if not show_tax and item.taxed %}<input type="hidden" name="items[{{ item.id }}][taxed]" value="1">{% endif %}
                                     <a class="btn btn-icon" href="{{ 'invoice/item_delete'|api_url(query: { 'id': item.id }) }}"
                                         {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
                                         <svg class="icon">
@@ -454,25 +459,27 @@
                                         <span class="input-group-text">{{ invoice.currency|currency_symbol }}</span>
                                     </div>
                                 </td>
+                                {% if show_tax %}
                                 <td class="text-center">
                                     <input class="form-check-input m-0 align-middle" type="checkbox" name="new_item[taxed]" value="1"{% if tax_new_line|default(false) %} checked{% endif %}>
                                 </td>
+                                {% endif %}
                                 <td></td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="5" class="currency">
+                                <td colspan="{{ show_tax ? 5 : 4 }}" class="currency">
                                     {{ 'Subtotal'|trans }}: {{ invoice.subtotal|format_currency(invoice.currency ?? default_currency) }}
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="5" class="currency">
+                                <td colspan="{{ show_tax ? 5 : 4 }}" class="currency">
                                     {{ invoice.taxname }} {{ invoice.taxrate }}%: {{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}
                                 </td>
                             </tr>
                             <tr>
-                                <td colspan="5" class="currency">
+                                <td colspan="{{ show_tax ? 5 : 4 }}" class="currency">
                                     {{ 'Total'|trans }}: {{ invoice.total|format_currency(invoice.currency ?? default_currency) }}
                                 </td>
                             </tr>

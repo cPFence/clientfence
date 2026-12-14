@@ -323,7 +323,7 @@ msgid "1 additional brand"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "1 domain"
+msgid "1 invoice"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -508,10 +508,6 @@ msgstr ""
 msgid ":count days"
 msgstr ""
 
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid ":count domains"
-msgstr ""
-
 #: src/modules/System/Service.php
 msgid ":count email template(s) have syntax errors and cannot send emails. Please review and fix them."
 msgstr ""
@@ -532,6 +528,10 @@ msgstr[1] ""
 
 #: src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid ":count in total"
+msgstr ""
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid ":count invoices"
 msgstr ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig
@@ -572,10 +572,6 @@ msgstr ""
 msgid ":count of 20 fields filled."
 msgstr ""
 
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid ":count on hold"
-msgstr ""
-
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid ":count open"
 msgstr ""
@@ -609,10 +605,6 @@ msgid ":count ticket"
 msgid_plural ":count tickets"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid ":count unpaid, :overdue overdue"
-msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count waiting for a staff reply"
@@ -3076,10 +3068,6 @@ msgstr ""
 
 #: src/modules/Activity/templates/admin/mod_activity_index.html.twig
 msgid "All Users"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "All clear:"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_signin_panel.html.twig
@@ -10244,10 +10232,6 @@ msgstr ""
 
 #: src/modules/Cart/Service.php
 msgid "Domains are not sold in this store."
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "Domains expiring within 30 days"
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig …
@@ -21062,20 +21046,8 @@ msgstr ""
 msgid "Orders of this product type still exist. Delete them before uninstalling the module."
 msgstr ""
 
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "Orders pending setup"
-msgstr ""
-
 #: src/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Orders placed on or after this day of the month also pay the next full period on the first invoice. Empty: off."
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "Orders that failed to activate"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "Orders that failed to renew"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Opensrs.php
@@ -21222,12 +21194,16 @@ msgstr ""
 msgid "Overall rating"
 msgstr ""
 
-#: src/modules/Invoice/Reports.php src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig …
+#: src/modules/Invoice/Reports.php src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Overdue"
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Overdue Notices"
+msgstr ""
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Overdue invoices"
 msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_due_after.html.twig
@@ -27366,7 +27342,7 @@ msgstr ""
 msgid "Show Support Link"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "Show all"
 msgstr ""
 
@@ -32872,10 +32848,6 @@ msgid "Tickets a client may open"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "Tickets on hold"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Tickets waiting for a reply"
 msgstr ""
 
@@ -37405,26 +37377,6 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "no domains expiring in 30 days"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "no orders pending setup"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "no suspended services"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "no tickets waiting for a reply"
-msgstr ""
-
-#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
-msgid "no unpaid invoices"
 msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig

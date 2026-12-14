@@ -127,6 +127,12 @@ class Service implements InjectionAwareInterface
         $this->filesystem = new Filesystem();
     }
 
+    // ClientFence core patch: the dashboard count and its staff invoice list share the same overdue filter.
+    public static function overdueSql(): string
+    {
+        return "p.status = 'unpaid' AND p.approved = 1 AND p.due_at < NOW() AND NOT " . MassPay::sql('p.id');
+    }
+
     public function getSearchQuery($data, bool $clientArea = false): array
     {
         $select = 'p.*';
@@ -190,6 +196,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-179): "Not sent", the issued unpaid invoices that went out without their email.
         if ($status === 'not_sent') {
             $sql .= " AND p.status = 'unpaid' AND p.approved = 1 AND EXISTS (SELECT 1 FROM extension_meta m WHERE m.extension = 'mod_invoice' AND m.rel_type = 'invoice' AND m.meta_key = 'not_sent' AND m.rel_id = p.id)";
+        } elseif (!$clientArea && $status === 'overdue') {
+            $sql .= ' AND ' . self::overdueSql();
         } elseif (is_array($status)) {
             // ClientFence core patch: several statuses (the client's cancelled and refunded invoices); only real ones reach the SQL.
             $statuses = array_intersect([\Model_Invoice::STATUS_UNPAID, \Model_Invoice::STATUS_PAID, \Model_Invoice::STATUS_REFUNDED, \Model_Invoice::STATUS_CANCELED], $status);

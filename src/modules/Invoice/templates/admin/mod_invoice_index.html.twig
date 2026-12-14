@@ -181,6 +181,10 @@
                                     <input class="btn-check" id="invoiceStatusUnpaid" type="radio" name="status" value="unpaid"{% if request.status == 'unpaid' %} checked{% endif %}>
                                     <label class="btn btn-outline-primary" for="invoiceStatusUnpaid">{{ 'Unpaid'|trans }}</label>
 
+                                    {# ClientFence core patch: issued unpaid invoices past their due date, the dashboard's "Overdue invoices" (Service::overdueSql()). #}
+                                    <input class="btn-check" id="invoiceStatusOverdue" type="radio" name="status" value="overdue"{% if request.status == 'overdue' %} checked{% endif %}>
+                                    <label class="btn btn-outline-primary" for="invoiceStatusOverdue">{{ 'Overdue'|trans }}</label>
+
                                     <input class="btn-check" id="invoiceStatusRefunded" type="radio" name="status" value="refunded"{% if request.status == 'refunded' %} checked{% endif %}>
                                     <label class="btn btn-outline-primary" for="invoiceStatusRefunded">{{ 'Refunded'|trans }}</label>
 
@@ -202,6 +206,14 @@
                     </form>
                 </section>
               <div class="table-responsive">
+                {# ClientFence core patch: the overdue filter has no counter card, so the list says it is on; inside the table area, which the counter cards replace in place. #}
+                {% if request.status == 'overdue' %}
+                <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+                    <span class="text-muted small">{{ 'Status'|trans }}</span>
+                    {{ mf.text_badge('Overdue'|trans, 'text-bg-danger') }}
+                    <a class="small ms-auto" href="{{ request_path|url(query: request_query|merge({ 'status': null, 'page': null })) }}">{{ 'Show all'|trans }}</a>
+                </div>
+                {% endif %}
                 {# ClientFence core patch: initials avatars instead of the drawn identicons, amounts right-aligned (CF-135 redesign). #}
                 <table class="table card-table table-vcenter table-striped text-nowrap sortable">
                     <thead>

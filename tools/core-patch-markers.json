@@ -6760,10 +6760,6 @@
         "done": "ClientFence core patch: the new line starts taxed when \"Tax lines staff add\" is on and the client pays tax (WHMCS Taxed Items)."
     },
     {
-        "file": "modules/Invoice/templates/admin/mod_invoice_tax.html.twig",
-        "done": "ClientFence core patch: new lines staff add start taxed, as WHMCS Taxed Items for custom invoices (Invoice\\Controller\\Admin::get_invoice())."
-    },
-    {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
         "done": "ClientFence core patch: the summary reads first: the amount in its status colour, the status chips, the client, then the facts (CF-135 redesign)."
     },
@@ -13278,5 +13274,25 @@
     {
         "file": "themes/palisade/html/mod_servicehosting_manage.html.twig",
         "done": "ClientFence core patch: the Domain tab finds this exact domain among the client's active, else suspended, domains; no tab while domains are off or hidden from this user."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: the dashboard count and its staff invoice list share the same overdue filter."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "ClientFence core patch: issued unpaid invoices past their due date, the dashboard's \"Overdue invoices\" (Service::overdueSql())."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "ClientFence core patch: the overdue filter has no counter card, so the list says it is on; inside the table area, which the counter cards replace in place."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch: no Tax column while tax support is off for the invoice's site; a taxed line stays taxed on save."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_tax.html.twig",
+        "done": "ClientFence core patch: new lines staff add start taxed, as WHMCS Taxed Items for custom invoices (Invoice\\Controller\\Admin::get_invoice()); on until it is first saved, shown only while tax support is on (data-cf-shown-by keeps its value while hidden)."
     }
 ]

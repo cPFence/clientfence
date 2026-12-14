@@ -565,9 +565,11 @@ a.bf-row:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-dec
 /* ---- Dashboard */
 .bf-dash { display: flex; flex-direction: column; gap: 24px; color: var(--bf-ink); }
 .bf-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.bf-hero-text { display: flex; flex-direction: column; gap: 4px; }
+.bf-hero-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .bf-hero-text p { margin: 0; }
-.bf-hero-title { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.2; }
+/* A long full name wraps into even lines, and a single overlong word breaks instead of overflowing. */
+.bf-hero-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+@media (max-width: 575.98px) { .bf-hero-title { font-size: 20px; } }
 .bf-dash > .row { margin-block: 0; }
 .bf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .bf-kpi { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; text-decoration: none; }

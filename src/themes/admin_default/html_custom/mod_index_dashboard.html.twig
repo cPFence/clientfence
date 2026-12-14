@@ -76,62 +76,27 @@
     {% set currency = guest.currency_get %}
     {% set me = admin.profile_get %}
     {% set hour = 'now'|date('G') %}
-    {% set greeting = hour < 12 ? 'Good morning, :name'|trans({ ':name': me.name }) : (hour < 18 ? 'Good afternoon, :name'|trans({ ':name': me.name }) : 'Good evening, :name'|trans({ ':name': me.name })) %}
+    {# The greeting uses the first word of the staff member's name (staff have no separate first name). #}
+    {% set first_name = me.name|default('')|trim|split(' ')|first %}
+    {% set greeting = hour < 12 ? 'Good morning, :name'|trans({ ':name': first_name }) : (hour < 18 ? 'Good afternoon, :name'|trans({ ':name': first_name }) : 'Good evening, :name'|trans({ ':name': first_name })) %}
 
     {% set order_statuses = can.order ? admin.order_get_statuses : {} %}
-    {% set invoice_statuses = can.invoice ? admin.invoice_get_statuses : {} %}
     {% set support_statuses = can.support ? admin.support_ticket_get_statuses : {} %}
     {% set now = 'now'|date('U') %}
     {% set overdue = extra.invoices_overdue|default(0) %}
 
-    {# What needs the staff member: each check that finds nothing goes into the "all clear" line. #}
+    {# What needs the staff member: only the checks that find something are listed. #}
     {% set items = [] %}
-    {% set clear = [] %}
     {% if can.support %}
         {% if support_statuses.open|default(0) > 0 %}
             {% set items = items|merge([{ 'tone': 'bad', 'icon': 'headset', 'title': 'Tickets waiting for a reply'|trans, 'detail': ':count waiting for a staff reply'|trans({ ':count': support_statuses.open }), 'url': 'support'|url(query: { 'status': 'open' }), 'action': 'Reply'|trans }]) %}
-        {% else %}
-            {% set clear = clear|merge(['no tickets waiting for a reply'|trans]) %}
         {% endif %}
     {% endif %}
-    {% if can.invoice %}
-        {% if invoice_statuses.unpaid|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': overdue > 0 ? 'bad' : 'warn', 'icon': 'receipt', 'title': 'Unpaid invoices'|trans, 'detail': ':count unpaid, :overdue overdue'|trans({ ':count': invoice_statuses.unpaid, ':overdue': overdue }), 'chip': overdue > 0 ? 'Overdue'|trans : '', 'url': 'invoice'|url(query: { 'status': 'unpaid' }), 'action': 'Review'|trans }]) %}
-        {% else %}
-            {% set clear = clear|merge(['no unpaid invoices'|trans]) %}
-        {% endif %}
+    {% if can.invoice and overdue > 0 %}
+        {% set items = items|merge([{ 'tone': 'bad', 'icon': 'receipt', 'title': 'Overdue invoices'|trans, 'detail': overdue == 1 ? '1 invoice'|trans : ':count invoices'|trans({ ':count': overdue }), 'url': 'invoice'|url(query: { 'status': 'overdue' }), 'action': 'Review'|trans }]) %}
     {% endif %}
-    {% if can.order %}
-        {% if order_statuses.failed_setup|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'bf-alert', 'title': 'Orders that failed to activate'|trans, 'detail': order_statuses.failed_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.failed_setup }), 'url': 'order'|url(query: { 'status': 'failed_setup' }), 'action': 'Open'|trans }]) %}
-        {% endif %}
-        {% if order_statuses.failed_renew|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'refresh', 'title': 'Orders that failed to renew'|trans, 'detail': order_statuses.failed_renew == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.failed_renew }), 'url': 'order'|url(query: { 'status': 'failed_renew' }), 'action': 'Open'|trans }]) %}
-        {% endif %}
-        {% if order_statuses.pending_setup|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'package', 'title': 'Orders pending setup'|trans, 'detail': order_statuses.pending_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.pending_setup }), 'url': 'order'|url(query: { 'status': 'pending_setup' }), 'action': 'Open'|trans }]) %}
-        {% else %}
-            {% set clear = clear|merge(['no orders pending setup'|trans]) %}
-        {% endif %}
-    {% endif %}
-    {% if can.support %}
-        {% if support_statuses.on_hold|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'player-pause', 'title': 'Tickets on hold'|trans, 'detail': ':count on hold'|trans({ ':count': support_statuses.on_hold }), 'url': 'support'|url(query: { 'status': 'on_hold' }), 'action': 'Open'|trans }]) %}
-        {% endif %}
-    {% endif %}
-    {% if extra.domains_expiring is not null %}
-        {% if extra.domains_expiring > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'bf-world', 'title': 'Domains expiring within 30 days'|trans, 'detail': extra.domains_expiring == 1 ? '1 domain'|trans : ':count domains'|trans({ ':count': extra.domains_expiring }), 'url': 'order'|url(query: { 'type': 'domain', 'status': 'active', 'expiring': 1 }), 'action': 'Open'|trans }]) %}
-        {% else %}
-            {% set clear = clear|merge(['no domains expiring in 30 days'|trans]) %}
-        {% endif %}
-    {% endif %}
-    {% if can.order %}
-        {% if order_statuses.suspended|default(0) > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'lock', 'title': 'Suspended services'|trans, 'detail': order_statuses.suspended == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.suspended }), 'url': 'order'|url(query: { 'status': 'suspended' }), 'action': 'Open'|trans }]) %}
-        {% else %}
-            {% set clear = clear|merge(['no suspended services'|trans]) %}
-        {% endif %}
+    {% if can.order and order_statuses.suspended|default(0) > 0 %}
+        {% set items = items|merge([{ 'tone': 'warn', 'icon': 'lock', 'title': 'Suspended services'|trans, 'detail': order_statuses.suspended == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.suspended }), 'url': 'order'|url(query: { 'status': 'suspended' }), 'action': 'Open'|trans }]) %}
     {% endif %}
 
     {% set layout = admin.clientfence_dashboard_layout_get %}
@@ -188,12 +153,12 @@
     </section>
     {% endif %}
 
-    {% if items|length > 0 or clear|length > 0 %}
+    {% if can.support or can.invoice or can.order %}
     <section class="bf-card bf-attention" aria-labelledby="bf-attention-title">
         <div class="bf-card-head">
             <h2 class="bf-h bf-card-title" id="bf-attention-title">{{ 'Needs attention'|trans }}</h2>
             {{ all_sites_note }}
-            <span class="bf-muted bf-small">{{ items|length == 0 ? 'Nothing to do'|trans : (items|length == 1 ? '1 item'|trans : ':count items'|trans({ ':count': items|length })) }}</span>
+            {% if items|length > 0 %}<span class="bf-muted bf-small">{{ items|length == 1 ? '1 item'|trans : ':count items'|trans({ ':count': items|length }) }}</span>{% endif %}
         </div>
         {% for item in items %}
         <a class="bf-row" href="{{ item.url }}">
@@ -202,16 +167,14 @@
                 <span class="bf-strong">{{ item.title }}</span>
                 <span class="bf-muted bf-small">{{ item.detail }}</span>
             </span>
-            {% if item.chip|default('') %}<span class="bf-chip bf-tone-{{ item.tone }}">{{ item.chip }}</span>{% endif %}
             <span class="bf-row-action">{{ item.action }}</span>
         </a>
-        {% endfor %}
-        {% if clear|length > 0 %}
+        {% else %}
         <div class="bf-row bf-row-static">
             <span class="bf-tile bf-tone-ok" aria-hidden="true"><svg class="icon"><use href="#circle-check" /></svg></span>
-            <span class="bf-row-main bf-muted bf-small">{{ 'All clear:'|trans }} {{ clear|join(', ') }}.</span>
+            <span class="bf-row-main bf-muted">{{ 'Nothing to do'|trans }}</span>
         </div>
-        {% endif %}
+        {% endfor %}
     </section>
     {% endif %}
 

@@ -61,8 +61,7 @@ class Admin extends \ClientFence\Api\AbstractApi
             );
         }
         if ($can('invoice', 'view')) {
-            // Not an unpaid Mass Pay invoice: the invoices it lists are counted (Invoice/MassPay.php).
-            $out['invoices_overdue'] = (int) $db->fetchOne("SELECT COUNT(*) FROM invoice WHERE status = 'unpaid' AND due_at < NOW() AND NOT " . \ClientFence\Mod\Invoice\MassPay::sql('invoice.id') . $site('invoice', 'invoice'));
+            $out['invoices_overdue'] = (int) $db->fetchOne('SELECT COUNT(*) FROM invoice p WHERE ' . \ClientFence\Mod\Invoice\Service::overdueSql() . $site('invoice', 'p'));
         }
         if ($can('system', 'manage_settings')) {
             $last = $di['mod_service']('system')->getParamValue('last_cron_exec');

@@ -164,17 +164,25 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $client = $this->di['db']->load('Client', $invoice['client_id']);
         // ClientFence core patch: the invoice's own site's tax policy (Invoice\ServiceTax::siteSettings()).
         try {
-            [$taxNewLine, $inclusive] = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice['id'], fn (): array => [
-                $client !== null && $this->di['mod_service']('system')->getParamValue('tax_staff_lines', false) && $this->di['mod_service']('client')->isClientTaxable($client),
-                // ClientFence core patch (CF-137): with prices that include tax, a taxed line's price field shows it with the tax, as staff type it.
-                (float) ($invoice['taxrate'] ?? 0) > 0 && $this->di['mod_service']('invoice')->pricesIncludeTax((int) $invoice['client_id']),
-            ]);
+            [$taxEnabled, $inclusive] = \ClientFence\Site::on($this->di, 'invoice', (int) $invoice['id'], function () use ($invoice): array {
+                $site = \ClientFence\Mod\Invoice\ServiceTax::siteSettings($this->di, (int) $invoice['client_id']);
+
+                return [
+                    $site['enabled'] ?? (bool) $this->di['mod_service']('system')->getParamValue('tax_enabled', false),
+                    // ClientFence core patch (CF-137): with prices that include tax, a taxed line's price field shows it with the tax, as staff type it.
+                    (float) ($invoice['taxrate'] ?? 0) > 0 && $this->di['mod_service']('invoice')->pricesIncludeTax((int) $invoice['client_id']),
+                ];
+            });
         } catch (\ClientFence\InformationException|\ClientFence\SiteUnavailableException) {
             // ClientFence core patch: an invoice of a site that cannot be served now still opens, with its saved lines as stored (a save stops).
-            [$taxNewLine, $inclusive] = [false, false];
+            [$taxEnabled, $inclusive] = [false, false];
         }
 
-        return $app->render('mod_invoice_invoice', ['invoice' => $invoice, 'tax_new_line' => $taxNewLine, 'prices_include_tax' => $inclusive]);
+        $taxNewLine = $taxEnabled && $client !== null && !$client->tax_exempt
+            && is_numeric($invoice['taxrate'] ?? null) && (float) $invoice['taxrate'] > 0
+            && $this->di['mod_service']('system')->getParamValue('tax_staff_lines', true);
+
+        return $app->render('mod_invoice_invoice', ['invoice' => $invoice, 'tax_enabled' => $taxEnabled, 'tax_new_line' => $taxNewLine, 'prices_include_tax' => $inclusive]);
     }
 
     public function get_transaction(\ClientFence\App $app, $id): string
