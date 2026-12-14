@@ -1,4 +1,5 @@
 {# ClientFence core patch: the message only; the email layout (Email Settings > Email Layout) adds the page, header and footer (CF-234). #}
+{# ClientFence core patch (forum #229): a hosting or domain order is named as on its invoice line, so it shows its domain and a renewal stays a renewal; other orders keep the product name. #}
 {% block subject %}[{{ guest.system_company.name }}] {{ 'Payment received: invoice #%number%'|trans({'%number%': invoice.serie_nr|default('')}) }}{% endblock %}
 {% block content %}
 {% set email_title %}{{ 'Payment received'|trans }}{% endset %}
@@ -17,7 +18,19 @@
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Invoice date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ invoice.created_at|default('')|format_date }}</td></tr>
 					{% for order in invoice.orders|default([]) %}
 					<tr><td colspan="2" style="padding:8px 0 0; border-top:1px solid #e4eaee;"></td></tr>
-					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Order'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">#{{ order.id }}{% if order.product_name %} &middot; {{ order.product_name }}{% endif %}</td></tr>
+					{%- set order_name = order.product_name|default('') %}
+					{%- if order.product_type|default('') in ['hosting', 'domain'] %}
+						{%- set line_title = '' %}
+						{%- for line in invoice.lines|default([]) %}
+							{%- if not line_title and line.type|default('') == 'order' and (line.order_id ~ '') == (order.id ~ '') %}
+								{%- set line_title = line.title|default('') %}
+							{%- endif %}
+						{%- endfor %}
+						{%- if line_title %}
+							{%- set order_name = line_title %}
+						{%- endif %}
+					{%- endif %}
+					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Order'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">#{{ order.id }}{% if order_name %} &middot; {{ order_name }}{% endif %}</td></tr>
 					{% if order.expires_at %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Renewal date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ order.expires_at|format_date }}</td></tr>{% endif %}
 					{% endfor %}
 				</table>

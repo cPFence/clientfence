@@ -226,3 +226,34 @@ test('the hosting activation email has the control panel section and hosting wor
     'no sign-in (a mailbox-only account)' => [false, false],
     'not said (an older caller)' => [null, true],
 ]);
+
+test('invoice emails identify each hosting and domain order without changing other products', function (string $name): void {
+    $file = dirname(__DIR__, 4) . "/src/modules/Invoice/templates/email/mod_invoice_{$name}.html.twig";
+    $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents($file));
+    $orders = [
+        ['id' => 11, 'product_type' => 'hosting', 'product_name' => 'Starter', 'title' => 'Starter for first.example'],
+        ['id' => 12, 'product_type' => 'hosting', 'product_name' => 'Starter', 'title' => 'Starter'],
+        ['id' => 13, 'product_type' => 'domain', 'product_name' => 'Domain', 'title' => 'Domain shop.example registration'],
+        ['id' => 14, 'product_type' => 'hosting', 'product_name' => 'No matching line'],
+        ['id' => 15, 'product_name' => 'Unknown type'],
+    ];
+    $lines = [
+        ['type' => 'order', 'order_id' => 13, 'title' => 'Domain shop.example renewal'],
+        ['type' => 'order', 'order_id' => 12, 'title' => 'Starter (second.example)'],
+        ['type' => 'order', 'order_id' => 15, 'title' => 'Other line description'],
+        ['type' => 'custom', 'order_id' => null, 'title' => 'Manual charge'],
+        ['type' => 'order', 'order_id' => 11, 'title' => 'Starter for first.example'],
+    ];
+    foreach (['custom', 'license', 'vps', 'dnshosting', 'downloadable', 'addon', 'apikey'] as $i => $type) {
+        $orders[] = ['id' => 20 + $i, 'product_type' => $type, 'product_name' => "Product $i", 'title' => 'Private order title'];
+        $lines[] = ['type' => 'order', 'order_id' => 20 + $i, 'title' => 'Other line description'];
+    }
+    $html = $template->render(['invoice' => ['orders' => $orders, 'lines' => $lines]]);
+    expect($html)->toMatch('/#11[^<]*first\.example/')->toContain('#12 &middot; Starter (second.example)')
+        ->toMatch('/#13[^<]*shop\.example renewal/')
+        ->toContain('#14 &middot; No matching line', '#15 &middot; Unknown type')
+        ->not->toContain('Private order title', 'Other line description', 'Manual charge');
+    foreach (range(0, 6) as $i) {
+        expect($html)->toContain('#' . (20 + $i) . ' &middot; Product ' . $i);
+    }
+})->with(['created', 'paid', 'payment_reminder', 'due_after', 'card_failed']);
