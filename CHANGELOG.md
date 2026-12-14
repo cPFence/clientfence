@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.69-beta.1 (2026-12-15)
+
+Show a dashboard banner to guests only and help clients tell which domain each order covers in invoice emails. [Showcase guide](https://clientfence.com/docs/getting-started/client-theme/#show-a-banner-to-guests-only)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.24 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **App Manager.** On Enhance, App Manager checks the installed WordPress version before reporting a successful update. Plugin and theme actions now show their results while the list refreshes. [App Manager guide](https://clientfence.com/docs/pro/app-manager/)
+
+### Added in the free version
+
+- **Guest-only banners.** In Palisade, set **Showcase → Visibility** to **Guests** to hide the banner after sign-in. The default is **Everyone**.
+
+### Fixed
+
+- **Module widgets.** Widgets refresh after you enable, disable or upgrade a module.
+- **Invoice emails.** Hosting and domain orders show the domain name when it appears on the invoice line. Other products keep their product names.
+
+### Check after updating
+
+- **Customized invoice emails.** To show domain names, copy the updated order details into your invoice created, payment received, payment reminder, overdue and failed card payment templates. **Reset** replaces your edits with the default text.
+- **Custom themes.** If you copied Palisade, update the theme settings and dashboard templates to use the new visibility option.
+
 ## 1.0.68 (2026-12-14)
 
 Set a renewal price for one domain, sync billing with domain expiry and let clients switch accounts with one login. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/)
