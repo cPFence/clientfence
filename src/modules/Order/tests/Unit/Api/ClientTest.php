@@ -84,6 +84,29 @@ test('gets a single order', function (): void {
     expect($result)->toBeArray();
 });
 
+test('a suspended domain keeps its registrar dates separate from billing without loading service actions', function (): void {
+    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['status' => 'suspended', 'serviceType' => 'domain']);
+    $api = apiEndpoint(Mockery::mock(Client::class)->makePartial());
+    $api->shouldAllowMockingProtectedMethods();
+    $api->shouldReceive('_getOrder')->andReturn($order);
+    $service = Mockery::mock(Service::class);
+    $service->shouldReceive('toApiArray')->once()->andReturn([
+        'service_type' => 'domain', 'service_id' => 12, 'status' => 'suspended', 'expires_at' => '2026-05-13',
+    ]);
+    $db = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $db->shouldReceive('fetchAssociative')->once()->with('SELECT registered_at, expires_at FROM service_domain WHERE id = ?', [12])
+        ->andReturn(['registered_at' => '2025-05-20', 'expires_at' => '2026-05-20']);
+    $di = container();
+    $di['dbal'] = $db;
+    $api->setDi($di);
+    $api->setService($service);
+
+    expect($api->get(['id' => 1]))->toMatchArray([
+        'domain_registered_at' => '2025-05-20', 'domain_expires_at' => '2026-05-20', 'expires_at' => '2026-05-13',
+    ]);
+    expect(fn () => $api->service(['id' => 1]))->toThrow(ClientFence\InformationException::class);
+});
+
 test('gets addons', function (): void {
     $order = createEntity(ClientFence\Mod\Order\Entity\Order::class);
 

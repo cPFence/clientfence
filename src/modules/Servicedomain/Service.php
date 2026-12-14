@@ -27,8 +27,9 @@ class Service implements \ClientFence\InjectionAwareInterface
     public const string REGISTRAR_CREDENTIAL_KEEP_SENTINEL = '__KEEP__';
     public const string PINNED_TLDS = 'servicedomain_pinned_tlds';
     public const int PINNED_MAX = 8;
-    private const EXPIRING = "status = 'active' AND expires_at BETWEEN NOW() AND ADDDATE(NOW(), 30)";
-    private const ATTENTION = "(status = 'suspended' OR (status = 'active' AND expires_at < NOW()))";
+    // ClientFence core patch: count and filter by the same calendar days shown on each domain row.
+    private const EXPIRING = "status = 'active' AND days_left BETWEEN 0 AND 30";
+    private const ATTENTION = "(status = 'suspended' OR (status = 'active' AND days_left < 0))";
     /** ClientFence core patch (CF-240): "Use the client's details" for the admin, tech and billing contacts, on by default. */
     public const string USE_CLIENT_DETAILS = 'servicedomain_use_client_details';
     /** The default contact's fields, each saved as servicedomain_contact_<field>. */
@@ -285,8 +286,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     }
 
     // ClientFence core patch: pending domain orders have their name in the order config until provisioning;
-    // the expiry is the registrar's (as the domain's page shows it), the order's due date until it is known; the
-    // price sorts use the annual renewal rate in the client's currency.
+    // the expiry is the registrar's (as the domain's page shows it), empty until it is known, never the order's due date;
+    // the price sorts use the annual renewal rate in the client's currency.
     private function clientDomainQuery(int $clientId): array
     {
         [$orders, $params] = $this->di['mod_service']('order')->getSearchQuery(['client_id' => $clientId, 'type' => 'domain', 'hide_addons' => true], true);
@@ -296,8 +297,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $tld = "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(o.domain_config, CONCAT($prefix, '_tld'))), '')";
         // ClientFence core patch: use each domain's negotiated price when sorting before pagination.
         $sql = "SELECT o.id AS order_id, LOWER(COALESCE(CONCAT(d.sld, d.tld), CONCAT($sld, $tld), o.title)) AS domain,
-                       LOWER(COALESCE(d.tld, $tld)) AS tld, o.status, d.registered_at, COALESCE(d.expires_at, o.expires_at) AS expires_at,
-                       DATEDIFF(COALESCE(d.expires_at, o.expires_at), NOW()) AS days_left, o.period, COALESCE(o.price, 0) * COALESCE(o.quantity, 1) - COALESCE(o.discount, 0) AS price, o.currency, o.action,
+                       LOWER(COALESCE(d.tld, $tld)) AS tld, o.status, d.registered_at, d.expires_at,
+                       DATEDIFF(d.expires_at, NOW()) AS days_left, o.period, COALESCE(o.price, 0) * COALESCE(o.quantity, 1) - COALESCE(o.discount, 0) AS price, o.currency, o.action,
                        COALESCE((SELECT CAST(NULLIF(m.value, '') AS DECIMAL(18,2)) FROM client_order_meta m
                                  WHERE m.client_order_id = o.id AND m.name = 'domain_renewal_price' LIMIT 1),
                                 t.price_renew * COALESCE(c.conversion_rate, 1), o.price) AS renew_price
@@ -317,6 +318,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         if (($data['search'] ?? '') !== '') {
             $where[] = 'INSTR(domain, LOWER(:search)) > 0';
             $params['search'] = $data['search'];
+        }
+        // ClientFence core patch: the hosting tab needs the exact domain, not a partial name match.
+        if (($data['domain'] ?? '') !== '') {
+            $where[] = 'domain = LOWER(:domain)';
+            $params['domain'] = $data['domain'];
         }
         if (($data['tld'] ?? '') !== '') {
             $where[] = 'tld = LOWER(:tld)';

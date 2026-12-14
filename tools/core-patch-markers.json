@@ -13194,5 +13194,89 @@
     {
         "file": "modules/System/Service.php",
         "done": "ClientFence core patch: validate both domain billing settings before saving any switch."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: no date chip on a domain; its billing date is not its expiry (both are in the facts)."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "DATEDIFF(d.expires_at, NOW()) AS days_left"
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch: the registrar's Domain Expiry, \"-\" while unknown (the formatter shows today for none)."
+    },
+    {
+        "file": "modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig",
+        "done": "ClientFence core patch: the \"due\" sort and the date column are the registrar's Domain Expiry, not the billing date."
+    },
+    {
+        "file": "modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch: the client sees the registrar's Domain Expiry, or \"-\" before the first sync instead of today's date."
+    },
+    {
+        "file": "modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig",
+        "done": "ClientFence core patch: the order's date is the next due date, as in the renewal email, not the registrar expiry."
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: a domain's order date is its billing date, not the domain's expiry."
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch: the badge names the Domain Expiry date only; its day count disagreed with the client list's."
+    },
+    {
+        "file": "modules/Index/templates/client/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: the count is of services due for billing renewal, not of expiring domains."
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: this card counts services near their billing due date, not domain expiry, so it says Renewals."
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: the two registrar dates stay visible when the domain's management actions are unavailable."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a domain's registrar expiry and billing date lead the facts side by side; only the expiry takes a warning colour, by calendar day."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: on a domain this is the billing date, not the registrar's expiry."
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a domain's registrar expiry and its billing date side by side, never one in place of the other; no due date once cancelled."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: count and filter by the same calendar days shown on each domain row."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: the hosting tab needs the exact domain, not a partial name match."
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch: expired only after its expiry day, amber up to 30 calendar days ahead, as on the client's Domains page."
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch: with domains expiring soon, the card opens the Domains page on just those."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a domain's registrar dates come with the order in every status (a suspended one has no service here), \"-\" when unknown."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: a domain's registrar expiry and billing date side by side; only the expiry turns amber, a past due date is not a debt; a cancelled domain has nothing due."
+    },
+    {
+        "file": "themes/palisade/html/mod_servicehosting_manage.html.twig",
+        "done": "ClientFence core patch: the Domain tab finds this exact domain among the client's active, else suspended, domains; no tab while domains are off or hidden from this user."
     }
 ]

@@ -159,10 +159,11 @@
             </a>
         </div>
         {% endif %}
-        {# Theme setting "Show the Domains page" (on unless '0'): a Domains card instead of "Expiring soon"; null while the user may not see domains. #}
+        {# Theme setting "Show the Domains page" (on unless '0'): a Domains card instead of "Renewals"; null while the user may not see domains. #}
         {% if settings.domains_page|default('1') != '0' and dashboard.domains|default(null) is not null %}
         <div class="col-6 col-xl-3">
-            <a class="stat-card d-block{% if dashboard.domains.expiring > 0 %} is-alert{% endif %}" href="{{ 'domains'|url }}">
+            {# ClientFence core patch: with domains expiring soon, the card opens the Domains page on just those. #}
+            <a class="stat-card d-block{% if dashboard.domains.expiring > 0 %} is-alert{% endif %}" href="{{ dashboard.domains.expiring > 0 ? 'domains'|url(query: { 'status': 'expiring' }) : 'domains'|url }}">
                 <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#world-plus"/></svg></span>
                 <div class="stat-label">{{ 'Active domains'|trans }}</div>
                 <div class="stat-value">{{ dashboard.domains.active }}</div>
@@ -177,7 +178,8 @@
         <div class="col-6 col-xl-3">
             <a class="stat-card d-block{% if dashboard.orders.expiring > 0 %} is-alert{% endif %}" href="{{ 'order/service'|url }}">
                 <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#alert-triangle"/></svg></span>
-                <div class="stat-label">{{ 'Expiring soon'|trans }}</div>
+                {# ClientFence core patch: this card counts services near their billing due date, not domain expiry, so it says Renewals. #}
+                <div class="stat-label">{{ 'Renewals'|trans }}</div>
                 <div class="stat-value">{{ dashboard.orders.expiring }}</div>
                 <div class="stat-meta">{{ 'Services to renew'|trans }}</div>
             </a>
@@ -200,7 +202,8 @@
                             <a class="list-row" href="{{ "order/service/manage/#{order.id}"|url }}">
                                 <div class="min-w-0">
                                     <div class="list-row-title text-truncate">{{ order.title|truncate(48) }}</div>
-                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ 'Expires'|trans }} {{ order.expires_at|format_date }}{% endif %}</div>
+                                    {# ClientFence core patch: a domain's order date is its billing date, not the domain's expiry. #}
+                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ order.service_type|default('') == 'domain' ? 'Next Due Date'|trans : 'Expires'|trans }} {{ order.expires_at|format_date }}{% endif %}</div>
                                 </div>
                                 {{ mf.status_badge(order.status, 'order') }}
                             </a>

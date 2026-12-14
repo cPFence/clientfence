@@ -1499,7 +1499,7 @@ dataset('searchQueryData', fn (): array => [
     ],
     'expiring' => [
         ['expiring' => 1],
-        "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY)",
+        "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at >= CURDATE() AND expires_at < CURDATE() + INTERVAL 31 DAY)",
         [],
     ],
     'hide_domains' => [

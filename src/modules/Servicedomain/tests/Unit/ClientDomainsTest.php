@@ -39,7 +39,6 @@ function seedClientDomainOrders(Pimple\Container $di): void
     $db = $di['dbal'];
     $pdo = $db->getNativeConnection();
     $pdo->sqliteCreateFunction('NOW', static fn () => '2026-03-10 12:00:00', 0);
-    $pdo->sqliteCreateFunction('ADDDATE', static fn ($date, $days) => (new DateTimeImmutable($date))->modify("+$days days")->format('Y-m-d H:i:s'), 2);
     $pdo->sqliteCreateFunction('DATEDIFF', static fn ($end, $start) => $end === null ? null : (int) (new DateTimeImmutable(substr($start, 0, 10)))->diff(new DateTimeImmutable(substr($end, 0, 10)))->format('%r%a'), 2);
     $pdo->sqliteCreateFunction('CONCAT', static fn (...$parts) => in_array(null, $parts, true) ? null : implode('', $parts));
     // SQLite's JSON_EXTRACT already returns unquoted strings.
@@ -52,8 +51,8 @@ function seedClientDomainOrders(Pimple\Container $di): void
     $db->executeStatement('CREATE TABLE currency (code TEXT, conversion_rate REAL)');
     $db->executeStatement('CREATE TABLE tld (tld TEXT, price_renew REAL)');
     $db->insert('tld', ['tld' => '.net', 'price_renew' => 5]);
-    $db->insert('service_domain', ['id' => 11, 'sld' => 'Zulu', 'tld' => '.COM', 'registered_at' => '2025-03-04']);
-    $db->insert('service_domain', ['id' => 12, 'sld' => 'Ada', 'tld' => '.net', 'registered_at' => '2025-08-01']);
+    $db->insert('service_domain', ['id' => 11, 'sld' => 'Zulu', 'tld' => '.COM', 'registered_at' => '2025-03-04', 'expires_at' => '2026-04-09 12:00:00']);
+    $db->insert('service_domain', ['id' => 12, 'sld' => 'Ada', 'tld' => '.net', 'registered_at' => '2025-08-01', 'expires_at' => '2026-03-09 23:59:59']);
     foreach ([
         ['id' => 1, 'service_id' => 11, 'expires_at' => '2026-04-09 12:00:00', 'price' => 20, 'config' => '{"action":"transfer"}'],
         ['id' => 2, 'service_id' => 12, 'expires_at' => '2026-03-09 23:59:59', 'price' => 30],
@@ -92,6 +91,8 @@ test('the domain list filters and sorts the scoped orders before pagination', fu
     }
 })->with([
     'case-insensitive substring from pending config' => [['search' => 'PHa.CO'], [3]],
+    'exact hosting domain ignores case' => [['domain' => 'ADA.Net'], [2]],
+    'hosting domain excludes partial matches' => [['domain' => 'da.net'], []],
     'pending order title' => [['search' => 'legacy order'], [5]],
     'exact TLD and domain name order' => [['tld' => '.COM', 'sort' => 'name'], [4, 1]],
     'ordinary order status' => [['status' => 'pending_setup'], [4, 3]],
@@ -103,6 +104,15 @@ test('the domain list filters and sorts the scoped orders before pagination', fu
     'a failed status filters too' => [['status' => 'failed_setup'], []],
     'unknown status and sort use the default' => [['status' => 'other', 'sort' => 'other', 'page' => 2, 'per_page' => 2], [1, 6]],
 ]);
+
+test('expiring domains include all of today and the last day of the window', function (): void {
+    seedClientDomainOrders($this->di);
+    $this->db->update('service_domain', ['expires_at' => '2026-03-10 00:00:00'], ['id' => 12]);
+    $this->db->update('service_domain', ['expires_at' => '2026-04-09 23:59:59'], ['id' => 11]);
+    $list = $this->api->get_list(['status' => 'expiring', 'sort' => 'due'])['list'];
+    expect(array_column($list, 'days_left'))->toBe([0, 30])
+        ->and($this->api->stats())->toMatchArray(['expiring' => 2, 'attention' => 1]);
+});
 
 test('each domain shows what it renews at, as its own page', function (): void {
     seedClientDomainOrders($this->di);
@@ -117,6 +127,16 @@ test('a domain without a renewal shows what its order cost after the discount, a
     $item = array_column($this->api->get_list(['status' => 'pending_setup'])['list'], null, 'order_id')[3];
 
     expect([(float) $item['price'], $item['renewal']])->toBe([15.0, null]);
+});
+
+test('a past billing date alone does not mark a domain as expired', function (): void {
+    seedClientDomainOrders($this->di);
+    $this->db->update('service_domain', ['expires_at' => null], ['id' => 12]);
+    $domain = $this->api->get_list(['search' => 'ada.net'])['list'][0];
+
+    expect($domain['expires_at'])->toBeNull()
+        ->and($domain['days_left'])->toBeNull()
+        ->and($this->api->stats()['attention'])->toBe(1);
 });
 
 test('a synced domain shows the registrar\'s expiry, not the order\'s due date', function (): void {

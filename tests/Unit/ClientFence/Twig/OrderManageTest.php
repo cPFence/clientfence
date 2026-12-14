@@ -77,3 +77,24 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         ->and(strpos($html, 'id="tab-support"'))->toBeLessThan(strpos($html, 'id="module-pane"'))
         ->and(str_replace($slots, '', $html))->toBe($render(static fn (): string => ''));
 });
+
+// ClientFence: a past billing date does not mean that the domain expired.
+test('the domain summary separates registrar expiry from the next payment', function (string $expiry, string $expected): void {
+    preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
+    $order = ['id' => 1, 'service_type' => 'domain', 'status' => 'active', 'title' => 'example.test', 'invoice_option' => 'issue-invoice', 'product_id' => 1, 'created_at' => '2020-01-01', 'expires_at' => '2021-06-10',
+        'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => new PermissiveStub(), 'meta' => []]
+        + array_fill_keys($fields[1], null);
+    $domain = new PermissiveStub(['expires_at' => $expiry, 'registered_at' => '2020-01-01', 'synced_at' => '', 'requests' => [], 'unsupported_actions' => []]);
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
+        'order' => $order,
+        'admin' => orderManageApi(['system_template_exists' => true, 'order_service' => $domain]),
+        'guest' => orderManageApi(['extension_is_on' => true]),
+    ]);
+    $summary = explode('id="tab-service"', $html)[0];
+
+    expect($summary)->toContain('<dt>Domain Expiry</dt><dd>' . $expected . '</dd>', '<dt>Next Due Date</dt><dd>Jun 10, 2021</dd>')
+        ->not->toContain('Expired ·');
+})->with([
+    'future expiry' => ['2099-06-10', 'Jun 10, 2099'],
+    'unknown expiry' => ['', '-'],
+]);

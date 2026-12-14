@@ -91,7 +91,20 @@
                             <td>{% if order.activated_at %}{{ order.activated_at|format_date }}{% else %}-{% endif %}</td>
                         </tr>
 
-                        {% if order.period %}
+                        {# ClientFence core patch: a domain's registrar expiry and its billing date side by side, never one in place of the other; no due date once cancelled. #}
+                        {% if order.service_type == 'domain' %}
+                            <tr>
+                                <td><label>{{ 'Domain Expiry'|trans }}</label></td>
+                                <td>{% if order.domain_expires_at ?? null %}{{ order.domain_expires_at|format_date }}{% else %}-{% endif %}</td>
+                            </tr>
+
+                            {% if order.status != 'canceled' %}
+                            <tr>
+                                <td><label>{{ 'Next Due Date'|trans }}</label></td>
+                                <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
+                            </tr>
+                            {% endif %}
+                        {% elseif order.period %}
                             <tr>
                                 <td><label>{{ 'Renewal Date'|trans }} {% if order.expires_at %} in {{ order.expires_at|daysleft }} day(s) {% endif %}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>

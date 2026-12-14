@@ -137,7 +137,8 @@
                                 <div class="cf-inv-chips">
                                     {{ mf.status_badge(order.status, 'order') }}
                                     <span class="badge bg-secondary-lt" title="{{ 'Product type'|trans }}">{{ has_permission('product', 'view') ? admin.product_get_types[order.service_type]|default(order.service_type) : order.service_type }}</span>
-                                    {% if order.expires_at and order.status != 'canceled' %}
+                                    {# ClientFence core patch: no date chip on a domain; its billing date is not its expiry (both are in the facts). #}
+                                    {% if order.service_type != 'domain' and order.expires_at and order.status != 'canceled' %}
                                         {% if date(order.expires_at) < date() %}
                                             <span class="badge bg-red-lt">{{ 'Expired'|trans }} · {{ order.expires_at|timeago }} {{ 'ago'|trans }}</span>
                                         {% else %}
@@ -167,11 +168,20 @@
                                 {% endif %}
                             </div>
                             <dl class="cf-facts">
+                                {# ClientFence core patch: a domain's registrar expiry and billing date lead the facts side by side; only the expiry takes a warning colour, by calendar day. #}
+                                {% if order.service_type == 'domain' %}
+                                {% set domain_expires = order_service.expires_at ?? null %}
+                                {% set expiry_tone = not domain_expires or order.status == 'canceled' ? '' : (domain_expires|slice(0, 10) < 'now'|date('Y-m-d', false) ? 'cf-tone-bad' : (domain_expires|slice(0, 10) <= '+30 days'|date('Y-m-d', false) ? 'cf-tone-warn' : '')) %}
+                                <div><dt>{{ 'Domain Expiry'|trans }}</dt><dd{% if expiry_tone %} class="{{ expiry_tone }}"{% endif %}>{{ domain_expires ? domain_expires|format_date : '-' }}</dd></div>
+                                <div><dt>{{ 'Next Due Date'|trans }}</dt><dd>{{ order.expires_at ? order.expires_at|format_date : '-' }}</dd></div>
+                                {% endif %}
                                 <div><dt>{{ 'Order'|trans }}</dt><dd><bdi>#{{ order.id }}</bdi></dd></div>
                                 <div><dt>{{ 'Order Group ID'|trans }}</dt><dd>{{ order.group_id|default('-') }}</dd></div>
                                 <div><dt>{{ 'Order Date'|trans }}</dt><dd>{{ order.created_at|format_date }}</dd></div>
                                 <div><dt>{{ 'Activation Date'|trans }}</dt><dd>{% if order.activated_at %}{{ order.activated_at|format_date }} <span class="text-secondary">({{ order.activated_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
+                                {% if order.service_type != 'domain' %}
                                 <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }} <span class="text-secondary">({{ order.expires_at|daysleft }} {{ 'day(s)'|trans }})</span>{% else %}-{% endif %}</dd></div>
+                                {% endif %}
                                 <div><dt>{{ 'Invoice Option'|trans }}</dt><dd>{{ admin.order_get_invoice_options[order.invoice_option]|default('-') }}</dd></div>
                                 {% if order.discount and order.discount > 0 %}
                                 <div><dt>{{ 'Order Discount'|trans }}</dt><dd>-{{ order.discount|format_currency(cur) }}</dd></div>
@@ -673,7 +683,8 @@
                                 </div>
                                 <div class="col-lg-6">
                                     {# ClientFence core patch (QA r11 R-01): the expiry day uses the server's time zone because saves parse it there. #}
-                                    <label class="form-label" for="expires_at">{{ 'Date Expires'|trans }}</label>
+                                    {# ClientFence core patch: on a domain this is the billing date, not the registrar's expiry. #}
+                                    <label class="form-label" for="expires_at">{{ order.service_type == 'domain' ? 'Next Due Date'|trans : 'Date Expires'|trans }}</label>
                                     <div class="input-icon">
                                         <input class="form-control datepicker"
                                                id="expires_at"

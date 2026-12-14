@@ -70,9 +70,10 @@
 
     {% set icon = { 'hosting': 'server', 'domain': 'world', 'license': 'key', 'apikey': 'key', 'downloadable': 'folder' }[order.service_type]|default(service_type(order.service_type).icon ?? 'apps') %}
     {# A domain's dates are the registrar's (Sync Now updates them); a one-off promo price does not renew. #}
-    {% set is_domain = order.service_type == 'domain' and service %}
-    {% set expires_at = is_domain ? service.expires_at : order.expires_at %}
-    {% set since = is_domain ? service.registered_at : order.activated_at %}
+    {# ClientFence core patch: a domain's registrar dates come with the order in every status (a suspended one has no service here), "-" when unknown. #}
+    {% set is_domain = order.service_type == 'domain' %}
+    {% set expires_at = is_domain ? (order.domain_expires_at ?? null) : order.expires_at %}
+    {% set since = is_domain ? (order.domain_registered_at ?? null) : order.activated_at %}
     {# ClientFence core patch: the service reads first: title and status, its price and next renewal, the actions, then the facts as a grid in place of the four tiles (CF-135 redesign). #}
     <div class="clientfence-hosting-hero cf-svc-hero card mb-4">
         <div class="card-body">
@@ -89,7 +90,7 @@
                     {% if order.service_type == 'domain' %}
                         <span class="cf-label">{{ 'Payment Amount'|trans }}</span>
                         <span class="cf-svc-amount">{{ (order.total - order.discount)|format_currency(order.currency ?? default_currency) }}</span>
-                        <span class="cf-svc-sub">{{ order.created_at|format_date }}</span>
+                        <span class="cf-svc-sub">{{ 'Order Date'|trans }} · {{ order.created_at|format_date }}</span>
                         {# ClientFence core patch: what the domain renews at, as WHMCS's Recurring Amount (Invoice\Service::domainRenewal()). #}
                         {% set renewal = order.domain_renewal ?? null %}
                         {# A renewal invoice already issued shows what it bills, in the Pay invoice strip. #}
@@ -104,12 +105,31 @@
                     {% endif %}
                 </div>
             </div>
+            {% if order.service_type == 'domain' %}
+                {# ClientFence core patch: a domain's registrar expiry and billing date side by side; only the expiry turns amber, a past due date is not a debt; a cancelled domain has nothing due. #}
+                {% set domain_expires = expires_at %}
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <div class="cf-svc-renew mt-0{% if domain_expires and order.status != 'canceled' and domain_expires|slice(0, 10) <= '+30 days'|date('Y-m-d', false) %} is-soon{% endif %}">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>
+                        <span>{{ 'Domain Expiry'|trans }}</span>
+                        <strong>{{ domain_expires ? domain_expires|format_date : '-' }}</strong>
+                    </div>
+                    {% if order.status != 'canceled' %}
+                    <div class="cf-svc-renew mt-0">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#file-invoice"/></svg>
+                        <span>{{ 'Next Due Date'|trans }}</span>
+                        <strong>{{ order.expires_at ? order.expires_at|format_date : '-' }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
             <div class="cf-svc-renew{% if expires_at and expires_at|daysleft <= 14 %} is-soon{% endif %}">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>
-                <span>{{ order.service_type == 'domain' ? 'Expires'|trans : 'Next renewal'|trans }}</span>
+                <span>{{ 'Next renewal'|trans }}</span>
                 <strong>{{ expires_at ? expires_at|format_date : '-' }}</strong>
                 <span class="cf-svc-sub">{{ expires_at ? 'in :days day(s)'|trans({ ':days': expires_at|daysleft }) : 'Does not renew'|trans }}</span>
             </div>
+            {% endif %}
             {% if has_head %}
                 <div class="clientfence-hosting-actions">{{ include(head_partial, { 'part': 'actions' }) }}</div>
             {% endif %}

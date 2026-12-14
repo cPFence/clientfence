@@ -24,7 +24,8 @@
 
     {% set stats = client.servicedomain_stats %}
     {% set statuses = { 'active': 'Active'|trans, 'pending_setup': 'Pending Setup'|trans, 'suspended': 'Suspended'|trans, 'canceled': 'Canceled'|trans, 'expiring': 'Expiring soon'|trans, 'attention': 'Needs attention'|trans } %}
-    {% set sorts = { '': 'Default'|trans, 'due': 'Next due'|trans, 'name': 'Name (A-Z)'|trans, 'price_desc': 'Price (high to low)'|trans, 'price_asc': 'Price (low to high)'|trans, 'recent': 'Recently registered'|trans } %}
+    {# ClientFence core patch: the "due" sort and the date column are the registrar's Domain Expiry, not the billing date. #}
+    {% set sorts = { '': 'Default'|trans, 'due': 'Domain Expiry'|trans, 'name': 'Name (A-Z)'|trans, 'price_desc': 'Price (high to low)'|trans, 'price_asc': 'Price (low to high)'|trans, 'recent': 'Recently registered'|trans } %}
     {% set search = request.search|default('') is iterable ? '' : request.search|default('')|trim %}
     {% set tld = request.tld|default('') in stats.tlds ? request.tld : '' %}
     {% set status = request.status|default('') is not iterable and statuses[request.status|default('')] is defined ? request.status : '' %}
@@ -109,7 +110,7 @@
                             {% if item.registered_at %}<span class="cf-svc-meta">{{ 'Registered :date'|trans({ ':date': item.registered_at|format_date }) }}</span>{% endif %}
                         </div>
                         <div class="cf-svc-cell cf-svc-due">
-                            <span class="cf-label">{{ 'Expires'|trans }}</span>
+                            <span class="cf-label">{{ 'Domain Expiry'|trans }}</span>
                             <span>{{ item.expires_at ? item.expires_at|format_date : '-' }}</span>
                             {% if left is not null %}
                                 <span class="cf-dom-left{{ tone }}">

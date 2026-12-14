@@ -57,7 +57,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         if ($can('order', 'view')) {
             $out['domains_expiring'] = (int) $db->fetchOne(
                 "SELECT COUNT(*) FROM service_domain d JOIN client_order o ON o.service_type = 'domain' AND o.service_id = d.id
-                 WHERE o.status = 'active' AND d.expires_at BETWEEN NOW() AND NOW() + INTERVAL 30 DAY" . $site('order', 'o')
+                 WHERE o.status = 'active' AND d.expires_at >= CURDATE() AND d.expires_at < CURDATE() + INTERVAL 31 DAY" . $site('order', 'o')
             );
         }
         if ($can('invoice', 'view')) {

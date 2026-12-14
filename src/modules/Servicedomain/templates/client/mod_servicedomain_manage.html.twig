@@ -30,19 +30,20 @@
 {% elseif service.transfer_status == 'failed' %}
 <div class="alert alert-warning">{{ 'Transfer not completed: our team is looking into it.'|trans }}</div>
 {% endif %}
-                    <div class="d-flex justify-content-around py-3">
+                    <div class="d-flex flex-column flex-sm-row justify-content-around gap-3 py-3">
                         <div class="d-flex flex-column">
                             <span class="fs-6 text-muted">{{ 'Name'|trans }}</span>
                             <a class="fs-4" target="_blank" href="http://{{ service.domain }}">{{ service.domain }}</a>
                         </div>
                         <div class="d-flex flex-column">
-                            <span class="fs-6 text-muted">{{ 'Expires on'|trans }}</span>
+                            {# ClientFence core patch: the client sees the registrar's Domain Expiry, or "-" before the first sync instead of today's date. #}
+                            <span class="fs-6 text-muted">{{ 'Domain Expiry'|trans }}</span>
                             {# ClientFence core patch (CF-403): the domain dates in the site's date format when one is chosen, else the US pattern as before. #}
-                            <span class="fs-4">{{ date_pattern ? service.expires_at|format_date : service.expires_at|format_date(pattern="MMM dd, yyyy") }}</span>
+                            <span class="fs-4">{{ not service.expires_at ? '-' : (date_pattern ? service.expires_at|format_date : service.expires_at|format_date(pattern="MMM dd, yyyy")) }}</span>
                         </div>
                         <div class="d-flex flex-column">
                             <span class="fs-6 text-muted">{{ 'Registered on'|trans }}</span>
-                            <span class="fs-4">{{ date_pattern ? service.registered_at|format_date : service.registered_at|format_date(pattern="MMM dd, yyyy") }}</span>
+                            <span class="fs-4">{{ not service.registered_at ? '-' : (date_pattern ? service.registered_at|format_date : service.registered_at|format_date(pattern="MMM dd, yyyy")) }}</span>
                         </div>
                     </div>
                     <div class="d-flex flex-column align-items-center text-center pb-3">

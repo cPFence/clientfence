@@ -121,7 +121,8 @@
                                 <dd class="col-sm-8">{{ dashboard.orders.total }}</dd>
                                 <dt class="col-sm-4 text-muted small fw-normal">{{ 'Active'|trans }}</dt>
                                 <dd class="col-sm-8">{{ dashboard.orders.active }}</dd>
-                                <dt class="col-sm-4 text-muted small fw-normal">{{ 'Expiring'|trans }}</dt>
+                                {# ClientFence core patch: the count is of services due for billing renewal, not of expiring domains. #}
+                                <dt class="col-sm-4 text-muted small fw-normal">{{ 'Services to renew'|trans }}</dt>
                                 <dd class="col-sm-8">{{ dashboard.orders.expiring }}</dd>
                             </div>
                         </div>

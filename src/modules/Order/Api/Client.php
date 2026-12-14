@@ -68,9 +68,18 @@ class Client extends \ClientFence\Api\AbstractApi
         if ((string) ($order['reason'] ?? '') !== '') {
             $order['reason'] = $this->getService()->reasonText($order['reason'], \ClientFence\i18n::getActiveLocale($this->di['request']), ($order['status'] ?? null) === Order::STATUS_CANCELED);
         }
-        // ClientFence core patch: a domain's next renewal for its page (Invoice\Service::domainRenewal()).
-        if (($order['service_type'] ?? null) === 'domain' && $model instanceof \Model_ClientOrder) {
-            $order['domain_renewal'] = $this->di['mod_service']('Invoice')->domainRenewal($model);
+        if (($order['service_type'] ?? null) === 'domain') {
+            // ClientFence core patch: the two registrar dates stay visible when the domain's management actions are unavailable.
+            $dates = empty($order['service_id']) ? null : $this->di['dbal']->fetchAssociative(
+                'SELECT registered_at, expires_at FROM service_domain WHERE id = ?', [$order['service_id']]
+            );
+            $order['domain_registered_at'] = $dates['registered_at'] ?? null;
+            $order['domain_expires_at'] = $dates['expires_at'] ?? null;
+
+            // ClientFence core patch: a domain's next renewal for its page (Invoice\Service::domainRenewal()).
+            if ($model instanceof \Model_ClientOrder) {
+                $order['domain_renewal'] = $this->di['mod_service']('Invoice')->domainRenewal($model);
+            }
         }
 
         return $order;
