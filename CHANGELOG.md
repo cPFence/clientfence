@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.69-beta.3 (2026-12-15)
+
+ClientFence now records longer gateway payment IDs. Staff can retry a failed GoCardless confirmation from [Transactions](https://clientfence.com/docs/clients-and-billing/transactions/).
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.24 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Fixed
+
+- **Payments.** A payment ID longer than 20 characters could leave an invoice unpaid after the gateway collected the money. ClientFence now stores up to 255 characters. Reprocessing an affected GoCardless confirmation applies the payment once. ([#152](https://github.com/cPFence/clientfence/issues/152))
+- **Support tickets.** Canned responses appear after your draft and above your signatures.
+- **Extensions.** After activating an extension, staff who lack permission to open it return to the Extensions list instead of seeing a 403 error.
+
+### Check after updating
+
+- **GoCardless.** For an unpaid invoice with error 1406 on `rel_id`, confirm the payment in GoCardless and check for a manual payment in ClientFence. If it still needs recording, open the failed confirmation under **Invoices → Transactions**, select **Process** and check the invoice. Do not start a new collection.
+
 ## 1.0.69-beta.2 (2026-12-15)
 
 Enhance migrations now generate fewer false alerts, and pasted Markdown keeps its formatting in support replies. [Enhance guide](https://clientfence.com/docs/hosting-and-domains/enhance-servers/#check-services-that-need-attention)
