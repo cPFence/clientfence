@@ -186,6 +186,25 @@ test('the staff reply box starts with room to write, then a line above the signa
         ->and($replyBox(['profile' => ['signature' => "---------------------\nBest regards,\nJane"]]))->toBe("Hello Test,\n\n\n\u{a0}\n\n---------------------\nBest regards,\nJane");
 });
 
+test('the staff reply box gives the canned responses the line and the signatures it ends with (CF-553)', function (): void {
+    $replyBox = static function (array $overrides): DOMElement {
+        $document = new DOMDocument();
+        @$document->loadHTML(renderAdminTicket($overrides, static fn (string $module, ?string $permission = null): bool => true), LIBXML_NONET);
+
+        return $document->getElementById('rt');
+    };
+    // A help desk signature with its own line below the staff one: both lines are in the block.
+    $both = $replyBox(['profile' => ['signature' => "Thanks,\nJane"], 'ticket' => ['helpdesk' => ['signature' => "---\n\nSupport Team"]]]);
+    $own = $replyBox(['profile' => ['signature' => "______________\nKind regards,\nJane"]]);
+
+    expect($replyBox([])->hasAttribute('data-signature'))->toBeFalse()
+        ->and($replyBox(['ticket' => ['helpdesk' => ['signature' => 'Support Team']]])->getAttribute('data-signature'))->toBe("---\n\nSupport Team")
+        ->and($both->getAttribute('data-signature'))->toBe("---\n\nThanks,\nJane\n---\n\nSupport Team")
+        ->and($both->textContent)->toEndWith("\u{a0}\n\n---\n\nThanks,\nJane\n---\n\nSupport Team")
+        ->and($own->getAttribute('data-signature'))->toBe("______________\nKind regards,\nJane")
+        ->and($own->textContent)->toEndWith("\u{a0}\n\n______________\nKind regards,\nJane");
+});
+
 test('a reply\'s line above the signature shows as a line to the client and in the email (CF-437)', function (): void {
     $html = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}')->render(['text' => "Thanks, fixed.\n\n\u{a0}\n\n---\n\nKind regards,\nJane"]);
 

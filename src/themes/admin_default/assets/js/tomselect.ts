@@ -1,6 +1,8 @@
 // @ts-nocheck -- Runtime DOM/widget integration; converted to TS without changing behavior.
 import TomSelect from 'tom-select';
 import { getCSRFToken, getBaseURL } from './utils.ts';
+import { insertCannedReply } from '../../../../../frontend/core/canned-reply.mts';
+import { escapeTags } from '../../../../../frontend/core/markdown-tags.mts';
 globalThis.TomSelect = TomSelect;
 
 const createTomSelectTemplate = (data, escape, options = {}) => {
@@ -132,6 +134,10 @@ export default function initTomSelectControls() {
     cannedResponseSelector?.on('change', (value) => {
       if (!value) return;
 
+      // ClientFence core patch (CF-553): the response goes into the reply of the picker's own form, never another editor.
+      const replyBox = cannedResponseSelectorEl.closest('form')?.querySelector('textarea[name="content"]');
+      if (!replyBox) return;
+
       try {
         // Validate we have the required data attribute
         const restUrlPath = cannedResponseSelectorEl.dataset.resturl;
@@ -167,26 +173,24 @@ export default function initTomSelectControls() {
           })
           .then((json) => {
             const content = json.result?.content || '';
+            if (content.trim() === '') return;
 
-            // Try element-based approach first: look for active editor
-            const activeEditorElement = document.activeElement.closest('[data-editor]');
-            if (activeEditorElement?.editor?.setData) {
-              activeEditorElement.editor.setData(content);
-              return;
+            // Added to what is written, above the line and the signatures (canned-reply.mts). The editor writes the
+            // signature block the page gave in the same Markdown form as the reply, as it did when it loaded the box.
+            const editor = replyBox.editor;
+            const signature = replyBox.dataset.signature || '';
+            const data = editor?.raw?.data;
+            const text = insertCannedReply(
+              editor ? editor.getData() : replyBox.value,
+              content,
+              data && signature ? data.stringify(data.parse(escapeTags(signature))) : signature,
+            );
+            if (editor) {
+              editor.setData(text);
+            } else {
+              replyBox.value = text;
+              replyBox.dispatchEvent(new Event('input', { bubbles: true }));
             }
-
-            if (window.ClientFence?.editor) {
-              window.ClientFence.editor.all().forEach(editor => {
-                editor.setData(content);
-              });
-              return;
-            }
-
-            document.querySelectorAll('[data-editor]').forEach(el => {
-              if (el.editor?.setData) {
-                el.editor.setData(content);
-              }
-            });
           })
           .catch(error => {
             console.error('Canned response fetch error:', error);
