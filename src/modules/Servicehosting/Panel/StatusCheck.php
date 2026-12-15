@@ -6,7 +6,6 @@ namespace ClientFence\Mod\Servicehosting\Panel;
 
 use ClientFence\InformationException;
 use ClientFence\Mod\Order\ActionFailures;
-use ClientFence\Mod\Servicehosting\Panel\Enhance\Panel;
 
 final class StatusCheck
 {
@@ -29,11 +28,17 @@ final class StatusCheck
              ON DUPLICATE KEY UPDATE value = VALUES(value), updated_at = VALUES(updated_at)',
             [self::STATE, json_encode(['ran_at' => time()]), date('Y-m-d H:i:s')],
         );
-        $orders = $db->fetchFirstColumn(
-            "SELECT o.id FROM client_order o JOIN service_hosting h ON h.id = o.service_id
-             JOIN service_hosting_server s ON s.id = h.service_hosting_server_id
-             WHERE o.service_type = 'hosting' AND o.status IN ('active', 'suspended') AND s.manager = 'Enhance'",
+        $services = "SELECT o.id FROM client_order o JOIN service_hosting h ON h.id = o.service_id
+                     JOIN service_hosting_server s ON s.id = h.service_hosting_server_id
+                     WHERE o.service_type = 'hosting' AND o.status IN ('active', 'suspended') AND s.manager = 'Enhance'";
+        // Retire only the old automatic linking failures for services still awaiting a link.
+        $db->executeStatement(
+            'UPDATE ' . ActionFailures::TABLE . " SET status = ?, resolved_at = ?, resolved_by = NULL
+             WHERE action = ? AND status = ? AND message = ?
+               AND client_order_id IN ($services AND (h.panel_org_id IS NULL OR h.panel_subscription_id IS NULL))",
+            [ActionFailures::STATUS_DISMISSED, date('Y-m-d H:i:s'), self::ACTION, ActionFailures::STATUS_OPEN, 'This hosting service could not be linked to a panel subscription'],
         );
+        $orders = $db->fetchFirstColumn($services . ' AND h.panel_org_id IS NOT NULL AND h.panel_subscription_id IS NOT NULL');
         foreach ($orders as $orderId) {
             try {
                 self::check($di, (int) $orderId);
@@ -55,21 +60,18 @@ final class StatusCheck
             throw new InformationException('This hosting order cannot be checked.');
         }
         $model = $di['db']->load('ServiceHosting', (int) $order['service_id']);
-        [$manager, $account, $linkError] = $di['mod_service']('servicehosting')->_getAM($model);
-        if ($linkError !== null && $linkError->getCode() !== Panel::ACCOUNT_NOT_FOUND) {
-            throw $linkError;
-        }
+        // A status check must never create a link, even if staff removed it since the daily query.
+        [$manager, $account] = $di['mod_service']('servicehosting')->_getAM($model, null, false);
         if ($account->getPanelSubscriptionId() === null || $account->getPanelOrgId() === null) {
-            $message = 'This hosting service could not be linked to a panel subscription';
-        } else {
-            $state = $manager->clientfenceSubscriptionState($account);
-            $message = match (true) {
-                $state === 'gone' => 'The panel subscription no longer exists',
-                $state === 'suspended' && $order['status'] === 'active' => 'Suspended on the panel but active in billing',
-                $state === 'active' && $order['status'] === 'suspended' => 'Active on the panel but suspended in billing',
-                default => null,
-            };
+            throw new InformationException('This hosting order cannot be checked.');
         }
+        $state = $manager->clientfenceSubscriptionState($account);
+        $message = match (true) {
+            $state === 'gone' => 'The panel subscription no longer exists',
+            $state === 'suspended' && $order['status'] === 'active' => 'Suspended on the panel but active in billing',
+            $state === 'active' && $order['status'] === 'suspended' => 'Active on the panel but suspended in billing',
+            default => null,
+        };
         if ($message !== null) {
             ActionFailures::failed($di, $orderId, self::ACTION, new InformationException($message));
 
