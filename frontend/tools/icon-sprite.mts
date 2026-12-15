@@ -1,5 +1,6 @@
 import { basename, resolve } from 'path';
 import { access, mkdir, readFile, writeFile } from 'fs/promises';
+import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
 
 async function fileExists(filePath) {
   try {
@@ -95,23 +96,6 @@ export async function generateIconSprite(options) {
     sprite = 'icons-sprite.svg',
   } = options;
 
-  const { default: SVGSpriter } = await import('svg-sprite');
-
-  const spriter = new SVGSpriter({
-    mode: {
-      symbol: {
-        dest: '.',
-        sprite,
-        example: false,
-      },
-    },
-    shape: {
-      id: {
-        generator: (name) => basename(name, '.svg'),
-      },
-    },
-  });
-
   const svgFiles = iconFiles ?? [];
 
   if (svgFiles.length === 0) {
@@ -119,28 +103,48 @@ export async function generateIconSprite(options) {
     return;
   }
 
+  const svgNamespace = 'http://www.w3.org/2000/svg';
+  const parser = new DOMParser();
+  const spriteDocument = parser.parseFromString(
+    `<?xml version="1.0" encoding="utf-8"?><svg xmlns="${svgNamespace}" xmlns:xlink="http://www.w3.org/1999/xlink"/>`,
+    'image/svg+xml',
+  );
+  const symbolIds = new Set<string>();
+  // The host SVG controls icon dimensions. Source classes could match styles on the host page.
+  const skippedAttributes = new Set(['class', 'height', 'id', 'width', 'xmlns']);
+
   for (const icon of svgFiles) {
     const filePath = typeof icon === 'string' ? icon : icon.path;
-    const fileName = typeof icon === 'string' ? basename(icon) : `${icon.name}.svg`;
-    const content = await readFile(filePath, 'utf8');
+    const id = typeof icon === 'string' ? basename(icon, '.svg') : icon.name;
+    if (symbolIds.has(id)) {
+      continue;
+    }
 
-    // ClientFence: svg-sprite wants the id as the file's own name; a mapped file keeps its id this way (content is passed in).
-    spriter.add(resolve(filePath, '..', fileName), fileName, content);
+    const content = await readFile(filePath, 'utf8');
+    const { documentElement: source } = parser.parseFromString(content, 'image/svg+xml');
+    if (source?.localName !== 'svg' || source.namespaceURI !== svgNamespace) {
+      throw new Error(`Expected an SVG document in ${filePath}`);
+    }
+
+    const symbol = spriteDocument.createElementNS(svgNamespace, 'symbol');
+    symbol.setAttribute('id', id);
+    for (const attribute of Array.from(source.attributes)) {
+      if (!skippedAttributes.has(attribute.name)) {
+        symbol.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+      }
+    }
+    for (const child of Array.from(source.childNodes)) {
+      symbol.appendChild(spriteDocument.importNode(child, true));
+    }
+
+    spriteDocument.documentElement.appendChild(symbol);
+    symbolIds.add(id);
   }
 
-  type SpriteCompileResult = { symbol: { sprite: { contents: string } } };
-
-  const result = await new Promise<SpriteCompileResult>((res, rej) => {
-    spriter.compile((error, result) => {
-      if (error) rej(error);
-      else res(result as SpriteCompileResult);
-    });
-  });
-
   await mkdir(outputDir, { recursive: true });
-  await writeFile(resolve(outputDir, sprite), result.symbol.sprite.contents);
+  await writeFile(resolve(outputDir, sprite), new XMLSerializer().serializeToString(spriteDocument));
 
-  console.log(`  Generated sprite with ${svgFiles.length} icons`);
+  console.log(`  Generated sprite with ${symbolIds.size} icons`);
 }
 
 function formatSourceReport(sources) {

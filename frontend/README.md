@@ -20,7 +20,7 @@ Examples:
 
 - `admin_default` owns Tabler, Coloris, Chart.js, Litepicker, Tom Select, Flag Icons, and its Tabler icon package.
 - `palisade` (its own package.json and lock) owns Bootstrap, intl-tel-input and its Tabler icon package.
-- `svg-sprite` is a root development dependency because the shared sprite helper imports it.
+- The shared sprite helper uses the root development dependency `@xmldom/xmldom` to parse SVG icons.
 
 ## Icons
 
