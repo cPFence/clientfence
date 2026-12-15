@@ -57,13 +57,57 @@ import '@ckeditor/ckeditor5-table/dist/index.css';
 import './ckeditor.css';
 import { escapeTags } from '../core/markdown-tags.mts';
 import { findCodeFences } from '../core/code-fence.mts';
+import { looksLikeMarkdown } from '../core/markdown-paste.mts';
 import { UpcastWriter } from '@ckeditor/ckeditor5-engine/dist/index.js';
 
-// Plain text with a ``` line (a drafted reply with commands) is pasted as Markdown, so its code blocks stay code blocks.
-function PasteCodeFence(editor) {
+// Elements that only wrap text, as in the HTML some apps put on the clipboard next to (or instead of) plain text.
+const PLAIN_HTML = new Set([ 'span', 'br', 'p', 'div' ]);
+// Inline styles that format text: bold, italic, underline, strike-through.
+const FORMAT_STYLE = /font-weight\s*:\s*(bold|[6-9]00)|font-style\s*:\s*(italic|oblique)|text-decoration[\w-]*\s*:[^;]*(underline|line-through)/i;
+
+// Formatting, but not the styles a code editor gives the source it copies (inside a white-space: pre block).
+const isFormatting = (element) => !PLAIN_HTML.has(element.localName) || (FORMAT_STYLE.test(element.getAttribute('style') ?? '')
+  && !/white-space\s*:\s*pre\s*(;|$)/i.test(element.closest('[style*="white-space"]')?.getAttribute('style') ?? ''));
+
+// The text of clipboard HTML that only wraps plain text, one line per block; null when it holds any formatting.
+function plainHtmlText(html) {
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  const elements = Array.from(body.querySelectorAll(':not(meta)'));
+  if (elements.some(isFormatting)) return null;
+  body.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+  // Innermost first, so a block that already ends a line does not add an empty one.
+  elements.reverse().forEach((element) => {
+    if ([ 'p', 'div' ].includes(element.localName) && !element.textContent.endsWith('\n')) element.after('\n');
+  });
+
+  return body.textContent.replace(/\u00a0/g, ' ');
+}
+
+// Pasted text written in Markdown (a drafted reply with **bold**, `code`, links or ``` blocks) is read as Markdown, so
+// the reply keeps that formatting instead of saving the characters escaped (CF-450, CF-550). Formatted HTML is pasted
+// as HTML, and Ctrl+Shift+V pastes the text as it is.
+function PasteMarkdown(editor) {
+  let asText = false;
+  editor.editing.view.document.on('keydown', (evt, data) => {
+    asText = (data.ctrlKey || data.metaKey) && data.shiftKey && data.keyCode === 86;
+  }, { priority: 'highest' });
+
   editor.plugins.get('ClipboardPipeline').on('inputTransformation', (evt, data) => {
-    const text = data.dataTransfer.getData('text/plain');
-    if (/^[ \t]*```/m.test(text) && !editor.model.document.selection.anchor.parent.is('element', 'codeBlock')) {
+    const literal = asText;
+    asText = false;
+    // Content copied from an editor is already formatted; a paste inside a code block stays code.
+    if (literal || data.sourceEditorId || editor.model.document.selection.anchor.parent.is('element', 'codeBlock')) return;
+
+    let text = data.dataTransfer.getData('text/plain');
+    const html = data.dataTransfer.getData('text/html');
+    // The editor pastes the HTML when there is any: only HTML that wraps plain text is read for Markdown (a ``` line in
+    // the plain text gives code blocks either way).
+    if (html && !/^[ \t]*```/m.test(text)) {
+      const htmlText = plainHtmlText(html);
+      text = htmlText === null ? '' : text || htmlText;
+    }
+
+    if (looksLikeMarkdown(text)) {
       const content = editor.data.processor.toView(escapeTags(text));
       // An empty paragraph at either end keeps a code block from merging with the text around the caret.
       const writer = new UpcastWriter(editor.editing.view.document);
@@ -75,7 +119,7 @@ function PasteCodeFence(editor) {
 }
 
 // ClientFence (CF-473): paragraphs between ``` lines become a code block however they arrived (a phone keyboard or a paste
-// without plain text never reaches PasteCodeFence).
+// of formatted HTML never reaches PasteMarkdown).
 function CodeFenceParagraphs(editor) {
   // null for a paragraph holding anything but text (an image): it ends the run, so nothing in it is dropped.
   const textOf = (block) => {
@@ -145,7 +189,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     Markdown,
     Paragraph,
     PasteFromOffice,
-    PasteCodeFence,
+    PasteMarkdown,
     SourceEditing,
     Strikethrough,
     Table,
