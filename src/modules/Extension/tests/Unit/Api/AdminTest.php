@@ -20,20 +20,45 @@ test('getDi returns the dependency injection container', function (): void {
     expect($getDi)->toBe($di);
 });
 
-test('activate activates an extension', function (): void {
+test('activate offers the module landing page only with access and any declared view permission', function (bool $moduleAccess, ?bool $viewAccess, bool $redirect): void {
     $api = apiEndpoint(new ClientFence\Mod\Extension\Api\Admin());
-    $serviceMock = Mockery::mock(ClientFence\Mod\Extension\Service::class)->makePartial();
-    $serviceMock->shouldAllowMockingProtectedMethods();
-    $serviceMock->shouldReceive('activateExistingExtension')
-        ->atLeast()
-        ->once()
-        ->andReturn([]);
+    $staff = new Model_Admin();
+    $api->setIdentity($staff);
+    $staffService = $api->getDi()['mod_service']('Staff');
+    $staffService->shouldReceive('hasPermission')->once()->with($staff, 'massmailer')->andReturn($moduleAccess);
+    $staffService->shouldReceive('hasPermission')->with($staff, 'massmailer', 'view')
+        ->times($moduleAccess && $viewAccess !== null ? 1 : 0)->andReturn($viewAccess ?? false);
 
-    $api->setService($serviceMock);
+    $data = ['type' => 'mod', 'id' => 'massmailer'];
+    $result = $data + ['redirect' => true, 'has_settings' => false];
+    $service = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $service->shouldReceive('activateExistingExtension')->once()->with($data)->andReturn($result);
+    $service->shouldReceive('getSpecificModulePermissions')->with('massmailer')
+        ->times($moduleAccess ? 1 : 0)->andReturn($viewAccess === null ? [] : ['view' => []]);
+    $api->setService($service);
 
-    $result = $api->activate([]);
-    expect($result)->toBeArray();
-});
+    expect($api->activate($data))->toBe(array_replace($result, ['redirect' => $redirect]));
+})->with([
+    'no module access' => [false, null, false],
+    'module access without view' => [true, false, false],
+    'module access with view' => [true, true, true],
+    'module without a view permission' => [true, null, true],
+]);
+
+test('activate offers module settings only if staff can manage the activated module', function (bool $canManage): void {
+    $api = apiEndpoint(new ClientFence\Mod\Extension\Api\Admin());
+    $data = ['type' => 'mod', 'id' => 'example'];
+    $result = $data + ['redirect' => false, 'has_settings' => true];
+    $service = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $service->shouldReceive('activateExistingExtension')->once()->with($data)->ordered()->andReturn($result);
+    $permission = $service->shouldReceive('hasManagePermission')->once()->with('example')->ordered();
+    if (!$canManage) {
+        $permission->andThrow(new ClientFence\InformationException('You do not have permission to perform this action', [], 403));
+    }
+    $api->setService($service);
+
+    expect($api->activate($data))->toBe(array_replace($result, ['has_settings' => $canManage]));
+})->with(['can manage settings' => [true], 'cannot manage settings' => [false]]);
 
 test('configGet gets extension config', function (): void {
     $api = apiEndpoint(new ClientFence\Mod\Extension\Api\Admin());

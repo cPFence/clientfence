@@ -167,8 +167,28 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('extension', 'manage_extensions');
 
         $service = $this->getService();
+        $result = $service->activateExistingExtension($data);
 
-        return $service->activateExistingExtension($data);
+        // ClientFence core patch: offer only activation destinations the staff member can open.
+        if ($result['type'] === Extension::TYPE_MOD) {
+            $module = $result['id'];
+            if ($result['redirect']) {
+                $staff = $this->getDi()['mod_service']('Staff');
+                $result['redirect'] = $staff->hasPermission($this->getIdentity(), $module)
+                    && (!isset($service->getSpecificModulePermissions($module)['view'])
+                        || $staff->hasPermission($this->getIdentity(), $module, 'view'));
+            }
+
+            if ($result['has_settings']) {
+                try {
+                    $service->hasManagePermission($module);
+                } catch (\ClientFence\InformationException) {
+                    $result['has_settings'] = false;
+                }
+            }
+        }
+
+        return $result;
     }
 
     /**
