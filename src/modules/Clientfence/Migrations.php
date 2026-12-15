@@ -65,6 +65,7 @@ final class Migrations
         38 => 'm38TransactionClient',
         39 => 'm39ClientUserOwnClient',
         40 => 'm40IncomeWhenReceived',
+        41 => 'm41BalanceReferenceLength',
     ];
 
     public static function latest(): int
@@ -682,6 +683,20 @@ final class Migrations
                 continue;
             }
             $di['mod_service']('Invoice')->countIncome($invoice, $rate);
+        }
+    }
+
+    private static function m41BalanceReferenceLength(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        // SQLite does not enforce VARCHAR lengths.
+        if (!$db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
+            return;
+        }
+
+        $length = $db->createSchemaManager()->listTableColumns('client_balance')['rel_id']->getLength();
+        if ($length !== null && $length < 255) {
+            $db->executeStatement('ALTER TABLE `client_balance` MODIFY COLUMN `rel_id` varchar(255) DEFAULT NULL');
         }
     }
 }

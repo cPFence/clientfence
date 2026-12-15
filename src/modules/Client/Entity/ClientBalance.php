@@ -33,7 +33,8 @@ class ClientBalance
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
     private ?string $type = null;
 
-    #[ORM\Column(name: 'rel_id', type: Types::STRING, length: 20, nullable: true)]
+    // ClientFence core patch: preserve full payment provider references.
+    #[ORM\Column(name: 'rel_id', type: Types::STRING, length: 255, nullable: true)]
     private ?string $relId = null;
 
     #[ORM\Column(name: 'invoice_item_id', type: Types::BIGINT, nullable: true)]

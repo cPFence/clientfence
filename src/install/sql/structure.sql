@@ -322,7 +322,8 @@ CREATE TABLE `client_balance` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `client_id` bigint(20) DEFAULT NULL,
   `type` varchar(100) DEFAULT NULL,
-  `rel_id` varchar(20) DEFAULT NULL,
+  -- ClientFence core patch: preserve full payment provider references.
+  `rel_id` varchar(255) DEFAULT NULL,
   `invoice_item_id` bigint(20) DEFAULT NULL,
   `amount` decimal(18,2) DEFAULT '0.00',
   `description` mediumtext,

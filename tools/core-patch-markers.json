@@ -12897,7 +12897,15 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','40'"
+        "done": "(33,'clientfence_patch','41'"
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "-- ClientFence core patch: preserve full payment provider references.\n  `rel_id` varchar(255) DEFAULT NULL,"
+    },
+    {
+        "file": "modules/Client/Entity/ClientBalance.php",
+        "done": "#[ORM\\Column(name: 'rel_id', type: Types::STRING, length: 255, nullable: true)]"
     },
     {
         "file": "install/sql/structure.sql",

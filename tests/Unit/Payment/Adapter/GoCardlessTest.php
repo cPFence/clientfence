@@ -279,6 +279,70 @@ test('a confirmed payment read back from GoCardless pays its invoice once', func
     expect($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 42'))->toBe('No action needed.');
 });
 
+test('processing a failed webhook again settles a collected payment with a long reference once', function (bool $alreadyCredited): void {
+    $paymentId = 'PM0123456789ABCDEFGHIJKLMN';
+    $world = gcWorld(['GET /payments/' . $paymentId => gcPayment('confirmed', ['id' => $paymentId])]);
+    // The failed settlement marked the collection Completed but left its transaction received.
+    gcPending($world->db);
+    $world->db->update('`transaction`', ['txn_id' => $paymentId, 'txn_status' => 'Completed'], ['id' => 40]);
+    $world->db->insert('`transaction`', ['id' => 41, 'gateway_id' => 3, 'status' => 'error', 'error' => 'Settlement failed', 'error_code' => 1406]);
+    $credit = ['client_id' => 7, 'type' => 'GoCardless', 'rel_id' => $paymentId, 'amount' => 12.5];
+    if ($alreadyCredited) {
+        $world->db->insert('client_balance', $credit);
+        $world->db->update('invoice', ['status' => 'paid'], ['id' => 5]);
+    }
+    $world->services->shouldReceive('validatePaymentAmount')->once()->with(12.5, 12.5, Mockery::type(Model_Invoice::class));
+    $world->services->allows('isInvoiceTypeDeposit')->andReturn(false);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->times($alreadyCredited ? 0 : 1)
+        ->with(Mockery::subset(['id' => 7, 'type' => 'GoCardless', 'rel_id' => $paymentId, 'amount' => 12.5]))
+        ->andReturnUsing(fn (): bool => $world->db->insert('client_balance', $credit) === 1);
+    $api->shouldReceive('invoice_pay_with_credits')->once()->with(['id' => 5]);
+    $webhook = gcWebhook([['resource_type' => 'payments', 'action' => 'confirmed', 'links' => ['payment' => $paymentId]]]);
+
+    $world->adapter->processTransaction($api, 41, $webhook, 3);
+    expect($world->db->fetchAssociative('SELECT status, txn_status FROM `transaction` WHERE id = 40'))->toBe(['status' => 'processed', 'txn_status' => 'Completed'])
+        ->and($world->db->fetchAssociative('SELECT status, error, error_code FROM `transaction` WHERE id = 41'))->toBe(['status' => 'processed', 'error' => null, 'error_code' => null]);
+
+    $world->adapter->processTransaction($api, 41, $webhook, 3);
+    expect($world->db->fetchAllAssociative('SELECT client_id, type, rel_id, amount FROM client_balance'))->toBe([$credit])
+        ->and(array_column($world->calls, 0))->toBe(['GET /payments/' . $paymentId, 'GET /payments/' . $paymentId]);
+})->with(['before ledger credit' => [false], 'after ledger credit' => [true]]);
+
+test('a collected payment that failed to settle is left for reconciliation if staff marked the invoice paid', function (?string $manualReference): void {
+    $paymentId = 'PM0123456789ABCDEFGHIJKLMN';
+    $lookup = 0;
+    $world = gcWorld(['GET /payments/' . $paymentId => function () use (&$lookup, $paymentId): array {
+        return match ($lookup++) {
+            0 => [503, ['error' => ['message' => 'Service unavailable']]],
+            1 => gcPayment('submitted', ['id' => $paymentId]),
+            default => gcPayment('paid_out', ['id' => $paymentId]),
+        };
+    }]);
+    gcPending($world->db);
+    $world->db->update('`transaction`', ['txn_id' => $paymentId, 'txn_status' => 'Completed'], ['id' => 40]);
+    $world->db->insert('`transaction`', ['id' => 41, 'gateway_id' => 3, 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 42, 'gateway_id' => 3, 'invoice_id' => 5, 'status' => 'processed', 'txn_id' => $manualReference]);
+    $world->db->update('invoice', ['status' => 'paid'], ['id' => 5]);
+    $api = Mockery::mock();
+    $api->shouldNotReceive('client_balance_add_funds', 'invoice_pay_with_credits');
+    $webhook = gcWebhook([['resource_type' => 'payments', 'action' => 'paid_out', 'links' => ['payment' => $paymentId]]]);
+    $original = ['source' => 'saved_card', 'get' => ['gocardless_payment' => $paymentId]];
+
+    foreach ([43, 44] as $webhookId) {
+        $world->db->insert('`transaction`', ['id' => $webhookId, 'gateway_id' => 3, 'status' => 'received']);
+        $world->adapter->processTransaction($api, $webhookId, $webhook, 3);
+        expect($world->db->fetchOne('SELECT txn_status FROM `transaction` WHERE id = 40'))->toBe('Completed');
+    }
+
+    expect(fn () => $world->adapter->processTransaction($api, 41, $webhook, 3))->toThrow(Payment_Exception::class, 'Credit can only be applied to an unpaid invoice.')
+        ->and(fn () => $world->adapter->processTransaction($api, 40, $original, 3))->toThrow(Payment_Exception::class, 'Credit can only be applied to an unpaid invoice.');
+
+    expect($world->db->fetchFirstColumn("SELECT id FROM `transaction` WHERE invoice_id = 5 AND status = 'processed'"))->toBe([42])
+        ->and($world->db->fetchAllAssociative('SELECT * FROM client_balance'))->toBe([])
+        ->and(array_column($world->calls, 0))->toBe(array_fill(0, 4, 'GET /payments/' . $paymentId));
+})->with(['with the GoCardless reference' => ['PM0123456789ABCDEFGHIJKLMN'], 'without a reference' => [null]]);
+
 test('a failed automatic payment ends the wait and emails the client, as a failed try', function (): void {
     $world = gcWorld(['GET /payments/PM123' => gcPayment('failed')]);
     gcPending($world->db);

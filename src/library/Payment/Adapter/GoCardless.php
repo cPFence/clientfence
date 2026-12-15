@@ -269,7 +269,7 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
                 default => null,
             };
         }
-        $this->di['dbal']->update('`transaction`', ['type' => 'gocardless_webhook', 'status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'note' => implode(' ', array_filter($notes)) ?: 'No action needed.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+        $this->di['dbal']->update('`transaction`', ['type' => 'gocardless_webhook', 'status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'error_code' => null, 'note' => implode(' ', array_filter($notes)) ?: 'No action needed.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
     }
 
     /** A webhook event of a payment: settles the payment waiting here, or takes back a recorded one that failed late or was charged back. */
@@ -279,7 +279,8 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
             return null;
         }
         $db = $this->di['dbal'];
-        $pending = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = 'processing' ORDER BY id LIMIT 1", [$paymentId, $this->gatewayId(), Model_Transaction::STATUS_RECEIVED]);
+        // A failed settlement can leave the collection marked Completed while the transaction is still received.
+        $pending = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND (txn_status = 'processing' OR (type = 'gocardless' AND txn_status = 'Completed')) ORDER BY id LIMIT 1", [$paymentId, $this->gatewayId(), Model_Transaction::STATUS_RECEIVED]);
         if ($pending !== false) {
             $this->recordPayment($api_admin, (int) $pending, $paymentId);
 
@@ -344,8 +345,7 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         $payment = $reply['payments'] ?? [];
         if (($payment['id'] ?? '') !== $paymentId && isset($reply['http']) && ($reply['http'] === 0 || $reply['http'] === 429 || $reply['http'] >= 500)) {
             // GoCardless did not answer: the payment waits as pending (no second payment starts) until its webhook settles it.
-            // Only a row still waiting: a paid or failed one keeps its result, so a later webhook cannot act on it twice.
-            ClientFence\Tools::withLock($this->di, 'cf:gocardless-payment:' . $paymentId, fn () => $this->di['dbal']->executeStatement("UPDATE `transaction` SET txn_id = ?, type = 'gocardless', txn_status = 'processing', status = ?, error = ?, updated_at = ? WHERE id = ? AND status = ?", [$paymentId, Model_Transaction::STATUS_RECEIVED, 'GoCardless did not answer when payment ' . $paymentId . ' was read back: its webhook settles it.', date('Y-m-d H:i:s'), $id, Model_Transaction::STATUS_RECEIVED]));
+            $this->markPaymentPending($id, $paymentId, ['error' => 'GoCardless did not answer when payment ' . $paymentId . ' was read back: its webhook settles it.']);
 
             return;
         }
@@ -364,8 +364,7 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         $row = ['invoice_id' => $invoice->id, 'txn_id' => $paymentId, 'type' => 'gocardless', 'amount' => $amount, 'currency' => $currency, 'updated_at' => date('Y-m-d H:i:s')];
         if (in_array($status, self::PENDING, true)) {
             // As WHMCS's "Payment Pending": no other charge or reminder until GoCardless collects it (its webhook).
-            // Under the payment's lock and only on a row still waiting: a stale answer never turns a payment being recorded back into a pending one.
-            ClientFence\Tools::withLock($this->di, 'cf:gocardless-payment:' . $paymentId, fn () => $db->update('`transaction`', $row + ['txn_status' => 'processing', 'status' => Model_Transaction::STATUS_RECEIVED, 'error' => 'GoCardless is collecting the payment: ' . $status], ['id' => $id, 'status' => Model_Transaction::STATUS_RECEIVED]));
+            $this->markPaymentPending($id, $paymentId, $row + ['error' => 'GoCardless is collecting the payment: ' . $status]);
 
             return;
         }
@@ -388,6 +387,17 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         ClientFence\Tools::withLock($this->di, 'cf:gocardless-payment:' . $paymentId, fn () => $this->applyPayment($api_admin, $id, $paymentId, $invoice, $amount, $currency, $row));
     }
 
+    private function markPaymentPending(int $id, string $paymentId, array $row): void
+    {
+        $db = $this->di['dbal'];
+        ClientFence\Tools::withLock($this->di, 'cf:gocardless-payment:' . $paymentId, static function () use ($db, $id, $paymentId, $row): void {
+            // Preserve a collection whose settlement was interrupted, even if the latest lookup cannot confirm it.
+            if ($db->fetchOne('SELECT txn_status FROM `transaction` WHERE id = ?', [$id]) !== 'Completed') {
+                $db->update('`transaction`', $row + ['txn_id' => $paymentId, 'type' => 'gocardless', 'txn_status' => 'processing', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id, 'status' => Model_Transaction::STATUS_RECEIVED]);
+            }
+        });
+    }
+
     /** Applies a collected payment to its invoice once. */
     private function applyPayment($api_admin, int $id, string $paymentId, Model_Invoice $invoice, float $amount, string $currency, array $row): void
     {
@@ -404,12 +414,21 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         if ($currency !== strtoupper((string) $invoice->currency)) {
             throw new Payment_Exception('GoCardless payment :id is in :currency, the invoice in :invoice', [':id' => $paymentId, ':currency' => $currency, ':invoice' => $invoice->currency]);
         }
+        $credited = \ClientFence\Mod\Client\Service::hasGatewayCredit($db, 'GoCardless', $paymentId);
+        // Staff may have recorded the payment manually after its first settlement failed.
+        if (!$credited && $db->fetchOne(
+            "SELECT 1 FROM `transaction` t JOIN invoice i ON i.id = t.invoice_id
+             WHERE t.id = ? AND t.txn_id = ? AND t.type = 'gocardless' AND t.txn_status = 'Completed' AND i.id = ? AND i.status IN (?, ?)",
+            [$id, $paymentId, $invoice->id, Model_Invoice::STATUS_PAID, Model_Invoice::STATUS_REFUNDED]
+        ) !== false) {
+            throw new Payment_Exception('Credit can only be applied to an unpaid invoice.');
+        }
         $service = $this->di['mod_service']('Invoice');
         $service->validatePaymentAmount($amount, $service->getBalanceDue($invoice), $invoice);
         $db->update('`transaction`', $row + ['txn_status' => 'Completed'], ['id' => $id]);
         // As PayPal: the payment goes to the client's credit, which then pays the invoice.
         // A retry after a try that failed once the payment was credited.
-        if (!\ClientFence\Mod\Client\Service::hasGatewayCredit($this->di['dbal'], 'GoCardless', $paymentId)) {
+        if (!$credited) {
             $api_admin->client_balance_add_funds(['id' => $invoice->client_id, 'amount' => $amount, 'description' => 'GoCardless payment ' . $paymentId, 'type' => 'GoCardless', 'rel_id' => $paymentId]);
         }
         if ($service->isInvoiceTypeDeposit($invoice)) {
