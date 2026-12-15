@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.69-beta.2 (2026-12-15)
+
+Enhance migrations now generate fewer false alerts, and pasted Markdown keeps its formatting in support replies. [Enhance guide](https://clientfence.com/docs/hosting-and-domains/enhance-servers/#check-services-that-need-attention)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.24 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Fixed
+
+- **Enhance status checks.** Daily checks skip services until they’re linked to an Enhance subscription. Linked services are still checked, even on servers closed to new orders. ([#150](https://github.com/cPFence/clientfence/issues/150))
+- **Support replies.** Pasting Markdown now preserves bold text, inline code, links and fenced code blocks. Use **Ctrl+Shift+V** to keep the Markdown characters visible.
+
+### Check after updating
+
+- **Enhance migrations.** The next daily check dismisses old “could not be linked” alerts for services still awaiting a link. To start monitoring a service, save its **Organization ID** and **Subscription ID**.
+
 ## 1.0.69-beta.1 (2026-12-15)
 
 Show a dashboard banner to guests only and help clients tell which domain each order covers in invoice emails. [Showcase guide](https://clientfence.com/docs/getting-started/client-theme/#show-a-banner-to-guests-only)
