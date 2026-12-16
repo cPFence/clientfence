@@ -37,8 +37,9 @@
 <div class="card-body border-top">
     <form method="post" action="{{ 'serviceapikey/update_ips'|api_url }}" {{ fb_api_form({message: 'Saved'|trans}) }}>
         <h3 class="card-title mb-1">{{ 'Allowed IPs'|trans }}</h3>
-        <p class="text-secondary">{{ 'One IP address or CIDR range per line, at most 20. A check from any other IP answers as invalid. Leave empty to allow all IPs.'|trans }}</p>
-        <textarea class="form-control font-monospace" name="allowed_ips" rows="4" dir="ltr" placeholder="203.0.113.10&#10;2001:db8::/32" aria-label="{{ 'Allowed IPs'|trans }}">{{ service.allowed_ips|join("\n") }}</textarea>
+        {# ClientFence core patch (CF-560): with a server limit an empty list allows nothing, so the "allow all" hint is not shown. #}
+        <p class="text-secondary">{{ service.seats.ip_seats|default(null) ? 'One IP address per line, no ranges.'|trans : 'One IP address or CIDR range per line, at most 20. A check from any other IP answers as invalid. Leave empty to allow all IPs.'|trans }}</p>
+        <textarea class="form-control font-monospace" name="allowed_ips" rows="4" dir="ltr" placeholder="{{ service.seats.ip_seats|default(null) ? '203.0.113.10' : "203.0.113.10\n2001:db8::/32" }}" aria-label="{{ 'Allowed IPs'|trans }}">{{ service.allowed_ips|join("\n") }}</textarea>
         <input type="hidden" name="order_id" value="{{ order.id }}">
         <div class="d-flex justify-content-end mt-3">
             <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>

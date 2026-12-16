@@ -243,7 +243,7 @@ class Service implements InjectionAwareInterface
     /**
      * ClientFence core patch: with "Servers (IP addresses)" on the product (IpSeats), the list holds
      * single IP addresses, staff may set more than 20 (or than the limit), and clients add and remove
-     * one at a time (ip_add, ip_remove) instead.
+     * one at a time (ip_add, ip_remove) instead. With a limit, an empty list requires binding (CF-560).
      */
     public function setAllowedIps(ServiceApiKey $model, mixed $input, bool $staff = false): bool
     {
@@ -264,6 +264,9 @@ class Service implements InjectionAwareInterface
         }
 
         $ips = array_values(array_unique($ips));
+        if ($seats->limited() && $ips === [] && !$seats->bind) {
+            throw new \ClientFence\InformationException('With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check.');
+        }
         if (count($ips) > 20 && !$seats->limited()) {
             throw new \ClientFence\InformationException('You can add at most 20 IP addresses or ranges.');
         }

@@ -500,3 +500,18 @@ test('staff cannot set the servers of a key that holds IP ranges, and an order f
 
     expect(json_decode((string) $created->getConfig(), true))->toBe(['length' => '16']);
 });
+
+test('staff can clear the allowed IPs of a limited key only with bind on first check', function (): void {
+    [$service, $entity] = apiKeyService(config: [ClientFence\IpSeats::OWN => 1], product: ['ip_bind' => '0']);
+    $entity->setAllowedIps(['198.51.100.1']);
+
+    expect(fn (): bool => $service->setAllowedIps($entity, '', true))
+        ->toThrow(ClientFence\InformationException::class, 'With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check.')
+        ->and($entity->getAllowedIps())->toBe(['198.51.100.1']);
+
+    [$service, $entity] = apiKeyService(config: [ClientFence\IpSeats::OWN => 1], product: ['ip_bind' => '1']);
+    $entity->setAllowedIps(['198.51.100.1']);
+
+    expect($service->setAllowedIps($entity, '', true))->toBeTrue()
+        ->and($entity->getAllowedIps())->toBe([]);
+});
