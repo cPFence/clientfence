@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.69-beta.4 (2026-12-16)
+
+Staff can give one licence or API key order its own number of servers. [Client IP limits guide](https://clientfence.com/docs/products-and-orders/client-ip-limits/#a-different-number-for-one-order)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.24 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added
+
+- **Client IP limits.** Staff can set **Servers for this order** in an order's **Client IP Addresses** section. It replaces the product's server limit for that order only, for example when a client has bought extra servers. Leave it empty to use the product's limit.
+
+### Check after updating
+
+- **Extra servers.** If a client bought more servers than their product allows, set **Servers for this order** on that order.
+
 ## 1.0.69-beta.3 (2026-12-15)
 
 ClientFence now records longer gateway payment IDs. Staff can retry a failed GoCardless confirmation from [Transactions](https://clientfence.com/docs/clients-and-billing/transactions/).
