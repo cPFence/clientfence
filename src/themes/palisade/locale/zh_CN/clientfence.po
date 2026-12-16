@@ -36656,3 +36656,32 @@ msgstr "留空则使用产品上设置的服务器限制（:count）。"
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "服务器数量必须是 1 到 100000 之间的整数。留空则使用产品上设置的服务器限制。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "请按标志、标签和值的顺序输入 CAA 记录值，例如 0 issue \"letsencrypt.org\"。"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "请输入 0 到 65535 之间的 SRV 优先级。"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "请按权重、端口和目标的顺序输入 SRV 记录值，例如 5 5060 sip.example.com。"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "对于 _sip._tcp 之类的服务，请填写权重、端口和目标主机。先尝试优先级数值较小的目标。"
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "每行填写一个 IP 地址，不能填写地址范围。"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "标志、标签和值决定哪些证书颁发机构可以为此名称颁发证书。"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "设有服务器数量限制时，空列表会拒绝所有检查。请至少保留一个 IP 地址，或开启“首次检查时绑定”。"

@@ -40885,3 +40885,32 @@ msgstr "ಉತ್ಪನ್ನದಲ್ಲಿ ಹೊಂದಿಸಿರುವ ಸ�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "ಸರ್ವರ್‌ಗಳ ಸಂಖ್ಯೆ 1 ರಿಂದ 100000 ರವರೆಗಿನ ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು. ಉತ್ಪನ್ನದಲ್ಲಿ ಹೊಂದಿಸಿರುವ ಸರ್ವರ್ ಮಿತಿಯನ್ನು ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "CAA ಮೌಲ್ಯವನ್ನು ಫ್ಲ್ಯಾಗ್‌ಗಳು, ಟ್ಯಾಗ್ ಮತ್ತು ಮೌಲ್ಯ ಎಂಬ ಕ್ರಮದಲ್ಲಿ ನಮೂದಿಸಿ. ಉದಾಹರಣೆಗೆ, 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "0 ಮತ್ತು 65535 ರ ನಡುವೆ SRV ಆದ್ಯತೆಯನ್ನು ನಮೂದಿಸಿ."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "SRV ಮೌಲ್ಯವನ್ನು ತೂಕ, ಪೋರ್ಟ್ ಮತ್ತು ಗುರಿ ಎಂಬ ಕ್ರಮದಲ್ಲಿ ನಮೂದಿಸಿ. ಉದಾಹರಣೆಗೆ, 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "_sip._tcp ನಂತಹ ಸೇವೆಗೆ ತೂಕ, ಪೋರ್ಟ್ ಮತ್ತು ಗುರಿ ಹೋಸ್ಟ್ ಅನ್ನು ನಮೂದಿಸಿ. ಕಡಿಮೆ ಆದ್ಯತಾ ಸಂಖ್ಯೆ ಇರುವ ಹೋಸ್ಟ್ ಅನ್ನು ಮೊದಲು ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತದೆ."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು IP ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಶ್ರೇಣಿಗಳಿಗೆ ಅವಕಾಶವಿಲ್ಲ."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "ಈ ಹೆಸರಿಗೆ ಯಾವ ಪ್ರಮಾಣಪತ್ರ ಪ್ರಾಧಿಕಾರಗಳು ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ನೀಡಬಹುದು ಎಂಬುದನ್ನು ಫ್ಲ್ಯಾಗ್‌ಗಳು, ಟ್ಯಾಗ್ ಮತ್ತು ಮೌಲ್ಯ ನಿರ್ಧರಿಸುತ್ತವೆ."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "ಸರ್ವರ್ ಮಿತಿ ಇದ್ದಾಗ ಪಟ್ಟಿ ಖಾಲಿಯಾಗಿದ್ದರೆ, ಎಲ್ಲ ಪರಿಶೀಲನೆಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗುತ್ತದೆ. ಕನಿಷ್ಠ ಒಂದು IP ವಿಳಾಸವನ್ನು ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿಸಿ ಅಥವಾ «ಮೊದಲ ಪರಿಶೀಲನೆಯಲ್ಲಿ ಬಂಧಿಸಿ» ಆಯ್ಕೆಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ."

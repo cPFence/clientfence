@@ -36259,3 +36259,32 @@ msgstr "Lascia vuoto per usare il limite di server impostato sul prodotto (:coun
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Il numero di server deve essere un numero intero da 1 a 100000. Lascia vuoto per usare il limite di server impostato sul prodotto."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Inserisci il valore CAA nell’ordine flag, tag e valore, ad esempio 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Inserisci una priorità SRV tra 0 e 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Inserisci il valore SRV nell’ordine peso, porta e destinazione, ad esempio 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Per un servizio come _sip._tcp, indica peso, porta e host di destinazione. Si prova prima a contattare gli host dei record con il numero di priorità più basso."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Un indirizzo IP per riga, senza intervalli."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flag, tag e valore indicano quali autorità di certificazione possono emettere certificati per questo nome."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Con un limite di server, un elenco vuoto fa rifiutare ogni controllo. Mantieni almeno un indirizzo IP nell’elenco o attiva «Associa al primo controllo»."

@@ -36466,3 +36466,32 @@ msgstr "Déjelo vacío para usar el límite de servidores definido en el product
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "El número de servidores debe ser un número entero de 1 a 100000. Déjelo vacío para usar el límite de servidores definido en el producto."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Introduzca los indicadores, la etiqueta y el valor del registro CAA, en ese orden. Por ejemplo, 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Introduzca una prioridad SRV entre 0 y 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Introduzca el peso, el puerto y el destino del registro SRV, en ese orden. Por ejemplo, 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Para un servicio como _sip._tcp, indique el peso, el puerto y el host de destino. Se prueba primero el host con el número de prioridad más bajo."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Una dirección IP por línea, sin rangos."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Los indicadores, la etiqueta y el valor determinan qué autoridades de certificación pueden emitir certificados para este nombre."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Si hay un límite de servidores y la lista está vacía, se rechazan todas las comprobaciones. Mantenga al menos una dirección IP o active «Vincular en la primera comprobación»."

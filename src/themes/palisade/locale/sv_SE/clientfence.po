@@ -40885,3 +40885,32 @@ msgstr "Lämna tomt för att använda den servergräns som är inställd på pro
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Antalet servrar måste vara ett heltal från 1 till 100000. Lämna tomt för att använda den servergräns som är inställd på produkten."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Ange flaggor, tagg och värde för CAA-posten, till exempel 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Ange en SRV-prioritet mellan 0 och 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Ange vikt, port och mål för SRV-posten, till exempel 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Ange vikt, port och målvärd för en tjänst som _sip._tcp. En post med lägre prioritetsnummer provas först."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "En IP-adress per rad. Inga intervall."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flaggor, tagg och värde anger vilka certifikatutfärdare som får utfärda certifikat för det här namnet."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Med en servergräns avvisas alla kontroller om listan är tom. Behåll minst en IP-adress eller slå på ”Bind vid första kontrollen”."

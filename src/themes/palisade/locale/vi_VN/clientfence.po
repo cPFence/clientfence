@@ -37279,3 +37279,32 @@ msgstr "Để trống để dùng giới hạn máy chủ đã đặt trên sả
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Số máy chủ phải là số nguyên từ 1 đến 100000. Để trống để dùng giới hạn máy chủ đã đặt trên sản phẩm."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Nhập giá trị CAA theo thứ tự cờ, thẻ và giá trị, ví dụ 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Hãy nhập độ ưu tiên SRV từ 0 đến 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Nhập giá trị SRV theo thứ tự trọng số, cổng và đích, ví dụ 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Với dịch vụ như _sip._tcp, hãy nhập trọng số, cổng và máy chủ đích. Bản ghi có số ưu tiên thấp hơn được thử trước."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Mỗi dòng một địa chỉ IP. Không nhập dải địa chỉ."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Cờ, thẻ và giá trị xác định những tổ chức chứng thực nào được phép cấp chứng chỉ cho tên này."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Khi có giới hạn máy chủ, nếu danh sách trống thì mọi yêu cầu kiểm tra đều bị từ chối. Hãy giữ ít nhất một địa chỉ IP trong danh sách hoặc bật “Gắn khi kiểm tra lần đầu”."

@@ -40885,3 +40885,32 @@ msgstr "პროდუქტზე დაყენებული სერვ�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "სერვერების რაოდენობა უნდა იყოს მთელი რიცხვი 1-დან 100000-მდე. პროდუქტზე დაყენებული სერვერების ლიმიტის გამოსაყენებლად დატოვეთ ცარიელი."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "შეიყვანეთ CAA ჩანაწერის მნიშვნელობა ამ თანმიმდევრობით: ალმები, ტეგი და მნიშვნელობა. მაგალითად: 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "შეიყვანეთ SRV პრიორიტეტი 0-სა და 65535-ს შორის."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "შეიყვანეთ SRV ჩანაწერის მნიშვნელობა ამ თანმიმდევრობით: წონა, პორტი და სამიზნე. მაგალითად: 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "ისეთი სერვისისთვის, როგორიცაა _sip._tcp, მიუთითეთ წონა, პორტი და სამიზნე ჰოსტი. ჯერ იმ სამიზნეს ცდიან, რომლის პრიორიტეტის რიცხვიც უფრო მცირეა."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "თითო ხაზზე ერთი IP მისამართი, დიაპაზონების გარეშე."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "ალმები, ტეგი და მნიშვნელობა განსაზღვრავს, რომელ სერტიფიკაციის ორგანოებს შეუძლიათ ამ სახელისთვის სერტიფიკატების გაცემა."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "თუ სერვერების ლიმიტი მოქმედებს, ცარიელი სია ყველა შემოწმებას უარყოფს. დატოვეთ სულ მცირე ერთი IP მისამართი ან ჩართეთ პარამეტრი „მიბმა პირველ შემოწმებაზე“."

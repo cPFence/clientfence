@@ -11203,6 +11203,10 @@ msgid "Enter Your Text for Subscription Information"
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr ""
+
+#: src/modules/Servicednshosting/Service.php
 msgid "Enter a Cloudflare API token or an email address and global API key separated by a colon."
 msgstr ""
 
@@ -11380,6 +11384,14 @@ msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
 msgid "Enter an MX priority between 0 and 65535."
+msgstr ""
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr ""
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
 msgstr ""
 
 #: src/themes/palisade/html/mod_client_balance.html.twig
@@ -12720,6 +12732,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "For a partial refund. A refund of the whole invoice always reverses it."
+msgstr ""
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
@@ -20096,6 +20112,10 @@ msgstr ""
 
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_manage.html.twig
 msgid "One IP address per line"
+msgstr ""
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
 msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig src/modules/Product/templates/admin/mod_product_manage.html.twig src/themes/admin_default/html/partial_pricing.html.twig
@@ -35659,6 +35679,10 @@ msgstr ""
 msgid "Whether the client can move this service to another product or billing cycle. Follow Product uses the product's rule and Settings > Orders."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_maintenance_panel.html.twig
 msgid "While it is on, visitors and clients see the maintenance page (or go to the redirect address) and the API answers that the system is undergoing maintenance. The admin area stays open, and signed-in staff still see the client area. System updates turn it on by themselves while they run."
 msgstr ""
@@ -35749,6 +35773,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "With a registrar that reports it, a transfer stays in progress until the registrar completes it: then the client is emailed. A failed transfer goes to Orders > Failed actions. Off: a transfer counts as done once the registrar accepts it."
+msgstr ""
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
 msgstr ""
 
 #: src/modules/Serviceapikey/Service.php

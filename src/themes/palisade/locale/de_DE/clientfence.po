@@ -36678,3 +36678,32 @@ msgstr "Leer lassen, um das am Produkt festgelegte Serverlimit zu verwenden (:co
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Die Anzahl der Server muss eine ganze Zahl von 1 bis 100000 sein. Leer lassen, um das am Produkt festgelegte Serverlimit zu verwenden."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Geben Sie den CAA-Wert in der Reihenfolge Flags, Tag und Wert ein, zum Beispiel 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Geben Sie eine SRV-Priorität zwischen 0 und 65535 ein."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Geben Sie den SRV-Wert in der Reihenfolge Gewichtung, Port und Ziel ein, zum Beispiel 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Geben Sie für einen Dienst wie _sip._tcp Gewichtung, Port und Zielhost ein. Einträge mit einer niedrigeren Prioritätszahl werden zuerst versucht."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Eine IP-Adresse pro Zeile, keine Bereiche."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flags, Tag und Wert legen fest, welche Zertifizierungsstellen Zertifikate für diesen Namen ausstellen dürfen."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Bei einem Serverlimit wird mit einer leeren Liste jede Prüfung abgelehnt. Lassen Sie mindestens eine IP-Adresse in der Liste oder aktivieren Sie „Bei erster Prüfung binden“."

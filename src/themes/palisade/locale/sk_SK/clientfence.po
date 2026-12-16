@@ -40893,3 +40893,32 @@ msgstr "Nechajte prázdne, ak chcete použiť limit serverov nastavený pri prod
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Počet serverov musí byť celé číslo od 1 do 100000. Nechajte prázdne, ak chcete použiť limit serverov nastavený pri produkte."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Zadajte príznaky, značku a hodnotu záznamu CAA, napríklad 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Zadajte prioritu SRV medzi 0 a 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Zadajte váhu, port a cieľ záznamu SRV, napríklad 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Pre službu, ako je _sip._tcp, zadajte váhu, port a cieľového hostiteľa. Ako prvý sa skúsi záznam s nižším číslom priority."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Jedna IP adresa na riadok, bez rozsahov."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Príznaky, značka a hodnota určujú, ktoré certifikačné autority môžu vydávať certifikáty pre tento názov."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Pri limite serverov sa s prázdnym zoznamom zamietne každá kontrola. Ponechajte aspoň jednu IP adresu alebo zapnite možnosť „Viazať pri prvej kontrole“."

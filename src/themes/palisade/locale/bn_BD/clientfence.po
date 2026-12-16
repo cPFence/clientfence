@@ -40885,3 +40885,32 @@ msgstr "প্রোডাক্টে নির্ধারিত সার্�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "সার্ভারের সংখ্যা 1 থেকে 100000 পর্যন্ত একটি পূর্ণসংখ্যা হতে হবে। প্রোডাক্টে নির্ধারিত সার্ভারের সীমা ব্যবহার করতে ফাঁকা রাখুন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "CAA মান লিখতে ক্রমানুসারে ফ্ল্যাগ, ট্যাগ ও মান দিন, যেমন 0 issue \"letsencrypt.org\"।"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "0 থেকে 65535-এর মধ্যে একটি SRV অগ্রাধিকার দিন।"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "SRV মান লিখতে ক্রমানুসারে ওজন, পোর্ট ও লক্ষ্য দিন, যেমন 5 5060 sip.example.com।"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "_sip._tcp-এর মতো কোনো সার্ভিসের জন্য ওজন, পোর্ট ও লক্ষ্য হোস্ট দিন। অগ্রাধিকার সংখ্যা কম হলে সেই রেকর্ডটি আগে চেষ্টা করা হয়।"
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "প্রতি লাইনে একটি IP ঠিকানা দিন। কোনো পরিসর দেবেন না।"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "ফ্ল্যাগ, ট্যাগ ও মান দিয়ে ঠিক করুন কোন সার্টিফিকেট কর্তৃপক্ষ এই নামের জন্য সার্টিফিকেট ইস্যু করতে পারবে।"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "সার্ভারের সীমা থাকলে আর তালিকা খালি হলে সব চেক প্রত্যাখ্যাত হবে। তালিকায় অন্তত একটি IP ঠিকানা রাখুন অথবা ‘প্রথম চেকে যুক্ত করুন’ চালু করুন।"

@@ -37315,3 +37315,32 @@ msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Ο αριθμός διακομιστών πρέπει να είναι ακέραιος αριθμός από 1 έως 100000. Αφήστε το κενό για να χρησιμοποιηθεί το όριο διακομιστών που έχει οριστεί στο προϊόν."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Εισαγάγετε την τιμή CAA με τη σειρά σημαίες, ετικέτα, τιμή, π.χ. 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Εισαγάγετε μια προτεραιότητα SRV μεταξύ 0 και 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Εισαγάγετε την τιμή SRV με τη σειρά βάρος, θύρα, προορισμός, π.χ. 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Για μια υπηρεσία όπως η _sip._tcp, εισαγάγετε το βάρος, τη θύρα και τον διακομιστή προορισμού. Η πρώτη προσπάθεια γίνεται στον προορισμό με τον μικρότερο αριθμό προτεραιότητας."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Μία διεύθυνση IP ανά γραμμή, χωρίς εύρη διευθύνσεων."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Οι σημαίες, η ετικέτα και η τιμή καθορίζουν ποιες αρχές πιστοποίησης μπορούν να εκδίδουν πιστοποιητικά για αυτό το όνομα."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Αν υπάρχει όριο διακομιστών, μια κενή λίστα απορρίπτει κάθε έλεγχο. Διατηρήστε τουλάχιστον μία διεύθυνση IP ή ενεργοποιήστε τη ρύθμιση «Δέσμευση στον πρώτο έλεγχο»."

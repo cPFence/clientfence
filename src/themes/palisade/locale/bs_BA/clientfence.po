@@ -40893,3 +40893,32 @@ msgstr "Ostavite prazno da se koristi ograničenje servera postavljeno na proizv
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Broj servera mora biti cijeli broj od 1 do 100000. Ostavite prazno da se koristi ograničenje servera postavljeno na proizvodu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Unesite vrijednost CAA zapisa redom: zastavice, oznaka i vrijednost, npr. 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Unesite SRV prioritet između 0 i 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Unesite vrijednost SRV zapisa redom: težina, port i odredište, npr. 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Za servis kao što je _sip._tcp unesite težinu, port i odredišni host. Prvo se pokušava s odredištem koje ima manji broj prioriteta."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Jedna IP adresa po redu, bez raspona."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Zastavice, oznaka i vrijednost određuju koja certifikacijska tijela smiju izdavati certifikate za ovaj naziv."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Ako je broj servera ograničen, prazna lista odbija svaku provjeru. Zadržite barem jednu IP adresu ili uključite „Veži pri prvoj provjeri”."

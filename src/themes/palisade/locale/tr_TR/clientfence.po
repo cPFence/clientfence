@@ -34868,3 +34868,32 @@ msgstr "Üründe ayarlanan sunucu sınırını (:count) kullanmak için boş bı
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Sunucu sayısı 1 ile 100000 arasında bir tam sayı olmalıdır. Üründe ayarlanan sunucu sınırını kullanmak için boş bırakın."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "CAA değerini sırasıyla bayraklar, etiket ve değer olarak girin. Örnek: 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "0 ile 65535 arasında bir SRV önceliği girin."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "SRV değerini sırasıyla ağırlık, bağlantı noktası ve hedef olarak girin. Örnek: 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "_sip._tcp gibi bir hizmet için ağırlığı, bağlantı noktasını ve hedef sunucuyu girin. Önce öncelik numarası daha düşük olan hedef denenir."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Her satıra bir IP adresi girin. Adres aralığı girmeyin."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Bayraklar, etiket ve değer, bu ad için hangi sertifika yetkililerinin sertifika düzenleyebileceğini belirler."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Sunucu sınırı varsa boş liste tüm kontrolleri reddeder. En az bir IP adresini listede tutun veya “İlk kontrolde bağla” ayarını açın."

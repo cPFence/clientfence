@@ -37658,3 +37658,32 @@ msgstr "Jätä tyhjäksi, niin käytetään tuotteelle asetettua palvelinrajaa (
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Palvelinten määrän on oltava kokonaisluku väliltä 1–100000. Jätä tyhjäksi, niin käytetään tuotteelle asetettua palvelinrajaa."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Anna CAA-tietueen arvo järjestyksessä liput, tunniste ja arvo, esimerkiksi 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Anna SRV-prioriteetti väliltä 0–65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Anna SRV-tietueen arvo järjestyksessä paino, portti ja kohde, esimerkiksi 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Anna esimerkiksi palvelulle _sip._tcp paino, portti ja kohdeisäntä. Pienimmän prioriteettiluvun kohdetta kokeillaan ensin."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Yksi IP-osoite riviä kohden, ei osoitealueita."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Liput, tunniste ja arvo määrittävät, mitkä varmentajat saavat myöntää varmenteita tälle nimelle."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Jos käytössä on palvelinraja, tyhjä luettelo hylkää kaikki tarkistukset. Säilytä vähintään yksi IP-osoite tai ota käyttöön asetus ”Sido ensimmäisellä tarkistuksella”."

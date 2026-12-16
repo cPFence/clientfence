@@ -40885,3 +40885,32 @@ msgstr "Lad feltet stå tomt for at bruge den servergrænse, der er angivet på 
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Antallet af servere skal være et helt tal fra 1 til 100000. Lad feltet stå tomt for at bruge den servergrænse, der er angivet på produktet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Angiv flag, tag og værdi for CAA-posten, f.eks. 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Angiv en SRV-prioritet mellem 0 og 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Angiv vægt, port og mål for SRV-posten, f.eks. 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Angiv vægt, port og målvært for en tjeneste som _sip._tcp. En post med et lavere prioritetstal prøves først."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Én IP-adresse pr. linje. Ingen intervaller."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flag, tag og værdi angiver, hvilke certifikatudstedere der må udstede certifikater for dette navn."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Med en servergrænse afvises alle kontroller, hvis listen er tom. Behold mindst én IP-adresse, eller slå »Bind ved første kontrol« til."

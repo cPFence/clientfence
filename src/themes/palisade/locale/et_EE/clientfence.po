@@ -40885,3 +40885,32 @@ msgstr "Tootes määratud serverite piirangu kasutamiseks jätke tühjaks (:coun
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Serverite arv peab olema täisarv vahemikus 1 kuni 100000. Tootes määratud serverite piirangu kasutamiseks jätke tühjaks."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Sisestage CAA-kirje lipud, silt ja väärtus, näiteks 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Sisestage SRV prioriteet vahemikus 0 kuni 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Sisestage SRV-kirje kaal, port ja sihtkoht, näiteks 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Teenuse, näiteks _sip._tcp, jaoks sisestage kaal, port ja sihthost. Esmalt proovitakse väiksema prioriteediarvuga kirjet."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Üks IP-aadress rea kohta. Vahemikud pole lubatud."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Lipud, silt ja väärtus määravad, millised sertifitseerimisasutused võivad sellele nimele sertifikaate väljastada."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Serveripiirangu korral lükatakse tühja loendi puhul kõik kontrollid tagasi. Jätke loendisse vähemalt üks IP-aadress või lülitage sisse „Seo esimesel kontrollil“."

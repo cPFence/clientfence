@@ -34936,3 +34936,32 @@ msgstr "เว้นว่างไว้เพื่อใช้ขีดจำ
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "จำนวนเซิร์ฟเวอร์ต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 100000 เว้นว่างไว้เพื่อใช้ขีดจำกัดเซิร์ฟเวอร์ที่ตั้งไว้ในผลิตภัณฑ์"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "ป้อนค่า CAA ตามลำดับ แฟลก แท็ก และค่า เช่น 0 issue \"letsencrypt.org\""
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "ป้อนลำดับความสำคัญ SRV ระหว่าง 0 ถึง 65535"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "ป้อนค่า SRV ตามลำดับ น้ำหนัก พอร์ต และปลายทาง เช่น 5 5060 sip.example.com"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "สำหรับบริการอย่าง _sip._tcp ให้ระบุน้ำหนัก พอร์ต และโฮสต์ปลายทาง ระบบจะลองรายการที่มีตัวเลขลำดับความสำคัญต่ำกว่าก่อน"
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "ป้อนที่อยู่ IP หนึ่งรายการต่อบรรทัด ห้ามระบุเป็นช่วง"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "แฟลก แท็ก และค่ากำหนดว่าหน่วยงานออกใบรับรองใดมีสิทธิ์ออกใบรับรองให้ชื่อนี้"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "เมื่อมีขีดจำกัดเซิร์ฟเวอร์และรายการว่าง ระบบจะปฏิเสธการตรวจสอบทุกครั้ง ให้คงที่อยู่ IP ไว้อย่างน้อยหนึ่งรายการ หรือเปิด “ผูกเมื่อตรวจสอบครั้งแรก”"

@@ -36990,3 +36990,32 @@ msgstr "Nechte prázdné, aby se použil limit serverů nastavený u produktu (:
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Počet serverů musí být celé číslo od 1 do 100000. Nechte prázdné, aby se použil limit serverů nastavený u produktu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Zadejte hodnotu CAA ve formátu příznaky, značka a hodnota, například 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Zadejte prioritu SRV mezi 0 a 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Zadejte hodnotu SRV ve formátu váha, port a cíl, například 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Pro službu jako _sip._tcp zadejte váhu, port a cílového hostitele. Nejprve se zkouší hostitel s nižším číslem priority."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Jedna IP adresa na řádek, bez rozsahů."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Příznaky, značka a hodnota určují, které certifikační autority mohou pro tento název vydávat certifikáty."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Při nastaveném limitu serverů se s prázdným seznamem odmítnou všechny kontroly. Ponechte alespoň jednu IP adresu nebo zapněte volbu „Navázat při první kontrole“."

@@ -36136,3 +36136,32 @@ msgstr "اتركه فارغًا لاستخدام حد السيرفرات الم�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "يجب أن يكون عدد السيرفرات عددًا صحيحًا من 1 إلى 100000. اتركه فارغًا لاستخدام حد السيرفرات المحدد في المنتج."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "أدخل قيمة سجل CAA بالترتيب التالي: الأعلام، ثم الوسم، ثم القيمة. مثال: 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "أدخل أولوية SRV بين 0 و65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "أدخل قيمة سجل SRV بالترتيب التالي: الوزن، ثم المنفذ، ثم الوجهة. مثال: 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "لخدمة مثل _sip._tcp، أدخل الوزن والمنفذ والخادم الهدف. تُجرَّب أولًا الوجهة ذات رقم الأولوية الأقل."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "عنوان IP واحد في كل سطر، دون نطاقات."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "تحدد الأعلام والوسم والقيمة جهات إصدار الشهادات التي يُسمح لها بإصدار شهادات لهذا الاسم."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "عند تحديد حد للسيرفرات، تُرفض جميع عمليات الفحص إذا كانت القائمة فارغة. أبقِ عنوان IP واحدًا على الأقل أو فعّل «الربط عند أول فحص»."

@@ -40885,3 +40885,32 @@ msgstr "La stå tomt for å bruke servergrensen som er satt på produktet (:coun
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Antall servere må være et heltall fra 1 til 100000. La feltet stå tomt for å bruke servergrensen som er satt på produktet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Skriv inn CAA-verdien i rekkefølgen flagg, tagg og verdi, for eksempel 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Skriv inn en SRV-prioritet mellom 0 og 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Skriv inn SRV-verdien i rekkefølgen vekt, port og mål, for eksempel 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Angi vekt, port og målvert for en tjeneste som _sip._tcp. Oppføringer med lavere prioritetstall prøves først."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Én IP-adresse per linje, uten områder."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flagg, tagg og verdi angir hvilke sertifiseringsinstanser som kan utstede sertifikater for dette navnet."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Med en servergrense blir alle kontroller avvist hvis listen er tom. Behold minst én IP-adresse i listen, eller slå på «Bind ved første kontroll»."

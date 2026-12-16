@@ -29813,3 +29813,32 @@ msgstr "Deixe em branco para usar o limite de servidores definido no produto (:c
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "O número de servidores deve ser um número inteiro de 1 a 100000. Deixe em branco para usar o limite de servidores definido no produto."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Informe os sinalizadores, a tag e o valor do registro CAA, por exemplo, 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Informe uma prioridade SRV entre 0 e 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Informe o peso, a porta e o destino do registro SRV, por exemplo, 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Para um serviço como _sip._tcp, informe o peso, a porta e o host de destino. O registro com o menor número de prioridade é tentado primeiro."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Um endereço IP por linha, sem faixas."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Os sinalizadores, a tag e o valor indicam quais autoridades certificadoras podem emitir certificados para este nome."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Com limite de servidores, todas as verificações são recusadas se a lista estiver vazia. Mantenha pelo menos um endereço IP ou ative “Vincular na primeira verificação”."

@@ -40877,3 +40877,32 @@ msgstr "비워 두면 상품에 설정된 서버 한도(:count)가 적용됩니�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "서버 수는 1에서 100000 사이의 정수여야 합니다. 비워 두면 상품에 설정된 서버 한도가 적용됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "CAA 레코드의 플래그, 태그, 값을 입력하세요. 예: 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "0에서 65535 사이의 SRV 우선순위를 입력하세요."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "SRV 레코드의 가중치, 포트, 대상을 입력하세요. 예: 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "_sip._tcp 같은 서비스의 가중치, 포트, 대상 호스트를 입력하세요. 우선순위 숫자가 더 작은 레코드를 먼저 시도합니다."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "한 줄에 IP 주소를 하나씩 입력하세요. 주소 범위는 사용할 수 없습니다."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "플래그, 태그, 값으로 이 이름의 인증서를 발급할 수 있는 인증 기관을 지정합니다."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "서버 제한이 있고 목록이 비어 있으면 모든 확인 요청이 거부됩니다. 목록에 IP 주소를 하나 이상 남겨 두거나 ‘첫 확인 시 연결’을 켜세요."

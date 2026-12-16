@@ -37371,3 +37371,32 @@ msgstr "Kosongkan untuk menggunakan batas server yang diatur pada produk (:count
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Jumlah server harus berupa bilangan bulat dari 1 sampai 100000. Kosongkan untuk menggunakan batas server yang diatur pada produk."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Masukkan flag, tag, dan nilai untuk record CAA, misalnya 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Masukkan prioritas SRV antara 0 dan 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Masukkan bobot, port, dan target untuk record SRV, misalnya 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Untuk layanan seperti _sip._tcp, masukkan bobot, port, dan host target. Record dengan angka prioritas lebih kecil dicoba lebih dahulu."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Satu alamat IP per baris, tanpa rentang."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Flag, tag, dan nilai menentukan otoritas sertifikat mana yang boleh menerbitkan sertifikat untuk nama ini."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Jika ada batas server dan daftar kosong, semua pemeriksaan ditolak. Sisakan minimal satu alamat IP atau aktifkan “Ikat pada pemeriksaan pertama”."

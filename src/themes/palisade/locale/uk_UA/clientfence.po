@@ -37254,3 +37254,32 @@ msgstr "Залиште порожнім, щоб використати лімі�
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr "Кількість серверів має бути цілим числом від 1 до 100000. Залиште порожнім, щоб використати ліміт серверів, заданий для продукту."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter a CAA value as flags, tag and value, such as 0 issue \"letsencrypt.org\"."
+msgstr "Введіть значення CAA у форматі «прапорці, мітка, значення», наприклад 0 issue \"letsencrypt.org\"."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV priority between 0 and 65535."
+msgstr "Введіть пріоритет SRV від 0 до 65535."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com."
+msgstr "Введіть значення SRV у форматі «вага, порт, ціль», наприклад 5 5060 sip.example.com."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr "Для служби на кшталт _sip._tcp вкажіть вагу, порт і цільовий хост. Спочатку виконується спроба з’єднання з хостом із меншим числом пріоритету."
+
+#: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_manage.html.twig
+msgid "One IP address per line, no ranges."
+msgstr "Одна IP-адреса на рядок, без діапазонів."
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Which certificate authorities may issue certificates for this name: flags, tag and value."
+msgstr "Прапорці, мітка та значення визначають, які центри сертифікації можуть видавати сертифікати для цього імені."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
+msgstr "Якщо встановлено ліміт серверів, порожній список призводить до відхилення всіх перевірок. Залиште принаймні одну IP-адресу або ввімкніть параметр «Прив'язати під час першої перевірки»."
