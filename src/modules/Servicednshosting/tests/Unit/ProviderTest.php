@@ -16,6 +16,8 @@ dataset('DNS providers', [
     'Cloudflare' => [Cloudflare::class, ['token' => 'test-token', 'account_id' => 'account-id'], [
         ['POST', 'https://api.cloudflare.com/client/v4/zones', ['name' => 'example.com', 'jump_start' => false, 'account' => ['id' => 'account-id']], 200, ['success' => true, 'result' => ['id' => 'zone-a', 'name_servers' => ['ns.example.org']]]],
         ['POST', 'https://api.cloudflare.com/client/v4/zones/zone-a/dns_records', ['type' => 'MX', 'name' => 'example.com', 'ttl' => 3600, 'content' => 'mx.example.com', 'priority' => 10, 'proxied' => false], 200, ['success' => true, 'result' => ['id' => 'record-a']]],
+        ['POST', 'https://api.cloudflare.com/client/v4/zones/zone-a/dns_records', ['type' => 'SRV', 'name' => '_sip._tcp.example.com', 'ttl' => 3600, 'data' => ['priority' => 10, 'weight' => 5, 'port' => 5060, 'target' => 'sip.example.com'], 'proxied' => false], 200, ['success' => true, 'result' => ['id' => 'record-b']]],
+        ['POST', 'https://api.cloudflare.com/client/v4/zones/zone-a/dns_records', ['type' => 'CAA', 'name' => 'example.com', 'ttl' => 3600, 'data' => ['flags' => 0, 'tag' => 'issue', 'value' => 'letsencrypt.org'], 'proxied' => false], 200, ['success' => true, 'result' => ['id' => 'record-c']]],
         ['DELETE', 'https://api.cloudflare.com/client/v4/zones/zone-a', null, 404, ['success' => false]],
         ['POST', 'https://api.cloudflare.com/client/v4/zones', ['name' => 'example.com', 'jump_start' => false, 'account' => ['id' => 'account-id']], 200, ['success' => false, 'errors' => [['message' => 'test-token']]]],
     ], 'zone-a'],
@@ -23,38 +25,66 @@ dataset('DNS providers', [
         ['POST', 'https://dns.example.org/api/v1/servers/localhost/zones', ['name' => 'example.com.', 'kind' => 'Master', 'masters' => [], 'nameservers' => ['ns.example.org.'], 'dnssec' => false], 201, ['id' => 'example.com.']],
         ['GET', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', null, 200, ['rrsets' => []]],
         ['PATCH', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', ['rrsets' => [['name' => 'example.com.', 'type' => 'MX', 'ttl' => 3600, 'changetype' => 'REPLACE', 'records' => [['content' => '10 mx.example.com.', 'disabled' => false]]]]], 204, null],
+        ['GET', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', null, 200, ['rrsets' => []]],
+        ['PATCH', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', ['rrsets' => [['name' => '_sip._tcp.example.com.', 'type' => 'SRV', 'ttl' => 3600, 'changetype' => 'REPLACE', 'records' => [['content' => '10 5 5060 sip.example.com.', 'disabled' => false]]]]], 204, null],
+        ['GET', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', null, 200, ['rrsets' => []]],
+        ['PATCH', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', ['rrsets' => [['name' => 'example.com.', 'type' => 'CAA', 'ttl' => 3600, 'changetype' => 'REPLACE', 'records' => [['content' => '0 issue "letsencrypt.org\059 validationmethods=dns-01"', 'disabled' => false]]]]], 204, null],
         ['DELETE', 'https://dns.example.org/api/v1/servers/localhost/zones/example.com.', null, 404, ['error' => 'Not found']],
         ['POST', 'https://dns.example.org/api/v1/servers/localhost/zones', ['name' => 'example.com.', 'kind' => 'Master', 'masters' => [], 'nameservers' => ['ns.example.org.'], 'dnssec' => false], 422, ['error' => 'test-token']],
-    ], 'example.com.'],
+    ], 'example.com.', [], ['0 issue "letsencrypt.org\059 validationmethods=dns-01"']],
     'Hetzner DNS' => [Hetzner::class, ['token' => 'test-token'], [
         ['POST', 'https://api.hetzner.cloud/v1/zones', ['name' => 'example.com', 'mode' => 'primary'], 201, ['zone' => ['id' => 5], 'action' => ['id' => 7, 'status' => 'running']]],
         ['GET', 'https://api.hetzner.cloud/v1/zones/actions/7', null, 200, ['action' => ['status' => 'success']]],
         ['POST', 'https://api.hetzner.cloud/v1/zones/example.com/rrsets/%40/MX/actions/add_records', ['ttl' => 3600, 'records' => [['value' => '10 mx.example.com.']]], 201, ['action' => ['status' => 'success']]],
+        ['POST', 'https://api.hetzner.cloud/v1/zones/example.com/rrsets/_sip._tcp/SRV/actions/add_records', ['ttl' => 3600, 'records' => [['value' => '10 5 5060 sip.example.com.']]], 201, ['action' => ['status' => 'success']]],
+        ['POST', 'https://api.hetzner.cloud/v1/zones/example.com/rrsets/%40/CAA/actions/add_records', ['ttl' => 3600, 'records' => [['value' => '0 issue "letsencrypt.org"']]], 201, ['action' => ['status' => 'success']]],
         ['DELETE', 'https://api.hetzner.cloud/v1/zones/example.com', null, 404, ['error' => ['code' => 'not_found']]],
         ['POST', 'https://api.hetzner.cloud/v1/zones', ['name' => 'example.com', 'mode' => 'primary'], 201, ['zone' => ['id' => 6], 'action' => ['status' => 'error', 'error' => ['message' => 'test-token']]]],
     ], 'example.com'],
     'ClouDNS' => [ClouDNS::class, ['auth_id' => '12', 'password' => 'test-token'], [
         ['POST', 'https://api.cloudns.net/dns/register.json', ['zone-type' => 'master', 'domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Success']],
         ['POST', 'https://api.cloudns.net/dns/add-record.json', ['host' => '', 'record-type' => 'MX', 'record' => 'mx.example.com', 'ttl' => '3600', 'priority' => '10', 'domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Success', 'data' => ['id' => '99']]],
+        ['POST', 'https://api.cloudns.net/dns/add-record.json', ['host' => '_sip._tcp', 'record-type' => 'SRV', 'record' => 'sip.example.com', 'ttl' => '3600', 'priority' => '10', 'weight' => '5', 'port' => '5060', 'domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Success', 'data' => ['id' => '100']]],
+        ['POST', 'https://api.cloudns.net/dns/add-record.json', ['host' => '', 'record-type' => 'CAA', 'ttl' => '3600', 'caa_flag' => '0', 'caa_type' => 'issue', 'caa_value' => 'letsencrypt.org', 'domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Success', 'data' => ['id' => '101']]],
         ['POST', 'https://api.cloudns.net/dns/delete.json', ['domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Failed', 'statusDescription' => 'Missing domain-name']],
         ['POST', 'https://api.cloudns.net/dns/register.json', ['zone-type' => 'master', 'domain-name' => 'example.com', 'auth-id' => '12', 'auth-password' => 'test-token'], 200, ['status' => 'Failed', 'statusDescription' => 'test-token']],
     ], 'example.com'],
     'DigitalOcean' => [DigitalOcean::class, ['token' => 'test-token'], [
         ['POST', 'https://api.digitalocean.com/v2/domains', ['name' => 'example.com'], 201, ['domain' => ['name' => 'example.com']]],
         ['POST', 'https://api.digitalocean.com/v2/domains/example.com/records', ['type' => 'MX', 'name' => '@', 'data' => 'mx.example.com', 'ttl' => 3600, 'priority' => 10], 201, ['domain_record' => ['id' => 23]]],
+        ['POST', 'https://api.digitalocean.com/v2/domains/example.com/records', ['type' => 'SRV', 'name' => '_sip._tcp', 'data' => 'sip.example.com.', 'ttl' => 3600, 'priority' => 10, 'weight' => 5, 'port' => 5060], 201, ['domain_record' => ['id' => 24]]],
+        ['POST', 'https://api.digitalocean.com/v2/domains/example.com/records', ['type' => 'CAA', 'name' => '@', 'data' => 'letsencrypt.org.', 'ttl' => 3600, 'flags' => 0, 'tag' => 'issue'], 201, ['domain_record' => ['id' => 25]]],
+        ['POST', 'https://api.digitalocean.com/v2/domains/example.com/records', ['type' => 'CAA', 'name' => '@', 'data' => 'letsencrypt.org.; validationmethods=dns-01', 'ttl' => 3600, 'flags' => 0, 'tag' => 'issuewild'], 201, ['domain_record' => ['id' => 28]]],
+        ['GET', 'https://api.digitalocean.com/v2/domains/example.com/records?page=1&per_page=200', null, 200, ['domain_records' => [
+            ['id' => 24, 'type' => 'SRV', 'name' => '_sip._tcp', 'data' => 'sip.example.com', 'ttl' => 3600, 'priority' => 10, 'weight' => 5, 'port' => 5060],
+            ['id' => 25, 'type' => 'CAA', 'name' => '@', 'data' => 'letsencrypt.org.', 'ttl' => 3600, 'flags' => 0, 'tag' => 'issue'],
+            ['id' => 26, 'type' => 'SRV', 'name' => '_sip._udp', 'data' => 'sip', 'ttl' => 3600, 'priority' => 10, 'weight' => 5, 'port' => 5060],
+            ['id' => 27, 'type' => 'SRV', 'name' => '_sips._tcp', 'data' => '@', 'ttl' => 3600, 'priority' => 10, 'weight' => 5, 'port' => 5061],
+            ['id' => 28, 'type' => 'CAA', 'name' => '@', 'data' => 'letsencrypt.org.; validationmethods=dns-01', 'ttl' => 3600, 'flags' => 0, 'tag' => 'issuewild'],
+        ]]],
         ['DELETE', 'https://api.digitalocean.com/v2/domains/example.com', null, 404, ['message' => 'Not found']],
         ['POST', 'https://api.digitalocean.com/v2/domains', ['name' => 'example.com'], 201, ['message' => 'test-token']],
-    ], 'example.com'],
+    ], 'example.com', [
+        ['id' => '24', 'name' => '_sip._tcp', 'type' => 'SRV', 'value' => '5 5060 sip.example.com.', 'ttl' => 3600, 'priority' => 10],
+        ['id' => '25', 'name' => '', 'type' => 'CAA', 'value' => '0 issue "letsencrypt.org"', 'ttl' => 3600, 'priority' => null],
+        ['id' => '26', 'name' => '_sip._udp', 'type' => 'SRV', 'value' => '5 5060 sip.example.com', 'ttl' => 3600, 'priority' => 10],
+        ['id' => '27', 'name' => '_sips._tcp', 'type' => 'SRV', 'value' => '5 5061 example.com', 'ttl' => 3600, 'priority' => 10],
+        ['id' => '28', 'name' => '', 'type' => 'CAA', 'value' => '0 issuewild "letsencrypt.org; validationmethods=dns-01"', 'ttl' => 3600, 'priority' => null],
+    ], ['0 issue "letsencrypt.org"', '0 issuewild " letsencrypt.org ; validationmethods=dns-01"']],
     'deSEC' => [Desec::class, ['token' => 'test-token'], [
         ['POST', 'https://desec.io/api/v1/domains/', ['name' => 'example.com'], 201, ['name' => 'example.com']],
         ['GET', 'https://desec.io/api/v1/domains/example.com/rrsets/@/MX/', null, 404, ['detail' => 'Not found']],
         ['POST', 'https://desec.io/api/v1/domains/example.com/rrsets/', ['subname' => '', 'type' => 'MX', 'ttl' => 3600, 'records' => ['10 mx.example.com.']], 201, ['type' => 'MX']],
+        ['GET', 'https://desec.io/api/v1/domains/example.com/rrsets/_sip._tcp/SRV/', null, 404, ['detail' => 'Not found']],
+        ['POST', 'https://desec.io/api/v1/domains/example.com/rrsets/', ['subname' => '_sip._tcp', 'type' => 'SRV', 'ttl' => 3600, 'records' => ['10 5 5060 sip.example.com.']], 201, ['type' => 'SRV']],
+        ['GET', 'https://desec.io/api/v1/domains/example.com/rrsets/@/CAA/', null, 404, ['detail' => 'Not found']],
+        ['POST', 'https://desec.io/api/v1/domains/example.com/rrsets/', ['subname' => '', 'type' => 'CAA', 'ttl' => 3600, 'records' => ['0 issue "letsencrypt.org"']], 201, ['type' => 'CAA']],
         ['DELETE', 'https://desec.io/api/v1/domains/example.com/', null, 404, ['detail' => 'Not found']],
         ['POST', 'https://desec.io/api/v1/domains/', ['name' => 'example.com'], 403, ['detail' => 'test-token']],
     ], 'example.com'],
 ]);
 
-test('Servicednshosting provider sends the expected zone and record requests and maps failure', function (string $class, array $config, array $requests, string $zone): void {
+test('Servicednshosting provider sends the expected zone and record requests and maps failure', function (string $class, array $config, array $requests, string $zone, array $listed = [], array $caaValues = ['0 issue "letsencrypt.org"']): void {
     $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests, $class, $config): MockResponse {
         expect($requests)->not->toBeEmpty();
         [$verb, $endpoint, $payload, $status, $body] = array_shift($requests);
@@ -77,6 +107,13 @@ test('Servicednshosting provider sends the expected zone and record requests and
     $provider = new $class($http, $config);
     expect($provider->createZone('example.com')['id'])->toBe($zone);
     $provider->addRecord($zone, 'example.com', ['name' => '', 'type' => 'MX', 'value' => 'mx.example.com', 'priority' => 10, 'ttl' => 3600]);
+    $provider->addRecord($zone, 'example.com', ['name' => '_sip._tcp', 'type' => 'SRV', 'value' => '5 5060 sip.example.com', 'priority' => 10, 'ttl' => 3600]);
+    foreach ($caaValues as $value) {
+        $provider->addRecord($zone, 'example.com', ['name' => '', 'type' => 'CAA', 'value' => $value, 'priority' => null, 'ttl' => 3600]);
+    }
+    if ($listed !== []) {
+        expect($provider->records($zone, 'example.com'))->toBe($listed);
+    }
     $provider->deleteZone($zone);
     try {
         $provider->createZone('example.com');

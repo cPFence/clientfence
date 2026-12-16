@@ -456,9 +456,11 @@ class Service implements InjectionAwareInterface
         $types = ['A', 'AAAA', 'CNAME', 'MX', 'TXT'];
 
         return match ($provider) {
-            'cloudflare', 'hetzner' => [...$types, 'DS'],
-            'powerdns', 'cloudns', 'desec' => [...$types, 'SPF', 'DS'],
-            default => $types,
+            'cloudflare', 'hetzner' => [...$types, 'SRV', 'CAA', 'DS'],
+            'powerdns', 'cloudns', 'desec' => [...$types, 'SRV', 'CAA', 'SPF', 'DS'],
+            'digitalocean' => [...$types, 'SRV', 'CAA'],
+            // An extension's provider may add the extra types this editor validates (CF-563).
+            default => [...$types, ...array_values(array_intersect(['SRV', 'CAA', 'SPF', 'DS'], (array) ($this->providers()[$provider]['types'] ?? [])))],
         };
     }
 
@@ -490,14 +492,19 @@ class Service implements InjectionAwareInterface
 
         $value = $data['record_value'] ?? null;
         if (!is_string($value) || !preg_match('/^[^\x00-\x1f\x7f]*$/uD', $value)) {
-            throw new InformationException('Enter a single-line DNS record value.');
+            $value = match ($type) {
+                'SRV', 'CAA' => '',
+                default => throw new InformationException('Enter a single-line DNS record value.'),
+            };
         }
         $priority = null;
-        if ($type === 'MX') {
+        if (in_array($type, ['MX', 'SRV'], true)) {
             $priority = $data['record_priority'] ?? '';
             $priority = filter_var($priority === '' ? 0 : $priority, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 65535]]);
             if ($priority === false) {
-                throw new InformationException('Enter an MX priority between 0 and 65535.');
+                throw $type === 'MX'
+                    ? new InformationException('Enter an MX priority between 0 and 65535.')
+                    : new InformationException('Enter an SRV priority between 0 and 65535.');
             }
         }
 
@@ -516,6 +523,31 @@ class Service implements InjectionAwareInterface
             if (strlen($value) > 2048 || ($type === 'SPF' && !preg_match('/^v=spf1(?: |$)/i', $value))) {
                 throw new InformationException('Enter a valid :type value of up to :max bytes.', [':type' => $type, ':max' => 2048]);
             }
+        } elseif ($type === 'SRV') {
+            $parts = preg_split('/\s+/', trim($value));
+            $target = null;
+            if ($name !== '' && count($parts) === 3 && ctype_digit($parts[0]) && (int) $parts[0] <= 65535
+                && ctype_digit($parts[1]) && (int) $parts[1] <= 65535) {
+                $target = $parts[2];
+                if ($target !== '.') {
+                    try {
+                        $target = $this->normalizeDomain($target, true) . (str_ends_with($target, '.') ? '.' : '');
+                    } catch (InformationException) {
+                        $target = null;
+                    }
+                }
+            }
+            if ($target === null) {
+                throw new InformationException('Enter an SRV value as weight, port and target, such as 5 5060 sip.example.com.');
+            }
+            $value = implode(' ', [(int) $parts[0], (int) $parts[1], $target]);
+        } elseif ($type === 'CAA') {
+            if (preg_match('/\R/u', $value)
+                || !preg_match('/^([0-9]+) +(issue|issuewild|issuemail|issuevmc|iodef) +(?:"([^"]*)"|([^"]+))$/iD', trim($value), $parts, PREG_UNMATCHED_AS_NULL)
+                || (int) $parts[1] > 255 || strlen($parts[3] ?? $parts[4]) > 255) {
+                throw new InformationException('Enter a CAA value as flags, tag and value, such as 0 issue "letsencrypt.org".');
+            }
+            $value = sprintf('%d %s "%s"', (int) $parts[1], strtolower($parts[2]), $parts[3] ?? $parts[4]);
         } elseif ($type === 'DS') {
             $parts = preg_split('/\s+/', trim($value));
             if ($name === '' || count($parts) !== 4 || !ctype_digit($parts[0]) || (int) $parts[0] > 65535

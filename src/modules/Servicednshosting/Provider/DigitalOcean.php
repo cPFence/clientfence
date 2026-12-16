@@ -56,9 +56,30 @@ final class DigitalOcean extends Provider
             $items = $answer['domain_records'] ?? null;
             $this->require(is_array($items));
             foreach ($items as $record) {
+                $type = $record['type'];
+                $value = $record['data'];
+                if ($type === 'SRV') {
+                    $value = match (true) {
+                        $value === '@' => $domain,
+                        str_contains($value, '.') => rtrim($value, '.') . '.',
+                        default => self::fqdn($value, $domain),
+                    };
+                    $value = sprintf('%d %d %s', $record['weight'], $record['port'], strtolower($value));
+                } elseif ($type === 'CAA') {
+                    $tag = strtolower($record['tag']);
+                    if (in_array($tag, ['issue', 'issuewild'], true)) {
+                        $parts = explode(';', $value, 2);
+                        $issuer = trim($parts[0]);
+                        if ($issuer !== '') {
+                            $parts[0] = rtrim($issuer, '.');
+                            $value = implode(';', $parts);
+                        }
+                    }
+                    $value = sprintf('%d %s "%s"', $record['flags'], $tag, $value);
+                }
                 $records[] = self::record(
-                    (string) $record['id'], self::relative($record['name'], $domain), $record['type'],
-                    $record['data'], $record['ttl'], $record['type'] === 'MX' ? (int) $record['priority'] : null,
+                    (string) $record['id'], self::relative($record['name'], $domain), $type, $value, $record['ttl'],
+                    in_array($type, ['MX', 'SRV'], true) ? (int) $record['priority'] : null,
                 );
             }
         } while (count($items) === 200);
@@ -91,8 +112,28 @@ final class DigitalOcean extends Provider
     private function payload(array $record): array
     {
         $payload = ['type' => $record['type'], 'name' => $record['name'] === '' ? '@' : $record['name'], 'data' => $record['value'], 'ttl' => $record['ttl']];
-        if ($record['type'] === 'MX') {
+        if (in_array($record['type'], ['MX', 'SRV'], true)) {
             $payload['priority'] = $record['priority'];
+        }
+        if ($record['type'] === 'SRV') {
+            [$weight, $port, $target] = explode(' ', $record['value']);
+            $payload['data'] = rtrim($target, '.') . '.';
+            $payload['weight'] = (int) $weight;
+            $payload['port'] = (int) $port;
+        } elseif ($record['type'] === 'CAA') {
+            [$flags, $tag, $value] = explode(' ', $record['value'], 3);
+            $payload['flags'] = (int) $flags;
+            $payload['tag'] = $tag;
+            $value = substr($value, 1, -1);
+            if (in_array($tag, ['issue', 'issuewild'], true)) {
+                $parts = explode(';', $value, 2);
+                $issuer = trim($parts[0]);
+                if ($issuer !== '') {
+                    $parts[0] = rtrim($issuer, '.') . '.';
+                    $value = implode(';', $parts);
+                }
+            }
+            $payload['data'] = $value;
         }
 
         return $payload;

@@ -56,10 +56,16 @@ final class Cloudflare extends Provider
             $answer = $this->call('GET', $this->recordsPath($zone), ['query' => ['page' => $page, 'per_page' => 100]]);
             $this->require(is_array($answer['result'] ?? null));
             foreach ($answer['result'] as $record) {
+                $type = $record['type'];
+                $value = match ($type) {
+                    'TXT' => self::txtValue($record['content']),
+                    'SRV' => sprintf('%d %d %s', $record['data']['weight'], $record['data']['port'], strtolower($record['data']['target'])),
+                    'CAA' => sprintf('%d %s "%s"', $record['data']['flags'], strtolower($record['data']['tag']), $record['data']['value']),
+                    default => $record['content'],
+                };
                 $records[] = self::record(
-                    $record['id'], self::relative($record['name'], $domain), $record['type'],
-                    $record['type'] === 'TXT' ? self::rrRecord('', 'TXT', $record['content'], 0)['value'] : $record['content'],
-                    $record['ttl'], $record['type'] === 'MX' ? (int) $record['priority'] : null,
+                    $record['id'], self::relative($record['name'], $domain), $type, $value, $record['ttl'],
+                    match ($type) { 'MX' => (int) $record['priority'], 'SRV' => (int) $record['data']['priority'], default => null },
                 );
             }
         } while ($page++ < ($answer['result_info']['total_pages'] ?? 1));
@@ -115,6 +121,12 @@ final class Cloudflare extends Provider
         if ($record['type'] === 'DS') {
             [$tag, $algorithm, $digestType, $digest] = explode(' ', $record['value']);
             $payload['data'] = ['key_tag' => (int) $tag, 'algorithm' => (int) $algorithm, 'digest_type' => (int) $digestType, 'digest' => $digest];
+        } elseif ($record['type'] === 'SRV') {
+            [$weight, $port, $target] = explode(' ', $record['value']);
+            $payload['data'] = ['priority' => $record['priority'], 'weight' => (int) $weight, 'port' => (int) $port, 'target' => $target];
+        } elseif ($record['type'] === 'CAA') {
+            [$flags, $tag, $value] = explode(' ', $record['value'], 3);
+            $payload['data'] = ['flags' => (int) $flags, 'tag' => $tag, 'value' => substr($value, 1, -1)];
         } else {
             $payload['content'] = $record['type'] === 'TXT' ? self::rdata($record) : $record['value'];
         }

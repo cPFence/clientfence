@@ -85,9 +85,20 @@ abstract class Provider implements DnsHostingProviderInterface
 
     protected static function rrRecord(string $name, string $type, string $rdata, int $ttl): array
     {
-        [$priority, $value] = $type === 'MX' ? explode(' ', $rdata, 2) : [null, $rdata];
+        [$priority, $value] = match ($type) {
+            'MX' => explode(' ', $rdata, 2),
+            'SRV' => preg_split('/\s+/', trim($rdata), 2),
+            default => [null, $rdata],
+        };
         if (in_array($type, ['TXT', 'SPF'], true)) {
             $value = self::txtValue($value);
+        } elseif ($type === 'SRV') {
+            [$weight, $port, $target] = preg_split('/\s+/', $value);
+            $value = sprintf('%d %d %s', (int) $weight, (int) $port, strtolower($target));
+        } elseif ($type === 'CAA') {
+            [$flags, $tag, $property] = preg_split('/\s+/', trim($value), 3);
+            $property = str_starts_with($property, '"') ? substr($property, 1, -1) : $property;
+            $value = sprintf('%d %s "%s"', (int) $flags, strtolower($tag), $property);
         }
 
         return self::record(hash('sha256', $name . "\0" . $type . "\0" . $rdata), $name, $type, $value, $ttl, $priority === null ? null : (int) $priority)
@@ -112,7 +123,7 @@ abstract class Provider implements DnsHostingProviderInterface
         return match ($record['type']) {
             // One DNS string holds at most 255 bytes, so a longer value (a DKIM key) goes as several.
             'TXT', 'SPF' => '"' . implode('" "', array_map(static fn (string $part): string => addcslashes($part, "\\\\\""), str_split($value, 255))) . '"',
-            'MX' => $record['priority'] . ' ' . rtrim($value, '.') . '.',
+            'MX', 'SRV' => $record['priority'] . ' ' . rtrim($value, '.') . '.',
             'CNAME' => rtrim($value, '.') . '.',
             default => $value,
         };

@@ -55,11 +55,15 @@ final class ClouDNS extends Provider
         $this->require(is_array($answer) && !isset($answer['status']));
         foreach ($answer as $id => $record) {
             $type = $record['type'];
-            $value = $record['record'];
+            $value = match ($type) {
+                'SRV' => sprintf('%d %d %s', $record['weight'], $record['port'], strtolower($record['record'])),
+                'CAA' => sprintf('%d %s "%s"', $record['caa_flag'], strtolower($record['caa_type']), $record['caa_value']),
+                default => $record['record'],
+            };
             if ($type === 'DS' && isset($record['key_tag'])) {
                 $value = implode(' ', [$record['key_tag'], $record['algorithm'], $record['digest_type'], $value]);
             }
-            $records[] = self::record((string) ($record['id'] ?? $id), self::relative($record['host'], $domain), $type, $value, (int) $record['ttl'], $type === 'MX' ? (int) $record['priority'] : null);
+            $records[] = self::record((string) ($record['id'] ?? $id), self::relative($record['host'], $domain), $type, $value, (int) $record['ttl'], in_array($type, ['MX', 'SRV'], true) ? (int) $record['priority'] : null);
         }
 
         return $records;
@@ -109,11 +113,18 @@ final class ClouDNS extends Provider
     private function payload(array $record): array
     {
         $params = ['host' => $record['name'], 'record-type' => $record['type'], 'record' => $record['value'], 'ttl' => $record['ttl']];
-        if ($record['type'] === 'MX') {
+        if (in_array($record['type'], ['MX', 'SRV'], true)) {
             $params['priority'] = $record['priority'];
         }
         if ($record['type'] === 'DS') {
             [$params['key_tag'], $params['algorithm'], $params['digest_type'], $params['record']] = explode(' ', $record['value']);
+        } elseif ($record['type'] === 'SRV') {
+            [$params['weight'], $params['port'], $target] = explode(' ', $record['value']);
+            $params['record'] = $target === '.' ? '.' : rtrim($target, '.');
+        } elseif ($record['type'] === 'CAA') {
+            [$params['caa_flag'], $params['caa_type'], $value] = explode(' ', $record['value'], 3);
+            $params['caa_value'] = substr($value, 1, -1);
+            unset($params['record']);
         }
 
         return $params;

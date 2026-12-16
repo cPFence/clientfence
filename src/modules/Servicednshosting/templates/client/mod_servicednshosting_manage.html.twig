@@ -137,6 +137,8 @@ SPDX-License-Identifier: Apache-2.0
                                 TXT: ['Text such as a site verification code, an SPF policy or a DKIM key.'|trans, 'v=spf1 mx -all'],
                                 SPF: ['An SPF policy that starts with v=spf1.'|trans, 'v=spf1 mx -all'],
                                 DS: ['For a delegated subdomain: key tag, algorithm, digest type and digest.'|trans, '12345 13 2 abcdef0123…'],
+                                SRV: ['For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first.'|trans, '5 5060 sip.example.net'],
+                                CAA: ['Which certificate authorities may issue certificates for this name: flags, tag and value.'|trans, '0 issue "letsencrypt.org"'],
                             } %}
                             {% for type in zone.types %}<option value="{{ type }}" data-hint="{{ hints[type][0]|default('') }}" data-placeholder="{{ hints[type][1]|default('') }}">{{ type }}</option>{% endfor %}
                         </select>
@@ -290,8 +292,8 @@ SPDX-License-Identifier: Apache-2.0
             const option = type.selectedOptions[0];
             hint.textContent = option?.dataset.hint || '';
             value.placeholder = option?.dataset.placeholder || '';
-            // Only MX takes a priority; a hidden field is not sent.
-            const mx = type.value === 'MX';
+            // Only MX and SRV take a priority; a hidden field is not sent.
+            const mx = ['MX', 'SRV'].includes(type.value);
             modal.querySelector('[data-cf-dns-priority]').hidden = !mx;
             priority.disabled = !mx;
         };

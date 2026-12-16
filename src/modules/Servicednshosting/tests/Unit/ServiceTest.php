@@ -107,7 +107,7 @@ test('Servicednshosting cancellation and deletion remove the provisioned zone on
     expect($db->fetchOne('SELECT id FROM service_dnshosting'))->toBeFalse();
 })->with(['action_cancel', 'action_delete']);
 
-test('Servicednshosting refuses invalid record data before changing the provider', function (string $type, string $value, string $operation): void {
+test('Servicednshosting refuses invalid record data before changing the provider', function (string $type, string $value, string $operation, string $name = 'www'): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
     $provider->shouldReceive('createZone')->once()->andReturn(['id' => 'remote-zone', 'nameservers' => []]);
     $provider->shouldReceive('records')->with('remote-zone', 'example.com')->andReturn([
@@ -118,7 +118,7 @@ test('Servicednshosting refuses invalid record data before changing the provider
     $api = dnsClientApi($service, 6);
 
     expect(fn () => $api->$operation([
-        'order_id' => 5, 'record_id' => 'rec', 'record_name' => 'www',
+        'order_id' => 5, 'record_id' => 'rec', 'record_name' => $name,
         'record_type' => $type, 'record_value' => $value, 'record_priority' => 10,
     ]))->toThrow(InformationException::class);
 })->with([
@@ -126,19 +126,26 @@ test('Servicednshosting refuses invalid record data before changing the provider
     'AAAA on update' => ['AAAA', '192.0.2.1', 'update'],
     'MX on add' => ['MX', 'mx host.example.com', 'add'],
     'TXT on update' => ['TXT', "invalid\ntext", 'update'],
+    'SRV with an invalid target' => ['SRV', '5 5060 192.0.2.1', 'add', '_sip._tcp'],
+    'SRV at the apex' => ['SRV', '5 5060 sip.example.com', 'add', '@'],
+    'CAA with a value over 255 bytes' => ['CAA', '0 issue "' . str_repeat('é', 128) . '"', 'add'],
 ]);
 
-test('Servicednshosting accepts mail authentication records: a DKIM CNAME target and a 2048-bit DKIM key', function (string $type, string $value, string $stored): void {
+test('Servicednshosting normalizes valid record data before adding it', function (string $type, string $value, string $stored, string $name = 'selector1._domainkey', ?int $priority = null): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
     $provider->shouldReceive('createZone')->once()->andReturn(['id' => 'remote-zone', 'nameservers' => []]);
-    $provider->shouldReceive('addRecord')->once()->with('remote-zone', 'example.com', Mockery::on(fn (array $record): bool => $record['value'] === $stored));
+    $provider->shouldReceive('addRecord')->once()->with('remote-zone', 'example.com', Mockery::subset(['name' => $name, 'value' => $stored, 'priority' => $priority]));
     [$service, $order] = dnsServiceFixture($provider);
     $service->action_activate($order);
 
-    dnsClientApi($service, 6)->add(['order_id' => 5, 'record_name' => 'selector1._domainkey', 'record_type' => $type, 'record_value' => $value]);
+    dnsClientApi($service, 6)->add(['order_id' => 5, 'record_name' => $name === '' ? '@' : $name, 'record_type' => $type, 'record_value' => $value, 'record_priority' => $priority === null ? '' : (string) $priority]);
 })->with([
     'Microsoft 365 DKIM CNAME' => ['CNAME', 'selector1-example-com._domainkey.example.onmicrosoft.com', 'selector1-example-com._domainkey.example.onmicrosoft.com'],
     'DKIM key pasted as two strings' => ['TXT', '"v=DKIM1; k=rsa; " "p=' . str_repeat('A', 392) . '"', 'v=DKIM1; k=rsa; p=' . str_repeat('A', 392)],
+    'SRV target and priority' => ['SRV', '005  5060 SIP.Example.COM.', '5 5060 sip.example.com.', '_sip._tcp', 10],
+    'CAA unquoted value and uppercase tag' => ['CAA', '000 ISSUE letsencrypt.org', '0 issue "letsencrypt.org"', ''],
+    'CAA issuemail' => ['CAA', '0 ISSUEMAIL "digicert.com"', '0 issuemail "digicert.com"', ''],
+    'CAA issuevmc' => ['CAA', '0 ISSUEVMC "digicert.com"', '0 issuevmc "digicert.com"', ''],
 ]);
 
 test('Servicednshosting changes only a record identified in the selected zone', function (): void {
@@ -191,7 +198,7 @@ test('Servicednshosting encrypts credentials and excludes them from order config
         ->toBe(['domain_name' => 'example.com'])
         ->and($service->toApiArray($zone))->toBe(['id' => $zone->getId(), 'domain_name' => 'example.com', 'nameservers' => []])
         ->and(dnsClientApi($service, 6)->zone(['order_id' => 5]))
-        ->toBe(['nameservers' => [], 'types' => ['A', 'AAAA', 'CNAME', 'MX', 'TXT'], 'records' => [], 'id' => $zone->getId(), 'domain_name' => 'example.com']);
+        ->toBe(['nameservers' => [], 'types' => ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA'], 'records' => [], 'id' => $zone->getId(), 'domain_name' => 'example.com']);
 });
 
 test('Servicednshosting refuses a zone held by another order, or one above or below it, until that order is cancelled', function (): void {
@@ -291,7 +298,7 @@ test('Servicednshosting accepts a provider from an installed module and preserve
 
         public function dnsHostingProviders(): array
         {
-            $entry = ['name' => 'Extension DNS', 'class' => $this->providerClass];
+            $entry = ['name' => 'Extension DNS', 'class' => $this->providerClass, 'types' => ['CAA', 'SRV', 'NAPTR']];
 
             return ['extension_dns' => $entry, 'digitalocean' => $entry];
         }
@@ -306,8 +313,11 @@ test('Servicednshosting accepts a provider from an installed module and preserve
     $zone->orderId = $builtInZone->orderId;
     $build = new ReflectionMethod($service, 'provider');
 
+    $types = new ReflectionMethod($service, 'recordTypes');
+
     expect($build->invoke($service, $zone))->toBeInstanceOf($provider::class)
-        ->and($build->invoke($service, $builtInZone))->toBeInstanceOf(DigitalOcean::class);
+        ->and($build->invoke($service, $builtInZone))->toBeInstanceOf(DigitalOcean::class)
+        ->and($types->invoke($service, 'extension_dns'))->toBe(['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA']);
 });
 
 test('Servicednshosting refuses a provider when no installed module offers it', function (): void {
