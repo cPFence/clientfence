@@ -80,6 +80,19 @@
                 <label class="form-check"><input class="form-check-input" type="radio" name="show_signup_link" value="0" id="show_signup_link_0"><span class="form-check-label">{{ 'No'|trans }}</span></label>
             </div>
         </div>
+        {# ClientFence core patch (#155): the "Need help? Email" line of the sign-in, sign-up and maintenance pages; a missing value is on and the company email. #}
+        <div class="col-12">
+            <label class="form-label d-block">{{ 'Show Help Email'|trans }}</label>
+            <div class="d-flex gap-3">
+                <label class="form-check"><input class="form-check-input" type="radio" name="show_help_email" value="1" id="show_help_email_1" checked="checked"><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
+                <label class="form-check"><input class="form-check-input" type="radio" name="show_help_email" value="0" id="show_help_email_0"><span class="form-check-label">{{ 'No'|trans }}</span></label>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <label class="form-label" for="help_email_address">{{ 'Help Email Address'|trans }}</label>
+            <input class="form-control" type="email" name="help_email_address" id="help_email_address" value="" aria-describedby="help_email_address_hint">
+            <div class="form-hint" id="help_email_address_hint">{{ 'Empty: the company email.'|trans }}</div>
+        </div>
     </div>
 </section>
 

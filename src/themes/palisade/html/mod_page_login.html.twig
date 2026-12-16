@@ -49,7 +49,8 @@
         {# Sign-up open (ClientFence: client sign-up on, or the store preview link) and the theme
            setting "Show Signup Link" on: a link to the sign-up page; otherwise accounts are made by
            the team. #}
-        {% set support_email = guest.system_company.email|default('') %}
+        {# ClientFence core patch (#155): the theme's "Show Help Email" and "Help Email Address" settings; an empty or malformed address falls back to the company email. #}
+        {% set support_email = settings.show_help_email|default('1') ? (settings.help_email_address|default('')|trim matches '/^[^@\\s]+@[^@\\s]+$/' ? settings.help_email_address|trim : guest.system_company.email|default('')) : '' %}
         {% if guest.clientfence_signup_info.open and settings.show_signup_link|default('1') %}
             <p class="mt-4 mb-1" data-clientfence-signup-link>
                 {{ 'New here?'|trans }} <a class="fw-semibold" href="{{ 'signup'|url(back ? {back: back} : {}) }}">{{ 'Create an account'|trans }}</a>
@@ -59,10 +60,14 @@
                 {{ 'Need help? Email'|trans }} <a href="mailto:{{ support_email }}">{{ support_email }}</a>
             </p>
             {% endif %}
-        {% elseif support_email %}
+        {% else %}
             <p class="small text-body-secondary mt-4 mb-0">
+                {% if support_email %}
                 {{ 'Accounts are created by our team. Need help? Email'|trans }}
                 <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+                {% else %}
+                {{ 'Accounts are created by our team.'|trans }}
+                {% endif %}
             </p>
         {% endif %}
     {% endblock %}
