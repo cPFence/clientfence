@@ -37632,3 +37632,29 @@ msgstr ":count laskua"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Erääntyneet laskut"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Lisää ensin tätä avainta käyttävien palvelinten IP-osoitteet."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Jätä tyhjäksi, niin käytetään tuotteen asetusta (ei palvelinrajaa)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Korvaa ensin tämän avaimen IP-alueet yksittäisillä IP-osoitteilla."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Tämän tilauksen palvelimet"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Jätä tyhjäksi, niin käytetään tuotteelle asetettua palvelinrajaa (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Palvelinten määrän on oltava kokonaisluku väliltä 1–100000. Jätä tyhjäksi, niin käytetään tuotteelle asetettua palvelinrajaa."

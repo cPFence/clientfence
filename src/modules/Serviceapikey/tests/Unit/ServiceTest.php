@@ -252,6 +252,7 @@ function apiKeyService(string $status = Order::STATUS_ACTIVE, string $ip = '127.
     $repo->shouldReceive('findByApiKey')->andReturn(null);
     $orderRepo = Mockery::mock(EntityRepository::class);
     $orderRepo->shouldReceive('findOneBy')->andReturn($order);
+    $orderRepo->shouldReceive('find')->with(9)->andReturn($order);
 
     $em = Mockery::mock(EntityManagerInterface::class);
     $em->shouldReceive('getRepository')->with(ServiceApiKey::class)->andReturn($repo);
@@ -430,4 +431,72 @@ test('the server limit comes from the order row, not an order loaded before a pl
     $db->update('client_order', ['product_id' => 6], ['id' => 9]);
 
     expect($service->ipSeats($entity)->seats)->toBe(1);
+});
+
+// ClientFence (CF-559): staff set the servers of one order.
+test('the servers staff set for the order win over the product, a plan change waiting for payment, and a product without a limit', function (): void {
+    [$service, $entity] = apiKeyService(config: [ClientFence\IpSeats::OWN => 18], product: ['ip_seats' => 10], waitingTo: ['ip_seats' => 1]);
+    expect($service->ipSeats($entity)->seats)->toBe(18);
+
+    [$service, $entity] = apiKeyService(config: [ClientFence\IpSeats::OWN => 32], product: ['ip_bind' => '1']);
+    expect($service->ipSeats($entity)->limited())->toBeTrue()
+        ->and($service->ipSeats($entity)->seats)->toBe(32);
+});
+
+test('staff set the servers of one order as a whole number from 1 to 100000, it stays when they save the key, and empty follows the product again', function (): void {
+    [$service, $entity, $em] = apiKeyService(product: ['ip_seats' => 10]);
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+    $connection->shouldReceive('transactional')->andReturnUsing(fn (callable $change): mixed => $change());
+    $em->shouldReceive('getConnection')->andReturn($connection);
+    $di = $service->getDi();
+    $notes = [];
+    $staff = Mockery::mock();
+    $staff->shouldReceive('checkPermissionsAndThrowException');
+    $staff->shouldReceive('getOrderService')->andReturn($entity);
+    $staff->shouldReceive('saveStatusChange')->andReturnUsing(function (Order $order, string $note) use (&$notes): void {
+        $notes[] = $note;
+    });
+    $di['mod_service'] = $di->protect(fn (string $name) => $staff);
+    $api = new ClientFence\Mod\Serviceapikey\Api\Admin();
+    $api->setDi($di);
+    $api->setService($service);
+
+    foreach (['0', '-1', 'ten', '1.5', '100001', true, false, ['18']] as $bad) {
+        expect(fn () => $api->ip_seats_update(['order_id' => 9, 'ip_seats' => $bad]))->toThrow(ClientFence\InformationException::class, 'whole number from 1 to 100000');
+    }
+    expect(fn () => $api->ip_seats_update(['key' => 'KEY-1', 'ip_seats' => '18']))->toThrow(ClientFence\InformationException::class, 'Order ID is required');
+
+    expect($api->ip_seats_update(['order_id' => 9, 'ip_seats' => ' 18 ']))->toBeTrue();
+    // A full config sent back with an older number keeps the stored one.
+    $service->updateApiKey(['order_id' => 9, 'config' => ['length' => '20', ClientFence\IpSeats::OWN => 5]]);
+    expect($service->ipSeats($entity)->view(time()))->toMatchArray(['ip_seats' => 18, 'ip_seats_order' => 18, 'ip_seats_product' => 10]);
+
+    expect($api->ip_seats_update(['order_id' => 9]))->toBeTrue();
+    $service->updateApiKey(['order_id' => 9, 'config' => ['length' => '20', ClientFence\IpSeats::OWN => 5]]);
+    expect($service->ipSeats($entity)->view(time()))->toMatchArray(['ip_seats' => 10, 'ip_seats_order' => null])
+        ->and(json_decode((string) $entity->getConfig(), true))->toHaveKey('length')
+        ->and(json_decode((string) $entity->getConfig(), true))->not->toHaveKey(ClientFence\IpSeats::OWN)
+        ->and($notes)->toBe(['Staff set the servers for this order to 18', "Staff set the servers for this order back to the server limit set on the product"]);
+});
+
+test('staff cannot set the servers of a key that holds IP ranges, and an order form never sets them', function (): void {
+    [$service, $entity] = apiKeyService(product: ['ip_bind' => '1']);
+    $entity->setAllowedIps(['198.51.100.1', '10.0.0.0/8']);
+
+    expect(fn () => $service->ipSeatsUpdate($entity, '5'))->toThrow(ClientFence\InformationException::class, 'Replace the IP ranges of this key with single IP addresses first.');
+
+    // An empty list without binding would refuse every check; with binding the first servers take the places.
+    [$service, $entity] = apiKeyService();
+    $entity->setAllowedIps([]);
+    expect(fn () => $service->ipSeatsUpdate($entity, '5'))->toThrow(ClientFence\InformationException::class, 'Add the IP addresses of the servers that use this key first.');
+
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->client_id = 5;
+    $order->config = json_encode(['length' => '16', ClientFence\IpSeats::OWN => 99]);
+    $em = $service->getDi()['em'];
+    $em->shouldReceive('persist');
+    $created = $service->action_create($order);
+
+    expect(json_decode((string) $created->getConfig(), true))->toBe(['length' => '16']);
 });

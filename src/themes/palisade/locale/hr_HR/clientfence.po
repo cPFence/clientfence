@@ -40867,3 +40867,29 @@ msgstr "Računa: :count"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Dospjeli računi"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Najprije dodajte IP adrese poslužitelja koji koriste ovaj ključ."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Ostavite prazno za korištenje postavke proizvoda (bez ograničenja poslužitelja)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Najprije zamijenite IP raspone ovog ključa pojedinačnim IP adresama."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Poslužitelji za ovu narudžbu"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Ostavite prazno za korištenje ograničenja poslužitelja zadanog za proizvod (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Broj poslužitelja mora biti cijeli broj od 1 do 100000. Ostavite prazno za korištenje ograničenja poslužitelja zadanog za proizvod."

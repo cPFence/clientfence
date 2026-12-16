@@ -23,6 +23,9 @@ use ClientFence\Mod\Product\Entity\Product;
  *
  * The state (each IP's added date, the IPs a check has used, the client's changes of the last 30 days and the waiting request)
  * is the `ip_state` key of the service's own config JSON; IPs without a date count as added long ago.
+ *
+ * Staff may set the servers of one order (CF-559): the OWN key of the service's config, which wins over the product
+ * (also over a product without a limit, and over a plan change waiting for payment) and stays across plan changes.
  */
 final class IpSeats
 {
@@ -31,6 +34,8 @@ final class IpSeats
     public const RESET = 'reset';
     private const WINDOW = 30 * 86400;
     private const TYPO = 86400;
+    /** Not `ip_seats`: an API key's config starts as a copy of its product's (Serviceapikey attachOrderConfig()). */
+    public const OWN = 'order_ip_seats';
 
     /**
      * @param list<string>        $ips
@@ -49,6 +54,8 @@ final class IpSeats
         private array $seen,
         private array $used,
         public ?array $pending,
+        private readonly ?int $own,
+        private readonly int $productSeats,
     ) {
     }
 
@@ -57,9 +64,10 @@ final class IpSeats
     {
         $state = (json_decode($config ?? '', true) ?: [])['ip_state'] ?? [];
         $changes = $product['ip_changes'] ?? '';
+        $own = self::own($config);
 
         return new self(
-            self::seatsOf($product),
+            $own ?? self::seatsOf($product),
             is_numeric($changes) ? max(0, (int) $changes) : null,
             Tools::normalizeBoolean($product['ip_bind'] ?? $bindDefault),
             Tools::normalizeBoolean($product['ip_approval'] ?? false),
@@ -68,7 +76,41 @@ final class IpSeats
             $state['seen'] ?? [],
             $state['changes'] ?? [],
             $state['pending'] ?? null,
+            $own,
+            self::seatsOf($product),
         );
+    }
+
+    /** The servers staff set for this service's order (CF-559), or null when the product decides. */
+    public static function own(?string $config): ?int
+    {
+        $seats = (json_decode($config ?? '', true) ?: [])[self::OWN] ?? null;
+
+        return is_int($seats) && $seats > 0 ? $seats : null;
+    }
+
+    /**
+     * Staff set the servers of the service's order (`$value`: a whole number from 1 to 100000, or empty for the
+     * product's), kept with the service's other config keys and written to the order's history (CF-559).
+     */
+    public static function setOwn(\Pimple\Container $di, ?Order $order, Mod\Servicelicense\Entity\ServiceLicense|Mod\Serviceapikey\Entity\ServiceApiKey $service, mixed $value): bool
+    {
+        $value = is_string($value) || is_int($value) ? trim((string) $value) : null;
+        if ($value === null || ($value !== '' && (!ctype_digit($value) || (int) $value < 1 || (int) $value > 100000))) {
+            throw new InformationException('Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product.');
+        }
+        $seats = $value === '' ? null : (int) $value;
+        self::locked($di, $order, $service, static function () use ($di, $order, $service, $seats): void {
+            $config = json_decode($service->getConfig() ?? '', true) ?: [];
+            unset($config[self::OWN]);
+            $service->setConfig((string) json_encode($config + ($seats === null ? [] : [self::OWN => $seats])));
+            $di['em']->flush();
+            if ($order !== null) {
+                $di['mod_service']('order')->saveStatusChange($order, $seats === null ? "Staff set the servers for this order back to the server limit set on the product" : 'Staff set the servers for this order to ' . $seats);
+            }
+        });
+
+        return true;
     }
 
     public static function seatsOf(array $product): int
@@ -223,6 +265,9 @@ final class IpSeats
 
         return [
             'ip_seats' => $this->seats,
+            // Staff's number for this order (CF-559) or null, and the product's.
+            'ip_seats_order' => $this->own,
+            'ip_seats_product' => $this->productSeats,
             'ips' => array_map(fn (string $ip): array => [
                 'ip' => $ip,
                 'added_at' => $date($this->added[$ip] ?? null),

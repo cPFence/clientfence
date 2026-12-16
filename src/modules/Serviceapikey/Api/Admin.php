@@ -59,6 +59,16 @@ class Admin extends \ClientFence\Api\AbstractApi
         return $this->getService()->ipAction($this->getService()->findApiKey($data), 'clear');
     }
 
+    /** ClientFence core patch: staff set the servers of a key's order (order_id, ip_seats: 1 to 100000, empty: the product's; CF-559). */
+    public function ip_seats_update($data): bool
+    {
+        $this->checkPermissions('serviceapikey', 'manage');
+
+        $this->getDi()['validator']->checkRequiredParamsForArray(['order_id' => 'Order ID is required'], $data);
+
+        return $this->getService()->ipSeatsUpdate($this->getService()->findApiKey(['order_id' => max(0, (int) $data['order_id'])]), $data['ip_seats'] ?? '');
+    }
+
     /** ClientFence: applies the client's IP change request (order_id); false when it could no longer be applied and was refused. */
     public function ip_request_approve($data): bool
     {

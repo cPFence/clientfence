@@ -40859,3 +40859,29 @@ msgstr ":count इनवॉइस"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "अतिदेय इनवॉइस"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "पहले उन सर्वरों के IP पते जोड़ें जो इस कुंजी का उपयोग करते हैं।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "उत्पाद की सेटिंग (कोई सर्वर सीमा नहीं) का उपयोग करने के लिए खाली छोड़ें।"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "पहले इस कुंजी की IP रेंज को एकल IP पतों से बदलें।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "इस ऑर्डर के लिए सर्वर"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "उत्पाद में सेट की गई सर्वर सीमा (:count) का उपयोग करने के लिए खाली छोड़ें।"
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "सर्वरों की संख्या 1 से 100000 तक की पूर्ण संख्या होनी चाहिए। उत्पाद में सेट की गई सर्वर सीमा का उपयोग करने के लिए खाली छोड़ें।"

@@ -37737,3 +37737,29 @@ msgstr ":count 張發票"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "已逾期發票"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "請先新增使用此金鑰的伺服器的 IP 位址。"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "留空則使用產品的設定（沒有伺服器限制）。"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "請先將此金鑰的 IP 範圍替換為逐一指定的 IP 位址。"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "此訂單的伺服器"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "留空則使用產品上設定的伺服器限制（:count）。"
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "伺服器數量必須是 1 到 100000 之間的整數。留空則使用產品上設定的伺服器限制。"

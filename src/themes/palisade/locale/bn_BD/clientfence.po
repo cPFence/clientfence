@@ -40859,3 +40859,29 @@ msgstr ":count টি ইনভয়েস"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "মেয়াদোত্তীর্ণ ইনভয়েস"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "প্রথমে এই কী ব্যবহার করা সার্ভারগুলোর IP ঠিকানা যোগ করুন।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "প্রোডাক্টের সেটিং ব্যবহার করতে ফাঁকা রাখুন (সার্ভারের কোনো সীমা নেই)।"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "প্রথমে এই কী-এর IP পরিসরগুলো একক IP ঠিকানা দিয়ে বদলান।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "এই অর্ডারের সার্ভার"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "প্রোডাক্টে নির্ধারিত সার্ভারের সীমা ব্যবহার করতে ফাঁকা রাখুন (:count)।"
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "সার্ভারের সংখ্যা 1 থেকে 100000 পর্যন্ত একটি পূর্ণসংখ্যা হতে হবে। প্রোডাক্টে নির্ধারিত সার্ভারের সীমা ব্যবহার করতে ফাঁকা রাখুন।"

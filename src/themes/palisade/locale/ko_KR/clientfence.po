@@ -40851,3 +40851,29 @@ msgstr "청구서 :count건"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "연체 청구서"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "먼저 이 키를 사용하는 서버의 IP 주소를 추가하세요."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "비워 두면 상품 설정(서버 한도 없음)이 적용됩니다."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "먼저 이 키의 IP 범위를 개별 IP 주소로 바꾸세요."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "이 주문의 서버 수"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "비워 두면 상품에 설정된 서버 한도(:count)가 적용됩니다."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "서버 수는 1에서 100000 사이의 정수여야 합니다. 비워 두면 상품에 설정된 서버 한도가 적용됩니다."

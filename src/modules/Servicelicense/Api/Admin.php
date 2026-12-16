@@ -87,6 +87,16 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * ClientFence core patch: staff set the servers of a licence's order (order_id, ip_seats: 1 to 100000, empty: the product's; CF-559).
+     */
+    public function ip_seats_update($data): bool
+    {
+        $this->checkPermissions('servicelicense', 'manage');
+
+        return $this->getService()->ipSeatsUpdate($this->_getService($data), $data['ip_seats'] ?? '');
+    }
+
+    /**
      * ClientFence core patch: per-unit billing of a licence (order_id; Units.php): billing (the staff switch),
      * count (staff's own count), held (approve or refuse a held drop). The order's price follows.
      */

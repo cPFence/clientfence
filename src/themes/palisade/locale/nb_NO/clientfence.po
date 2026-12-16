@@ -40859,3 +40859,29 @@ msgstr ":count fakturaer"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Forfalte fakturaer"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Legg først til IP-adressene til serverne som bruker denne nøkkelen."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "La stå tomt for å bruke produktets innstilling (ingen servergrense)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Bytt først ut IP-områdene for denne nøkkelen med enkelte IP-adresser."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Servere for denne ordren"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "La stå tomt for å bruke servergrensen som er satt på produktet (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Antall servere må være et heltall fra 1 til 100000. La feltet stå tomt for å bruke servergrensen som er satt på produktet."

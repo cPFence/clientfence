@@ -69,7 +69,9 @@ class Service implements InjectionAwareInterface
     {
         $model = new ServiceApiKey();
         $model->setClientId((int) $order->client_id);
-        $model->setConfig($order->config);
+        // ClientFence core patch: the servers of one order are set by staff only (IpSeats::OWN, CF-559), never by an order form.
+        $config = json_decode((string) $order->config, true);
+        $model->setConfig(is_array($config) && array_key_exists(IpSeats::OWN, $config) ? (string) json_encode(array_diff_key($config, [IpSeats::OWN => true])) : $order->config);
 
         $this->di['em']->persist($model);
         $this->di['em']->flush();
@@ -297,6 +299,23 @@ class Service implements InjectionAwareInterface
         return IpSeats::approved($action, $event);
     }
 
+    /** ClientFence core patch: staff set the servers of the key's order; empty follows the product (IpSeats::setOwn(), CF-559). */
+    public function ipSeatsUpdate(ServiceApiKey $model, mixed $value): bool
+    {
+        // With a limit the list holds single IP addresses, so a range would stop matching (as in setAllowedIps()).
+        $clear = $value === null || (is_string($value) && trim($value) === '');
+        if (!$clear && array_filter($model->getAllowedIps(), static fn (string $entry): bool => str_contains($entry, '/')) !== []) {
+            throw new \ClientFence\InformationException('Replace the IP ranges of this key with single IP addresses first.');
+        }
+        // Turning a limit on for an empty list without binding would refuse every check, the key's own servers too.
+        $seats = $this->ipSeats($model);
+        if (!$clear && !$seats->limited() && $model->getAllowedIps() === [] && !$seats->bind) {
+            throw new \ClientFence\InformationException('Add the IP addresses of the servers that use this key first.');
+        }
+
+        return IpSeats::setOwn($this->di, $this->ipOrder($model), $model, $value);
+    }
+
     private function ipSave(ServiceApiKey $model, IpSeats $seats): void
     {
         $model->setAllowedIps($seats->ips);
@@ -339,8 +358,9 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch: the key's IP seat state (IpSeats) stays when staff save its settings.
-        $state = array_intersect_key(json_decode($model->getConfig() ?? '', true) ?: [], ['ip_state' => true]);
-        $config = !empty($data['config']) ? json_encode($data['config'] + $state) : $model->getConfig();
+        // ClientFence core patch: and so do the servers staff set for its order (IpSeats::OWN, CF-559).
+        $state = array_intersect_key(json_decode($model->getConfig() ?? '', true) ?: [], ['ip_state' => true, IpSeats::OWN => true]);
+        $config = !empty($data['config']) ? json_encode(array_diff_key($data['config'], [IpSeats::OWN => true]) + $state) : $model->getConfig();
         $model->setConfig($config);
         $this->di['em']->flush();
 

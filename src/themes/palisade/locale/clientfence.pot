@@ -2522,6 +2522,10 @@ msgstr ""
 msgid "Add staff group"
 msgstr ""
 
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr ""
+
 #: src/library/Payment/Adapter/PayPalEmail.php
 msgid "Add the REST API keys to PayPal to see its balance."
 msgstr ""
@@ -16206,6 +16210,14 @@ msgstr ""
 msgid "Leave empty to publish now."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Webhosting4u.php
 msgid "Leave empty unless WebHosting|4U gave you a different address."
 msgstr ""
@@ -20870,7 +20882,7 @@ msgstr ""
 msgid "Order ID is missing"
 msgstr ""
 
-#: src/modules/Servicecustom/Api/Admin.php src/modules/Servicecustom/Api/Client.php src/modules/Servicedomain/Api/Client.php …
+#: src/modules/Serviceapikey/Api/Admin.php src/modules/Servicecustom/Api/Admin.php src/modules/Servicecustom/Api/Client.php …
 msgid "Order ID is required"
 msgstr ""
 
@@ -24958,6 +24970,10 @@ msgstr ""
 msgid "Repeat password"
 msgstr ""
 
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
 msgid "Replaces \"Invoice\" in the PDF heading and on the client invoice pages, for example Tax Invoice. Leave empty to keep the default."
 msgstr ""
@@ -26874,12 +26890,20 @@ msgstr ""
 msgid "Servers (IP addresses)"
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Servers from :source"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Servers in ClientFence"
+msgstr ""
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_settings_panels.html.twig

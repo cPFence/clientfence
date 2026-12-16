@@ -36110,3 +36110,29 @@ msgstr "الفواتير: :count"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "الفواتير المتأخرة"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "أضف أولًا عناوين IP للسيرفرات التي تستخدم هذا المفتاح."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "اتركه فارغًا لاستخدام إعداد المنتج (دون حد للسيرفرات)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "استبدل نطاقات IP في هذا المفتاح بعناوين IP مفردة أولًا."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "السيرفرات لهذا الطلب"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "اتركه فارغًا لاستخدام حد السيرفرات المحدد في المنتج (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "يجب أن يكون عدد السيرفرات عددًا صحيحًا من 1 إلى 100000. اتركه فارغًا لاستخدام حد السيرفرات المحدد في المنتج."

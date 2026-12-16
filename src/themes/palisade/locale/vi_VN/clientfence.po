@@ -37253,3 +37253,29 @@ msgstr ":count hóa đơn"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Hóa đơn quá hạn"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Trước tiên, hãy thêm địa chỉ IP của các máy chủ dùng khóa này."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Để trống để dùng thiết lập của sản phẩm (không giới hạn máy chủ)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Trước tiên, hãy thay các dải IP của khóa này bằng địa chỉ IP đơn lẻ."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Máy chủ cho đơn hàng này"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Để trống để dùng giới hạn máy chủ đã đặt trên sản phẩm (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Số máy chủ phải là số nguyên từ 1 đến 100000. Để trống để dùng giới hạn máy chủ đã đặt trên sản phẩm."

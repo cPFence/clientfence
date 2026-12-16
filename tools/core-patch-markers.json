@@ -5460,6 +5460,30 @@
         "done": "ClientFence core patch: the licence's IPs, counted again under this lock (IP changes take it too), must fit the new plan."
     },
     {
+        "file": "modules/Servicelicense/Service.php",
+        "done": "ClientFence core patch: staff set the servers of the licence's order; empty follows the product (IpSeats::setOwn(), CF-559)."
+    },
+    {
+        "file": "modules/Servicelicense/Api/Admin.php",
+        "done": "ClientFence core patch: staff set the servers of a licence's order (order_id, ip_seats: 1 to 100000, empty: the product's; CF-559)."
+    },
+    {
+        "file": "modules/Serviceapikey/Service.php",
+        "done": "ClientFence core patch: staff set the servers of the key's order; empty follows the product (IpSeats::setOwn(), CF-559)."
+    },
+    {
+        "file": "modules/Serviceapikey/Service.php",
+        "done": "ClientFence core patch: and so do the servers staff set for its order (IpSeats::OWN, CF-559)."
+    },
+    {
+        "file": "modules/Serviceapikey/Service.php",
+        "done": "ClientFence core patch: the servers of one order are set by staff only (IpSeats::OWN, CF-559), never by an order form."
+    },
+    {
+        "file": "modules/Serviceapikey/Api/Admin.php",
+        "done": "ClientFence core patch: staff set the servers of a key's order (order_id, ip_seats: 1 to 100000, empty: the product's; CF-559)."
+    },
+    {
         "file": ".htaccess",
         "done": "ClientFence core patch: the WHMCS Licensing Addon check address (Servicelicense/WhmcsCheck.php); old clients send \"//\"."
     },

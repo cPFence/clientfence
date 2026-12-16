@@ -214,7 +214,7 @@ final class Upgrades
         // ClientFence (CF-386): the region the website was placed in, where its server places websites by region.
         $sold = self::soldRegion($di, $order);
         $locale = self::clientLocale($db, (int) $order->client_id);
-        $ips = null;
+        $licence = null;
         // Why some plans are left out, shown with the others (or alone when none is left).
         $notice = null;
         $targets = $from['upgrades'];
@@ -236,10 +236,11 @@ final class Upgrades
                 continue;
             }
             // ClientFence core patch: a licence cannot move to a plan whose "Servers (IP addresses)" its IP list does not fit (IpSeats).
-            $seats = IpSeats::seatsOf($to['config']);
-            if ($productId !== (int) $order->product_id && $to['type'] === 'license' && $seats > 0) {
-                $ips ??= count(json_decode((string) $db->fetchOne('SELECT ips FROM service_license WHERE id = ?', [(int) $order->service_id]), true) ?: []);
-                if ($ips > $seats) {
+            // The servers staff set for the order (IpSeats::own(), CF-559) stay with it on every plan, so no plan is left out for them.
+            if ($productId !== (int) $order->product_id && $to['type'] === 'license') {
+                $licence ??= $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [];
+                $seats = IpSeats::seatsOf($to['config']);
+                if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats) {
                     $notice ??= __trans('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
 
                     continue;
@@ -615,9 +616,13 @@ final class Upgrades
                 $quantity = max(1, (int) ($order->quantity ?? 1));
                 $productChanged = (int) $up['to_product_id'] !== (int) $up['from_product_id'];
                 // ClientFence core patch: the licence's IPs, counted again under this lock (IP changes take it too), must fit the new plan.
-                $seats = IpSeats::seatsOf($to['config']);
-                if ($productChanged && $order->service_type === 'license' && $seats > 0 && count(json_decode((string) $db->fetchOne('SELECT ips FROM service_license WHERE id = ?', [(int) $order->service_id]), true) ?: []) > $seats) {
-                    throw new InformationException('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
+                // The servers staff set for the order (IpSeats::own(), CF-559) stay with it on every plan, so no plan is left out for them.
+                if ($productChanged && $order->service_type === 'license') {
+                    $licence = $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [];
+                    $seats = IpSeats::seatsOf($to['config']);
+                    if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats) {
+                        throw new InformationException('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
+                    }
                 }
                 if ($productChanged) {
                     $productService = $di['mod_service']('product');

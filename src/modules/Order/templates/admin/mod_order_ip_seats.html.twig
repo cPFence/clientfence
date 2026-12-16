@@ -1,10 +1,20 @@
 {# ClientFence: the client IP addresses of a licence or API key on its order tab (IpSeats, CF-56): servers used, the
    list with its dates, the client's IP changes with Clear, and the request waiting for approval. `seats` (the
-   service's seats), `order`, `api` (servicelicense or serviceapikey). Staff edit the list in the form below it. #}
+   service's seats), `order`, `api` (servicelicense or serviceapikey). Staff edit the list in the form below it.
+   Staff may set the servers of this one order (ip_seats_update, CF-559); empty follows the product. #}
 {% set p = seats.pending %}
 <div class="card-body border-top">
     {# ClientFence core patch: the section heading with the navy-to-teal mark and a meter for the servers used (CF-135 redesign). #}
     <h4 class="card-title mb-1">{{ 'Client IP Addresses'|trans }}</h4>
+    <form class="mb-3" method="post" action="{{ (api ~ '/ip_seats_update')|api_url }}" {{ fb_api_form({reload: true}) }}>
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <label class="form-label" for="cf-order-ip-seats">{{ 'Servers for this order'|trans }}</label>
+        <div class="d-flex flex-wrap gap-2">
+            <input type="number" class="form-control w-auto" id="cf-order-ip-seats" name="ip_seats" min="1" max="100000" step="1" value="{{ seats.ip_seats_order }}" placeholder="{{ seats.ip_seats_product ?: '' }}" aria-describedby="cf-order-ip-seats-hint">
+            <button class="btn btn-outline-primary" type="submit">{{ 'Save'|trans }}</button>
+        </div>
+        <div class="form-hint" id="cf-order-ip-seats-hint">{{ seats.ip_seats_product ? 'Leave empty to use the server limit set on the product (:count).'|trans({':count': seats.ip_seats_product}) : "Leave empty to use the product's setting (no server limit)."|trans }}</div>
+    </form>
     <p class="text-secondary mb-3">{% if seats.ip_seats %}{{ ':used of :seats servers used'|trans({':used': seats.ips|length, ':seats': seats.ip_seats}) }}<progress class="cf-meter d-block" value="{{ min(seats.ips|length, seats.ip_seats) }}" max="{{ seats.ip_seats }}" aria-hidden="true"></progress>{% else %}{{ 'This product has no server limit.'|trans }}{% endif %}</p>
 
     {% if p %}

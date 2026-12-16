@@ -174,3 +174,13 @@ test('an approval that became a refusal tells staff why instead of "Done"', func
         ->and(IpSeats::approved('refuse', ['done' => false]))->toBeTrue()
         ->and(IpSeats::approved(IpSeats::ADD, ['done' => false]))->toBeTrue();
 });
+
+test('the servers staff set for one order win over the product, also over a product without a limit (CF-559)', function (): void {
+    $own = static fn (array $product, mixed $seats): IpSeats => IpSeats::of($product, true, [], json_encode(['ip_state' => [], IpSeats::OWN => $seats]));
+
+    expect($own(['ip_seats' => 10], 18)->view(time()))->toMatchArray(['ip_seats' => 18, 'ip_seats_order' => 18, 'ip_seats_product' => 10])
+        ->and($own([], 32)->limited())->toBeTrue()
+        ->and($own([], 32)->seats)->toBe(32)
+        ->and(ipSeatsFixture(['ip_seats' => 10])->view(time()))->toMatchArray(['ip_seats' => 10, 'ip_seats_order' => null, 'ip_seats_product' => 10])
+        ->and($own(['ip_seats' => 10], 0)->seats)->toBe(10);
+});

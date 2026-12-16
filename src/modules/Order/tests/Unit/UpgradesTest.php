@@ -436,7 +436,7 @@ test('a downloadable product change replaces the service file with the target fi
 
 test('a license product change replaces validation settings in the service and order', function (array $targetConfig, array $expected): void {
     $db = upgradesDb();
-    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, validate_ip INTEGER, validate_host INTEGER, validate_path INTEGER, validate_version INTEGER, plugin TEXT)');
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, validate_ip INTEGER, validate_host INTEGER, validate_path INTEGER, validate_version INTEGER, plugin TEXT, ips TEXT, config TEXT)');
     $oldConfig = ['validate_ip' => true, 'validate_host' => true, 'validate_path' => true, 'validate_version' => true, 'plugin' => 'Old'];
     $db->insert('service_license', ['id' => 101, 'validate_ip' => 1, 'validate_host' => 1, 'validate_path' => 1, 'validate_version' => 1, 'plugin' => 'Old']);
     $db->update('product', ['type' => 'license', 'config' => json_encode($oldConfig)], ['id' => 1]);
@@ -2501,7 +2501,7 @@ test('staff option changes of a type that is not changeable never call a module'
 // ClientFence (CF-56): "Servers (IP addresses)" on the target licence product.
 test('a licence is not offered a plan whose server limit its IP addresses do not fit, and says why', function (): void {
     $db = upgradesDb();
-    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT)');
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT, config TEXT)');
     $db->insert('service_license', ['id' => 101, 'ips' => json_encode(['198.51.100.1', '198.51.100.2', '198.51.100.3'])]);
     $db->update('product', ['type' => 'license'], ['id' => 1]);
     $db->update('product', ['type' => 'license', 'config' => json_encode(['ip_seats' => 2])], ['id' => 8]);
@@ -2521,7 +2521,7 @@ test('a licence is not offered a plan whose server limit its IP addresses do not
 
 test('a licence plan change counts the IP addresses again when it applies, and fails when they no longer fit', function (): void {
     $db = upgradesDb();
-    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT)');
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT, config TEXT)');
     $db->insert('service_license', ['id' => 101, 'ips' => json_encode(['198.51.100.1'])]);
     $db->update('product', ['type' => 'license'], ['id' => 1]);
     $db->update('product', ['type' => 'license', 'config' => json_encode(['ip_seats' => 1])], ['id' => 2]);
@@ -2536,6 +2536,30 @@ test('a licence plan change counts the IP addresses again when it applies, and f
 
     expect($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toBe(['status' => 'failed', 'error' => 'To move to a plan with fewer servers, first remove the IP addresses it cannot hold.'])
         ->and($db->fetchOne('SELECT product_id FROM client_order WHERE id = 1'))->toBe(1);
+});
+
+// ClientFence (CF-559): the servers staff set for the order stay with it on every plan, so none is left out, also when
+// the number is below the list (staff set 2 for 3 IPs).
+test('a licence order with servers set by staff is offered every plan and moves, and keeps its number', function (): void {
+    $db = upgradesDb();
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, validate_ip INTEGER, validate_host INTEGER, validate_path INTEGER, validate_version INTEGER, plugin TEXT, ips TEXT, config TEXT)');
+    $db->insert('service_license', ['id' => 101, 'ips' => json_encode(['198.51.100.1', '198.51.100.2', '198.51.100.3']), 'config' => json_encode([ClientFence\IpSeats::OWN => 2])]);
+    $db->update('product', ['type' => 'license'], ['id' => 1]);
+    $db->update('product', ['type' => 'license', 'config' => json_encode(['ip_seats' => 2])], ['id' => 8]);
+    $db->update('product', ['config' => json_encode(['ip_seats' => '1'])], ['id' => 6]);
+    $db->update('product', ['type' => 'license', 'config' => json_encode(['ip_seats' => 1])], ['id' => 2]);
+    $db->update('client_order', ['service_type' => 'license'], ['id' => 1]);
+    $di = upgradesContainer($db);
+
+    expect(array_column(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], 'product_id'))->toContain(2, 6, 8);
+
+    $result = Upgrades::request($di, upgradesOrder($di, 1), 2, '1y', UPGRADES_NOW);
+    upgradesPay($db, $result['id']);
+    Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
+
+    expect($db->fetchOne('SELECT status FROM ' . Upgrades::TABLE))->toBe(Upgrades::STATUS_APPLIED)
+        ->and($db->fetchOne('SELECT product_id FROM client_order WHERE id = 1'))->toBe(2)
+        ->and(ClientFence\IpSeats::own($db->fetchOne('SELECT config FROM service_license WHERE id = 101')))->toBe(2);
 });
 
 test('Recalculate on Save prices a service from its own product for its cycle, in its currency; a cycle without a price is refused', function (): void {

@@ -37697,3 +37697,29 @@ msgstr "Фактури: :count"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Просрочени фактури"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Първо добавете IP адресите на сървърите, които използват този ключ."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Оставете празно, за да се използва настройката на продукта (без ограничение на сървърите)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Първо заменете IP диапазоните на този ключ с единични IP адреси."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Сървъри за тази поръчка"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Оставете празно, за да се използва ограничението на сървърите, зададено за продукта (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Броят на сървърите трябва да е цяло число от 1 до 100000. Оставете празно, за да се използва ограничението на сървърите, зададено за продукта."

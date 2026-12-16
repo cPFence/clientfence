@@ -36964,3 +36964,29 @@ msgstr "Faktur: :count"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Faktury po splatnosti"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Nejprve přidejte IP adresy serverů, které tento klíč používají."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Nechte prázdné, aby se použilo nastavení produktu (bez limitu serverů)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Nejprve nahraďte IP rozsahy tohoto klíče jednotlivými IP adresami."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Servery pro tuto objednávku"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Nechte prázdné, aby se použil limit serverů nastavený u produktu (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Počet serverů musí být celé číslo od 1 do 100000. Nechte prázdné, aby se použil limit serverů nastavený u produktu."

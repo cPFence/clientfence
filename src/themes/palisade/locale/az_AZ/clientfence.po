@@ -40859,3 +40859,29 @@ msgstr ":count hesab-faktura"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Vaxtı keçmiş hesab-fakturalar"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Əvvəlcə bu açardan istifadə edən serverlərin IP ünvanlarını əlavə edin."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Məhsulun parametrindən istifadə etmək üçün boş buraxın (server limiti yoxdur)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Əvvəlcə bu açarın IP diapazonlarını tək IP ünvanları ilə əvəz edin."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Bu sifariş üçün serverlər"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Məhsulda təyin edilmiş server limitindən istifadə etmək üçün boş buraxın (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Serverlərin sayı 1-dən 100000-ə qədər tam ədəd olmalıdır. Məhsulda təyin edilmiş server limitindən istifadə etmək üçün boş buraxın."

@@ -37289,3 +37289,29 @@ msgstr ":count παραστατικά"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "Εκπρόθεσμα παραστατικά"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "Προσθέστε πρώτα τις διευθύνσεις IP των διακομιστών που χρησιμοποιούν αυτό το κλειδί."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "Αφήστε το κενό για να χρησιμοποιηθεί η ρύθμιση του προϊόντος (χωρίς όριο διακομιστών)."
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "Αντικαταστήστε πρώτα τα εύρη IP αυτού του κλειδιού με μεμονωμένες διευθύνσεις IP."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "Διακομιστές για αυτή την παραγγελία"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το όριο διακομιστών που έχει οριστεί στο προϊόν (:count)."
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "Ο αριθμός διακομιστών πρέπει να είναι ακέραιος αριθμός από 1 έως 100000. Αφήστε το κενό για να χρησιμοποιηθεί το όριο διακομιστών που έχει οριστεί στο προϊόν."

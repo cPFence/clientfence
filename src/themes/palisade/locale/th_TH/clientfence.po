@@ -34910,3 +34910,29 @@ msgstr ":count ใบแจ้งหนี้"
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Overdue invoices"
 msgstr "ใบแจ้งหนี้เกินกำหนด"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Serviceapikey/Service.php
+msgid "Add the IP addresses of the servers that use this key first."
+msgstr "เพิ่มที่อยู่ IP ของเซิร์ฟเวอร์ที่ใช้คีย์นี้ก่อน"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the product's setting (no server limit)."
+msgstr "เว้นว่างไว้เพื่อใช้การตั้งค่าของผลิตภัณฑ์ (ไม่มีขีดจำกัดเซิร์ฟเวอร์)"
+
+#: src/modules/Serviceapikey/Service.php
+msgid "Replace the IP ranges of this key with single IP addresses first."
+msgstr "แทนที่ช่วง IP ของคีย์นี้ด้วยที่อยู่ IP เดี่ยวก่อน"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Servers for this order"
+msgstr "เซิร์ฟเวอร์สำหรับคำสั่งซื้อนี้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "Leave empty to use the server limit set on the product (:count)."
+msgstr "เว้นว่างไว้เพื่อใช้ขีดจำกัดเซิร์ฟเวอร์ที่ตั้งไว้ในผลิตภัณฑ์ (:count)"
+
+#: src/library/ClientFence/IpSeats.php
+msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
+msgstr "จำนวนเซิร์ฟเวอร์ต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 100000 เว้นว่างไว้เพื่อใช้ขีดจำกัดเซิร์ฟเวอร์ที่ตั้งไว้ในผลิตภัณฑ์"

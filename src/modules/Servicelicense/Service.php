@@ -352,6 +352,12 @@ class Service implements InjectionAwareInterface
         return IpSeats::approved($action, $event);
     }
 
+    /** ClientFence core patch: staff set the servers of the licence's order; empty follows the product (IpSeats::setOwn(), CF-559). */
+    public function ipSeatsUpdate(ServiceLicense $model, mixed $value): bool
+    {
+        return IpSeats::setOwn($this->di, $this->di['mod_service']('order')->getServiceOrder($model), $model, $value);
+    }
+
     private function ipSave(ServiceLicense $model, IpSeats $seats): void
     {
         $model->setIps(json_encode($seats->ips));
