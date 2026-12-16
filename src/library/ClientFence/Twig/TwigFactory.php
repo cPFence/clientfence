@@ -175,6 +175,22 @@ class TwigFactory
     }
 
     /**
+     * ClientFence core patch (#155): theme settings are shared by every site, so on a site with its own email
+     * (Site::presentation()) that email replaces a set Help Email Address of the sign-in pages. Where the visitor may not
+     * see the company email (Hide Some Company Information in the Guest API), the address is cleared instead, so the
+     * line shows what the guest API gives: neither another site's inbox nor the site's hidden email.
+     */
+    private static function siteHelpEmail(array $settings, array $presentation, bool $emailPublic): array
+    {
+        $email = $presentation['company']['email'] ?? null;
+        if (is_string($email) && $email !== '' && trim((string) ($settings['help_email_address'] ?? '')) !== '') {
+            $settings['help_email_address'] = $emailPublic ? $email : '';
+        }
+
+        return $settings;
+    }
+
+    /**
      * Create client-specific Twig environment.
      *
      * @param StandardDebugBar $debugBar debugbar instance
@@ -188,6 +204,9 @@ class TwigFactory
         $code = $service->getCurrentClientAreaThemeCode();
         $theme = $service->getTheme($code);
         $settings = $service->getThemeSettings($theme);
+        $auth = $this->di['auth'];
+        $emailPublic = $auth->isAdminLoggedIn() || $auth->isClientLoggedIn() || !$this->di['mod_service']('system')->getParamValue('hide_company_public');
+        $settings = self::siteHelpEmail($settings, \ClientFence\Site::presentation($this->di), $emailPublic);
 
         $loader = new TwigLoader(AppArea::CLIENT, Path::join(PATH_THEMES, $code));
         $twig->setLoader($loader);

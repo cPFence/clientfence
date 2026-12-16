@@ -113,3 +113,16 @@ test('a sign-in (password, passkey or Google) returns only to an address of its 
     'an admin page, then the client sign-in' => ['admin', ClientFence\Twig\Enum\AppArea::CLIENT, null],
     'saved before this change' => [null, ClientFence\Twig\Enum\AppArea::ADMIN, 'client/balance'],
 ]);
+
+test('a site with its own email replaces a set Help Email Address (GitHub #155)', function (array $settings, array $presentation, bool $public, ?string $expected): void {
+    $method = new ReflectionMethod(ClientFence\Twig\TwigFactory::class, 'siteHelpEmail');
+
+    expect($method->invoke(null, $settings, $presentation, $public)['help_email_address'] ?? null)->toBe($expected);
+})->with([
+    'brand email replaces the address' => [['help_email_address' => 'help@main.test'], ['company' => ['email' => 'support@brand.test']], true, 'support@brand.test'],
+    'a hidden brand email clears it instead' => [['help_email_address' => 'help@main.test'], ['company' => ['email' => 'support@brand.test']], false, ''],
+    'main site keeps the address' => [['help_email_address' => 'help@main.test'], [], false, 'help@main.test'],
+    'brand without an email keeps it' => [['help_email_address' => 'help@main.test'], ['company' => ['name' => 'Brand']], true, 'help@main.test'],
+    'an empty address stays empty' => [['help_email_address' => ''], ['company' => ['email' => 'support@brand.test']], true, ''],
+]);
+
