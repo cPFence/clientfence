@@ -131,6 +131,10 @@
                         {% if request.expiring %}
                             <input type="hidden" name="expiring" value="1">
                         {% endif %}
+                        {# ClientFence core patch (CF-566): the dashboard's paid-orders filter stays when other filters are applied. #}
+                        {% if request.paid %}
+                            <input type="hidden" name="paid" value="1">
+                        {% endif %}
                         <div class="row g-3">
                             <div class="col-md-6 col-xl-3">
                                 <div>

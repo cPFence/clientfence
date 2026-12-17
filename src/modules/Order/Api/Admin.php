@@ -61,6 +61,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $date_from - show only order places after this date
      * @optional string $date_to - show only order places till this date
      * @optional bool $expiring - show only domains that expire within 30 days
+     * @optional bool $paid - show only paid (or free) orders with no unpaid invoice that are not waiting for review
      *
      * @return array
      */
@@ -621,6 +622,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         return [
             Order::STATUS_PENDING_SETUP => 'Pending Setup',
             Order::STATUS_FAILED_SETUP => 'Setup Failed',
+            // ClientFence core patch (CF-566): failed renewals can be filtered and kept on the order page.
+            Order::STATUS_FAILED_RENEW => 'Renewal Failed',
             Order::STATUS_ACTIVE => 'Active',
             Order::STATUS_SUSPENDED => 'Suspended',
             Order::STATUS_CANCELED => 'Canceled',

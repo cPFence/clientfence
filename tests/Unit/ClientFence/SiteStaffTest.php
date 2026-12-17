@@ -905,14 +905,36 @@ test('the dashboard\'s latest orders are the staff member\'s sites\' only', func
 
 test('the dashboard alerts count the staff member\'s sites only', function (): void {
     $world = staffSites();
+    foreach (['status TEXT', 'unpaid_invoice_id INTEGER', 'group_master INTEGER DEFAULT 1', 'price REAL', 'discount REAL'] as $column) {
+        $world->db->executeStatement("ALTER TABLE client_order ADD COLUMN {$column}");
+    }
+    $world->db->executeStatement('ALTER TABLE invoice ADD COLUMN status TEXT');
+    $world->db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT)');
+    $world->db->executeStatement('CREATE TABLE client_order_hold (id INTEGER PRIMARY KEY, client_order_id INTEGER, status TEXT)');
+    // Site B, all pending setup: order 1 paid (counted), order 2 with its invoice unpaid, order 4 an add-on, order 5
+    // waiting for review, order 6 whose invoice was deleted, order 7 whose invoice was refunded, order 8 free (counted);
+    // order 3 waiting for review on the primary site.
+    $world->db->executeStatement("UPDATE client_order SET status = 'pending_setup', price = 10");
+    $world->db->update('client_order', ['unpaid_invoice_id' => 1], ['id' => 2]);
+    foreach ([3 => ['client_id' => 6], 4 => ['group_master' => 0], 5 => [], 6 => [], 7 => [], 8 => ['price' => 5, 'discount' => 5]] as $id => $row) {
+        $world->db->insert('client_order', $row + ['id' => $id, 'client_id' => 5, 'status' => 'pending_setup', 'price' => 10]);
+    }
+    $world->db->insert('invoice', ['id' => 10, 'client_id' => 5, 'status' => 'paid']);
+    $world->db->insert('invoice', ['id' => 11, 'client_id' => 5, 'status' => 'refunded']);
+    $world->db->insert('invoice_item', ['invoice_id' => 10, 'type' => 'order', 'rel_id' => '1']);
+    $world->db->insert('invoice_item', ['invoice_id' => 11, 'type' => 'order', 'rel_id' => '7']);
+    $world->db->insert('client_order_hold', ['client_order_id' => 5, 'status' => 'held']);
+    $world->db->insert('client_order_hold', ['client_order_id' => 3, 'status' => 'held']);
+    $world->db->insert('client_order_hold', ['client_order_id' => 1, 'status' => 'approved']);
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $queries = [];
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
-    $connection->allows('fetchOne')->andReturnUsing(function (string $sql) use (&$queries): int {
+    // The order counts run on the SQLite tables; the other counts use MySQL date functions.
+    $connection->allows('fetchOne')->andReturnUsing(function (string $sql) use (&$queries, $world): int {
         $queries[] = $sql;
 
-        return 0;
+        return str_contains($sql, 'client_order_hold') ? (int) $world->db->fetchOne($sql) : 0;
     });
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->allows('getConnection')->andReturn($connection);
@@ -924,12 +946,16 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
     $api = new ClientFence\Mod\Clientfence\Api\Admin();
     $api->setDi($world->di);
 
-    $api->dashboard_get();
+    $out = $api->dashboard_get();
 
-    // Expiring domains and overdue invoices; the email queue count is the install's.
-    expect($queries)->toHaveCount(3)
+    // Expiring domains, orders to set up, orders waiting for review and overdue invoices; the email queue count is the install's.
+    expect($queries)->toHaveCount(5)
         ->and($queries[0])->toContain("IN ('shop/b')")
-        ->and($queries[1])->toContain("IN ('shop/b')");
+        ->and($queries[1])->toContain("IN ('shop/b')")
+        ->and($queries[2])->toContain("IN ('shop/b')")
+        ->and($queries[3])->toContain("IN ('shop/b')")
+        ->and($out['orders_to_setup'])->toBe(2)
+        ->and($out['orders_held'])->toBe(1);
 });
 
 test('the Orders page can list holds on the staff member’s sites only', function (): void {

@@ -324,6 +324,20 @@ class Service implements InjectionAwareInterface
         ];
     }
 
+    /**
+     * ClientFence core patch (CF-566): the condition "order `$alias` is paid and waits for staff" (the admin dashboard's
+     * orders to set up and the order list's `paid` filter): an invoice for it is paid, or it costs nothing and was never
+     * invoiced; no unpaid invoice, and not waiting for review (Holds). An empty unpaid_invoice_id alone is not a payment:
+     * deleting the invoice clears it too.
+     */
+    public static function paidSql(string $alias): string
+    {
+        return "COALESCE({$alias}.unpaid_invoice_id, 0) = 0
+            AND NOT EXISTS (SELECT 1 FROM " . Holds::TABLE . " h WHERE h.client_order_id = {$alias}.id AND h.status = '" . Holds::STATUS_HELD . "')
+            AND (EXISTS (SELECT 1 FROM invoice_item pi_i JOIN invoice pi ON pi.id = pi_i.invoice_id WHERE pi_i.rel_id = {$alias}.id AND pi_i.type = 'order' AND pi.status = 'paid')
+                OR (COALESCE({$alias}.price, 0) - COALESCE({$alias}.discount, 0) <= 0 AND NOT EXISTS (SELECT 1 FROM invoice_item fi WHERE fi.rel_id = {$alias}.id AND fi.type = 'order')))";
+    }
+
     public function counter(?array $siteFilter = null): array
     {
         // ClientFence core patch: count order statuses within the selected and permitted sites.
@@ -1081,6 +1095,10 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: domains expiring within 30 days, as the admin dashboard counts them.
         if (!empty($data['expiring'])) {
             $where[] = "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at >= CURDATE() AND expires_at < CURDATE() + INTERVAL 31 DAY)";
+        }
+        // ClientFence core patch (CF-566): paid orders that wait for staff, as the admin dashboard's orders to set up.
+        if (!empty($data['paid'])) {
+            $where[] = self::paidSql('co');
         }
         // ClientFence core patch: domains have their own client page when the theme enables it.
         if (!empty($data['hide_domains'])) {

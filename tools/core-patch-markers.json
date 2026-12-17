@@ -4860,6 +4860,22 @@
         "done": "ClientFence core patch: no ticket checks or chart while tickets are off (Support settings)."
     },
     {
+        "file": "themes/admin_default/html_custom/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch (CF-566): orders that wait for staff"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-566): the condition \"order `$alias` is paid and waits for staff\""
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "ClientFence core patch (CF-566): the dashboard's paid-orders filter stays"
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch (CF-566): failed renewals can be filtered"
+    },
+    {
         "file": "modules/Extension/Service.php",
         "done": "ClientFence core patch: a group left without entries (Support with tickets, knowledge base and network status off) is not shown."
     },

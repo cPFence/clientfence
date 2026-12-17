@@ -1502,6 +1502,11 @@ dataset('searchQueryData', fn (): array => [
         "co.service_type = 'domain' AND co.service_id IN (SELECT id FROM service_domain WHERE expires_at >= CURDATE() AND expires_at < CURDATE() + INTERVAL 31 DAY)",
         [],
     ],
+    'paid' => [
+        ['paid' => 1],
+        Service::paidSql('co'),
+        [],
+    ],
     'hide_domains' => [
         ['hide_domains' => true],
         "(co.service_type IS NULL OR co.service_type <> 'domain')",

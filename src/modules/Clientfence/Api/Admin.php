@@ -31,11 +31,12 @@ class Admin extends \ClientFence\Api\AbstractApi
     /**
      * The admin dashboard's figures that FOSSBilling's own calls do not give (ClientFence admin
      * frame, themes/admin_default/html_custom): domains whose active order expires within 30 days
-     * (with the Orders view permission), unpaid invoices past their due date (with the Invoices view
-     * permission), the last cron run and the email queue (with the System settings permission). A
-     * part the staff member may not see is null.
+     * orders pending setup that are paid (or free) and not waiting for review, and the orders waiting
+     * for review (Order\Holds) (with the Orders view permission), unpaid
+     * invoices past their due date (with the Invoices view permission), the last cron run and the
+     * email queue (with the System settings permission). A part the staff member may not see is null.
      *
-     * @return array{domains_expiring: ?int, invoices_overdue: ?int, cron_last: ?string, email_queue: ?int}
+     * @return array{domains_expiring: ?int, orders_to_setup: ?int, orders_held: ?int, invoices_overdue: ?int, cron_last: ?string, email_queue: ?int}
      */
     public function dashboard_get(): array
     {
@@ -52,13 +53,21 @@ class Admin extends \ClientFence\Api\AbstractApi
                 return false;
             }
         };
-        $out = ['domains_expiring' => null, 'invoices_overdue' => null, 'cron_last' => null, 'email_queue' => null];
+        $out = ['domains_expiring' => null, 'orders_to_setup' => null, 'orders_held' => null, 'invoices_overdue' => null, 'cron_last' => null, 'email_queue' => null];
         $site = self::staffSites($di);
         if ($can('order', 'view')) {
             $out['domains_expiring'] = (int) $db->fetchOne(
                 "SELECT COUNT(*) FROM service_domain d JOIN client_order o ON o.service_type = 'domain' AND o.service_id = d.id
                  WHERE o.status = 'active' AND d.expires_at >= CURDATE() AND d.expires_at < CURDATE() + INTERVAL 31 DAY" . $site('order', 'o')
             );
+            // Paid (or free) orders that wait for staff, counted as order_get_statuses counts them (main orders);
+            // a held checkout's orders are counted as waiting for review instead.
+            $out['orders_to_setup'] = (int) $db->fetchOne(
+                "SELECT COUNT(*) FROM client_order o WHERE o.status = 'pending_setup' AND o.group_master = 1 AND " . \ClientFence\Mod\Order\Service::paidSql('o') . $site('order', 'o')
+            );
+            $held = "SELECT 1 FROM " . \ClientFence\Mod\Order\Holds::TABLE . " h WHERE h.client_order_id = o.id AND h.status = '" . \ClientFence\Mod\Order\Holds::STATUS_HELD . "'";
+            // As Orders > Waiting for review lists them (Holds::heldList()).
+            $out['orders_held'] = (int) $db->fetchOne("SELECT COUNT(*) FROM client_order o WHERE EXISTS ({$held})" . $site('order', 'o'));
         }
         if ($can('invoice', 'view')) {
             $out['invoices_overdue'] = (int) $db->fetchOne('SELECT COUNT(*) FROM invoice p WHERE ' . \ClientFence\Mod\Invoice\Service::overdueSql() . $site('invoice', 'p'));
