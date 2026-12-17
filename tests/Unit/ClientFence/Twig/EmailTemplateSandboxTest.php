@@ -257,3 +257,16 @@ test('invoice emails identify each hosting and domain order without changing oth
         expect($html)->toContain('#' . (20 + $i) . ' &middot; Product ' . $i);
     }
 })->with(['created', 'paid', 'payment_reminder', 'due_after', 'card_failed']);
+
+test('the failed card email quotes the provider reply on its own escaped line, on the reading side, only when there is one', function (): void {
+    $file = dirname(__DIR__, 4) . '/src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig';
+    $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents($file));
+    $reason = 'PayPal refused the payment. PayPal’s reply: “<b>Declined</b> (10417)”';
+
+    $ltr = $template->render(['reason' => $reason]);
+    expect($ltr)->toContain('for invoice %number%.</p>')
+        ->toContain('border-left:3px solid #d1d5db; color:#6b7280; font-size:14px; font-style:italic; line-height:1.55;">PayPal refused the payment. PayPal’s reply: “&lt;b&gt;Declined&lt;/b&gt; (10417)”</p>')
+        ->not->toContain('<b>Declined</b>');
+    expect($template->render(['reason' => $reason, 'dir' => 'rtl']))->toContain('padding:2px 12px 2px 0; border-right:3px solid #d1d5db;');
+    expect($template->render(['reason' => '']))->not->toContain('#d1d5db');
+});

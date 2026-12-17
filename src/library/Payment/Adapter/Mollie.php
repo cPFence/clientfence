@@ -206,7 +206,7 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
             throw new Payment_Exception('Mollie did not answer :path: :error', [':path' => '/payments', ':error' => $this->error($reply)]);
         }
 
-        throw new ClientFence\InformationException('Mollie refused the payment: :error', [':error' => $this->error($reply)]);
+        throw new ClientFence\InformationException('Mollie refused the payment. Mollie’s reply: “:error”', [':error' => $this->error($reply)]);
     }
 
     /** Removes the client's saved method, here and at Mollie (the mandate is revoked). */
@@ -293,7 +293,8 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
                 $db->update('`transaction`', $row + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'Mollie payment not completed: ' . $this->error($payment)], ['id' => $id, 'status' => Model_Transaction::STATUS_RECEIVED]);
                 // A charge of the saved method that was clearing failed: the client is told, with no automatic retry (as Stripe's bank debits).
                 if ($pending !== false && $purpose === 'charge') {
-                    ClientFence\Mod\Invoice\SavedCards::emailDebitFailure($this->di, $invoice, (string) ($this->savedCard((int) $invoice->client_id)['card'] ?? ''), $this->error($payment));
+                    // The provider's reply is quoted and named, so the client email does not present it as ours (CF-570).
+                    ClientFence\Mod\Invoice\SavedCards::emailDebitFailure($this->di, $invoice, (string) ($this->savedCard((int) $invoice->client_id)['card'] ?? ''), __trans('Mollie refused the payment. Mollie’s reply: “:error”', [':error' => $this->error($payment)]));
                 }
 
                 return;

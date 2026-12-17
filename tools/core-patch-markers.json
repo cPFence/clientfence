@@ -13490,5 +13490,25 @@
     {
         "file": "modules/Product/templates/admin/mod_product_addons.html.twig",
         "done": "ClientFence core patch (CF-568): the description is Markdown; shown as its plain text."
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.\n            throw new ClientFence\\InformationException('PayPal refused the payment. PayPal’s reply: “:error”', [':error' => $capture['status']]);"
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.\n            throw new ClientFence\\InformationException('PayPal refused the payment. PayPal’s reply: “:error”', [':error' => $this->restError($body, $status)]);"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.\n            throw new ClientFence\\InformationException('The card was declined. Stripe’s reply: “:reason”', [':reason' => $e->getMessage()]);"
+    },
+    {
+        "file": "modules/Invoice/templates/email/mod_invoice_card_failed.html.twig",
+        "done": "ClientFence core patch (CF-570): the provider's reply on its own quoted line under our sentence, on the reading side."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-570): the client email quotes and names Stripe's reply; staff keep the transaction error."
     }
 ]

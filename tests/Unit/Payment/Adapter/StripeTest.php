@@ -3342,6 +3342,15 @@ describe('saved cards', function (): void {
         'needs the client' => ['requires_action', 'The card needs the client to confirm the payment.'],
     ]);
 
+    test('an automatic card decline quotes Stripe’s reply', function (): void {
+        $this->cards->update('pay_gateway_customer', ['default_payment_method' => 'pm_1', 'default_card' => 'Visa'], ['client_id' => 9]);
+        $this->stripe->paymentIntents = Mockery::mock();
+        $this->stripe->paymentIntents->shouldReceive('create')->once()->andThrow(new Stripe\Exception\CardException('Insufficient funds.'));
+
+        expect(fn () => $this->adapter->chargeSavedCard($this->invoice, 'attempt_1'))
+            ->toThrow(ClientFence\InformationException::class, 'The card was declined. Stripe’s reply: “Insufficient funds.”');
+    });
+
     test('bank accounts are listed with their bank details', function (object $method, string $label): void {
         expect(invokePrivateMethod($this->adapter, 'cardLabel', [$method]))->toBe($label);
     })->with([

@@ -1083,13 +1083,15 @@ document.addEventListener('DOMContentLoaded', function() {
         ], ['PayPal-Request-Id' => 'cf-invoice-' . $invoice->id . '-' . $attempt]);
         $capture = $body['purchase_units'][0]['payments']['captures'][0] ?? [];
         if (in_array($status, [200, 201], true) && in_array($capture['status'] ?? '', ['DECLINED', 'FAILED'], true)) {
-            throw new ClientFence\InformationException('PayPal refused the payment: :error', [':error' => $capture['status']]);
+            // ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.
+            throw new ClientFence\InformationException('PayPal refused the payment. PayPal’s reply: “:error”', [':error' => $capture['status']]);
         }
         if (in_array($status, [200, 201], true) && !empty($capture['id'])) {
             return (string) $capture['id'];
         }
         if ($status >= 400 && $status < 500) {
-            throw new ClientFence\InformationException('PayPal refused the payment: :error', [':error' => $this->restError($body, $status)]);
+            // ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.
+            throw new ClientFence\InformationException('PayPal refused the payment. PayPal’s reply: “:error”', [':error' => $this->restError($body, $status)]);
         }
 
         throw new Payment_Exception('PayPal answered HTTP :status to the payment of invoice #:id', [':status' => $status, ':id' => $invoice->id]);

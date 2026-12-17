@@ -156,7 +156,7 @@ test('charges the saved card as a recurring payment, and removes a card PayTabs 
         ]]);
 
     $declined = paytabsWorld(['/payment/request' => ['tran_ref' => 'TST3', 'payment_result' => ['response_status' => 'D', 'response_code' => '4', 'response_message' => 'Declined']]]);
-    expect(fn () => $declined->adapter->chargeSavedCard(paytabsInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'PayTabs refused the payment: Declined (4)');
+    expect(fn () => $declined->adapter->chargeSavedCard(paytabsInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'PayTabs refused the payment. PayTabs’s reply: “Declined (4)”');
     expect(paytabsSaved($declined->db))->toBe('TOK1 TST1');
 
     $confirm = paytabsWorld(['/payment/request' => ['tran_ref' => 'TST4', 'redirect_url' => 'https://secure-egypt.paytabs.com/payment/page/X']]);

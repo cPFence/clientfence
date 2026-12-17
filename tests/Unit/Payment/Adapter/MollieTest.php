@@ -311,7 +311,7 @@ test('charges the saved method as a recurring payment: paid or pending gives its
     expect($pending->adapter->chargeSavedCard(mollieInvoice(), 'attempt_1'))->toBe('tr_sepa');
 
     $declined = mollieWorld(['POST /v2/payments' => [201, molliePayment('charge', 'failed', ['details' => ['failureReason' => 'insufficient_funds']])]]);
-    expect(fn () => $declined->adapter->chargeSavedCard(mollieInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'Mollie refused the payment: insufficient_funds');
+    expect(fn () => $declined->adapter->chargeSavedCard(mollieInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'Mollie refused the payment. Mollie’s reply: “insufficient_funds”');
 
     $invalid = mollieWorld(['POST /v2/payments' => [422, ['status' => 422, 'title' => 'Unprocessable Entity', 'detail' => 'The mandate is invalid', 'field' => 'mandateId']]]);
     expect(fn () => $invalid->adapter->chargeSavedCard(mollieInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'The mandate is invalid');

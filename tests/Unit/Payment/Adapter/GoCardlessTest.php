@@ -194,7 +194,7 @@ test('collects an invoice from the mandate in the currency\'s smallest unit, onc
     expect($euro->calls)->toBe([]);
 
     $gone = gcWorld(['POST /payments' => [422, ['error' => ['message' => 'Mandate is not active', 'errors' => [['reason' => 'mandate_is_inactive']]]]]]);
-    expect(fn () => $gone->adapter->chargeSavedCard(gcInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'mandate_is_inactive');
+    expect(fn () => $gone->adapter->chargeSavedCard(gcInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'GoCardless refused the payment. GoCardless’s reply: “Mandate is not active (mandate_is_inactive, HTTP 422)”');
     expect(gcSaved($gone->db))->toBeNull();
 
     $down = gcWorld(['POST /payments' => [503, []]]);

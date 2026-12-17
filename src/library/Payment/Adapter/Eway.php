@@ -206,7 +206,7 @@ class Payment_Adapter_Eway implements ClientFence\InjectionAwareInterface
             throw new Payment_Exception('eWAY did not answer :path: :error', [':path' => '/Transaction', ':error' => $this->error($reply)]);
         }
 
-        throw new ClientFence\InformationException('eWAY refused the payment: :error', [':error' => $this->error($reply)]);
+        throw new ClientFence\InformationException('eWAY refused the payment. eWAY’s reply: “:error”', [':error' => $this->error($reply)]);
     }
 
     /** Removes the client's saved card here (eWAY's API has no way to delete a token customer). */

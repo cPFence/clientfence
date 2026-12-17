@@ -1173,11 +1173,11 @@ test('a saved PayPal account pays the invoice balance with its own request ID pe
 
     $refused = paypalVaultAdapter(PAYPAL_TOKEN + ['POST /v2/checkout/orders' => [422, ['message' => 'The requested action could not be performed.', 'details' => [['issue' => 'INSTRUMENT_DECLINED', 'description' => 'The instrument presented was declined.']]]]], $calls, $db, paypalVaultInvoices());
     expect(fn () => $refused->chargeSavedCard(paypalVaultInvoice(), 'attempt_1'))
-        ->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment: The requested action could not be performed. (The instrument presented was declined.)');
+        ->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment. PayPal’s reply: “The requested action could not be performed. (The instrument presented was declined.)”');
 
     // An order made but its capture declined is a refusal too, not a payment taken.
     $declined = paypalVaultAdapter(PAYPAL_TOKEN + ['POST /v2/checkout/orders' => [201, ['id' => 'ORDER-2', 'status' => 'COMPLETED', 'purchase_units' => [['payments' => ['captures' => [['id' => 'CAPTURE-2', 'status' => 'DECLINED']]]]]]]], $calls, $db, paypalVaultInvoices());
-    expect(fn () => $declined->chargeSavedCard(paypalVaultInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment: DECLINED');
+    expect(fn () => $declined->chargeSavedCard(paypalVaultInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment. PayPal’s reply: “DECLINED”');
 });
 
 test('a REST payment is read back from PayPal and pays only an invoice made here', function (string $customId, string $status, ?string $error, bool $processed = false): void {

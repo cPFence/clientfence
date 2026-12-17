@@ -121,7 +121,7 @@ test('charges the saved card as a recurring payment, and removes a card eWAY no 
         ]);
 
     $declined = ewayWorld(['POST /Transaction' => ['TransactionID' => 11223346, 'TransactionStatus' => false, 'ResponseMessage' => 'D4405']]);
-    expect(fn () => $declined->adapter->chargeSavedCard(ewayInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'eWAY refused the payment: D4405 Do Not Honour');
+    expect(fn () => $declined->adapter->chargeSavedCard(ewayInvoice(), 'attempt_1'))->toThrow(ClientFence\InformationException::class, 'eWAY refused the payment. eWAY’s reply: “D4405 Do Not Honour”');
     expect(ewaySaved($declined->db))->toBe('9100000001');
 
     $gone = ewayWorld(['POST /Transaction' => ['TransactionStatus' => false, 'Errors' => 'V6040']]);

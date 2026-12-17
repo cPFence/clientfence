@@ -228,7 +228,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
             $this->forget($saved['payment_method']);
         }
 
-        throw new ClientFence\InformationException('PayTabs refused the payment: :error', [':error' => $this->error($reply)]);
+        throw new ClientFence\InformationException('PayTabs refused the payment. PayTabs’s reply: “:error”', [':error' => $this->error($reply)]);
     }
 
     /** Removes the client's saved card, here and at PayTabs. */

@@ -131,7 +131,7 @@ test('charges the billing agreement with a reference transaction, and removes on
 
     $cancelled = autopayWorld(['DoReferenceTransaction' => ['ACK' => 'Failure', 'L_ERRORCODE0' => '10201', 'L_LONGMESSAGE0' => 'Billing agreement was cancelled']]);
     expect(fn () => $cancelled->adapter->chargeSavedCard(autopayInvoice(), 'attempt_2'))
-        ->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment: Billing agreement was cancelled (10201)');
+        ->toThrow(ClientFence\InformationException::class, 'PayPal refused the payment. PayPal’s reply: “Billing agreement was cancelled (10201)”');
     expect(autopaySaved($cancelled->db))->toBeNull();
 
     // A declined payment, or PayPal refusing reference transactions for the whole account, keeps the agreement.

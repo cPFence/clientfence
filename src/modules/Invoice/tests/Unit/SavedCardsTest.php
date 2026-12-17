@@ -46,7 +46,7 @@ function savedCardsWorld(): object
     $adapter->allows('chargeSavedCard')->andReturnUsing(function (Model_Invoice $invoice, string $attempt) use ($world): string {
         $world->charged[] = [(int) $invoice->id, $attempt];
 
-        return (int) $invoice->id === 7 ? throw new InformationException('The card was declined: insufficient funds') : 'pi_' . $invoice->id;
+        return (int) $invoice->id === 7 ? throw new InformationException('The card was declined. Stripe’s reply: “insufficient funds”') : 'pi_' . $invoice->id;
     })->byDefault();
     $di = Tests\Helpers\container();
     $di['dbal'] = $db;
@@ -301,7 +301,7 @@ test('the cron charges due invoices without a payment method or with Stripe, nev
         // 99 on the paid invoice: once a payment is taken it is never tried again.
         ->and($world->db->fetchAllKeyValue('SELECT invoice_id, attempts FROM invoice_card_charge ORDER BY invoice_id'))->toBe([1 => 99, 6 => 1, 7 => 2, 8 => 1])
         ->and($world->emails)->toHaveCount(1)
-        ->and($world->emails[0])->toMatchArray(['code' => 'mod_invoice_card_failed', 'to_client' => 7, 'card' => 'Visa •••• 4242 (12/2030)', 'retry_at' => substr($day(7), 0, 10)]);
+        ->and($world->emails[0])->toMatchArray(['code' => 'mod_invoice_card_failed', 'to_client' => 7, 'card' => 'Visa •••• 4242 (12/2030)', 'retry_at' => substr($day(7), 0, 10), 'reason' => 'The card was declined. Stripe’s reply: “insufficient funds”']);
 
     // A second cron run the same day tries nothing again.
     SavedCards::runDue($world->di);
@@ -334,7 +334,7 @@ test('a staff charge does not count as a try and emails nobody', function (): vo
 
     $result = SavedCards::charge($world->di, $invoice, SavedCards::stripe($world->di), true);
 
-    expect($result)->toBe(['paid' => false, 'error' => 'The card was declined: insufficient funds'])
+    expect($result)->toBe(['paid' => false, 'error' => 'The card was declined. Stripe’s reply: “insufficient funds”'])
         ->and($world->charged[0][1])->toStartWith('staff_')
         ->and($world->db->fetchOne('SELECT attempts FROM invoice_card_charge WHERE invoice_id = 7'))->toBeFalse()
         ->and($world->emails)->toBe([]);

@@ -1331,7 +1331,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             $invoice = $this->di['db']->load('Invoice', (int) $invoiceId);
             $method = $paymentIntent->last_payment_error->payment_method ?? null;
             if ($invoice instanceof Model_Invoice) {
-                ClientFence\Mod\Invoice\SavedCards::emailDebitFailure($this->di, $invoice, is_object($method) ? $this->cardLabel($method) : '', (string) $tx->error);
+                // ClientFence core patch (CF-570): the client email quotes and names Stripe's reply; staff keep the transaction error.
+                ClientFence\Mod\Invoice\SavedCards::emailDebitFailure($this->di, $invoice, is_object($method) ? $this->cardLabel($method) : '', __trans('Stripe refused the payment. Stripe’s reply: “:error”', [':error' => (string) ($paymentIntent->last_payment_error->message ?? $paymentIntent->status ?? 'unknown')]));
             }
         }
 
@@ -2140,7 +2141,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         try {
             $intent = $this->stripe->paymentIntents->create($params, ['idempotency_key' => sprintf('saved_card_invoice_%d_%s_%s', $invoice->id, $attempt, hash('sha256', json_encode($params, JSON_THROW_ON_ERROR)))]);
         } catch (Stripe\Exception\CardException $e) {
-            throw new ClientFence\InformationException('The card was declined: :reason', [':reason' => $e->getMessage()]);
+            // ClientFence core patch (CF-570): the provider's reply is quoted and named, so a client email does not present it as ours.
+            throw new ClientFence\InformationException('The card was declined. Stripe’s reply: “:reason”', [':reason' => $e->getMessage()]);
         }
         // A bank debit stays processing until it clears; Stripe's webhook then marks the invoice paid.
         if (!in_array($intent->status, ['succeeded', 'processing'], true)) {

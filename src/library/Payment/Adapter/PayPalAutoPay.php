@@ -260,7 +260,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             $this->forget($saved['payment_method']);
         }
 
-        throw new ClientFence\InformationException('PayPal refused the payment: :error', [':error' => $this->error($reply)]);
+        throw new ClientFence\InformationException('PayPal refused the payment. PayPal’s reply: “:error”', [':error' => $this->error($reply)]);
     }
 
     /** Removes the client's billing agreement, here and at PayPal. */

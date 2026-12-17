@@ -212,7 +212,7 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
             throw new Payment_Exception('GoCardless did not answer :path: :error', [':path' => '/payments', ':error' => $this->error($reply)]);
         }
 
-        throw new ClientFence\InformationException('GoCardless refused the payment: :error', [':error' => $this->error($reply)]);
+        throw new ClientFence\InformationException('GoCardless refused the payment. GoCardless’s reply: “:error”', [':error' => $this->error($reply)]);
     }
 
     /** Removes the client's Direct Debit, here and at GoCardless (the mandate is cancelled). */
