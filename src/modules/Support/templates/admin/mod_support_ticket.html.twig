@@ -373,6 +373,10 @@
                         </div>
                         <div class="card-footer d-flex flex-wrap align-items-center gap-2">
                             <input type="hidden" name="id" value="{{ ticket.id }}">
+                            {# ClientFence core patch (CF-579): the newest message shown, so a reply written while another came in is held (Support Api ticket_reply). #}
+                            {% if ticket.messages|column('id') %}
+                            <input type="hidden" name="last_message_id" value="{{ max(ticket.messages|column('id')) }}">
+                            {% endif %}
                             <input type="submit" value="{{ 'Post'|trans }}" class="btn btn-primary ms-auto">
 
                             {% if ticket.messages|length > 2 and ticket.status != 'closed' %}
@@ -649,6 +653,32 @@
                 ClientFence.api.admin.get('support/ticket_update', {id: {{ ticket.id }}, status: this.value });
             });
         });
+
+        // ClientFence core patch (CF-579): a reply held because a message came in while it was written (ticket_reply, code 409).
+        // The typed text stays in the box and in its browser draft (CF-366); uploaded files stay in the form.
+        const replyForm = document.querySelector('#reply-box form');
+        if (replyForm) {
+            replyForm.addEventListener('clientfence:api-error', function(event) {
+                if (Number(event.detail.code) !== 409 || typeof Modals === 'undefined') return;
+                event.preventDefault();
+                Modals.create({
+                    type: 'small-confirm',
+                    title: event.detail.message,
+                    content: '{{ 'Your reply has not been posted yet.'|trans|e|e('js') }}',
+                    cancelButton: '{{ 'Show the new reply'|trans|e|e('js') }}',
+                    confirmButton: '{{ 'Post anyway'|trans|e|e('js') }}',
+                    cancelCallback: function() { window.location.reload(); },
+                    confirmCallback: function() {
+                        const flag = document.createElement('input');
+                        flag.type = 'hidden';
+                        flag.name = 'post_anyway';
+                        flag.value = '1';
+                        replyForm.append(flag);
+                        replyForm.requestSubmit();
+                    },
+                });
+            });
+        }
 
         const directMsg = document.querySelector('[data-direct-message]');
         if (directMsg) {

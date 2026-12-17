@@ -61,6 +61,7 @@ function ticketLimitClientApi(Pimple\Container $di): ClientFence\Mod\Support\Api
     $service->shouldReceive('ticketCreateForClient')->andReturn(10);
     $service->shouldReceive('canBeReopened')->andReturn(true);
     $service->shouldReceive('ticketReply')->andReturn(1);
+    $service->shouldReceive('holdReplyIfNewerMessage');
     $api = new ClientFence\Mod\Support\Api\Client();
     $api->setDi($di);
     $api->setService($service);

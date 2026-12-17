@@ -318,6 +318,9 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $ticket = $this->getService()->getTicketById((int) $data['id']);
 
+        // ClientFence core patch (CF-579): held when a message came in after the newest one the ticket page showed.
+        $this->getService()->holdReplyIfNewerMessage($ticket, $data, true);
+
         return $this->getService()->ticketReply($ticket, $this->getIdentity(), $data['content']);
     }
 

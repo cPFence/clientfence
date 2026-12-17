@@ -135,6 +135,9 @@ class Client extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('Ticket cannot be reopened.');
         }
 
+        // ClientFence core patch (CF-579): held when a message came in after the newest one the client's ticket page showed.
+        $this->getService()->holdReplyIfNewerMessage($ticket, $data, false);
+
         $result = $this->getService()->ticketReply($ticket, $client, $data['content']);
 
         return $result > 0;

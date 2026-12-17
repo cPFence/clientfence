@@ -493,7 +493,10 @@ const API = {
             },
             (error) => {
               toggleButtons(false);
-              ClientFence.ui.notify(error.message, 'error');
+              // ClientFence core patch (CF-579): a page may handle an error itself (the staff ticket reply held for a new message).
+              if (formElement.dispatchEvent(new CustomEvent('clientfence:api-error', { detail: error, cancelable: true }))) {
+                ClientFence.ui.notify(error.message, 'error');
+              }
             }
           );
         });

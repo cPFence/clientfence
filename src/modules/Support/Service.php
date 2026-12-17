@@ -1211,6 +1211,32 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $result;
     }
 
+    /**
+     * ClientFence core patch (CF-579): a reply form sends last_message_id (the newest message it shows); the reply is held
+     * (code 409) when a message came in after it, so its writer reads it first. post_anyway sends it all the same.
+     * Callers without last_message_id are not checked.
+     */
+    public function holdReplyIfNewerMessage(SupportTicket $ticket, array $data, bool $forStaff): void
+    {
+        if (!isset($data['last_message_id']) || !empty($data['post_anyway'])) {
+            return;
+        }
+        $newer = $this->di['em']->getConnection()->fetchOne(
+            'SELECT admin_id FROM support_ticket_message WHERE support_ticket_id = ? AND id > ? ORDER BY id DESC LIMIT 1',
+            [(int) $ticket->getId(), (int) $data['last_message_id']]
+        );
+        if ($newer === false) {
+            return;
+        }
+        $fromStaff = $newer !== null;
+
+        throw match (true) {
+            $forStaff && !$fromStaff => new InformationException('The client replied while you were writing.', [], 409),
+            !$forStaff && $fromStaff => new InformationException('Our team replied while you were writing.', [], 409),
+            default => new InformationException('This ticket got a new reply while you were writing.', [], 409),
+        };
+    }
+
     public function ticketReply(SupportTicket $ticket, \Model_Admin|\Model_Client|\ClientFence\Identity\Guest $identity, string $content): int
     {
         if (!$identity instanceof \Model_Admin && !$this->ticketsEnabled()) {

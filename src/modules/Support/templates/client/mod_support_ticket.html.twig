@@ -144,11 +144,31 @@
                                     {% else %}
                                         <input type="hidden" name="id" value="{{ ticket.id }}">
                                     {% endif %}
+                                    {# ClientFence core patch (CF-579): the newest message shown, so a reply written while another came in is held (Support Service holdReplyIfNewerMessage). #}
+                                    {% if ticket.messages|column('id') %}
+                                        <input type="hidden" name="last_message_id" value="{{ max(ticket.messages|column('id')) }}">
+                                    {% endif %}
                                     <textarea name="content" cols="5" rows="10" class="editor-textarea form-control" required="required"
                                               id="ticket-reply-text"></textarea>
                                     <button class="mt-2 btn btn-primary" type="submit" id="post-reply-btn"
                                             value="{{ 'Post'|trans }}">{{ 'Post'|trans }}</button>
                                 </form>
+                            </div>
+                        </div>
+                        {# ClientFence core patch (CF-579): a reply held because a message came in while it was written (ticket_reply, code 409). #}
+                        <div class="modal fade" id="ticket-reply-hold" tabindex="-1" aria-labelledby="ticket-reply-hold-title" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h2 class="modal-title fs-5" id="ticket-reply-hold-title"></h2>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                                    </div>
+                                    <div class="modal-body">{{ 'Your reply has not been posted yet.'|trans }}</div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-hold-show>{{ 'Show the new reply'|trans }}</button>
+                                        <button type="button" class="btn btn-primary" data-hold-post>{{ 'Post anyway'|trans }}</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     {% endif %}
@@ -167,18 +187,65 @@
             const replyToMessageBtn = document.querySelectorAll('.btn-quote-reply');
             const ticketReplyTextArea = document.getElementById('ticket-reply-text');
             const supportApi = ClientFence.api.{{ is_guest_ticket ? 'guest' : 'client' }};
+            // ClientFence core patch (CF-579): a guest has no browser draft (CF-366), so the text of a held reply is kept
+            // across the "Show the new reply" reload only, once.
+            const guestReplyKey = {{ is_guest_ticket ? ('cf-guest-reply:' ~ ticket.hash)|json_encode|raw : 'null' }};
+            if (guestReplyKey && ticketReplyTextArea) {
+                try {
+                    const kept = sessionStorage.getItem(guestReplyKey);
+                    sessionStorage.removeItem(guestReplyKey);
+                    if (kept) {
+                        ticketReplyTextArea.value = kept;
+                    }
+                } catch {
+                    // No storage: the guest types the reply again.
+                }
+            }
 
             ticketReplyForm?.addEventListener('submit', (e) => {
                 e.preventDefault();
                 supportApi.post('support/ticket_reply', ClientFence.tools.serializeFormDataToObject(new FormData(ticketReplyForm)),
                     () => {
+                        if (guestReplyKey) {
+                            try { sessionStorage.removeItem(guestReplyKey); } catch { /* no storage */ }
+                        }
                         flashMessage({
                             message: 'Posted reply',
                             reload: true
                         });
                     },
-                    (res) => ClientFence.message(`${res.message} (${res.code})`, 'error')
+                    (res) => {
+                        // ClientFence core patch (CF-579): a held reply asks first; the typed text stays in the form.
+                        if (Number(res.code) === 409 && holdModal) {
+                            document.querySelector('.wait')?.style.setProperty('display', 'none');
+                            holdModal.querySelector('.modal-title').textContent = res.message;
+                            bootstrap.Modal.getOrCreateInstance(holdModal).show();
+                            return;
+                        }
+                        ClientFence.message(`${res.message} (${res.code})`, 'error');
+                    }
                 )
+            });
+
+            const holdModal = document.getElementById('ticket-reply-hold');
+            holdModal?.querySelector('[data-hold-show]').addEventListener('click', () => {
+                if (guestReplyKey) {
+                    try {
+                        sessionStorage.setItem(guestReplyKey, ticketReplyTextArea.value);
+                    } catch {
+                        // No storage: nothing is kept.
+                    }
+                }
+                window.location.reload();
+            });
+            holdModal?.querySelector('[data-hold-post]').addEventListener('click', () => {
+                bootstrap.Modal.getInstance(holdModal).hide();
+                const flag = document.createElement('input');
+                flag.type = 'hidden';
+                flag.name = 'post_anyway';
+                flag.value = '1';
+                ticketReplyForm.append(flag);
+                postReplyBtn.click();
             });
 
             closeTicketBtn?.addEventListener('click', (e) => {

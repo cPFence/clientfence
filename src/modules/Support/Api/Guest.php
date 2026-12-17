@@ -134,6 +134,9 @@ class Guest extends \ClientFence\Api\AbstractApi
 
         $message = \ClientFence\Tools::sanitizeMarkdownContent($message);
 
+        // ClientFence core patch (CF-579): held when a message came in after the newest one the guest's ticket page showed.
+        $this->getService()->holdReplyIfNewerMessage($guestTicket, $data, false);
+
         return $this->getService()->ticketReply($guestTicket, new \ClientFence\Identity\Guest(), $message);
     }
 
