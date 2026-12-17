@@ -1046,10 +1046,11 @@ a.bf-file-name:hover .icon { color: inherit; }
 /* Row hover: one flat tint over the whole row (WiseCP's table hover). */
 .bf-body .table > tbody > tr:hover > * { --tblr-table-bg-state: rgba(51, 79, 97, .07); }
 :where([data-bs-theme="dark"]) .bf-body .table > tbody > tr:hover > * { --tblr-table-bg-state: rgba(230, 238, 243, .06); }
-/* Row actions: plain icons without a box, a soft round tint on hover; delete turns red. */
-.bf-body td .btn-icon:not([class*="ghost"]) { border-color: transparent; border-radius: 999px; background: transparent; box-shadow: none; color: var(--bf-muted); }
-.bf-body td .btn-icon:not([class*="ghost"]):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--bf-teal) 12%, transparent); color: var(--bf-teal); }
-.bf-body td .btn-icon:not([class*="ghost"]):has(use[href="#trash"]):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--bf-bad) 12%, transparent); color: var(--bf-bad); }
+/* Icon buttons (row actions and the rest, CF-576): plain icons without a box, a soft round tint on hover; delete turns red.
+   Filled buttons (primary, danger), the floating back-to-top and buttons joined to a field (input group) keep their look. */
+.bf-body :not(.input-group) > .btn-icon:not(.btn-primary, .btn-danger, .btn-floating) { border-color: transparent; border-radius: 999px; background: transparent; box-shadow: none; color: var(--bf-muted); }
+.bf-body :not(.input-group) > .btn-icon:not(.btn-primary, .btn-danger, .btn-floating):is(:hover, :focus-visible, :active) { border-color: transparent; background: color-mix(in srgb, var(--bf-teal) 12%, transparent); color: var(--bf-teal); }
+.bf-body :not(.input-group) > .btn-icon:not(.btn-primary, .btn-danger, .btn-floating):has(use[href="#trash"]):is(:hover, :focus-visible, :active) { background: color-mix(in srgb, var(--bf-bad) 12%, transparent); color: var(--bf-bad); }
 
 /* Buttons: a navy-to-teal primary with a soft glow, a small press (also on the setup wizard, a page without the shell). */
 :is(.bf-shell, .cf-setup) .btn { transition: transform .2s var(--bf-ease), box-shadow .25s, background-color .25s, border-color .25s; }
