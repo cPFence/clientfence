@@ -1210,6 +1210,9 @@ a.bf-file-name:hover .icon { color: inherit; }
 /* Rows: initials avatars, amounts in even figures. */
 .cf-avatar-sm { width: 32px; height: 32px; font-size: 12px; }
 .bf-body .table > tbody > tr > td.text-end { font-variant-numeric: tabular-nums; }
+/* A cell whose long values break anywhere (text-break) keeps a readable width in a scrolled table: on a phone it
+   had squeezed to one character per line (CF-580). :where() lets a cell's own min-width win. */
+:where(.table-responsive td.text-break, .table-responsive td:has(> .text-break)) { min-width: 10rem; }
 
 /* An empty list: the list's own text under a soft tray icon. The padding beats a py-* utility on the cell (Email
    Queue, Email Templates), or the icon covers the text and is clipped. */

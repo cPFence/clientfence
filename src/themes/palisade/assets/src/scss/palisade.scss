@@ -1410,6 +1410,12 @@ dd {
   letter-spacing: 0;
 }
 
+// A cell whose long values break anywhere (text-break) keeps a readable width in a scrolled table: on a phone it
+// had squeezed to one character per line (CF-580). :where() lets a cell's own min-width win.
+:where(.table-responsive td.text-break, .table-responsive td:has(> .text-break)) {
+  min-width: 10rem;
+}
+
 // Pagination under a list (partial_pagination from Huraga): space it from the table, and in
 // Arabic turn the first/previous/next/last arrows to the reading direction.
 .table + nav > .pagination {
