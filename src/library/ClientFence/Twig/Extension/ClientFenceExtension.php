@@ -485,7 +485,7 @@ class ClientFenceExtension
 
     /**
      * ClientFence core patch: a ticket message as Markdown where every single line break shows, as WHMCS
-     * keeps the lines of a reply (markdown_to_html joins them into one paragraph).
+     * keeps the lines of a reply (markdown_to_html does the same since CF-575).
      */
     #[AsTwigFilter('ticket_to_html', isSafe: ['html'])]
     public function ticketToHtml(?string $text): string

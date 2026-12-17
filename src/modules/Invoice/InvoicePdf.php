@@ -105,7 +105,8 @@ final class InvoicePdf
         }
         $html .= '</tr></table><br><br>';
 
-        $markdown = new ClientFenceMarkdown($di);
+        // ClientFence (CF-575): invoice notes keep their line breaks, as on the invoice page.
+        $markdown = new ClientFenceMarkdown($di, hardBreaks: true);
         // Notes may contain Markdown images; PDF rendering must not fetch their URLs.
         $note = static function (string $value) use ($markdown, $text): string {
             $html = strip_tags($markdown->convert($value), '<p><br><strong><em><s><del><ul><ol><li><blockquote><pre><code><a><h1><h2><h3><h4><h5><h6><hr><table><thead><tbody><tr><th><td>');

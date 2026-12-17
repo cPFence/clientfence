@@ -126,3 +126,24 @@ test('a site with its own email replaces a set Help Email Address (GitHub #155)'
     'an empty address stays empty' => [['help_email_address' => ''], ['company' => ['email' => 'support@brand.test']], true, ''],
 ]);
 
+
+test('markdown_to_html keeps a single line break from the editor in emails and pages (CF-575)', function (): void {
+    $di = Tests\Helpers\container();
+    unset($di['em']);
+    $di['mod_config'] = $di->protect(fn (string $name): array => []);
+    $di['api_guest'] = Mockery::mock()->shouldIgnoreMissing();
+    $theme = Mockery::mock();
+    $theme->allows('getDefaultMarkdownAttributes')->andReturn(null);
+    $di['mod_service'] = $di->protect(fn (string $name) => $theme);
+    $text = "{% apply markdown_to_html %}Also new:\n\\- **Card auto-pay**\n\\- Bulk IPs\n\nThe team{% endapply %}";
+    $factory = new TwigFactory($di);
+    $page = new Twig\Environment(new Twig\Loader\ArrayLoader());
+    $page->addExtension(new Twig\Extra\Markdown\MarkdownExtension());
+    (new ReflectionMethod($factory, 'configureRuntimeLoaders'))->invoke($factory, $page);
+
+    foreach ([$factory->createEmailEnvironment('UTC', 'en_US'), $page] as $twig) {
+        expect($twig->createTemplate($text)->render())
+            ->toContain("<p>Also new:<br />\n- <strong>Card auto-pay</strong><br />\n- Bulk IPs</p>")
+            ->toContain('<p>The team</p>');
+    }
+});

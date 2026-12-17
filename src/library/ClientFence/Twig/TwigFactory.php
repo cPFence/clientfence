@@ -295,7 +295,8 @@ class TwigFactory
             public function load($class)
             {
                 return match ($class) {
-                    MarkdownRuntime::class => new MarkdownRuntime(new ClientFenceMarkdown($this->di)),
+                    // ClientFence core patch (CF-575): a single line break shows as in the editor (markdown_to_html).
+                    MarkdownRuntime::class => new MarkdownRuntime(new ClientFenceMarkdown($this->di, hardBreaks: true)),
                     ClientFenceExtension::class => new ClientFenceExtension($this->di),
                     LegacyExtension::class => new LegacyExtension($this->di),
                     default => null,
@@ -456,7 +457,8 @@ class TwigFactory
             public function load($class)
             {
                 return match ($class) {
-                    MarkdownRuntime::class => new MarkdownRuntime(new ClientFenceMarkdown($this->di)),
+                    // ClientFence core patch (CF-575): a single line break shows as in the editor (markdown_to_html).
+                    MarkdownRuntime::class => new MarkdownRuntime(new ClientFenceMarkdown($this->di, hardBreaks: true)),
                     ApiExtension::class => new ApiExtension($this->di),
                     ClientFenceExtension::class => new ClientFenceExtension($this->di),
                     LegacyExtension::class => new LegacyExtension($this->di),
