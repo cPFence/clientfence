@@ -1035,6 +1035,8 @@ a.bf-file-name:hover .icon { color: inherit; }
   transform: translateY(-2px); border-color: color-mix(in srgb, var(--bf-teal) 35%, var(--bf-line));
   box-shadow: 0 14px 32px -14px color-mix(in srgb, var(--bf-brand) 40%, transparent);
 }
+/* The figure card that filters the list below it (Mass Mail report, CF-578): a teal border and the icon-button hover tint over the card's surface. */
+.bf-body .card-link.card-active { border-color: var(--bf-teal); background-image: linear-gradient(color-mix(in srgb, var(--bf-teal) 12%, transparent), color-mix(in srgb, var(--bf-teal) 12%, transparent)); }
 .bf-body .card-header { border-bottom-color: color-mix(in srgb, var(--bf-line) 70%, transparent); }
 
 /* Tables: a tinted header row and a tinted hover. */

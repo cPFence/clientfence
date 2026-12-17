@@ -260,38 +260,48 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
     }
 
-    public function getReport(MassmailerMessage $model): array
+    /**
+     * ClientFence core patch (CF-578): the counts cover every recipient; the list is one page, searched and filtered in SQL.
+     *
+     * @param array $data page, per_page, search (name or email) and status (sent, queued, failed or skipped)
+     */
+    public function getReport(MassmailerMessage $model, array $data = []): array
     {
-        $rows = $this->di['dbal']->fetchAllAssociative(
-            'SELECT r.client_id, r.status, q.id AS queue_id, q.status AS queue_status, c.first_name, c.last_name, c.email
-            FROM ' . self::RECIPIENT_TABLE . ' r
-            LEFT JOIN email_queue q ON q.id = r.queue_id
-            LEFT JOIN client c ON c.id = r.client_id
-            WHERE r.message_id = ? ORDER BY r.client_id DESC',
-            [$model->getId()]
-        );
+        // ClientFence core patch (ext massmailer): the email queue drops an email once it is sent.
+        $status = "CASE WHEN r.status = '" . self::RECIPIENT_PENDING . "' THEN 'queued'
+            WHEN r.status <> '" . self::RECIPIENT_QUEUED . "' THEN r.status
+            WHEN q.id IS NULL THEN 'sent'
+            WHEN q.status = '" . QueuedEmail::STATUS_FAILED . "' THEN 'failed'
+            ELSE 'queued' END";
+        $from = ' FROM ' . self::RECIPIENT_TABLE . ' r LEFT JOIN email_queue q ON q.id = r.queue_id LEFT JOIN client c ON c.id = r.client_id WHERE r.message_id = ?';
 
         $counts = ['sent' => 0, 'queued' => 0, 'failed' => 0, 'skipped' => 0];
-        $recipients = [];
-        foreach ($rows as $row) {
-            // ClientFence core patch (ext massmailer): the email queue drops an email once it is sent.
-            $status = match (true) {
-                $row['status'] === self::RECIPIENT_PENDING => 'queued',
-                $row['status'] !== self::RECIPIENT_QUEUED => $row['status'],
-                $row['queue_id'] === null => 'sent',
-                $row['queue_status'] === QueuedEmail::STATUS_FAILED => 'failed',
-                default => 'queued',
-            };
-            ++$counts[$status];
-            $recipients[] = [
-                'client_id' => (int) $row['client_id'],
-                'name' => trim($row['first_name'] . ' ' . $row['last_name']),
-                'email' => (string) $row['email'],
-                'status' => $status,
-            ];
+        $where = '';
+        $params = [$model->getId()];
+        $search = is_string($data['search'] ?? null) ? trim($data['search']) : '';
+        if ($search !== '') {
+            $fullName = $this->di['dbal']->getDatabasePlatform()->getConcatExpression('c.first_name', "' '", 'c.last_name');
+            $where .= ' AND (c.first_name LIKE ? OR c.last_name LIKE ? OR c.email LIKE ? OR ' . $fullName . ' LIKE ?)';
+            array_push($params, ...array_fill(0, 4, '%' . addcslashes($search, '%_\\') . '%'));
+        }
+        if (is_string($data['status'] ?? null) && isset($counts[$data['status']])) {
+            $where .= ' AND ' . $status . ' = ?';
+            $params[] = $data['status'];
         }
 
-        return ['counts' => $counts, 'recipients' => $recipients];
+        foreach ($this->di['dbal']->fetchAllKeyValue('SELECT ' . $status . ' AS report_status, COUNT(*)' . $from . ' GROUP BY report_status', [$model->getId()]) as $key => $count) {
+            $counts[$key] = (int) $count;
+        }
+
+        $pager = $this->di['pager']->getPaginatedResultSet('SELECT r.client_id, ' . $status . ' AS report_status, c.first_name, c.last_name, c.email' . $from . $where . ' ORDER BY r.client_id DESC', $params, \ClientFence\PaginationOptions::fromArray($data));
+        $pager['list'] = array_map(static fn (array $row): array => [
+            'client_id' => (int) $row['client_id'],
+            'name' => trim($row['first_name'] . ' ' . $row['last_name']),
+            'email' => (string) $row['email'],
+            'status' => $row['report_status'],
+        ], $pager['list']);
+
+        return ['counts' => $counts, 'recipients' => $pager];
     }
 
     public function normalizeFilter(mixed $filter, bool $strict = false): array

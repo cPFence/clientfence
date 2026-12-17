@@ -34,19 +34,23 @@
 </div>
 
 {% if done %}
-    {% set report = admin.massmailer_report({ id: msg.id }) %}
+    {# ClientFence core patch (CF-578): the recipients come a page at a time; Search and the count cards filter them in the database. #}
+    {% set report = admin.massmailer_report({ id: msg.id, page: request.page, per_page: request.per_page ?: 25, search: request.search, status: request.status }) %}
+    {% set report_status = request.status in ['sent', 'queued', 'failed', 'skipped'] ? request.status : null %}
     <div class="row g-3" id="mm-report" data-id="{{ msg.id }}">
         <div class="col-12">
             {# ClientFence core patch: the delivery counts in their status colours (CF-135 redesign). #}
             <div class="row row-cards">
                 {% for key, label in { sent: 'Sent'|trans, queued: 'Waiting in the email queue'|trans, failed: 'Failed'|trans, skipped: 'Skipped (opted out)'|trans } %}
                     <div class="col-6 col-lg-3">
-                        <div class="card card-sm">
+                        {# A click shows only these recipients; a second click shows them all again. #}
+                        <a class="card card-sm card-link{% if key == report_status %} card-active{% endif %}"{% if key == report_status %} aria-current="true"{% endif %}
+                           href="{{ ('massmailer/message/' ~ msg.id)|url(query: { search: request.search ?? null, per_page: request.per_page ?: null, status: key == report_status ? null : key }) }}">
                             <div class="card-body">
                                 <div class="text-secondary">{{ label }}</div>
                                 <div class="h1 mb-0{% if report.counts[key] > 0 %} {{ { sent: 'cf-tone-ok', failed: 'cf-tone-bad' }[key] ?? '' }}{% endif %}">{{ report.counts[key] }}</div>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 {% endfor %}
             </div>
@@ -61,14 +65,16 @@
                             {{ 'Emails go out from the email queue with each cron run.'|trans }}
                         </p>
                     </div>
-                    <div class="card-actions">
+                    <form class="card-actions" method="get">
+                        {% if report_status %}<input type="hidden" name="status" value="{{ report_status }}">{% endif %}
+                        {% if request.per_page %}<input type="hidden" name="per_page" value="{{ request.per_page }}">{% endif %}
                         <div class="input-icon">
                             <span class="input-icon-addon"><svg class="icon"><use href="#search" /></svg></span>
-                            <input type="search" class="form-control" id="mm-report-search" placeholder="{{ 'Search'|trans }}" aria-label="{{ 'Search'|trans }}">
+                            <input type="search" class="form-control" id="mm-report-search" name="search" value="{{ request.search }}" placeholder="{{ 'Search'|trans }}" aria-label="{{ 'Search'|trans }}">
                         </div>
-                    </div>
+                    </form>
                 </div>
-                {% if report.recipients %}
+                {% if report.recipients.total %}
                     {% set recipient_badges = {
                         sent: ['bg-success-lt', 'Sent'|trans],
                         queued: ['bg-blue-lt', 'Queued'|trans],
@@ -83,9 +89,9 @@
                                 <th class="w-1">{{ 'Status'|trans }}</th>
                             </tr>
                             </thead>
-                            <tbody id="mm-report-rows">
-                            {% for r in report.recipients %}
-                                <tr data-search="{{ (r.name ~ ' ' ~ r.email)|lower }}">
+                            <tbody>
+                            {% for r in report.recipients.list %}
+                                <tr>
                                     <td class="text-break">
                                         <a href="{{ ('client/manage/' ~ r.client_id)|url }}">{{ r.name ?: '#' ~ r.client_id }}</a>
                                         <div class="text-secondary small">{{ r.email }}</div>
@@ -96,9 +102,12 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="card-footer d-flex align-items-center">
+                        {{ include('partial_pagination.html.twig', { list: report.recipients, url: 'massmailer/message/' ~ msg.id }) }}
+                    </div>
                 {% else %}
                     <div class="empty">
-                        <p class="empty-title">{{ 'No client matched the audience.'|trans }}</p>
+                        <p class="empty-title">{{ report.counts|reduce((sum, n) => sum + n, 0) > 0 ? 'No results'|trans : 'No client matched the audience.'|trans }}</p>
                     </div>
                 {% endif %}
             </div>
@@ -358,12 +367,6 @@
         const report = document.getElementById('mm-report');
         if (report) {
             showPreview(report.dataset.id);
-            document.getElementById('mm-report-search').addEventListener('input', (event) => {
-                const query = event.target.value.trim().toLowerCase();
-                for (const row of document.getElementById('mm-report-rows')?.children ?? []) {
-                    row.hidden = !row.dataset.search.includes(query);
-                }
-            });
             document.getElementById('mm-copy')?.addEventListener('click', () => {
                 api.post('massmailer/copy', { id: report.dataset.id }, (id) => {
                     window.location.href = {{ 'massmailer/message'|url|json_encode|raw }} + '/' + id;

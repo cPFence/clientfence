@@ -224,12 +224,19 @@ class Admin extends \ClientFence\Api\AbstractApi
 
     /**
      * ClientFence core patch (ext massmailer): the delivery report of a sent message.
+     *
+     * @optional int $page - page of the recipient list
+     * @optional int $per_page - recipients per page
+     * @optional string $search - part of a recipient's name or email
+     * @optional string $status - only recipients with this status: sent, queued, failed or skipped
+     *
+     * @return array counts of every status over all recipients, and one page of recipients
      */
     public function report(array $data): array
     {
         $this->checkPermissions('massmailer', 'view');
 
-        return $this->getService()->getReport($this->_getMessage($data));
+        return $this->getService()->getReport($this->_getMessage($data), $data);
     }
 
     /**

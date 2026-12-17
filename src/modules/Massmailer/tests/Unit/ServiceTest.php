@@ -249,18 +249,53 @@ test('the cron sends due scheduled messages, leaves later ones, and makes one wi
         ->and(recipientRows($dbal))->toBe([[1, 3, 'queued', 5]]);
 });
 
-test('the delivery report tells sent, queued, failed and skipped recipients apart', function (): void {
-    $dbal = createMassmailerDbal();
+/**
+ * A report service whose pager reads the in-memory database, with sent (3), queued (1, 6), failed (2, 5) and skipped (4) recipients.
+ */
+function createReportService(Connection $dbal): ClientFence\Mod\Massmailer\Service
+{
     seedReceiverTables($dbal);
     $service = createSendingService($dbal);
     $dbal->executeStatement("INSERT INTO email_queue (id, status) VALUES (5, 'pending'), (6, 'failed')");
     $dbal->executeStatement("INSERT INTO mod_massmailer_recipient (message_id, client_id, status, queue_id) VALUES (1, 1, 'queued', 5), (1, 2, 'queued', 6), (1, 3, 'queued', 4), (1, 4, 'skipped', NULL), (1, 5, 'failed', NULL), (1, 6, 'pending', NULL)");
 
+    $di = $service->getDi();
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldReceive('getAll')->andReturnUsing(fn (string $sql, array $params): array => $dbal->fetchAllAssociative($sql, $params));
+    $db->shouldReceive('getCell')->andReturnUsing(fn (string $sql, array $params): mixed => $dbal->fetchOne($sql, $params));
+    $di['db'] = $db;
+    $pager = new ClientFence\Pagination();
+    $pager->setDi($di);
+    $di['pager'] = $pager;
+
+    return $service;
+}
+
+test('the delivery report tells sent, queued, failed and skipped recipients apart', function (): void {
+    $service = createReportService(createMassmailerDbal());
+
     $report = $service->getReport(new MassmailerMessage(1));
 
     expect($report['counts'])->toBe(['sent' => 1, 'queued' => 2, 'failed' => 2, 'skipped' => 1])
-        ->and(array_column($report['recipients'], 'status', 'client_id'))->toBe([6 => 'queued', 5 => 'failed', 4 => 'skipped', 3 => 'sent', 2 => 'failed', 1 => 'queued'])
-        ->and($report['recipients'][5])->toBe(['client_id' => 1, 'name' => 'Ann One', 'email' => 'ann@example.com', 'status' => 'queued']);
+        ->and(array_column($report['recipients']['list'], 'status', 'client_id'))->toBe([6 => 'queued', 5 => 'failed', 4 => 'skipped', 3 => 'sent', 2 => 'failed', 1 => 'queued'])
+        ->and($report['recipients']['list'][5])->toBe(['client_id' => 1, 'name' => 'Ann One', 'email' => 'ann@example.com', 'status' => 'queued']);
+});
+
+test('the delivery report counts every recipient but lists one page, filtered by status or found by name or email (CF-578)', function (): void {
+    $service = createReportService(createMassmailerDbal());
+    $model = new MassmailerMessage(1);
+    $clientIds = fn (array $data): array => array_column($service->getReport($model, $data)['recipients']['list'], 'client_id');
+
+    $report = $service->getReport($model, ['page' => 2, 'per_page' => 2]);
+
+    expect($report['counts'])->toBe(['sent' => 1, 'queued' => 2, 'failed' => 2, 'skipped' => 1])
+        ->and(array_column($report['recipients']['list'], 'client_id'))->toBe([4, 3])
+        ->and([$report['recipients']['total'], $report['recipients']['pages']])->toBe([6, 3])
+        ->and($clientIds(['status' => 'failed']))->toBe([5, 2])
+        ->and($clientIds(['search' => 'cy three']))->toBe([3])
+        ->and($clientIds(['search' => 'bob@']))->toBe([2])
+        ->and($clientIds(['search' => 'bob@', 'status' => 'sent']))->toBe([])
+        ->and($clientIds(['status' => 'other']))->toHaveCount(6);
 });
 
 test('the content is rendered as Markdown with the unsubscribe line and no signature after it (CF-577)', function (): void {
