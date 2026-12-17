@@ -69,9 +69,10 @@
     {% block content_wide %}{% endblock %}
     {% else %}
     {% set navigation = admin.extension_get_navigation({ 'url': guest.system_current_url }) %}
-    {# FOSSBilling's calls need the module's "view" permission, not only its "Module access"; no ticket count while tickets are off. #}
+    {# FOSSBilling's calls need the module's "view" permission, not only its "Module access"; no ticket count while tickets are off.
+       Invoices: the overdue ones, as the dashboard counts them (CF-582). #}
     {% set badges = {
-        'invoice': admin.system_is_allowed({ 'mod': 'invoice', 'f': 'view' }) ? admin.invoice_get_statuses.unpaid|default(0) : 0,
+        'invoice': admin.system_is_allowed({ 'mod': 'invoice', 'f': 'view' }) ? admin.invoice_get_statuses.overdue|default(0) : 0,
         'support': admin.system_is_allowed({ 'mod': 'support', 'f': 'view' }) and guest.support_tickets_enabled ? admin.support_ticket_get_statuses.open|default(0) : 0
     } %}
     <div class="page bf-shell" dir="{{ frame_dir }}">

@@ -5810,13 +5810,19 @@ test('counts invoices', function (): void {
     $dbMock->shouldReceive('getAll')
         ->atLeast()->once()
         ->andReturn($sqlResult);
+    // CF-582: the overdue count uses the dashboard's filter.
+    $dbMock->shouldReceive('getCell')->once()
+        ->with(Mockery::on(fn (string $sql): bool => str_contains($sql, Service::overdueSql())))
+        ->andReturn('3');
 
     $di = container();
     $di['db'] = $dbMock;
 
     $service->setDi($di);
     $result = $service->counter();
-    expect($result)->toBeArray();
+    expect($result)->toBeArray()
+        ->and($result['paid'])->toBe(2)
+        ->and($result['overdue'])->toBe(3);
 });
 
 test('a first top-up gives a client without a currency the default one, saved only with the invoice', function (?string $default, string $error, bool $siteModule = false, ?string $clientSite = null, bool $onBrand = false): void {

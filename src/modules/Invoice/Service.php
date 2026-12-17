@@ -3813,6 +3813,9 @@ class Service implements InjectionAwareInterface
         foreach ($rows as $row) {
             $data[$row['status']] = $row['counter'];
         }
+        // ClientFence core patch (CF-582): the overdue invoices, counted as the dashboard counts them, for the admin menu badge.
+        $site = \ClientFence\Site::staffSql($this->di, 'invoice', 'p');
+        $overdue = (int) $this->di['db']->getCell('SELECT COUNT(*) FROM invoice p WHERE ' . self::overdueSql() . ($site === null ? '' : ' AND ' . $site));
 
         return [
             'total' => array_sum($data),
@@ -3820,6 +3823,7 @@ class Service implements InjectionAwareInterface
             \Model_Invoice::STATUS_UNPAID => $data[\Model_Invoice::STATUS_UNPAID] ?? 0,
             \Model_Invoice::STATUS_REFUNDED => $data[\Model_Invoice::STATUS_REFUNDED] ?? 0,
             \Model_Invoice::STATUS_CANCELED => $data[\Model_Invoice::STATUS_CANCELED] ?? 0,
+            'overdue' => $overdue,
         ];
     }
 
