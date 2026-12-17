@@ -4680,6 +4680,10 @@
         "done": "/** ClientFence core patch: the order's answers to Registrar_AdapterAbstract::getDomainFields(). */"
     },
     {
+        "file": "library/Registrar/Domain.php",
+        "done": "ClientFence core patch (CF-565): a failed contact lookup can still return usable domain details."
+    },
+    {
         "file": "modules/Servicedomain/Service.php",
         "done": "// ClientFence core patch: the details the TLD's registrar asks for (Registrar_AdapterAbstract::getDomainFields())."
     },
@@ -5693,7 +5697,7 @@
     },
     {
         "file": "modules/Servicedomain/Service.php",
-        "done": "ClientFence core patch: a sync that works clears the daily sync's last error (DomainSync.php)."
+        "done": "ClientFence core patch (CF-565): the sync notice explains why the stored contact remains after a lookup failure."
     },
     {
         "file": "modules/Servicedomain/Service.php",

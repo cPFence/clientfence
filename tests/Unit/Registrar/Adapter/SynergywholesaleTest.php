@@ -204,6 +204,7 @@ test('a failed protected contact lookup keeps the stored contact without a secon
 
     expect([$details->getContactRegistrar(), $details->getContactAdmin(), $details->getContactTech(), $details->getContactBilling()])
         ->toBe([$stored, $stored, $stored, $stored])
+        ->and($details->getContactRefreshFailed())->toBeTrue()
         ->and(array_column($adapter->calls, 0))->toBe(['domainInfo', 'listProtectedContacts']);
 });
 

@@ -207,6 +207,7 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
             $contacts = $this->request($details->getPrivacyEnabled() ? 'listProtectedContacts' : 'listContacts', $request);
         } catch (Registrar_Exception) {
             $contacts = null;
+            $details->setContactRefreshFailed(true);
         }
         foreach (['registrant' => 'Registrar', 'admin' => 'Admin', 'tech' => 'Tech', 'billing' => 'Billing'] as $role => $suffix) {
             $data = (array) ($contacts->$role ?? []);

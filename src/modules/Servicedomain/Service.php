@@ -782,8 +782,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             $model->registered_at = $this->formatRegistrarTimestamp($whois->getRegistrationTime());
         }
         $model->synced_at = date('Y-m-d H:i:s');
-        // ClientFence core patch: a sync that works clears the daily sync's last error (DomainSync.php).
-        $model->sync_error = null;
+        // ClientFence core patch (CF-565): the sync notice explains why the stored contact remains after a lookup failure.
+        $model->sync_error = $whois->getContactRefreshFailed()
+            ? __trans('Contacts could not be refreshed from the registrar; the last known contact was kept.')
+            : null;
         $model->updated_at = date('Y-m-d H:i:s');
 
         if ($whois->getFields() !== []) {

@@ -1724,13 +1724,14 @@ test('syncWhois replaces stored nameservers with the registrar nameservers', fun
         ->toBe(['ns1.registrar.example', 'ns2.registrar.example', '', '', '']);
 });
 
-test('syncWhois merges registrar fields into the domain order config', function (): void {
-    $model = model(Model_ServiceDomain::class);
+test('syncWhois merges registrar fields and records contact refresh failures', function (bool $contactRefreshFailed, ?string $syncError): void {
+    $model = model(Model_ServiceDomain::class, ['sync_error' => 'Previous sync error']);
     $order = model(Model_ClientOrder::class, ['config' => json_encode([
         'action' => 'register',
         'domain_fields' => ['registrant_name' => 'Old name', 'eligibility_type' => 'Company'],
     ])]);
     $whois = (new Registrar_Domain())->setContactRegistrar(new Registrar_Domain_Contact())
+        ->setContactRefreshFailed($contactRefreshFailed)
         ->setFields(['registrant_name' => 'New name', 'registrant_id' => '123456789']);
     $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
     $adapter->shouldReceive('getDomainDetails')->once()->andReturn($whois);
@@ -1740,7 +1741,7 @@ test('syncWhois merges registrar fields into the domain order config', function 
     $orderService = new OrderService();
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('store')->once()->with($order);
-    $db->shouldReceive('store')->once()->with($model);
+    $db->shouldReceive('store')->once()->withArgs(fn ($stored) => $stored === $model && $stored->sync_error === $syncError);
     $di = container();
     $di['db'] = $db;
     $di['mod_service'] = $di->protect(fn () => $orderService);
@@ -1752,7 +1753,10 @@ test('syncWhois merges registrar fields into the domain order config', function 
         'action' => 'register',
         'domain_fields' => ['registrant_name' => 'New name', 'eligibility_type' => 'Company', 'registrant_id' => '123456789'],
     ]);
-});
+})->with([
+    'contact lookup failed' => [true, 'Contacts could not be refreshed from the registrar; the last known contact was kept.'],
+    'contact lookup succeeded' => [false, null],
+]);
 
 test('syncWhois stores null dates when registrar dates are unavailable', function (): void {
     $whois = new Registrar_Domain();

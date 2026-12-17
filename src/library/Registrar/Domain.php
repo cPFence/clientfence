@@ -35,6 +35,21 @@ class Registrar_Domain implements Stringable
     /** ClientFence core patch: the order's answers to Registrar_AdapterAbstract::getDomainFields(). */
     private array $_fields = [];
 
+    /** ClientFence core patch (CF-565): a failed contact lookup can still return usable domain details. */
+    private bool $_contact_refresh_failed = false;
+
+    public function setContactRefreshFailed(bool $failed): static
+    {
+        $this->_contact_refresh_failed = $failed;
+
+        return $this;
+    }
+
+    public function getContactRefreshFailed(): bool
+    {
+        return $this->_contact_refresh_failed;
+    }
+
     public function setFields(array $fields): static
     {
         $this->_fields = $fields;
