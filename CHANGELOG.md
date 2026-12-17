@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.0.69-beta.7 (2026-12-18)
+
+A ticket reply is held when someone else replied while you were writing it. [Tickets guide](https://clientfence.com/docs/support/tickets/#answer-a-ticket)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.25 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added
+
+- **Ticket reply hold.** When staff, a client or a guest press **Post** and the ticket got a new reply after the page was opened, the reply is not saved yet. A box says so and offers **Show the new reply** (the typed text is kept; attached files need to be chosen again) or **Post anyway**.
+
+### Changed
+
+- **Mass Mail sign-off.** Mass emails no longer add the email signature under the message: end the message with the sign-off you want. The unsubscribe line stays.
+- **Mass Mail delivery report.** The report lists its recipients 25 a page by default, searches on the server, and filters the list when you click a count (sent, queued, failed or skipped).
+- **Invoices badge in the admin menu.** The number next to **Invoices** counts overdue invoices only, the same figure as **Overdue invoices** on the dashboard, instead of every unpaid invoice.
+- **Icon buttons.** Icon buttons across the admin area (Mass Mail, News, Custom pages, Notifications, Redirects and others) get the round hover of the Orders list, red for delete.
+- **API.** `admin/massmailer/report` returns `recipients` as a paged list (the rows are in `recipients.list`) instead of every recipient at once. `ticket_reply` (admin, client and guest) takes the optional `last_message_id` and `post_anyway`; callers that do not send them work as before.
+
+### Fixed
+
+- **Hover tooltips.** Hovering an icon button no longer makes the page jump sideways, and its tooltip shows next to the button.
+- **Line breaks.** A line break typed inside a paragraph in the editor now shows as a new line in emails, Mass Mail previews, news, knowledge base articles, product descriptions, custom pages and invoice notes.
+- **Tables on phones.** Narrow table columns, such as the IP address in a licence's recent checks, no longer shrink to one character per line.
+- **Post button.** The ticket **Post** button is translated as a verb in 15 languages that showed a noun (for example German, Spanish and Portuguese).
+
+### Check after updating
+
+- **Mass Mail drafts and scheduled messages.** A message written before this update, as a draft or scheduled to send later, that relied on the signature being added under it: add your sign-off at the end of the message.
+
 ## 1.0.69-beta.6 (2026-12-17)
 
 Scheduled domain synchronization now refreshes registrar contacts and registry details. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/#sync-expiry-dates-and-transfers)
