@@ -263,7 +263,7 @@ test('the delivery report tells sent, queued, failed and skipped recipients apar
         ->and($report['recipients'][5])->toBe(['client_id' => 1, 'name' => 'Ann One', 'email' => 'ann@example.com', 'status' => 'queued']);
 });
 
-test('the content is rendered as Markdown with the email signature after it', function (): void {
+test('the content is rendered as Markdown with the unsubscribe line and no signature after it (CF-577)', function (): void {
     $client = new ClientFence\Mod\Client\Entity\Client();
     $clientService = Mockery::mock(ClientFence\Mod\Client\Service::class);
     $clientService->shouldReceive('get')->andReturn($client);
@@ -273,7 +273,7 @@ test('the content is rendered as Markdown with the email signature after it', fu
     $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class);
     // The unsubscribe line goes inside the message, so the layout keeps its footer last.
     $emailService->shouldReceive('renderMessage')
-        ->with("{% apply markdown_to_html %}\n**Hi {{ c.first_name }}**\n{% endapply %}\n{{ guest.system_email.signature }}{{ email_unsubscribe }}", Mockery::on(static fn (array $vars): bool => $vars['c'] === ['first_name' => 'Ann'] && (string) $vars['email_unsubscribe'] === '<p>Unsubscribe</p>'), (string) ClientFence\Config::getProperty('i18n.timezone', 'UTC'), null)
+        ->with("{% apply markdown_to_html %}\n**Hi {{ c.first_name }}**\n{% endapply %}\n{{ email_unsubscribe }}", Mockery::on(static fn (array $vars): bool => $vars['c'] === ['first_name' => 'Ann'] && (string) $vars['email_unsubscribe'] === '<p>Unsubscribe</p>'), (string) ClientFence\Config::getProperty('i18n.timezone', 'UTC'), null)
         ->once()->andReturn('<p><strong>Hi Ann</strong></p>');
 
     $di = createMassmailerDi();

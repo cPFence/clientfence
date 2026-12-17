@@ -370,10 +370,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         $timezone = !empty($clientArr['timezone']) ? (string) $clientArr['timezone'] : (string) \ClientFence\Config::getProperty('i18n.timezone', 'UTC');
         $locale = !empty($clientArr['lang']) ? (string) $clientArr['lang'] : null;
         $ps = $systemService->renderEmailSubjectString($model->getSubject(), $vars, $timezone, $locale);
-        // ClientFence core patch (ext massmailer): the rich editor writes Markdown; the signature is HTML, so it goes after.
+        // ClientFence core patch (ext massmailer): the rich editor writes Markdown. No signature is added: the message
+        // signs itself as written in the editor (CF-577), and the layout's footer names the company.
         // ClientFence core patch: mass emails go out in the email layout too (Email/Layout.php), as WHMCS sends them.
         // $footer (the unsubscribe line) goes inside the message, above the layout's footer.
-        $pc = $this->di['mod_service']('email')->renderMessage("{% apply markdown_to_html %}\n" . $model->getContent() . "\n{% endapply %}\n{{ guest.system_email.signature }}{{ email_unsubscribe }}", $vars + ['email_unsubscribe' => new \Twig\Markup($footer, 'UTF-8')], $timezone, $locale);
+        $pc = $this->di['mod_service']('email')->renderMessage("{% apply markdown_to_html %}\n" . $model->getContent() . "\n{% endapply %}\n{{ email_unsubscribe }}", $vars + ['email_unsubscribe' => new \Twig\Markup($footer, 'UTF-8')], $timezone, $locale);
 
         return [$ps, $pc];
     }
