@@ -1731,7 +1731,44 @@ test('expiry sync saves registrar fields and the refresh notice while keeping th
 })->with([
     'registrar email' => ['registrar@example.com', 'Registrar', 'registrar@example.com', false, null],
     'blank registrar email' => ['', 'Stored', 'stored@example.com', true, 'Contacts could not be refreshed from the registrar; the last known contact was kept.'],
+    'failed lookup with nonempty fallback email' => ['fallback@example.com', 'Stored', 'stored@example.com', true, 'Contacts could not be refreshed from the registrar; the last known contact was kept.'],
 ]);
+
+test('domain sync only saves the original request contact if the adapter refreshed it', function (bool $daily, bool $refreshed): void {
+    $model = model(Model_ServiceDomain::class, [
+        'contact_first_name' => 'Stored', 'contact_email' => 'stored@example.com', 'contact_company' => '',
+    ]);
+    $order = model(Model_ClientOrder::class, ['config' => '{}']);
+    $requestContact = (new Registrar_Domain_Contact())->setFirstName('Stored')->setEmail('stored@example.com')->setCompany('Client profile company');
+    $domain = (new Registrar_Domain())->setContactRegistrar($requestContact);
+    $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
+    $adapter->shouldReceive('getDomainDetails')->once()->with($domain)->andReturnUsing(function ($domain) use ($refreshed) {
+        if ($refreshed) {
+            $domain->getContactRegistrar()->setCompany('Registrar company');
+        }
+
+        return $domain;
+    });
+    $service = Mockery::mock(ServicedomainServiceSyncProbe::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_getD')->once()->andReturn([$domain, $adapter]);
+
+    $orderService = Mockery::mock(OrderService::class)->makePartial();
+    $orderService->shouldReceive('getServiceOrder')->with($model)->andReturn($order);
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldReceive('store')->once()->with($model);
+    $di = container();
+    $di['db'] = $db;
+    $di['mod_service'] = $di->protect(fn () => $orderService);
+    $service->setDi($di);
+
+    if ($daily) {
+        $service->syncExpirationDate($model, true);
+    } else {
+        $service->syncWhoisPublic($model, $order);
+    }
+
+    expect($model->contact_company)->toBe($refreshed ? 'Registrar company' : '')->and($model->contact_email)->toBe('stored@example.com');
+})->with(['scheduled fallback' => [true, false], 'manual fallback' => [false, false], 'refreshed in place' => [true, true]]);
 
 test('syncWhois replaces stored nameservers with the registrar nameservers', function (): void {
     $domain = new Registrar_Domain();

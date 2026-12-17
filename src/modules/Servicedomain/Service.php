@@ -736,6 +736,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         // update whois
         $domain->setNs1(null)->setNs2(null)->setNs3(null)->setNs4(null)->setNs5(null);
+        $requestContact = $domain->getContactRegistrar();
+        $originalContact = $requestContact === null ? null : clone $requestContact;
         $whois = $adapter->getDomainDetails($domain);
 
         $locked = $whois->getLocked();
@@ -769,7 +771,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->updated_at = date('Y-m-d H:i:s');
 
         // ClientFence core patch (CF-571): staff and scheduled syncs share the registrar contact save.
-        $this->saveRegistrarContact($model, $order, $whois);
+        $this->saveRegistrarContact($model, $order, $whois, $requestContact, $originalContact);
 
         $this->di['db']->store($model);
         if ($days !== null && $expiresAt !== null) {
@@ -778,10 +780,12 @@ class Service implements \ClientFence\InjectionAwareInterface
     }
 
     // ClientFence core patch (CF-571): an empty registrar contact must not erase the stored contact.
-    private function saveRegistrarContact(\Model_ServiceDomain $model, \Model_ClientOrder $order, \Registrar_Domain $whois): void
+    private function saveRegistrarContact(\Model_ServiceDomain $model, \Model_ClientOrder $order, \Registrar_Domain $whois, ?\Registrar_Domain_Contact $requestContact, ?\Registrar_Domain_Contact $originalContact): void
     {
         $contact = $whois->getContactRegistrar();
-        if ($contact !== null && ($contact->getEmail() ?? '') !== '') {
+        // ClientFence core patch (CF-571): a registrar may return the same request contact, which includes profile defaults.
+        if ($contact !== null && ($contact->getEmail() ?? '') !== '' && !$whois->getContactRefreshFailed()
+            && ($contact !== $requestContact || $contact != $originalContact)) {
             $model->contact_first_name = $contact->getFirstName();
             $model->contact_last_name = $contact->getLastName();
             $model->contact_email = $contact->getEmail();
@@ -1135,6 +1139,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         // ClientFence core patch: daily and monthly checks use the same due date rule as a staff sync.
         $days = DomainSync::prepareDueSync($this->di, $model, $domain, $adapter);
+        $requestContact = $domain->getContactRegistrar();
+        $originalContact = $requestContact === null ? null : clone $requestContact;
         $whois = $adapter->getDomainDetails($domain);
 
         $expiresAt = $this->formatRegistrarTimestamp($whois->getExpirationTime());
@@ -1147,7 +1153,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $order = $this->di['mod_service']('order')->getServiceOrder($model);
             if ($order instanceof \Model_ClientOrder) {
                 $model->updated_at = date('Y-m-d H:i:s');
-                $this->saveRegistrarContact($model, $order, $whois);
+                $this->saveRegistrarContact($model, $order, $whois, $requestContact, $originalContact);
             }
         }
 
