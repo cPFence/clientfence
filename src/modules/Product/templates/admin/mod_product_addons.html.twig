@@ -59,7 +59,9 @@
                                 <span>{{ addon_title }}</span>
                             </a>
                         </td>
-                        <td class="text-secondary">{{ addon.description|default('')|striptags|truncate(60) }}</td>
+                        {# ClientFence core patch (CF-568): the description is Markdown; shown as its plain text. HTML of imported descriptions is stripped first; the
+                           Markdown renderer escapes what is left, so the text is printed as it is (no tag survives striptags), as in the news list. #}
+                        <td class="text-secondary">{{ (addon.description|default('')|striptags|markdown_to_html|striptags|trim)|truncate(60)|raw }}</td>
                         <td><span class="badge {{ addon.status == 'enabled' ? 'bg-green-lt' : 'bg-secondary-lt' }}">{{ addon.status == 'enabled' ? 'Enabled'|trans : 'Disabled'|trans }}</span></td>
                         <td class="w-1">
                             <a class="btn btn-icon" href='{{ "product/addon/#{addon_id}"|url }}'>
