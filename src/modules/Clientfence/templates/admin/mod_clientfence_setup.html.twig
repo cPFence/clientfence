@@ -34,7 +34,8 @@
      data-text-test-sent="{{ 'Test email sent to your staff address.'|trans }}"
      data-text-copied="{{ 'Copied'|trans }}"
      data-text-from-logo="{{ 'From your logo'|trans }}"
-     data-text-contrast="{{ 'Button text contrast: :ratio to 1 (4.5 or more reads well).'|trans }}">
+     data-text-contrast="{{ 'Button text contrast: :ratio to 1 (4.5 or more reads well).'|trans }}"
+     data-text-email-contrast="{{ 'Email button contrast: :ratio to 1 (4.5 or more reads well).'|trans }}">
 
     <header class="cf-setup-top">
         <div class="cf-setup-title">
@@ -162,6 +163,22 @@
                                 </label>
                             {% endfor %}
                         </div>
+
+                        <h2 class="cf-setup-h2 mt-4">{{ 'Email button text'|trans }}</h2>
+                        <div class="cf-styles" role="radiogroup" aria-label="{{ 'Email button text'|trans }}">
+                            {% for option in [
+                                { id: 'auto', title: 'Automatic'|trans },
+                                { id: 'white', title: 'White'|trans },
+                                { id: 'dark', title: 'Dark'|trans },
+                            ] %}
+                                <label class="cf-style-card">
+                                    <input type="radio" name="email_button_text" value="{{ option.id }}"{% if brand.email_text == option.id %} checked{% endif %} data-cf-email-text>
+                                    <span class="cf-style-name">{{ option.title }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <p class="form-hint">{{ 'The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable.'|trans }}</p>
+                        <p class="form-hint" data-cf-email-contrast{% if brand.email_text == 'auto' %} hidden{% endif %}></p>
                     </div>
 
                     {# Live preview: mock pages, colored by the page script (CSSOM variables). #}

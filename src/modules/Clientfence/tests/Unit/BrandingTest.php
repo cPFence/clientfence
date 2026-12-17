@@ -273,3 +273,28 @@ test('emails take the theme color by default and a custom one, with readable tex
     'a dark color' => ['#7c2d12', ['color' => '#7c2d12', 'text' => '#ffffff', 'link' => '#7c2d12']],
     'a light color' => ['#facc15', ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
 ]);
+
+test('the email button text setting forces white or dark text and keeps the link color (CF-569)', function (?string $color, ?string $setting, array $expected): void {
+    $saved = array_filter([Branding::COLOR => $color, Branding::EMAIL_TEXT => $setting], fn (?string $value): bool => $value !== null);
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connection->shouldReceive('fetchAllKeyValue')->once()->with('SELECT param, value FROM setting')->andReturn($saved);
+    $di = new Pimple\Container(['dbal' => $connection, 'request_cache' => new ArrayObject()]);
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $di['mod_service'] = $di->protect(fn (): object => $system);
+    Branding::forget();
+
+    expect(Branding::email($di))->toBe($expected);
+})->with([
+    'a light color, automatic' => ['#facc15', 'auto', ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
+    'a light color, not set' => ['#facc15', null, ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
+    'a light color, unknown value' => ['#facc15', 'neon', ['color' => '#facc15', 'text' => '#111827', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
+    'a light color, white' => ['#facc15', 'white', ['color' => '#facc15', 'text' => '#ffffff', 'link' => Branding::mix('#facc15', '#000000', 0.45)]],
+    'a dark color, dark' => ['#7c2d12', 'dark', ['color' => '#7c2d12', 'text' => '#111827', 'link' => '#7c2d12']],
+    'no color set, white' => [null, 'white', ['color' => '#0e5a7a', 'text' => '#ffffff', 'link' => '#0e5a7a']],
+    'no color set, dark' => [null, 'dark', ['color' => '#0e5a7a', 'text' => '#111827', 'link' => '#0e5a7a']],
+]);
+
+test('an email button text that is not offered is refused', function (): void {
+    expect(fn () => Branding::save(new Pimple\Container(), '#2672e3', 'dark', 'neon'))->toThrow(InformationException::class, 'Choose a text color for the email buttons.');
+});

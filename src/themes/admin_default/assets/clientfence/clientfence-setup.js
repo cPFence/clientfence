@@ -329,6 +329,7 @@ if (root) {
   const hexInput = root.querySelector('[data-cf-color-hex]');
   const picker = root.querySelector('[data-cf-color-picker]');
   const contrast = root.querySelector('[data-cf-contrast]');
+  const emailContrast = root.querySelector('[data-cf-email-contrast]');
   const swatchBox = root.querySelector('[data-cf-swatches]');
 
   const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -339,6 +340,7 @@ if (root) {
     const [r, g, b] = toRgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
+  const contrastRatio = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
   function normalize(value) {
     let v = String(value || '').trim().toLowerCase();
     if (!v.startsWith('#')) v = `#${v}`;
@@ -369,8 +371,13 @@ if (root) {
     if (from !== 'picker' && picker) picker.value = color;
     swatchBox?.querySelectorAll('[data-cf-swatch]').forEach((s) => s.setAttribute('aria-checked', String(s.dataset.cfSwatch === color)));
     if (contrast) {
-      const ratio = (Math.max(luminance(color), luminance(textColor)) + 0.05) / (Math.min(luminance(color), luminance(textColor)) + 0.05);
-      contrast.textContent = text('textContrast').replace(':ratio', ratio.toFixed(1));
+      contrast.textContent = text('textContrast').replace(':ratio', contrastRatio(color, textColor).toFixed(1));
+    }
+    if (emailContrast) {
+      // White or Dark forced for the email buttons (Branding::email()); Automatic hides the line.
+      const forced = { white: '#ffffff', dark: '#111827' }[root.querySelector('[data-cf-email-text]:checked')?.value];
+      emailContrast.hidden = !forced;
+      if (forced) emailContrast.textContent = text('textEmailContrast').replace(':ratio', contrastRatio(color, forced).toFixed(1));
     }
   }
 
@@ -383,6 +390,7 @@ if (root) {
   hexInput?.addEventListener('input', () => applyColor(hexInput.value, 'hex'));
   hexInput?.addEventListener('blur', () => { const c = normalize(hexInput.value); if (c) hexInput.value = c; });
   root.querySelector('[data-cf-color-reset]')?.addEventListener('click', () => applyColor(root.dataset.defaultColor));
+  root.querySelectorAll('[data-cf-email-text]').forEach((r) => r.addEventListener('change', () => applyColor(hexInput?.value || root.dataset.defaultColor, 'hex')));
 
   const loginMock = root.querySelector('[data-cf-preview-login]');
   function applyLoginStyle() {

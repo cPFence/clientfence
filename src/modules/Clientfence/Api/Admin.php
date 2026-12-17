@@ -1218,12 +1218,13 @@ class Admin extends \ClientFence\Api\AbstractApi
         return ['kind' => $kind, 'url' => Branding::restoreAsset($this->getDi(), $kind)];
     }
 
-    /** Brand color and sign-in page style. */
+    /** Brand color, sign-in page style and the email button text (optional: left out keeps it). */
     public function setup_brand($data): array
     {
         $this->setupAllowed();
+        $emailText = isset($data['email_button_text']) ? (string) $data['email_button_text'] : null;
 
-        return Branding::save($this->getDi(), (string) ($data['color'] ?? ''), (string) ($data['login_style'] ?? 'dark'));
+        return Branding::save($this->getDi(), (string) ($data['color'] ?? ''), (string) ($data['login_style'] ?? 'dark'), $emailText);
     }
 
     /** How email is sent (PHP mail or SMTP) and the sender. */

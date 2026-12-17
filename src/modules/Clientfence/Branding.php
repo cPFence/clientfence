@@ -18,15 +18,18 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *   that both themes load: it sets the client theme's --pal-* variables, Bootstrap's primary
  *   colors and the admin's accent. The default color writes nothing, so the themes stay as built.
  * - The sign-in page style (dark, brand or light) is a class on the client theme's sign-in panel.
+ * - The email button text (auto, white or dark) is the text color of the buttons in emails (email()).
  */
 final class Branding
 {
     public const string COLOR = 'clientfence_brand_color';
     public const string LOGIN_STYLE = 'clientfence_login_style';
+    public const string EMAIL_TEXT = 'clientfence_email_button_text';
     public const string CSS = 'clientfence_brand_css';
     /** The client theme's own brand color (palisade.scss $brand): no stylesheet is written for it. */
     public const string DEFAULT_COLOR = '#0e5a7a';
     public const array LOGIN_STYLES = ['dark', 'brand', 'light'];
+    public const array EMAIL_TEXTS = ['auto', 'white', 'dark'];
     public const string DIR = 'public/uploads/brand';
 
     /** Upload kinds and their defaults from install/sql/content.sql. */
@@ -38,14 +41,14 @@ final class Branding
     ];
     public const int MAX_BYTES = 2 * 1024 * 1024;
 
-    /** @var array<string, array{color: string, custom: bool, login_style: string, css_url: ?string}> */
+    /** @var array<string, array{color: string, custom: bool, login_style: string, email_text: string, css_url: ?string}> */
     private static array $cache = [];
 
     /**
-     * The brand for the templates: the color, whether it is a custom one, the sign-in style and the
-     * stylesheet to load (null with the default color).
+     * The brand for the templates: the color, whether it is a custom one, the sign-in style, the email
+     * button text and the stylesheet to load (null with the default color).
      *
-     * @return array{color: string, custom: bool, login_style: string, css_url: ?string}
+     * @return array{color: string, custom: bool, login_style: string, email_text: string, css_url: ?string}
      */
     public static function get(\Pimple\Container $di): array
     {
@@ -60,6 +63,7 @@ final class Branding
             $rows = [
                 self::COLOR => $system->getParamValue(self::COLOR),
                 self::LOGIN_STYLE => $system->getParamValue(self::LOGIN_STYLE),
+                self::EMAIL_TEXT => $system->getParamValue(self::EMAIL_TEXT),
                 self::CSS => $system->getParamValue(self::CSS),
             ];
         } catch (\Throwable) {
@@ -67,6 +71,7 @@ final class Branding
         }
         $color = self::validColor((string) ($rows[self::COLOR] ?? '')) ?? self::DEFAULT_COLOR;
         $style = (string) ($rows[self::LOGIN_STYLE] ?? '');
+        $emailText = (string) ($rows[self::EMAIL_TEXT] ?? '');
         $css = (string) ($rows[self::CSS] ?? '');
         $cssOk = $css !== '' && preg_match('#\A' . preg_quote(self::DIR, '#') . '/brand-[a-f0-9]{12}\.css\z#', $css) === 1;
         // The default before 1.0.56, saved without a stylesheet: those sites show the theme's own color.
@@ -78,6 +83,7 @@ final class Branding
             'color' => $color,
             'custom' => $color !== self::DEFAULT_COLOR,
             'login_style' => in_array($style, self::LOGIN_STYLES, true) ? $style : 'dark',
+            'email_text' => in_array($emailText, self::EMAIL_TEXTS, true) ? $emailText : 'auto',
             'css_url' => $cssOk ? \ClientFence\Site::current($di)->url . $css : null,
         ];
     }
@@ -99,9 +105,10 @@ final class Branding
     }
 
     /**
-     * Saves the brand color and the sign-in style, and writes (or removes) the stylesheet.
+     * Saves the brand color, the sign-in style and the email button text (null keeps it), and writes (or removes) the
+     * stylesheet.
      */
-    public static function save(\Pimple\Container $di, string $color, string $loginStyle): array
+    public static function save(\Pimple\Container $di, string $color, string $loginStyle, ?string $emailText = null): array
     {
         $valid = self::validColor($color);
         if ($valid === null) {
@@ -110,9 +117,15 @@ final class Branding
         if (!in_array($loginStyle, self::LOGIN_STYLES, true)) {
             throw new InformationException('Choose a sign-in page style.');
         }
+        if ($emailText !== null && !in_array($emailText, self::EMAIL_TEXTS, true)) {
+            throw new InformationException('Choose a text color for the email buttons.');
+        }
         $system = $di['mod_service']('system');
         $system->setParamValue(self::COLOR, $valid);
         $system->setParamValue(self::LOGIN_STYLE, $loginStyle);
+        if ($emailText !== null) {
+            $system->setParamValue(self::EMAIL_TEXT, $emailText);
+        }
 
         $dir = self::dir();
         foreach (glob($dir . '/brand-*.css') ?: [] as $old) {
@@ -176,20 +189,22 @@ final class Branding
     }
 
     /**
-     * The colors of the email templates: the brand color with its text and link colors (GitHub #10).
+     * The colors of the email templates: the brand color with its text and link colors (GitHub #10). The button text
+     * is white or dark for the brand color, unless the email button text setting forces one.
      *
      * @return array{color: string, text: string, link: string}
      */
     public static function email(\Pimple\Container $di): array
     {
         $brand = self::get($di);
+        $forced = ['white' => '#ffffff', 'dark' => '#111827'][$brand['email_text']] ?? null;
         if (!$brand['custom']) {
-            return ['color' => self::DEFAULT_COLOR, 'text' => '#ffffff', 'link' => self::DEFAULT_COLOR];
+            return ['color' => self::DEFAULT_COLOR, 'text' => $forced ?? '#ffffff', 'link' => self::DEFAULT_COLOR];
         }
         $text = self::textOn($brand['color']);
 
         // A light brand color cannot be read as link text on white: its deep shade is used instead.
-        return ['color' => $brand['color'], 'text' => $text, 'link' => $text === '#ffffff' ? $brand['color'] : self::palette($brand['color'])['deep']];
+        return ['color' => $brand['color'], 'text' => $forced ?? $text, 'link' => $text === '#ffffff' ? $brand['color'] : self::palette($brand['color'])['deep']];
     }
 
     /**
