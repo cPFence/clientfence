@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.69-beta.5 (2026-12-17)
+
+DNS hosting clients can add SRV and CAA records, and ClientFence Pro adds Amazon Route 53. [DNS hosting guide](https://clientfence.com/docs/hosting-and-domains/dns-hosting/#what-the-client-does)
+
+### New in ClientFence Pro
+
+- **Amazon Route 53.** DNS Providers 1.0.3 adds Amazon Route 53 as a DNS provider for the DNS hosting product, and SRV and CAA records at Route 53 and Bunny DNS. It needs ClientFence 1.0.69-beta.5 or later and comes in ClientFence Pro 1.0.25. [DNS Providers guide](https://clientfence.com/docs/pro/dns-providers/)
+
+### Added
+
+- **SRV and CAA records.** Clients can add, edit and delete SRV records (priority, weight, port and target) and CAA records (flags, tag and value) at Cloudflare, PowerDNS, Hetzner DNS, ClouDNS, DigitalOcean and deSEC.
+- **Sign-in help email.** Two Palisade theme settings, **Show Help Email** and **Help Email Address**, hide the help line on the sign-in, closed sign-up and maintenance pages or give it another address than the company email. A brand site with its own email shows that email instead when visitors may see the company details. ([#155](https://github.com/cPFence/clientfence/issues/155))
+- **Extra IP addresses add-on.** An add-on product can add IP addresses to the licence or API key it is ordered for (**Extra IP addresses for the licence or API key**). When the add-on is activated, by staff or automatically after payment, the licence or API key can hold that many more, and the IP addresses the client entered with the add-on go on its list. It applies when the licence or API key has a server limit. Cancelling the add-on takes the extra places back. Other add-ons are unchanged. [Server limits guide](https://clientfence.com/docs/products-and-orders/client-ip-limits/#sell-extra-servers-as-an-add-on)
+- **Orders in Needs attention.** The admin dashboard's **Needs attention** card shows paid orders waiting for manual setup, orders waiting for review, failed setups and failed renewals, each linking to its list of orders.
+- **Email button text.** The **Branding** step of **Quick setup** gets **Email button text** (Automatic, White or Dark), the text color of the buttons in the built-in emails. Automatic keeps the color picked for the brand color; White or Dark apply to them without editing the templates; a template you gave a fixed button color keeps it. [Company and branding guide](https://clientfence.com/docs/getting-started/company-and-branding/)
+
+### Fixed
+
+- **API key allowed IP addresses.** On an API key with a server limit, staff can no longer save an empty allowed list unless **Bind on first check** is on, as an empty list would refuse every check.
+- **Synergy Wholesale sync.** **Sync Now** reads a domain's .au registrant and eligibility details and its contacts from Synergy Wholesale, instead of keeping the details entered at order time. If the contacts can't be read, the admin domain page says so and keeps the last known contact. ([#157](https://github.com/cPFence/clientfence/issues/157))
+- **Add-ons list.** The admin add-ons list shows descriptions as plain text, without Markdown marks.
+- **Failed automatic payment email.** The payment provider's reason (for example PayPal's note to the shop) is quoted and named as the provider's reply, on its own line, so it no longer reads as if you wrote it.
+
+### Check after updating
+
+- **Add-ons that sell extra servers.** To have them add the servers by themselves, open each one and set **Extra IP addresses for the licence or API key** (for example 1), then set its activation to **After Payment is Received** if you like. Add-ons already active before you set it are not changed.
+- **Email template changed: "Automatic payment failed"** (code `mod_invoice_card_failed`): the provider's reason is on its own line. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+
 ## 1.0.69-beta.4 (2026-12-16)
 
 Staff can give one licence or API key order its own number of servers. [Client IP limits guide](https://clientfence.com/docs/products-and-orders/client-ip-limits/#a-different-number-for-one-order)
