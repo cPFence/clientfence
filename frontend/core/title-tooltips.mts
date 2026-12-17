@@ -33,7 +33,8 @@ function place(el: Element, text: string): void {
   const box = el.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: h } = card;
   const below = box.top < h + GAP * 2;
-  const left = Math.min(Math.max(box.left + box.width / 2 - w / 2, GAP), window.innerWidth - w - GAP);
+  // The page width without its scrollbar: a card past it would add a sideways scrollbar (CF-574).
+  const left = Math.min(Math.max(box.left + box.width / 2 - w / 2, GAP), document.documentElement.clientWidth - w - GAP);
   card.dataset.popperPlacement = below ? 'bottom' : 'top';
   card.style.left = `${left + window.scrollX}px`;
   card.style.top = `${(below ? box.bottom + GAP : box.top - h - GAP) + window.scrollY}px`;
@@ -72,7 +73,8 @@ function enter(event: Event): void {
     return;
   }
   owner = el;
-  timer = window.setTimeout(() => owner === el && el.isConnected && place(el, text), 350);
+  // A button that just opened its menu (the click focuses it) shows no card over that menu (CF-574).
+  timer = window.setTimeout(() => owner === el && el.isConnected && el.getAttribute('aria-expanded') !== 'true' && place(el, text), 350);
 }
 
 document.addEventListener('mouseover', enter, true);

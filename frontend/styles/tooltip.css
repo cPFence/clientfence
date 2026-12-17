@@ -24,8 +24,9 @@ html .tooltip {
   pointer-events: none;
 }
 
-/* The shared card for plain titles (title-tooltips.mts): as wide as its text, whatever the page layout. */
-html #cf-tooltip { width: max-content; }
+/* The shared card for plain titles (title-tooltips.mts): placed by its left and top over the page (CF-574: in the page
+   flow it sat under the footer and a short page jumped as a scrollbar came and went), as wide as its text. */
+html #cf-tooltip { position: absolute; top: 0; left: 0; width: max-content; }
 
 html[data-bs-theme='dark'] .tooltip {
   --cf-tooltip-bg: rgba(241, 245, 249, 0.97);
