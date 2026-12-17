@@ -37260,3 +37260,118 @@ msgstr "Ügyfélszolgálati e-mail-cím"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Ügyfélszolgálati e-mail-cím megjelenítése"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Legfeljebb :count IP-címet adjon meg."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "További IP-címek a licenchez vagy az API-kulcshoz"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "A licenchez vagy az API-kulcshoz adható további IP-címek számának 0 és 100000 közötti egész számnak kell lennie."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Sikertelen megújítások"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Csak licenc- vagy API-kulcs-termékek kiegészítőihez. A kiegészítő aktiválásakor a fő licenc vagy API-kulcs IP-címeinek megengedett száma a megadott értékkel nő minden megrendelt egység után. Az ügyfél által megadott IP-címek is hozzáadódnak. Más kiegészítőknél hagyja üresen a mezőt."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Ha a kiegészítő IP-címeket ad ehhez a licenchez vagy API-kulcshoz, soronként egy címet adhat meg. A mező üresen hagyható. A címek a kiegészítő aktiválásakor adódnak hozzá."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP-címek"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Soronként egy cím, megrendelt egységenként legfeljebb :count. Később is hozzáadhatja őket."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Soronként egy cím, legfeljebb :count. Később is hozzáadhatja őket."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Beállításra váró megrendelések"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Ellenőrzésre váró megrendelések"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Bizalmi vagyonkezelés"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "A kiegészítő aktiválásakor a hozzá tartozó licenc vagy API-kulcs IP-címeinek megengedett száma a megadott értékkel nő minden megrendelt egység után."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "ebből :count a kiegészítőkből"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Válassza ki az e-mailben lévő gombok feliratának színét."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Az e-mailben lévő gombfelirat kontrasztja: :ratio az 1-hez (4,5 vagy több jól olvasható)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "E-mailben lévő gombok felirata"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Az e-mailben lévő gombok feliratának színe. Az „Automatikus” beállítás a márkaszíntől függően fehér vagy sötét feliratot választ, hogy a szöveg olvasható maradjon."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Fehér"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Nem sikerült frissíteni a kapcsolattartói adatokat a regisztrátortól. Az utolsó ismert kapcsolattartó adatai megmaradtak."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "A GoCardless elutasította a fizetést. A GoCardless válasza: „:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "A Mollie elutasította a fizetést. A Mollie válasza: „:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "A PayPal elutasította a fizetést. A PayPal válasza: „:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "A PayTabs elutasította a fizetést. A PayTabs válasza: „:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "A Stripe elutasította a fizetést. A Stripe válasza: „:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "A kártyát elutasították. A Stripe válasza: „:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Nem tudtuk megterhelni a mentett %card% fizetési módját a(z) %number% számláért."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "Az eWAY elutasította a fizetést. Az eWAY válasza: „:error”"

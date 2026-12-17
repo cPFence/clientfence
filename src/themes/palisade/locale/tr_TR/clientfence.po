@@ -34914,3 +34914,118 @@ msgstr "Destek E-posta Adresi"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Destek E-posta Adresini Göster"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "En fazla :count IP adresi girin."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Lisans veya API anahtarı için ek IP adresleri"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Lisans veya API anahtarı için ek IP adresi sayısı 0 ile 100000 arasında bir tam sayı olmalıdır."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Başarısız yenilemeler"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Yalnızca lisans veya API anahtarı ürünlerinin eklentileri için geçerlidir. Bu eklenti etkinleştirildiğinde, bağlı olduğu lisansın veya API anahtarının IP adresi sınırı, sipariş edilen her birim için bu sayı kadar artar. Müşterinin girdiği IP adresleri de eklenir. Diğer eklentiler için bu alanı boş bırakın."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Eklenti bu lisansa veya API anahtarına IP adresi ekliyorsa her satıra bir adres girebilirsiniz. Bu alan isteğe bağlıdır. Adresler, eklenti etkinleştirildiğinde eklenir."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP adresleri"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Her satıra bir adres, sipariş edilen her eklenti birimi için en fazla :count. Adresleri daha sonra da ekleyebilirsiniz."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Her satıra bir adres, en fazla :count. Adresleri daha sonra da ekleyebilirsiniz."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Kurulum bekleyen siparişler"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "İnceleme bekleyen siparişler"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Emanet düzenlemesi (Trust)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Bu eklenti etkinleştirildiğinde, bağlı olduğu lisansın veya API anahtarının IP adresi sınırı, sipariş edilen her birim için bu sayı kadar artar."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr ":count tanesi eklentilerden"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "E-postalardaki düğmeler için bir metin rengi seçin."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "E-posta düğmesi metin kontrastı: :ratio / 1 (4,5 veya üzeri iyi okunur)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "E-posta düğmesi metni"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "E-postalardaki düğmelerin metin rengi. Otomatik seçeneği, metnin kolay okunması için marka rengine göre beyaz veya koyu metin seçer."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Beyaz"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "İletişim bilgileri alan adı sağlayıcısından alınarak güncellenemedi. Bilinen son kişi kaydı korundu."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless ödemeyi reddetti. GoCardless yanıtı: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie ödemeyi reddetti. Mollie yanıtı: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal ödemeyi reddetti. PayPal yanıtı: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs ödemeyi reddetti. PayTabs yanıtı: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe ödemeyi reddetti. Stripe yanıtı: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Kart reddedildi. Stripe yanıtı: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "%number% numaralı faturanın tutarı kayıtlı ödeme yönteminiz (%card%) üzerinden tahsil edilemedi."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY ödemeyi reddetti. eWAY yanıtı: “:error”"

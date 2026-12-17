@@ -28693,8 +28693,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "Qovluqda \"..\" ola bilməz."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "Aşağıdakı PHP funksiyaları aktivdir və potensial təhlükəsizlik problemi ola bilər:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"Aşağıdakı PHP funksiyaları aktivdir və potensial təhlükəsizlik problemi ola bilər:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -40931,3 +40933,118 @@ msgstr "Dəstək e-poçt ünvanı"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Dəstək e-poçtunu göstər"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Ən çox :count IP ünvanı daxil edin."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Lisenziya və ya API açarı üçün əlavə IP ünvanları"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Lisenziya və ya API açarı üçün əlavə IP ünvanlarının sayı 0 ilə 100000 arasında tam ədəd olmalıdır."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Uğursuz uzatmalar"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Yalnız lisenziya və ya API açarı məhsullarının əlavələri üçündür. Bu əlavə aktivləşdirildikdə, əsas lisenziyaya və ya API açarına sifariş edilən hər vahid üçün göstərilən sayda əlavə IP ünvanı əlavə etmək mümkün olur. Müştərinin daxil etdiyi IP ünvanları da həmin lisenziyaya və ya API açarına əlavə olunur. Digər əlavələr üçün bu sahəni boş saxlayın."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Bu lisenziyaya və ya API açarına IP ünvanları əlavə edən əlavələr üçün. Ünvanları hər sətirdə bir ədəd olmaqla daxil edə bilərsiniz. Ünvanların daxil edilməsi istəyə bağlıdır. Əlavə aktivləşdirildikdə ünvanlar əlavə olunur."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP ünvanları"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Hər sətirdə bir ünvan yazın. Sifariş edilən hər vahid üçün ən çox :count ünvan daxil edə bilərsiniz. Ünvanları sonra da əlavə edə bilərsiniz."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Hər sətirdə bir ünvan yazın. Ən çox :count ünvan daxil edə bilərsiniz. Ünvanları sonra da əlavə edə bilərsiniz."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Quraşdırılacaq sifarişlər"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Yoxlama gözləyən sifarişlər"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Trast"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Bu əlavə aktivləşdirildikdə, aid olduğu lisenziyaya və ya API açarına sifariş edilən hər vahid üçün göstərilən sayda əlavə IP ünvanı əlavə etmək mümkün olur."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "o cümlədən əlavələrdən :count"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "E-poçtlardakı düymələr üçün mətn rəngi seçin."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "E-poçt düyməsi mətninin kontrastı: :ratio : 1 (kontrast 4,5 və ya daha yüksək olduqda mətn rahat oxunur)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "E-poçt düymələrinin mətni"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "E-poçtlardakı düymələrin mətn rəngi. «Avtomatik» seçimi mətnin oxunaqlı qalması üçün brend rənginə uyğun ağ və ya tünd rəng seçir."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Ağ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Əlaqə məlumatlarını registratordan yeniləmək mümkün olmadı. Son məlum əlaqə məlumatları saxlanıldı."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless ödənişi rədd etdi. GoCardless xidmətinin cavabı: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie ödənişi rədd etdi. Mollie xidmətinin cavabı: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal ödənişi rədd etdi. PayPal xidmətinin cavabı: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs ödənişi rədd etdi. PayTabs xidmətinin cavabı: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe ödənişi rədd etdi. Stripe xidmətinin cavabı: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Kart rədd edildi. Stripe xidmətinin cavabı: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "%number% hesab-fakturası üçün yadda saxlanmış %card% ödəniş üsulunuzdan ödəniş tuta bilmədik."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY ödənişi rədd etdi. eWAY xidmətinin cavabı: “:error”"

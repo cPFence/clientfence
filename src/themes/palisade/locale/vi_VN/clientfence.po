@@ -37325,3 +37325,118 @@ msgstr "Địa chỉ email hỗ trợ"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Hiển thị địa chỉ email hỗ trợ"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Nhập tối đa :count địa chỉ IP."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Địa chỉ IP bổ sung cho giấy phép hoặc khóa API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Số địa chỉ IP bổ sung cho giấy phép hoặc khóa API phải là số nguyên từ 0 đến 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Gia hạn thất bại"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Chỉ áp dụng cho tiện ích bổ sung của sản phẩm giấy phép hoặc khóa API. Khi kích hoạt tiện ích này, giấy phép hoặc khóa API chính có thể chứa thêm số địa chỉ IP này cho mỗi đơn vị đã đặt. Các địa chỉ IP khách hàng đã nhập sẽ được thêm vào giấy phép hoặc khóa API đó. Để trống đối với các tiện ích bổ sung khác."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Nếu tiện ích bổ sung thêm địa chỉ IP cho giấy phép hoặc khóa API này, có thể nhập mỗi dòng một địa chỉ. Các địa chỉ sẽ được thêm khi tiện ích được kích hoạt."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "Địa chỉ IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Mỗi dòng một địa chỉ, tối đa :count địa chỉ cho mỗi đơn vị đã đặt. Có thể thêm sau."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Mỗi dòng một địa chỉ, tối đa :count địa chỉ. Có thể thêm sau."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Đơn hàng chờ thiết lập"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Đơn hàng chờ xem xét"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Tín thác (trust)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Khi kích hoạt tiện ích bổ sung này, giấy phép hoặc khóa API tương ứng có thể chứa thêm số địa chỉ IP này cho mỗi đơn vị đã đặt."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "trong đó có :count từ các tiện ích bổ sung"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Chọn màu chữ cho các nút trong email."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Độ tương phản chữ trên nút trong email: :ratio trên 1 (từ 4,5 trở lên dễ đọc)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Chữ trên nút trong email"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Màu chữ trên nút trong email. Tùy chọn “Tự động” chọn chữ màu trắng hoặc tối theo màu thương hiệu để chữ luôn dễ đọc."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Trắng"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Không thể cập nhật thông tin liên hệ từ nhà đăng ký. Thông tin của người liên hệ gần nhất đã biết được giữ lại."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless đã từ chối khoản thanh toán. Phản hồi của GoCardless: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie đã từ chối khoản thanh toán. Phản hồi của Mollie: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal từ chối khoản thanh toán. Phản hồi của PayPal: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs đã từ chối khoản thanh toán. Phản hồi của PayTabs: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe đã từ chối khoản thanh toán. Phản hồi của Stripe: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Thẻ bị từ chối. Phản hồi của Stripe: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Chúng tôi không thể thu tiền cho hóa đơn %number% qua phương thức thanh toán đã lưu %card% của quý khách."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY đã từ chối khoản thanh toán. Phản hồi của eWAY: “:error”"

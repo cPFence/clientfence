@@ -40931,3 +40931,118 @@ msgstr "সাপোর্টের ইমেইল ঠিকানা"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "সাপোর্টের ইমেইল দেখান"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "সর্বোচ্চ :countটি IP ঠিকানা লিখুন।"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "লাইসেন্স বা API কী-এর জন্য অতিরিক্ত IP ঠিকানা"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "লাইসেন্স বা API কী-এর জন্য অতিরিক্ত IP ঠিকানার সংখ্যা 0 থেকে 100000-এর মধ্যে একটি পূর্ণসংখ্যা হতে হবে।"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "ব্যর্থ নবায়ন"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "কেবল লাইসেন্স বা API কী পণ্যের অ্যাড-অনের জন্য। এই অ্যাড-অন সক্রিয় হলে, অর্ডার করা প্রতি ইউনিটের জন্য মূল লাইসেন্স বা API কী-তে এই সংখ্যক অতিরিক্ত IP ঠিকানা রাখা যাবে। ক্লায়েন্ট যে IP ঠিকানাগুলো লিখেছেন সেগুলোও তাতে যোগ হবে। অন্য অ্যাড-অনের জন্য খালি রাখুন।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "এই লাইসেন্স বা API কী-তে IP ঠিকানা যোগ করে এমন অ্যাড-অনের জন্য প্রতি লাইনে একটি করে ঠিকানা লিখুন। এটি ঐচ্ছিক। অ্যাড-অন সক্রিয় হলে ঠিকানাগুলো যোগ হবে।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP ঠিকানা"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "প্রতি লাইনে একটি, অর্ডার করা প্রতি ইউনিটে সর্বোচ্চ :countটি। পরেও যোগ করতে পারবেন।"
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "প্রতি লাইনে একটি, সর্বোচ্চ :countটি। পরেও যোগ করতে পারবেন।"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "সেটআপের অপেক্ষায় থাকা অর্ডার"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "পর্যালোচনার অপেক্ষায় থাকা অর্ডার"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "ট্রাস্ট"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "এই অ্যাড-অন সক্রিয় হলে, অর্ডার করা প্রতি ইউনিটের জন্য সংশ্লিষ্ট লাইসেন্স বা API কী-তে এই সংখ্যক অতিরিক্ত IP ঠিকানা রাখা যাবে।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "এর মধ্যে :countটি অ্যাড-অন থেকে"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "ইমেইলের বাটনগুলোর জন্য টেক্সটের রঙ বেছে নিন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "ইমেইলের বাটনের টেক্সটের কনট্রাস্ট: :ratio : 1 (4.5 বা তার বেশি হলে ভালো পড়া যায়)।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "ইমেইলের বাটনের টেক্সট"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "ইমেইলের বাটনগুলোর টেক্সটের রঙ। টেক্সট যেন পড়া যায়, সে জন্য স্বয়ংক্রিয় সেটিংটি ব্র্যান্ডের রঙ অনুযায়ী সাদা বা ডার্ক রঙ বেছে নেয়।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "সাদা"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "রেজিস্ট্রার থেকে যোগাযোগের তথ্য আপডেট করা যায়নি। সর্বশেষ যে যোগাযোগের তথ্য জানা ছিল, তা রাখা হয়েছে।"
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless পেমেন্ট প্রত্যাখ্যান করেছে। GoCardless-এর উত্তর: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie পেমেন্ট প্রত্যাখ্যান করেছে। Mollie-এর উত্তর: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal পেমেন্ট প্রত্যাখ্যান করেছে। PayPal-এর উত্তর: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs পেমেন্ট প্রত্যাখ্যান করেছে। PayTabs-এর উত্তর: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe পেমেন্ট প্রত্যাখ্যান করেছে। Stripe-এর উত্তর: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "কার্ডটি প্রত্যাখ্যাত হয়েছে। Stripe-এর উত্তর: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "আমরা ইনভয়েস %number%-এর জন্য আপনার সংরক্ষিত পেমেন্ট পদ্ধতি %card% থেকে চার্জ নিতে পারিনি।"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY পেমেন্ট প্রত্যাখ্যান করেছে। eWAY-এর উত্তর: “:error”"

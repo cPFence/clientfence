@@ -4542,7 +4542,7 @@ msgstr ""
 msgid "Auto-suspend off"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Currency/templates/admin/mod_currency_settings.html.twig src/modules/Product/templates/admin/mod_product_promo.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Currency/templates/admin/mod_currency_settings.html.twig …
 msgid "Automatic"
 msgstr ""
 
@@ -6196,6 +6196,10 @@ msgstr ""
 
 #: src/modules/Clientfence/CloudBackups.php
 msgid "Choose a storage service."
+msgstr ""
+
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
 msgstr ""
 
 #: src/modules/Support/TicketEscalation.php
@@ -7856,6 +7860,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_contacts_pane.html.twig src/modules/Client/templates/admin/widgets/mod_client_contacts_tab.html.twig src/modules/Client/templates/client/mod_client_contacts_page.html.twig …
 msgid "Contacts"
+msgstr ""
+
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_contacts_page.html.twig
@@ -10730,6 +10738,14 @@ msgstr ""
 msgid "Email backups are on."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Email confirmed 5, an approved ID document 5."
 msgstr ""
@@ -11714,6 +11730,10 @@ msgstr ""
 msgid "Enter up to 20 websites."
 msgstr ""
 
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr ""
+
 #: src/modules/Currency/Api/Admin.php
 msgid "Enter up to ten preset amounts above zero, separated by commas, without thousands separators: 5000, 10000, 20000."
 msgstr ""
@@ -12202,6 +12222,14 @@ msgstr ""
 msgid "Extensions"
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr ""
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Extra details clients give at sign-up or on their profile, as WHMCS custom client fields. Admin Only fields are seen and changed by staff only, unless Show on Invoice is also on: that prints the field on invoices made from now on."
 msgstr ""
@@ -12272,6 +12300,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig src/modules/Order/templates/admin/mod_order_move_services.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Failed renew"
+msgstr ""
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig src/modules/Order/templates/admin/mod_order_move_services.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
@@ -12744,6 +12776,14 @@ msgstr ""
 
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first."
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
@@ -13395,7 +13435,7 @@ msgid "GoCardless refused the access token (live and sandbox tokens differ): :er
 msgstr ""
 
 #: src/library/Payment/Adapter/GoCardless.php
-msgid "GoCardless refused the payment: :error"
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
 msgstr ""
 
 #: src/library/Payment/Adapter/GoCardless.php
@@ -14468,6 +14508,10 @@ msgstr ""
 
 #: src/modules/Antispam/Api/Admin.php
 msgid "IP address is required"
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_maintenance_panel.html.twig
@@ -18019,7 +18063,7 @@ msgid "Mollie refused the API key: :error"
 msgstr ""
 
 #: src/library/Payment/Adapter/Mollie.php
-msgid "Mollie refused the payment: :error"
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
 msgstr ""
 
 #: src/library/Payment/Adapter/Mollie.php
@@ -20182,6 +20226,14 @@ msgstr ""
 msgid "One per line, up to 20, such as https://example.com. Empty: the parts show only on this site."
 msgstr ""
 
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr ""
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr ""
+
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "One per line, with the country code. Spaces, dashes and + do not matter."
 msgstr ""
@@ -21092,6 +21144,14 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Orders placed on or after this day of the month also pay the next full period on the first invoice. Empty: off."
+msgstr ""
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr ""
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Opensrs.php
@@ -22067,7 +22127,7 @@ msgid "PayPal refused the API details or this account cannot make billing agreem
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
-msgid "PayPal refused the payment: :error"
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalEmail.php
@@ -22115,7 +22175,7 @@ msgid "PayTabs payment :id was not found: :error"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayTabs.php
-msgid "PayTabs refused the payment: :error"
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayTabs.php
@@ -28315,6 +28375,10 @@ msgid "Stripe gateway"
 msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr ""
+
+#: src/library/Payment/Adapter/Stripe.php
 msgid "Stripe webhook signing secret is not configured"
 msgstr ""
 
@@ -29847,7 +29911,7 @@ msgid "The card order could not be read."
 msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
-msgid "The card was declined: :reason"
+msgid "The card was declined. Stripe’s reply: “:reason”"
 msgstr ""
 
 #: src/modules/Product/Translations.php
@@ -31373,6 +31437,10 @@ msgstr ""
 
 #: src/modules/Clientfence/ChatAlerts.php
 msgid "The test message was not sent: :error"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
 msgstr ""
 
 #: src/modules/Client/IdDocuments.php
@@ -33371,6 +33439,10 @@ msgstr ""
 msgid "Trigger hooks"
 msgstr ""
 
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig
 msgid "Trust :score · :band"
 msgstr ""
@@ -35328,7 +35400,7 @@ msgid "We confirm the payment when it arrives and mark the invoice paid."
 msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
-msgid "We could not charge your saved payment method %card% for invoice %number%. %reason%"
+msgid "We could not charge your saved payment method %card% for invoice %number%."
 msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
@@ -35659,6 +35731,10 @@ msgstr ""
 msgid "When the prospect accepts, a client account is made with these details and the client gets an email to set a password."
 msgstr ""
 
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_signin_panel.html.twig
 msgid "When to ask"
 msgstr ""
@@ -35721,6 +35797,10 @@ msgstr ""
 
 #: src/modules/System/templates/client/mod_system_maintenance.html.twig src/themes/palisade/html/mod_system_maintenance.html.twig
 msgid "While we're away, you can still reach us over other channels."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_settings_store.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -37320,7 +37400,7 @@ msgid "eWAY refused the API key or password (live and sandbox keys differ): :err
 msgstr ""
 
 #: src/library/Payment/Adapter/Eway.php
-msgid "eWAY refused the payment: :error"
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
 msgstr ""
 
 #: src/library/Payment/Adapter/Eway.php
@@ -37389,6 +37469,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "in this many days"
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
 msgstr ""
 
 #: src/modules/Clientfence/Pro.php

@@ -34982,3 +34982,118 @@ msgstr "ที่อยู่อีเมลสำหรับขอความ
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "แสดงอีเมลสำหรับขอความช่วยเหลือ"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "ป้อนที่อยู่ IP ได้สูงสุด :count รายการ"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "ที่อยู่ IP เพิ่มเติมสำหรับใบอนุญาตหรือคีย์ API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "จำนวนที่อยู่ IP เพิ่มเติมสำหรับใบอนุญาตหรือคีย์ API ต้องเป็นจำนวนเต็มตั้งแต่ 0 ถึง 100000"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "การต่ออายุที่ล้มเหลว"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "ใช้เฉพาะกับส่วนเสริมของผลิตภัณฑ์ประเภทใบอนุญาตหรือคีย์ API เมื่อเปิดใช้งานส่วนเสริมนี้ ใบอนุญาตหรือคีย์ API หลักจะรองรับที่อยู่ IP เพิ่มได้ตามจำนวนนี้ต่อหน่วยที่สั่งซื้อ ระบบจะเพิ่มที่อยู่ IP ที่ลูกค้าป้อนให้กับใบอนุญาตหรือคีย์ API ดังกล่าว เว้นว่างไว้สำหรับส่วนเสริมอื่น"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "หากส่วนเสริมเพิ่มที่อยู่ IP ให้กับใบอนุญาตหรือคีย์ API นี้ สามารถป้อนที่อยู่ได้บรรทัดละหนึ่งรายการ ระบบจะเพิ่มที่อยู่เมื่อเปิดใช้งานส่วนเสริม"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "ที่อยู่ IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "บรรทัดละหนึ่งรายการ สูงสุด :count รายการต่อหน่วยที่สั่งซื้อ คุณสามารถเพิ่มภายหลังได้"
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "บรรทัดละหนึ่งรายการ สูงสุด :count รายการ คุณสามารถเพิ่มภายหลังได้"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "คำสั่งซื้อที่รอการตั้งค่า"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "คำสั่งซื้อที่รอตรวจสอบ"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "ทรัสต์"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "เมื่อเปิดใช้งานส่วนเสริมนี้ ใบอนุญาตหรือคีย์ API ที่เกี่ยวข้องจะรองรับที่อยู่ IP เพิ่มได้ตามจำนวนนี้ต่อหน่วยที่สั่งซื้อ"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "รวม :count รายการจากส่วนเสริม"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "เลือกสีข้อความบนปุ่มในอีเมล"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "คอนทราสต์ของข้อความบนปุ่มในอีเมล: :ratio ต่อ 1 (4.5 ขึ้นไปอ่านได้ชัดเจน)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "ข้อความบนปุ่มในอีเมล"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "สีข้อความบนปุ่มในอีเมล ตัวเลือก “อัตโนมัติ” จะเลือกสีขาวหรือสีเข้มตามสีของแบรนด์เพื่อให้ข้อความอ่านได้ชัดเจน"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "สีขาว"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "ไม่สามารถอัปเดตข้อมูลติดต่อจากผู้รับจดทะเบียนได้ จึงเก็บข้อมูลของผู้ติดต่อล่าสุดที่ทราบไว้"
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless ปฏิเสธการชำระเงิน คำตอบจาก GoCardless: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie ปฏิเสธการชำระเงิน คำตอบจาก Mollie: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal ปฏิเสธการชำระเงิน คำตอบจาก PayPal: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs ปฏิเสธการชำระเงิน คำตอบจาก PayTabs: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe ปฏิเสธการชำระเงิน คำตอบจาก Stripe: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "บัตรถูกปฏิเสธ คำตอบจาก Stripe: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "เราไม่สามารถเรียกเก็บเงินจากวิธีชำระเงินที่บันทึกไว้ %card% ของคุณสำหรับใบแจ้งหนี้ %number% ได้"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY ปฏิเสธการชำระเงิน คำตอบจาก eWAY: “:error”"

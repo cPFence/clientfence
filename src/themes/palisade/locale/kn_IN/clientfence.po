@@ -28693,8 +28693,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "ಫೋಲ್ಡರ್‌ನಲ್ಲಿ \"..\" ಇರಬಾರದು."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "ಕೆಳಗಿನ PHP ಫಂಕ್ಷನ್‌ಗಳು ಸಕ್ರಿಯವಾಗಿವೆ, ಇವು ಭದ್ರತಾ ಕಾಳಜಿಯಾಗಿರಬಹುದು:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"ಕೆಳಗಿನ PHP ಫಂಕ್ಷನ್‌ಗಳು ಸಕ್ರಿಯವಾಗಿವೆ, ಇವು ಭದ್ರತಾ ಕಾಳಜಿಯಾಗಿರಬಹುದು:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -40931,3 +40933,118 @@ msgstr "ಬೆಂಬಲದ ಇಮೇಲ್ ವಿಳಾಸ"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "ಬೆಂಬಲದ ಇಮೇಲ್ ತೋರಿಸಿ"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "ಗರಿಷ್ಠ :count IP ವಿಳಾಸಗಳನ್ನು ನಮೂದಿಸಿ."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "ಪರವಾನಗಿ ಅಥವಾ API ಕೀಗಾಗಿ ಹೆಚ್ಚುವರಿ IP ವಿಳಾಸಗಳು"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "ಪರವಾನಗಿ ಅಥವಾ API ಕೀಗಾಗಿ ಹೆಚ್ಚುವರಿ IP ವಿಳಾಸಗಳ ಸಂಖ್ಯೆ 0 ರಿಂದ 100000 ರವರೆಗಿನ ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿರಬೇಕು."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "ವಿಫಲವಾದ ನವೀಕರಣಗಳು"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "ಪರವಾನಗಿ ಅಥವಾ API ಕೀ ಉತ್ಪನ್ನಗಳ ಆಡ್-ಆನ್‌ಗಳಿಗೆ ಮಾತ್ರ. ಈ ಆಡ್-ಆನ್ ಸಕ್ರಿಯವಾದಾಗ, ಆರ್ಡರ್ ಮಾಡಿದ ಪ್ರತಿ ಘಟಕಕ್ಕೆ ಇಲ್ಲಿ ಸೂಚಿಸಿದಷ್ಟು IP ವಿಳಾಸಗಳನ್ನು ಮುಖ್ಯ ಪರವಾನಗಿ ಅಥವಾ API ಕೀಗೆ ಹೆಚ್ಚುವರಿಯಾಗಿ ಸೇರಿಸಬಹುದು. ಗ್ರಾಹಕರು ನಮೂದಿಸಿದ IP ವಿಳಾಸಗಳೂ ಅದಕ್ಕೆ ಸೇರುತ್ತವೆ. ಇತರ ಆಡ್-ಆನ್‌ಗಳಿಗೆ ಈ ಕ್ಷೇತ್ರವನ್ನು ಖಾಲಿ ಬಿಡಿ."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "ಈ ಪರವಾನಗಿ ಅಥವಾ API ಕೀಗೆ IP ವಿಳಾಸಗಳನ್ನು ಸೇರಿಸುವ ಆಡ್-ಆನ್‌ಗಾಗಿ, ಬೇಕಿದ್ದರೆ ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಆಡ್-ಆನ್ ಸಕ್ರಿಯವಾದಾಗ ವಿಳಾಸಗಳು ಸೇರುತ್ತವೆ."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP ವಿಳಾಸಗಳು"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಆರ್ಡರ್ ಮಾಡಿದ ಪ್ರತಿ ಘಟಕಕ್ಕೆ ಗರಿಷ್ಠ :count ವಿಳಾಸಗಳನ್ನು ನಮೂದಿಸಬಹುದು. ವಿಳಾಸಗಳನ್ನು ನಂತರವೂ ಸೇರಿಸಬಹುದು."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ. ಗರಿಷ್ಠ :count ವಿಳಾಸಗಳನ್ನು ನಮೂದಿಸಬಹುದು. ವಿಳಾಸಗಳನ್ನು ನಂತರವೂ ಸೇರಿಸಬಹುದು."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "ಸೆಟಪ್ ಬಾಕಿ ಇರುವ ಆರ್ಡರ್‌ಗಳು"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ ಇರುವ ಆರ್ಡರ್‌ಗಳು"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "ಟ್ರಸ್ಟ್"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "ಈ ಆಡ್-ಆನ್ ಸಕ್ರಿಯವಾದಾಗ, ಆರ್ಡರ್ ಮಾಡಿದ ಪ್ರತಿ ಘಟಕಕ್ಕೆ ಇಲ್ಲಿ ಸೂಚಿಸಿದಷ್ಟು IP ವಿಳಾಸಗಳನ್ನು ಸಂಬಂಧಿತ ಪರವಾನಗಿ ಅಥವಾ API ಕೀಗೆ ಹೆಚ್ಚುವರಿಯಾಗಿ ಸೇರಿಸಬಹುದು."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "ಆಡ್-ಆನ್‌ಗಳಿಂದ ಬಂದ :count ಸೇರಿದಂತೆ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "ಇಮೇಲ್‌ಗಳಲ್ಲಿನ ಬಟನ್‌ಗಳಿಗೆ ಪಠ್ಯದ ಬಣ್ಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "ಇಮೇಲ್ ಬಟನ್ ಪಠ್ಯದ ಕಾಂಟ್ರಾಸ್ಟ್: :ratio : 1 (ಅನುಪಾತ 4.5 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ಪಠ್ಯವನ್ನು ಸುಲಭವಾಗಿ ಓದಬಹುದು)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "ಇಮೇಲ್ ಬಟನ್ ಪಠ್ಯ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "ಇಮೇಲ್‌ಗಳಲ್ಲಿನ ಬಟನ್‌ಗಳ ಪಠ್ಯದ ಬಣ್ಣ. ಪಠ್ಯವನ್ನು ಸುಲಭವಾಗಿ ಓದಲು ಬ್ರ್ಯಾಂಡ್ ಬಣ್ಣಕ್ಕೆ ತಕ್ಕಂತೆ ಸ್ವಯಂಚಾಲಿತ ಆಯ್ಕೆಯು ಬಿಳಿ ಅಥವಾ ಗಾಢ ಬಣ್ಣವನ್ನು ಆರಿಸುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "ಬಿಳಿ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "ರಿಜಿಸ್ಟ್ರಾರ್‌ನಿಂದ ಸಂಪರ್ಕ ವಿವರಗಳನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಕೊನೆಯದಾಗಿ ತಿಳಿದಿದ್ದ ಸಂಪರ್ಕವನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿದೆ. GoCardless ನೀಡಿದ ಉತ್ತರ: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿತು. Mollie ನೀಡಿದ ಉತ್ತರ: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿದೆ. PayPal ನೀಡಿದ ಉತ್ತರ: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿದೆ. PayTabs ನೀಡಿದ ಉತ್ತರ: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿದೆ. Stripe ನೀಡಿದ ಉತ್ತರ: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "ಕಾರ್ಡ್ ನಿರಾಕರಿಸಲ್ಪಟ್ಟಿದೆ. Stripe ನೀಡಿದ ಉತ್ತರ: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "ಇನ್‌ವಾಯ್ಸ್ %number% ಗಾಗಿ ನಿಮ್ಮ ಉಳಿಸಿದ ಪಾವತಿ ವಿಧಾನ %card% ನಿಂದ ಶುಲ್ಕ ವಿಧಿಸಲು ನಮಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY ಪಾವತಿಯನ್ನು ನಿರಾಕರಿಸಿದೆ. eWAY ನೀಡಿದ ಉತ್ತರ: “:error”"

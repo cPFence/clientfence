@@ -35287,3 +35287,118 @@ msgstr "Yordam uchun elektron pochta manzili"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Yordam uchun elektron pochta manzilini ko'rsatish"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Ko'pi bilan :count ta IP manzil kiriting."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Litsenziya yoki API kaliti uchun qo'shimcha IP manzillar"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Litsenziya yoki API kaliti uchun qo'shimcha IP manzillar soni 0 dan 100000 gacha bo'lgan butun son bo'lishi kerak."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Yangilashda xatolik yuz bergan buyurtmalar"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Faqat litsenziya yoki API kaliti mahsulotiga tegishli qo'shimchalar uchun. Bu qo'shimcha faollashtirilganda asosiy litsenziya yoki API kaliti buyurtma qilingan har bir birlik uchun shuncha qo'shimcha IP manzildan foydalana oladi. Mijoz kiritgan IP manzillar ham qo'shiladi. Boshqa qo'shimchalar uchun maydonni bo'sh qoldiring."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Agar qo'shimcha bu litsenziya yoki API kalitiga IP manzillar qo'shsa, har qatorga bittadan manzil kiritishingiz mumkin. Manzillar qo'shimcha faollashtirilganda qo'shiladi."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP manzillar"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Har qatorda bittadan, buyurtma qilingan har bir birlik uchun ko'pi bilan :count ta. Ularni keyinroq ham qo'shishingiz mumkin."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Har qatorda bittadan, ko'pi bilan :count ta. Ularni keyinroq ham qo'shishingiz mumkin."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Sozlashni kutayotgan buyurtmalar"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Ko'rib chiqishni kutayotgan buyurtmalar"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Trast (mol-mulkni ishonchli boshqarish)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Bu qo'shimcha faollashtirilganda unga bog'langan litsenziya yoki API kaliti buyurtma qilingan har bir birlik uchun shuncha qo'shimcha IP manzildan foydalana oladi."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "shu jumladan qo'shimchalardan :count ta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Elektron xatlardagi tugmalar uchun matn rangini tanlang."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Elektron xatdagi tugma matni kontrasti — :ratio ga 1 nisbat (kontrast 4,5 yoki undan yuqori bo'lsa, matnni o'qish oson)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Elektron xatdagi tugma matni"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Elektron xatlardagi tugmalar matnining rangi. Avtomatik sozlama matn oson o'qilishi uchun brend rangiga qarab oq yoki to'q rangni tanlaydi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Oq"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Registratordan aloqa ma'lumotlarini yangilab bo'lmadi. Oxirgi ma'lum kontakt saqlab qolindi."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless to'lovni rad etdi. GoCardless javobi: «:error»"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie to'lovni rad etdi. Mollie javobi: «:error»"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal to'lovni rad etdi. PayPal javobi: «:error»"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs to'lovni rad etdi. PayTabs javobi: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe to'lovni rad etdi. Stripe javobi: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Karta rad etildi. Stripe javobi: «:reason»"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "%number% hisob-faktura uchun saqlangan %card% to'lov usulingizdan pul yecha olmadik."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY to'lovni rad etdi. eWAY javobi: «:error»"

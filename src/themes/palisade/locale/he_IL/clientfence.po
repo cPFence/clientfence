@@ -20364,8 +20364,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "אסור שהתיקייה תכלול \"..\"."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "פונקציות ה-PHP הבאות מופעלות ועלולות להוות סיכון אבטחה:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"פונקציות ה-PHP הבאות מופעלות ועלולות להוות סיכון אבטחה:\n"
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "The full message history, oldest first."
@@ -41778,3 +41780,118 @@ msgstr "כתובת דוא״ל לתמיכה"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "הצגת כתובת דוא״ל לתמיכה"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "יש להזין עד :count כתובות IP."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "כתובות IP נוספות לרישיון או למפתח API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "מספר כתובות ה-IP הנוספות לרישיון או למפתח API חייב להיות מספר שלם בין 0 ל-100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "חידושים שנכשלו"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "לתוספות למוצר מסוג רישיון או מפתח API בלבד. עם הפעלת התוספת, ניתן להשתמש במספר זה של כתובות IP נוספות ברישיון או במפתח ה-API המשויך לה עבור כל יחידה שהוזמנה. כתובות ה-IP שהלקוח הזין יתווספו. עבור תוספות אחרות יש להשאיר את השדה ריק."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "אם התוספת מוסיפה כתובות IP לרישיון או למפתח API זה, אפשר להזין כתובת אחת בכל שורה. אפשר להשאיר את השדה ריק. הכתובות יתווספו עם הפעלת התוספת."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "כתובות IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "אחת בכל שורה, עד :count לכל יחידה שהוזמנה. אפשר להוסיף אותן גם בהמשך."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "אחת בכל שורה, עד :count. אפשר להוסיף אותן גם בהמשך."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "הזמנות שממתינות להתקנה"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "הזמנות שממתינות לבדיקה"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "נאמנות"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "עם הפעלת התוספת, ניתן להשתמש במספר זה של כתובות IP נוספות ברישיון או במפתח ה-API המשויך לה עבור כל יחידה שהוזמנה."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "כולל :count מתוספות"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "בחרו צבע לטקסט בכפתורים בהודעות דוא״ל."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "ניגודיות הטקסט בכפתור בהודעת דוא״ל: :ratio ל-1 (4.5 ומעלה קריא היטב)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "טקסט בכפתור בהודעת דוא״ל"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "צבע הטקסט בכפתורים בהודעות דוא״ל. במצב אוטומטי נבחר טקסט לבן או כהה לפי צבע המותג, כדי שיהיה קל לקרוא אותו."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "לבן"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "לא ניתן היה לעדכן את פרטי אנשי הקשר מול הרשם. איש הקשר האחרון שהיה ידוע נשמר."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless דחתה את התשלום. תשובת GoCardless: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie דחתה את התשלום. תשובת Mollie: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal דחה את התשלום. תשובת PayPal: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs דחה את התשלום. תשובת PayTabs: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe דחתה את התשלום. תשובת Stripe: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "הכרטיס נדחה. תשובת Stripe: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "לא הצלחנו לחייב את אמצעי התשלום השמור שלכם %card% עבור חשבונית %number%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY דחה את התשלום. תשובת eWAY: “:error”"

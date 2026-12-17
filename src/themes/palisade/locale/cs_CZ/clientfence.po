@@ -37036,3 +37036,118 @@ msgstr "E-mailová adresa podpory"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Zobrazit e-mail podpory"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Zadejte IP adresy (nejvýše :count)."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Další IP adresy pro licenci nebo klíč API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Počet dalších IP adres pro licenci nebo klíč API musí být celé číslo od 0 do 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Nezdařená prodloužení"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Pouze pro doplňky k produktům typu licence nebo klíč API. Po aktivaci doplňku se limit IP adres hlavní licence nebo klíče API zvýší o zadaný počet za každý objednaný kus. Zároveň se přidají IP adresy zadané klientem. U ostatních doplňků ponechte pole prázdné."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "U doplňku, který k této licenci nebo klíči API přidává IP adresy, můžete zadat jednu adresu na řádek. Pole můžete nechat prázdné. Adresy se přidají při aktivaci doplňku."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP adresy"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Zadejte jednu adresu na řádek, nejvýše :count na každý objednaný kus. Adresy můžete přidat i později."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Zadejte jednu adresu na řádek, nejvýše :count. Adresy můžete přidat i později."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Objednávky k nastavení"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Objednávky čekající na kontrolu"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Svěřenský fond"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Po aktivaci tohoto doplňku se limit IP adres příslušné licence nebo klíče API zvýší o zadaný počet za každý objednaný kus."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "z toho :count z doplňků"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Vyberte barvu textu tlačítek v e-mailech."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Kontrast textu tlačítka v e-mailu: :ratio ku 1 (od 4,5 se čte dobře)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Text tlačítek v e-mailech"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Barva textu tlačítek v e-mailech. Volba „Automaticky“ podle barvy značky vybere bílý nebo tmavý text, aby byl dobře čitelný."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Bílý"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Kontaktní údaje se nepodařilo aktualizovat z údajů registrátora. Poslední známý kontakt zůstal uložený."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless odmítl platbu. Odpověď od GoCardless: „:error“"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie odmítlo platbu. Odpověď od Mollie: „:error“"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal platbu odmítl. Odpověď od PayPal: „:error“"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs platbu odmítl. Odpověď od PayTabs: „:error“"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe platbu odmítl. Odpověď od Stripe: „:error“"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Karta byla zamítnuta. Odpověď od Stripe: „:reason“"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Nepodařilo se nám zatížit váš uložený platební prostředek %card% za fakturu %number%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY platbu odmítl. Odpověď od eWAY: „:error“"

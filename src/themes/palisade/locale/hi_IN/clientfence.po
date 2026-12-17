@@ -28693,8 +28693,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "फ़ोल्डर में \"..\" नहीं हो सकता।"
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "निम्नलिखित PHP फ़ंक्शन सक्षम हैं, जो सुरक्षा के लिए चिंता का विषय हो सकते हैं:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"निम्नलिखित PHP फ़ंक्शन सक्षम हैं, जो सुरक्षा के लिए चिंता का विषय हो सकते हैं:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -40931,3 +40933,118 @@ msgstr "सहायता के लिए ईमेल पता"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "सहायता के लिए ईमेल पता दिखाएँ"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "अधिकतम :count IP पते दर्ज करें।"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "लाइसेंस या API कुंजी के लिए अतिरिक्त IP पते"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "लाइसेंस या API कुंजी के लिए अतिरिक्त IP पतों की संख्या 0 से 100000 तक की पूर्ण संख्या होनी चाहिए।"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "विफल नवीनीकरण"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "केवल लाइसेंस या API कुंजी वाले उत्पादों के ऐड-ऑन के लिए। इस ऐड-ऑन के सक्रिय होने पर, ऑर्डर की गई हर इकाई के लिए मुख्य लाइसेंस या API कुंजी में इतने और IP पते रखे जा सकेंगे। ग्राहक के दर्ज किए गए IP पते भी उसमें जुड़ जाएँगे। दूसरे ऐड-ऑन के लिए इसे खाली छोड़ें।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "अगर ऐड-ऑन इस लाइसेंस या API कुंजी में IP पते जोड़ता है, तो आप हर पंक्ति में एक पता दर्ज कर सकते हैं। पते दर्ज करना वैकल्पिक है। ऐड-ऑन के सक्रिय होने पर ये पते जुड़ जाएँगे।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP पते"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "हर पंक्ति में एक, ऑर्डर की गई हर इकाई के लिए अधिकतम :count। आप इन्हें बाद में भी जोड़ सकते हैं।"
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "हर पंक्ति में एक, अधिकतम :count। आप इन्हें बाद में भी जोड़ सकते हैं।"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "सेटअप के लिए लंबित ऑर्डर"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "समीक्षा के लिए लंबित ऑर्डर"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "ट्रस्ट"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "इस ऐड-ऑन के सक्रिय होने पर, ऑर्डर की गई हर इकाई के लिए संबंधित लाइसेंस या API कुंजी में इतने और IP पते रखे जा सकेंगे।"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "इनमें से :count स्थान ऐड-ऑन से"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "ईमेल के बटनों के लिए टेक्स्ट का रंग चुनें।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "ईमेल बटन के टेक्स्ट का कंट्रास्ट: :ratio : 1 (कंट्रास्ट 4.5 या उससे अधिक होने पर टेक्स्ट पढ़ना आसान होता है)।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "ईमेल बटन का टेक्स्ट"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "ईमेल के बटनों के टेक्स्ट का रंग। स्वचालित विकल्प ब्रांड रंग के हिसाब से सफ़ेद या डार्क टेक्स्ट चुनता है, ताकि उसे पढ़ना आसान रहे।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "सफ़ेद"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "रजिस्ट्रार से संपर्क विवरण अपडेट नहीं हो सके। पिछला ज्ञात संपर्क बरकरार रखा गया।"
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless ने भुगतान अस्वीकार कर दिया। GoCardless का जवाब: “:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie ने भुगतान अस्वीकार कर दिया। Mollie का जवाब: “:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal ने भुगतान अस्वीकार कर दिया। PayPal का जवाब: “:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs ने भुगतान अस्वीकार कर दिया। PayTabs का जवाब: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe ने भुगतान अस्वीकार कर दिया। Stripe का जवाब: “:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "कार्ड अस्वीकार कर दिया गया। Stripe का जवाब: “:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "हम इनवॉइस %number% के लिए आपकी सहेजी गई भुगतान विधि %card% से शुल्क नहीं ले सके।"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY ने भुगतान अस्वीकार कर दिया। eWAY का जवाब: “:error”"

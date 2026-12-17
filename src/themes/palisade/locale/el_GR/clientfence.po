@@ -37361,3 +37361,118 @@ msgstr "Διεύθυνση email υποστήριξης"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Εμφάνιση email υποστήριξης"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Εισαγάγετε διευθύνσεις IP (έως :count)."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Επιπλέον διευθύνσεις IP για την άδεια ή το κλειδί API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Ο αριθμός των επιπλέον διευθύνσεων IP για την άδεια ή το κλειδί API πρέπει να είναι ακέραιος από 0 έως 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Αποτυχημένες ανανεώσεις"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Μόνο για πρόσθετα προϊόντων τύπου άδειας ή κλειδιού API. Όταν ενεργοποιηθεί αυτό το πρόσθετο, το όριο διευθύνσεων IP της κύριας άδειας ή του κύριου κλειδιού API αυξάνεται κατά αυτόν τον αριθμό για κάθε μονάδα που παραγγέλθηκε. Προστίθενται και οι διευθύνσεις IP που εισήγαγε ο πελάτης. Αφήστε το πεδίο κενό για κάθε άλλο πρόσθετο."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Αν το πρόσθετο προσθέτει διευθύνσεις IP σε αυτή την άδεια ή το κλειδί API, μπορείτε προαιρετικά να εισαγάγετε μία διεύθυνση ανά γραμμή. Οι διευθύνσεις προστίθενται όταν ενεργοποιηθεί το πρόσθετο."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "Διευθύνσεις IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Μία ανά γραμμή, έως :count για κάθε μονάδα του πρόσθετου που παραγγέλνετε. Μπορείτε να τις προσθέσετε και αργότερα."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Μία ανά γραμμή, έως :count. Μπορείτε να τις προσθέσετε και αργότερα."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Παραγγελίες σε αναμονή ρύθμισης"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Παραγγελίες σε αναμονή ελέγχου"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Καταπίστευμα (Trust)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Όταν ενεργοποιηθεί αυτό το πρόσθετο, το όριο διευθύνσεων IP της άδειας ή του κλειδιού API στο οποίο ανήκει αυξάνεται κατά αυτόν τον αριθμό για κάθε μονάδα που παραγγέλθηκε."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "εκ των οποίων :count από πρόσθετα"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Επιλέξτε χρώμα κειμένου για τα κουμπιά στα email."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Αντίθεση κειμένου κουμπιού στα email: :ratio προς 1 (από 4,5 και πάνω διαβάζεται καλά)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Κείμενο κουμπιού στα email"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Το χρώμα κειμένου των κουμπιών στα email. Με τη ρύθμιση «Αυτόματο», το κείμενο γίνεται λευκό ή σκούρο ανάλογα με το χρώμα επωνυμίας, ώστε να διαβάζεται εύκολα."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Λευκό"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Δεν ήταν δυνατή η ενημέρωση των στοιχείων επικοινωνίας από τον καταχωρητή. Διατηρήθηκε η τελευταία γνωστή επαφή."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "Το GoCardless απέρριψε την πληρωμή. Απάντηση από το GoCardless: «:error»"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Το Mollie απέρριψε την πληρωμή. Απάντηση από το Mollie: «:error»"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "Το PayPal απέρριψε την πληρωμή. Απάντηση από το PayPal: «:error»"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "Το PayTabs απέρριψε την πληρωμή. Απάντηση από το PayTabs: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Το Stripe απέρριψε την πληρωμή. Απάντηση από το Stripe: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Η κάρτα απορρίφθηκε. Απάντηση από το Stripe: «:reason»"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Δεν μπορέσαμε να χρεώσουμε την αποθηκευμένη μέθοδο πληρωμής σας %card% για το παραστατικό %number%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "Το eWAY απέρριψε την πληρωμή. Απάντηση από το eWAY: «:error»"

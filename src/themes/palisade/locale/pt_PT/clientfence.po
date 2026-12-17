@@ -38011,3 +38011,118 @@ msgstr "Endereço de e-mail de suporte"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Mostrar e-mail de suporte"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Introduza os endereços IP (limite de :count)."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Endereços IP adicionais para a licença ou chave de API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "O número de endereços IP adicionais para a licença ou chave de API tem de ser um número inteiro entre 0 e 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Renovações falhadas"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Apenas para extras de produtos de licença ou chave de API. Quando este extra é ativado, a licença ou chave de API principal pode ter este número de endereços IP a mais por unidade encomendada. Os endereços IP introduzidos pelo cliente são adicionados à licença ou chave de API. Deixe o campo em branco para outros extras."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Se o extra acrescentar endereços IP a esta licença ou chave de API, pode introduzir um por linha. Os endereços são adicionados quando o extra é ativado."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "Endereços IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Um por linha, até :count por unidade encomendada. Também os pode adicionar mais tarde."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Um por linha, até :count. Também os pode adicionar mais tarde."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Encomendas por configurar"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Encomendas a aguardar revisão"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Trust (estrutura fiduciária)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "Quando este extra é ativado, a licença ou chave de API a que está associado pode ter este número de endereços IP a mais por unidade encomendada."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "dos quais :count de extras"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Escolha uma cor de texto para os botões nos e-mails."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Contraste do texto dos botões nos e-mails: :ratio para 1 (4,5 ou mais lê-se bem)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Texto dos botões nos e-mails"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Cor do texto dos botões nos e-mails. A opção «Automático» escolhe texto branco ou escuro conforme a cor da marca, para que se mantenha legível."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Branco"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Não foi possível atualizar os dados de contacto junto do registador. O último contacto conhecido foi mantido."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "O GoCardless recusou o pagamento. Resposta do GoCardless: «:error»"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "A Mollie recusou o pagamento. Resposta da Mollie: «:error»"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "O PayPal recusou o pagamento. Resposta do PayPal: «:error»"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "O PayTabs recusou o pagamento. Resposta do PayTabs: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "A Stripe recusou o pagamento. Resposta da Stripe: «:error»"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "O cartão foi recusado. Resposta da Stripe: «:reason»"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Não foi possível cobrar o valor da fatura %number% com o seu método de pagamento guardado %card%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "O eWAY recusou o pagamento. Resposta do eWAY: «:error»"

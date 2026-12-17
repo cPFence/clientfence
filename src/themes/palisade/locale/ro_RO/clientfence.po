@@ -37136,3 +37136,118 @@ msgstr "Adresă de e-mail pentru asistență"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Afișează adresa de e-mail pentru asistență"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Introduceți adrese IP (maximum :count)."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Adrese IP suplimentare pentru licența sau cheia API"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Numărul de adrese IP suplimentare pentru licența sau cheia API trebuie să fie un număr întreg între 0 și 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Reînnoiri eșuate"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Doar pentru suplimentele produselor de tip licență sau cheie API. La activarea suplimentului, limita de adrese IP a licenței sau a cheii API de bază crește cu acest număr pentru fiecare unitate comandată. Se adaugă și adresele IP introduse de client. Lăsați câmpul gol pentru orice alt supliment."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "Dacă suplimentul adaugă adrese IP la această licență sau cheie API, le puteți introduce câte una pe linie. Câmpul este opțional. Adresele se adaugă la activarea suplimentului."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "Adrese IP"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "Câte una pe linie, maximum :count pentru fiecare unitate de supliment comandată. Le puteți adăuga și mai târziu."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "Câte una pe linie, maximum :count. Le puteți adăuga și mai târziu."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Comenzi în așteptarea configurării"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Comenzi în așteptarea verificării"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Fiducie (Trust)"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "La activarea suplimentului, limita de adrese IP a licenței sau a cheii API asociate crește cu acest număr pentru fiecare unitate comandată."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "dintre care :count din suplimente"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Alegeți o culoare pentru textul butoanelor din e-mailuri."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Contrastul textului butonului din e-mail: :ratio la 1 (4,5 sau mai mult se citește bine)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Textul butonului din e-mail"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Culoarea textului butoanelor din e-mailuri. Opțiunea „Automat” alege text alb sau închis la culoare în funcție de culoarea brandului, ca să rămână ușor de citit."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Alb"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Nu s-au putut actualiza datele de contact de la registrar. Ultimul contact cunoscut a fost păstrat."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless a refuzat plata. Răspuns de la GoCardless: „:error”"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie a refuzat plata. Răspuns de la Mollie: „:error”"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal a refuzat plata. Răspuns de la PayPal: „:error”"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs a refuzat plata. Răspuns de la PayTabs: „:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe a refuzat plata. Răspuns de la Stripe: „:error”"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Cardul a fost refuzat. Răspuns de la Stripe: „:reason”"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Nu am putut debita metoda de plată salvată %card% pentru factura %number%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY a refuzat plata. Răspuns de la eWAY: „:error”"

@@ -28685,8 +28685,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "資料夾不可包含「..」。"
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "以下 PHP 函數已啟用，可能構成安全隱患：\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"以下 PHP 函數已啟用，可能構成安全隱患：\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -40923,3 +40925,118 @@ msgstr "支援電郵地址"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "顯示支援電郵地址"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "請輸入最多 :count 個 IP 地址。"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "授權或 API 金鑰的額外 IP 地址"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "授權或 API 金鑰的額外 IP 地址數量必須是 0 至 100000 之間的整數。"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "續期失敗"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "只適用於授權或 API 金鑰產品的附加服務。啟用此附加服務後，每訂購一份，主授權或 API 金鑰的 IP 地址上限便會增加指定數量。客戶輸入的 IP 地址也會加入該授權或 API 金鑰。其他附加服務請留空。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "如附加服務可為此授權或 API 金鑰加入 IP 地址，您可選擇輸入地址，每行一個。地址會在附加服務啟用時加入。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP 地址"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "每行一個地址，每訂購一份最多可輸入 :count 個。您也可以稍後加入地址。"
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "每行一個地址，最多可輸入 :count 個。您也可以稍後加入地址。"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "待設定的訂單"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "待審核的訂單"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "信託"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "啟用此附加服務後，每訂購一份，相關授權或 API 金鑰的 IP 地址上限便會增加指定數量。"
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "包括附加服務提供的 :count 個"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "請選擇電郵按鈕的文字顏色。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "電郵按鈕文字對比度：:ratio 比 1（4.5 或以上較易閱讀）。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "電郵按鈕文字"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "電郵內按鈕的文字顏色。「自動」會按品牌顏色選用白色或深色文字，方便閱讀。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "白色"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "未能從註冊商更新聯絡詳情，已保留最後已知的聯絡人。"
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless 拒絕了付款。GoCardless 的回覆：「:error」"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie 拒絕了付款。Mollie 的回覆：「:error」"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal 拒絕了付款。PayPal 的回覆：「:error」"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs 拒絕了付款。PayTabs 的回覆：「:error」"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe 拒絕了付款。Stripe 的回覆：「:error」"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "信用卡被拒。Stripe 的回覆：「:reason」"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "我們無法透過您已儲存的付款方式 %card% 收取發票 %number% 的款項。"
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY 拒絕了付款。eWAY 的回覆：「:error」"

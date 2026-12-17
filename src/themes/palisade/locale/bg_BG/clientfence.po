@@ -11373,8 +11373,10 @@ msgid "The first run comes with the next cron run, or run the checks now."
 msgstr "Първото изпълнение идва със следващото изпълнение на cron или изпълнете проверките сега."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "Следните PHP функции са включени, което потенциално е проблем със сигурността:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"Следните PHP функции са включени, което потенциално е проблем със сигурността:\n"
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "The full message history, oldest first."
@@ -37769,3 +37771,118 @@ msgstr "Имейл адрес за поддръжка"
 #: src/themes/palisade/config/settings.html.twig
 msgid "Show Help Email"
 msgstr "Показване на имейл адреса за поддръжка"
+
+# To translate (tools/locales.py starter).
+#: src/library/ClientFence/IpSeats.php
+msgid "Enter up to :count IP addresses."
+msgstr "Въведете до :count IP адреса."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Extra IP addresses for the licence or API key"
+msgstr "Допълнителни IP адреси за лиценза или API ключа"
+
+#: src/modules/Product/Service.php
+msgid "Extra IP addresses for the licence or API key must be a whole number from 0 to 100000."
+msgstr "Броят на допълнителните IP адреси за лиценза или API ключа трябва да е цяло число от 0 до 100000."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Failed renewals"
+msgstr "Неуспешни подновявания"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on."
+msgstr "Само за добавки към продукт за лиценз или API ключ. При активиране на добавката основният лиценз или API ключ ще може да използва толкова допълнителни IP адреса за всяка поръчана бройка. Въведените от клиента IP адреси ще бъдат добавени. За останалите добавки оставете полето празно."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr "За добавка, която добавя IP адреси към този лиценз или API ключ, можете да въведете по един адрес на ред. Полето може да остане празно. Адресите ще бъдат добавени при активиране на добавката."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "IP addresses"
+msgstr "IP адреси"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "One per line, up to :count for each one ordered. You can also add them later."
+msgstr "По един на ред, до :count за всяка поръчана бройка. Можете да ги добавите и по-късно."
+
+#: src/themes/palisade/html/mod_order_manage.html.twig
+msgid "One per line, up to :count. You can also add them later."
+msgstr "По един на ред, до :count. Можете да ги добавите и по-късно."
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders to set up"
+msgstr "Поръчки за настройка"
+
+#: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+msgid "Orders waiting for review"
+msgstr "Поръчки, чакащи преглед"
+
+#: src/library/Registrar/Adapter/Synergywholesale.php
+msgid "Trust"
+msgstr "Тръст"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered."
+msgstr "При активиране на добавката лицензът или API ключът, към който е поръчана, ще може да използва толкова допълнителни IP адреса за всяка поръчана бройка."
+
+#: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
+msgid "including :count from add-ons"
+msgstr "включително :count от добавки"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Branding.php
+msgid "Choose a text color for the email buttons."
+msgstr "Изберете цвят за текста на бутоните в имейлите."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button contrast: :ratio to 1 (4.5 or more reads well)."
+msgstr "Контраст на текста на бутона в имейла: :ratio към 1 (от 4,5 нагоре се чете добре)."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "Email button text"
+msgstr "Текст на бутона в имейла"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "The text color of the buttons in emails. Automatic picks white or dark for the brand color, so the text stays readable."
+msgstr "Цвят на текста на бутоните в имейлите. Опцията „Автоматично“ избира бял или тъмен текст според цвета на марката, за да се чете лесно."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+msgid "White"
+msgstr "Бял"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "Contacts could not be refreshed from the registrar; the last known contact was kept."
+msgstr "Контактите не можаха да се обновят от регистратора. Последният известен контакт беше запазен."
+
+#: src/library/Payment/Adapter/GoCardless.php
+msgid "GoCardless refused the payment. GoCardless’s reply: “:error”"
+msgstr "GoCardless отхвърли плащането. Отговор от GoCardless: „:error“"
+
+#: src/library/Payment/Adapter/Mollie.php
+msgid "Mollie refused the payment. Mollie’s reply: “:error”"
+msgstr "Mollie отхвърли плащането. Отговор от Mollie: „:error“"
+
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal refused the payment. PayPal’s reply: “:error”"
+msgstr "PayPal отказа плащането. Отговор от PayPal: „:error“"
+
+#: src/library/Payment/Adapter/PayTabs.php
+msgid "PayTabs refused the payment. PayTabs’s reply: “:error”"
+msgstr "PayTabs отказа плащането. Отговор от PayTabs: „:error“"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refused the payment. Stripe’s reply: “:error”"
+msgstr "Stripe отказа плащането. Отговор от Stripe: „:error“"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The card was declined. Stripe’s reply: “:reason”"
+msgstr "Картата беше отказана. Отговор от Stripe: „:reason“"
+
+#: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig
+msgid "We could not charge your saved payment method %card% for invoice %number%."
+msgstr "Не успяхме да таксуваме запазения Ви начин на плащане %card% за фактура %number%."
+
+#: src/library/Payment/Adapter/Eway.php
+msgid "eWAY refused the payment. eWAY’s reply: “:error”"
+msgstr "eWAY отказа плащането. Отговор от eWAY: „:error“"
