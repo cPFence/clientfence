@@ -381,7 +381,8 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
         $newDomain->setRegistrationTime($domain->getRegistrationTime());
         $newDomain->setExpirationTime($domain->getExpirationTime());
 
-        $registrarContact = new Registrar_Domain_Contact();
+        // ClientFence core patch (CF-571): carry the local company and round-trip the phone format used by Namecheap.
+        $registrarContact = (new Registrar_Domain_Contact())->setCompany($domain->getContactRegistrar()?->getCompany());
         $adminContact = new Registrar_Domain_Contact();
         $techContact = new Registrar_Domain_Contact();
         $billingContact = new Registrar_Domain_Contact();
@@ -407,7 +408,12 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
             $contact->setFirstName((string) $contactApi->FirstName);
             $contact->setLastName((string) $contactApi->LastName);
             $contact->setEmail((string) $contactApi->EmailAddress);
-            $contact->setTel((string) $contactApi->Phone);
+            $phone = (string) $contactApi->Phone;
+            if (preg_match('/^\+(\d+)\.(\d+)\z/', $phone, $parts)) {
+                $contact->setTelCc($parts[1])->setTel($parts[2]);
+            } else {
+                $contact->setTel($phone);
+            }
             $contact->setAddress1((string) $contactApi->Address1);
             $contact->setAddress2((string) $contactApi->Address2);
             $contact->setCity((string) $contactApi->City);

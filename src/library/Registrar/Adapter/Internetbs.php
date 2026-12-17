@@ -484,16 +484,18 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
             $result['transferauthinfo'] = '';
         }
 
+        // ClientFence core patch (CF-571): keep the local state and avoid doubling the phone prefix on the next update.
         $c = new Registrar_Domain_Contact();
         $c->setName($name)
           ->setEmail($result[$type . 'email'] ?? '')
           ->setCompany($result[$type . 'organization'])
           ->setTel($tel[1] ?? '')
-          ->setTelCc($tel[0])
+          ->setTelCc(ltrim($tel[0], '+'))
           ->setAddress1($result[$type . 'street'] ?? '')
           ->setAddress2($result[$type . 'street2'] ?? '')
           ->setAddress3($result[$type . 'street3'] ?? '')
           ->setCity($result[$type . 'city'] ?? '')
+          ->setState($domain->getContactRegistrar()?->getState())
           ->setCountry($result[$type . 'country'] ?? '')
           ->setZip($result[$type . 'postalcode'] ?? '');
 

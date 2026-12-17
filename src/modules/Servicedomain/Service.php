@@ -756,22 +756,6 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
         }
 
-        // sync whois
-        $contact = $whois->getContactRegistrar();
-
-        $model->contact_first_name = $contact->getFirstName();
-        $model->contact_last_name = $contact->getLastName();
-        $model->contact_email = $contact->getEmail();
-        $model->contact_company = $contact->getCompany();
-        $model->contact_address1 = $contact->getAddress1();
-        $model->contact_address2 = $contact->getAddress2();
-        $model->contact_country = $contact->getCountry();
-        $model->contact_city = $contact->getCity();
-        $model->contact_state = $contact->getState();
-        $model->contact_postcode = $contact->getZip();
-        $model->contact_phone_cc = $contact->getTelCc();
-        $model->contact_phone = $contact->getTel();
-
         $model->details = serialize($whois);
         $expiresAt = $this->formatRegistrarTimestamp($whois->getExpirationTime());
         if ($expiresAt !== null || $days === null) {
@@ -782,11 +766,40 @@ class Service implements \ClientFence\InjectionAwareInterface
             $model->registered_at = $this->formatRegistrarTimestamp($whois->getRegistrationTime());
         }
         $model->synced_at = date('Y-m-d H:i:s');
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        // ClientFence core patch (CF-571): staff and scheduled syncs share the registrar contact save.
+        $this->saveRegistrarContact($model, $order, $whois);
+
+        $this->di['db']->store($model);
+        if ($days !== null && $expiresAt !== null) {
+            DomainSync::syncDueDate($this->di, $model, $days);
+        }
+    }
+
+    // ClientFence core patch (CF-571): an empty registrar contact must not erase the stored contact.
+    private function saveRegistrarContact(\Model_ServiceDomain $model, \Model_ClientOrder $order, \Registrar_Domain $whois): void
+    {
+        $contact = $whois->getContactRegistrar();
+        if ($contact !== null && ($contact->getEmail() ?? '') !== '') {
+            $model->contact_first_name = $contact->getFirstName();
+            $model->contact_last_name = $contact->getLastName();
+            $model->contact_email = $contact->getEmail();
+            $model->contact_company = $contact->getCompany();
+            $model->contact_address1 = $contact->getAddress1();
+            $model->contact_address2 = $contact->getAddress2();
+            $model->contact_country = $contact->getCountry();
+            $model->contact_city = $contact->getCity();
+            $model->contact_state = $contact->getState();
+            $model->contact_postcode = $contact->getZip();
+            $model->contact_phone_cc = $contact->getTelCc();
+            $model->contact_phone = $contact->getTel();
+        }
+
         // ClientFence core patch (CF-565): the sync notice explains why the stored contact remains after a lookup failure.
         $model->sync_error = $whois->getContactRefreshFailed()
             ? __trans('Contacts could not be refreshed from the registrar; the last known contact was kept.')
             : null;
-        $model->updated_at = date('Y-m-d H:i:s');
 
         if ($whois->getFields() !== []) {
             $config = $this->di['mod_service']('order')->getConfig($order);
@@ -798,11 +811,6 @@ class Service implements \ClientFence\InjectionAwareInterface
                 $order->updated_at = $model->updated_at;
                 $this->di['db']->store($order);
             }
-        }
-
-        $this->di['db']->store($model);
-        if ($days !== null && $expiresAt !== null) {
-            DomainSync::syncDueDate($this->di, $model, $days);
         }
     }
 
@@ -1120,7 +1128,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $adapter->isDomainAvailable($domain);
     }
 
-    public function syncExpirationDate(\Model_ServiceDomain $model): void
+    public function syncExpirationDate(\Model_ServiceDomain $model, bool $saveContact = false): void
     {
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
@@ -1135,6 +1143,13 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
         // ClientFence core patch: an expiry sync that works clears the daily sync's last error (DomainSync.php).
         $model->sync_error = null;
+        if ($saveContact) {
+            $order = $this->di['mod_service']('order')->getServiceOrder($model);
+            if ($order instanceof \Model_ClientOrder) {
+                $model->updated_at = date('Y-m-d H:i:s');
+                $this->saveRegistrarContact($model, $order, $whois);
+            }
+        }
 
         $this->di['db']->store($model);
         if ($days !== null && $expiresAt !== null) {

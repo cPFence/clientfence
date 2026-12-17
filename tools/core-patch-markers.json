@@ -5701,7 +5701,27 @@
     },
     {
         "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-571): staff and scheduled syncs share the registrar contact save."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-571): an empty registrar contact must not erase the stored contact."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
         "done": "ClientFence core patch: an expiry sync that works clears the daily sync's last error (DomainSync.php)."
+    },
+    {
+        "file": "modules/Servicedomain/DomainSync.php",
+        "done": "ClientFence core patch (CF-571): a successful expiry sync can still carry a contact refresh notice."
+    },
+    {
+        "file": "library/Registrar/Adapter/Namecheap.php",
+        "done": "ClientFence core patch (CF-571): carry the local company and round-trip the phone format used by Namecheap."
+    },
+    {
+        "file": "library/Registrar/Adapter/Internetbs.php",
+        "done": "ClientFence core patch (CF-571): keep the local state and avoid doubling the phone prefix on the next update."
     },
     {
         "file": "library/ClientFence/App.php",

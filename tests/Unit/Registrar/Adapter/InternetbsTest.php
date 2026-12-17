@@ -74,7 +74,8 @@ test('Internetbs reads expiration dates when registrant fields are missing', fun
         $response .= "\ncontacts_registrant_{$field}={$value}";
     }
     $adapter = createInternetbsAdapter(new MockHttpClient(new MockResponse($response)));
-    $domain = (new Registrar_Domain())->setSld('example')->setTld('.com');
+    $domain = (new Registrar_Domain())->setSld('example')->setTld('.com')
+        ->setContactRegistrar((new Registrar_Domain_Contact())->setState('Example State'));
 
     set_error_handler(static function (int $severity, string $message, string $file, int $line): never {
         throw new ErrorException($message, 0, $severity, $file, $line);
@@ -94,7 +95,9 @@ test('Internetbs reads expiration dates when registrant fields are missing', fun
         ->and($contact->getAddress3())->toBe('')
         ->and($contact->getCountry())->toBe('')
         ->and($contact->getEmail())->toBe($contactFields['email'] ?? '')
-        ->and($contact->getTel())->toBe(($contactFields['phonenumber'] ?? '') === '+225.0100000000' ? '0100000000' : '');
+        ->and($contact->getTel())->toBe(($contactFields['phonenumber'] ?? '') === '+225.0100000000' ? '0100000000' : '')
+        ->and($contact->getTelCc())->toBe(isset($contactFields['phonenumber']) ? '225' : '')
+        ->and($contact->getState())->toBe('Example State');
 })->with([
     'missing optional address fields' => [['firstname' => 'Test', 'email' => 'test@example.com', 'phonenumber' => '+225.0100000000', 'street' => 'Example Street', 'city' => 'Example City', 'postalcode' => '12345']],
     'missing all contact fields' => [[]],

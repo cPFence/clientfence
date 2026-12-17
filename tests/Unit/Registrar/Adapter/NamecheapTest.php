@@ -72,6 +72,27 @@ test('Namecheap sends the requested registrar lock change', function (string $op
     'lock an unlocked domain' => ['lock', 'false', 'LOCK'],
 ]);
 
+test('Namecheap splits contact phones and keeps the stored registrant company', function (): void {
+    $this->httpClient->setResponseFactory([
+        new MockResponse('<ApiResponse Status="OK"><CommandResponse><DomainGetInfoResult><DomainDetails>'
+            . '<CreatedDate>01/15/2025</CreatedDate><ExpiredDate>01/15/2027</ExpiredDate>'
+            . '</DomainDetails><Whoisguard Enabled="False"/></DomainGetInfoResult></CommandResponse></ApiResponse>'),
+        new MockResponse('<ApiResponse Status="OK"><CommandResponse><DomainContactsResult>'
+            . '<Registrant><Phone>+1.5555551234</Phone></Registrant><Admin><Phone>5555554321</Phone></Admin>'
+            . '<Tech/><AuxBilling/></DomainContactsResult></CommandResponse></ApiResponse>'),
+        new MockResponse('<ApiResponse Status="OK"><CommandResponse><DomainDNSGetListResult/></CommandResponse></ApiResponse>'),
+    ]);
+    $domain = (new Registrar_Domain())->setSld('example')->setTld('.com')
+        ->setContactRegistrar((new Registrar_Domain_Contact())->setCompany('Example Company'));
+
+    $details = $this->adapter->getDomainDetails($domain);
+
+    expect($details->getContactRegistrar()->getTelCc())->toBe('1')
+        ->and($details->getContactRegistrar()->getTel())->toBe('5555551234')
+        ->and($details->getContactRegistrar()->getCompany())->toBe('Example Company')
+        ->and($details->getContactAdmin()->getTel())->toBe('5555554321');
+});
+
 test('the Namecheap price list reads the account price of one year plus the ICANN fee, without logging the reply', function (): void {
     $price = fn (int $years, string $yours, string $fee = '0.18'): string => '<Price Duration="' . $years . '" DurationType="YEAR" Price="' . $yours . '" RegularPrice="15.98"'
         . ' YourPrice="' . $yours . '" YourAdditonalCost="' . $fee . '" PromotionPrice="0.0" Currency="USD"/>';

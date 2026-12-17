@@ -1692,6 +1692,47 @@ test('preserves the existing expiration date when the registrar has none', funct
     expect($model->expires_at)->toBe('2030-06-15 00:00:00');
 });
 
+test('expiry sync saves registrar fields and the refresh notice while keeping the stored contact if the email is blank', function (string $email, string $expectedName, string $expectedEmail, bool $contactRefreshFailed, ?string $expectedNotice): void {
+    $model = model(Model_ServiceDomain::class, ['contact_first_name' => 'Stored', 'contact_email' => 'stored@example.com']);
+    $order = model(Model_ClientOrder::class, ['config' => json_encode([
+        'domain_fields' => ['registrant_name' => 'Old name', 'eligibility_type' => 'Company'],
+    ])]);
+    $originalConfig = $order->config;
+    $contact = (new Registrar_Domain_Contact())->setFirstName('Registrar')->setEmail($email);
+    $whois = (new Registrar_Domain())->setContactRegistrar($contact)->setContactRefreshFailed($contactRefreshFailed)
+        ->setFields(['registrant_name' => 'New name', 'registrant_id' => '123456789']);
+    $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
+    $adapter->shouldReceive('getDomainDetails')->twice()->andReturn($whois);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_getD')->twice()->andReturn([new Registrar_Domain(), $adapter]);
+
+    $orderService = Mockery::mock(OrderService::class)->makePartial();
+    $orderService->shouldReceive('getServiceOrder')->once()->with($model)->andReturn($order);
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldReceive('store')->once()->with($model)->ordered();
+    $db->shouldReceive('store')->once()->with($order)->ordered();
+    $db->shouldReceive('store')->once()->with($model)->ordered();
+    $di = container();
+    $di['db'] = $db;
+    $di['mod_service'] = $di->protect(fn () => $orderService);
+    $service->setDi($di);
+
+    $service->syncExpirationDate($model);
+    expect([$model->contact_first_name, $model->contact_email, $order->config])->toBe(['Stored', 'stored@example.com', $originalConfig]);
+
+    $model->sync_error = 'Previous sync error';
+    $service->syncExpirationDate($model, true);
+    expect($model->contact_first_name)->toBe($expectedName)
+        ->and($model->contact_email)->toBe($expectedEmail)
+        ->and($model->sync_error)->toBe($expectedNotice)
+        ->and($orderService->getConfig($order)['domain_fields'])->toBe([
+            'registrant_name' => 'New name', 'eligibility_type' => 'Company', 'registrant_id' => '123456789',
+        ]);
+})->with([
+    'registrar email' => ['registrar@example.com', 'Registrar', 'registrar@example.com', false, null],
+    'blank registrar email' => ['', 'Stored', 'stored@example.com', true, 'Contacts could not be refreshed from the registrar; the last known contact was kept.'],
+]);
+
 test('syncWhois replaces stored nameservers with the registrar nameservers', function (): void {
     $domain = new Registrar_Domain();
     foreach (range(1, 5) as $index) {

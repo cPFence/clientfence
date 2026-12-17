@@ -129,13 +129,14 @@ final class DomainSync
             }
             $error = null;
             try {
-                $service->syncExpirationDate($model);
+                $service->syncExpirationDate($model, true);
             } catch (\Throwable $e) {
                 $error = mb_substr($e->getMessage() !== '' ? $e->getMessage() : $e::class, 0, 1000);
                 ++$failed;
             }
             // A failed domain is stamped too, so it does not hold the queue; its error shows on its page.
-            $db->update('service_domain', ['synced_at' => date('Y-m-d H:i:s'), 'sync_error' => $error], ['id' => (int) $row['id']]);
+            // ClientFence core patch (CF-571): a successful expiry sync can still carry a contact refresh notice.
+            $db->update('service_domain', ['synced_at' => date('Y-m-d H:i:s'), 'sync_error' => $error ?? $model->sync_error], ['id' => (int) $row['id']]);
             if ($error === null) {
                 self::expiryNotice($di, $model, $row);
             }
