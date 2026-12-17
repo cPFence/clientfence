@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.69-beta.6 (2026-12-17)
+
+Scheduled domain synchronization now refreshes registrar contacts and registry details. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/#sync-expiry-dates-and-transfers)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.25 remains the current version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Changed
+
+- **Daily domain sync.** When daily sync is enabled, ClientFence also saves registrar contacts and registry details such as .au eligibility, just as **Sync Now** does. If contact data cannot be retrieved or has no email address, the last known contact is kept. ([#157](https://github.com/cPFence/clientfence/issues/157))
+
 ## 1.0.69-beta.5 (2026-12-17)
 
 DNS hosting clients can add SRV and CAA records, and ClientFence Pro adds Amazon Route 53. [DNS hosting guide](https://clientfence.com/docs/hosting-and-domains/dns-hosting/#what-the-client-does)
