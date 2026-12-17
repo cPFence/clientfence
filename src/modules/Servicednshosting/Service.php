@@ -108,6 +108,16 @@ class Service implements InjectionAwareInterface
         }
         $previous = ($saved['provider'] ?? null) === $provider ? $saved : [];
         $config = ['provider' => $provider];
+        if ($provider === 'cloudns') {
+            $authType = $field('auth_type');
+            if (!is_string($data['auth_type'] ?? '') || !in_array($authType, ['', 'main', 'sub_id', 'sub_user'], true)) {
+                throw new InformationException('Choose the ClouDNS API user type.', null, 0, true);
+            }
+            $config['auth_type'] = $authType === '' ? 'main' : $authType;
+            if ($previous !== [] && ($previous['auth_type'] ?? 'main') !== $config['auth_type'] && $field('auth_id') === '') {
+                throw new InformationException('Enter the ClouDNS authentication ID again after changing the API user type.', null, 0, true);
+            }
+        }
         foreach ($provider === 'cloudns' ? ['auth_id', 'password'] : ['token'] as $key) {
             $config[$key] = $field($key) !== '' ? $field($key) : ($previous[$key] ?? '');
             if ($config[$key] === '') {
@@ -146,7 +156,7 @@ class Service implements InjectionAwareInterface
                 throw new InformationException('Enter a valid SOA email address.', null, 0, true);
             }
         }
-        if ($provider === 'cloudns' && $field('auth_id') !== '' && !ctype_digit($field('auth_id'))) {
+        if ($provider === 'cloudns' && $config['auth_type'] !== 'sub_user' && $field('auth_id') !== '' && !ctype_digit($field('auth_id'))) {
             throw new InformationException('Enter a numeric ClouDNS authentication ID.', null, 0, true);
         }
 

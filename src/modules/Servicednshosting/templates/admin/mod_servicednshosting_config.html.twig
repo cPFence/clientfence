@@ -58,9 +58,19 @@ SPDX-License-Identifier: Apache-2.0
                         <input class="form-control" id="dns-soa" type="email" name="config[dns][soa_email]" value="{{ dns.soa_email|default('') }}" dir="ltr">
                     </fieldset>
                     <fieldset class="col-lg-6"{{ _self.shown_for(['cloudns'], current) }}>
+                        <label class="form-label required" for="dns-auth-type">{{ 'ClouDNS API user'|trans }}</label>
+                        {% set auth_type = dns.auth_type|default('main') %}
+                        <select class="form-select" id="dns-auth-type" name="config[dns][auth_type]" required>
+                            <option value="main"{% if auth_type == 'main' %} selected{% endif %}>{{ 'Main API user (auth-id)'|trans }}</option>
+                            <option value="sub_id"{% if auth_type == 'sub_id' %} selected{% endif %}>{{ 'API sub-user by ID (sub-auth-id)'|trans }}</option>
+                            <option value="sub_user"{% if auth_type == 'sub_user' %} selected{% endif %}>{{ 'API sub-user by name (sub-auth-user)'|trans }}</option>
+                        </select>
+                    </fieldset>
+                    <fieldset class="col-lg-6"{{ _self.shown_for(['cloudns'], current) }}>
                         <label class="form-label" for="dns-auth-id">{{ 'ClouDNS authentication ID'|trans }}</label>
-                        <input class="form-control" id="dns-auth-id" type="password" name="config[dns][auth_id]" dir="ltr" inputmode="numeric" autocomplete="new-password"
+                        <input class="form-control" id="dns-auth-id" type="password" name="config[dns][auth_id]" dir="ltr" autocomplete="new-password" aria-describedby="dns-auth-id-hint"
                             placeholder="{{ dns.auth_id|default('') ? 'Saved. Leave empty to keep it.'|trans : '' }}">
+                        <div class="form-hint" id="dns-auth-id-hint">{{ 'For an API sub-user, enter its ID or its name, as chosen above.'|trans }}</div>
                     </fieldset>
                     <fieldset class="col-lg-6"{{ _self.shown_for(['cloudns'], current) }}>
                         <label class="form-label" for="dns-auth-password">{{ 'ClouDNS authentication password'|trans }}</label>

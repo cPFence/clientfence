@@ -291,6 +291,55 @@ test('Servicednshosting uses the product\'s current provider credentials for an 
     expect($auth[0])->toBe('Authorization: Bearer rotated-token');
 });
 
+test('Servicednshosting defaults to the main ClouDNS API user and keeps its saved ID', function (): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $config = $service->prepareProductConfig(['provider' => 'cloudns', 'auth_id' => '12', 'password' => 'test-token'], []);
+    expect($config['auth_type'])->toBe('main');
+
+    unset($config['auth_type']);
+    $saved = $service->prepareProductConfig(['provider' => 'cloudns', 'auth_type' => ''], $config);
+    expect($saved['auth_type'])->toBe('main')->and($saved['auth_id'])->toBe($config['auth_id']);
+});
+
+test('Servicednshosting accepts a new ClouDNS API sub-user ID or name', function (string $type, string $id): void {
+    [$service, , , , , $di] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $saved = ['provider' => 'cloudns', 'auth_id' => '12', 'password' => 'test-token'];
+    $config = $service->prepareProductConfig(['provider' => 'cloudns', 'auth_type' => $type, 'auth_id' => $id], $saved);
+
+    expect($config['auth_type'])->toBe($type)->and($di['crypt']->decrypt($config['auth_id']))->toBe($id);
+})->with([
+    ['sub_id', '34'],
+    ['sub_user', 'dns-sub'],
+]);
+
+test('Servicednshosting requires numeric ClouDNS API user and sub-user IDs', function (string $type): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $data = ['provider' => 'cloudns', 'auth_type' => $type, 'auth_id' => 'dns-sub', 'password' => 'test-token'];
+
+    expect(fn () => $service->prepareProductConfig($data, []))
+        ->toThrow(InformationException::class, 'Enter a numeric ClouDNS authentication ID.');
+})->with(['main', 'sub_id']);
+
+test('Servicednshosting refuses an invalid ClouDNS API user type', function (mixed $type): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $data = ['provider' => 'cloudns', 'auth_type' => $type, 'auth_id' => '12', 'password' => 'test-token'];
+
+    expect(fn () => $service->prepareProductConfig($data, []))
+        ->toThrow(InformationException::class, 'Choose the ClouDNS API user type.');
+})->with(['unknown', '0', [['main']]]);
+
+test('Servicednshosting refuses to reuse a saved ClouDNS ID after a change of API user type', function (array $previous, string $type): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $saved = $previous + ['provider' => 'cloudns', 'auth_id' => '12', 'password' => 'test-token'];
+    $data = ['provider' => 'cloudns', 'auth_type' => $type, 'auth_id' => ''];
+
+    expect(fn () => $service->prepareProductConfig($data, $saved))
+        ->toThrow(InformationException::class, 'Enter the ClouDNS authentication ID again after changing the API user type.');
+})->with([
+    [[], 'sub_id'],
+    [['auth_type' => 'sub_id'], 'main'],
+]);
+
 test('Servicednshosting accepts a provider from an installed module and preserves built-in keys', function (): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
     $module = new class {
