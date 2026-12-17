@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+
+use PrinsFrank\Standards\Country\CountryAlpha3;
+
 /**
  * Synergy Wholesale registrar adapter (ClientFence).
  *
@@ -16,7 +19,7 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
     /** The .au eligibility types the registry knows, as Synergy Wholesale expects them. */
     private const AU_ELIGIBILITY = ['Charity', 'Citizen/Resident', 'Club', 'Commercial Statutory Body', 'Company',
         'Incorporated Association', 'Industry Body', 'Non-profit Organisation', 'Other', 'Partnership', 'Pending TM Owner',
-        'Political Party', 'Registered Business', 'Religious/Church Group', 'Sole Trader', 'Trade Union', 'Trademark Owner',
+        'Political Party', 'Registered Business', 'Religious/Church Group', 'Sole Trader', 'Trade Union', 'Trademark', 'Trademark Owner', 'Trust',
         'Child Care Centre', 'Government School', 'Higher Education Institution', 'National Body', 'Non-Government School',
         'Pre-school', 'Research Organisation', 'Training Organisation'];
 
@@ -166,7 +169,8 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
 
     public function getDomainDetails(Registrar_Domain $domain): Registrar_Domain
     {
-        $info = $this->request('domainInfo', ['domainName' => $domain->getName()]);
+        $request = ['domainName' => $domain->getName()];
+        $info = $this->request('domainInfo', $request);
 
         $details = new Registrar_Domain();
         $details->setSld($domain->getSld());
@@ -179,10 +183,62 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
         foreach (array_slice(array_values((array) ($info->nameServers ?? [])), 0, 5) as $i => $host) {
             $details->{'setNs' . ($i + 1)}(strtolower((string) $host));
         }
-        // The API returns contacts with their own call; keep ClientFence's copy.
-        if ($domain->getContactRegistrar() instanceof Registrar_Domain_Contact) {
-            foreach (['Registrar', 'Admin', 'Tech', 'Billing'] as $role) {
-                $details->{'setContact' . $role}($domain->getContactRegistrar());
+        if (str_ends_with($domain->getTld(), '.au')) {
+            $formFields = self::getDomainFields($domain->getTld());
+            $fields = [];
+            foreach ([
+                'registrant_name' => 'auRegistrantName',
+                'registrant_id_type' => 'auRegistrantIDType',
+                'registrant_id' => 'auRegistrantID',
+                'eligibility_type' => 'auEligibilityType',
+                'eligibility_name' => 'auEligibilityName',
+                'eligibility_id_type' => 'auEligibilityIDType',
+                'eligibility_id' => 'auEligibilityID',
+            ] as $field => $property) {
+                $value = trim((string) ($info->$property ?? ''));
+                if ($value !== '' && (!str_ends_with($field, '_type') || isset($formFields[$field]['options'][$value]))) {
+                    $fields[$field] = $value;
+                }
+            }
+            $details->setFields($fields);
+        }
+
+        try {
+            $contacts = $this->request($details->getPrivacyEnabled() ? 'listProtectedContacts' : 'listContacts', $request);
+        } catch (Registrar_Exception) {
+            $contacts = null;
+        }
+        foreach (['registrant' => 'Registrar', 'admin' => 'Admin', 'tech' => 'Tech', 'billing' => 'Billing'] as $role => $suffix) {
+            $data = (array) ($contacts->$role ?? []);
+            $contact = $domain->getContactRegistrar();
+            if ($data !== []) {
+                $phone = (string) ($data['phone'] ?? '');
+                $fax = (string) ($data['fax'] ?? '');
+                $country = strtoupper(trim((string) ($data['country'] ?? '')));
+                if (!preg_match('/^[A-Z]{2}\z/', $country)) {
+                    $country = CountryAlpha3::tryFrom($country)?->toCountryAlpha2()->value ?? $domain->{'getContact' . $suffix}()?->getCountry() ?? '';
+                }
+                preg_match('/^\+(\d+)\.(.+)$/', $phone, $telParts);
+                preg_match('/^\+(\d+)\.(.+)$/', $fax, $faxParts);
+                $contact = (new Registrar_Domain_Contact())
+                    ->setFirstName((string) ($data['firstname'] ?? ''))
+                    ->setLastName((string) ($data['lastname'] ?? ''))
+                    ->setCompany((string) ($data['organisation'] ?? $data['company'] ?? ''))
+                    ->setAddress1((string) ($data['address1'] ?? ''))
+                    ->setAddress2((string) ($data['address2'] ?? ''))
+                    ->setAddress3((string) ($data['address3'] ?? ''))
+                    ->setCity((string) ($data['suburb'] ?? ''))
+                    ->setState((string) ($data['state'] ?? ''))
+                    ->setZip((string) ($data['postcode'] ?? ''))
+                    ->setCountry($country)
+                    ->setTelCc($telParts[1] ?? '')
+                    ->setTel($telParts[2] ?? $phone)
+                    ->setFaxCc($faxParts[1] ?? '')
+                    ->setFax($faxParts[2] ?? $fax)
+                    ->setEmail((string) ($data['email'] ?? ''));
+            }
+            if ($contact !== null) {
+                $details->{'setContact' . $suffix}($contact);
             }
         }
 
@@ -309,16 +365,20 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
             throw new Registrar_Exception(':registrar has no test system: turn test mode off for this registrar.', [':registrar' => 'Synergy Wholesale']);
         }
 
+        $contactLookup = in_array($command, ['listContacts', 'listProtectedContacts'], true);
         try {
             $response = $this->client()->{$command}(['resellerID' => $this->config['reseller_id'], 'apiKey' => $this->config['api_key']] + $request);
         } catch (SoapFault $e) {
-            $this->getLog()->err(sprintf('Synergy Wholesale %s failed: %s', $command, $e->getMessage()));
+            $error = $contactLookup ? 'SOAP fault' : $e->getMessage();
+            $this->getLog()->err(sprintf('Synergy Wholesale %s failed: %s', $command, $error));
 
-            throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Synergy Wholesale', ':error' => $e->getMessage()]);
+            throw new Registrar_Exception('Could not reach :registrar: :error', [':registrar' => 'Synergy Wholesale', ':error' => $error]);
         }
         $response = is_object($response) ? $response : (object) ['status' => '', 'errorMessage' => (string) $response];
         if ($check && !preg_match('/^(OK|AVAILABLE)/', (string) ($response->status ?? ''))) {
-            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Synergy Wholesale', ':error' => (string) ($response->errorMessage ?? $response->status ?? '')]);
+            $error = $contactLookup ? $command : (string) ($response->errorMessage ?? $response->status ?? '');
+
+            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Synergy Wholesale', ':error' => $error]);
         }
 
         return $response;
@@ -398,7 +458,9 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
             'Religious/Church Group' => __trans('Religious or church group'),
             'Sole Trader' => __trans('Sole trader'),
             'Trade Union' => __trans('Trade union'),
+            'Trademark' => __trans('Trademark'),
             'Trademark Owner' => __trans('Trademark owner'),
+            'Trust' => __trans('Trust'),
             'Child Care Centre' => __trans('Child care centre'),
             'Government School' => __trans('Government school'),
             'Higher Education Institution' => __trans('Higher education institution'),

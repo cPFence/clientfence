@@ -1724,6 +1724,36 @@ test('syncWhois replaces stored nameservers with the registrar nameservers', fun
         ->toBe(['ns1.registrar.example', 'ns2.registrar.example', '', '', '']);
 });
 
+test('syncWhois merges registrar fields into the domain order config', function (): void {
+    $model = model(Model_ServiceDomain::class);
+    $order = model(Model_ClientOrder::class, ['config' => json_encode([
+        'action' => 'register',
+        'domain_fields' => ['registrant_name' => 'Old name', 'eligibility_type' => 'Company'],
+    ])]);
+    $whois = (new Registrar_Domain())->setContactRegistrar(new Registrar_Domain_Contact())
+        ->setFields(['registrant_name' => 'New name', 'registrant_id' => '123456789']);
+    $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
+    $adapter->shouldReceive('getDomainDetails')->once()->andReturn($whois);
+    $service = Mockery::mock(ServicedomainServiceSyncProbe::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_getD')->once()->andReturn([new Registrar_Domain(), $adapter]);
+
+    $orderService = new OrderService();
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->shouldReceive('store')->once()->with($order);
+    $db->shouldReceive('store')->once()->with($model);
+    $di = container();
+    $di['db'] = $db;
+    $di['mod_service'] = $di->protect(fn () => $orderService);
+    $service->setDi($di);
+
+    $service->syncWhoisPublic($model, $order);
+
+    expect($orderService->getConfig($order))->toBe([
+        'action' => 'register',
+        'domain_fields' => ['registrant_name' => 'New name', 'eligibility_type' => 'Company', 'registrant_id' => '123456789'],
+    ]);
+});
+
 test('syncWhois stores null dates when registrar dates are unavailable', function (): void {
     $whois = new Registrar_Domain();
     $contact = new Registrar_Domain_Contact();

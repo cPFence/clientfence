@@ -97,10 +97,17 @@ test('the order form asks for the .au eligibility details only', function (): vo
         ->and(array_keys(Registrar_Adapter_Synergywholesale::getDomainFields('.us')))->toBe(['nexus_category', 'nexus_country', 'app_purpose']);
 });
 
-test('domain details come from domainInfo', function (): void {
-    $adapter = synergyAdapter(['domainInfo' => (object) ['status' => 'OK', 'createdDate' => '2024-01-02 10:00:00', 'domain_expiry' => '2027-01-02 10:00:00',
-        'domain_status' => 'clientTransferProhibited', 'idProtect' => 'Enabled', 'domainPassword' => 'Ab1!', 'nameServers' => ['NS1.EXAMPLE.NET', 'ns2.example.net']]]);
-    $details = $adapter->getDomainDetails(synergyDomain('.com'));
+test('domainInfo supplies the domain details and selects the protected contact lookup', function (): void {
+    $adapter = synergyAdapter([
+        'domainInfo' => (object) ['status' => 'OK', 'createdDate' => '2024-01-02 10:00:00', 'domain_expiry' => '2027-01-02 10:00:00',
+            'domain_status' => 'clientTransferProhibited', 'idProtect' => 'Enabled', 'domainPassword' => 'Ab1!', 'nameServers' => ['NS1.EXAMPLE.NET', 'ns2.example.net'],
+            'auEligibilityID' => ''],
+        'listProtectedContacts' => (object) ['status' => 'OK',
+            'registrant' => (object) ['email' => 'private@example.net', 'organisation' => 'Private Example'],
+            'tech' => (object) ['email' => 'tech@example.net']],
+    ]);
+    $domain = synergyDomain('.com.au');
+    $details = $adapter->getDomainDetails($domain);
 
     expect(date('Y-m-d', $details->getRegistrationTime()))->toBe('2024-01-02')
         ->and(date('Y-m-d', $details->getExpirationTime()))->toBe('2027-01-02')
@@ -108,7 +115,96 @@ test('domain details come from domainInfo', function (): void {
         ->and($details->getPrivacyEnabled())->toBeTrue()
         ->and($details->getEpp())->toBe('Ab1!')
         ->and($details->getNs1())->toBe('ns1.example.net')
-        ->and($details->getContactRegistrar()->getEmail())->toBe('ann@example.com');
+        ->and($details->getFields())->toBe([])
+        ->and($details->getContactRegistrar()->getEmail())->toBe('private@example.net')
+        ->and($details->getContactRegistrar()->getCompany())->toBe('Private Example')
+        ->and($details->getContactTech()->getEmail())->toBe('tech@example.net')
+        ->and($details->getContactAdmin())->toBe($domain->getContactRegistrar())
+        ->and($details->getContactBilling())->toBe($domain->getContactRegistrar())
+        ->and(array_column($adapter->calls, 0))->toBe(['domainInfo', 'listProtectedContacts'])
+        ->and($adapter->calls[1][1]['domainName'])->toBe('example.com.au')
+        ->and($adapter->getLog()->calls)->toBe([]);
+});
+
+test('a .au sync maps the registry fields from domainInfo', function (): void {
+    $adapter = synergyAdapter(['domainInfo' => (object) [
+        'status' => 'OK', 'auRegistrantName' => 'Example Pty Ltd', 'auRegistrantIDType' => 'ACN', 'auRegistrantID' => '123456789',
+        'auEligibilityType' => 'Trust', 'auEligibilityName' => 'Example Trust', 'auEligibilityIDType' => 'ABN', 'auEligibilityID' => '12345678901',
+        'auPolicyID' => '1', 'auValidEligibility' => '1', 'auEligibilityLastCheck' => '2026-12-20',
+    ]]);
+
+    expect($adapter->getDomainDetails(synergyDomain('.com.au'))->getFields())->toBe([
+        'registrant_name' => 'Example Pty Ltd', 'registrant_id_type' => 'ACN', 'registrant_id' => '123456789',
+        'eligibility_type' => 'Trust', 'eligibility_name' => 'Example Trust', 'eligibility_id_type' => 'ABN', 'eligibility_id' => '12345678901',
+    ]);
+});
+
+test('a .au sync takes select values from the TLD order form options', function (): void {
+    $adapter = synergyAdapter(['domainInfo' => (object) [
+        'status' => 'OK', 'auRegistrantName' => 'Example Pty Ltd', 'auRegistrantIDType' => 'Unknown',
+        'auEligibilityType' => 'Citizen/Resident', 'auEligibilityIDType' => 'Unknown',
+    ]]);
+    $fields = Registrar_Adapter_Synergywholesale::getDomainFields('.com.au');
+
+    expect(array_keys($fields['eligibility_type']['options']))->toContain('Trademark', 'Trust')
+        ->and($adapter->getDomainDetails(synergyDomain('.com.au'))->getFields())->toBe(['registrant_name' => 'Example Pty Ltd']);
+});
+
+test('unprotected contacts are read into their own roles', function (): void {
+    $adapter = synergyAdapter([
+        'domainInfo' => (object) ['status' => 'OK', 'idProtect' => 'Disabled'],
+        'listContacts' => (object) [
+            'status' => 'OK',
+            'registrant' => (object) ['firstname' => 'Susan', 'lastname' => 'Hart', 'company' => 'Example Ltd',
+                'address1' => '1 Example Road', 'address2' => 'Level 2', 'address3' => 'Suite 3', 'suburb' => 'Sydney',
+                'state' => 'NSW', 'postcode' => '2000', 'country' => 'AU', 'phone' => '+61.299999999', 'fax' => '+61.299999998',
+                'email' => 'susan@example.net'],
+            'admin' => (object) ['email' => 'admin@example.net'],
+            'tech' => (object) ['email' => 'tech@example.net'],
+            'billing' => (object) ['email' => 'billing@example.net'],
+        ],
+    ]);
+    $details = $adapter->getDomainDetails(synergyDomain('.com'));
+
+    expect($details->getContactRegistrar()->toArray())->toMatchArray([
+        'firstname' => 'Susan', 'lastname' => 'Hart', 'company' => 'Example Ltd',
+        'address_1' => '1 Example Road', 'address_2' => 'Level 2', 'address_3' => 'Suite 3', 'city' => 'Sydney',
+        'state' => 'NSW', 'zip' => '2000', 'country' => 'AU', 'tel_cc' => '61', 'tel' => '299999999',
+        'fax_cc' => '61', 'fax' => '299999998', 'email' => 'susan@example.net',
+    ])->and($details->getContactAdmin()->getEmail())->toBe('admin@example.net')
+        ->and($details->getContactTech()->getEmail())->toBe('tech@example.net')
+        ->and($details->getContactBilling()->getEmail())->toBe('billing@example.net')
+        ->and(array_column($adapter->calls, 0))->toBe(['domainInfo', 'listContacts'])
+        ->and($adapter->calls[1][1]['domainName'])->toBe('example.com');
+});
+
+test('contact sync converts known country codes and keeps the local country for an unknown code', function (): void {
+    $adapter = synergyAdapter(['listContacts' => (object) [
+        'status' => 'OK',
+        'registrant' => (object) ['country' => 'USA'],
+        'admin' => (object) ['country' => 'ZZZ'],
+        'tech' => (object) ['country' => 'ca'],
+    ]]);
+    $domain = synergyDomain('.com')->setContactAdmin((new Registrar_Domain_Contact())->setCountry('NZ'));
+    $details = $adapter->getDomainDetails($domain);
+
+    expect($details->getContactRegistrar()->getCountry())->toBe('US')
+        ->and($details->getContactAdmin()->getCountry())->toBe('NZ')
+        ->and($details->getContactTech()->getCountry())->toBe('CA');
+});
+
+test('a failed protected contact lookup keeps the stored contact without a second lookup', function (): void {
+    $adapter = synergyAdapter([
+        'domainInfo' => (object) ['status' => 'OK', 'idProtect' => 'Enabled'],
+        'listProtectedContacts' => (object) ['status' => 'ERR_LISTPROTECTEDCONTACTS_FAILED', 'errorMessage' => 'Lookup failed'],
+    ]);
+    $domain = synergyDomain('.com');
+    $details = $adapter->getDomainDetails($domain);
+    $stored = $domain->getContactRegistrar();
+
+    expect([$details->getContactRegistrar(), $details->getContactAdmin(), $details->getContactTech(), $details->getContactBilling()])
+        ->toBe([$stored, $stored, $stored, $stored])
+        ->and(array_column($adapter->calls, 0))->toBe(['domainInfo', 'listProtectedContacts']);
 });
 
 test('a cancelled domain is left to expire: the API cannot delete it', function (): void {

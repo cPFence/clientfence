@@ -786,6 +786,18 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->sync_error = null;
         $model->updated_at = date('Y-m-d H:i:s');
 
+        if ($whois->getFields() !== []) {
+            $config = $this->di['mod_service']('order')->getConfig($order);
+            $fields = $config['domain_fields'] ?? [];
+            $config['domain_fields'] = array_replace($fields, $whois->getFields());
+            if ($config['domain_fields'] !== $fields) {
+                // Keep synced registrant details out of the staff config audit log.
+                $order->config = json_encode($config, JSON_THROW_ON_ERROR);
+                $order->updated_at = $model->updated_at;
+                $this->di['db']->store($order);
+            }
+        }
+
         $this->di['db']->store($model);
         if ($days !== null && $expiresAt !== null) {
             DomainSync::syncDueDate($this->di, $model, $days);
