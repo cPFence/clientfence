@@ -332,6 +332,7 @@ class Service implements InjectionAwareInterface
             'free_tlds',
             'free_domain_periods',
             'free_domain_renewals', // ClientFence core patch (CF-165): the summary's domain renewal line.
+            \ClientFence\IpSeats::ADDON_SEATS, // ClientFence core patch (CF-567): an add-on that adds servers asks for their IP addresses.
         ];
 
         return array_intersect_key($config, array_flip($publicConfigKeys));
@@ -643,6 +644,14 @@ class Service implements InjectionAwareInterface
                     }
                     $data['config'][$key] = (int) $value;
                 }
+            }
+            // ClientFence core patch (CF-567): an add-on's servers added to its licence or API key (IpSeats::addon()), a whole number.
+            if (array_key_exists(\ClientFence\IpSeats::ADDON_SEATS, $data['config'])) {
+                $value = trim((string) $data['config'][\ClientFence\IpSeats::ADDON_SEATS]);
+                if ($value !== '' && (!ctype_digit($value) || (int) $value > 100000)) {
+                    throw new \ClientFence\InformationException('Extra IP addresses for the licence or API key must be a whole number from 0 to 100000.');
+                }
+                $data['config'][\ClientFence\IpSeats::ADDON_SEATS] = (int) $value;
             }
             $current = json_decode($model->getConfig() ?? '', true) ?? [];
             // ClientFence core patch: the general product form leaves DNS credentials to the Configuration tab.

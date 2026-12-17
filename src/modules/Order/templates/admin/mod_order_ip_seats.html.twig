@@ -15,7 +15,7 @@
         </div>
         <div class="form-hint" id="cf-order-ip-seats-hint">{{ seats.ip_seats_product ? 'Leave empty to use the server limit set on the product (:count).'|trans({':count': seats.ip_seats_product}) : "Leave empty to use the product's setting (no server limit)."|trans }}</div>
     </form>
-    <p class="text-secondary mb-3">{% if seats.ip_seats %}{{ ':used of :seats servers used'|trans({':used': seats.ips|length, ':seats': seats.ip_seats}) }}<progress class="cf-meter d-block" value="{{ min(seats.ips|length, seats.ip_seats) }}" max="{{ seats.ip_seats }}" aria-hidden="true"></progress>{% else %}{{ 'This product has no server limit.'|trans }}{% endif %}</p>
+    <p class="text-secondary mb-3">{% if seats.ip_seats %}{{ ':used of :seats servers used'|trans({':used': seats.ips|length, ':seats': seats.ip_seats}) }}{% if seats.ip_seats_extra|default(0) %} ({{ 'including :count from add-ons'|trans({':count': seats.ip_seats_extra}) }}){% endif %}<progress class="cf-meter d-block" value="{{ min(seats.ips|length, seats.ip_seats) }}" max="{{ seats.ip_seats }}" aria-hidden="true"></progress>{% else %}{{ 'This product has no server limit.'|trans }}{% endif %}</p>
 
     {% if p %}
         {% set ip = '<bdi dir="ltr">' ~ p.ip|e ~ '</bdi>' %}

@@ -2321,6 +2321,34 @@ test('addItem for license type returns true', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('addItem refuses a wrong IP address of a licence add-on before anything is in the cart (CF-567)', function (): void {
+    $cartModel = new Cart();
+    (new ReflectionProperty($cartModel, 'id'))->setValue($cartModel, 1);
+    $licence = createProductEntity(1, 'license');
+    $addon = createProductEntity(2, 'custom', json_encode([ClientFence\IpSeats::ADDON_SEATS => 1]));
+
+    $serviceLicenseServiceMock = Mockery::mock(ClientFence\Mod\Servicelicense\Service::class)->shouldIgnoreMissing();
+    $productService = Mockery::mock(ProductService::class)->makePartial();
+    $productService->shouldReceive('getSelectedAddonsForCart')->andReturn([['product' => $addon, 'config' => ['quantity' => 1, 'server_ips' => '198.51.100.300']]]);
+
+    $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('isRecurrentPricing')->andReturn(false);
+    $serviceMock->shouldNotReceive('addProduct');
+
+    $di = container();
+    $di['events_manager'] = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn ($name) => match ($name) {
+        'Product' => $productService,
+        'extension' => extensionServiceWithoutClientfence(),
+        default => $serviceLicenseServiceMock,
+    });
+    $productService->setDi($di);
+    $serviceMock->setDi($di);
+
+    expect(fn () => $serviceMock->addItem($cartModel, $licence, ['addons' => [2 => ['selected' => 1, 'server_ips' => '198.51.100.300']]]))
+        ->toThrow(ClientFence\InformationException::class, 'This is not a single IP address: 198.51.100.300');
+});
+
 test('addItem for custom type returns true', function (): void {
     $cartModel = new Cart();
     $cartReflection = new ReflectionProperty($cartModel, 'id');

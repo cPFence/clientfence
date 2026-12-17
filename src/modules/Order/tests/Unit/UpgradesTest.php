@@ -2519,6 +2519,25 @@ test('a licence is not offered a plan whose server limit its IP addresses do not
         ->and($options['reason'])->toBe('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
 });
 
+// CF-567: the IP addresses its add-ons add stay on top of every plan, so the list must fit the plan's plus those.
+test('a licence plan change counts the IP addresses its add-ons add on top of the new plan', function (): void {
+    $db = upgradesDb();
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT, config TEXT)');
+    $db->insert('service_license', ['id' => 101, 'ips' => json_encode(['198.51.100.1', '198.51.100.2', '198.51.100.3']), 'config' => json_encode([ClientFence\IpSeats::EXTRA => 1])]);
+    $db->update('product', ['type' => 'license'], ['id' => 1]);
+    $db->update('product', ['type' => 'license', 'config' => json_encode(['ip_seats' => 2])], ['id' => 8]);
+    $db->update('product', ['config' => json_encode(['ip_seats' => '1'])], ['id' => 6]);
+    $db->update('product_payment', ['a_enabled' => 0], ['id' => 1]);
+    $db->update('client_order', ['service_type' => 'license'], ['id' => 1]);
+    $di = upgradesContainer($db);
+
+    // 3 IP addresses fit plan 8 (2) plus the add-on's 1, not plan 6 (1) plus 1.
+    expect(array_column(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], 'product_id'))->toBe([8]);
+
+    $db->update('service_license', ['config' => json_encode([])], ['id' => 101]);
+    expect(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW))->toMatchArray(['available' => false, 'notice' => true]);
+});
+
 test('a licence plan change counts the IP addresses again when it applies, and fails when they no longer fit', function (): void {
     $db = upgradesDb();
     $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT, config TEXT)');

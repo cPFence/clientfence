@@ -74,6 +74,7 @@
         id: addon.id, title: addon.title, description: addon.description|default(''), type: addon.pricing.type,
         prices: aprices, once: addon.pricing.type == 'once' ? { price: addon.pricing.once.price, setup: addon.pricing.once.setup } : null,
         quantity: addon.allow_quantity_select,
+        servers: product.type in ['license', 'apikey'] ? addon.config.addon_ip_seats|default(0) : 0,
     }]) %}
 {% endfor %}
 {# ClientFence core patch: the cart holds only this plan with the link's code (applied here before a sign-in or a reload): the link applies it again without asking. #}
@@ -249,6 +250,17 @@
                                 <button type="button" aria-label="{{ 'One less'|trans }}" data-step="-1">−</button>
                                 <input type="number" min="1" value="1" inputmode="numeric" aria-label="{{ addon.title }}">
                                 <button type="button" aria-label="{{ 'One more'|trans }}" data-step="1">+</button>
+                            </div>
+                        {% endif %}
+                        {# ClientFence core patch (CF-567): an add-on that adds IP addresses to the licence or API key asks for them (checkout.js). #}
+                        {% if addon.servers > 0 %}
+                            <div class="bf-field w-100" data-bf-field data-label="{{ 'IP addresses'|trans }}" data-addon-ips hidden>
+                                <div class="bf-row-between">
+                                    <label class="bf-label" for="bf-addon-ips-{{ addon.id }}">{{ 'IP addresses'|trans }}</label>
+                                    <span class="bf-chip bf-chip-ok" data-lines hidden></span>
+                                </div>
+                                <textarea class="form-control bf-mono" id="bf-addon-ips-{{ addon.id }}" rows="3"></textarea>
+                                <span class="bf-hint">{{ 'One per line, up to :count for each one ordered. You can also add them later.'|trans({':count': addon.servers}) }}</span>
                             </div>
                         {% endif %}
                     </div>

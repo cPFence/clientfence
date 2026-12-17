@@ -138,6 +138,12 @@
                         <label class="form-label">{{ 'Quantity in Stock'|trans }}</label>
                         <input class="form-control" type="text" name="quantity_in_stock" value="{{ product.quantity_in_stock }}">
                     </div>
+                    {# ClientFence core patch (CF-567): the servers this add-on adds to its licence or API key (IpSeats::addon()). #}
+                    <div class="col-lg-4">
+                        <label class="form-label d-flex align-items-start gap-1" for="addon-ip-seats"><span>{{ 'Extra IP addresses for the licence or API key'|trans }}</span><svg class="icon flex-shrink-0" data-bs-toggle="tooltip" data-bs-title="{{ 'For add-ons of a licence or API key product only. When this add-on is activated, its main licence or API key can hold this many more IP addresses per unit ordered, and the IP addresses the client entered are added to it. Leave empty for any other add-on.'|trans }}" data-bs-placement="right"><use href="#info-circle"/></svg></label>
+                        <input class="form-control" type="number" id="addon-ip-seats" name="config[addon_ip_seats]" min="0" max="100000" step="1" value="{{ product.config.addon_ip_seats|default(0) ?: '' }}">
+                        <div class="form-text">{{ 'When this add-on is activated, the licence or API key it belongs to can hold this many more IP addresses per unit ordered.'|trans }}</div>
+                    </div>
                 </div>
 
                 <div class="mt-4">

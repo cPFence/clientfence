@@ -895,6 +895,14 @@
                             <div class="col-md-2">
                                 <button class="btn btn-primary w-100" type="submit">{{ 'Add'|trans }}</button>
                             </div>
+                            {# ClientFence core patch (CF-567): the IP addresses an add-on adds to this licence or API key (IpSeats::addonIps()). #}
+                            {% if addon_offers|filter(o => o.servers|default(0) > 0)|length > 0 %}
+                            <div class="col-md-6">
+                                <label class="form-label" for="addon-ips">{{ 'IP addresses'|trans }}</label>
+                                <textarea class="form-control" id="addon-ips" name="items[0][config][server_ips]" rows="3"></textarea>
+                                <div class="form-text">{{ 'For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated.'|trans }}</div>
+                            </div>
+                            {% endif %}
                         </div>
                     </form>
                     {% elseif addon_offers is empty and addons_tab %}

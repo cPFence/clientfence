@@ -81,6 +81,8 @@ final class AddonOrders
                 'setup' => ($pricing['type'] ?? '') === 'free' ? 0.0 : round((float) ($row['setup'] ?? 0) * $rate, 2),
                 'now' => round($recurring ? $price * $factor : $price, 2),
                 'due' => $recurring ? substr((string) $order->expires_at, 0, 10) : null,
+                // CF-567: the IP addresses it adds to this licence or API key, which the order asks for (none for any other service).
+                'servers' => in_array((string) $order->service_type, [\ClientFence\Mod\Product\Service::LICENSE, \ClientFence\Mod\Product\Service::APIKEY], true) ? max(0, (int) ($view['config'][\ClientFence\IpSeats::ADDON_SEATS] ?? 0)) : 0,
             ];
         }
 

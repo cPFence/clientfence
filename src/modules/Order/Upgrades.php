@@ -237,10 +237,11 @@ final class Upgrades
             }
             // ClientFence core patch: a licence cannot move to a plan whose "Servers (IP addresses)" its IP list does not fit (IpSeats).
             // The servers staff set for the order (IpSeats::own(), CF-559) stay with it on every plan, so no plan is left out for them.
+            // ClientFence core patch (CF-567): its add-ons' IP addresses (IpSeats::extra()) stay on top of the new plan's.
             if ($productId !== (int) $order->product_id && $to['type'] === 'license') {
                 $licence ??= $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [];
                 $seats = IpSeats::seatsOf($to['config']);
-                if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats) {
+                if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats + IpSeats::extra($licence['config'] ?? null)) {
                     $notice ??= __trans('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
 
                     continue;
@@ -620,7 +621,7 @@ final class Upgrades
                 if ($productChanged && $order->service_type === 'license') {
                     $licence = $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [];
                     $seats = IpSeats::seatsOf($to['config']);
-                    if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats) {
+                    if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats + IpSeats::extra($licence['config'] ?? null)) {
                         throw new InformationException('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');
                     }
                 }

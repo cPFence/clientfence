@@ -198,7 +198,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $addon = \ClientFence\Mod\Order\AddonOrders::offered($this->getDi(), $order, (int) $data['product_id']);
         $cart = $this->getDi()['mod_service']('cart');
 
-        return $cart->addItem($cart->getSessionCart(), $addon, ['quantity' => 1], $order);
+        // ClientFence core patch (CF-567): with the server IP addresses of an add-on that adds servers (checked by the cart).
+        return $cart->addItem($cart->getSessionCart(), $addon, ['quantity' => 1] + (isset($data['server_ips']) ? [\ClientFence\IpSeats::ADDON_IPS => $data['server_ips']] : []), $order);
     }
 
     /**

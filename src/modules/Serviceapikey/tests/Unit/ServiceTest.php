@@ -493,7 +493,7 @@ test('staff cannot set the servers of a key that holds IP ranges, and an order f
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->client_id = 5;
-    $order->config = json_encode(['length' => '16', ClientFence\IpSeats::OWN => 99]);
+    $order->config = json_encode(['length' => '16', ClientFence\IpSeats::OWN => 99, ClientFence\IpSeats::EXTRA => 5]);
     $em = $service->getDi()['em'];
     $em->shouldReceive('persist');
     $created = $service->action_create($order);

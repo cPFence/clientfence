@@ -71,7 +71,8 @@ class Service implements InjectionAwareInterface
         $model->setClientId((int) $order->client_id);
         // ClientFence core patch: the servers of one order are set by staff only (IpSeats::OWN, CF-559), never by an order form.
         $config = json_decode((string) $order->config, true);
-        $model->setConfig(is_array($config) && array_key_exists(IpSeats::OWN, $config) ? (string) json_encode(array_diff_key($config, [IpSeats::OWN => true])) : $order->config);
+        // ClientFence core patch (CF-567): nor are the IP addresses its add-ons add (IpSeats::EXTRA).
+        $model->setConfig(is_array($config) && array_intersect_key($config, [IpSeats::OWN => true, IpSeats::EXTRA => true]) !== [] ? (string) json_encode(array_diff_key($config, [IpSeats::OWN => true, IpSeats::EXTRA => true])) : $order->config);
 
         $this->di['em']->persist($model);
         $this->di['em']->flush();
@@ -362,8 +363,9 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch: the key's IP seat state (IpSeats) stays when staff save its settings.
         // ClientFence core patch: and so do the servers staff set for its order (IpSeats::OWN, CF-559).
-        $state = array_intersect_key(json_decode($model->getConfig() ?? '', true) ?: [], ['ip_state' => true, IpSeats::OWN => true]);
-        $config = !empty($data['config']) ? json_encode(array_diff_key($data['config'], [IpSeats::OWN => true]) + $state) : $model->getConfig();
+        // ClientFence core patch (CF-567): and the IP addresses its add-ons add (IpSeats::EXTRA).
+        $state = array_intersect_key(json_decode($model->getConfig() ?? '', true) ?: [], ['ip_state' => true, IpSeats::OWN => true, IpSeats::EXTRA => true]);
+        $config = !empty($data['config']) ? json_encode(array_diff_key($data['config'], [IpSeats::OWN => true, IpSeats::EXTRA => true]) + $state) : $model->getConfig();
         $model->setConfig($config);
         $this->di['em']->flush();
 

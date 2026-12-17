@@ -1582,6 +1582,7 @@ class Service implements InjectionAwareInterface
             $this->di['logger']->info("Order without product ID detected Order #{$this->orderId($order)}.");
         }
 
+        $first = empty($order instanceof Order ? $order->getActivatedAt() : $order->activated_at) && empty($this->getConfig($order)['import']);
         try {
             $result = $this->provisionOrder($order);
         } catch (\Throwable $e) {
@@ -1593,6 +1594,10 @@ class Service implements InjectionAwareInterface
         }
 
         $this->saveStatusChange($order, 'Order activated');
+        // ClientFence core patch (CF-567): an add-on that adds servers raises its licence's or API key's, on its first activation (not an "Already set up" order).
+        \ClientFence\IpSeats::addon($this->di, $order, true, $first);
+        // A licence or API key set up after its add-on (both bought in one checkout) takes the servers that waited for it.
+        \ClientFence\IpSeats::waiting($this->di, $order);
 
         return $result;
     }
@@ -2464,6 +2469,8 @@ class Service implements InjectionAwareInterface
         );
 
         $this->cancelOpenInvoices($orderId, 'The order was cancelled.', $firstInvoice);
+        // ClientFence core patch (CF-567): an add-on that added servers takes them back, also when the event is skipped or the gateway ended it.
+        \ClientFence\IpSeats::addon($this->di, $order, false);
     }
 
     /**
@@ -2549,6 +2556,8 @@ class Service implements InjectionAwareInterface
         $this->persistOrder($order);
 
         $this->saveStatusChange($order, 'Activated canceled order');
+        // ClientFence core patch (CF-567): an add-on that added servers before adds them again.
+        \ClientFence\IpSeats::addon($this->di, $order, true);
 
         $this->di['events_manager']->fire(['event' => 'onAfterAdminOrderUncancel', 'params' => ['id' => $orderId]]);
 
@@ -2643,6 +2652,8 @@ class Service implements InjectionAwareInterface
         $productService->releaseReservedPromoRedemptionsForOrder($order, 'order_deleted');
         // ClientFence core patch: a waiting cancellation request of a deleted order is closed, not listed for a missing order.
         $this->di['dbal']->update(CancelRequests::TABLE, ['status' => CancelRequests::STATUS_STOPPED, 'updated_at' => date('Y-m-d H:i:s')], ['client_order_id' => $orderId, 'status' => CancelRequests::STATUS_PENDING]);
+        // ClientFence core patch (CF-567): a deleted add-on takes back the servers it added.
+        \ClientFence\IpSeats::addon($this->di, $order, false);
         $this->rmClientOrderStatusByOrder($order);
         $this->rmOrder($order);
 

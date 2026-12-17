@@ -26,6 +26,7 @@ use ClientFence\Mod\Product\Entity\Product;
  *
  * Staff may set the servers of one order (CF-559): the OWN key of the service's config, which wins over the product
  * (also over a product without a limit, and over a plan change waiting for payment) and stays across plan changes.
+ * The service's active add-ons add places on top of either (EXTRA, CF-567, addon()).
  */
 final class IpSeats
 {
@@ -36,6 +37,18 @@ final class IpSeats
     private const TYPO = 86400;
     /** Not `ip_seats`: an API key's config starts as a copy of its product's (Serviceapikey attachOrderConfig()). */
     public const OWN = 'order_ip_seats';
+    /** An add-on product's "Extra IP addresses for the licence or API key", per unit ordered (CF-567). */
+    public const ADDON_SEATS = 'addon_ip_seats';
+    /** The add-on order's meta: the servers it added now, '0' once taken back, WAIT until its main order is set up (CF-567). */
+    public const ADDON_ADDED = 'ip_seats_added';
+    /**
+     * The service's config: the IP addresses its active add-ons add (CF-567), on top of its limit (the product's or OWN),
+     * kept apart from both so plan changes and staff's number keep working on the base.
+     */
+    public const EXTRA = 'addon_ip_seats_extra';
+    /** The add-on order's config: the server IP addresses ordered with it, one per line (CF-567). */
+    public const ADDON_IPS = 'server_ips';
+    private const WAIT = 'wait';
 
     /**
      * @param list<string>        $ips
@@ -56,6 +69,7 @@ final class IpSeats
         public ?array $pending,
         private readonly ?int $own,
         private readonly int $productSeats,
+        public readonly int $extra = 0,
     ) {
     }
 
@@ -65,9 +79,12 @@ final class IpSeats
         $state = (json_decode($config ?? '', true) ?: [])['ip_state'] ?? [];
         $changes = $product['ip_changes'] ?? '';
         $own = self::own($config);
+        $base = $own ?? self::seatsOf($product);
+        // Add-ons add places to a limit only: a service without one stays without one.
+        $extra = $base > 0 ? self::extra($config) : 0;
 
         return new self(
-            $own ?? self::seatsOf($product),
+            $base + $extra,
             is_numeric($changes) ? max(0, (int) $changes) : null,
             Tools::normalizeBoolean($product['ip_bind'] ?? $bindDefault),
             Tools::normalizeBoolean($product['ip_approval'] ?? false),
@@ -78,7 +95,14 @@ final class IpSeats
             $state['pending'] ?? null,
             $own,
             self::seatsOf($product),
+            $extra,
         );
+    }
+
+    /** The IP addresses the service's add-ons add (EXTRA, CF-567). */
+    public static function extra(?string $config): int
+    {
+        return max(0, (int) ((json_decode($config ?? '', true) ?: [])[self::EXTRA] ?? 0));
     }
 
     /** The servers staff set for this service's order (CF-559), or null when the product decides. */
@@ -111,6 +135,175 @@ final class IpSeats
         });
 
         return true;
+    }
+
+    /**
+     * An add-on whose product adds IP addresses (ADDON_SEATS) adds that number times its quantity to the EXTRA of the
+     * licence or API key it was ordered with (`$add`: its first activation, `$first`, or its uncancellation) and takes
+     * its share back when it ends (cancelled or deleted), noted in both orders' history (CF-567). EXTRA is kept apart
+     * from staff's number (OWN) and the product's, so a plan change or staff's number keeps the add-ons on top. The
+     * first time, the IP addresses ordered with it (ADDON_IPS) are added to the list too; they stay there when it ends.
+     * ADDON_ADDED records its share, so it is added once and only that is taken back; an add-on without it (activated
+     * before, its IP addresses set by hand) is never touched. Before its main order is set up it waits for it
+     * (waiting()). A refused change is noted, any other failure logged; neither stops the order action.
+     */
+    public static function addon(\Pimple\Container $di, Order|\Model_ClientOrder $addon, bool $add, bool $first = false): void
+    {
+        $id = (int) ($addon instanceof Order ? $addon->getId() : $addon->id);
+
+        try {
+            $db = $di['dbal'];
+            $per = max(0, (int) ((json_decode((string) $db->fetchOne('SELECT p.config FROM client_order o JOIN product p ON p.id = o.product_id WHERE o.id = ?', [$id]), true) ?: [])[self::ADDON_SEATS] ?? 0));
+            $done = $db->fetchOne('SELECT value FROM client_order_meta WHERE client_order_id = ? AND name = ?', [$id, self::ADDON_ADDED]);
+            $added = (int) $done;
+            if ($add ? ($per === 0 || $added > 0 || (!is_string($done) && !$first)) : $added === 0) {
+                return;
+            }
+            $orders = $di['mod_service']('order');
+            $master = $db->fetchOne('SELECT m.id FROM client_order o JOIN client_order m ON m.client_id = o.client_id AND m.group_id = o.group_id AND m.group_master = 1 AND m.id <> o.id
+                WHERE o.id = ? AND o.group_master = 0 AND m.service_type IN (?, ?) ORDER BY m.id LIMIT 1', [$id, Mod\Product\Service::LICENSE, Mod\Product\Service::APIKEY]);
+            $order = $master === false || $master === null ? null : $di['em']->getRepository(Order::class)->find((int) $master);
+            if ($order !== null) {
+                // It may have just been set up through RedBean (an invoice's lines).
+                $di['em']->refresh($order);
+            }
+            $service = $order === null ? null : $orders->getOrderService($order);
+            if ($order !== null && $service === null) {
+                if ($add) {
+                    self::added($db, $id, self::WAIT);
+                    $orders->saveStatusChange($addon, 'IP addresses: added when the main order is set up');
+                }
+
+                return;
+            }
+            $type = $order === null ? '' : (string) $order->getServiceType();
+            $seats = $service === null ? null : $di['mod_service']('service' . $type)->ipSeats($service);
+            if ($seats === null || ($add && !$seats->limited())) {
+                if ($add) {
+                    $orders->saveStatusChange($addon, 'IP addresses: no licence or API key with a limit to raise');
+                } else {
+                    // Its licence is gone: nothing of it is left.
+                    self::added($db, $id, 0);
+                }
+
+                return;
+            }
+            $ips = $orders->getConfig($addon)[self::ADDON_IPS] ?? '';
+            // Its own share only, on top of the base (EXTRA); taken back, never more than is there.
+            $delta = $add ? $per * max(1, (int) ($addon instanceof Order ? $addon->getQuantity() : $addon->quantity)) : -min($added, self::extra($service->getConfig()));
+            $note = !$seats->limited() ? null : sprintf('IP addresses: %d to %d (add-on order #%d%s)', $seats->seats, $seats->seats + $delta, $id, $add ? '' : ($ips !== '' ? ' ended; its IP addresses stay on the list' : ' ended'));
+            self::locked($di, $order, $service, static function () use ($di, $order, $service, $delta, $note): void {
+                $config = json_decode($service->getConfig() ?? '', true) ?: [];
+                $extra = max(0, (int) ($config[self::EXTRA] ?? 0) + $delta);
+                unset($config[self::EXTRA]);
+                $service->setConfig((string) json_encode($config + ($extra > 0 ? [self::EXTRA => $extra] : [])));
+                $di['em']->flush();
+                if ($note !== null) {
+                    $di['mod_service']('order')->saveStatusChange($order, $note);
+                }
+            });
+            self::added($db, $id, $add ? $delta : 0);
+            if ($note !== null) {
+                $orders->saveStatusChange($addon, $note);
+            }
+            // The first time only: a cancellation left them on the list.
+            if ($add && $done !== '0' && is_string($ips) && $ips !== '') {
+                $note = sprintf('IP addresses of add-on order #%d on the list: %s', $id, self::addIps($di, $service, $type, $ips));
+                $orders->saveStatusChange($order, $note);
+                $orders->saveStatusChange($addon, $note);
+            }
+        } catch (\Throwable $e) {
+            $di['logger']->warning('Servers of add-on order #%s not changed: %s', $id, $e->getMessage());
+            if ($e instanceof InformationException) {
+                try {
+                    $di['mod_service']('order')->saveStatusChange($addon, 'IP addresses not changed: ' . $e->getMessage());
+                } catch (\Throwable $note) {
+                    $di['logger']->warning('Add-on order #%s: note not written: %s', $id, $note->getMessage());
+                }
+            }
+        }
+    }
+
+    /** The add-ons that waited for this main order to be set up (addon()), applied now that it is (CF-567). */
+    public static function waiting(\Pimple\Container $di, Order|\Model_ClientOrder $master): void
+    {
+        $id = (int) ($master instanceof Order ? $master->getId() : $master->id);
+
+        try {
+            $ids = $di['dbal']->fetchFirstColumn('SELECT o.id FROM client_order m JOIN client_order o ON o.client_id = m.client_id AND o.group_id = m.group_id AND o.group_master = 0 AND o.status = ?
+                JOIN client_order_meta mm ON mm.client_order_id = o.id AND mm.name = ? AND mm.value = ? WHERE m.id = ? AND m.group_master = 1', [Order::STATUS_ACTIVE, self::ADDON_ADDED, self::WAIT, $id]);
+            foreach ($ids as $addonId) {
+                $addon = $di['em']->getRepository(Order::class)->find((int) $addonId);
+                if ($addon instanceof Order) {
+                    self::addon($di, $addon, true);
+                }
+            }
+        } catch (\Throwable $e) {
+            $di['logger']->warning('Servers of the add-ons of order #%s not changed: %s', $id, $e->getMessage());
+        }
+    }
+
+    /**
+     * The server IP addresses ordered with an add-on that adds `$max` servers (one per line, optional), each checked as a
+     * client's add is (address()), one per line in one spelling (CF-567).
+     */
+    public static function addonIps(mixed $text, int $max): string
+    {
+        $ips = array_values(array_unique(array_map(self::address(...), preg_split('/\s+/', is_string($text) ? $text : '', -1, PREG_SPLIT_NO_EMPTY) ?: [])));
+        if (count($ips) > $max) {
+            throw new InformationException('Enter up to :count IP addresses.', [':count' => $max]);
+        }
+
+        return implode("\n", $ips);
+    }
+
+    /** A single IP address, in one spelling, as a client adds one. */
+    public static function address(string $ip): string
+    {
+        $ip = trim($ip);
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            throw new InformationException('This is not a single IP address: :ip', [':ip' => $ip]);
+        }
+
+        return self::spelling($ip);
+    }
+
+    /**
+     * Adds an add-on's IP addresses into the free places of the list, as staff set it (each module's staff list path:
+     * no change counted, no approval); returns what was added and skipped, for the history.
+     */
+    private static function addIps(\Pimple\Container $di, object $service, string $type, string $text): string
+    {
+        $module = $di['mod_service']('service' . $type);
+        $seats = $module->ipSeats($service);
+        $list = $seats->ips;
+        $added = $skipped = [];
+        foreach (preg_split('/\s+/', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $ip) {
+            $spelled = filter_var($ip, FILTER_VALIDATE_IP) === false ? null : self::spelling($ip);
+            $why = match (true) {
+                $spelled === null => 'not a single IP address',
+                in_array($spelled, $list, true) => 'already on the list',
+                count($list) >= $seats->seats => 'no free place',
+                default => null,
+            };
+            if ($why === null) {
+                $list[] = $added[] = $spelled;
+            } else {
+                $skipped[] = $ip . ' (' . $why . ')';
+            }
+        }
+        if ($added !== []) {
+            $service instanceof Mod\Servicelicense\Entity\ServiceLicense ? $module->update($service, ['ips' => implode(PHP_EOL, $list)]) : $module->setAllowedIps($service, $list, true);
+        }
+
+        return implode('; ', array_filter(['added ' . implode(', ', $added), 'skipped ' . implode(', ', $skipped)], static fn (string $part): bool => !in_array($part, ['added ', 'skipped '], true)));
+    }
+
+    private static function added(\Doctrine\DBAL\Connection $db, int $id, int|string $value): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $db->delete('client_order_meta', ['client_order_id' => $id, 'name' => self::ADDON_ADDED]);
+        $db->insert('client_order_meta', ['client_order_id' => $id, 'name' => self::ADDON_ADDED, 'value' => (string) $value, 'created_at' => $now, 'updated_at' => $now]);
     }
 
     public static function seatsOf(array $product): int
@@ -268,6 +461,8 @@ final class IpSeats
             // Staff's number for this order (CF-559) or null, and the product's.
             'ip_seats_order' => $this->own,
             'ip_seats_product' => $this->productSeats,
+            // Of ip_seats, the places its add-ons add (CF-567).
+            'ip_seats_extra' => $this->extra,
             'ips' => array_map(fn (string $ip): array => [
                 'ip' => $ip,
                 'added_at' => $date($this->added[$ip] ?? null),
@@ -348,11 +543,7 @@ final class IpSeats
             throw new InformationException('Only our staff can change these IP addresses. Please open a ticket.');
         }
         if ($type === self::ADD) {
-            $ip = trim($ip);
-            if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
-                throw new InformationException('This is not a single IP address: :ip', [':ip' => $ip]);
-            }
-            $ip = self::spelling($ip);
+            $ip = self::address($ip);
         }
         $cost = $this->cost($type, $ip, $now);
         $this->capCheck($cost, $now);

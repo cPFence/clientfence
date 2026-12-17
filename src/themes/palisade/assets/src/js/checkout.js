@@ -233,6 +233,10 @@ export default function initCheckout(root) {
         stepper.hidden = !choice.on;
         stepper.querySelector('input').value = String(choice.qty);
       }
+      const ips = row.querySelector('[data-addon-ips]');
+      if (ips) {
+        ips.hidden = !choice.on;
+      }
       row.querySelector('[data-addon-each]').textContent = !price
         ? t.notOffered
         : (addon.type === 'recurrent'
@@ -398,6 +402,11 @@ export default function initCheckout(root) {
       }
       if (on && addon.quantity) {
         addons[addon.id].quantity = choice.qty;
+      }
+      // CF-567: the IP addresses an add-on adds to the licence or API key (checked by the cart).
+      const ips = on && addon.servers > 0 ? $(`[data-bf-addon="${addon.id}"] [data-addon-ips] textarea`).value.trim() : '';
+      if (ips) {
+        addons[addon.id].server_ips = ips;
       }
     });
     if (Object.keys(addons).length) {

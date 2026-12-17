@@ -508,10 +508,22 @@ class Service implements InjectionAwareInterface
             }
         }
 
+        $firstAddon = count($list);
         if ($addons !== []) {
             $productService = $this->di['mod_service']('Product');
             foreach ($productService->getSelectedAddonsForCart($product, $addons) as $selectedAddon) {
                 $list[] = $selectedAddon;
+            }
+        }
+        // ClientFence core patch (CF-567): an add-on that adds IP addresses to a licence or API key carries them, checked as
+        // a client's IP add is, before anything is stored; for any other service it is a plain add-on (IpSeats::addonIps()).
+        $ipsFor = in_array($addonFor !== null ? (string) $addonFor->service_type : $product->getType(), [\ClientFence\Mod\Product\Service::LICENSE, \ClientFence\Mod\Product\Service::APIKEY], true);
+        foreach ($addonFor !== null ? [0] : array_slice(array_keys($list), $firstAddon) as $i) {
+            $servers = (int) ((json_decode($list[$i]['product']->getConfig() ?? '', true) ?: [])[\ClientFence\IpSeats::ADDON_SEATS] ?? 0);
+            if ($servers > 0) {
+                $ips = $ipsFor ? \ClientFence\IpSeats::addonIps($list[$i]['config'][\ClientFence\IpSeats::ADDON_IPS] ?? '', $servers * max(1, (int) ($list[$i]['config']['quantity'] ?? 1))) : '';
+                unset($list[$i]['config'][\ClientFence\IpSeats::ADDON_IPS]);
+                $list[$i]['config'] += $ips === '' ? [] : [\ClientFence\IpSeats::ADDON_IPS => $ips];
             }
         }
 
