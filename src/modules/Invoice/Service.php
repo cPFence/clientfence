@@ -768,11 +768,21 @@ class Service implements InjectionAwareInterface
         } catch (\Throwable $e) {
             $di['logger']->error('Invoice: charging saved cards failed: %s', $e->getMessage());
         }
-        // ClientFence core patch: PayU and CCAvenue payments still pending are read back from the gateway until they settle.
+        // ClientFence core patch: pending PayU, CCAvenue and module-provided payments are read back from the gateway until they settle.
         // processTransaction, not preProcessTransaction: a failed read (gateway down) leaves the row waiting instead of
         // marking it failed, so the next run tries again. A minute per run, longest unchecked first.
         $deadline = microtime(true) + 60;
-        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND txn_status = 'processing' AND type IN ('payu', 'ccavenue') AND created_at > ? ORDER BY updated_at", [\Model_Transaction::STATUS_RECEIVED, PendingPayments::since()]) as $id) {
+        $gatewayFilter = "type IN ('payu', 'ccavenue')";
+        $params = [\Model_Transaction::STATUS_RECEIVED];
+        $types = [];
+        $moduleCodes = array_keys($di['mod_service']('extension')->getModuleAdapterFiles('Payment/Adapter'));
+        if ($moduleCodes !== []) {
+            $gatewayFilter = "($gatewayFilter OR gateway_id IN (SELECT id FROM pay_gateway WHERE gateway IN (?)))";
+            $params[] = $moduleCodes;
+            $types[1] = \Doctrine\DBAL\ArrayParameterType::STRING;
+        }
+        $params[] = PendingPayments::since();
+        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND txn_status = 'processing' AND $gatewayFilter AND created_at > ? ORDER BY updated_at", $params, $types) as $id) {
             try {
                 $di['mod_service']('Invoice', 'Transaction')->processTransaction((int) $id);
             } catch (\Throwable $e) {
