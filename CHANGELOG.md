@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.0.69 (2026-12-18)
+
+Manage more DNS record types, sell extra servers as add-ons and avoid overlapping ticket replies. Domain synchronization also refreshes registrar contacts and registry details. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.25 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Amazon Route 53.** DNS Providers adds Amazon Route 53 for DNS hosting, plus SRV and CAA records at Route 53 and Bunny DNS. [DNS Providers guide](https://clientfence.com/docs/pro/dns-providers/)
+- **App Manager.** On Enhance, App Manager checks the installed WordPress version before reporting a successful update. Plugin and theme actions show their results while the list refreshes. [App Manager guide](https://clientfence.com/docs/pro/app-manager/)
+
+### Added in the free version
+
+- **Ticket replies.** When a new reply arrives while you are writing, **Post** holds your reply and offers **Show the new reply** or **Post anyway**. Your text is kept, and attachments need to be chosen again when showing the new reply.
+- **DNS hosting.** Clients can add, edit and delete SRV and CAA records at Cloudflare, PowerDNS, Hetzner DNS, ClouDNS, DigitalOcean and deSEC.
+- **Client IP limits.** Staff can set **Servers for this order** for a licence or API key. Add-ons can increase a limited order's IP capacity and add the IP addresses entered by the client when activated. Cancelling an add-on removes its extra places.
+- **Guest-only banners.** Set **Showcase → Visibility → Guests** in Palisade to hide the dashboard banner after sign-in.
+- **Sign-in help email.** Show, hide or customize the help email on sign-in, closed sign-up and maintenance pages. Brand sites can show their own email. ([#155](https://github.com/cPFence/clientfence/issues/155))
+- **Email button text.** Choose Automatic, White or Dark in **Quick setup → Branding** for buttons in built-in emails.
+
+### Changed
+
+- **Domains.** Daily sync refreshes registrar contacts and registry details where available. **Sync Now** also reads Synergy Wholesale .au registrant and eligibility details. If contact data is unavailable or has no email address, the last known contact is kept. ([#157](https://github.com/cPFence/clientfence/issues/157))
+- **Admin dashboard.** Needs attention also shows paid orders awaiting manual setup, orders awaiting review, failed setups and failed renewals. The Invoices menu badge counts overdue invoices.
+- **Mass Mail.** Messages use the sign-off written in the editor. Delivery reports now have pagination, search and status filters.
+- **API.** Mass Mail `recipients` is now a paged list with rows in `recipients.list`. Ticket replies accept optional `last_message_id` and `post_anyway`.
+
+### Fixed
+
+- **Payments.** ClientFence now stores gateway payment IDs up to 255 characters. Reprocessing an affected GoCardless confirmation applies the payment once. ([#152](https://github.com/cPFence/clientfence/issues/152))
+- **Invoice emails.** Hosting and domain orders show the associated domain when it appears on the invoice line. Failed automatic payment emails identify the payment provider's reply separately.
+- **Support replies.** Pasted Markdown keeps its formatting, canned responses preserve signatures, and the Post button uses the correct verb in 15 languages.
+- **Enhance status checks.** Daily checks skip services awaiting a subscription link and continue checking linked services, including those on servers closed to new orders. ([#150](https://github.com/cPFence/clientfence/issues/150))
+- **Extensions.** Widgets refresh after activation, deactivation or upgrade. Staff without access to an activated module return to the Extensions list.
+- **API keys.** A limited key requires at least one allowed IP address or Bind on first check.
+- **Editor line breaks.** Line breaks appear correctly in emails, Mass Mail, news, articles, product descriptions, custom pages and invoice notes.
+- **Admin interface.** Tooltips stay within the page, tables remain readable on phones and add-on descriptions appear as plain text.
+- Updated admin icon build dependencies to address dependency alerts.
+
+### Check after updating
+
+- **Mass Mail drafts and scheduled messages.** Add your sign-off if the message relied on the previously appended email signature.
+- **Custom invoice emails.** Update customized invoice created, paid, reminder, overdue and failed card payment templates to include domain names. Review the failed payment provider message. **Reset** replaces custom edits with the default template.
+- **GoCardless.** For an affected unpaid invoice with error 1406 on `rel_id`, confirm the payment at GoCardless and check for a manual payment in ClientFence. If recording is still needed, select **Process** under **Invoices → Transactions** and check the invoice. Do not start a new collection.
+- **Extra servers.** Set **Servers for this order** for clients who already bought more servers. Configure the new extra IP addresses setting on add-on products for future activations. Existing active add-ons use the per-order override.
+- **Enhance migrations.** Save the Organization ID and Subscription ID to start monitoring an unlinked service. The next daily check dismisses old unlinked-service alerts.
+- **Custom themes and API integrations.** Refresh copied templates and admin assets, and update any Mass Mail reporting integration to use the paged response.
+
 ## 1.0.69-beta.7 (2026-12-18)
 
 A ticket reply is held when someone else replied while you were writing it. [Tickets guide](https://clientfence.com/docs/support/tickets/#answer-a-ticket)
