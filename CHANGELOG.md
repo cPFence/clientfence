@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.70-beta.1 (2026-12-18)
+
+### Fixed
+
+- **Free services.** Clients can upgrade a free-priced service to a paid recurring plan and order free or one-time add-ons. ([#159](https://github.com/cPFence/clientfence/issues/159))
+
 ## 1.0.69 (2026-12-18)
 
 Manage more DNS record types, sell extra servers as add-ons and avoid overlapping ticket replies. Domain synchronization also refreshes registrar contacts and registry details. [Domain guide](https://clientfence.com/docs/hosting-and-domains/domains/)
