@@ -289,17 +289,24 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         // ListTlds requires unindexed query keys for a batch.
         $extensions = array_map(static fn (string $tld): string => 'extensions=' . rawurlencode(ltrim($tld, '.')), $now);
         $reply = $now === [] ? [] : $this->request('GET', '/tlds?' . implode('&', $extensions), ['status' => 'ACT', 'with_price' => 'true', 'limit' => self::PRICE_SLICE]);
-        $year = static fn (mixed $p): ?float => is_numeric($p['reseller']['price'] ?? null) ? (float) $p['reseller']['price'] : null;
+        $price = static fn (mixed $p, int $years = 1): ?float => is_numeric($p['reseller']['price'] ?? null) ? (float) $p['reseller']['price'] / $years : null;
         $currency = '';
         $prices = [];
         foreach ((array) ($reply['results'] ?? []) as $row) {
             $p = is_array($row['prices'] ?? null) ? $row['prices'] : [];
-            $costs = ['register' => $year($p['create_price'] ?? null), 'renew' => $year($p['renew_price'] ?? null), 'transfer' => $year($p['transfer_price'] ?? null)];
+            $minYears = max(1, (int) ($row['min_period'] ?? 1));
+            $register = $price($p['create_price'] ?? null);
+            $renew = $price($p['renew_price'] ?? null, $minYears);
+            $costs = [
+                'register' => $register === null ? null : $register - ($minYears - 1) * ($renew ?? $register / $minYears),
+                'renew' => $renew,
+                'transfer' => $price($p['transfer_price'] ?? null),
+            ];
             // A TLD without a price is not priced, and says nothing about the currency.
             if (array_filter($costs, 'is_float') === []) {
                 continue;
             }
-            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs;
+            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs + ['min_years' => $minYears];
             // A slice may have only renewal or transfer prices: any of them names the currency.
             $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
         }

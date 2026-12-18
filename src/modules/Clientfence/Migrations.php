@@ -66,6 +66,7 @@ final class Migrations
         39 => 'm39ClientUserOwnClient',
         40 => 'm40IncomeWhenReceived',
         41 => 'm41BalanceReferenceLength',
+        42 => 'm42RegistrarMinimumTerm',
     ];
 
     public static function latest(): int
@@ -697,6 +698,17 @@ final class Migrations
         $length = $db->createSchemaManager()->listTableColumns('client_balance')['rel_id']->getLength();
         if ($length !== null && $length < 255) {
             $db->executeStatement('ALTER TABLE `client_balance` MODIFY COLUMN `rel_id` varchar(255) DEFAULT NULL');
+        }
+    }
+
+    private static function m42RegistrarMinimumTerm(\Pimple\Container $di): void
+    {
+        $schema = $di['dbal']->createSchemaManager();
+        if ($schema->tablesExist(['tld_registrar_cost']) && !isset($schema->listTableColumns('tld_registrar_cost')['min_years'])) {
+            $di['dbal']->executeStatement('ALTER TABLE `tld_registrar_cost` ADD COLUMN `min_years` int DEFAULT NULL');
+        }
+        if ($schema->tablesExist(['mod_clientfence_state'])) {
+            $di['dbal']->executeStatement("DELETE FROM mod_clientfence_state WHERE name LIKE 'tld!_prices!_%' ESCAPE '!' OR (name LIKE 'tld!_sync!_%' ESCAPE '!' AND name NOT LIKE 'tld!_sync!_mail!_%' ESCAPE '!')");
         }
     }
 }

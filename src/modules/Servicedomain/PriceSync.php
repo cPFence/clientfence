@@ -278,6 +278,7 @@ final class PriceSync
         try {
             // One apply per registrar at a time; then price again under the lock.
             $db->fetchOne('SELECT id FROM tld_registrar WHERE id = ?' . (self::isMysql($db) ? ' FOR UPDATE' : ''), [$registrarId]);
+            $minimums = $db->fetchAllKeyValue('SELECT tld, min_years FROM tld_registrar_cost WHERE tld_registrar_id = ?', [$registrarId]);
             $preview = self::preview($di, $registrarId);
             if ($fingerprint === '' || !hash_equals($preview['fingerprint'], $fingerprint)) {
                 throw new InformationException('Prices changed since the preview. Check the preview again before applying.');
@@ -290,6 +291,7 @@ final class PriceSync
                     throw new InformationException(':tld cannot be applied. Nothing was changed.', [':tld' => $tld]);
                 }
                 $prices = array_combine(array_values(self::ACTIONS), array_values($row['new']));
+                $minYears = $minimums[$tld];
                 if ($row['status'] === self::NEW) {
                     $service->tldCreate($prices + [
                         'tld' => $tld,
@@ -299,11 +301,14 @@ final class PriceSync
                         'allow_transfer' => $row['offers_transfer'] ? 1 : 0,
                         // Before the Nominet cutover, free .uk transfers are tag changes with no code.
                         'require_transfer_code' => str_ends_with($tld, '.uk') && $row['cost']['transfer'] === 0.0 && !\Registrar_Adapter_Nominet::ukStandardised() ? 0 : 1,
-                        'min_years' => 1,
+                        'min_years' => $minYears ?? 1,
                     ]);
                     ++$done['created'];
                 } else {
                     $model = $service->tldFindOneById($row['tld_id']);
+                    if ($minYears > $model->min_years) {
+                        $prices['min_years'] = $minYears;
+                    }
                     $service->tldUpdate($model, $prices + ($moving ? ['tld_registrar_id' => $registrarId] : []));
                     ++$done[$moving ? 'moved' : 'updated'];
                 }
@@ -449,7 +454,13 @@ final class PriceSync
                     return;
                 }
                 foreach ($applied as $row) {
-                    $service->tldUpdate($service->tldFindOneById($row['tld_id']), array_combine(array_values(self::ACTIONS), array_column($row['actions'], 'price_new')));
+                    $model = $service->tldFindOneById($row['tld_id']);
+                    $prices = array_combine(array_values(self::ACTIONS), array_column($row['actions'], 'price_new'));
+                    $minYears = $synced[$row['tld']]['cost']['min_years'];
+                    if ($minYears > $model->min_years) {
+                        $prices['min_years'] = $minYears;
+                    }
+                    $service->tldUpdate($model, $prices);
                     $db->executeStatement(
                         'UPDATE tld_registrar_cost SET applied_register = cost_register, applied_renew = cost_renew, applied_transfer = cost_transfer, applied_rate = ? WHERE tld_registrar_id = ? AND tld = ?',
                         [$row['rate'], $registrarId, $row['tld']]
@@ -556,9 +567,11 @@ final class PriceSync
             } catch (InformationException) {
                 continue;
             }
-            $values = ['currency' => $currency, 'fetched_at' => $now];
+            $price = is_array($price) ? $price : [];
+            $minYears = $price['min_years'] ?? null;
+            $values = ['currency' => $currency, 'fetched_at' => $now, 'min_years' => is_int($minYears) && $minYears > 0 ? $minYears : null];
             foreach (array_keys(self::ACTIONS) as $action) {
-                $values['cost_' . $action] = $cost(is_array($price) ? ($price[$action] ?? null) : null, $action === 'transfer');
+                $values['cost_' . $action] = $cost($price[$action] ?? null, $action === 'transfer');
             }
             $old = $db->fetchAssociative('SELECT id, currency FROM tld_registrar_cost WHERE tld_registrar_id = ? AND tld = ?', [$registrarId, $tld]);
             if ($old === false) {

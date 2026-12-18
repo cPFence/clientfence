@@ -17,7 +17,7 @@ final class PriceSyncFakeRegistrar implements Registrar_TldPrices
     /** @var list<string> TLDs listed before the priced ones, with no price */
     public array $unpriced = [];
 
-    /** @param array<string, array{register: ?float, renew: ?float, transfer: ?float}> $prices */
+    /** @param array<string, array{register: ?float, renew: ?float, transfer: ?float, min_years?: int}> $prices */
     public function __construct(public array $prices, public string $currency = 'USD', public int $slice = 0)
     {
     }
@@ -59,7 +59,7 @@ function priceSyncFixture(?PriceSyncFakeRegistrar $registrar = null): array
     $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT, is_default INTEGER, conversion_rate REAL)');
     $db->executeStatement("CREATE TABLE tld_registrar (id INTEGER PRIMARY KEY, name TEXT, registrar TEXT, price_sync TEXT)");
     $db->executeStatement('CREATE TABLE tld (id INTEGER PRIMARY KEY AUTOINCREMENT, tld TEXT UNIQUE, tld_registrar_id INTEGER, price_registration REAL, price_renew REAL, price_transfer REAL, active INTEGER, allow_register INTEGER, allow_transfer INTEGER, require_transfer_code INTEGER, min_years INTEGER, price_locked INTEGER NOT NULL DEFAULT 0)');
-    $db->executeStatement('CREATE TABLE tld_registrar_cost (id INTEGER PRIMARY KEY AUTOINCREMENT, tld_registrar_id INTEGER NOT NULL, tld TEXT NOT NULL, currency TEXT NOT NULL, cost_register REAL, cost_renew REAL, cost_transfer REAL, applied_register REAL, applied_renew REAL, applied_transfer REAL, applied_rate REAL, fetched_at TEXT NOT NULL, UNIQUE (tld_registrar_id, tld))');
+    $db->executeStatement('CREATE TABLE tld_registrar_cost (id INTEGER PRIMARY KEY AUTOINCREMENT, tld_registrar_id INTEGER NOT NULL, tld TEXT NOT NULL, currency TEXT NOT NULL, cost_register REAL, cost_renew REAL, cost_transfer REAL, min_years INTEGER, applied_register REAL, applied_renew REAL, applied_transfer REAL, applied_rate REAL, fetched_at TEXT NOT NULL, UNIQUE (tld_registrar_id, tld))');
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
     $db->executeStatement('CREATE TABLE product_currency_price (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref_id INTEGER, currency TEXT, period TEXT, price REAL, setup_price REAL, created_at TEXT, updated_at TEXT)');
     $db->insert('currency', ['id' => 1, 'code' => 'EUR', 'is_default' => 1, 'conversion_rate' => 1]);
@@ -83,15 +83,16 @@ function priceSyncFixture(?PriceSyncFakeRegistrar $registrar = null): array
 
         return (int) $db->lastInsertId();
     });
-    $service->shouldReceive('tldFindOneById')->andReturnUsing(static function ($id): Model_Tld {
+    $service->shouldReceive('tldFindOneById')->andReturnUsing(static function ($id) use ($db): Model_Tld {
         $model = new Model_Tld();
         $model->loadBean(new Tests\Helpers\DummyBean());
         $model->id = (int) $id;
+        $model->min_years = (int) $db->fetchOne('SELECT min_years FROM tld WHERE id = ?', [$id]);
 
         return $model;
     });
     $service->shouldReceive('tldUpdate')->andReturnUsing(static function ($model, array $data) use ($db): bool {
-        $db->update('tld', array_intersect_key($data, array_flip(['price_registration', 'price_renew', 'price_transfer', 'tld_registrar_id'])), ['id' => $model->id]);
+        $db->update('tld', array_intersect_key($data, array_flip(['price_registration', 'price_renew', 'price_transfer', 'tld_registrar_id', 'min_years'])), ['id' => $model->id]);
 
         return true;
     });
@@ -261,6 +262,20 @@ test('a free transfer (cost 0) is a transfer at 0, not "no transfers" (GitHub #5
         ->and($db->fetchOne("SELECT require_transfer_code FROM tld WHERE tld = '.co.uk'"))->toEqual(1);
 });
 
+test('applying prices sets the minimum for new TLDs and only raises existing minimums', function (): void {
+    [$di, $db, $registrar] = priceSyncFixture();
+    foreach (['.com', '.io', '.net'] as $tld) {
+        $registrar->prices[$tld]['min_years'] = 2;
+    }
+    $registrar->prices['.net']['renew'] = 13.75;
+    $db->update('tld', ['min_years' => 3], ['tld' => '.net']);
+    PriceSync::fetch($di, 1, 30);
+    PriceSync::apply($di, 1, ['.com', '.io', '.net'], [], PriceSync::preview($di, 1)['fingerprint'], null);
+
+    expect($db->fetchAllKeyValue('SELECT tld, min_years FROM tld WHERE tld_registrar_id = 1 ORDER BY tld'))
+        ->toEqual(['.com' => 2, '.io' => 2, '.net' => 3]);
+});
+
 test('an unfinished refresh is not shown as the price list', function (): void {
     [$di, , $registrar] = priceSyncFixture(new PriceSyncFakeRegistrar(PRICE_LIST, 'USD', 2));
     PriceSync::fetch($di, 1, 30);
@@ -371,7 +386,9 @@ test('apply writes changes and below-cost prices, holds a jump over half, and sk
     // The rate moved too: only the renewal, whose cost changed, gets a new price (at today's rate).
     $db->update('currency', ['conversion_rate' => 1.3], ['code' => 'USD']);
     $registrar->prices['.com']['renew'] = 13.75;
+    $registrar->prices['.com']['min_years'] = 2;
     $registrar->prices['.io']['register'] = 80.0;
+    $registrar->prices['.io']['min_years'] = 2;
     $registrar->prices['.dev']['register'] = 99.0;
     PriceSync::runIfDue($di);
 
@@ -379,8 +396,10 @@ test('apply writes changes and below-cost prices, holds a jump over half, and sk
     expect(array_keys($rows))->toBe(['.com', '.io'])
         ->and($rows['.com']['what'])->toBe('applied')
         ->and($db->fetchAssociative("SELECT price_registration, price_renew FROM tld WHERE tld = '.com'"))->toEqual(['price_registration' => 8.0, 'price_renew' => 10.58])
+        ->and((int) $db->fetchOne("SELECT min_years FROM tld WHERE tld = '.com'"))->toBe(2)
         ->and($rows['.io']['what'])->toBe('review')
         ->and((float) $db->fetchOne("SELECT price_registration FROM tld WHERE tld = '.io'"))->toBe(32.0)
+        ->and((int) $db->fetchOne("SELECT min_years FROM tld WHERE tld = '.io'"))->toBe(1)
         ->and((float) $db->fetchOne("SELECT price_registration FROM tld WHERE tld = '.dev'"))->toBe(1.0);
 
     // Applied changes are the new baseline; the held one stays and is not emailed again.

@@ -301,18 +301,29 @@ test('the price list discovers active names and fetches reseller prices one slic
         'status=ACT&limit=1000&offset=0' => ['total' => 76, 'results' => array_map($name, array_slice($names, 0, 10))],
         'status=ACT&limit=1000&offset=10' => ['total' => 76, 'results' => array_map($name, array_slice($names, 10))],
         $batch . '&status=ACT&with_price=true&limit=75' => ['results' => array_map($priced, $first)],
-        'extensions=ch&status=ACT&with_price=true&limit=75' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'prices' => ['min_period' => 1, 'max_period' => 10]]]],
+        'extensions=ch&status=ACT&with_price=true&limit=75' => ['results' => [$ch, ['name' => 'xyz'], ['name' => 'abc', 'min_period' => 1, 'max_period' => 10, 'prices' => []]]],
     }]);
 
     $result = $adapter->getTldPrices();
     expect($result['currency'])->toBe('GBP')
         ->and(array_keys($result['prices']))->toBe(array_map(fn (string $tld): string => '.' . $tld, $first))
-        ->and($result['prices']['.com'])->toBe(['register' => 9.7, 'renew' => 10.15, 'transfer' => 9.7])
+        ->and($result['prices']['.com'])->toBe(['register' => 9.7, 'renew' => 10.15, 'transfer' => 9.7, 'min_years' => 1])
         ->and($result['remaining'])->toBe(['.ch'])
         ->and($GLOBALS['openprovider_calls'])->toHaveCount(4);
 
-    expect($adapter->getTldPrices($result['remaining']))->toBe(['currency' => 'GBP', 'prices' => ['.ch' => ['register' => null, 'renew' => 10.15, 'transfer' => null]], 'remaining' => []])
+    expect($adapter->getTldPrices($result['remaining']))->toBe(['currency' => 'GBP', 'prices' => ['.ch' => ['register' => null, 'renew' => 10.15, 'transfer' => null, 'min_years' => 1]], 'remaining' => []])
         ->and($GLOBALS['openprovider_calls'])->toHaveCount(5);
+});
+
+test('the price list preserves the registration quote at a multi-year minimum', function (): void {
+    $price = fn (int $amount): array => ['reseller' => ['currency' => 'USD', 'price' => $amount]];
+    $adapter = openproviderAdapter(['GET /tlds' => ['results' => [[
+        'name' => 'ai',
+        'min_period' => 2,
+        'prices' => ['create_price' => $price(218), 'renew_price' => $price(180), 'transfer_price' => $price(80)],
+    ]]]]);
+
+    expect($adapter->getTldPrices(['.ai'])['prices']['.ai'])->toBe(['register' => 128.0, 'renew' => 90.0, 'transfer' => 80.0, 'min_years' => 2]);
 });
 
 test('the transfer status reads the domain\'s status: ACT completed, FAI failed, REQ, SCH, PEN or anything else pending', function (string $code, string $status): void {
