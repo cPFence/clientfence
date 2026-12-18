@@ -180,8 +180,10 @@ final class Upgrades
             return $none('Upgrades and downgrades are not available.');
         }
         $reason = self::blocker($di, $order, $now);
+        // CF-585: a service on a Free product has no cycle or due date; it moves up to a paid plan at its full price.
+        $free = self::isFree($di, $order);
         // ClientFence core patch: a service that has options but cannot change now says why on its page (GitHub #8).
-        if ($reason !== null && !(in_array((string) $order->service_type, self::kinds($di), true) && (string) $order->period !== '' && (string) $order->expires_at !== '')) {
+        if ($reason !== null && !(in_array((string) $order->service_type, self::kinds($di), true) && ($free || ((string) $order->period !== '' && (string) $order->expires_at !== '')))) {
             return $none($reason);
         }
         // A retired product can still move to the products it lists, but not to its own cycles.
@@ -192,14 +194,15 @@ final class Upgrades
         } catch (\ClientFence\SiteUnavailableException) {
             return $none('There is nothing to change this service to.');
         }
-        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site);
+        $from = self::catalog($di, (int) $order->product_id, false, (string) $order->currency, $site, $free);
         $rate = self::rate($db, (string) $order->currency);
         if ($from === null || $rate === null) {
             return $none($reason ?? 'This service cannot be changed here. Please contact us.');
         }
         // The client may change the configurable options alone (optionsQuote()): the options offered
         // now, for the service page's form (also for a product no longer on sale).
-        $offered = Options::forProduct($di, (int) $order->product_id, currency: (string) $order->currency, site: $site);
+        // CF-585: not for a free service (no cycle to price them for).
+        $offered = $free ? [] : Options::forProduct($di, (int) $order->product_id, currency: (string) $order->currency, site: $site);
         // ClientFence (CF-386): a hosting service keeps the server group (region) its website was placed in.
         if ($order->service_type === 'hosting') {
             $offered = array_values(array_filter($offered, static fn (array $option): bool => $option['code'] !== \Server_Manager_Enhance::SERVER_GROUP_OPTION));
@@ -207,7 +210,7 @@ final class Upgrades
         $paid = self::recurringTotal($di, $order, $now);
         $productRule = self::rule($di, self::SCOPE_PRODUCT, (int) $order->product_id);
         $orderRule = self::rule($di, self::SCOPE_ORDER, (int) $order->id);
-        $anchor = self::anchorFor($di, $order);
+        $anchor = $free ? null : self::anchorFor($di, $order);
         $quantity = max(1, (int) ($order->quantity ?? 1));
 
         $options = [];
@@ -268,7 +271,7 @@ final class Upgrades
                 }
                 $newTotal = round(($price + $target['price']) * $rate * $quantity, 2);
                 $sameCycle = isset($from['prices'][$period]) && $here !== null ? round(($from['prices'][$period] + $here['price']) * $rate * $quantity, 2) : null;
-                $quote = Proration::quote($paid, (string) $order->period, (string) $order->expires_at, $newTotal, $period, $now, $sameCycle, $anchor, Service::keepsRenewalDay($di), self::prorataDay($order));
+                $quote = $free ? self::freeQuote($newTotal, $period, $now) : Proration::quote($paid, (string) $order->period, (string) $order->expires_at, $newTotal, $period, $now, $sameCycle, $anchor, Service::keepsRenewalDay($di), self::prorataDay($order));
                 if (!self::allowedBy($settings, $productRule, $orderRule, $quote['kind'])) {
                     continue;
                 }
@@ -386,7 +389,8 @@ final class Upgrades
             'from_title' => mb_substr((string) $order->title, 0, 255),
             'from_period' => (string) $order->period,
             'from_price' => self::orderTotal($order),
-            'from_expires_at' => (string) $order->expires_at,
+            // CF-585: a free service has no due date; the column needs one (changedSince() does not compare it then).
+            'from_expires_at' => (string) $order->expires_at !== '' ? (string) $order->expires_at : $now,
             'to_product_id' => $productId,
             'to_title' => mb_substr((string) $chosen['title'], 0, 255),
             'to_period' => $chosen['period'],
@@ -668,7 +672,7 @@ final class Upgrades
                 $config['period'] = (string) $up['to_period'];
                 $config['title'] = (string) $up['to_title'];
                 $config = self::hostingConfig($order, $to, $config);
-                $fromProduct = self::catalog($di, (int) $up['from_product_id'], false);
+                $fromProduct = self::catalog($di, (int) $up['from_product_id'], false, free: true);
                 $order->product_id = (int) $up['to_product_id'];
                 if (!$optionsOnly) {
                     // The old name as the title has it: in the client's language (Product/Translations.php), else the default one.
@@ -690,6 +694,12 @@ final class Upgrades
                     $order->discount = min(round($discount, 2), round((float) $up['to_price'], 2));
                 }
                 $order->price = $newPrice;
+                // CF-585: a free service's first paid cycle starts when the change is paid (applied), not when it was asked.
+                if ((string) $up['from_period'] === '' && !$optionsOnly) {
+                    [$qty, $unit] = Proration::parsePeriod((string) $up['to_period']);
+                    $up['to_expires_at'] = Proration::shift(new \DateTimeImmutable($now), $qty, $unit, 1)->format('Y-m-d H:i:s');
+                    $db->update(self::TABLE, ['to_expires_at' => $up['to_expires_at']], ['id' => $id]);
+                }
                 $order->period = (string) $up['to_period'];
                 $order->expires_at = (string) $up['to_expires_at'];
                 $order->config = json_encode($config);
@@ -743,7 +753,7 @@ final class Upgrades
         try {
             $what = $optionsOnly
                 ? sprintf('%s of the options%s', ucfirst((string) $up['kind']), $optionsNote)
-                : sprintf('%s from %s (%s) to %s (%s)', ucfirst((string) $up['kind']), $up['from_title'], $up['from_period'], $up['to_title'], $up['to_period']) . $optionsNote;
+                : sprintf('%s from %s (%s) to %s (%s)', ucfirst((string) $up['kind']), $up['from_title'], $up['from_period'] ?: 'Free', $up['to_title'], $up['to_period']) . $optionsNote;
             $di['mod_service']('order')->saveStatusChange($order, $what . $renewalNote);
             $di['events_manager']->fire(['event' => 'onAfterOrderUpgrade', 'params' => ['id' => $orderId, 'upgrade_id' => $id, 'kind' => $up['kind'], 'from_product_id' => (int) $up['from_product_id'], 'to_product_id' => (int) $up['to_product_id']] + ($opt !== null ? ['options_changed' => $optionsNote !== ''] : [])]);
         } catch (\Throwable $e) {
@@ -882,7 +892,7 @@ final class Upgrades
         if (!in_array((string) $order->service_type, self::kinds($di), true)) {
             return __trans('This kind of service cannot be changed here.');
         }
-        if ((string) $order->period === '' || (string) $order->expires_at === '') {
+        if (((string) $order->period === '' || (string) $order->expires_at === '') && !self::isFree($di, $order)) {
             return __trans('Only services billed by period can be changed.');
         }
         // ClientFence core patch: a change cancels the gateway subscription that ends the service at the period end.
@@ -925,15 +935,36 @@ final class Upgrades
         return null;
     }
 
+    /** CF-585: a service on a Free product, so with no billing cycle (nor due date) and nothing paid. */
+    public static function isFree(\Pimple\Container $di, \Model_ClientOrder $order): bool
+    {
+        return (string) $order->period === ''
+            && self::db($di)->fetchOne('SELECT pp.type FROM product p JOIN product_payment pp ON pp.id = p.product_payment_id WHERE p.id = ?', [(int) $order->product_id]) === 'free';
+    }
+
+    /**
+     * CF-585: a move from a free service, as Proration::quote() words it: nothing to credit, a whole new cycle from now
+     * at the new price, always an upgrade.
+     *
+     * @return array{kind: string, same_cycle: bool, days_total: int, days_left: int, credit: float, charge: float, amount: float, period_start: string, expires_at: string, new_expires_at: string}
+     */
+    private static function freeQuote(float $newTotal, string $period, string $now): array
+    {
+        [$qty, $unit] = Proration::parsePeriod($period);
+
+        return ['kind' => Proration::UPGRADE, 'same_cycle' => false, 'days_total' => 0, 'days_left' => 0, 'credit' => 0.0, 'charge' => $newTotal, 'amount' => $newTotal,
+            'period_start' => '', 'expires_at' => '', 'new_expires_at' => Proration::shift(new \DateTimeImmutable($now), $qty, $unit, 1)->format('Y-m-d H:i:s')];
+    }
+
     /**
      * A product as the upgrade code needs it, or null when it is not recurring (or, with $onSale,
      * not on sale). With $currency, its prices are the default-currency equivalents of the fixed
      * prices it has in that currency (Product/CurrencyPrices.php); with $site (an order's:
-     * CurrencyPrices::orderSite()), the site's own prices first.
+     * CurrencyPrices::orderSite()), the site's own prices first. With $free, a Free product too, with no prices (CF-585).
      *
      * @return array{id: int, title: string, type: string, is_addon: bool, on_sale: bool, category_id: int|string|null, config: array<string, mixed>, upgrades: list<int>, upgrades_category: bool, prices: array<string, float>}|null
      */
-    public static function catalog(\Pimple\Container $di, int $productId, bool $onSale = true, ?string $currency = null, ?\ClientFence\Site $site = null): ?array
+    public static function catalog(\Pimple\Container $di, int $productId, bool $onSale = true, ?string $currency = null, ?\ClientFence\Site $site = null, bool $free = false): ?array
     {
         $db = self::db($di);
         $columns = [];
@@ -945,11 +976,11 @@ final class Upgrades
             . ' FROM product p JOIN product_payment pp ON pp.id = p.product_payment_id WHERE p.id = ?',
             [$productId]
         );
-        if ($row === false || ($onSale && $row['status'] !== 'enabled') || $row['payment_type'] !== 'recurrent' || !in_array((string) $row['type'], self::kinds($di), true)) {
+        if ($row === false || ($onSale && $row['status'] !== 'enabled') || ($row['payment_type'] !== 'recurrent' && !($free && $row['payment_type'] === 'free')) || !in_array((string) $row['type'], self::kinds($di), true)) {
             return null;
         }
         $prices = [];
-        foreach (self::PERIODS as $key => $period) {
+        foreach ($row['payment_type'] === 'recurrent' ? self::PERIODS : [] as $key => $period) {
             // FOSSBilling enables every cycle at 0 by default: a free cycle is never offered.
             if ((int) ($row[$key . '_enabled'] ?? 0) !== 1) {
                 continue;
@@ -1478,7 +1509,8 @@ final class Upgrades
         if ((string) $order['period'] !== (string) $up['from_period']) {
             return 'another billing cycle';
         }
-        if (substr((string) $order['expires_at'], 0, 10) !== substr((string) $up['from_expires_at'], 0, 10)) {
+        // CF-585: a change from a free service (no period) had no due date to compare.
+        if ((string) $up['from_period'] !== '' && substr((string) $order['expires_at'], 0, 10) !== substr((string) $up['from_expires_at'], 0, 10)) {
             return 'renewed or its expiry date was changed';
         }
 
@@ -2040,7 +2072,7 @@ final class Upgrades
     {
         $text = !empty($chosen['options_change'])
             ? sprintf('%s of order #%d: %s, options changed to %s', ucfirst((string) $chosen['kind']), (int) $order->id, $order->title, Options::summary($chosen['option_lines']) ?: 'none')
-            : sprintf('%s of order #%d: %s (%s) to %s (%s)', ucfirst((string) $chosen['kind']), (int) $order->id, $order->title, $order->period, $chosen['title'], $chosen['period']);
+            : sprintf('%s of order #%d: %s (%s) to %s (%s)', ucfirst((string) $chosen['kind']), (int) $order->id, $order->title, $order->period ?: 'Free', $chosen['title'], $chosen['period']);
         if ($chosen['credit'] > 0) {
             $text .= sprintf(', less %s %s unused (%d of %d days)', number_format((float) $chosen['credit'], 2, '.', ''), $order->currency, $chosen['days_left'], $chosen['days_total']);
         }

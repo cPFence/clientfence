@@ -79,6 +79,18 @@ test('a service offers its add-ons priced for its cycle or once, and only while 
         ->toThrow(ClientFence\InformationException::class, 'This add-on cannot be ordered for this service.');
 });
 
+test('a service on a Free product takes the add-ons priced once or free, not the recurring ones', function (): void {
+    // CF-585 (GitHub #159): no cycle or due date to bill a recurring add-on to.
+    $di = addonOrdersDi();
+    $di['em']->getConnection()->shouldReceive('fetchOne')->andReturn('free');
+    $order = addonOrdersService();
+    $order->period = null;
+    $order->expires_at = null;
+
+    expect(array_keys(AddonOrders::products($di, $order)))->toBe([4])
+        ->and(AddonOrders::offers($di, $order))->toMatchArray([['id' => 4, 'title' => 'Add-on 4', 'description' => '', 'period' => null, 'price' => 200.0, 'setup' => 0.0, 'now' => 200.0, 'due' => null, 'servers' => 0]]);
+});
+
 test('a service excludes an add-on with a switched-off service module', function (): void {
     $di = addonOrdersDi();
     $di['request_cache'] = new ArrayObject(['module_manifests' => ['serviceexample' => [], 'servicecustom' => []]]);

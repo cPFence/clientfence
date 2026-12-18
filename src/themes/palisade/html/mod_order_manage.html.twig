@@ -252,7 +252,8 @@
                     </div>
                     {% endif %}
                 {% endfor %}
-                <div class="card-footer small text-secondary">{{ 'Add-ons are charged to this service\'s due date, then renew with it.'|trans }}</div>
+                {# ClientFence (CF-585): a free service has no due date; its one-time add-ons do not renew with it. #}
+                {% if addon_offers|filter(o => o.due)|length > 0 %}<div class="card-footer small text-secondary">{{ 'Add-ons are charged to this service\'s due date, then renew with it.'|trans }}</div>{% endif %}
             </div>
             {% endif %}
         </div>
@@ -389,8 +390,9 @@
                         </div>
                         <form action="" method="post" id="upgrade-form">
                             <div class="modal-body">
-                                <p class="mb-1"><strong>{{ 'Current'|trans }}:</strong> {{ cur.title }}, {{ cur.price|format_currency(cur.currency) }} {{ cur.period|period_title|lower }}</p>
-                                <p class="text-secondary small mb-3">{{ 'Your current period ends on %date%; %left% of its %total% days are unused. Their value is credited against the new price.'|trans({ '%date%': first.expires_at|format_date, '%left%': first.days_left, '%total%': first.days_total }) }}</p>
+                                {# ClientFence core patch (CF-585): a service on a Free product has no cycle or period to credit. #}
+                                <p class="{{ first.days_total > 0 ? 'mb-1' : 'mb-3' }}"><strong>{{ 'Current'|trans }}:</strong> {{ cur.title }}, {{ cur.price|format_currency(cur.currency) }}{% if cur.period %} {{ cur.period|period_title|lower }}{% endif %}</p>
+                                {% if first.days_total > 0 %}<p class="text-secondary small mb-3">{{ 'Your current period ends on %date%; %left% of its %total% days are unused. Their value is credited against the new price.'|trans({ '%date%': first.expires_at|format_date, '%left%': first.days_left, '%total%': first.days_total }) }}</p>{% endif %}
                                 <input type="hidden" name="id" value="{{ order.id }}">
                                 {# Why a plan is not offered, e.g. too many IP addresses for it (IpSeats, CF-56). #}
                                 {% if upgrade.reason %}<div class="alert alert-info small">{{ upgrade.reason }}</div>{% endif %}
@@ -407,6 +409,8 @@
                                                 {{ opt.price|format_currency(cur.currency) }} {{ opt.period|period_title|lower }}.
                                                 {% if opt.same_cycle %}
                                                     {{ 'Your renewal date stays %date%: %charge% for the %left% days left, less %credit% unused.'|trans({ '%date%': opt.new_expires_at|format_date, '%charge%': opt.charge|format_currency(cur.currency), '%left%': opt.days_left, '%credit%': opt.credit|format_currency(cur.currency) }) }}
+                                                {% elseif opt.days_total == 0 %}
+                                                    {{ 'A new period starts today and renews on %date%: %charge%.'|trans({ '%date%': opt.new_expires_at|format_date, '%charge%': opt.charge|format_currency(cur.currency) }) }}
                                                 {% else %}
                                                     {{ 'A new period starts today and renews on %date%: %charge%, less %credit% unused.'|trans({ '%date%': opt.new_expires_at|format_date, '%charge%': opt.charge|format_currency(cur.currency), '%credit%': opt.credit|format_currency(cur.currency) }) }}
                                                 {% endif %}

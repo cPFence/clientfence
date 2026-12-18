@@ -408,6 +408,52 @@ test('a monthly Starter lists its yearly cycle and the listed products, each pri
         ->and($options['options'][0])->toMatchArray(['title' => 'Starter', 'same_product' => true, 'same_cycle' => false, 'days_left' => 16, 'days_total' => 31]);
 });
 
+/** CF-585 (GitHub #159): order 30 on Free product 30, which lists Pro (2), Starter+ (8), Free 2 (31) and Retired (4). */
+function upgradesFreeDb(): Connection
+{
+    $db = upgradesDb();
+    foreach ([30 => 'Free', 31 => 'Free 2'] as $id => $title) {
+        // A leftover monthly price from when it was recurring is no price of a Free product.
+        $db->insert('product_payment', ['id' => $id, 'type' => 'free', 'm_price' => 3, 'm_enabled' => 1]);
+        $db->insert('product', ['id' => $id, 'title' => $title, 'type' => 'custom', 'status' => 'enabled', 'config' => '{}', 'upgrades' => $id === 30 ? json_encode(['2', '8', '31', '4']) : null, 'product_payment_id' => $id]);
+    }
+    $db->insert('client_order', ['id' => 30, 'client_id' => 5, 'product_id' => 30, 'service_id' => 130, 'service_type' => 'custom', 'title' => 'Free', 'status' => 'active', 'period' => null, 'price' => 0, 'quantity' => 1, 'currency' => 'USD', 'expires_at' => null, 'config' => '{}']);
+
+    return $db;
+}
+
+test('a free service moves up to the paid plans it lists at their full price, never down or to another free plan', function (): void {
+    $di = upgradesContainer(upgradesFreeDb());
+
+    // Nothing paid, so nothing credited: a whole new cycle from today.
+    expect(upgradesOptionTable($di, 30))->toBe([
+        '8/1M' => ['upgrade', 0.0, 5.0, 5.0, '2026-11-16 09:00:00'],
+        '2/1Y' => ['upgrade', 0.0, 300.0, 300.0, '2027-10-16 09:00:00'],
+        '2/1M' => ['upgrade', 0.0, 45.0, 45.0, '2026-11-16 09:00:00'],
+    ]);
+    expect(Upgrades::options($di, upgradesOrder($di, 30), UPGRADES_NOW))->toMatchArray(['available' => true, 'options_change' => false])
+        // With upgrades off there is nothing (no downgrade from free).
+        ->and(Upgrades::options(upgradesContainer(upgradesFreeDb(), ['upgrades_enabled' => '0']), upgradesOrder($di, 30), UPGRADES_NOW)['available'])->toBeFalse();
+});
+
+test('a paid change from a free service is invoiced in full, then gives it the plan, cycle, price and due date', function (): void {
+    $db = upgradesFreeDb();
+    $di = upgradesContainer($db);
+
+    $result = Upgrades::request($di, upgradesOrder($di, 30), 2, '1M', UPGRADES_NOW);
+    expect($result)->toMatchArray(['status' => 'pending', 'amount' => 45.0])
+        ->and($db->fetchOne('SELECT title FROM invoice_item WHERE invoice_id < 9000'))->toBe('Upgrade of order #30: Free (Free) to Pro (1M)');
+
+    // Paid four days later: the paid cycle starts on the payment day.
+    upgradesPay($db, $result['id']);
+    Upgrades::onPaid($di, $result['id'], '2026-10-20 09:00:00');
+    expect($db->fetchAssociative('SELECT product_id, title, price, period, expires_at FROM client_order WHERE id = 30'))
+        ->toBe(['product_id' => 2, 'title' => 'Pro', 'price' => 45.0, 'period' => '1M', 'expires_at' => '2026-11-20 09:00:00'])
+        ->and($db->fetchOne('SELECT status FROM ' . Upgrades::TABLE))->toBe('applied')
+        ->and($db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
+        ->and($di['status_notes']->getArrayCopy())->toBe([[30, 'Upgrade from Free (Free) to Pro (1M)']]);
+});
+
 test('a sold-out target is omitted and a product change to it is refused', function (): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);

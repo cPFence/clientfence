@@ -17,15 +17,16 @@ final class AddonOrders
     /**
      * The add-ons the service can take now, by product id: its product's add-ons that are on sale, priced once or free,
      * or priced for the service's billing cycle. None when the service is not active, is itself an add-on, or has no
-     * future due date.
+     * future due date; a service on a Free product (no cycle or due date) takes those priced once or free only (CF-585).
      *
      * @return array<int, Product>
      */
     public static function products(\Pimple\Container $di, \Model_ClientOrder $order): array
     {
         $products = $di['mod_service']('product');
-        if ($order->status !== Entity\Order::STATUS_ACTIVE || (string) $order->period === '' || (string) $order->expires_at === ''
-            || Proration::daysLeft((string) $order->expires_at, date('Y-m-d H:i:s')) < 1) {
+        $free = Upgrades::isFree($di, $order);
+        if ($order->status !== Entity\Order::STATUS_ACTIVE || (!$free && ((string) $order->period === '' || (string) $order->expires_at === ''
+            || Proration::daysLeft((string) $order->expires_at, date('Y-m-d H:i:s')) < 1))) {
             return [];
         }
         try {
@@ -43,7 +44,7 @@ final class AddonOrders
                 || !\ClientFence\Site::shows($di, 'product_category', $addon->getProductCategoryId())) {
                 continue;
             }
-            if (!$products->isRecurrentProductPricing($addon) || $products->isProductPeriodEnabled($addon, (string) $order->period)) {
+            if (!$products->isRecurrentProductPricing($addon) || (!$free && $products->isProductPeriodEnabled($addon, (string) $order->period))) {
                 $offered[(int) $addon->getId()] = $addon;
             }
         }
@@ -71,7 +72,6 @@ final class AddonOrders
             $recurring = ($pricing['type'] ?? '') === 'recurrent';
             $row = $recurring ? ($pricing['recurrent'][(string) $order->period] ?? []) : ($pricing['once'] ?? []);
             $price = ($pricing['type'] ?? '') === 'free' ? 0.0 : (float) ($row['price'] ?? 0) * $rate;
-            $factor ??= self::factor($di, $order);
             $list[] = [
                 'id' => $id,
                 'title' => (string) ($view['title'] ?? ''),
@@ -79,7 +79,8 @@ final class AddonOrders
                 'period' => $recurring ? (string) $order->period : null,
                 'price' => round($price, 2),
                 'setup' => ($pricing['type'] ?? '') === 'free' ? 0.0 : round((float) ($row['setup'] ?? 0) * $rate, 2),
-                'now' => round($recurring ? $price * $factor : $price, 2),
+                // Only a recurring add-on has a part of a period to charge (none for a free service, CF-585).
+                'now' => round($recurring ? $price * ($factor ??= self::factor($di, $order)) : $price, 2),
                 'due' => $recurring ? substr((string) $order->expires_at, 0, 10) : null,
                 // CF-567: the IP addresses it adds to this licence or API key, which the order asks for (none for any other service).
                 'servers' => in_array((string) $order->service_type, [\ClientFence\Mod\Product\Service::LICENSE, \ClientFence\Mod\Product\Service::APIKEY], true) ? max(0, (int) ($view['config'][\ClientFence\IpSeats::ADDON_SEATS] ?? 0)) : 0,
