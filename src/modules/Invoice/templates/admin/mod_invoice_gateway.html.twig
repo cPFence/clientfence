@@ -43,8 +43,9 @@
         {# ClientFence core patch: why the gateway is unavailable (its adapter is missing). #}
         {% if gateway.unavailable is defined %}<div class="alert alert-danger">{{ gateway.unavailable }}</div>{% endif %}
         {% if gateway.description %}
-            <div class="alert alert-info mb-0">
-                {{ gateway.description|raw }}
+            <div class="alert alert-info cf-gw-desc mb-0">
+                {# ClientFence core patch: the gateway description is Markdown unless it holds HTML, so its guide link shows as a link. #}
+                {{ '<' in gateway.description ? gateway.description|raw : gateway.description|markdown_to_html }}
             </div>
         {% endif %}
 
