@@ -643,7 +643,7 @@ class ServicePayGateway implements InjectionAwareInterface
 
     /**
      * ClientFence core patch (CF-464): the URL of a gateway's icon: the one staff uploaded (iconFile()), else its built-in one
-     * (DEFAULT_ICONS, by adapter code), else null (the themes show its letter mark).
+     * (DEFAULT_ICONS, by adapter code), else the module's own icon, else null (the themes show its letter mark).
      */
     public static function icon(\Pimple\Container $di, \Model_PayGateway $gateway): ?string
     {
@@ -653,7 +653,18 @@ class ServicePayGateway implements InjectionAwareInterface
             // A new upload keeps the same name: its time makes browsers and proxies fetch it again.
             return $base . $custom . '?v=' . (int) filemtime(Path::join(PATH_ROOT, $custom));
         }
-        $default = self::DEFAULT_ICONS[(string) $gateway->gateway] ?? null;
+        $code = (string) $gateway->gateway;
+        $default = self::DEFAULT_ICONS[$code] ?? null;
+        // ClientFence core patch: the icon shipped by the gateway module.
+        if ($default === null && ($file = $di['mod_service']('extension')->getModuleAdapterFiles('Payment/Adapter')[$code] ?? null)) {
+            $module = basename(dirname($file, 3));
+            foreach (['svg', 'png'] as $extension) {
+                $asset = $code . '.' . $extension;
+                if ((new Filesystem())->exists(Path::join(PATH_MODS, $module, 'assets', $asset))) {
+                    return $base . 'modules/' . $module . '/assets/' . $asset;
+                }
+            }
+        }
 
         return $default !== null && (new Filesystem())->exists(Path::join(PATH_ROOT, 'public', 'gateways', $default)) ? $base . 'public/gateways/' . $default : null;
     }

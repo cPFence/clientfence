@@ -73,6 +73,39 @@ test('a gateway icon is the uploaded one, else the built-in one of its code, els
     'gateway without one' => ['SomeModuleGateway', false, null],
 ]);
 
+test('a gateway uses the icon shipped by its module when present', function (): void {
+    $gateway = gatewayIconModel('ZzIconPay');
+    $module = PATH_MODS . '/Zzgatewayicontest';
+    $dir = $module . '/Payment/Adapter';
+    $adapter = $dir . '/ZzIconPay.php';
+    $assets = $module . '/assets';
+    $icon = $assets . '/ZzIconPay.svg';
+    mkdir($dir, 0o755, true);
+    touch($adapter);
+    mkdir($assets, 0o755);
+
+    try {
+        file_put_contents($icon, '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+        $extension->shouldReceive('getModuleAdapterFiles')->with('Payment/Adapter')->andReturn(['ZzIconPay' => $adapter]);
+        $di = container();
+        $di['mod_service'] = $di->protect(fn (): object => $extension);
+
+        expect(ServicePayGateway::icon($di, $gateway))->toBe(SYSTEM_URL . 'modules/Zzgatewayicontest/assets/ZzIconPay.svg');
+        unlink($icon);
+        expect(ServicePayGateway::icon($di, $gateway))->toBeNull();
+    } finally {
+        if (is_file($icon)) {
+            unlink($icon);
+        }
+        unlink($adapter);
+        rmdir($assets);
+        rmdir($dir);
+        rmdir(dirname($dir));
+        rmdir($module);
+    }
+});
+
 test('every built-in gateway icon is shipped', function (): void {
     foreach (array_unique(ServicePayGateway::DEFAULT_ICONS) as $file) {
         expect(is_file(PATH_ROOT . '/public/gateways/' . $file))->toBeTrue($file);

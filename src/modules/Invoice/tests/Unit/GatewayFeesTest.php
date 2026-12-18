@@ -76,6 +76,12 @@ function feeWorld(string $status = 'unpaid', bool $deposit = false): object
                 return ['USD' => 1.0, 'AUD' => 1 / 1.5][$code];
             }
         },
+        $module === 'extension' => new class {
+            public function getModuleAdapterFiles(string $dir): array
+            {
+                return [];
+            }
+        },
         $sub === 'InvoiceItem' => $items,
         default => $invoices,
     });
