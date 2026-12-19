@@ -187,7 +187,8 @@ final class ApiLog
      * B11: what a gateway notice keeps of the server array (Invoice\ServiceTransaction::create()): the request headers
      * and basic request fields, never the server's environment values. Secret headers (Authorization, Cookie) are
      * hidden, but signature headers stay: the adapters check them again when staff process the notice again
-     * (Stripe-Signature, GoCardless Webhook-Signature, PayPal-Transmission-Sig).
+     * (Stripe-Signature, GoCardless Webhook-Signature, PayPal-Transmission-Sig, PagBank's X-Authenticity-Token: a checksum
+     * of the body, not a secret).
      */
     public static function noticeServer(mixed $server): ?array
     {
@@ -198,7 +199,7 @@ final class ApiLog
         foreach ($server as $name => $value) {
             $name = (string) $name;
             if (in_array($name, self::NOTICE_FIELDS, true) || str_starts_with($name, 'HTTP_')) {
-                $kept[$name] = str_contains($name, 'SIG') || !self::secret($name) ? $value : self::HIDDEN;
+                $kept[$name] = str_contains($name, 'SIG') || $name === 'HTTP_X_AUTHENTICITY_TOKEN' || !self::secret($name) ? $value : self::HIDDEN;
             }
         }
 
