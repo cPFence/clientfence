@@ -167,7 +167,7 @@ test('as root it refuses before anything else, --check too', function (bool $che
 
 test('console.php refuses every command as root on an install owned by another user, before it loads the site', function (): void {
     $source = (string) file_get_contents(PATH_ROOT . '/console.php');
-    expect(strpos($source, "if (function_exists('posix_geteuid') && posix_geteuid() === 0 && (\$siteOwner !== 0 || in_array('system:update', \$_SERVER['argv'] ?? [], true))) {"))
+    expect(strpos($source, "if (function_exists('posix_geteuid') && posix_geteuid() === 0 && (\$siteOwner !== 0 || in_array('system:update', \$_SERVER['argv'] ?? [], true) || in_array('pro:update', \$_SERVER['argv'] ?? [], true))) {"))
         ->toBeInt()->toBeLessThan(strpos($source, "require_once __DIR__ . DIRECTORY_SEPARATOR . 'load.php';"));
 });
 
