@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.70-beta.2 (2026-12-19)
+
+Take payments with 9 more payment gateways in ClientFence Pro, and share store links that open in a chosen currency and language. [Store guide](https://clientfence.com/docs/products-and-orders/store-and-order-form/#link-to-a-product-with-a-cycle-currency-language-or-promo-code)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.26 is available. It needs ClientFence 1.0.70-beta.2 or later. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Payment Gateways.** Take invoice and order payments with Razorpay, Cashfree, Authorize.net, 2Checkout, Braintree, Square, Paystack, PayFast and PagBank. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/) ([#81](https://github.com/cPFence/clientfence/issues/81))
+
+### Added in the free version
+
+- **Store links.** Product, category and store links can open in an offered currency and an enabled language with `?currency=` and `?language=`. Signed-in clients keep their account currency. A product's **Links** tab builds a link with the billing cycle, currency, language and promo code.
+
+### Changed
+
+- **Domain search.** The client area's domain search form matches the client theme, with pinned extensions under **Popular extensions**. ([#164](https://github.com/cPFence/clientfence/issues/164))
+- **Payment gateway modules.** Gateways added by modules can show their own icon, opt in to payment notices at `/ipn/<id>`, take notices without an invoice ID and send their own reply, and have pending payments checked by cron.
+
+### Fixed
+
+- **Openprovider prices.** Prices of TLDs with a multi-year minimum term, such as .ai, are spread over that term. New TLDs start at that minimum term, and applying prices raises a lower one. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Payment returns.** Clients stay signed in when a payment provider posts them back to their invoice.
+- **Gateway descriptions.** The guide link at the end of the PayU and CCAvenue descriptions shows as a link on the admin gateway page.
+
+### Check after updating
+
+- **Openprovider prices.** Fetch the Openprovider price list, review and apply the prices of TLDs with a multi-year minimum term, then check their selling prices and registration periods.
+
 ## 1.0.70-beta.1 (2026-12-18)
 
 ### Fixed
