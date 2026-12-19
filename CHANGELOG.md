@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.70-beta.3 (2026-12-20)
+
+Take payments with 7 more payment gateways in ClientFence Pro, and keep a brand's own name on its pages. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.27 is available. It needs ClientFence 1.0.70-beta.2 or later. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Payment Gateways.** Take invoice and order payments with Paymob, Flutterwave, CoinGate, iyzico, Revolut, SSLCommerz and bKash. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
+- **Multi-Brand.** With ClientFence 1.0.70-beta.3, page titles and the logo text show the brand's name on each brand's site. [Multi-Brand guide](https://clientfence.com/docs/pro/multi-brand/) ([#161](https://github.com/cPFence/clientfence/issues/161))
+
+### Added in the free version
+
+- **Pro from the command line.** `php console.php pro:update` installs or updates the ClientFence Pro modules, as **Update modules** on the Pro page does. [Console commands](https://clientfence.com/docs/maintenance/console-commands/#proupdate)
+
+### Changed
+
+- **Registrar modules.** Registrars added by modules can be used by the WHMCS importer.
+
+### Fixed
+
+- **Error pages.** When the client area hides "Powered by ClientFence", the error page a visitor sees hides it too. ([#160](https://github.com/cPFence/clientfence/issues/160))
+- **Payment page.** When a payment method cannot start a payment, the client sees a short message on the payment page instead of an error page. Staff find the reason in the log.
+- **Updates from the command line.** From this version on, `system:update` finishes later updates on servers whose command-line PHP reads no php.ini, such as Enhance.
+
 ## 1.0.70-beta.2 (2026-12-19)
 
 Take payments with 9 more payment gateways in ClientFence Pro, and share store links that open in a chosen currency and language. [Store guide](https://clientfence.com/docs/products-and-orders/store-and-order-form/#link-to-a-product-with-a-cycle-currency-language-or-promo-code)
