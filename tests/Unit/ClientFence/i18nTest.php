@@ -14,6 +14,7 @@ use ClientFence\Config;
 use ClientFence\Http\CookieNames;
 use ClientFence\Http\CookieQueue;
 use ClientFence\i18n;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -202,6 +203,21 @@ test('getActiveLocale returns the namespaced locale cookie when it matches an en
 
     expect(i18n::getActiveLocale($request, false))->toBe('en_US');
 });
+
+test('getActiveLocale gives an enabled link language precedence over the locale cookie', function (string $language, string $expected): void {
+    $request = Request::create('/?language=' . $language, cookies: [CookieNames::LOCALE => 'en_US']);
+    $cookies = new CookieQueue();
+
+    expect(i18n::getActiveLocale($request, false, $cookies))->toBe($expected);
+
+    $response = new Response();
+    $cookies->applyToResponse($response);
+    $queued = array_map(fn (Cookie $cookie): array => [$cookie->getName(), $cookie->getValue(), $cookie->getPath()], $response->headers->getCookies());
+    expect($queued)->toBe($expected === 'en_US' ? [] : [[CookieNames::LOCALE, $expected, '/']]);
+})->with([
+    'enabled language' => ['de_DE', 'de_DE'],
+    'unknown language' => ['xx_XX', 'en_US'],
+]);
 
 test('getActiveLocale ignores an invalid locale cookie and falls back to config default', function (): void {
     $request = Request::create('/');

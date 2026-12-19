@@ -13630,5 +13630,21 @@
     {
         "file": "modules/Invoice/ServicePayGateway.php",
         "done": "ClientFence core patch: adapters can opt in to a path-based notice URL."
+    },
+    {
+        "file": "modules/Order/Controller/Client.php",
+        "done": "ClientFence core patch: avoid redundant cart writes from order links and give account currency precedence."
+    },
+    {
+        "file": "library/ClientFence/i18n.php",
+        "done": "ClientFence core patch: an enabled language from a link takes precedence over the locale cookie."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch (CF-607): a link builder for the order page's period, currency, language and promo values; nothing is saved."
+    },
+    {
+        "file": "themes/admin_default/assets/clientfence.ts",
+        "done": "ClientFence core patch (CF-607): the admin language button reloads without a link's ?language=."
     }
 ]

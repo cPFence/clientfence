@@ -168,7 +168,14 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         document.cookie = `${name}=${encodeURIComponent(button.dataset.bfLocale)}; path=/; max-age=31536000; SameSite=Lax`;
       }
-      window.location.reload();
+      // ClientFence core patch (CF-607): the admin language button reloads without a link's ?language=.
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('language')) {
+        url.searchParams.delete('language');
+        window.location.replace(url);
+      } else {
+        window.location.reload();
+      }
     });
   });
 

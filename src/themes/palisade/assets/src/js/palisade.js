@@ -100,6 +100,15 @@ function initMenuCollapse() {
   show();
 }
 
+// Reloads after a currency or language choice without the link's own ?currency= or ?language=,
+// which would otherwise win over that choice again.
+function reloadWithout(name) {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(name)) return window.location.reload();
+  url.searchParams.delete(name);
+  window.location.replace(url);
+}
+
 /**
  * Language switch. English is the default; picking a language stores it in
  * FOSSBilling's locale cookie for a year, so the choice is kept next time, and
@@ -113,9 +122,9 @@ function initLanguageSwitch() {
       ClientFence.cookieCreate(cookie, el.dataset.locale, 365);
       // A signed-in owner's emails use the account's language (as in WHMCS); reload whatever the answer.
       if (el.dataset.save) {
-        ClientFence.api.client.post('profile/update', { lang: el.dataset.locale }, () => window.location.reload(), () => window.location.reload());
+        ClientFence.api.client.post('profile/update', { lang: el.dataset.locale }, () => reloadWithout('language'), () => reloadWithout('language'));
       } else {
-        window.location.reload();
+        reloadWithout('language');
       }
     });
   });
@@ -584,7 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('select.currency_selector').forEach((select) => {
     select.addEventListener('change', () => {
       ClientFence.api.guest.post('cart/set_currency', { currency: select.value },
-        () => location.reload(),
+        () => reloadWithout('currency'),
         (error) => ClientFence.message(errorText(error), 'error'));
     });
   });

@@ -38,12 +38,15 @@ class Client implements \ClientFence\InjectionAwareInterface
 
     public function get_products(\ClientFence\App $app): string
     {
+        $this->applyLinkCurrency();
+
         return $app->render('mod_order_index');
     }
 
     public function get_category(\ClientFence\App $app, string $slug): string
     {
         $this->di['api_guest']->product_category_get(['slug' => $slug]);
+        $this->applyLinkCurrency();
 
         return $app->render('mod_order_index', ['category_slug' => $slug]);
     }
@@ -52,6 +55,9 @@ class Client implements \ClientFence\InjectionAwareInterface
     {
         $api = $this->di['api_guest'];
         $product = $api->product_get(['slug' => $slug]);
+        if ($this->applyLinkCurrency()) {
+            $product = $api->product_get(['slug' => $slug]);
+        }
         $tpl = 'mod_service' . $product['type'] . '_order';
         if ($api->system_template_exists(['file' => $tpl . '.html.twig'])) {
             return $app->render($tpl, ['product' => $product]);
@@ -64,12 +70,42 @@ class Client implements \ClientFence\InjectionAwareInterface
     {
         $api = $this->di['api_guest'];
         $product = $api->product_get(['id' => $id]);
+        if ($this->applyLinkCurrency()) {
+            $product = $api->product_get(['id' => $id]);
+        }
         $tpl = 'mod_service' . $product['type'] . '_order';
         if ($api->system_template_exists(['file' => $tpl . '.html.twig'])) {
             return $app->render($tpl, ['product' => $product]);
         }
 
         return $app->render('mod_order_product', ['product' => $product]);
+    }
+
+    // ClientFence core patch: avoid redundant cart writes from order links and give account currency precedence.
+    private function applyLinkCurrency(): bool
+    {
+        $currency = $this->di['request']->query->all()['currency'] ?? null;
+        if (!is_string($currency)) {
+            return false;
+        }
+
+        $session = $this->di['session'];
+        $clientId = (int) $session->get('client_id');
+        $currencies = $this->di['mod_service']('currency')->getCurrencyRepository();
+        if ($clientId > 0 && $currencies->getClientCurrencyCode($clientId) !== null) {
+            return false;
+        }
+        $cart = $this->di['mod_service']('cart')->getCartRepository()->findBySessionId($session->getId());
+        $currencyId = $currencies->findOneByCode($currency)?->getId();
+        if ($currencyId !== null && $cart?->getCurrencyId() === $currencyId) {
+            return false;
+        }
+
+        try {
+            return $this->di['api_guest']->cart_set_currency(['currency' => $currency]);
+        } catch (\ClientFence\InformationException) {
+            return false;
+        }
     }
 
     public function get_orders(\ClientFence\App $app): string

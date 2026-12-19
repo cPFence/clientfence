@@ -27,12 +27,13 @@
 {# ClientFence core patch: the default currency without the Currency right (product staff price products, as in WHMCS). #}
 {% set cur = product.type == 'domain' ? '' : guest.currency_get.code %}
 {% set prices = [] %}
+{% set period_labels = { '1W': 'Weekly', '1M': 'Monthly', '3M': 'Every 3 Months', '6M': 'Every 6 Months', '1Y': 'Every Year', '2Y': 'Every 2 Years', '3Y': 'Every 3 Years' } %}
 {# Domain products are priced per TLD, not here. #}
 {% if product.type == 'domain' %}
 {% elseif product.pricing.type == 'once' %}
     {% set prices = [{ label: 'One Time'|trans, price: product.pricing.once.price, setup: product.pricing.once.setup }] %}
 {% elseif product.pricing.type == 'recurrent' %}
-    {% for period, label in { '1W': 'Weekly', '1M': 'Monthly', '3M': 'Every 3 Months', '6M': 'Every 6 Months', '1Y': 'Every Year', '2Y': 'Every 2 Years', '3Y': 'Every 3 Years' } %}
+    {% for period, label in period_labels %}
         {% if product.pricing.recurrent[period].enabled|default(false) %}
             {% set prices = prices|merge([{ label: label|trans, price: product.pricing.recurrent[period].price, setup: product.pricing.recurrent[period].setup }]) %}
         {% endif %}
@@ -499,11 +500,59 @@
                         <div class="row g-3">
                             <div class="col-12">
                                 <label class="form-label">{{ 'Order Page (via ID)'|trans }}</label>
-                                <input class="form-control" type="text" value='{{ "order/#{product.id}"|url(area: 'client') }}' readonly>
+                                <input class="form-control" type="text" value="{{ ("order/#{product.id}"|url(area: 'client'))|e('html_attr') }}" readonly>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">{{ 'Order Page (via Link)'|trans }}</label>
-                                <input class="form-control" type="text" value='{{ "order/#{product.slug}"|url(area: 'client') }}' readonly>
+                                <input class="form-control" type="text" value="{{ ("order/#{product.slug}"|url(area: 'client'))|e('html_attr') }}" readonly>
+                            </div>
+                        </div>
+                        {# ClientFence core patch (CF-607): a link builder for the order page's period, currency, language and promo values; nothing is saved. #}
+                        {% set link_cycles = product.pricing.type|default('') == 'recurrent' ? period_labels|filter((label, code) => product.pricing.recurrent[code].enabled|default(false)) : {} %}
+                        {% set link_currencies = guest.currency_get_pairs %}
+                        {% set link_languages = guest.extension_languages(true) %}
+                        <div class="border-top mt-3 pt-3" id="cf-link-builder">
+                            <h4 class="mb-1">{{ 'Build a link'|trans }}</h4>
+                            <p class="text-secondary mb-3">{{ 'Choose what the order page opens with, then copy the link. Nothing is saved.'|trans }}</p>
+                            <div class="row g-3">
+                                {% if link_cycles %}
+                                <div class="col-sm-6 col-lg">
+                                    <label class="form-label" for="cf-link-period">{{ 'Billing cycle'|trans }}</label>
+                                    <select class="form-select" id="cf-link-period" name="period">
+                                        <option value="">{{ 'Any'|trans }}</option>
+                                        {% for code, label in link_cycles %}<option value="{{ code }}">{{ label|trans }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                {% endif %}
+                                {% if link_currencies|length > 1 %}
+                                <div class="col-sm-6 col-lg">
+                                    <label class="form-label" for="cf-link-currency">{{ 'Currency'|trans }}</label>
+                                    <select class="form-select" id="cf-link-currency" name="currency">
+                                        <option value="">{{ 'Default'|trans }}</option>
+                                        {% for code, name in link_currencies %}<option value="{{ code }}">{{ code }} ({{ name }})</option>{% endfor %}
+                                    </select>
+                                </div>
+                                {% endif %}
+                                {% if link_languages|length > 1 %}
+                                <div class="col-sm-6 col-lg">
+                                    <label class="form-label" for="cf-link-language">{{ 'Language'|trans }}</label>
+                                    <select class="form-select" id="cf-link-language" name="language">
+                                        <option value="">{{ 'Default'|trans }}</option>
+                                        {% for lang in link_languages %}<option value="{{ lang.locale }}">{{ lang.title }}</option>{% endfor %}
+                                    </select>
+                                </div>
+                                {% endif %}
+                                <div class="col-sm-6 col-lg">
+                                    <label class="form-label" for="cf-link-promo">{{ 'Promo code'|trans }}</label>
+                                    <input class="form-control" type="text" id="cf-link-promo" name="promo" dir="ltr" placeholder="{{ 'Optional'|trans }}">
+                                </div>
+                            </div>
+                            <label class="form-label mt-3" for="cf-link-url">{{ 'Link'|trans }}</label>
+                            <div class="input-group">
+                                <input class="form-control" type="text" id="cf-link-url" dir="ltr" value="{{ ("order/#{product.slug}"|url(area: 'client'))|e('html_attr') }}" readonly>
+                                <button class="btn clipboard-copy" type="button" data-clipboard-target="#cf-link-url" title="{{ 'Copy'|trans }}">
+                                    <svg class="icon"><use href="#copy" /></svg>{{ 'Copy'|trans }}
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -511,7 +560,7 @@
 
                 {% block section_footer %}
                     <div class="d-flex justify-content-end">
-                        <a href='{{ "order/#{product.slug}"|url(area: 'client') }}' class="btn btn-primary" target="_blank">
+                        <a href="{{ ("order/#{product.slug}"|url(area: 'client'))|e('html_attr') }}" class="btn btn-primary" target="_blank">
                             <svg class="icon" width="24" height="24">
                                 <use href="#search" />
                             </svg>
@@ -531,6 +580,21 @@
 
 {% block js %}
 <script nonce="{{ csp_nonce }}">
+    // ClientFence (CF-607): the Links tab's builder adds each chosen value to the order link as the order page reads it.
+    (() => {
+        const builder = document.getElementById('cf-link-builder');
+        const out = document.getElementById('cf-link-url');
+        const base = out.value;
+        builder.addEventListener('input', () => {
+            const url = new URL(base, location.href);
+            builder.querySelectorAll('select[name], input[name]').forEach((field) => {
+                if (field.value.trim()) {
+                    url.searchParams.set(field.name, field.value.trim());
+                }
+            });
+            out.value = url.href;
+        });
+    })();
     document.addEventListener('DOMContentLoaded', function() {
         if (document.querySelector("[name='form_id']")) {
             const formId = document.querySelector("[name='form_id']").value;

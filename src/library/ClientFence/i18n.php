@@ -44,6 +44,7 @@ class i18n
     {
         $locale = null;
 
+        $requestedLocale = $request->query->all()['language'] ?? null;
         $cookieLocale = $request->cookies->get(CookieNames::LOCALE);
         $legacyCookieLocale = $request->cookies->get(CookieNames::LEGACY_LOCALE);
         $cookieBBLANG = $request->cookies->get(CookieNames::LEGACY_BOX_LOCALE);
@@ -52,7 +53,11 @@ class i18n
          * If the locale cookie is set and it's one of the enabled locales, use that.
          * Otherwise, fallback to auto-detection when enable.
          */
-        if (!empty($cookieLocale) && in_array($cookieLocale, self::getLocales())) {
+        // ClientFence core patch: an enabled language from a link takes precedence over the locale cookie.
+        if (is_string($requestedLocale) && in_array($requestedLocale, self::getLocales(), true)) {
+            $locale = $requestedLocale;
+            $cookies?->queue(CookieNames::LOCALE, $locale, strtotime('+1 month'), '/');
+        } elseif (!empty($cookieLocale) && in_array($cookieLocale, self::getLocales())) {
             $locale = $cookieLocale;
         } elseif (!empty($legacyCookieLocale) && in_array($legacyCookieLocale, self::getLocales())) {
             $locale = $legacyCookieLocale;
