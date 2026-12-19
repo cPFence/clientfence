@@ -13622,5 +13622,13 @@
     {
         "file": "modules/Support/templates/client/mod_support_ticket.html.twig",
         "done": "ClientFence core patch (CF-579): a held reply asks first;"
+    },
+    {
+        "file": "index.php",
+        "done": "ClientFence core patch: hand path-based payment notices to ipn.php before starting a session."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch: adapters can opt in to a path-based notice URL."
     }
 ]

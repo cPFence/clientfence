@@ -22,6 +22,15 @@ $timeCollector = null;
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
 
+// ClientFence core patch: hand path-based payment notices to ipn.php before starting a session.
+if (preg_match('~^/ipn/([1-9][0-9]*)$~D', RequestFactory::getRoutePath($request), $matches) === 1) {
+    $request->query->set('gateway_id', $matches[1]);
+    $request->query->remove('_url');
+
+    require __DIR__ . DIRECTORY_SEPARATOR . 'ipn.php';
+    exit;
+}
+
 // ClientFence core patch (0.8.9 port): return to the invoice before any session is started.
 $paymentReturn = PaymentReturn::createResponse($request, $di['url']);
 if ($paymentReturn !== null) {

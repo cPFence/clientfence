@@ -886,6 +886,15 @@ class ServicePayGateway implements InjectionAwareInterface
             $p['invoice_id'] = $model->id;
         }
 
+        // ClientFence core patch: adapters can opt in to a path-based notice URL.
+        $noticePath = $pg->gateway ? $this->getAdapterClassName($pg) . '::NOTICE_PATH' : '';
+        if ($noticePath !== '' && defined($noticePath) && constant($noticePath) === true) {
+            unset($p['gateway_id']);
+            $query = http_build_query($p);
+
+            return SYSTEM_URL . 'ipn/' . $pg->id . ($query === '' ? '' : '?' . $query);
+        }
+
         // ClientFence core patch: payment notices go to the portal URL, which keeps working while a site module is switched off; the payer's way back stays on the payer's site.
         return SYSTEM_URL . 'ipn.php?' . http_build_query($p);
     }

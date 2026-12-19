@@ -636,6 +636,26 @@ test('a payment started in a request is made where the payer is: its addresses o
         ->and($service->getCallbackUrl($gateway))->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3');
 });
 
+final class Payment_Adapter_NoticePathTest
+{
+    public const NOTICE_PATH = true;
+}
+
+test('only adapters that opt in get a path-based notice URL', function (): void {
+    $service = new ServicePayGateway();
+    $gateway = payGatewayModel(Model_PayGateway::class, 3);
+    $invoice = payGatewayModel(Model_Invoice::class, 9);
+    $gateway->gateway = 'NoticePathTest';
+
+    expect($service->getCallbackUrl($gateway))->toBe(SYSTEM_URL . 'ipn/3')
+        ->and($service->getCallbackUrl($gateway, $invoice))->toBe(SYSTEM_URL . 'ipn/3?invoice_id=9');
+
+    $gateway->gateway = 'Custom';
+
+    expect($service->getCallbackUrl($gateway))->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3')
+        ->and($service->getCallbackUrl($gateway, $invoice))->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3&invoice_id=9');
+});
+
 test('ipn.php sends the payer back only to the invoice the address names with its hash, on the site the payer came back to', function (): void {
     $service = new ServicePayGateway();
     $service->setDi(payGatewaySites());
