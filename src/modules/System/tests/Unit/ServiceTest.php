@@ -82,6 +82,7 @@ test('getCompany returns company information', function (): void {
     $expected = [
         'www' => SYSTEM_URL,
         'name' => 'Inc. Test',
+        'brand_name' => null,
         'email' => 'work@example.eu',
         'tel' => null,
         'signature' => null,

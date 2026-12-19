@@ -6,14 +6,16 @@
 {% set image_class = image_class|default('') %}
 {% set image_height = image_height|default('45px') %}
 {% set show_mobile_name = show_mobile_name|default(false) %}
+{# ClientFence core patch: show the site's brand name on the logo. #}
+{% set company_name = company.brand_name|default(company.name) %}
 
 <a{% if link_class %} class="{{ link_class }}"{% endif %} href="{{ link_url }}"{% if link_target is defined %} target="{{ link_target }}"{% endif %}{% if link_rel %} rel="{{ link_rel }}"{% endif %}>
     {% if logo_url %}
-        <img{% if image_class %} class="{{ image_class }}"{% endif %} src="{{ logo_url }}" alt="{{ company.name }}" width="{{ image_width }}" height="{{ image_height }}">
+        <img{% if image_class %} class="{{ image_class }}"{% endif %} src="{{ logo_url }}" alt="{{ company_name }}" width="{{ image_width }}" height="{{ image_height }}">
         {% if show_mobile_name %}
-            <span class="d-sm-none">{{ company.name }}</span>
+            <span class="d-sm-none">{{ company_name }}</span>
         {% endif %}
     {% else %}
-        <span>{{ company.name }}</span>
+        <span>{{ company_name }}</span>
     {% endif %}
 </a>

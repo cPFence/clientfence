@@ -4,7 +4,7 @@
 {% set variant = variant|default('auto') %}
 {% set link_url = link_url|default('/'|url) %}
 {% set company = guest.system_company %}
-{% set company_name = company.name|default('ClientFence') %}
+{% set company_name = company.brand_name|default(company.name|default('ClientFence')) %}
 <a class="{{ link_class|default('') }}" href="{{ link_url }}"{% if link_target is defined %} target="{{ link_target }}" rel="noopener"{% endif %}>
     {% if (show_logo is not defined or show_logo) and (company.logo_url or company.logo_url_dark) %}
         {% if variant == 'inverse' %}

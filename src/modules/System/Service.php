@@ -311,6 +311,7 @@ class Service
         $company = [
             'www' => $site,
             'name' => isset($results['company_name']) ? (string) $results['company_name'] : null,
+            'brand_name' => null, // ClientFence core patch: a per-site brand name for titles and logo text (Site::presentation()).
             'email' => isset($results['company_email']) ? (string) $results['company_email'] : null,
             'tel' => isset($results['company_tel']) ? (string) $results['company_tel'] : null,
             'signature' => $results['company_signature'] ?? null,

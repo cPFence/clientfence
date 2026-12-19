@@ -129,7 +129,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The site's identity (presentation()): sitePresentation(Site $site): ?array, asked once per site and request, only for a
  * site that is not the primary one, with these optional keys (anything else is left for other uses):
  * - `company`: values of System\Service::getCompany() (guest.system_company) to replace on the site's pages, documents
- *   and emails (name, email, tel, signature, logo_url, logo_url_dark, logo_url_email, favicon_url, address_1...,
+ *   and emails (name, brand_name, email, tel, signature, logo_url, logo_url_dark, logo_url_email, favicon_url, address_1...,
  *   vat_number, number, privacy_policy, tos, bank details...), text or null (none shown); `www` is the site's own URL;
  *   `company_locales`: per language (de_DE...), values that replace those of `company` in that language;
  * - `language`: the language of a visitor of the site who has chosen none (no language cookie, and none from the

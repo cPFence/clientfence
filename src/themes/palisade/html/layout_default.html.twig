@@ -9,7 +9,7 @@
 {% set guest_gated = include('partials/guest_access.html.twig')|trim == 'gated' %}
 {% set current_active_menu = active_menu|default('') %}
 {% set page_title = guest_gated ? 'Sign in required'|trans : (block('meta_title') is defined ? block('meta_title')|trim : '') %}
-{% set page_title = (page_title ? page_title ~ ' · ' : '') ~ guest.system_company.name|default('ClientFence')|e %}
+{% set page_title = (page_title ? page_title ~ ' · ' : '') ~ guest.system_company.brand_name|default(guest.system_company.name|default('ClientFence'))|e %}
 <html lang="{{ locale|replace({'_': '-'}) }}" dir="{{ is_rtl ? 'rtl' : 'ltr' }}" data-bs-theme="{{ settings.theme|default('light') == 'dark' ? 'dark' : 'light' }}">
 <head>
     {{ include('partials/head.html.twig') }}

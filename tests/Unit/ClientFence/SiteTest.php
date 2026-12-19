@@ -1094,6 +1094,21 @@ test('a page, document or email made for site B shows B\'s company values, in th
     'site logo alone' => [[], 'https://b.example.test/logo.png'],
 ]);
 
+test('a site\'s brand name reaches the company values, and the primary site has none', function (): void {
+    $di = recordSiteDi(identitySites(['company' => ['name' => 'Shop B Ltd', 'brand_name' => 'Shop B']]));
+    $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    $system = new ClientFence\Mod\System\Service();
+    $system->setDi($di);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
+
+    $b = Site::within($di, siteB(), fn (): array => $system->getCompany());
+
+    expect($b['brand_name'])->toBe('Shop B')
+        ->and($b['name'])->toBe('Shop B Ltd')
+        ->and($system->getCompany()['brand_name'])->toBeNull();
+});
+
 test('a site logo given as a path gives emails a full address on that site', function (): void {
     $di = recordSiteDi(identitySites(['company' => ['logo_url' => '/public/branding/b.png']]));
     $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
