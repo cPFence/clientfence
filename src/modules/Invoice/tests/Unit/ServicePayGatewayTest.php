@@ -641,8 +641,8 @@ test('ipn.php sends the payer back only to the invoice the address names with it
     $service->setDi(payGatewaySites());
 
     // Back on A: B's invoice opens on A, where the payer is signed in.
-    expect($service->invoiceReturnUrl(9, 'hash9'))->toBe('https://a.example.test/invoice/hash9')
-        ->and($service->invoiceReturnUrl(11, 'hash11'))->toBe('https://a.example.test/invoice/hash11')
+    expect($service->invoiceReturnUrl(9, 'hash9'))->toBe('https://a.example.test/invoice/payment-return?status=ok&hash=hash9')
+        ->and($service->invoiceReturnUrl(11, 'hash11'))->toBe('https://a.example.test/invoice/payment-return?status=ok&hash=hash11')
         // Another invoice's hash, no invoice, an unknown invoice or no hash: no redirect.
         ->and($service->invoiceReturnUrl(9, 'hash10'))->toBeNull()
         ->and($service->invoiceReturnUrl(null, 'hash9'))->toBeNull()
@@ -664,7 +664,7 @@ test('without a site module an invoice\'s payment addresses and the way back sta
 
     expect($service->getCallbackUrl($gateway, payGatewayModel(Model_Invoice::class, 9)))->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3&invoice_id=9')
         ->and($service->getCallbackUrl($gateway))->toBe(SYSTEM_URL . 'ipn.php?gateway_id=3')
-        ->and($service->invoiceReturnUrl(9, 'hash9'))->toBe(SYSTEM_URL . 'invoice/hash9');
+        ->and($service->invoiceReturnUrl(9, 'hash9'))->toBe(SYSTEM_URL . 'invoice/payment-return?status=ok&hash=hash9');
 });
 
 test('throws exception when payment gateway is not found', function (): void {

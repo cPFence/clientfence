@@ -891,8 +891,8 @@ class ServicePayGateway implements InjectionAwareInterface
     }
 
     /**
-     * ClientFence core patch: where ipn.php sends the payer back: the page of invoice `$invoiceId` on the site the payer
-     * came back to when `$hash` is that invoice's, else null (the notice's own answer is shown).
+     * ClientFence core patch: where ipn.php sends the payer back: through a same-site hop to invoice `$invoiceId` on the
+     * payer's site when `$hash` matches, else null (the notice's own answer is shown).
      */
     public function invoiceReturnUrl(?int $invoiceId, string $hash): ?string
     {
@@ -901,7 +901,7 @@ class ServicePayGateway implements InjectionAwareInterface
             return null;
         }
 
-        return $this->di['url']->link('invoice/' . $stored);
+        return $this->di['url']->link('invoice/payment-return', ['status' => 'ok', 'hash' => $stored]);
     }
 
     /**

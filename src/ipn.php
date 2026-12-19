@@ -18,6 +18,13 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
 
+// ClientFence core patch: keep a gateway return without a session cookie from replacing the payer's session.
+header_register_callback(static function () use ($request): void {
+    if (!$request->cookies->has(session_name())) {
+        header_remove('Set-Cookie');
+    }
+});
+
 $di = include Path::join(PATH_ROOT, 'di.php');
 $di['translate']();
 $apiResponseFactory = new ApiResponseFactory();
