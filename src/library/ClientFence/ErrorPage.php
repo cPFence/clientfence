@@ -144,10 +144,12 @@ class ErrorPage
      * @param int    $code    Error code
      * @param string $message The original exception message
      */
-    public function renderPage(int $code, string $message, bool $showInstanceId = false): string
+    public function renderPage(int $code, string $message, bool $showInstanceId = false, bool $poweredByShown = true): string
     {
         $error = static::getCodeInfo($code);
         $error['message'] ??= "You've received a generic error message: <code>$message</code>";
+        // ClientFence core patch: visitor error pages respect the Powered by choice.
+        $poweredByShown = $showInstanceId || $poweredByShown;
         // ClientFence core patch: reserve the installation ID for staff diagnostics.
         $instanceItem = $showInstanceId
             ? '<li>Instance ' . htmlspecialchars(defined('INSTANCE_ID') ? (string) INSTANCE_ID : 'Unknown') . '</li>'
@@ -160,7 +162,7 @@ class ErrorPage
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>' . $error['title'] . ' · ClientFence</title>
+    <title>' . $error['title'] . ($poweredByShown ? ' · ClientFence' : '') . '</title>
     <style>
         :root {
             color-scheme: light dark;
@@ -318,9 +320,9 @@ class ErrorPage
 
         <div class="error-actions">
             <a class="button button-primary" href="' . $home . '">Go to the home page</a>
-            <button id="toggle" class="button" type="button">Show original message</button>
-            <a class="button" target="_blank" rel="noopener" href="' . $error['link']['href'] . '">' . $error['link']['label'] . '</a>
-        </div>
+            <button id="toggle" class="button" type="button">Show original message</button>' . ($poweredByShown ? '
+            <a class="button" target="_blank" rel="noopener" href="' . $error['link']['href'] . '">' . $error['link']['label'] . '</a>' : '') . '
+        </div>' . ($poweredByShown ? '
 
         <footer class="error-footer">
             <span>Powered by ClientFence</span>
@@ -328,7 +330,7 @@ class ErrorPage
                 <a href="https://github.com/cPFence/clientfence">Source code</a>
                 <a href="https://github.com/cPFence/clientfence/issues">Bug reports</a>
             </nav>
-        </footer>
+        </footer>' : '') . '
     </main>
     <script nonce="' . \ClientFence\Csp::nonce() . '">
         function toggle() {

@@ -52,10 +52,22 @@ final readonly class ExceptionResponseFactory
             return new Response($this->renderWhoops($exception), $this->getStatusCode($exception));
         }
 
+        // ClientFence core patch: a visitor's error page follows the Powered by choice (same request-cached answer as the footer).
+        try {
+            $di = $GLOBALS['di'] ?? null;
+            $poweredByShown = $showDetails || $di === null || \ClientFence\RequestCache::remember(
+                $di,
+                'powered_by_shown',
+                fn (): bool => ($di['events_manager'] ?? null)?->fire(['event' => 'onBeforeClientPoweredBy', 'isolated' => true]) !== false,
+            );
+        } catch (\Throwable) {
+            $poweredByShown = true;
+        }
+
         // PDO exceptions can carry a string SQLSTATE instead of an application error code.
         $code = $exception->getCode();
 
-        return new Response((new ErrorPage())->renderPage(is_int($code) ? $code : 0, htmlspecialchars($message), showInstanceId: $showDetails), $this->getStatusCode($exception));
+        return new Response((new ErrorPage())->renderPage(is_int($code) ? $code : 0, htmlspecialchars($message), showInstanceId: $showDetails, poweredByShown: $poweredByShown), $this->getStatusCode($exception));
     }
 
     public function formatTestingMessage(\Throwable $exception): string

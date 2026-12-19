@@ -52,6 +52,45 @@ test('error page can render without sending output', function (): void {
         ->and($page)->not->toContain('<li>Instance');
 });
 
+test('visitor error pages respect the Powered by choice', function (bool $showDetails, bool|Throwable|null $answer, bool $shown, ?bool $cached = null): void {
+    $previousSession = $_SESSION ?? [];
+    $previousDi = $GLOBALS['di'] ?? null;
+    $_SESSION = $showDetails ? ['admin' => ['id' => 3]] : [];
+    $events = Mockery::mock(ClientFence\EventManager::class);
+    $events->shouldReceive('fire')->with(['event' => 'onBeforeClientPoweredBy', 'isolated' => true])
+        ->times($showDetails || $cached !== null ? 0 : 1)->andReturnUsing(fn () => $answer instanceof Throwable ? throw $answer : $answer);
+    $GLOBALS['di'] = new Pimple\Container([
+        'events_manager' => $events,
+        'request_cache' => new ArrayObject($cached === null ? [] : ['powered_by_shown' => $cached]),
+    ]);
+
+    try {
+        $response = withAppEnv('prod', fn (): Response => (new ExceptionResponseFactory())->create(new RuntimeException('Private exception details', 404)));
+    } finally {
+        $_SESSION = $previousSession;
+        $GLOBALS['di'] = $previousDi;
+    }
+
+    $page = $response->getContent();
+    if ($shown) {
+        expect($page)->toContain('<title>An error has occurred. · ClientFence</title>', 'View the ClientFence documentation', 'Powered by ClientFence')
+            ->toContain('href="https://github.com/cPFence/clientfence#readme"', 'href="https://github.com/cPFence/clientfence"', 'href="https://github.com/cPFence/clientfence/issues"');
+    } else {
+        expect($page)->toContain('<title>An error has occurred.</title>')
+            ->not->toContain('github.com', 'clientfence.com', 'View the ClientFence documentation', 'Powered by ClientFence');
+    }
+
+    if (!$showDetails) {
+        expect($page)->toContain('An unexpected error occurred. Please contact support.')->not->toContain('Private exception details');
+    }
+})->with([
+    'visitor with branding hidden' => [false, false, false],
+    'visitor with branding shown' => [false, null, true],
+    'visitor with cached branding hidden' => [false, true, false, false],
+    'staff' => [true, false, true],
+    'event failure' => [false, new RuntimeException('Events unavailable'), true],
+]);
+
 test('exception error pages disclose database details and the installation ID only to signed-in staff', function (array $session, bool $showDetails): void {
     $previousSession = $_SESSION ?? [];
     $_SESSION = $session;
