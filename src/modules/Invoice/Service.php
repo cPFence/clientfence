@@ -4037,7 +4037,13 @@ class Service implements InjectionAwareInterface
 
         // @since v2.9.15
         if (method_exists($adapter, 'getHtml')) {
-            $html = $adapter->getHtml($this->di['api_system'], (int) $invoice->id, $subscribe);
+            // ClientFence core patch: a gateway that cannot start payment shows a message on the payment page.
+            try {
+                $html = $adapter->getHtml($this->di['api_system'], (int) $invoice->id, $subscribe);
+            } catch (\Throwable $e) {
+                $this->di['logger']->error('Invoice: starting payment via %s failed: %s', $gtw->gateway, $e->getMessage());
+                $html = '<p>' . htmlspecialchars(__trans('This payment method cannot start the payment right now. Choose another payment method or try again later.'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+            }
 
             return [
                 'iframe' => isset($pgc['can_load_in_iframe']) && (bool) $pgc['can_load_in_iframe'],

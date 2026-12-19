@@ -6197,6 +6197,59 @@ test('processes an invoice', function (): void {
     expect($result)->toHaveKey('result');
 });
 
+test('a gateway that cannot start payment returns a message on the payment page', function (string $exception, string $message): void {
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 1;
+    $invoice->status = Model_Invoice::STATUS_UNPAID;
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $gateway->id = 2;
+    $gateway->gateway = 'Custom';
+    $gateway->enabled = true;
+
+    $di = container();
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'hash = ?', ['hashString'])->andReturn($invoice);
+    $di['db']->shouldReceive('load')->with('PayGateway', 2)->andReturn($gateway);
+    $di['api_system'] = new ClientFence\Api\Proxy(new Model_Admin());
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $adapter = new class(new $exception($message)) {
+        public function __construct(private Throwable $exception)
+        {
+        }
+
+        public function getConfig(): array
+        {
+            return ['can_load_in_iframe' => true];
+        }
+
+        public function getHtml($api, int $invoiceId, bool $subscribe): string
+        {
+            throw $this->exception;
+        }
+    };
+    $subscription = Mockery::mock(ServiceSubscription::class);
+    $subscription->allows('isSubscribable')->andReturn(false);
+    $payGateway = Mockery::mock(ServicePayGateway::class);
+    $payGateway->allows('canPerformSinglePayment')->andReturn(true);
+    $payGateway->allows('getPaymentAdapter')->andReturn($adapter);
+    $di['mod_service'] = $di->protect(moduleService(['invoice:subscription' => $subscription, 'invoice:paygateway' => $payGateway]));
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->processInvoice(['hash' => 'hashString', 'gateway_id' => 2]))->toBe([
+        'iframe' => true,
+        'type' => 'html',
+        'service_url' => '',
+        'subscription' => false,
+        'result' => '<p>This payment method cannot start the payment right now. Choose another payment method or try again later.</p>',
+    ])->and($di['logger']->calls)->toBe([['method' => 'error', 'params' => ['Invoice: starting payment via %s failed: %s', 'Custom', $message]]]);
+})->with([
+    'payment exception' => [Payment_Exception::class, 'Gateway does not support payments in <XYZ>'],
+    'information exception' => [ClientFence\InformationException::class, 'Provider rejected <keys> & account'],
+    'transport exception' => [Symfony\Component\HttpClient\Exception\TransportException::class, 'Provider timed out'],
+]);
+
 test('paypal email html generation does not require admin api invoice access', function (): void {
     $adapter = new Payment_Adapter_PayPalEmail([
         'email' => 'payments@example.com',
