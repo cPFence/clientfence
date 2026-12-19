@@ -2,127 +2,170 @@
 {% set pricing = product.pricing %}
 {% set transfer_tlds = guest.serviceDomain_tlds({ "allow_transfer": 1 }) %}
 {% set tlds = guest.serviceDomain_tlds({"allow_register":1}) %}
-{# ClientFence core patch: the choices above the fields on a phone (the domain field was 19-42 px wide). #}
-<div class="d-flex flex-column flex-md-row mb-3">
-    <nav class="nav nav-pills flex-md-column border-end me-3 mb-3 mb-md-0 gap-2">
-        {% if tlds is not empty %}
-            <a class="nav-link me-3 py-1 px-2 fs-7 active" href="#" id="register-tab" data-bs-toggle="tab" data-bs-target="#register-tab-pane"
-                role="tab" aria-controls="register-tab-pane">{{ 'Register'|trans }}</a>
-        {% endif %}
-        {% if transfer_tlds is not empty %}
-        <a class="nav-link me-3 py-1 px-2 fs-7 {% if tlds is empty %} active {% endif %}" href="#" id="transfer-tab" data-bs-toggle="tab" data-bs-target="#transfer-tab-pane"
-               role="tab" aria-controls="transfer-tab-pane">{{ 'Transfer'|trans }}</a>
-        {% endif %}
-    </nav>
-    <div class="tab-content">
-        {% if tlds is not empty %}
-            {# ClientFence core patch (CF-139): one name across the ticked TLDs (up to 20), the staff-pinned ones ticked first
-               (WHMCS Spotlight TLDs), results per TLD as they arrive and the chosen domains added to the cart together
-               (themes/palisade/assets/src/js/domain-search.js). ?tld= (the store's search) ticks one more TLD, first;
-               ?tlds= (the embedded checker) ticks exactly those. With a name (?register_sld=) the search runs at once. #}
-            {% set pinned = guest.servicedomain_pinned_tlds %}
-            {% set picked = request.tld is iterable or request.tld not in tlds|column('tld') ? [] : [request.tld] %}
-            {% set top = picked|merge((pinned ?: [(tlds|first).tld])|filter(t => t not in picked)) %}
-            {% set wanted = request.tlds is iterable or not request.tlds ? [] : request.tlds|split(',') %}
-            {% set ticked = wanted ?: top %}
-            {% set rest = tlds|filter(t => t.tld not in top) %}
-            <div class="tab-pane show active" id="register-tab-pane" role="tabpanel" aria-labelledby="register-tab" tabindex="0" data-cf-domain-search>
-                <script nonce="{{ csp_nonce }}" type="application/json" data-cf-domain-search-data>{{ {
-                    max: 20,
-                    auto: wanted is not empty,
-                    currency: guest.cart_get_currency.code,
-                    rate: guest.cart_get_currency.conversion_rate,
-                    texts: {
-                        available: 'Available'|trans,
-                        taken: 'Domain is not available.'|trans,
-                        unknown: 'Unknown'|trans,
-                        year: ' Year @ '|trans,
-                        years: ' Years @ '|trans,
-                    },
-                }|json_encode|raw }}</script>
-                <label class="form-label" for="cf-ds-sld">{{ 'Register a new domain'|trans }}</label>
-                <div class="d-flex flex-wrap gap-2">
-                    <input class="form-control form-control-sm cf-ds-sld" type="text" id="cf-ds-sld" name="register_sld" dir="ltr" autocomplete="off"
-                        value="{{ request.register_sld }}" placeholder="{{ 'Enter new domain name to register'|trans }}">
-                    <button class="btn btn-sm btn-dark" type="button" data-cf-ds-check>{{ 'Check'|trans }}</button>
-                </div>
-                <fieldset class="cf-ds-tlds" aria-describedby="cf-ds-max">
-                    <legend class="visually-hidden">{{ 'Extensions'|trans }}</legend>
-                    {% for name in top %}
-                        <label class="cf-ds-tld"><input class="form-check-input" type="checkbox" value="{{ name }}" data-cf-ds-tld{% if name in ticked %} checked{% endif %}> <span dir="ltr">{{ name }}</span></label>
-                    {% endfor %}
-                    {% if rest is not empty %}
-                        <details class="cf-ds-more"{% if rest|filter(t => t.tld in ticked) is not empty %} open{% endif %}>
-                            <summary>{{ 'More extensions'|trans }}</summary>
-                            <div class="cf-ds-more-list">
-                                {% for tld in rest %}
-                                    <label class="cf-ds-tld"><input class="form-check-input" type="checkbox" value="{{ tld.tld }}" data-cf-ds-tld{% if tld.tld in ticked %} checked{% endif %}> <span dir="ltr">{{ tld.tld }}</span></label>
-                                {% endfor %}
-                            </div>
-                        </details>
-                    {% endif %}
-                    <div class="form-hint" id="cf-ds-max">{{ 'Choose up to :count extensions.'|trans({':count': 20}) }}</div>
-                </fieldset>
-                <ul class="cf-ds-results list-unstyled" data-cf-ds-results aria-live="polite" hidden></ul>
-                <div class="onAfterDomainCheck" style="display:none;">
-                    <div class="form-check form-switch my-3">
-                        <input class="form-check-input" type="checkbox" role="switch" id="nameserversCb">
-                        <label class="form-check-label text-sm" for="nameserversCb">
-                            {{ 'I want to use my nameservers'|trans }}
-                        </label>
+{# ClientFence core patch (CF-606): the form as a search card in the client theme's look: Register and Transfer as tabs
+   with icons, a heading with a short line, one search field joined to its Check button, the extensions as chips and a
+   drawing on the card's empty end side when the card is wide (palisade.scss, CF-606). #}
+<div class="cf-dof mb-3">
+    <div class="cf-dof-main">
+        <div class="nav cf-dof-tabs" role="tablist">
+            {% if tlds is not empty %}
+                <button class="nav-link active" type="button" id="register-tab" data-bs-toggle="tab" data-bs-target="#register-tab-pane"
+                    role="tab" aria-controls="register-tab-pane" aria-selected="true"><svg class="icon icon-sm" aria-hidden="true"><use href="#world"/></svg>{{ 'Register'|trans }}</button>
+            {% endif %}
+            {% if transfer_tlds is not empty %}
+                <button class="nav-link{% if tlds is empty %} active{% endif %}" type="button" id="transfer-tab" data-bs-toggle="tab" data-bs-target="#transfer-tab-pane"
+                    role="tab" aria-controls="transfer-tab-pane" aria-selected="{{ tlds is empty ? 'true' : 'false' }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg>{{ 'Transfer'|trans }}</button>
+            {% endif %}
+        </div>
+        <div class="tab-content">
+            {% if tlds is not empty %}
+                {# ClientFence core patch (CF-139): one name across the ticked TLDs (up to 20), the staff-pinned ones ticked first
+                   (WHMCS Spotlight TLDs), results per TLD as they arrive and the chosen domains added to the cart together
+                   (themes/palisade/assets/src/js/domain-search.js). ?tld= (the store's search) ticks one more TLD, first;
+                   ?tlds= (the embedded checker) ticks exactly those. With a name (?register_sld=) the search runs at once. #}
+                {% set pinned = guest.servicedomain_pinned_tlds %}
+                {% set picked = request.tld is iterable or request.tld not in tlds|column('tld') ? [] : [request.tld] %}
+                {% set top = picked|merge((pinned ?: [(tlds|first).tld])|filter(t => t not in picked)) %}
+                {% set wanted = request.tlds is iterable or not request.tlds ? [] : request.tlds|split(',') %}
+                {% set ticked = wanted ?: top %}
+                {% set rest = tlds|filter(t => t.tld not in top) %}
+                <div class="tab-pane show active" id="register-tab-pane" role="tabpanel" aria-labelledby="register-tab" tabindex="0" data-cf-domain-search>
+                    <script nonce="{{ csp_nonce }}" type="application/json" data-cf-domain-search-data>{{ {
+                        max: 20,
+                        auto: wanted is not empty,
+                        currency: guest.cart_get_currency.code,
+                        rate: guest.cart_get_currency.conversion_rate,
+                        texts: {
+                            available: 'Available'|trans,
+                            taken: 'Domain is not available.'|trans,
+                            unknown: 'Unknown'|trans,
+                            year: ' Year @ '|trans,
+                            years: ' Years @ '|trans,
+                        },
+                    }|json_encode|raw }}</script>
+                    <div class="cf-dof-head">
+                        <h2 class="cf-dof-title"><label for="cf-ds-sld">{{ 'Register a new domain'|trans }}</label></h2>
+                        <p class="cf-dof-lead">{{ 'Search one name across the extensions you choose.'|trans }}</p>
                     </div>
-                    <div id="nameservers" class="flex-column row" hidden>
-                        <div class="mb-2 col-md-6">
-                            <input class="form-control form-control-sm" type="text" name="ns1" value="" placeholder="{{ 'Nameserver 1'|trans }}"/>
-                        </div>
-                        <div class="mb-2 col-md-6">
-                            <input class="form-control form-control-sm" type="text" name="ns2" value="" placeholder="{{ 'Nameserver 2'|trans }}"/>
-                        </div>
-                        <div class="mb-2 col-md-6">
-                            <input class="form-control form-control-sm" type="text" name="ns3" value="" placeholder="{{ 'Nameserver 3'|trans }}"/>
-                        </div>
-                        <div class="mb-2 col-md-6">
-                            <input class="form-control form-control-sm" type="text" name="ns4" value="" placeholder="{{ 'Nameserver 4'|trans }}"/>
-                        </div>
-                        <div class="mb-2 col-md-6">
-                            <input class="form-control form-control-sm" type="text" name="ns5" value="" placeholder="{{ 'Nameserver 5'|trans }}"/>
-                        </div>
+                    <div class="cf-dof-search">
+                        <svg class="icon cf-dof-search-icon" aria-hidden="true"><use href="#search"/></svg>
+                        <input class="form-control cf-ds-sld" type="text" id="cf-ds-sld" name="register_sld" dir="ltr" autocomplete="off"
+                            value="{{ request.register_sld }}" placeholder="{{ 'Enter new domain name to register'|trans }}">
+                        <button class="btn btn-primary" type="button" data-cf-ds-check>{{ 'Check'|trans }}<svg class="icon icon-sm flip-rtl" aria-hidden="true"><use href="#arrow-right"/></svg></button>
                     </div>
-                    <div class="cf-ds-fields">
-                        {{ include('mod_servicedomain_domain_fields.html.twig', {prefix: 'domain_fields', tld_select: 'register_tld'}) }}
-                    </div>
-                </div>
-            </div>
-        {% endif %}
-        {% if transfer_tlds is not empty %}
-            <div class="tab-pane {% if tlds is empty %} show active {% endif %}" id="transfer-tab-pane" role="tabpanel" aria-labelledby="transfer-tab" tabindex="0">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <label class="form-label">{{ 'Transfer a new domain'|trans }}</label>
-                        <div class="d-flex flex-wrap gap-2">
-                            <div class="input-group" style="max-width: 500px;">
-                                <input class="form-control form-control-sm" type="text" dir="ltr" name="transfer_sld"
-                                       value="{{ request.transfer_sld }}"
-                                       placeholder="{{ 'Enter your domain name to transfer'|trans }}">
-                                <select class="form-select form-select-sm" name="transfer_tld" dir="ltr" style="width: 30%; max-width: 120px;">
-                                    {% for tld in transfer_tlds %}
-                                        <option value="{{ tld.tld }}" label="{{ tld.tld }}" data-require-transfer-code="{{ tld.require_transfer_code ? '1' : '0' }}">{{ tld.tld }}</option>
+                    <fieldset class="cf-ds-tlds" aria-describedby="cf-ds-max">
+                        {# CF-606: with staff-pinned extensions the legend is a visible "Popular extensions:" in front of their chips. #}
+                        {% if pinned %}
+                            <legend class="cf-ds-legend">{{ 'Popular extensions:'|trans }}</legend>
+                        {% else %}
+                            <legend class="visually-hidden">{{ 'Extensions'|trans }}</legend>
+                        {% endif %}
+                        {% for name in top %}
+                            <label class="cf-ds-tld"><input class="form-check-input" type="checkbox" value="{{ name }}" data-cf-ds-tld{% if name in ticked %} checked{% endif %}><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg><span dir="ltr">{{ name }}</span></label>
+                        {% endfor %}
+                        {% if rest is not empty %}
+                            <details class="cf-ds-more"{% if rest|filter(t => t.tld in ticked) is not empty %} open{% endif %}>
+                                <summary>{{ 'More extensions'|trans }}<svg class="icon icon-sm" aria-hidden="true"><use href="#chevron-down"/></svg></summary>
+                                <div class="cf-ds-more-list">
+                                    {% for tld in rest %}
+                                        <label class="cf-ds-tld"><input class="form-check-input" type="checkbox" value="{{ tld.tld }}" data-cf-ds-tld{% if tld.tld in ticked %} checked{% endif %}><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg><span dir="ltr">{{ tld.tld }}</span></label>
                                     {% endfor %}
-                                </select>
-                            </div>
-                            <button class="btn btn-sm btn-dark" type="button" id="transfer-check">{{ 'Check'|trans }}</button>
+                                </div>
+                            </details>
+                        {% endif %}
+                        <div class="form-hint" id="cf-ds-max">{{ 'Choose up to :count extensions.'|trans({':count': 20}) }}</div>
+                    </fieldset>
+                    <ul class="cf-ds-results list-unstyled" data-cf-ds-results aria-live="polite" hidden></ul>
+                    <div class="onAfterDomainCheck" style="display:none;">
+                        <div class="form-check form-switch my-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="nameserversCb">
+                            <label class="form-check-label text-sm" for="nameserversCb">
+                                {{ 'I want to use my nameservers'|trans }}
+                            </label>
+                        </div>
+                        <div id="nameservers" class="cf-dof-ns" hidden>
+                            <input class="form-control form-control-sm" type="text" name="ns1" value="" dir="ltr" placeholder="{{ 'Nameserver 1'|trans }}" aria-label="{{ 'Nameserver 1'|trans }}"/>
+                            <input class="form-control form-control-sm" type="text" name="ns2" value="" dir="ltr" placeholder="{{ 'Nameserver 2'|trans }}" aria-label="{{ 'Nameserver 2'|trans }}"/>
+                            <input class="form-control form-control-sm" type="text" name="ns3" value="" dir="ltr" placeholder="{{ 'Nameserver 3'|trans }}" aria-label="{{ 'Nameserver 3'|trans }}"/>
+                            <input class="form-control form-control-sm" type="text" name="ns4" value="" dir="ltr" placeholder="{{ 'Nameserver 4'|trans }}" aria-label="{{ 'Nameserver 4'|trans }}"/>
+                            <input class="form-control form-control-sm" type="text" name="ns5" value="" dir="ltr" placeholder="{{ 'Nameserver 5'|trans }}" aria-label="{{ 'Nameserver 5'|trans }}"/>
+                        </div>
+                        <div class="cf-ds-fields">
+                            {{ include('mod_servicedomain_domain_fields.html.twig', {prefix: 'domain_fields', tld_select: 'register_tld'}) }}
                         </div>
                     </div>
-                    <div id="domain-transfer-config" style="display:none;">
-                        <p class="fs-7 mt-2">{{ 'Transfer price is'|trans }}&nbsp;<span class="fw-bold" id="transfer-price"></span></p>
-                        <input class="form-control form-control-sm" type="text" name="transfer_code" id="transfer-code"
-                               value="{{ request.transfer_code }}" style="width: 200px" placeholder="{{ 'Enter domain transfer code'|trans }}">
+                </div>
+            {% endif %}
+            {% if transfer_tlds is not empty %}
+                <div class="tab-pane{% if tlds is empty %} show active{% endif %}" id="transfer-tab-pane" role="tabpanel" aria-labelledby="transfer-tab" tabindex="0">
+                    <div class="cf-dof-head">
+                        <h2 class="cf-dof-title"><label for="cf-dt-sld">{{ 'Transfer a new domain'|trans }}</label></h2>
+                        <p class="cf-dof-lead">{{ 'Move a domain you already own to your account here.'|trans }}</p>
+                    </div>
+                    <div class="cf-dof-search">
+                        <svg class="icon cf-dof-search-icon" aria-hidden="true"><use href="#arrows-exchange"/></svg>
+                        <input class="form-control" type="text" id="cf-dt-sld" dir="ltr" name="transfer_sld"
+                               value="{{ request.transfer_sld }}"
+                               placeholder="{{ 'Enter your domain name to transfer'|trans }}">
+                        {# The divider sits on this wrapper, which keeps the page's direction (the select reads left to right). #}
+                        <span class="cf-dof-sep">
+                            <select class="form-select" name="transfer_tld" dir="ltr" aria-label="{{ 'Extensions'|trans }}">
+                                {% for tld in transfer_tlds %}
+                                    <option value="{{ tld.tld }}" label="{{ tld.tld }}" data-require-transfer-code="{{ tld.require_transfer_code ? '1' : '0' }}">{{ tld.tld }}</option>
+                                {% endfor %}
+                            </select>
+                        </span>
+                        <button class="btn btn-primary" type="button" id="transfer-check">{{ 'Check'|trans }}<svg class="icon icon-sm flip-rtl" aria-hidden="true"><use href="#arrow-right"/></svg></button>
+                    </div>
+                    <div id="domain-transfer-config" class="cf-dof-transfer" style="display:none;">
+                        <p class="cf-dof-price">{{ 'Transfer price is'|trans }}&nbsp;<span class="fw-bold" id="transfer-price"></span></p>
+                        <input class="form-control form-control-sm cf-dof-code" type="text" name="transfer_code" id="transfer-code" dir="ltr"
+                               value="{{ request.transfer_code }}" placeholder="{{ 'Enter domain transfer code'|trans }}" aria-label="{{ 'Enter domain transfer code'|trans }}">
                         <div class="form-hint" id="transfer-code-hint" style="display:none;">{{ 'This TLD requires a transfer code (EPP/auth code) to proceed.'|trans }}</div>
                         {{ include('mod_servicedomain_domain_fields.html.twig', {tlds: transfer_tlds, key: 'transfer_fields', prefix: 'transfer_fields', tld_select: 'transfer_tld'}) }}
                     </div>
                 </div>
-            </div>
-        {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {# A drawing in the theme's colours on the empty end side of a wide card; hidden on narrow ones. #}
+    <div class="cf-dof-art" aria-hidden="true">
+        <svg viewBox="0 0 300 260" focusable="false">
+            <defs>
+                <linearGradient id="cf-dof-globe" x1="0" y1="0" x2="1" y2="1">
+                    <stop class="cf-dof-stop-1" offset="0"/>
+                    <stop class="cf-dof-stop-2" offset="1"/>
+                </linearGradient>
+            </defs>
+            <circle class="cf-dof-glow" cx="168" cy="118" r="112"/>
+            <ellipse class="cf-dof-orbit" cx="160" cy="118" rx="138" ry="44" transform="rotate(-16 160 118)"/>
+            <circle class="cf-dof-planet" cx="182" cy="98" r="62" fill="url(#cf-dof-globe)"/>
+            <g class="cf-dof-lines">
+                <ellipse cx="182" cy="98" rx="26" ry="62"/>
+                <path d="M120 98h124M128 68q54 14 108 0M128 128q54-14 108 0M182 36v124"/>
+            </g>
+            <circle class="cf-dof-moon" cx="282" cy="74" r="7"/>
+            <circle class="cf-dof-moon" cx="40" cy="170" r="5"/>
+            <g class="cf-dof-chip" transform="translate(38 54)">
+                <rect class="cf-dof-field" width="74" height="28" rx="14"/>
+                <circle class="cf-dof-dot" cx="15" cy="14" r="5"/>
+                <rect class="cf-dof-bar" x="27" y="11" width="34" height="6" rx="3"/>
+            </g>
+            <g class="cf-dof-chip" transform="translate(232 160)">
+                <rect class="cf-dof-field" width="58" height="24" rx="12"/>
+                <rect class="cf-dof-bar" x="14" y="9" width="30" height="6" rx="3"/>
+            </g>
+            <g class="cf-dof-bar-card" transform="translate(22 176)">
+                <rect class="cf-dof-shadow" x="6" y="10" width="208" height="52" rx="26"/>
+                <rect class="cf-dof-field" width="208" height="52" rx="26"/>
+                <circle class="cf-dof-lens" cx="28" cy="25" r="8"/>
+                <path class="cf-dof-lens" d="M34 31l6 6"/>
+                <rect class="cf-dof-bar" x="52" y="20" width="70" height="10" rx="5"/>
+                <rect class="cf-dof-bar is-soft" x="128" y="20" width="26" height="10" rx="5"/>
+                <circle class="cf-dof-ok" cx="182" cy="26" r="15"/>
+                <path class="cf-dof-tick" d="M175 26l5 5 9-10"/>
+            </g>
+        </svg>
     </div>
 </div>
 

@@ -4906,42 +4906,137 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
   .cf-svc-row { animation: none; }
 }
 
-// ---- CF-139: the domain order form's search (mod_servicedomain_order_form, domain-search.js): the TLDs to
-// tick as chips (the pinned ones first, the rest folded away), then one row per TLD as the results arrive.
-.tab-content:has([data-cf-domain-search]) { flex: 1 1 auto; min-width: 0; }
-.cf-ds-sld { flex: 1 1 14rem; max-width: 500px; }
-.cf-ds-tlds { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .875rem 0 0; }
+// ---- CF-606 (search from CF-139): the domain order form (mod_servicedomain_order_form, domain-search.js). Register and
+// Transfer as a pill switch, a heading with a short line, one search field joined to its Check button, the TLDs to tick as
+// chips (the pinned ones first, the rest folded away), one row per TLD as the results arrive, and a drawing in the brand
+// colours on the empty end side once the card is wide enough (a container query, so the collapsed menu counts too).
+// --cf-ring: the keyboard focus ring of its tabs, fields and buttons (the brand colour; its light shade on dark cards).
+.cf-dof { --cf-ring: rgba(var(--bs-primary-rgb), .6); container-type: inline-size; display: flex; align-items: flex-start; gap: 2.5rem; }
+[data-bs-theme="dark"] .cf-dof { --cf-ring: rgba(var(--pal-accent-rgb), .75); }
+.cf-dof-main { flex: 1 1 auto; min-width: 0; max-width: 46rem; }
+.cf-dof-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: .25rem; margin-bottom: 1.5rem; padding: .25rem;
+  border: 1px solid var(--bf-line); border-radius: 1.5rem; background: rgba(var(--pal-accent-rgb), .07);
+  .nav-link {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1.125rem; border: 0; border-radius: 999px;
+    color: var(--bf-ink-2); font-weight: 600; white-space: nowrap; transition: background-color .25s, color .25s, box-shadow .25s;
+    &:hover, &:focus-visible { color: var(--bs-emphasis-color); }
+    // The primary button's colours: its gradient, and the text colour the brand file writes for the chosen brand colour
+    // (--tblr-primary-fg: dark on light swatches such as gold; white without a custom colour).
+    &.active {
+      background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand)));
+      color: var(--tblr-primary-fg, #fff); box-shadow: 0 6px 18px -8px var(--pal-brand);
+    }
+    &:focus-visible, &.active:focus-visible { outline: 0; box-shadow: 0 0 0 .2rem var(--cf-ring); }
+  }
+}
+.cf-dof-head { margin-bottom: 1rem; }
+.cf-dof-title { margin: 0 0 .25rem; font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; }
+.cf-dof-lead { margin: 0; color: var(--bf-muted); }
+.cf-dof-search {
+  display: flex; align-items: center; gap: .375rem; padding: .375rem; padding-inline-start: 1rem;
+  border: 1px solid var(--bs-border-color); border-radius: 1rem; background: var(--bf-surface);
+  box-shadow: 0 14px 34px -26px rgba(var(--pal-brand-rgb), .7); transition: border-color .2s, box-shadow .2s;
+  &:focus-within { border-color: rgba(var(--pal-accent-rgb), .7); }
+  .cf-dof-search-icon { flex: none; color: var(--bf-muted); }
+  .form-control, .form-select { min-height: 44px; border: 0; border-radius: .625rem; background-color: transparent; box-shadow: none; }
+  // Each control shows its own ring, so tabbing from the name to the extension shows where the focus went.
+  .form-control:focus-visible, .form-select:focus-visible { outline: 2px solid var(--cf-ring); outline-offset: -2px; }
+  .btn:focus-visible { outline: 2px solid var(--cf-ring); outline-offset: 2px; }
+  .form-control { flex: 1 1 8rem; min-width: 0; padding-inline: .5rem; font-size: 1rem; }
+  .cf-dof-sep { display: flex; flex: 0 0 auto; padding-inline-start: .375rem; border-inline-start: 1px solid var(--bf-line); }
+  .form-select { width: auto; max-width: 9rem; }
+  .btn { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .375rem; min-height: 44px; padding-inline: 1.25rem; border-radius: .75rem; }
+}
+.cf-ds-tlds { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+// A floated legend is an ordinary flex item, so it sits in the chips' row (and wraps above them when narrow).
+.cf-ds-legend { width: auto; margin: 0; margin-inline-end: .25rem; color: var(--bf-muted); font-size: .875rem; font-weight: 600; }
 .cf-ds-tld {
-  display: inline-flex; align-items: center; gap: .375rem; padding: .3rem .75rem;
-  border: 1px solid var(--bs-border-color); border-radius: 999px; background: var(--pal-glass);
-  font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .25s, background-color .25s;
-  .form-check-input { margin: 0; }
-  &:has(:checked) { border-color: rgba(var(--pal-accent-rgb), .55); background: rgba(var(--pal-accent-rgb), .10); }
-  &:has(:disabled) { opacity: .55; cursor: default; }
+  position: relative; display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .875rem;
+  border: 1px solid var(--bs-border-color); border-radius: 999px; background: var(--bf-surface);
+  color: var(--bf-ink-2); font-size: .875rem; font-weight: 600; cursor: pointer; transition: border-color .25s, background-color .25s, color .25s;
+  // The box stays a real checkbox for the keyboard and screen readers, spread over the chip and unseen.
+  .form-check-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .icon { display: none; color: var(--pal-accent); }
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .55); }
+  &:has(:focus-visible) { outline: 2px solid var(--cf-ring); outline-offset: 2px; }
+  &:has(:checked) { border-color: rgba(var(--pal-accent-rgb), .6); background: rgba(var(--pal-accent-rgb), .12); color: var(--bs-emphasis-color); }
+  &:has(:checked) .icon { display: inline-block; }
+  &:has(:disabled) { opacity: .5; cursor: default; }
 }
-.cf-ds-more { flex-basis: 100%; }
-.cf-ds-more summary { color: var(--bs-link-color); font-size: .875rem; cursor: pointer; }
-.cf-ds-more-list { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 14rem; margin-top: .5rem; padding: .125rem; overflow-y: auto; }
-.cf-ds-tlds .form-hint { flex-basis: 100%; margin: 0; }
-.cf-ds-results { margin: 1rem 0 0; overflow: hidden; border: 1px solid var(--bs-border-color); border-radius: $border-radius-lg; background: var(--pal-glass); }
+// Folded, "More extensions" is one more chip; open, its list takes its own lines.
+.cf-ds-more[open] { flex-basis: 100%; }
+.cf-ds-more summary {
+  display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .875rem; list-style: none;
+  border: 1px dashed var(--bs-border-color); border-radius: 999px; color: var(--bs-link-color); font-size: .875rem; font-weight: 600; cursor: pointer;
+  &::-webkit-details-marker { display: none; }
+  .icon { transition: transform .25s var(--pal-ease); }
+}
+.cf-ds-more[open] summary .icon { transform: rotate(180deg); }
+.cf-ds-more-list { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 14rem; margin-top: .625rem; padding: .25rem; overflow-y: auto; }
+.cf-ds-tlds .form-hint { flex-basis: 100%; margin: .125rem 0 0; color: var(--bf-muted); font-size: .8125rem; }
+.cf-ds-results { display: flex; flex-direction: column; gap: .5rem; margin: 1.25rem 0 0; }
 .cf-ds-row {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .625rem .875rem;
-  border-bottom: 1px solid var(--bs-border-color); animation: pal-rise .35s var(--pal-ease) backwards;
-  &:last-child { border-bottom: 0; }
-  .form-select { flex: 0 1 15rem; width: auto; min-width: 0; margin-inline-start: auto; }
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem 1rem;
+  border: 1px solid var(--bf-line); border-radius: $border-radius-lg; background: var(--bf-surface); animation: pal-rise .35s var(--pal-ease) backwards;
+  .form-select { flex: 0 1 15rem; width: auto; min-width: 0; }
+  &.is-free { border-color: rgba(var(--bs-success-rgb), .3); background-image: linear-gradient(90deg, rgba(var(--bs-success-rgb), .07), transparent 70%); }
+  &.is-free:has([data-cf-ds-choose]:checked) { border-color: rgba(var(--bs-success-rgb), .7); box-shadow: 0 0 0 1px rgba(var(--bs-success-rgb), .35), 0 12px 26px -20px rgba(var(--bs-success-rgb), .9); }
+  &.is-taken .cf-ds-name { color: var(--bf-muted); font-weight: 500; }
 }
-.cf-ds-name { display: inline-flex; flex: 1 1 10rem; align-items: center; gap: .5rem; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.cf-ds-name { display: inline-flex; flex: 1 1 10rem; align-items: center; gap: .5rem; min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.cf-ds-state {
+  display: inline-flex; align-items: center; gap: .375rem; margin-inline-start: auto; padding: .25rem .625rem; border-radius: 999px;
+  background: rgba(var(--bs-secondary-rgb), .14); color: var(--bf-muted); font-size: .75rem; font-weight: 600;
+  &::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+  .is-free > & { background: rgba(var(--bs-success-rgb), .14); color: var(--bs-success-text-emphasis); }
+  .is-unknown > & { background: rgba(var(--bs-warning-rgb), .16); color: var(--bs-warning-text-emphasis); }
+}
 .cf-ds-wait {
-  height: 2.75rem;
+  height: 3.25rem; border-radius: $border-radius-lg;
   background: linear-gradient(90deg, transparent, rgba(var(--pal-accent-rgb), .14), transparent) 0 0 / 200% 100%;
   animation: cf-ds-wait 1.2s linear infinite;
 }
 @keyframes cf-ds-wait { to { background-position: -200% 0; } }
+.cf-dof-ns { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .5rem; }
 // Several TLDs' domain fields can show at once: each block is titled with its TLD (isolated left to right).
 .cf-ds-fields [data-domain-fields]::before { content: "\2066" attr(data-domain-fields) "\2069"; display: block; margin-bottom: .25rem; font-weight: 600; }
+.cf-dof-transfer { margin-top: 1rem; }
+.cf-dof-price {
+  display: inline-flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .75rem; padding: .375rem .875rem;
+  border: 1px solid rgba(var(--pal-accent-rgb), .28); border-radius: 999px; background: rgba(var(--pal-accent-rgb), .10); font-size: .875rem;
+}
+.cf-dof-transfer .form-hint { margin-top: .375rem; }
+.cf-dof-code { max-width: 20rem; }
+.cf-dof-art {
+  display: none; flex: 0 0 17rem; margin-top: 3.5rem; margin-inline-start: auto;
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cf-dof-stop-1 { stop-color: var(--pal-brand); }
+  .cf-dof-stop-2 { stop-color: var(--pal-accent); }
+  .cf-dof-glow { fill: rgba(var(--pal-accent-rgb), .09); }
+  .cf-dof-orbit { fill: none; stroke: rgba(var(--pal-accent-rgb), .4); stroke-width: 1.5; stroke-dasharray: 4 7; }
+  .cf-dof-lines { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; }
+  .cf-dof-moon { fill: var(--pal-accent); opacity: .55; }
+  .cf-dof-field { fill: var(--bf-surface); stroke: var(--bf-line); stroke-width: 1.5; }
+  .cf-dof-shadow { fill: rgba(var(--pal-brand-rgb), .14); }
+  .cf-dof-dot { fill: var(--pal-accent); }
+  .cf-dof-bar { fill: rgba(var(--pal-brand-rgb), .3); }
+  .cf-dof-bar.is-soft { fill: rgba(var(--pal-accent-rgb), .35); }
+  .cf-dof-lens { fill: none; stroke: var(--bf-muted); stroke-width: 2.5; stroke-linecap: round; }
+  .cf-dof-ok { fill: var(--pal-accent); }
+  .cf-dof-tick { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+}
+@container (min-width: 50rem) { .cf-dof-art { display: block; } }
+// A narrow card (a phone): the Check button under the field, full width.
+@container (max-width: 30rem) {
+  .cf-dof-search { flex-wrap: wrap; }
+  .cf-dof-search .btn { flex: 1 1 100%; }
+  .cf-dof-tabs { display: flex; }
+  .cf-dof-tabs .nav-link { flex: 1 1 auto; justify-content: center; }
+}
 @media (prefers-reduced-motion: reduce) {
   .cf-ds-row, .cf-ds-wait { animation: none; }
-  .cf-ds-tld { transition: none; }
+  .cf-ds-tld, .cf-dof-tabs .nav-link, .cf-dof-search, .cf-ds-more summary .icon { transition: none; }
 }
 
 // ---- CF-135 part 3: client support and account

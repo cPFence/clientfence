@@ -64,8 +64,9 @@ export default function initDomainSearch(root) {
   };
 
   const addRow = (result) => {
+    const state = result.available === true ? 'free' : (result.available === false ? 'taken' : 'unknown');
     const row = document.createElement('li');
-    row.className = 'cf-ds-row';
+    row.className = `cf-ds-row is-${state}`;
     row.dataset.tld = result.tld;
     const name = document.createElement('label');
     name.className = 'cf-ds-name';
@@ -81,8 +82,8 @@ export default function initDomainSearch(root) {
     domain.textContent = result.domain;
     name.append(choose, ' ', domain);
     const status = document.createElement('span');
-    status.className = `badge ${result.available === true ? 'text-bg-success' : (result.available === false ? 'text-bg-secondary' : 'text-bg-warning')}`;
-    status.textContent = result.available === true ? texts.available : (result.available === false ? texts.taken : texts.unknown);
+    status.className = 'cf-ds-state';
+    status.textContent = { free: texts.available, taken: texts.taken, unknown: texts.unknown }[state];
     row.append(name, status);
     if (result.available === true) {
       row.append(periodSelect(result));
