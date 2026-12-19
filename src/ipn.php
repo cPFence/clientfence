@@ -14,6 +14,7 @@ use ClientFence\Http\ApiResponseFactory;
 use ClientFence\Http\ResponseFactory;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
@@ -73,6 +74,19 @@ if ($gatewayID !== null && $di['dbal']->fetchOne('SELECT gateway FROM pay_gatewa
     $ipn['skip_validation'] = true;
 }
 
+// ClientFence core patch: an adapter's noticeReply takes notices without an invoice and replies on every delivery.
+$adapter = null;
+if ($gatewayID !== null) {
+    try {
+        $adapter = $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($di['db']->getExistingModelById('PayGateway', $gatewayID));
+    } catch (Throwable) {
+    }
+}
+$hasNoticeReply = $adapter !== null && is_callable([$adapter, 'noticeReply']);
+if ($hasNoticeReply) {
+    $ipn['skip_validation'] = true;
+}
+
 $contentType = $request->headers->get('Content-Type', '');
 $isJsonWebhook = str_contains((string) $contentType, 'application/json') && !empty($rawBody);
 if ($isJsonWebhook) {
@@ -91,7 +105,7 @@ try {
     // When running under FastCGI, decouple the HTTP response from processing:
     // create the transaction, send 200, then finish in the background via
     // fastcgi_finish_request().
-    if ($isJsonWebhook && function_exists('fastcgi_finish_request')) {
+    if ($isJsonWebhook && !$hasNoticeReply && function_exists('fastcgi_finish_request')) {
         $transactionId = $service->create($ipn);
         $response = $apiResponseFactory->create($transactionId);
         sendResponse($response);
@@ -104,6 +118,9 @@ try {
     }
 
     $output = $service->createAndProcess($ipn);
+    if ($hasNoticeReply && is_string($reply = $adapter->noticeReply($ipn))) {
+        emitResponse(new Response($reply, 200, ['Content-Type' => 'text/html; charset=UTF-8']));
+    }
     $response = $apiResponseFactory->create($output);
 } catch (Exception $e) {
     ClientFence\Mod\Activity\ApiLog::$webhookError = $e->getMessage();
