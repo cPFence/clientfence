@@ -257,8 +257,24 @@ class SystemUpdate extends Command implements \ClientFence\InjectionAwareInterfa
         if (!function_exists('passthru')) {
             return 1;
         }
-        passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(Path::join(PATH_ROOT, 'console.php')) . ' system:run-patcher', $code);
+        $cmdline = @file_get_contents('/proc/self/cmdline');
+        $options = $cmdline === false ? [] : self::phpOptions(explode("\0", $cmdline), $_SERVER['argv'][0]);
+        $arguments = [PHP_BINARY, ...$options, Path::join(PATH_ROOT, 'console.php')];
+        passthru(implode(' ', array_map(escapeshellarg(...), $arguments)) . ' system:run-patcher', $code);
 
         return (int) $code;
+    }
+
+    /**
+     * @param list<string> $cmdline
+     *
+     * @return list<string>
+     */
+    private static function phpOptions(array $cmdline, string $script): array
+    {
+        array_shift($cmdline);
+        $scriptIndex = array_search($script, $cmdline, true);
+
+        return $scriptIndex === false ? [] : array_slice($cmdline, 0, $scriptIndex);
     }
 }

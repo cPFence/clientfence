@@ -132,6 +132,15 @@ function systemUpdateWorld(array $info = [], bool $available = true, bool $root 
     return $world;
 }
 
+test('preserves PHP options before the script name', function (): void {
+    $method = new ReflectionMethod(SystemUpdate::class, 'phpOptions');
+    $options = ['-d', 'foo=bar', '-dx=y', '-c', '/path with spaces/php.ini', '-n'];
+
+    expect($method->invoke(null, ['php', ...$options, './console.php', 'system:update', '--yes'], './console.php'))
+        ->toBe($options)
+        ->and($method->invoke(null, ['php', ...$options], './console.php'))->toBe([]);
+});
+
 test('--check shows the installed and the latest version and changes nothing', function (): void {
     $world = systemUpdateWorld(['version' => Version::CLIENTFENCE], false);
     expect($world->tester->execute(['--check' => true]))->toBe(Command::SUCCESS)
