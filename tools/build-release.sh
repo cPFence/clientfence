@@ -14,8 +14,8 @@
 # feed never names an archive that is not there yet.
 # A beta is the same build: publish it with clientfence-feed.sh --beta (beta.json, opt in on
 # System → Update) and later --promote it to stable unchanged.
-# The bundled GeoIP databases must be at most 7 days old: run tools/update-geoip.sh and commit
-# them first when the build says so. --test-build skips only that age check, for an archive that
+# The bundled GeoIP databases must be at most 7 days old, or the same files the upstream still
+# publishes: run tools/update-geoip.sh and commit them first when the build says so. --test-build skips only that age check, for an archive that
 # install tests use and nobody publishes.
 set -euo pipefail
 
