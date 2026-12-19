@@ -1276,6 +1276,7 @@ final class Catalogue
         foreach ($this->registrars as $name) {
             if (strtolower($name) === $module) {
                 $adapter = $name;
+                break;
             }
         }
         if ($id === false && $adapter !== null) {

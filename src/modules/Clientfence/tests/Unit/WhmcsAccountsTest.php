@@ -425,6 +425,9 @@ function whmcsRunDi(Connection $target): Pimple\Container
     $crypt = Mockery::mock();
     $crypt->shouldReceive('encrypt')->andReturnUsing(fn (string $t): string => 'enc:' . $t);
     $di['crypt'] = $crypt;
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('getModuleAdapterFiles')->with('Registrar/Adapter')->andReturn([]);
+    $di['mod_service'] = $di->protect(static fn (string $name) => $extension);
     $di['events_manager'] = new class {
         public array $events = [];
 
@@ -436,6 +439,15 @@ function whmcsRunDi(Connection $target): Pimple\Container
 
     return $di;
 }
+
+test('the importer lists registrars shipped by active modules', function (): void {
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('getModuleAdapterFiles')->with('Registrar/Adapter')->andReturn(['ZzModuleRegistrar' => '/modules/Zzpro/Registrar/Adapter/ZzModuleRegistrar.php']);
+    $di = new Pimple\Container();
+    $di['mod_service'] = $di->protect(static fn (string $name) => $extension);
+
+    expect((new ReflectionMethod(Run::class, 'registrars'))->invoke(null, $di))->toContain('Custom', 'ZzModuleRegistrar');
+});
 
 test('a run keeps its warnings in their own table and its state small; a failed batch leaves no trace', function (): void {
     $source = whmcsAccountsSource();

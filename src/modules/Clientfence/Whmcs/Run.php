@@ -119,7 +119,7 @@ final class Run
         $config = static fn (string $ext, array $changes) => self::mergeConfig($di, $ext, $changes);
         $seal = static fn (string $value): string => (string) \ClientFence\Mod\Servicehosting\ServerSecrets::seal($di, $value);
         $secretFields = static fn (string $manager): array => $di['mod_service']('servicehosting')->getServerManagerSecretFields($manager);
-        $registrars = self::registrars();
+        $registrars = self::registrars($di);
         $settings = Import::settings($di);
         // A Blesta import reads the attachments its snapshot copied (Blesta/Snapshot.php).
         $attachments = $settings['blesta'] === 1 ? \ClientFence\Mod\Clientfence\Blesta\Snapshot::files() : $settings['attachments_dir'];
@@ -388,15 +388,17 @@ final class Run
     }
 
     /**
-     * This install's domain registrar adapters (library/Registrar/Adapter).
+     * This install's domain registrar adapters, including those shipped by active modules.
      *
      * @return list<string>
      */
-    private static function registrars(): array
+    private static function registrars(\Pimple\Container $di): array
     {
         $files = glob(PATH_LIBRARY . '/Registrar/Adapter/*.php') ?: [];
 
-        return array_map(static fn (string $f): string => basename($f, '.php'), $files);
+        $codes = array_map(static fn (string $f): string => basename($f, '.php'), $files);
+
+        return array_values(array_unique([...$codes, ...array_keys($di['mod_service']('extension')->getModuleAdapterFiles('Registrar/Adapter'))]));
     }
 
     /**

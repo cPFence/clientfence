@@ -536,7 +536,8 @@
                             </div>
                             <ol class="mb-0 ps-3">
                                 {# ClientFence core patch: PATH_LIBRARY has no trailing slash (registrar folder). #}
-                                <li>{{ 'Download the domain registrar file and place it in'|trans }} <strong>{{ constant('PATH_LIBRARY') }}/Registrar/Adapter</strong></li>
+                                {# ClientFence core patch: active modules can also ship registrars. #}
+                                <li>{{ 'Download the domain registrar file and place it in'|trans }} <strong>{{ constant('PATH_LIBRARY') }}/Registrar/Adapter</strong>. {{ 'Modules may also ship registrars.'|trans }}</li>
                                 <li>{{ 'Reload this page to detect the newly added registrar adapter.'|trans }}</li>
                                 <li>{{ 'Click install to make the registrar available when creating or editing TLDs.'|trans }}</li>
                             </ol>
