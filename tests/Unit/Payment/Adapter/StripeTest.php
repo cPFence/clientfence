@@ -156,6 +156,24 @@ function invokePrivateMethod(object $obj, string $method, array $args = []): mix
     return $methodObj->invokeArgs($obj, $args);
 }
 
+test('converts ISK and UGX amounts using two Stripe decimal places', function (string $currency, float $amount, int $minorUnits): void {
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new DummyBean());
+    $invoice->currency = $currency;
+    $invoiceService = Mockery::mock();
+    $invoiceService->shouldReceive('getBalanceDue')->with($invoice)->andReturn($amount);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): object => $invoiceService);
+    $this->adapter->setDi($di);
+
+    expect($this->adapter->getAmountInMinorUnits($invoice))->toBe($minorUnits)
+        ->and(invokePrivateMethod($this->adapter, 'getAmountFromMinorUnits', [$minorUnits, $currency]))->toBe($amount);
+})->with([
+    'ISK' => ['ISK', 10000.0, 1000000],
+    'UGX' => ['UGX', 5.0, 500],
+    'JPY' => ['JPY', 500.0, 500],
+]);
+
 function buildTransaction(): Model_Transaction
 {
     $tx = new Model_Transaction();

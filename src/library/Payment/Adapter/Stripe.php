@@ -252,7 +252,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
     {
         $currency = strtoupper($currency);
 
-        return Currencies::exists($currency) ? Currencies::getFractionDigits($currency) : 2;
+        // ClientFence core patch: Stripe requires two decimal places for ISK and UGX for backwards compatibility.
+        return in_array($currency, ['ISK', 'UGX'], true) || !Currencies::exists($currency) ? 2 : Currencies::getFractionDigits($currency);
     }
 
     public function getInvoiceTitle(Model_Invoice $invoice): string
