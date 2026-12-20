@@ -279,7 +279,8 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
             // A payment that was clearing stays on, and is settled on, the one row that waited for it (as PayTabs), so it counts once.
             $pending = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = 'processing' AND id <> ? ORDER BY id LIMIT 1", [$paymentId, $this->gatewayId(), Model_Transaction::STATUS_RECEIVED, $id]);
             if ($pending !== false) {
-                $db->update('`transaction`', ['txn_id' => $paymentId, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ': transaction #' . $pending . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $paymentId, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ': transaction #' . $pending . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
                 $id = (int) $pending;
             }
             if ($clearing) {
@@ -334,7 +335,8 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
         $done = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND type = 'mollie' AND status = ? AND txn_status = ? ORDER BY id LIMIT 1", [$paymentId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
-                $db->update('`transaction`', ['txn_id' => $paymentId, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $paymentId, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             }
 
             return false;

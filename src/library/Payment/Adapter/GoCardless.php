@@ -406,7 +406,8 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         $done = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND type = 'gocardless' AND status = ? AND txn_status = ? ORDER BY id LIMIT 1", [$paymentId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
-                $db->update('`transaction`', ['txn_id' => $paymentId, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $paymentId, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $paymentId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             }
 
             return;

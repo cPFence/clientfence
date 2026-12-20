@@ -242,10 +242,10 @@ test('PayTabs\' callback names the payment in JSON, and a payment recorded alrea
     $world = paytabsWorld(['/payment/query' => paytabsPayment('cf-invoice-5-attempt_1')]);
     // Recorded by another PayTabs gateway on the same profile: still not credited twice.
     $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 2, 'invoice_id' => 5, 'txn_id' => 'TST9', 'status' => 'processed', 'txn_status' => 'Completed']);
-    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
     $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'ipn', 'http_raw_post_data' => json_encode(['tran_ref' => 'TST9'])], 3);
     expect($world->calls[0])->toBe(['/payment/query', ['profile_id' => 142064, 'tran_ref' => 'TST9']])
-        ->and($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 46'))->toBe('Payment TST9 was already recorded on transaction #45.');
+        ->and($world->db->fetchAssociative('SELECT amount, note FROM `transaction` WHERE id = 46'))->toBe(['amount' => null, 'note' => 'Payment TST9 was already recorded on transaction #45.']);
 
     expect(fn () => $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'ipn', 'post' => []], 3))->toThrow(Payment_Exception::class, 'names no payment');
 
@@ -263,7 +263,7 @@ test('a return without a payment reference is looked up by its cart, and a held 
         ? [paytabsPayment('cf-invoice-5-pay1700000000', 'D', ['tran_ref' => 'TST8']), paytabsPayment('cf-invoice-5-pay1700000000')]
         : paytabsPayment('cf-invoice-5-pay1700000000')]);
     $world->db->insert('`transaction`', ['id' => 50, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => 'TST9', 'status' => 'received', 'txn_status' => 'processing']);
-    $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
     $world->invoices->allows('validatePaymentAmount');
     $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
     $api = Mockery::mock();

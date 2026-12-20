@@ -358,6 +358,9 @@ test('a won PayPal dispute leaves a note on the refunded invoice for staff', fun
     $db->shouldReceive('load')->with('Invoice', 26)->andReturn(paypalBean(Model_Invoice::class, ['id' => 26, 'currency' => 'USD']));
     $di = container();
     $di['db'] = $db;
+    $di['dbal'] = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['dbal']->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, amount INTEGER)');
+    $di['dbal']->insert('`transaction`', ['id' => 42, 'amount' => 120]);
     $invoiceService = Mockery::mock();
     $invoiceService->shouldNotReceive('chargeback');
     $invoiceService->shouldReceive('addNote')->once()->with(Mockery::type(Model_Invoice::class), 'PayPal cancelled the reversal of payment TXN-1 (the dispute was won): check its invoice.');
@@ -368,7 +371,8 @@ test('a won PayPal dispute leaves a note on the refunded invoice for staff', fun
         'post' => ['payment_status' => 'Canceled_Reversal', 'txn_id' => 'CR-1', 'parent_txn_id' => 'TXN-1', 'mc_gross' => 120, 'mc_currency' => 'USD'],
     ], 2);
 
-    expect($tx['error'])->toContain('the dispute was won');
+    expect($tx['error'])->toContain('the dispute was won')
+        ->and($di['dbal']->fetchOne('SELECT amount FROM `transaction` WHERE id = 42'))->toBe(120);
 });
 
 test('keeps a PayPal subscription active while a failed renewal is retried, and never counts it as paid (WHMCS)', function (): void {
@@ -1021,8 +1025,8 @@ test('refunds a PayPal payment through the REST API', function (): void {
     expect(fn () => $badKeys->testConnection())->toThrow(ClientFence\InformationException::class, 'PayPal did not accept the REST API keys: Client Authentication failed');
 });
 
-test('records nothing more for the IPN of a refund staff sent from ClientFence', function (): void {
-    $tx = ['invoice_id' => 16, 'type' => 'web_accept', 'txn_id' => '1JU08902781691411', 'txn_status' => 'Refunded', 'amount' => -1, 'currency' => 'USD'];
+test('records nothing more for the IPN of a refund staff sent from ClientFence', function (int $storedAmount, ?int $expectedAmount): void {
+    $tx = ['invoice_id' => 16, 'type' => 'web_accept', 'txn_id' => '1JU08902781691411', 'txn_status' => 'Refunded', 'amount' => $storedAmount, 'currency' => 'USD'];
     $api = Mockery::mock();
     $api->shouldReceive('invoice_transaction_get')->once()->with(['id' => 42])->andReturn($tx);
     $api->shouldReceive('invoice_get')->once()->with(['id' => 16])->andReturn(['id' => 16, 'client' => ['id' => 9]]);
@@ -1035,15 +1039,22 @@ test('records nothing more for the IPN of a refund staff sent from ClientFence',
     $db->shouldNotReceive('findOne');
     $di = container();
     $di['db'] = $db;
+    $di['dbal'] = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['dbal']->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, amount INTEGER)');
+    $di['dbal']->insert('`transaction`', ['id' => 42, 'amount' => $storedAmount]);
 
     paypalProcessAdapter($di)->processTransaction($api, 42, [
         'get' => signedPayPalGet(16, 2),
-        'post' => ['txn_type' => 'web_accept', 'payment_status' => 'Refunded', 'txn_id' => '1JU08902781691411', 'parent_txn_id' => '97452580WT6535333', 'mc_gross' => -1, 'mc_currency' => 'USD'],
+        'post' => ['txn_type' => 'web_accept', 'payment_status' => 'Refunded', 'txn_id' => '1JU08902781691411', 'parent_txn_id' => '97452580WT6535333', 'mc_gross' => -100, 'mc_currency' => 'USD'],
     ], 2);
 
     expect($tx['status'])->toBe(Model_Transaction::STATUS_PROCESSED)
+        ->and($di['dbal']->fetchOne('SELECT amount FROM `transaction` WHERE id = 42'))->toBe($expectedAmount)
         ->and($tx['error'])->toBe('');
-});
+})->with([
+    'stored positive amount is cleared' => [100, null],
+    'stored refund amount is kept' => [-100, -100],
+]);
 
 test('finds a PayPal subscription it can still cancel', function (int $status, string $state, bool $can): void {
     $adapter = paypalRestAdapter(PAYPAL_TOKEN + ['GET /v1/billing/subscriptions/I-ABC' => [$status, $status === 200 ? ['status' => $state] : ['name' => 'RESOURCE_NOT_FOUND']]]);

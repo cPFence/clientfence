@@ -200,6 +200,28 @@ test('a payment ID sent to ipn.php is never trusted, and a payment the other Pay
     expect($world->db->fetchAssociative('SELECT status, amount, note FROM `transaction` WHERE id = 46'))->toBe(['status' => 'processed', 'amount' => null, 'note' => 'Payment 8AB was already recorded on transaction #45.']);
 });
 
+test('processing the only pending notice keeps the payment waiting while PayPal still holds it', function (): void {
+    $world = autopayWorld(['GetTransactionDetails' => ['ACK' => 'Success', 'PAYMENTSTATUS' => 'Pending', 'PENDINGREASON' => 'echeck', 'AMT' => '12.50', 'CURRENCYCODE' => 'USD', 'CUSTOM' => 'cf-invoice-5']]);
+    $world->db->insert('`transaction`', ['id' => 42, 'gateway_id' => 3, 'status' => 'received']);
+    $notice = ['post' => ['txn_type' => 'merch_pmt', 'payment_status' => 'Pending', 'txn_id' => '8AB']];
+    $api = Mockery::mock();
+    $world->adapter->processTransaction($api, 42, $notice, 3);
+    $world->adapter->processTransaction($api, 42, $notice, 3);
+
+    expect($world->calls)->toHaveCount(2)
+        ->and($world->db->fetchAssociative('SELECT status, txn_status, amount FROM `transaction` WHERE id = 42'))->toBe(['status' => 'received', 'txn_status' => 'processing', 'amount' => '12.5']);
+});
+
+test('clears the amount when a notice closes while another row holds the payment', function (): void {
+    $world = autopayWorld([]);
+    $world->db->insert('`transaction`', ['id' => 42, 'gateway_id' => 3, 'txn_id' => '8AB', 'status' => 'received', 'txn_status' => 'processing']);
+    $world->db->insert('`transaction`', ['id' => 43, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
+
+    $world->adapter->processTransaction(Mockery::mock(), 43, ['post' => ['txn_type' => 'merch_pmt', 'payment_status' => 'Pending', 'txn_id' => '8AB']], 3);
+
+    expect($world->db->fetchAssociative('SELECT type, status, amount FROM `transaction` WHERE id = 43'))->toBe(['type' => 'paypal_ipn', 'status' => 'processed', 'amount' => null]);
+});
+
 test('a PayPal notice removes a cancelled agreement, and completes a held payment on its own row once', function (): void {
     $paypal = ['ACK' => 'Success', 'PAYMENTSTATUS' => 'Pending', 'PENDINGREASON' => 'echeck', 'AMT' => '12.50', 'CURRENCYCODE' => 'USD', 'CUSTOM' => 'cf-invoice-5'];
     $world = autopayWorld(['GetTransactionDetails' => function () use (&$paypal): array {

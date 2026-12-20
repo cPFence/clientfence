@@ -209,6 +209,7 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
         $client_id = $invoice['client']['id'];
 
         $txnType = $ipn['txn_type'] ?? '';
+        $credited = false;
         switch ($txnType) {
             case 'web_accept':
             case 'subscr_payment':
@@ -300,6 +301,7 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
                 }
 
                 $this->applyPayment($api_admin, (int) $client_id, $ipn['mc_gross'], (string) $ipn['txn_id'], empty($tx['invoice_id']) ? null : $invoiceDbModel);
+                $credited = true;
 
                 break;
 
@@ -426,6 +428,11 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
             if ($invoice instanceof Model_Invoice) {
                 $this->di['mod_service']('Invoice')->addNote($invoice, $refundError);
             }
+        }
+
+        if (!$credited && ($ipn['payment_status'] ?? '') !== 'Canceled_Reversal') {
+            // ClientFence core patch: the transaction update API preserves the stored amount when passed null.
+            $this->di['dbal']->executeStatement('UPDATE `transaction` SET amount = NULL WHERE id = ? AND amount > 0', [$id]);
         }
 
         $d = [

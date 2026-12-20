@@ -273,10 +273,10 @@ test('a payment credited by a try that failed after it is not credited again whe
 test('a payment recorded already is not credited again, and the webhook names the payment only by its posted id', function (): void {
     $world = mollieWorld(['GET /v2/payments/tr_abc' => molliePayment('pay')]);
     $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => 'tr_abc', 'type' => 'mollie', 'status' => 'processed', 'txn_status' => 'Completed']);
-    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
     $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'ipn', 'post' => ['id' => 'tr_abc']], 3);
     expect($world->calls[0][0])->toBe('GET /v2/payments/tr_abc')
-        ->and($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 46'))->toBe('Payment tr_abc was already recorded on transaction #45.');
+        ->and($world->db->fetchAssociative('SELECT amount, note FROM `transaction` WHERE id = 46'))->toBe(['amount' => null, 'note' => 'Payment tr_abc was already recorded on transaction #45.']);
 
     expect(fn () => $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'ipn', 'get' => ['mollie_payment' => 'tr_abc']], 3))->toThrow(Payment_Exception::class, 'names no payment');
 });
@@ -348,10 +348,10 @@ test('a pending SEPA charge leaves the invoice unpaid and blocks a second charge
 
     // Mollie's webhook when the debit settles.
     $status = $later;
-    $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'invoice_id' => 5, 'status' => 'received', 'created_at' => date('Y-m-d H:i:s')]);
+    $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'invoice_id' => 5, 'status' => 'received', 'amount' => '12.50', 'created_at' => date('Y-m-d H:i:s')]);
     $world->adapter->processTransaction($api, 51, ['source' => 'ipn', 'post' => ['id' => 'tr_sepa']], 3);
     expect($world->db->fetchOne('SELECT status FROM `transaction` WHERE id = 50'))->toBe($rowStatus)
-        ->and($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 51'))->toBe('Payment tr_sepa: transaction #50.')
+        ->and($world->db->fetchAssociative('SELECT amount, note FROM `transaction` WHERE id = 51'))->toBe(['amount' => null, 'note' => 'Payment tr_sepa: transaction #50.'])
         ->and($world->emails)->toHaveCount($emails);
 })->with([
     'paid' => ['paid', true, 'processed', 0],

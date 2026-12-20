@@ -210,10 +210,10 @@ test('records a payment read back from eWAY on its invoice once, keeping the car
 test('a payment recorded already is not credited again, and a saved card charge is read back by its ID', function (): void {
     $world = ewayWorld(['GET /Transaction/11223344' => ewayTransaction('cf-invoice-5-attempt_1')]);
     $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 2, 'invoice_id' => 5, 'txn_id' => '11223344', 'type' => 'eway', 'status' => 'processed', 'txn_status' => 'Completed']);
-    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 46, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
     $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'saved_card', 'get' => ['eway_tran' => '11223344']], 3);
     expect($world->calls[0][0])->toBe('GET /Transaction/11223344')
-        ->and($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 46'))->toBe('Payment 11223344 was already recorded on transaction #45.');
+        ->and($world->db->fetchAssociative('SELECT amount, note FROM `transaction` WHERE id = 46'))->toBe(['amount' => null, 'note' => 'Payment 11223344 was already recorded on transaction #45.']);
 
     expect(fn () => $world->adapter->processTransaction(Mockery::mock(), 46, ['source' => 'eway_return', 'get' => []], 3))->toThrow(Payment_Exception::class, 'names no payment');
 });

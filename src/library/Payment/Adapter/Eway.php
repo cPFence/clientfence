@@ -291,7 +291,8 @@ class Payment_Adapter_Eway implements ClientFence\InjectionAwareInterface
         $done = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND type = 'eway' AND status = ? AND txn_status = ? ORDER BY id LIMIT 1", [$transactionId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
-                $db->update('`transaction`', ['txn_id' => $transactionId, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $transactionId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $transactionId, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $transactionId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             }
 
             return false;

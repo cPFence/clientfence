@@ -309,7 +309,8 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         // A payment PayTabs held is settled on the row that waited for it (as PayPal Auto-Pay), so it counts once.
         $pending = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = 'processing' AND id <> ? ORDER BY id LIMIT 1", [$tranRef, $this->gatewayId(), Model_Transaction::STATUS_RECEIVED, $id]);
         if ($pending !== false && !in_array($status, ['H', 'P'], true)) {
-            $db->update('`transaction`', ['txn_id' => $tranRef, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $tranRef . ' settled on transaction #' . $pending . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+            // amount null: a row that waited for this payment must not count it in the paid totals again.
+            $db->update('`transaction`', ['txn_id' => $tranRef, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $tranRef . ' settled on transaction #' . $pending . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             $id = (int) $pending;
         }
         if (in_array($status, ['H', 'P'], true)) {
@@ -340,7 +341,8 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         $done = $db->fetchOne('SELECT id FROM `transaction` WHERE txn_id = ? AND status = ? AND txn_status = ? ORDER BY id LIMIT 1', [$tranRef, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
-                $db->update('`transaction`', ['txn_id' => $tranRef, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $tranRef . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $tranRef, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $tranRef . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             }
 
             return false;

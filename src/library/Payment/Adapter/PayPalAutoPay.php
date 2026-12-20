@@ -343,7 +343,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         } elseif ($status === 'Canceled_Reversal') {
             $note = 'PayPal cancelled the reversal of payment ' . ($post['parent_txn_id'] ?? '') . ' (the dispute was won): check its invoice.';
         } elseif (in_array($status, ['Completed', 'Pending'], true) && $txnId !== '' && in_array($post['txn_type'] ?? '', ['express_checkout', 'merch_pmt', 'cart'], true)) {
-            $pending = $this->pendingRows($txnId);
+            $pending = array_values(array_diff($this->pendingRows($txnId), [$id]));
             if ($pending === []) {
                 // The first this install hears of the payment (the charge got no answer): this notice's row records it.
                 $this->recordPayment($api_admin, $id, $txnId);
@@ -359,7 +359,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             $this->failPending($txnId, 'PayPal payment ' . $status . '.');
             $note = 'Pending payment ' . $txnId . ': ' . $status . '.';
         }
-        $this->di['dbal']->update('`transaction`', ['txn_id' => $txnId ?: null, 'txn_status' => $status ?: ($post['txn_type'] ?? null), 'type' => 'paypal_ipn', 'status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'note' => $note, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+        $this->di['dbal']->update('`transaction`', ['txn_id' => $txnId ?: null, 'txn_status' => $status ?: ($post['txn_type'] ?? null), 'type' => 'paypal_ipn', 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'note' => $note, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
     }
 
     /** A payment as PayPal reports it: recorded on transaction $id and applied to its invoice once. */
@@ -403,7 +403,8 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         $done = $db->fetchOne('SELECT id FROM `transaction` WHERE txn_id = ? AND status = ? AND txn_status = ? ORDER BY id LIMIT 1', [$txnId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
-                $db->update('`transaction`', ['txn_id' => $txnId, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $txnId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
+                // amount null: a row that waited for this payment must not count it in the paid totals again.
+                $db->update('`transaction`', ['txn_id' => $txnId, 'amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'note' => 'Payment ' . $txnId . ' was already recorded on transaction #' . $done . '.', 'updated_at' => date('Y-m-d H:i:s')], ['id' => $id]);
             }
 
             return;
