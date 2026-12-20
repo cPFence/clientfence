@@ -230,12 +230,12 @@ test('a new owner name or company is refused before anything changes (CF-384)', 
 
 test('domain details, the transfer code, and a domain missing from the account', function (): void {
     $adapter = openproviderAdapter(['GET /domains/42' => ['creation_date' => '2024-01-02 10:00:00', 'expiration_date' => '2027-01-02 00:00:00', 'is_locked' => true,
-        'is_private_whois_enabled' => false, 'name_servers' => [['name' => 'NS1.EXAMPLE.NET', 'seq_nr' => 1], ['name' => 'ns2.example.net', 'seq_nr' => 2]]],
+        'renewal_date' => '2026-12-29 00:00:00', 'is_private_whois_enabled' => false, 'name_servers' => [['name' => 'NS1.EXAMPLE.NET', 'seq_nr' => 1], ['name' => 'ns2.example.net', 'seq_nr' => 2]]],
         'GET /domains/42/authcode' => ['auth_code' => 'Xy9#k', 'success' => true]]);
     $details = $adapter->getDomainDetails(openproviderDomain());
 
     expect(date('Y-m-d', $details->getRegistrationTime()))->toBe('2024-01-02')
-        ->and(date('Y-m-d', $details->getExpirationTime()))->toBe('2027-01-02')
+        ->and(date('Y-m-d', $details->getExpirationTime()))->toBe('2026-12-29')
         ->and($details->getLocked())->toBeTrue()
         ->and($details->getPrivacyEnabled())->toBeFalse()
         ->and([$details->getNs1(), $details->getNs2()])->toBe(['ns1.example.net', 'ns2.example.net'])

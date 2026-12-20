@@ -344,6 +344,9 @@ class Registrar_Adapter_Porkbun extends Registrar_AdapterAbstract implements Reg
         if ($this->_testMode && !str_starts_with((string) $this->config['api_key'], 'pk1_sb_')) {
             throw new Registrar_Exception(':registrar test mode needs a sandbox API key (it starts with pk1_sb_).', [':registrar' => 'Porkbun']);
         }
+        if (!$this->_testMode && str_starts_with((string) $this->config['api_key'], 'pk1_sb_')) {
+            throw new Registrar_Exception(':registrar sandbox API keys (pk1_sb_) work only in test mode.', [':registrar' => 'Porkbun']);
+        }
         $options = ['headers' => array_filter(['X-API-Key' => $this->config['api_key'], 'X-Secret-API-Key' => $this->config['secret_api_key'], 'Idempotency-Key' => $idempotencyKey]), 'timeout' => 60];
         if ($method === 'POST') {
             // Porkbun's write schemas name the key pair in the body (it then takes precedence over the headers).

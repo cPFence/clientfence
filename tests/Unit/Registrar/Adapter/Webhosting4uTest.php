@@ -319,7 +319,7 @@ test('a delete is sent once, in test mode too, and never signed again', function
         ->and($GLOBALS['wh4u_calls'])->toHaveCount(1);
 });
 
-test('prices are per year, "not offered" is null, and both .ελ spellings match the asked TLDs', function (): void {
+test('prices are per year, free transfers keep their zero price, and both .ελ spellings match the asked TLDs', function (): void {
     $adapter = wh4uAdapter(['GET tlds/pricing' => [200, [
         ['tld' => 'com', 'registrationPrice' => '9.50', 'renewalPrice' => '10.00', 'transferPrice' => '0.00', 'currencyCode' => 'eur', 'years' => [1, 2, 3]],
         ['tld' => '.ελ', 'registrationPrice' => '-1.00', 'renewalPrice' => '-1.00', 'transferPrice' => '-1.00', 'currencyCode' => 'EUR'],
@@ -328,7 +328,7 @@ test('prices are per year, "not offered" is null, and both .ελ spellings match
     ]]]);
 
     expect($adapter->getTldPrices())->toBe(['currency' => 'EUR', 'prices' => [
-        '.com' => ['register' => 9.5, 'renew' => 10.0, 'transfer' => null],
+        '.com' => ['register' => 9.5, 'renew' => 10.0, 'transfer' => 0.0],
         '.xn--qxam' => ['register' => null, 'renew' => null, 'transfer' => null],
         '.gr' => ['register' => null, 'renew' => 46.25, 'transfer' => 20.0],
     ], 'remaining' => []])

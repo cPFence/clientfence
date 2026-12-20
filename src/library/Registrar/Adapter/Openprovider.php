@@ -156,7 +156,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         $details->setSld($domain->getSld());
         $details->setTld($domain->getTld());
         $details->setRegistrationTime(strtotime((string) ($info['creation_date'] ?? '')) ?: null);
-        $details->setExpirationTime(strtotime((string) ($info['expiration_date'] ?? '')) ?: $domain->getExpirationTime());
+        $details->setExpirationTime(strtotime((string) ($info['renewal_date'] ?? '')) ?: strtotime((string) ($info['expiration_date'] ?? '')) ?: $domain->getExpirationTime());
         $details->setLocked(!empty($info['is_locked']));
         $details->setPrivacyEnabled(!empty($info['is_private_whois_enabled']));
         $details->setEpp($domain->getEpp());

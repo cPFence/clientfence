@@ -227,13 +227,16 @@ test('lock, privacy and the transfer code are not in the API; a cancel turns aut
         ->and($GLOBALS['porkbun_calls'][0][0])->toBe('POST /domain/updateAutoRenew/example.com');
 });
 
-test('test mode refuses a live key; both keys are required', function (): void {
+test('Porkbun enforces API key modes and requires both keys', function (): void {
     $live = porkbunAdapter();
     $live->enableTestMode();
     expect(fn () => $live->renewDomain(porkbunDomain()))->toThrow(Registrar_Exception::class, 'sandbox API key')
         ->and($GLOBALS['porkbun_calls'])->toBe([]);
 
     $sandbox = porkbunAdapter(options: ['api_key' => 'pk1_sb_test', 'secret_api_key' => 'sk1_sb_test']);
+    expect(fn () => $sandbox->renewDomain(porkbunDomain()))->toThrow(Registrar_Exception::class, 'work only in test mode')
+        ->and($GLOBALS['porkbun_calls'])->toBe([]);
+
     $sandbox->enableTestMode();
     expect($sandbox->renewDomain(porkbunDomain()))->toBeTrue()
         ->and(fn () => new Registrar_Adapter_Porkbun(['api_key' => 'pk1_live']))->toThrow(Registrar_Exception::class, 'secret API key');

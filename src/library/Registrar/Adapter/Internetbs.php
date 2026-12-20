@@ -285,7 +285,7 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
 
         $result = $this->_process('/Domain/Renew', $params);
 
-        return $result['product_0_status'] == 'SUCCESS';
+        return ($result['product_0_status'] == 'PENDING') || ($result['product_0_status'] == 'SUCCESS'); // ClientFence core patch: retrying a pending renewal can renew twice.
     }
 
     public function enablePrivacyProtection(Registrar_Domain $domain): bool

@@ -276,7 +276,7 @@ class Registrar_Adapter_Webhosting4u extends Registrar_AdapterAbstract implement
         return true;
     }
 
-    /** WebHosting|4U's price per year (its "years" lists the terms a TLD is sold for); 0.00 and -1.00 are "not offered". */
+    /** WebHosting|4U's price per year (its "years" lists the terms a TLD is sold for). A zero transfer price means free. */
     public function getTldPrices(array $tlds = []): array
     {
         $wanted = array_flip(array_map(static fn (mixed $tld): string => self::tld((string) $tld), $tlds));
@@ -298,7 +298,8 @@ class Registrar_Adapter_Webhosting4u extends Registrar_AdapterAbstract implement
                 }
                 $currency = $code;
             }
-            $prices[$tld] = ['register' => $this->price($row['registrationPrice'] ?? null), 'renew' => $this->price($row['renewalPrice'] ?? null), 'transfer' => $this->price($row['transferPrice'] ?? null)];
+            $transfer = $row['transferPrice'] ?? null;
+            $prices[$tld] = ['register' => $this->price($row['registrationPrice'] ?? null), 'renew' => $this->price($row['renewalPrice'] ?? null), 'transfer' => is_numeric($transfer) && (float) $transfer === 0.0 ? 0.0 : $this->price($transfer)];
         }
 
         // No default currency: an empty one makes the price import say so instead of converting at a guessed rate.
