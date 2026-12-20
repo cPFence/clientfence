@@ -13694,5 +13694,13 @@
     {
         "file": "library/Payment/Adapter/PayPalEmail.php",
         "done": "ClientFence core patch: the transaction update API preserves the stored amount when passed null."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transactions.html.twig",
+        "done": "ClientFence core patch (CF-647): a refusal without a code shows \"Error\", not a bare 0."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transaction.html.twig",
+        "done": "ClientFence core patch (CF-647): the error code prefixes the message only when there is one."
     }
 ]

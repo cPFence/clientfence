@@ -197,7 +197,8 @@
                 <td>{{ mf.status_name(tx.type|default('-')) }}</td>
                 <td>
                     {% if tx.error %}
-                        <a class="badge bg-red-lt" href="#" data-cf-message="{{ tx.error }}">{{ tx.error_code }}</a>
+                        {# ClientFence core patch (CF-647): a refusal without a code shows "Error", not a bare 0. #}
+                        <a class="badge bg-red-lt" href="#" data-cf-message="{{ tx.error }}">{{ tx.error_code ?: 'Error'|trans }}</a>
                     {% else %}
                         {{ mf.status_badge(tx.status, 'transaction') }}
                     {% endif %}

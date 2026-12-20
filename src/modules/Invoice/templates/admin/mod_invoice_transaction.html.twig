@@ -65,7 +65,8 @@
                             </div>
                             {% if transaction.error %}
                                 <div class="cf-inv-note">
-                                    <strong class="text-danger">{{ transaction.error_code }} - {{ transaction.error }}</strong>
+                                    {# ClientFence core patch (CF-647): the error code prefixes the message only when there is one. #}
+                                    <strong class="text-danger">{% if transaction.error_code %}{{ transaction.error_code }} - {% endif %}{{ transaction.error }}</strong>
                                     <p class="mb-0 text-secondary small">{{ 'If you are sure that this transaction is valid you can update transaction details in &quot;Manage&quot; tab and try processing transaction again'|trans }}</p>
                                 </div>
                             {% endif %}
