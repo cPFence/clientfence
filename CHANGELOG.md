@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.70-beta.4 (2026-12-20)
+
+Stripe payments in ISK and UGX are charged in full, and more registrars ask the .us questions on the order form. [Registrars guide](https://clientfence.com/docs/hosting-and-domains/registrars/#questions-for-some-extensions)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.27 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Changed
+
+- **.us domains.** Internet.bs, Namecheap and ResellerClub (and Resell.biz, ResellerID, NetEarthOne) ask the client the US nexus and purpose questions on the order form, as the other registrars do, instead of sending fixed answers. Orders placed before this version keep the old answers. [Registrars guide](https://clientfence.com/docs/hosting-and-domains/registrars/#questions-for-some-extensions)
+
+### Fixed
+
+- **Stripe in ISK and UGX.** Stripe payments in Icelandic krona and Ugandan shilling charge the full invoice amount. Before, Stripe took 1/100 of it. Stripe subscriptions in these currencies set up before this version still charge 1/100, and their renewal invoices now stay unpaid: cancel them and have the client subscribe again.
+- **Paid amounts.** A payment notice that brings no money no longer counts toward an invoice's paid amount with PayPal, PayPal Auto-Pay, PayTabs, Mollie, GoCardless and eWAY.
+- **Registrar questions.** Staff can add an existing domain, and edit a domain's details, without answering registrar questions that were never asked for it. An order placed before its registrar asked new questions is no longer held back by them at payment.
+- **Porkbun.** A Porkbun sandbox key (`pk1_sb_`) is refused while test mode is off.
+- **Openprovider.** The domain's expiry date is read from Openprovider's renewal date.
+- **WebHosting|4U.** A free transfer is no longer imported as "transfers not offered".
+- **Internet.bs.** A renewal that Internet.bs reports as pending counts as accepted instead of failed.
+
 ## 1.0.70-beta.3 (2026-12-20)
 
 Take payments with 7 more payment gateways in ClientFence Pro, and keep a brand's own name on its pages. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
