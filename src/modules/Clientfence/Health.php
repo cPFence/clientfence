@@ -33,6 +33,8 @@ final class Health
     private const HTTP_TIMEOUT = 8;
     // The web server's speed settings (speed()), as the last staff page saw them.
     private const WEB_SPEED = 'clientfence_web_speed';
+    // These checks can differ between web PHP and CLI, so cron prefers saved web results.
+    private const PHP_SETTINGS_CHECKS = ['fb_dangerousFunctions', 'fb_phpVersion', 'srv_php', 'srv_extensions', 'srv_memory', 'sec_debug'];
 
     /**
      * The last saved run: ran_at and started_at (Y-m-d H:i:s), checks (list), counts, rating; null before the first.
@@ -74,13 +76,21 @@ final class Health
     {
         // Before any check reads its data (staff runs clear the script reports this run showed, CspReports).
         $startedAt = date('Y-m-d H:i:s');
-        $previous = self::latest($di);
-        $previousChecks = array_column($previous['checks'] ?? [], null, 'id');
+        $previousChecks = array_column(self::saved($di)['checks'] ?? [], null, 'id');
         $checks = [];
         foreach (self::checkers() as $checker) {
             try {
                 foreach ($checker($di) as $check) {
                     $prev = $previousChecks[$check['id']] ?? [];
+                    if (in_array($check['id'], self::PHP_SETTINGS_CHECKS, true)) {
+                        if (PHP_SAPI !== 'cli') {
+                            $check['web'] = true;
+                        } elseif (!empty($prev['web'])
+                            && ($check['id'] !== 'sec_debug' || ($check['state'] !== 'bad' && ($prev['state'] ?? '') !== 'bad'))
+                        ) {
+                            $check = $prev;
+                        }
+                    }
                     $check['fails'] = $check['state'] === 'bad' ? ($prev['fails'] ?? (($prev['state'] ?? '') === 'bad' ? 2 : 0)) + 1 : 0;
                     $checks[] = $check;
                 }

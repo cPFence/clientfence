@@ -122,6 +122,65 @@ test('a recent health run from another version is refreshed', function (): void 
         ->and(array_column($saved['checks'], 'params', 'id')['sec_proxy'])->toBe($proxy['params']);
 });
 
+test('a CLI health run keeps the saved web results for PHP settings', function (): void {
+    $memory = ['group' => 'server', 'id' => 'srv_memory', 'title' => 'PHP memory limit', 'state' => 'ok', 'detail' => 'PHP memory limit :limit.', 'url' => '', 'params' => [':limit' => '512M'], 'web' => true];
+    $debug = ['group' => 'security', 'id' => 'sec_debug', 'title' => 'Debug and error display', 'state' => 'ok', 'detail' => 'Debug and PHP error display are off.', 'url' => '', 'params' => [], 'web' => true];
+    $php = ['group' => 'server', 'id' => 'srv_php', 'title' => 'PHP version', 'state' => 'bad', 'detail' => 'PHP :version: ClientFence needs a newer PHP.', 'url' => '', 'params' => [':version' => '8.0.0']];
+    $saved = ['ran_at' => date('Y-m-d H:i:s'), 'checks' => [$memory, $debug, $php]];
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connection->shouldReceive('fetchOne')->with('SELECT value FROM mod_clientfence_state WHERE name = ?', [Health::STATE])->andReturnUsing(function () use (&$saved): string|false {
+        return $saved === null ? false : json_encode($saved);
+    });
+    $connection->shouldReceive('executeStatement')->andReturnUsing(function (string $sql, array $params) use (&$saved): int {
+        $saved = json_decode($params[1], true);
+
+        return 1;
+    });
+    $schema = Mockery::mock(Doctrine\DBAL\Schema\AbstractSchemaManager::class);
+    $schema->shouldReceive('listTableNames')->andReturn(array_keys(ClientFence\Mod\Clientfence\Service::tables()));
+    $connection->shouldReceive('createSchemaManager')->andReturn($schema);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($connection);
+    $service = Mockery::mock();
+    $service->shouldReceive('getAllChecks', 'getMessages')->andReturn([]);
+    $di = new Pimple\Container();
+    $di['em'] = $em;
+    $di['logger'] = Mockery::mock()->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn () => $service);
+
+    $original = ClientFence\Config::getConfig();
+    try {
+        ClientFence\Config::setProperty('debug_and_monitoring.debug', false, false);
+        Health::run($di);
+        $checks = array_column($saved['checks'], null, 'id');
+        expect($checks['srv_memory'])->toBe($memory + ['fails' => 0])
+            ->and($checks['sec_debug'])->toBe($debug + ['fails' => 0])
+            ->and($checks['srv_php']['params'])->toBe([':version' => PHP_VERSION]);
+
+        ClientFence\Config::setProperty('debug_and_monitoring.debug', true, false);
+        Health::run($di);
+        $checks = array_column($saved['checks'], null, 'id');
+        expect($checks['sec_debug']['state'])->toBe('bad');
+
+        $saved['checks'] = [$checks['sec_debug'] + ['web' => true]];
+        ClientFence\Config::setProperty('debug_and_monitoring.debug', false, false);
+        $debugState = filter_var(ini_get('display_errors'), FILTER_VALIDATE_BOOLEAN) ? 'warn' : 'ok';
+        Health::run($di);
+        $checks = array_column($saved['checks'], null, 'id');
+        expect($checks['sec_debug']['state'])->toBe($debugState)
+            ->and($checks['sec_debug']['fails'])->toBe(0);
+
+        $saved = null;
+        Health::run($di);
+        $checks = array_column($saved['checks'], null, 'id');
+        expect($checks['sec_debug']['state'])->toBe($debugState)
+            ->and($checks['srv_php']['params'])->toBe([':version' => PHP_VERSION])
+            ->and($checks['srv_memory']['params'])->toBe([':limit' => ini_get('memory_limit')]);
+    } finally {
+        ClientFence\Config::setConfig($original, false);
+    }
+});
+
 test('a registrar failure emails only after two consecutive failed runs', function (): void {
     $saved = null;
     $emails = [];
