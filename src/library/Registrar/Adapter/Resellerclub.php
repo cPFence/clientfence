@@ -77,6 +77,12 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         ];
     }
 
+    public static function getDomainFields(string $tld, string $action = 'register'): array
+    {
+        // ClientFence core patch: ask for .us eligibility on ResellerClub registrations.
+        return strtolower($tld) === '.us' && $action === 'register' ? array_diff_key(self::usNexusFields(), ['nexus_country' => true]) : [];
+    }
+
     public function isDomainAvailable(Registrar_Domain $domain): bool
     {
         $sld = strtolower((string) $domain->getSld());
@@ -151,7 +157,7 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         $orderId = $this->_getDomainOrderId($domain);
         $owner = $this->unchangedOwner($domain, $orderId);
         $customer = $this->_getCustomerDetails($domain);
-        [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $domain->getTld(), $customer['customerid'], $this->_getAllContacts($domain->getTld(), $customer['customerid'], $domain->getContactRegistrar(), replaceExisting: false));
+        [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $domain->getTld(), $customer['customerid'], $this->_getAllContacts($domain->getTld(), $customer['customerid'], $domain->getContactRegistrar(), replaceExisting: false, fields: $domain->getFields()));
         if ($owner !== null) {
             // The roles given the registrant's new (identical) contact keep the current one instead.
             [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = array_map(fn ($id) => $id === $reg_contact_id ? $owner : $id, [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id]);
@@ -329,7 +335,7 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
             $ns[] = $domain->getNs5();
         }
 
-        [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $tld, $customer_id, $this->_getAllContacts($tld, $customer_id, $domain->getContactRegistrar()));
+        [$reg_contact_id, $admin_contact_id, $tech_contact_id, $billing_contact_id] = $this->roleContactIds($domain, $tld, $customer_id, $this->_getAllContacts($tld, $customer_id, $domain->getContactRegistrar(), fields: $domain->getFields()));
 
         $params = [
             'domain-name' => $domain->getName(),
@@ -801,7 +807,7 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
         return preg_replace('~%5B(\d+)%5D~', '', $params);
     }
 
-    private function _getAllContacts($tld, $customer_id, Registrar_Domain_Contact $client, bool $replaceExisting = true): array
+    private function _getAllContacts($tld, $customer_id, Registrar_Domain_Contact $client, bool $replaceExisting = true, array $fields = []): array
     {
         $tld = strtolower((string) $tld);
         if ($tld[0] != '.') {
@@ -834,11 +840,12 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
 
         // @see http://manage.resellerclub.com/kb/answer/790 for us contact details
         if ($tld == '.us') {
+            // ClientFence core patch: use the order's .us answers on the ResellerClub registrant contact.
             $contact['attr-name1'] = 'purpose';
-            $contact['attr-value1'] = 'P3';
+            $contact['attr-value1'] = $fields['app_purpose'] ?? 'P3';
 
             $contact['attr-name2'] = 'category';
-            $contact['attr-value2'] = 'C12';
+            $contact['attr-value2'] = $fields['nexus_category'] ?? 'C12';
         }
 
         // create general contact id

@@ -23,6 +23,20 @@ beforeEach(function (): void {
     $this->adapter->setLog($this->logger);
 });
 
+test('Namecheap sends the .us eligibility answers from the order', function (): void {
+    $this->httpClient->setResponseFactory(function (string $method, string $url): MockResponse {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+        expect($params)->toMatchArray(['Command' => 'namecheap.domains.create', 'RegistrantNexus' => 'C21', 'RegistrantPurpose' => 'P1']);
+
+        return new MockResponse('<ApiResponse Status="OK"><CommandResponse><DomainCreateResult Registered="true"/></CommandResponse></ApiResponse>');
+    });
+    $domain = (new Registrar_Domain())->setSld('example')->setTld('.us')->setRegistrationPeriod(1)
+        ->setContactRegistrar(new Registrar_Domain_Contact())
+        ->setFields(['nexus_category' => 'C21', 'app_purpose' => 'P1']);
+
+    expect($this->adapter->registerDomain($domain))->toBeTrue();
+});
+
 test('Namecheap rejects error envelopes with case-sensitive status attributes', function (string $status): void {
     $this->httpClient->setResponseFactory(new MockResponse('<ApiResponse Status="' . $status . '"><Errors><Error>Registrar rejected the request</Error></Errors></ApiResponse>'));
     $domain = (new Registrar_Domain())->setSld('example')->setTld('.com');

@@ -56,6 +56,14 @@
         "done": "ClientFence core patch: request URLs and transport errors contain registrar credentials."
     },
     {
+        "file": "library/Registrar/Adapter/Namecheap.php",
+        "done": "ClientFence core patch: ask for .us eligibility on Namecheap registrations."
+    },
+    {
+        "file": "library/Registrar/Adapter/Namecheap.php",
+        "done": "ClientFence core patch: send the Namecheap buyer's purpose and nexus."
+    },
+    {
         "file": "library/Registrar/Adapter/Internetbs.php",
         "done": "ClientFence core patch: an accepted transfer may await registry approval."
     },
@@ -65,7 +73,23 @@
     },
     {
         "file": "library/Registrar/Adapter/Internetbs.php",
+        "done": "ClientFence core patch: ask for .us eligibility on Internet.bs registrations."
+    },
+    {
+        "file": "library/Registrar/Adapter/Internetbs.php",
+        "done": "ClientFence core patch: send the Internet.bs buyer's purpose and nexus."
+    },
+    {
+        "file": "library/Registrar/Adapter/Internetbs.php",
         "done": "ClientFence core patch: retrying a pending renewal can renew twice."
+    },
+    {
+        "file": "library/Registrar/Adapter/Resellerclub.php",
+        "done": "ClientFence core patch: ask for .us eligibility on ResellerClub registrations."
+    },
+    {
+        "file": "library/Registrar/Adapter/Resellerclub.php",
+        "done": "ClientFence core patch: use the order's .us answers on the ResellerClub registrant contact."
     },
     {
         "file": "modules/Servicedomain/Service.php",
@@ -4710,6 +4734,10 @@
     {
         "file": "modules/Servicedomain/Service.php",
         "done": "// ClientFence core patch: the details the TLD's registrar asks for (Registrar_AdapterAbstract::getDomainFields())."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: older domain orders can lack answers to newly required registrar fields."
     },
     {
         "file": "modules/Servicedomain/Service.php",

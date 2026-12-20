@@ -3346,6 +3346,16 @@ test('the registrar domain fields of a registration are checked and kept in the 
     expect(fn () => $serviceMock->validateOrderData($data))->toThrow(ClientFence\InformationException::class, 'required to transfer');
 });
 
+test('blank .us registration answers are allowed when answers are optional', function (): void {
+    $tld = model(Model_Tld::class, ['tld' => '.us']);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('tldDomainFields')->with($tld, 'register')->andReturn(Registrar_Adapter_Enom::getDomainFields('.us'));
+    $answers = ['nexus_category' => '', 'app_purpose' => ''];
+
+    expect(fn () => $service->checkDomainFields($tld, $answers))->toThrow(ClientFence\InformationException::class, 'required to register a .us domain')
+        ->and($service->checkDomainFields($tld, $answers, requireAnswers: false))->toBe([]);
+});
+
 test('staff saving a transferred domain are checked against the transfer fields, not the registration ones', function (): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
@@ -3404,10 +3414,10 @@ test('an existing domain gets no registrar action and takes its expiry from the 
         ->and($domainModel->expires_at)->toBe($registrarTells ? '2027-05-20 00:00:00' : '2027-03-10 12:00:00');
 })->with(['the registrar tells' => [true], 'the registrar cannot tell' => [false]]);
 
-test('an existing domain is not refused as already registered', function (): void {
+test('an existing .us domain can be imported with blank eligibility answers', function (): void {
     $tld = new Model_Tld();
     $tld->loadBean(new Tests\Helpers\DummyBean());
-    $tld->tld = '.com';
+    $tld->tld = '.us';
     $tld->min_years = 1;
     $tld->active = true;
     $validator = Mockery::mock(ClientFence\Validate::class);
@@ -3415,16 +3425,17 @@ test('an existing domain is not refused as already registered', function (): voi
     $validator->shouldReceive('isSldValid')->andReturn(true);
     $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $service->shouldReceive('tldFindOneByTld')->andReturn($tld);
-    $service->shouldReceive('checkDomainFields')->andReturn([]);
+    $service->shouldReceive('tldDomainFields')->andReturn(Registrar_Adapter_Enom::getDomainFields('.us'));
     $service->shouldNotReceive('isDomainAvailable');
     $di = container();
     $di['validator'] = $validator;
     $service->setDi($di);
 
-    $data = ['action' => 'register', 'register_sld' => 'example', 'register_tld' => '.com', 'register_years' => 1, 'import' => 1];
+    $data = ['action' => 'register', 'register_sld' => 'example', 'register_tld' => '.us', 'register_years' => 1, 'import' => 1,
+        'domain_fields' => ['nexus_category' => '', 'app_purpose' => '']];
     $service->validateOrderData($data);
 
-    expect($data['period'])->toBe('1Y');
+    expect($data['period'])->toBe('1Y')->and($data['domain_fields'])->toBe([]);
 });
 
 // CF-195: a subdomain is an own domain too (WHMCS takes one); each label of the name is checked.

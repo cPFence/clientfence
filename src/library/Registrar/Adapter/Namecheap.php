@@ -94,6 +94,12 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
         ];
     }
 
+    public static function getDomainFields(string $tld, string $action = 'register'): array
+    {
+        // ClientFence core patch: ask for .us eligibility on Namecheap registrations.
+        return strtolower($tld) === '.us' && $action === 'register' ? self::usNexusFields() : [];
+    }
+
     public function isDomainAvailable(Registrar_Domain $domain): bool
     {
         $params = [
@@ -518,8 +524,13 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
         $params['AddFreeWhoisguard'] = 'yes';
 
         if ($domain->getTld() == '.us') {
-            $params['RegistrantPurpose'] = 'P3';
-            $params['RegistrantNexus'] = 'C11';
+            // ClientFence core patch: send the Namecheap buyer's purpose and nexus.
+            $fields = $domain->getFields();
+            $params['RegistrantPurpose'] = $fields['app_purpose'] ?? 'P3';
+            $params['RegistrantNexus'] = $fields['nexus_category'] ?? 'C11';
+            if (in_array($params['RegistrantNexus'], ['C31', 'C32'], true) && isset($fields['nexus_country'])) {
+                $params['RegistrantNexusCountry'] = strtoupper($fields['nexus_country']);
+            }
         }
 
         if ($domain->getTld() == '.eu') {

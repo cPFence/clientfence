@@ -173,7 +173,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $data['period'] = max(1, $this->getTldPeriodsArray($tld)[0] ?? (int) ($tld->min_years ?? 1)) . 'Y';
             $data['quantity'] = 1;
             // ClientFence core patch: a transfer's own fields (the form sends transfer_fields; a stored order has domain_fields).
-            $data['domain_fields'] = $this->checkDomainFields($tld, $data['transfer_fields'] ?? $data['domain_fields'] ?? [], 'transfer');
+            $data['domain_fields'] = $this->checkDomainFields($tld, $data['transfer_fields'] ?? $data['domain_fields'] ?? [], 'transfer', $newPurchase);
         }
 
         if ($action == 'register') {
@@ -227,7 +227,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
             $data['period'] = $years . 'Y';
             // ClientFence core patch: the details the TLD's registrar asks for (Registrar_AdapterAbstract::getDomainFields()).
-            $data['domain_fields'] = $this->checkDomainFields($tld, $data['domain_fields'] ?? []);
+            $data['domain_fields'] = $this->checkDomainFields($tld, $data['domain_fields'] ?? [], requireAnswers: $newPurchase && empty($data['import']));
         } elseif ($action !== 'transfer') {
             unset($data['domain_fields']);
         }
@@ -250,18 +250,18 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $class::getDomainFields((string) $model->tld, $action);
     }
 
-    /** The answers to the TLD's domain fields, checked: unknown names dropped, required ones present, choices from the list. */
-    public function checkDomainFields(\Model_Tld|\Model_ServiceDomain $tld, mixed $values, string $action = 'register'): array
+    /** ClientFence core patch: older domain orders can lack answers to newly required registrar fields. */
+    public function checkDomainFields(\Model_Tld|\Model_ServiceDomain $tld, mixed $values, string $action = 'register', bool $requireAnswers = true): array
     {
         $values = is_array($values) ? $values : [];
         $checked = [];
         foreach ($this->tldDomainFields($tld, $action) as $name => $field) {
             $value = is_scalar($values[$name] ?? null) ? trim((string) $values[$name]) : '';
             if ($value === '') {
-                if (($field['required'] ?? false) && $action === 'transfer') {
-                    throw new \ClientFence\InformationException(':field is required to transfer a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
-                }
-                if ($field['required'] ?? false) {
+                if ($requireAnswers && ($field['required'] ?? false)) {
+                    if ($action === 'transfer') {
+                        throw new \ClientFence\InformationException(':field is required to transfer a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
+                    }
                     throw new \ClientFence\InformationException(':field is required to register a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
                 }
 
@@ -2226,7 +2226,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $config = $order instanceof \Model_ClientOrder ? $orderService->getConfig($order) : [];
             $action = $config['action'] ?? null;
             if (in_array($action, ['register', 'transfer'], true)) {
-                $config['domain_fields'] = $this->checkDomainFields($s, $data['domain_fields'], $action);
+                $config['domain_fields'] = $this->checkDomainFields($s, $data['domain_fields'], $action, requireAnswers: !empty($config['domain_fields']));
                 $orderService->updateOrderConfig($order, $config);
             }
         }

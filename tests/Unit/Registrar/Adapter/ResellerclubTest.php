@@ -385,6 +385,29 @@ test('renewDomain does not re-fetch domain details when an expiration time is al
     expect($body['exp-date'])->toBe('1893456000');
 });
 
+test('registerDomain sends the .us eligibility answers on the ResellerClub registrant contact', function (): void {
+    $responses = [
+        '{"status":"ERROR","message":"Order not found"}',
+        '{"customerid":"555"}',
+        '{"recsonpage":0}',
+        '111111',
+        '{"status":"Success"}',
+    ];
+    $contact = [];
+    $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use (&$responses, &$contact): MockResponse {
+        if (parse_url($url, PHP_URL_PATH) === '/api/contacts/add.json') {
+            parse_str($options['body'], $contact);
+        }
+
+        return new MockResponse(array_shift($responses));
+    });
+    $domain = createResellerclubDomain(tld: '.us')->setContactRegistrar(createResellerclubTestContact())->setRegistrationPeriod(1)
+        ->setFields(['nexus_category' => 'C21', 'app_purpose' => 'P1']);
+
+    expect(createResellerclubAdapter($httpClient)->registerDomain($domain))->toBeTrue()
+        ->and($contact)->toMatchArray(['attr-name1' => 'purpose', 'attr-value1' => 'P1', 'attr-name2' => 'category', 'attr-value2' => 'C21']);
+});
+
 test('registerDomain sends the .fr registry consent attribute alongside the FrContact IDs', function (): void {
     // Regression test for #77: .fr requires accepting the registry's data-sharing terms via a tnc
     // attribute on domains/register, on top of the FrContact type/contact-id handling above. See

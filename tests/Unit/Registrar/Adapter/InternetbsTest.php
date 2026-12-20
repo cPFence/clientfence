@@ -54,6 +54,32 @@ function createInternetbsAdapter(HttpClientInterface $httpClient): Registrar_Ada
     };
 }
 
+test('the order form asks the .us questions only for registration', function (string $adapter, array $fields): void {
+    expect(array_keys($adapter::getDomainFields('.us')))->toBe($fields)
+        ->and($adapter::getDomainFields('.com'))->toBe([])
+        ->and($adapter::getDomainFields('.us', 'transfer'))->toBe([]);
+})->with([
+    [Registrar_Adapter_Namecheap::class, ['nexus_category', 'nexus_country', 'app_purpose']],
+    [Registrar_Adapter_Internetbs::class, ['nexus_category', 'nexus_country', 'app_purpose']],
+    [Registrar_Adapter_Resellerclub::class, ['nexus_category', 'app_purpose']],
+]);
+
+test('Internetbs sends the .us eligibility answers from the order', function (): void {
+    $httpClient = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+        parse_str($options['body'], $params);
+        expect($url)->toEndWith('/Domain/Create')
+            ->and($params)->toMatchArray(['Registrant_usPurpose' => 'P1', 'Registrant_usNexusCategory' => 'C31', 'Registrant_usNexusCountry' => 'DE']);
+
+        return new MockResponse("status=SUCCESS\nproduct_0_status=SUCCESS");
+    });
+    $contact = (new Registrar_Domain_Contact())->setTelCc('49')->setTel('3012345678');
+    $domain = (new Registrar_Domain())->setSld('example')->setTld('.us')->setRegistrationPeriod(1)->setContactRegistrar($contact)
+        ->setFields(['nexus_category' => 'C31', 'nexus_country' => 'de', 'app_purpose' => 'P1']);
+
+    expect(createInternetbsAdapter($httpClient)->registerDomain($domain))->toBeTrue()
+        ->and($httpClient->getRequestsCount())->toBe(1);
+});
+
 test('Internetbs accepts successful and pending renewals for the paid period', function (string $status): void {
     $httpClient = new MockHttpClient(function (string $method, string $url, array $options) use ($status): MockResponse {
         parse_str($options['body'], $params);

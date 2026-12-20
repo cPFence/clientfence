@@ -50,6 +50,12 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
         ];
     }
 
+    public static function getDomainFields(string $tld, string $action = 'register'): array
+    {
+        // ClientFence core patch: ask for .us eligibility on Internet.bs registrations.
+        return strtolower($tld) === '.us' && $action === 'register' ? self::usNexusFields() : [];
+    }
+
     public function isDomainAvailable(Registrar_Domain $domain): bool
     {
         $params = [
@@ -265,8 +271,13 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
         }
 
         if ($domain->getTld() == '.us') {
-            $params['Registrant_usPurpose'] = 'P3';
-            $params['Registrant_usNexusCategory'] = 'C11';
+            // ClientFence core patch: send the Internet.bs buyer's purpose and nexus.
+            $fields = $domain->getFields();
+            $params['Registrant_usPurpose'] = $fields['app_purpose'] ?? 'P3';
+            $params['Registrant_usNexusCategory'] = $fields['nexus_category'] ?? 'C11';
+            if (in_array($params['Registrant_usNexusCategory'], ['C31', 'C32'], true) && isset($fields['nexus_country'])) {
+                $params['Registrant_usNexusCountry'] = strtoupper($fields['nexus_country']);
+            }
         }
 
         $result = $this->_process('/Domain/Create', $params);
