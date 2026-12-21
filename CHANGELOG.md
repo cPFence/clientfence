@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.70-beta.5 (2026-12-21)
+
+Staff can move a ticket to another client, and the authorized user who opened a ticket also gets its staff replies. [Tickets guide](https://clientfence.com/docs/support/tickets/#move-a-ticket-to-another-client)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.29 is available. It needs ClientFence 1.0.70-beta.3 or later. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Domain Registrars.** Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, Netim, Joker.com, OnlineNIC, WebNIC, InterNetX (AutoDNS), DomainNameAPI, EuroDNS, Ascio, ResellerCamp, TransIP, TPP Wholesale, NameISP, METUnic, Crazy Domains, DonDominio and Amazon Route 53 Domains. [Domain Registrars guide](https://clientfence.com/docs/pro/domain-registrars/)
+- **Payment Gateways (Pro 1.0.28).** Take invoice and order payments with MyFatoorah, PayU Latam, Moneris, BitPay, BTCPay Server, Adyen, Omise, Xendit, Midtrans, Skrill and Ifthenpay (Multibanco and MB WAY). [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
+
+### Added in the free version
+
+- **Move a ticket.** Staff can move a ticket, with its messages and attachments, to another client, or attach a guest ticket to a client. A guest's address becomes a CC recipient. No email is sent. ([#166](https://github.com/cPFence/clientfence/issues/166))
+
+### Changed
+
+- **Ticket emails.** A ticket opened by an authorized user, in the client area or by email, sends the ticket opened email (when the help desk sends it) and staff replies to that user as well as to the account owner, while the user keeps ticket access on the account. ([#166](https://github.com/cPFence/clientfence/issues/166))
+
+### Fixed
+
+- **System Health.** System Health no longer shows PHP warnings (disabled functions, memory limit, extensions) taken from the command-line PHP that runs cron when the web server's PHP is set up differently. Before, they went away only after **Run checks now**.
+- **Transactions.** A payment a gateway refused without an error code shows "Error" as its status instead of a bare 0.
+- **Synergy Wholesale.** **Sync Now** and the scheduled checks keep a tracked transfer pending while Synergy Wholesale still reports it pending, instead of marking it done. ([#167](https://github.com/cPFence/clientfence/issues/167))
+
+### Check after updating
+
+- **System Health.** On a server whose command-line PHP is set up differently from the web server's, select **Run checks now** in System Health once after updating. Until a check runs from the browser, the scheduled checks can still show the command-line PHP warnings.
+
 ## 1.0.70-beta.4 (2026-12-20)
 
 Stripe payments in ISK and UGX are charged in full, and more registrars ask the .us questions on the order form. [Registrars guide](https://clientfence.com/docs/hosting-and-domains/registrars/#questions-for-some-extensions)
