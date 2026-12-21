@@ -245,6 +245,7 @@ test('the transfer status reads domainInfo: an active name completed, a rejected
     'failed' => [['status' => 'OK', 'domain_status' => 'transfer_rejected'], Registrar_TransferStatus::FAILED, 'transfer_rejected'],
     'failed, no domain status' => [['status' => 'OK_TRANSFER_TIMEOUT', 'transfer_status' => 'Transfer timed out'], Registrar_TransferStatus::FAILED, 'Transfer timed out'],
     'pending' => [['status' => 'OK', 'transfer_status' => 'Pending registrant approval'], Registrar_TransferStatus::PENDING, 'Pending registrant approval'],
+    'pending with domain status ok' => [['status' => 'OK_TRANSFER_PENDING', 'domain_status' => 'ok'], Registrar_TransferStatus::PENDING, 'ok'],
     'unknown' => [['status' => 'OK', 'domain_status' => 'somethingNew'], Registrar_TransferStatus::PENDING, 'somethingNew'],
 ]);
 

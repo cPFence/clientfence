@@ -157,12 +157,16 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
     {
         $info = $this->request('domainInfo', ['domainName' => $domain->getName()]);
         $domainStatus = strtolower((string) ($info->domain_status ?? ''));
+        $status = (string) $info->status;
+        $transferFailed = in_array($status, ['OK_TRANSFER_TIMEOUT', 'OK_TRANSFER_REJECTED', 'OK_TRANSFER_CANCELLED'], true);
 
-        // The states Synergy Wholesale's own WHMCS module reads as a finished or an ended transfer.
+        // A reply that still says OK_TRANSFER_* is pending even with domain_status ok (CF-673); otherwise the
+        // states Synergy Wholesale's own WHMCS module reads as a finished or an ended transfer.
         return ['status' => match (true) {
+            str_starts_with($status, 'OK_TRANSFER_') && !$transferFailed => Registrar_TransferStatus::PENDING,
             in_array($domainStatus, ['ok', 'clienttransferprohibited', 'clienthold', 'expired', 'inactive'], true) => Registrar_TransferStatus::COMPLETED,
             in_array($domainStatus, ['transfer_rejected', 'transfer_cancelled', 'transfer_rejected_registry', 'transfer_timeout'], true),
-            in_array((string) ($info->status ?? ''), ['OK_TRANSFER_TIMEOUT', 'OK_TRANSFER_REJECTED', 'OK_TRANSFER_CANCELLED'], true) => Registrar_TransferStatus::FAILED,
+            $transferFailed => Registrar_TransferStatus::FAILED,
             default => Registrar_TransferStatus::PENDING,
         }, 'message' => (string) ($info->transfer_status ?? $info->domain_status ?? '')];
     }
