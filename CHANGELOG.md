@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.70-beta.6 (2026-12-21)
+
+Improved command-line updates. [Console commands guide](https://clientfence.com/docs/maintenance/console-commands/#systemupdate)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.29 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Changed
+
+- **Command-line update.** Improved `php console.php system:update`: it now finishes the update in one run on more servers.
+- **Pro update email.** The "ClientFence Pro X is ready to install" email shows the release notes of the new Pro release, as the ClientFence update email does.
+
+### Check after updating
+
+- **Email template changed: "ClientFence Pro X is ready to install"** (code `mod_staff_clientfence_pro_update`): adds the release notes. If you customized this template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+
 ## 1.0.70-beta.5 (2026-12-21)
 
 Staff can move a ticket to another client, and the authorized user who opened a ticket also gets its staff replies. [Tickets guide](https://clientfence.com/docs/support/tickets/#move-a-ticket-to-another-client)
