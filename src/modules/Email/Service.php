@@ -559,14 +559,34 @@ class Service implements \ClientFence\InjectionAwareInterface
             // ClientFence core patch: contact copies: the account's contacts who get this kind of email
             // (Client/Contacts.php); a failed copy never fails the email itself.
             $copies = \ClientFence\Mod\Client\Contacts::copies($this->di, (int) $customer['id'], (string) $data['code'], (string) $to);
-            // ClientFence core patch: guest ticket emails carry a private access link.
+            // ClientFence core patch: copy eligible openers and ticket CCs only on client mail, since guest mail has a private link.
             if (isset($data['ticket']['id']) && in_array($data['code'], ['mod_support_ticket_open', 'mod_support_ticket_staff_open', 'mod_support_ticket_staff_reply'], true)) {
                 $recipients = array_map(strtolower(...), array_column($copies, 'email'));
                 $recipients[] = strtolower(trim($to));
+                $ticketId = (int) $data['ticket']['id'];
                 try {
-                    $cc = \ClientFence\Mod\Support\TicketCc::list($this->di, (int) $data['ticket']['id']);
+                    $opener = $this->di['em']->getConnection()->fetchAssociative(
+                        'SELECT COALESCE(o.email, u.email) AS email, l.owner, l.permissions
+                         FROM support_ticket t JOIN support_ticket_author a ON a.ticket_id = t.id
+                         JOIN client_user u ON u.id = a.user_id
+                         JOIN client_user_account l ON l.user_id = u.id AND l.client_id = t.client_id
+                         JOIN client c ON c.id = t.client_id
+                         LEFT JOIN client o ON o.id = u.own_client_id
+                         WHERE t.id = ? AND u.status = ? AND c.status IN (?, ?)
+                           AND a.message_id = (SELECT MIN(m.id) FROM support_ticket_message m WHERE m.support_ticket_id = t.id)',
+                        [$ticketId, 'active', ...Client::OPEN],
+                    );
+                } catch (\Doctrine\DBAL\Exception $e) {
+                    $opener = false;
+                    $this->di['logger']->setChannel('email')->warning('Ticket opener copy not sent: ' . $e->getMessage());
+                }
+                try {
+                    $cc = \ClientFence\Mod\Support\TicketCc::list($this->di, $ticketId);
+                    if ($opener !== false && ((int) $opener['owner'] === 1 || in_array('tickets', explode(',', (string) $opener['permissions']), true))) {
+                        $cc[] = strtolower(trim($opener['email']));
+                    }
                     // Our own addresses (help desk, staff, company, this email's sender) never get copies, however they reached the list.
-                    foreach (array_diff($cc, $recipients, [strtolower(trim((string) $from))], \ClientFence\Mod\Support\MailImport::ownAddresses($this->di)) as $address) {
+                    foreach (array_diff(array_unique($cc), $recipients, [strtolower(trim((string) $from))], \ClientFence\Mod\Support\MailImport::ownAddresses($this->di)) as $address) {
                         $copies[] = ['email' => $address, 'name' => null];
                     }
                 } catch (\Doctrine\DBAL\Exception $e) {

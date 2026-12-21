@@ -58,9 +58,28 @@ test('saving ticket CCs replaces the list atomically and logs each successful ed
     'guest ticket' => ['cc@example.test', [], 'CC recipients can only be added to client tickets.', null],
 ]);
 
-test('ticket emails copy each eligible recipient once with the same mail and history', function (string $code, bool $guest, array $expected): void {
+test('ticket emails copy each eligible recipient once with the same mail and history', function (string $code, bool $guest, array $expected, ?string $permissions = null, bool $hasOwnClientId = true): void {
     $di = $this->di;
     $db = $this->db;
+    foreach ([
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, status TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, status TEXT' . ($hasOwnClientId ? ', own_client_id INTEGER' : '') . ')',
+        'CREATE TABLE client_user_account (user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT)',
+        'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER)',
+        'CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY, support_ticket_id INTEGER)',
+        'CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, user_id INTEGER)',
+    ] as $sql) {
+        $db->executeStatement($sql);
+    }
+    $db->insert('client', ['id' => 3, 'email' => 'Owner@example.test', 'status' => 'active']);
+    $db->insert('support_ticket', ['id' => 7, 'client_id' => $guest ? null : 3]);
+    if ($permissions !== null) {
+        $db->insert('client_user', ['id' => 9, 'email' => 'Opener@example.test', 'status' => 'active']);
+        $db->insert('client_user_account', ['user_id' => 9, 'client_id' => 3, 'owner' => 0, 'permissions' => $permissions]);
+        $db->insert('support_ticket_message', ['id' => 11, 'support_ticket_id' => 7]);
+        $db->insert('support_ticket_message', ['id' => 12, 'support_ticket_id' => 7]);
+        $db->insert('support_ticket_author', ['message_id' => 11, 'ticket_id' => 7, 'user_id' => 9]);
+    }
     foreach (['owner@example.test', 'contact@example.test', 'cc@example.test'] as $address) {
         $db->insert('support_ticket_cc', ['ticket_id' => 7, 'email' => $address, 'created_at' => '2026-01-01 00:00:00']);
     }
@@ -98,6 +117,9 @@ test('ticket emails copy each eligible recipient once with the same mail and his
     expect($messages)->toBe(array_map(fn (string $address): array => [$address, 'support@example.test', 'Subject', 'Body', $guest ? null : 3, $attachment, 'desk@example.test'], $expected));
 })->with([
     'client staff reply' => ['mod_support_ticket_staff_reply', false, ['Owner@example.test', 'Contact@example.test', 'cc@example.test']],
+    'staff reply with opener ticket permission' => ['mod_support_ticket_staff_reply', false, ['Owner@example.test', 'Contact@example.test', 'cc@example.test', 'opener@example.test'], 'invoices,tickets'],
+    'staff reply without opener ticket permission' => ['mod_support_ticket_staff_reply', false, ['Owner@example.test', 'Contact@example.test', 'cc@example.test'], 'invoices'],
+    'staff reply before the opener schema upgrade' => ['mod_support_ticket_staff_reply', false, ['Owner@example.test', 'Contact@example.test', 'cc@example.test'], 'tickets', false],
     'guest staff reply' => ['mod_support_ticket_staff_reply', true, ['Owner@example.test']],
     'client reply notice' => ['mod_staff_ticket_reply', true, ['Owner@example.test']],
     'staff close' => ['mod_support_ticket_staff_close', false, ['Owner@example.test', 'Contact@example.test']],

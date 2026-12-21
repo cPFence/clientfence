@@ -205,13 +205,13 @@ class Service implements \ClientFence\InjectionAwareInterface
     public static function onAfterClientOpenTicket(\ClientFence\Event $event): void
     {
         $di = $event->getDi();
-        // ClientFence: the files the ticket form sent go to the new message (TicketFiles.php); a
-        // ticket written by an authorized user records the user (Client/Users.php).
-        TicketFiles::attachFromRequest($di, (int) ($event->getParameters()['id'] ?? 0), false);
-        if ((int) ($event->getParameters()['id'] ?? 0) > 0) {
-            \ClientFence\Mod\Client\Users::recordTicketAuthor($di, (int) $event->getParameters()['id']);
-        }
         $params = $event->getParameters();
+        $ticketId = (int) ($params['id'] ?? 0);
+        TicketFiles::attachFromRequest($di, $ticketId, false);
+        // ClientFence: record the opener early so the ticket opened email can copy them.
+        if ($ticketId > 0 && !MailImport::recordOpeningAuthor($di, $ticketId)) {
+            \ClientFence\Mod\Client\Users::recordTicketAuthor($di, $ticketId);
+        }
         $supportService = $di['mod_service']('support');
         $emailService = $di['mod_service']('email');
 
@@ -220,7 +220,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             if ($params['withdrawal'] ?? false) {
                 return;
             }
-            $ticketObj = $supportService->getTicketById((int) $params['id']);
+            $ticketObj = $supportService->getTicketById($ticketId);
             // ClientFence core patch: a help desk can suppress the client's or guest's ticket opened email.
             $helpdeskId = $ticketObj->getSupportHelpdeskId();
             if ($helpdeskId !== null && !TicketEmails::sendsOpenEmail($di, $helpdeskId)) {

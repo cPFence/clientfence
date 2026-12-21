@@ -48,6 +48,7 @@ final class MailImport
 {
     private static bool $creatingGuestTicket = false;
     private static ?string $replyAuthor = null;
+    private static ?array $openingTicket = null;
 
     public const MAILBOX_TABLE = 'support_helpdesk_mail';
     public const LOG_TABLE = 'support_mail_import';
@@ -320,10 +321,16 @@ final class MailImport
             $content = sprintf("[Sent by %s]\n\n", $decision['cc_sender']) . $content;
         }
 
+        self::$openingTicket = $decision['status'] === self::IMPORTED && $clientId > 0 ? $decision : null;
         try {
             [$ticketId, $messageId] = self::create($di, $support, $message, $decision, $content, $clientId);
+            if (isset(self::$openingTicket['note'])) {
+                $decision['note'] = self::$openingTicket['note'];
+            }
         } catch (InformationException $e) {
             return ['status' => self::REJECTED_REFUSED, 'note' => $e->getMessage(), 'ticket_id' => $decision['ticket_id'] ?? null];
+        } finally {
+            self::$openingTicket = null;
         }
         $decision['ticket_id'] = $ticketId;
         if (($decision['unverified'] ?? null) !== null) {
@@ -346,6 +353,20 @@ final class MailImport
     public static function replyAuthor(): ?string
     {
         return self::$replyAuthor;
+    }
+
+    public static function recordOpeningAuthor(\Pimple\Container $di, int $ticketId): bool
+    {
+        if (self::$openingTicket === null) {
+            return false;
+        }
+        try {
+            self::recordAuthor($di, self::$openingTicket, (int) self::$openingTicket['client_id'], $ticketId);
+        } catch (\Doctrine\DBAL\Exception $e) {
+            self::$openingTicket['note'] = 'Imported, but: ' . $e->getMessage();
+        }
+
+        return true;
     }
 
     /**
@@ -409,19 +430,29 @@ final class MailImport
      */
     private static function finish(\Pimple\Container $di, MimeMessage $message, array $decision, int $clientId, int $ticketId, int $messageId): void
     {
-        if ($clientId > 0 && (isset($decision['user']) || isset($decision['cc_sender']))) {
-            $user = $decision['user'] ?? null;
-            $name = $user === null ? $decision['cc_sender'] : (trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['email']);
-            self::db($di)->executeStatement(
-                'INSERT INTO support_ticket_author (message_id, ticket_id, client_id, user_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-                [$messageId, $ticketId, $clientId, (int) ($user['user_id'] ?? 0), mb_substr($name, 0, 201), date('Y-m-d H:i:s')]
-            );
+        if ($decision['status'] === self::REPLIED) {
+            self::recordAuthor($di, $decision, $clientId, $ticketId, $messageId);
         }
         $skipped = TicketFiles::attachFromMail($di, $clientId, $ticketId, $messageId, $message->attachments);
         if ($skipped !== []) {
             $db = self::db($di);
             $text = (string) $db->fetchOne('SELECT content FROM support_ticket_message WHERE id = ?', [$messageId]);
             $db->update('support_ticket_message', ['content' => $text . "\n\n[Not attached (type or size not allowed): " . implode(', ', $skipped) . ']'], ['id' => $messageId]);
+        }
+    }
+
+    /** @param array<string, mixed> $decision */
+    private static function recordAuthor(\Pimple\Container $di, array $decision, int $clientId, int $ticketId, ?int $messageId = null): void
+    {
+        if ($clientId > 0 && (isset($decision['user']) || isset($decision['cc_sender']))) {
+            $db = self::db($di);
+            $messageId ??= (int) $db->fetchOne('SELECT MIN(id) FROM support_ticket_message WHERE support_ticket_id = ?', [$ticketId]);
+            $user = $decision['user'] ?? null;
+            $name = $user === null ? $decision['cc_sender'] : (trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['email']);
+            $db->executeStatement(
+                'INSERT INTO support_ticket_author (message_id, ticket_id, client_id, user_id, name, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+                [$messageId, $ticketId, $clientId, (int) ($user['user_id'] ?? 0), mb_substr($name, 0, 201), date('Y-m-d H:i:s')]
+            );
         }
     }
 

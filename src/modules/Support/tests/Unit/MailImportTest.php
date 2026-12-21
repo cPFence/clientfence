@@ -552,10 +552,46 @@ test('an email is matched with an account of its pool: a reply with the ticket\'
 test('a new ticket from an authorized user goes to one of their accounts in the pool of the help desk\'s site only', function (): void {
     $db = mailImportDb();
     $di = mailImportPools($db);
-    $decide = static fn (): array => MailImport::decide($di, MimeMessage::parse(mailImportEmail('dev@agency.test', 'Help', 'x')), 1);
+    $message = MimeMessage::parse(mailImportEmail('dev@agency.test', 'Help', 'x'));
+    $decide = static fn (): array => MailImport::decide($di, $message, 1);
 
     // Dana is a user of client #5, in the shared pool: on the primary site the ticket is #5's; on site B a guest's.
     expect($decide())->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 5])
         ->and(ClientFence\Site::within($di, new ClientFence\Site('https://b.example.test/', 'b.example.test', 'shop/b'), $decide))
         ->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 0])->not->toHaveKey('user');
+
+    $db->executeStatement('CREATE TABLE support_ticket_message (id INTEGER PRIMARY KEY, support_ticket_id INTEGER)');
+    $db->executeStatement('CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, client_id INTEGER, user_id INTEGER, name TEXT, created_at TEXT)');
+    $di['dkim'] = Mockery::mock();
+    $di['dkim']->allows('verify')->andReturn([true, null]);
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('getExistingModelById')->with('Client', 5, 'Client not found')->andReturn(new Model_Client());
+    $helpdesk = Tests\Helpers\createEntity(ClientFence\Mod\Support\Entity\Helpdesk::class, ['id' => 1]);
+    $ticket = Tests\Helpers\createEntity(ClientFence\Mod\Support\Entity\SupportTicket::class, ['id' => 15, 'client_id' => 5]);
+    $helpdesks = Mockery::mock(ClientFence\Mod\Support\Repository\HelpdeskRepository::class);
+    $helpdesks->allows('find')->with(1)->andReturn($helpdesk);
+    $support = Mockery::mock(ClientFence\Mod\Support\Service::class);
+    $support->allows('getHelpdeskRepository')->andReturn($helpdesks);
+    $support->allows('getTicketById')->with(15)->andReturn($ticket);
+    $support->allows('toApiArray')->andReturn(['id' => 15]);
+    $support->expects('ticketCreateForClient')->andReturnUsing(function () use ($di, $db): int {
+        $db->insert('support_ticket_message', ['id' => 40, 'support_ticket_id' => 15]);
+        $event = new ClientFence\Event(null, 'onAfterClientOpenTicket', ['id' => 15]);
+        $event->setDi($di);
+        ClientFence\Mod\Support\Service::onAfterClientOpenTicket($event);
+
+        return 15;
+    });
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $email->expects('sendTemplate')->andReturnUsing(function (array $mail) use ($db): bool {
+        expect($mail['code'])->toBe('mod_support_ticket_open')
+            ->and($db->fetchAllAssociative('SELECT message_id, ticket_id, client_id, user_id, name FROM support_ticket_author'))
+            ->toBe([['message_id' => 40, 'ticket_id' => 15, 'client_id' => 5, 'user_id' => 1, 'name' => 'Dana Dev']]);
+
+        return true;
+    });
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $mod): ?object => ['support' => $support, 'email' => $email][$mod] ?? $services($mod));
+
+    expect(MailImport::processMessage($di, $message, 1))->toBe(['status' => MailImport::IMPORTED, 'ticket_id' => 15, 'note' => '']);
 });

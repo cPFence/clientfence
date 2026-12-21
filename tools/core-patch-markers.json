@@ -849,7 +849,7 @@
     },
     {
         "file": "modules/Support/Service.php",
-        "done": "ticket written by an authorized user records the user (Client/Users.php)."
+        "done": "ClientFence: record the opener early so the ticket opened email can copy them."
     },
     {
         "file": "modules/Extension/Service.php",
@@ -1825,7 +1825,7 @@
     },
     {
         "file": "modules/Email/Service.php",
-        "done": "ClientFence core patch: guest ticket emails carry a private access link."
+        "done": "ClientFence core patch: copy eligible openers and ticket CCs only on client mail, since guest mail has a private link."
     },
     {
         "file": "install/sql/structure.sql",
