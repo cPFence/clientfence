@@ -205,6 +205,23 @@ test('a complete state written now carries the ClientFence version', function ()
         ->and($persisted['version'])->toBe(ClientFence\Version::VERSION);
 });
 
+test('completing a finalized update records the supplied ClientFence version', function (): void {
+    $original = ClientFence\Config::getConfig();
+    try {
+        seedFinalizedState($this->updateFinalizationFilesystem, $this->updateFinalizationStatePath);
+        $patcher = Mockery::mock(UpdatePatcher::class);
+        $patcher->allows('patchStatus')->andReturn(['current' => 1, 'latest' => 1, 'pending' => 0]);
+        $finalization = finalizationWithStubPatcher($patcher);
+        $finalization->completeFinalization('9.9.9');
+
+        $persisted = json_decode($this->updateFinalizationFilesystem->readFile($this->updateFinalizationStatePath), true, 512, JSON_THROW_ON_ERROR);
+        expect($persisted['status'])->toBe('complete')
+            ->and($persisted['clientfence'])->toBe('9.9.9');
+    } finally {
+        ClientFence\Config::setConfig($original, false);
+    }
+});
+
 test('cancelling a pending update restores the maintenance setting and records the running version', function (): void {
     $original = ClientFence\Config::getConfig();
     try {

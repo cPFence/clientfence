@@ -9,10 +9,12 @@ declare(strict_types=1);
 
 use ClientFence\Mod\Clientfence\Commands\SystemUpdate;
 use ClientFence\Mod\Clientfence\Updates;
+use ClientFence\UpdateFinalization;
 use ClientFence\Version;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\HelperSet;
 use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function Tests\Helpers\container;
@@ -106,7 +108,7 @@ function systemUpdateWorld(array $info = [], bool $available = true, bool $root 
             return $this->root;
         }
 
-        protected function finishUpdate(): int
+        protected function finishUpdate(string $version, OutputInterface $output, bool $patchCodeLoaded): int
         {
             ++$this->finished;
             $this->world->log[] = 'finish';
@@ -202,6 +204,51 @@ test('--yes shows the release notes and runs the update of System > Update once,
         ->and($world->tester->getDisplay())->toContain('Nothing to update.')
         ->and($world->updates)->toBe(0);
 });
+
+test('without passthru it only completes in-run when the old patch code was not loaded', function (int $status, ?string $error, bool $patchCodeLoaded = false): void {
+    $world = systemUpdateWorld();
+    $finalization = Mockery::mock(UpdateFinalization::class);
+    $finish = $finalization->shouldReceive('completeFinalization')->with('99.1.0')->times($patchCodeLoaded ? 0 : 1);
+    if (!$patchCodeLoaded && $error !== null) {
+        $finish->andThrow(new RuntimeException($error));
+    }
+    $world->di['update_finalization'] = $finalization;
+
+    $command = new class('system:update') extends SystemUpdate {
+        public bool $patchCodeLoaded;
+
+        protected function isRoot(): bool
+        {
+            return false;
+        }
+
+        protected function holdSignals(bool $hold): bool
+        {
+            return true;
+        }
+
+        protected function canStartProcess(): bool
+        {
+            return false;
+        }
+
+        protected function patchCodeLoaded(): bool
+        {
+            return $this->patchCodeLoaded;
+        }
+    };
+    $command->patchCodeLoaded = $patchCodeLoaded;
+    $command->setDi($world->di);
+    $tester = new CommandTester($command);
+
+    expect($tester->execute(['--yes' => true]))->toBe($status)
+        ->and($world->updates)->toBe(1)
+        ->and($tester->getDisplay())->toContain($error ?? 'Finishing the update...');
+})->with([
+    'finalization succeeds' => [Command::SUCCESS, null],
+    'finalization throws' => [Command::FAILURE, 'Could not finish <info>the update</info>.'],
+    'old patch code was loaded' => [Command::FAILURE, 'The files are installed, but finishing the update failed', true],
+]);
 
 test('without a yes to the question, or without a terminal and --yes, nothing is updated', function (): void {
     $world = systemUpdateWorld();

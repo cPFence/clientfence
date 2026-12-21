@@ -196,9 +196,7 @@ class UpdatePatcher implements InjectionAwareInterface
         try {
             $patchLevel = $this->getPatchLevel();
             $patches = $this->getPatches($patchLevel);
-            if ($patches !== []) {
-                $this->loadReleaseClassMap();
-            }
+            $this->loadReleaseClassMap();
             foreach ($patches as $patchLevel => $patch) {
                 call_user_func($patch);
                 $this->setPatchLevel($patchLevel);
@@ -1431,7 +1429,7 @@ class UpdatePatcher implements InjectionAwareInterface
 
     /**
      * ClientFence core patch: an update runs the patches in the request that unpacked it, whose autoloader
-     * still holds the previous release's class map, so a class new in this release was not found.
+     * still holds the previous release's class map and cannot find new classes used by patches or migrations.
      */
     private function loadReleaseClassMap(): void
     {
@@ -1439,9 +1437,13 @@ class UpdatePatcher implements InjectionAwareInterface
         if (!$this->filesystem->exists($map)) {
             return;
         }
+        $classMap = @include $map;
+        if (!is_array($classMap)) {
+            return;
+        }
         foreach (spl_autoload_functions() as $loader) {
             if (is_array($loader) && $loader[0] instanceof \Composer\Autoload\ClassLoader) {
-                $loader[0]->addClassMap(require $map);
+                $loader[0]->addClassMap($classMap);
             }
         }
     }

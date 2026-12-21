@@ -213,13 +213,13 @@ class UpdateFinalization implements InjectionAwareInterface
         return $this->getStatus(false);
     }
 
-    public function completeFinalization(): void
+    public function completeFinalization(?string $clientfence = null): void
     {
         $state = $this->readState();
         if ($state === null || $this->isCompleteForCurrentVersion($state)) {
             // Nothing is pending, but writing a complete state makes fresh/manual
             // states explicit and prevents the fallback from recreating pending work.
-            $this->writeCompleteState();
+            $this->writeCompleteState(clientfence: $clientfence);
 
             return;
         }
@@ -239,7 +239,7 @@ class UpdateFinalization implements InjectionAwareInterface
         // state was created. If maintenance was already enabled before the update,
         // it stays enabled.
         $this->restoreMaintenanceMode($state);
-        $this->writeCompleteState($state);
+        $this->writeCompleteState($state, $clientfence);
 
         // ClientFence core patch: this request runs the new code, so built-in templates of a module new in this release are listed too.
         try {
@@ -297,14 +297,14 @@ class UpdateFinalization implements InjectionAwareInterface
         $this->completeFinalization();
     }
 
-    public function writeCompleteState(?array $state = null): void
+    public function writeCompleteState(?array $state = null, ?string $clientfence = null): void
     {
         $timestamp = date(DATE_ATOM);
 
         $this->writeState([
             'status' => self::STATUS_COMPLETE,
             'version' => Version::VERSION,
-            'clientfence' => Version::CLIENTFENCE,
+            'clientfence' => $clientfence ?? Version::CLIENTFENCE,
             'from_version' => $state['from_version'] ?? null,
             'target_version' => $state['target_version'] ?? Version::VERSION,
             'finalized_at' => $state['finalized_at'] ?? $timestamp,

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Clientfence\Commands;
 
+use ClientFence\Mod\Clientfence\Migrations;
 use ClientFence\Mod\Clientfence\Updates;
+use ClientFence\UpdatePatcher;
 use ClientFence\Version;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,8 +19,8 @@ use Symfony\Component\Filesystem\Path;
 
 /**
  * System → Update from the server (CF-111): the same checks and the same update (system_update_core, run as the
- * cron's system identity), latest release only. The update's last step runs in a new PHP process, which loads the
- * new release's code.
+ * cron's system identity), latest release only. When available, a fresh PHP process loads the new release's code
+ * for the last step.
  */
 #[AsCommand(
     name: 'system:update',
@@ -201,6 +203,8 @@ class SystemUpdate extends Command implements \ClientFence\InjectionAwareInterfa
 
             $output->writeln('Updating: download, checksum, backup, unpacking and database update. This can take several minutes...');
             try {
+                // In-run finalization needs the new patch classes, so neither old class can be loaded before unpacking.
+                $patchCodeLoaded = $this->patchCodeLoaded();
                 $api->system_update_core();
             } catch (\Throwable $e) {
                 $output->writeln('<error>' . OutputFormatter::escape($e->getMessage()) . '</error>');
@@ -209,8 +213,7 @@ class SystemUpdate extends Command implements \ClientFence\InjectionAwareInterfa
             }
             $this->installed = true;
 
-            $output->writeln('Finishing the update with the new release\'s code (system:run-patcher)...');
-            if ($this->finishUpdate() !== 0) {
+            if ($this->finishUpdate($version, $output, $patchCodeLoaded) !== 0) {
                 $output->writeln('<error>The files are installed, but finishing the update failed: run php console.php system:run-patcher, or sign in to the admin area and finalize the update.</error>');
 
                 return Command::FAILURE;
@@ -251,12 +254,34 @@ class SystemUpdate extends Command implements \ClientFence\InjectionAwareInterfa
         return function_exists('posix_geteuid') && posix_geteuid() === 0;
     }
 
-    /** Runs the update's last step (Update finalization) in a new PHP process: this one still has the old code loaded. */
-    protected function finishUpdate(): int
+    protected function canStartProcess(): bool
     {
-        if (!function_exists('passthru')) {
-            return 1;
+        return function_exists('passthru');
+    }
+
+    protected function patchCodeLoaded(): bool
+    {
+        return class_exists(UpdatePatcher::class, false) || class_exists(Migrations::class, false);
+    }
+
+    protected function finishUpdate(string $version, OutputInterface $output, bool $patchCodeLoaded): int
+    {
+        if (!$this->canStartProcess()) {
+            if ($patchCodeLoaded) {
+                return Command::FAILURE;
+            }
+            $output->writeln('Finishing the update...');
+            try {
+                $this->di['update_finalization']->completeFinalization($version);
+            } catch (\Throwable $e) {
+                $output->writeln('<error>' . OutputFormatter::escape($e->getMessage()) . '</error>');
+
+                return Command::FAILURE;
+            }
+
+            return Command::SUCCESS;
         }
+        $output->writeln('Finishing the update with the new release\'s code (system:run-patcher)...');
         $cmdline = @file_get_contents('/proc/self/cmdline');
         $options = $cmdline === false ? [] : self::phpOptions(explode("\0", $cmdline), $_SERVER['argv'][0]);
         $arguments = [PHP_BINARY, ...$options, Path::join(PATH_ROOT, 'console.php')];
