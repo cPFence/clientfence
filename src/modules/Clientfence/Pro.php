@@ -56,6 +56,7 @@ class Pro
     public const LOADER_MIN = '15.0';
     private const MAX_ANSWER = 65536;
     private const MAX_ARCHIVE = 104857600;
+    private const MAX_NOTES = 20000;
     private const MODULE_NAME = '/\A[A-Z][a-z0-9]{1,63}\z/';
 
     protected string $dir;
@@ -365,7 +366,7 @@ class Pro
     /**
      * The newest release the download endpoint offers this key.
      *
-     * @return array{version: string, min_core: string, size: int, sha256: string, signature: string, modules: array<string, string>}
+     * @return array{version: string, min_core: string, size: int, sha256: string, signature: string, modules: array<string, string>, notes: string}
      */
     public function info(string $key): array
     {
@@ -382,7 +383,17 @@ class Pro
             throw new InformationException('The download server gave no valid release information.');
         }
 
-        return ['version' => $data['version'], 'min_core' => $data['min_core'], 'size' => $data['size'], 'sha256' => $data['sha256'], 'signature' => $data['signature'], 'modules' => $modules];
+        $notes = $data['notes'] ?? '';
+
+        return [
+            'version' => $data['version'],
+            'min_core' => $data['min_core'],
+            'size' => $data['size'],
+            'sha256' => $data['sha256'],
+            'signature' => $data['signature'],
+            'modules' => $modules,
+            'notes' => is_string($notes) ? mb_substr($notes, 0, self::MAX_NOTES) : '',
+        ];
     }
 
     /**
@@ -734,7 +745,7 @@ class Pro
         if ($state['reachable'] && $state['status'] === 'Active') {
             try {
                 $info = $this->info($key);
-                $state['available'] = ['version' => $info['version'], 'modules' => $info['modules'], 'min_core' => $info['min_core']];
+                $state['available'] = ['version' => $info['version'], 'modules' => $info['modules'], 'min_core' => $info['min_core'], 'notes' => $info['notes']];
             } catch (\Throwable) {
                 // The page keeps the release it knew.
             }
@@ -771,7 +782,10 @@ class Pro
         $state['update_notified'] = $version;
         $this->write('state.json', (string) json_encode($state));
         // Super Administrators only: no one else may open the Pro page.
-        Updates::tellStaff($this->di, 'mod_staff_clientfence_pro_update', 'pro_update_ready', $version, 'clientfence/pro', ['version' => $version], true);
+        Updates::tellStaff($this->di, 'mod_staff_clientfence_pro_update', 'pro_update_ready', $version, 'clientfence/pro', [
+            'version' => $version,
+            'notes' => $state['available']['notes'] ?? '',
+        ], true);
 
         return $state;
     }

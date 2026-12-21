@@ -245,7 +245,7 @@ test('a check answer is kept as it came for the licence code, and read for the p
         ->and($world->file('good'))->toBe($answer)
         ->and(decoct(fileperms($world->root . '/site/data/pro') & 0o777))->toBe('700')
         ->and(decoct(fileperms($world->root . '/site/data/pro/answer') & 0o777))->toBe('600')
-        ->and($world->state())->toMatchArray(['status' => 'Active', 'reachable' => true, 'bad_since' => null, 'available' => ['version' => '1.0.3', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3'], 'min_core' => '1.0.0']]);
+        ->and($world->state())->toMatchArray(['status' => 'Active', 'reachable' => true, 'bad_since' => null, 'available' => ['version' => '1.0.3', 'modules' => ['Foo' => '1.0.3', 'Bar' => '1.0.3'], 'min_core' => '1.0.0', 'notes' => '']]);
 
     // A later bad answer is kept as the latest; the last Active one stays.
     $world->answer = 'Suspended';
@@ -513,10 +513,11 @@ test('Super Administrators are told once about a newer release of the installed 
 
     // Once it can: one email and one bell notice, not repeated by the next checks.
     $world->info['min_core'] = '1.0.0';
+    $world->info['notes'] = '- Updated **Foo**';
     $world->pro->check();
     $world->pro->check();
     expect($world->mails)->toHaveCount(1)
-        ->and($world->mails[0])->toMatchArray(['code' => 'mod_staff_clientfence_pro_update', 'to_admin' => 1, 'version' => '1.0.4', 'update_url' => 'https://example.test/admin/clientfence/pro', 'send_now' => true])
+        ->and($world->mails[0])->toMatchArray(['code' => 'mod_staff_clientfence_pro_update', 'to_admin' => 1, 'version' => '1.0.4', 'notes' => '- Updated **Foo**', 'update_url' => 'https://example.test/admin/clientfence/pro', 'send_now' => true])
         ->and($bell())->toHaveCount(1)
         ->and($bell()[0])->toMatchArray(['kind' => 'pro_update_ready', 'text' => 'ClientFence Pro 1.0.4 is ready to install', 'url' => 'clientfence/pro'])
         ->and(Notifications::unread($world->di, Notifications::STAFF, 2))->toBe(0)
