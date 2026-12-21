@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.0.70 (2026-12-21)
+
+Sell domains with 19 more registrars and take payments with 27 more gateways in ClientFence Pro, move tickets between clients, and share store links in a chosen currency and language. [Domain Registrars guide](https://clientfence.com/docs/pro/domain-registrars/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.29 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Domain Registrars.** Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, Netim, Joker.com, OnlineNIC, WebNIC, InterNetX (AutoDNS), DomainNameAPI, EuroDNS, Ascio, ResellerCamp, TransIP, TPP Wholesale, NameISP, METUnic, Crazy Domains, DonDominio and Amazon Route 53 Domains. [Domain Registrars guide](https://clientfence.com/docs/pro/domain-registrars/)
+- **Payment Gateways.** Take invoice and order payments with Razorpay, Cashfree, Authorize.net, 2Checkout, Braintree, Square, Paystack, PayFast, PagBank, Paymob, Flutterwave, CoinGate, iyzico, Revolut, SSLCommerz, bKash, MyFatoorah, PayU Latam, Moneris, BitPay, BTCPay Server, Adyen, Omise, Xendit, Midtrans, Skrill and Ifthenpay (Multibanco and MB WAY). [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/) ([#81](https://github.com/cPFence/clientfence/issues/81))
+- **Multi-Brand.** Page titles and the logo text show the brand's name on each brand's site. [Multi-Brand guide](https://clientfence.com/docs/pro/multi-brand/) ([#161](https://github.com/cPFence/clientfence/issues/161))
+
+### Added in the free version
+
+- **Move a ticket.** Staff can move a ticket, with its messages and attachments, to another client, or attach a guest ticket to a client. ([#166](https://github.com/cPFence/clientfence/issues/166))
+- **Store links.** Product, category and store links can open in a chosen currency and language. A product's **Links** tab builds the link.
+- **Pro from the command line.** `php console.php pro:update` installs or updates the ClientFence Pro modules.
+
+### Changed
+
+- **Ticket emails.** The authorized user who opened a ticket also gets its emails and staff replies. ([#166](https://github.com/cPFence/clientfence/issues/166))
+- **.us domains.** Internet.bs, Namecheap and ResellerClub ask the client the US nexus and purpose questions on the order form.
+- **Domain search.** The client area's domain search matches the client theme, with pinned extensions under **Popular extensions**. ([#164](https://github.com/cPFence/clientfence/issues/164))
+- **Command-line update.** Improved `php console.php system:update`: it now finishes the update in one run on more servers.
+- **Pro update email.** The "ClientFence Pro X is ready to install" email shows the release notes of the new Pro release.
+- **Modules.** Payment gateway modules can show their own icon, take payment notices and have pending payments checked by cron. Registrar modules work with the WHMCS importer.
+
+### Fixed
+
+- **Free services.** Clients can upgrade a free service to a paid plan and order free or one-time add-ons. ([#159](https://github.com/cPFence/clientfence/issues/159))
+- **Openprovider.** Prices of TLDs with a multi-year minimum term, such as .ai, are spread over that term, and the expiry date is read from Openprovider's renewal date. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Stripe in ISK and UGX.** Stripe charges the full invoice amount in Icelandic krona and Ugandan shilling.
+- **Payments.** A payment notice that brings no money no longer counts as paid. Clients stay signed in when a provider sends them back to their invoice, and a payment that cannot start shows a short message instead of an error page. Refused transactions show "Error" instead of 0.
+- **Registrar questions.** Staff can add or edit a domain without answering registrar questions that were never asked for it.
+- **Registrars.** Fixes for Porkbun, WebHosting|4U, Internet.bs and Synergy Wholesale. ([#167](https://github.com/cPFence/clientfence/issues/167))
+- **System Health.** After one **Run checks now**, it no longer shows PHP warnings that only belong to the command-line PHP used by cron.
+- **Error pages.** When the client area hides "Powered by ClientFence", the error page hides it too. ([#160](https://github.com/cPFence/clientfence/issues/160))
+
+### Check after updating
+
+- **Openprovider prices.** Fetch the Openprovider price list, review and apply the prices of TLDs with a multi-year minimum term, then check their selling prices and registration periods.
+- **Stripe subscriptions in ISK or UGX** set up before this version: cancel them and have the client subscribe again.
+- **Email template changed: "ClientFence Pro X is ready to install"** (code `mod_staff_clientfence_pro_update`): if you customized it, click **Reset** in Settings > Email > Email Templates to use the new version.
+
 ## 1.0.70-beta.6 (2026-12-21)
 
 Improved command-line updates. [Console commands guide](https://clientfence.com/docs/maintenance/console-commands/#systemupdate)
