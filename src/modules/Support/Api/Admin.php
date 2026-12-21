@@ -116,6 +116,34 @@ class Admin extends \ClientFence\Api\AbstractApi
         return \ClientFence\Mod\Support\TicketCc::save($this->getDi(), $id, $data['cc'] ?? throw new \ClientFence\InformationException('CC recipients are missing.'));
     }
 
+    /** ClientFence core patch: staff can move a ticket to another client account. */
+    #[RequiredParams(['id' => 'Ticket ID is missing', 'client_id' => 'Client ID is missing'])]
+    public function ticket_client_set(array $data): bool
+    {
+        $this->checkPermissions('support', 'manage_tickets');
+        $this->checkPermissions('client', 'view');
+        $di = $this->getDi();
+        $id = (int) $data['id'];
+        $clientId = (int) $data['client_id'];
+        if (!\ClientFence\Site::staffMayOpen($di, 'ticket', $id, 'act') || !\ClientFence\Site::staffMayOpen($di, 'client', $clientId, 'act')) {
+            throw new \ClientFence\InformationException('You cannot work on this site.', [], 403);
+        }
+
+        try {
+            $di['db']->getExistingModelById('Client', $clientId, 'Client not found.');
+        } catch (\ClientFence\Exception) {
+            throw new \ClientFence\InformationException('Client not found.');
+        }
+
+        try {
+            \ClientFence\Mod\Support\TicketMove::move($di, $id, $clientId);
+        } catch (\Symfony\Component\Filesystem\Exception\IOException) {
+            throw new \ClientFence\InformationException('Ticket attachments could not be moved.');
+        }
+
+        return true;
+    }
+
     /**
      * ClientFence: staff members a ticket can be assigned to (TicketAssign), id => name.
      *

@@ -41122,3 +41122,36 @@ msgstr "इस भुगतान विधि से अभी भुगता�
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr ":registrar की सैंडबॉक्स API कुंजियाँ (pk1_sb_) केवल टेस्ट मोड चालू होने पर काम करती हैं।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "क्लाइंट को असाइन करें"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "इस अतिथि टिकट को उसके संदेशों और अटैचमेंट के साथ किसी क्लाइंट खाते से जोड़ें। अतिथि का ईमेल पता सीसी प्राप्तकर्ताओं की सूची में जुड़ जाएगा। कोई ईमेल नहीं भेजा जाएगा।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "क्लाइंट बदलें"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "इस टिकट को उसके संदेशों और अटैचमेंट के साथ किसी दूसरे क्लाइंट खाते में स्थानांतरित करें। सीसी प्राप्तकर्ता वही रहेंगे। कोई ईमेल नहीं भेजा जाएगा।"
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "क्लाइंट किसी दूसरी साइट पर है।"
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "यह टिकट पहले से इस क्लाइंट का है।"
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "टिकट के अटैचमेंट स्थानांतरित नहीं किए जा सके।"
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "टिकट नहीं मिला।"

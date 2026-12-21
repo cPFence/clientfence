@@ -1214,9 +1214,11 @@ final class MailImport
     {
         try {
             $rows = $db->fetchAllAssociative(
-                'SELECT u.id AS user_id, u.email, u.first_name, u.last_name, a.client_id, a.owner, a.permissions'
+                'SELECT u.id AS user_id, COALESCE(o.email, u.email) AS email, COALESCE(o.first_name, u.first_name) AS first_name,'
+                . ' COALESCE(o.last_name, u.last_name) AS last_name, a.client_id, a.owner, a.permissions'
                 . ' FROM client_user u JOIN client_user_account a ON a.user_id = u.id JOIN client c ON c.id = a.client_id'
-                . " WHERE LOWER(u.email) = ? AND u.status = 'active' AND c.status IN ('active', 'inactive') ORDER BY a.owner DESC, a.client_id",
+                . ' LEFT JOIN client o ON o.id = u.own_client_id'
+                . " WHERE LOWER(COALESCE(o.email, u.email)) = ? AND u.status = 'active' AND c.status IN ('active', 'inactive') ORDER BY a.owner DESC, a.client_id",
                 [$email]
             );
         } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {

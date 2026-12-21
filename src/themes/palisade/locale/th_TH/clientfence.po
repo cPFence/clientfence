@@ -35171,3 +35171,36 @@ msgstr "ขณะนี้ไม่สามารถเริ่มชำระ
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr "คีย์ API สำหรับ sandbox ของ :registrar (pk1_sb_) ใช้ได้เฉพาะเมื่อเปิดโหมดทดสอบ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "มอบหมายให้ลูกค้า"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "ผูกคำขอสนับสนุนของผู้เยี่ยมชมนี้พร้อมข้อความและไฟล์แนบกับบัญชีลูกค้า ระบบจะเพิ่มที่อยู่อีเมลของผู้เยี่ยมชมเป็นผู้รับสำเนา โดยจะไม่มีการส่งอีเมล"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "เปลี่ยนลูกค้า"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "ย้ายคำขอสนับสนุนนี้พร้อมข้อความและไฟล์แนบไปยังบัญชีลูกค้าอื่น ผู้รับสำเนายังคงเดิม โดยจะไม่มีการส่งอีเมล"
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "ลูกค้าอยู่ในไซต์อื่น"
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "คำขอสนับสนุนนี้เป็นของลูกค้ารายนี้อยู่แล้ว"
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "ไม่สามารถย้ายไฟล์แนบของคำขอสนับสนุนได้"
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "ไม่พบคำขอสนับสนุน"

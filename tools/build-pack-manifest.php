@@ -98,6 +98,7 @@ $paths = [
     'modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig',
     'modules/Support/MailImport.php',
     'modules/Support/TicketMerge.php',
+    'modules/Support/TicketMove.php',
     'modules/Support/TicketBulk.php',
     'modules/Support/TicketPriority.php',
     'modules/Support/TicketAssign.php',

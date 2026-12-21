@@ -467,6 +467,26 @@
                 </form>
                 {% endif %}
 
+                {# ClientFence core patch (CF-672): move a client or guest ticket to a client account (Support ticket_client_set); only staff who may search clients. #}
+                {% if has_permission('client', 'view') %}
+                <form class="mt-3" method="post" action="{{ 'support/ticket_client_set'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                    {% embed 'partial_admin_form_card.html.twig' with {
+                        title: ticket.client_id|default(null) ? 'Change Client'|trans : 'Assign to Client'|trans,
+                        subtitle: ticket.client_id|default(null) ? 'Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent.'|trans : 'Attach this guest ticket, with its messages and attachments, to a client account. The guest\'s address becomes a CC recipient. No email is sent.'|trans
+                    } %}
+                        {% block form_content %}
+                            <label class="form-label" for="ticket-client-move">{{ 'Client'|trans }}</label>
+                            <select class="form-control autocomplete-selector" placeholder="{{ 'Start Typing the Client Name or ID'|trans }}" id="ticket-client-move" name="client_id" data-resturl="/api/admin/client/get_pairs" required></select>
+                            <input type="hidden" name="id" value="{{ ticket.id }}">
+                        {% endblock %}
+
+                        {% block form_actions %}
+                            <button class="btn btn-primary" type="submit">{{ 'Move'|trans }}</button>
+                        {% endblock %}
+                    {% endembed %}
+                </form>
+                {% endif %}
+
                 {# ClientFence core patch: merge other tickets into this one, as WHMCS (Support/TicketMerge.php, clientfence-admin.js). #}
                 <form class="mt-3" method="post" data-bf-merge-form data-bf-merge-id="{{ ticket.id }}"
                     data-bf-merge-url="{{ 'support/ticket'|url }}"

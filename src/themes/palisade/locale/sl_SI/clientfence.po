@@ -41138,3 +41138,36 @@ msgstr "Plačila trenutno ni mogoče začeti s tem načinom plačila. Izberite d
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr "Ključi API za sandbox pri registrarju :registrar (pk1_sb_) delujejo samo, ko je vklopljen testni način."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "Dodeli stranki"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "Povežite ta zahtevek gosta skupaj s sporočili in prilogami z računom stranke. E-poštni naslov gosta se doda med prejemnike kopije. E-pošta se ne pošlje."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "Zamenjaj stranko"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "Premaknite ta zahtevek skupaj s sporočili in prilogami na račun druge stranke. Prejemniki kopije ostanejo. E-pošta se ne pošlje."
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "Stranka je na drugem spletnem mestu."
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "Zahtevek že pripada tej stranki."
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "Prilog zahtevka ni bilo mogoče premakniti."
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "Zahtevka ni bilo mogoče najti."

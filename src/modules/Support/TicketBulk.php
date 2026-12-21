@@ -102,14 +102,11 @@ final class TicketBulk
         }
         $user = $hasAuthors
             // An account owner's sign-in acting in another account (Client\Users, CF-474) has that owner's email.
-            ? '(SELECT COALESCE(o.email, u.email) FROM support_ticket_author a JOIN client_user u ON u.id = a.user_id LEFT JOIN client o ON o.id = u.own_client_id WHERE a.ticket_id = t.id ORDER BY a.message_id LIMIT 1)'
+            ? '(SELECT COALESCE(o.email, u.email) FROM support_ticket_author a JOIN client_user u ON u.id = a.user_id LEFT JOIN client o ON o.id = u.own_client_id'
+                . ' WHERE a.ticket_id = t.id AND a.message_id = (SELECT MIN(m.id) FROM support_ticket_message m WHERE m.support_ticket_id = t.id))'
             : 'NULL';
-        // Only when the first message is the user's: a later reply by a user does not make them the sender.
-        $first = $hasAuthors
-            ? ' AND (SELECT MIN(a2.message_id) FROM support_ticket_author a2 WHERE a2.ticket_id = t.id) = (SELECT MIN(m.id) FROM support_ticket_message m WHERE m.support_ticket_id = t.id)'
-            : '';
         $rows = $db->fetchFirstColumn(
-            "SELECT COALESCE(CASE WHEN t.client_id IS NOT NULL{$first} THEN {$user} END, c.email, t.author_email)"
+            "SELECT COALESCE(CASE WHEN t.client_id IS NOT NULL THEN {$user} END, c.email, t.author_email)"
             . ' FROM support_ticket t LEFT JOIN client c ON c.id = t.client_id WHERE t.id IN (?)',
             [$ids],
             [ArrayParameterType::INTEGER]

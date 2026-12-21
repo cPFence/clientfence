@@ -41120,3 +41120,36 @@ msgstr "ამ გადახდის მეთოდით გადახდ
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr ":registrar-ის Sandbox API გასაღებები (pk1_sb_) მხოლოდ მაშინ მუშაობს, როცა სატესტო რეჟიმი ჩართულია."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "კლიენტზე მინიჭება"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "მიაბით სტუმრის ეს თიკეტი, მის შეტყობინებებსა და მიმაგრებულ ფაილებთან ერთად, კლიენტის ანგარიშს. სტუმრის ელფოსტის მისამართი ასლის მიმღებთა სიას დაემატება. ელფოსტა არ გაიგზავნება."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "კლიენტის შეცვლა"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "გადაიტანეთ ეს თიკეტი, მის შეტყობინებებსა და მიმაგრებულ ფაილებთან ერთად, სხვა კლიენტის ანგარიშზე. ასლის მიმღებები უცვლელი დარჩებიან. ელფოსტა არ გაიგზავნება."
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "კლიენტი სხვა საიტზეა."
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "თიკეტი უკვე ამ კლიენტს ეკუთვნის."
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "თიკეტის მიმაგრებული ფაილების გადატანა ვერ მოხერხდა."
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "თიკეტი ვერ მოიძებნა."

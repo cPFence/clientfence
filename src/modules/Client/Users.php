@@ -902,9 +902,7 @@ final class Users
     }
 
     /**
-     * A ticket (support_ticket_get) with each message a user wrote named after the user:
-     * author.name is the user's name and author.clientfence_user is true; staff also see that it
-     * was an authorized user.
+     * Adds the names of authorized users, CC senders and guests whose tickets were moved.
      */
     private static function withTicketAuthors(\Pimple\Container $di, array $ticket, bool $staff): array
     {
@@ -914,7 +912,9 @@ final class Users
         }
         try {
             $names = $di['em']->getConnection()->fetchAllAssociativeIndexed(
-                'SELECT message_id, name, user_id FROM support_ticket_author WHERE ticket_id = ? AND message_id IN (' . implode(',', $ids) . ')',
+                'SELECT m.id, m.client_id, a.name, a.user_id FROM support_ticket_message m
+                 LEFT JOIN support_ticket_author a ON a.message_id = m.id AND a.ticket_id = m.support_ticket_id
+                 WHERE m.support_ticket_id = ? AND m.id IN (' . implode(',', $ids) . ')',
                 [(int) ($ticket['id'] ?? 0)]
             );
         } catch (\Throwable) {
@@ -922,7 +922,21 @@ final class Users
         }
         foreach ($ticket['messages'] as $i => $message) {
             $row = $names[(int) ($message['id'] ?? 0)] ?? null;
-            if ($row === null || ($message['author']['role'] ?? '') !== 'client') {
+            if ($row === null) {
+                continue;
+            }
+            if ($row['user_id'] !== null && !$row['client_id']) {
+                $ticket['messages'][$i]['author'] = ['name' => $row['name'], 'role' => $staff ? 'guest' : ''];
+                continue;
+            }
+            if (($message['author']['role'] ?? '') !== 'client') {
+                continue;
+            }
+            if ($row['user_id'] === null) {
+                if (!$staff && (int) $row['client_id'] !== (int) ($ticket['client']['id'] ?? 0)) {
+                    // A previous account holder's message should not get the "You" badge.
+                    $ticket['messages'][$i]['author']['role'] = '';
+                }
                 continue;
             }
             // User 0: a ticket CC recipient's email reply (TicketCc), not an authorized user.

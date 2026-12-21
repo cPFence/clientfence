@@ -41114,3 +41114,36 @@ msgstr "현재 이 결제 수단으로 결제를 시작할 수 없습니다. 다
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr ":registrar의 샌드박스 API 키(pk1_sb_)는 테스트 모드가 켜져 있을 때만 사용할 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "고객에게 배정"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "이 게스트 티켓을 메시지와 첨부 파일과 함께 고객 계정에 연결합니다. 게스트의 이메일 주소가 참조 수신자로 추가됩니다. 이메일은 발송되지 않습니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "고객 변경"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "이 티켓을 메시지와 첨부 파일과 함께 다른 고객 계정으로 이동합니다. 기존 참조 수신자는 유지됩니다. 이메일은 발송되지 않습니다."
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "고객이 다른 사이트에 있습니다."
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "이 티켓은 이미 이 고객의 계정에 속해 있습니다."
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "티켓 첨부 파일을 이동할 수 없습니다."
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "티켓을 찾을 수 없습니다."

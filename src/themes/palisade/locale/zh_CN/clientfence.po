@@ -36891,3 +36891,36 @@ msgstr "目前无法使用此付款方式发起付款。请选择其他付款方
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr ":registrar 的沙盒 API 密钥 (pk1_sb_) 仅在测试模式开启时可用。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "分配给客户"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "将此访客工单及其消息和附件关联到客户账户。访客的邮箱地址将添加为抄送收件人。不会发送邮件。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "更换客户"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "将此工单及其消息和附件转移到另一个客户账户。保留现有抄送收件人。不会发送邮件。"
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "该客户位于另一个站点。"
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "此工单已属于该客户。"
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "无法转移工单附件。"
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "未找到工单。"

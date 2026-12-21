@@ -125,7 +125,7 @@ final class TicketFiles
         return rtrim((string) (getenv('CLIENTFENCE_TICKET_FILES_DIR') ?: dirname(PATH_ROOT) . '/.clientfence-ticket-files'), '/');
     }
 
-    private static function path(int $clientId, string $token): string
+    public static function path(int $clientId, string $token): string
     {
         return self::dir() . '/' . $clientId . '/' . $token;
     }

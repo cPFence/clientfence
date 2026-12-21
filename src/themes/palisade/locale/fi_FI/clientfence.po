@@ -37897,3 +37897,36 @@ msgstr "Tällä maksutavalla ei voi juuri nyt aloittaa maksua. Maksutapaa voi va
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr ":registrar: Sandbox API -avaimet (pk1_sb_) toimivat vain, kun testitila on päällä."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "Liitä asiakkaaseen"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "Liitä tämä vieraan tukipyyntö viesteineen ja liitteineen asiakkaan tiliin. Vieraan sähköpostiosoite lisätään kopion saajiin. Sähköpostia ei lähetetä."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "Vaihda asiakasta"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "Siirrä tämä tukipyyntö viesteineen ja liitteineen toisen asiakkaan tilille. Kopion saajat säilyvät ennallaan. Sähköpostia ei lähetetä."
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "Asiakas on toisella sivustolla."
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "Tukipyyntö kuuluu jo tälle asiakkaalle."
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "Tukipyynnön liitteitä ei voitu siirtää."
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "Tukipyyntöä ei löytynyt."

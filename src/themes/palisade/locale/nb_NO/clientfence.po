@@ -41122,3 +41122,36 @@ msgstr "Betalingen kan ikke startes med denne betalingsmåten akkurat nå. Velg 
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":registrar sandbox API keys (pk1_sb_) work only in test mode."
 msgstr "API-nøkler for sandkassen til :registrar (pk1_sb_) fungerer bare når testmodus er på."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr "Tildel til kunde"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
+msgstr "Knytt denne gjestesaken med meldinger og vedlegg til en kundekonto. Gjestens e-postadresse legges til som kopimottaker. Det sendes ingen e-post."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
+msgstr "Bytt kunde"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
+msgstr "Flytt denne saken med meldinger og vedlegg til en annen kundekonto. Kopimottakerne beholdes. Det sendes ingen e-post."
+
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr "Kunden er på et annet nettsted."
+
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr "Saken tilhører allerede denne kunden."
+
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr "Saksvedleggene kunne ikke flyttes."
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
+msgstr "Sak ikke funnet."

@@ -4382,6 +4382,10 @@ msgstr ""
 msgid "Assign to"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Assign to Client"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
 msgid "Assign: %name%"
 msgstr ""
@@ -4460,6 +4464,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_option_group.html.twig
 msgid "Attach the group to products on their Options tab. Clients choose the options when they order."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Attach this guest ticket, with its messages and attachments, to a client account. The guest's address becomes a CC recipient. No email is sent."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
@@ -5744,6 +5752,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/admin/mod_order_upgrades.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig …
 msgid "Change"
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Change Client"
 msgstr ""
 
 #: src/modules/Client/Service.php
@@ -18166,7 +18178,7 @@ msgstr ""
 msgid "Most domain names (except a few top-level domains like .EU) have a Domain Secret Key/Authorization Code (EPP Code) associated with them. This code is typically required when transferring the domain to a new registrar."
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Move"
 msgstr ""
 
@@ -18216,6 +18228,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_commands.html.twig
 msgid "Move this account onto a different hosting plan available on the current server."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
@@ -30086,6 +30102,10 @@ msgstr ""
 msgid "The client has spent the credit this payment added, so it cannot be reversed. Refund this invoice by hand."
 msgstr ""
 
+#: src/modules/Support/TicketMove.php
+msgid "The client is on a different site."
+msgstr ""
+
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
 msgid "The client manages these records in the client area."
 msgstr ""
@@ -31503,6 +31523,10 @@ msgstr ""
 msgid "The text for clients can have up to 5000 characters."
 msgstr ""
 
+#: src/modules/Support/TicketMove.php
+msgid "The ticket already belongs to this client."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Support.php
 msgid "The ticket files folder cannot be written."
 msgstr ""
@@ -32915,6 +32939,10 @@ msgstr ""
 msgid "Ticket attachments copied"
 msgstr ""
 
+#: src/modules/Support/Api/Admin.php
+msgid "Ticket attachments could not be moved."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Ticket attachments."
 msgstr ""
@@ -32969,6 +32997,10 @@ msgstr ""
 
 #: src/modules/Support/Api/Client.php src/modules/Support/Repository/SupportTicketRepository.php src/modules/Support/Service.php …
 msgid "Ticket not found"
+msgstr ""
+
+#: src/modules/Support/TicketMove.php
+msgid "Ticket not found."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig

@@ -29,8 +29,8 @@ function mailImportDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, email_scope TEXT NOT NULL DEFAULT \'\', status TEXT)',
-        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, status TEXT)',
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, email_scope TEXT NOT NULL DEFAULT \'\', status TEXT)',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, status TEXT, own_client_id INTEGER)',
         'CREATE TABLE client_user_account (id INTEGER PRIMARY KEY, user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT)',
         'CREATE TABLE support_helpdesk (id INTEGER PRIMARY KEY, name TEXT, email TEXT, can_reopen INTEGER)',
         'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, support_helpdesk_id INTEGER, client_id INTEGER, author_email TEXT, status TEXT)',
@@ -193,6 +193,28 @@ test('replies reach their ticket only from the people on it', function (): void 
         ->and(mailImportDecide($db, mailImportEmail('alice@client.test', 'Re: [Ticket #14] Q', 'more'))['status'])->toBe(MailImport::REJECTED_CLOSED);
     // An unknown ticket number is a new ticket.
     expect(mailImportDecide($db, mailImportEmail('alice@client.test', 'Re: [Ticket #999] Q', 'x')))->toMatchArray(['status' => MailImport::IMPORTED, 'ticket_id' => null, 'client_id' => 5]);
+});
+
+test('an account owner can reply by email as an authorized user of the account a ticket moved to', function (): void {
+    $db = mailImportDb();
+    $db->update('client', ['first_name' => 'Alice', 'last_name' => 'Owner'], ['id' => 5]);
+    $db->insert('client_user', ['id' => 3, 'email' => 'owner-5@clientfence.invalid', 'first_name' => '', 'last_name' => '', 'status' => 'active', 'own_client_id' => 5]);
+    $db->insert('client_user_account', ['user_id' => 3, 'client_id' => 6, 'owner' => 0, 'permissions' => 'tickets']);
+    $db->update('support_ticket', ['client_id' => 6], ['id' => 12]);
+    $db->insert('support_ticket', ['id' => 15, 'support_helpdesk_id' => 1, 'client_id' => 5, 'status' => 'open']);
+    $decide = static fn (string $subject): array => mailImportDecide($db, mailImportEmail('Alice@client.test', $subject, 'More details'));
+
+    expect($decide('Re: [Ticket #12] Help'))->toMatchArray([
+        'status' => MailImport::REPLIED,
+        'ticket_id' => 12,
+        'client_id' => 6,
+        'user' => ['user_id' => 3, 'email' => 'alice@client.test', 'first_name' => 'Alice', 'last_name' => 'Owner', 'client_id' => 6, 'owner' => 0, 'permissions' => 'tickets'],
+    ]);
+    expect($decide('Help'))->toMatchArray(['status' => MailImport::IMPORTED, 'client_id' => 5])->not->toHaveKey('user');
+    expect($decide('Re: [Ticket #15] Help'))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 15, 'client_id' => 5])->not->toHaveKey('user');
+
+    $db->update('client_user_account', ['permissions' => 'invoices'], ['user_id' => 3]);
+    expect($decide('Re: [Ticket #12] Help')['status'])->toBe(MailImport::BLOCKED_SENDER);
 });
 
 test('CC senders can reply only to the ticket that includes them', function (): void {
