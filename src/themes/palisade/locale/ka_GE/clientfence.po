@@ -28693,8 +28693,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "საქაღალდე არ შეიძლება შეიცავდეს „..“-ს."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "ჩართულია შემდეგი PHP ფუნქციები, რაც შეიძლება უსაფრთხოების საფრთხე იყოს:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"ჩართულია შემდეგი PHP ფუნქციები, რაც შეიძლება უსაფრთხოების საფრთხე იყოს:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -41153,3 +41155,12 @@ msgstr "თიკეტის მიმაგრებული ფაილე�
 #: src/modules/Support/TicketMove.php
 msgid "Ticket not found."
 msgstr "თიკეტი ვერ მოიძებნა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Refund :number failed at the payment gateway: check it with the provider"
+msgstr "საკრედიტო ნოტის :number თანხის დაბრუნება გადახდის სისტემაში ვერ მოხერხდა: გადაამოწმეთ პროვაიდერთან"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Refund failed at the gateway"
+msgstr "თანხის დაბრუნება გადახდის სისტემაში ვერ მოხერხდა"

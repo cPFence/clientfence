@@ -28701,8 +28701,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "Фасцикла не сме да садржи „..“."
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "Следеће PHP функције су омогућене, што може бити безбедносни ризик:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"Следеће PHP функције су омогућене, што може бити безбедносни ризик:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -41161,3 +41163,12 @@ msgstr "Прилози тикета нису могли да се премест
 #: src/modules/Support/TicketMove.php
 msgid "Ticket not found."
 msgstr "Тикет није пронађен."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid "Refund :number failed at the payment gateway: check it with the provider"
+msgstr "Поврат новца по књижном одобрењу :number није успео у платном систему: проверите код пружаоца платних услуга"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Refund failed at the gateway"
+msgstr "Поврат новца није успео у платном систему"
