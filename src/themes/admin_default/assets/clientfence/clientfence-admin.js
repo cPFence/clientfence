@@ -719,14 +719,16 @@ if (income) {
   const currency = readJson(income, 'currency', {});
   const lang = document.documentElement.lang || undefined;
   const countFormat = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+  const averageFormat = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   // Today's points are hours: the tooltip shows the hour instead of FOSSBilling's date.
   const hourFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
   const select = income.querySelector('[data-bf-metric]');
   const totalEl = income.querySelector('[data-bf-total]');
   const labelEl = income.querySelector('[data-bf-total-label]');
+  const averageEl = income.querySelector('[data-bf-average]');
   const errorEl = income.querySelector('[data-bf-error]');
   const hasToday = !!income.querySelector('[data-bf-range="today"]');
-  const cache = { income: { series: readJson(income, 'series', {}), totals: readJson(income, 'totals', {}) } };
+  const cache = { income: { series: readJson(income, 'series', {}), totals: readJson(income, 'totals', {}), averages: readJson(income, 'averages', {}) } };
   let metric = 'income';
   let range = income.dataset.range || 'd30';
   let drawn = 0;
@@ -755,6 +757,11 @@ if (income) {
     const data = cache[metric];
     if (totalEl) totalEl.textContent = data?.totals[range] ?? '';
     if (labelEl) labelEl.textContent = metrics[metric]?.total || '';
+    if (averageEl) {
+      const average = data?.averages[range];
+      averageEl.hidden = !average; // Today has none.
+      averageEl.querySelector('[data-bf-average-value]').textContent = average ?? '';
+    }
     draw();
   };
 
@@ -766,14 +773,20 @@ if (income) {
       hasToday ? apiPost('clientfence/dashboard_today', { metric: key, site: income.dataset.site || '' }) : Promise.resolve([]),
     ]);
     if (!Array.isArray(days) || !Array.isArray(hours)) return null;
-    const sum = (points) => countFormat.format(points.reduce((carry, point) => carry + Number(point[1] || 0), 0));
+    const sum = (points) => points.reduce((carry, point) => carry + Number(point[1] || 0), 0);
     const series = { d90: days, d30: days.slice(-30), d7: days.slice(-7) };
-    const totals = { d90: sum(series.d90), d30: sum(series.d30), d7: sum(series.d7) };
+    const totals = {};
+    const averages = {};
+    [90, 30, 7].forEach((count) => {
+      const total = sum(series[`d${count}`]);
+      totals[`d${count}`] = countFormat.format(total);
+      averages[`d${count}`] = averageFormat.format(total / count);
+    });
     if (hasToday) {
       series.today = hours;
       totals.today = countFormat.format(Number(info.today || 0));
     }
-    return { series, totals };
+    return { series, totals, averages };
   };
 
   if (select) {

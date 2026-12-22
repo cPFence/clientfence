@@ -266,6 +266,7 @@
         {% set default_range = 'today' %}
         {% set series = {} %}
         {% set totals = {} %}
+        {% set averages = {} %}
         {% for days in ranges %}
             {% if days == 'today' %}
                 {% set series = series|merge({ 'today': admin.clientfence_dashboard_today({ 'metric': 'income', 'site': site }) }) %}
@@ -274,6 +275,7 @@
                 {% set data = admin.stats_get_income({ 'date_from': ('-' ~ (days - 1) ~ ' days')|date('Y-m-d'), 'date_to': 'now'|date('Y-m-d'), 'site': site }) %}
                 {% set series = series|merge({ ('d' ~ days): data }) %}
                 {% set totals = totals|merge({ ('d' ~ days): data|reduce((carry, point) => carry + point[1], 0) }) %}
+                {% set averages = averages|merge({ ('d' ~ days): (totals['d' ~ days] / days)|format_currency(currency.code) }) %}
             {% endif %}
         {% endfor %}
         {# The chart's other figures (the rows of FOSSBilling's Statistics table), each offered with
@@ -293,6 +295,7 @@
              data-series="{{ series|json_encode|e('html_attr') }}"
              data-currency="{{ currency|json_encode|e('html_attr') }}"
              data-totals="{{ formatted|json_encode|e('html_attr') }}"
+             data-averages="{{ averages|json_encode|e('html_attr') }}"
              data-metrics="{{ metrics|json_encode|e('html_attr') }}"
              data-from="{{ '-89 days'|date('Y-m-d') }}"
              data-to="{{ 'now'|date('Y-m-d') }}"
@@ -320,8 +323,14 @@
                 </div>
             </div>
             <div class="bf-income-total">
-                <span class="bf-muted bf-small" data-bf-total-label>{{ 'Received'|trans }}</span>
-                <span class="bf-h bf-income-value" dir="ltr" data-bf-total>{{ formatted[default_range] }}</span>
+                <div class="bf-income-figure">
+                    <span class="bf-muted bf-small" data-bf-total-label>{{ 'Received'|trans }}</span>
+                    <span class="bf-h bf-income-value" dir="ltr" data-bf-total>{{ formatted[default_range] }}</span>
+                </div>
+                <div class="bf-income-figure" data-bf-average hidden>
+                    <span class="bf-muted bf-small">{{ 'Average per day'|trans }}</span>
+                    <span class="bf-h bf-income-value" dir="ltr" data-bf-average-value></span>
+                </div>
                 <span class="bf-muted bf-small" data-bf-error role="status" hidden></span>
             </div>
             <div class="bf-income-chart" dir="ltr" id="bf-income-chart"></div>

@@ -618,7 +618,10 @@ a.bf-row:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-dec
 .bf-tabs-wide { flex: 1 1 100%; order: 3; }
 /* A long label (Arabic on a phone) wraps inside its tab instead of being cut. */
 .bf-tabs-wide .bf-tab { flex: 1 1 0; min-width: 0; padding-block: 4px; line-height: 1.2; overflow-wrap: anywhere; }
-.bf-income-total { display: flex; flex-direction: column; padding: 0 20px; }
+.bf-income-total { display: flex; flex-wrap: wrap; column-gap: 32px; padding: 0 20px; }
+.bf-income-total > [data-bf-error] { flex-basis: 100%; }
+.bf-income-figure { display: flex; flex-direction: column; align-items: flex-start; }
+.bf-income-figure[hidden] { display: none; }
 .bf-income-value { font-size: 22px; font-weight: 800; text-align: start; }
 .bf-income-chart { padding: 8px 12px 14px; min-height: 200px; }
 /* The chart's figure picker reads as the card title. */
