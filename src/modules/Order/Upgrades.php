@@ -217,7 +217,9 @@ final class Upgrades
         // ClientFence (CF-386): the region the website was placed in, where its server places websites by region.
         $sold = self::soldRegion($di, $order);
         $locale = self::clientLocale($db, (int) $order->client_id);
-        $licence = null;
+        $licence = $from['type'] === 'license' ? $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [] : [];
+        // ClientFence core patch (CF-710): a licence billed per unit (Servicelicense\Units) is not offered its product's other cycles: their catalogue price is not its price.
+        $perUnit = is_numeric($from['config']['unit_price'] ?? null) && !empty(json_decode((string) ($licence['config'] ?? ''), true)['units']['billing']);
         // Why some plans are left out, shown with the others (or alone when none is left).
         $notice = null;
         $targets = $from['upgrades'];
@@ -230,7 +232,7 @@ final class Upgrades
         }
         foreach (array_unique(array_merge([(int) $order->product_id], $targets)) as $productId) {
             // ClientFence: a plan the client's site does not offer is no choice there (ClientFence\Site::visible()).
-            $to = $productId === (int) $order->product_id ? ($from['on_sale'] ? $from : null) : (\ClientFence\Site::shows($di, 'product', $productId) ? self::catalog($di, $productId, true, (string) $order->currency, $site) : null);
+            $to = $productId === (int) $order->product_id ? ($from['on_sale'] && !$perUnit ? $from : null) : (\ClientFence\Site::shows($di, 'product', $productId) ? self::catalog($di, $productId, true, (string) $order->currency, $site) : null);
             // ClientFence core patch: visibility(product_category) limits new plans, not the plan already owned.
             if ($to !== null && $productId !== (int) $order->product_id && !\ClientFence\Site::shows($di, 'product_category', $to['category_id'])) {
                 continue;
@@ -242,7 +244,6 @@ final class Upgrades
             // The servers staff set for the order (IpSeats::own(), CF-559) stay with it on every plan, so no plan is left out for them.
             // ClientFence core patch (CF-567): its add-ons' IP addresses (IpSeats::extra()) stay on top of the new plan's.
             if ($productId !== (int) $order->product_id && $to['type'] === 'license') {
-                $licence ??= $db->fetchAssociative('SELECT ips, config FROM service_license WHERE id = ?', [(int) $order->service_id]) ?: [];
                 $seats = IpSeats::seatsOf($to['config']);
                 if (IpSeats::own($licence['config'] ?? null) === null && $seats > 0 && count(json_decode((string) ($licence['ips'] ?? ''), true) ?: []) > $seats + IpSeats::extra($licence['config'] ?? null)) {
                     $notice ??= __trans('To move to a plan with fewer servers, first remove the IP addresses it cannot hold.');

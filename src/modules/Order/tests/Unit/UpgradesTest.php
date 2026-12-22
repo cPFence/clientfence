@@ -2854,3 +2854,21 @@ test('upgrades refuse a hidden option or value mapped to a new option ID', funct
 
     expect(array_column($quotes, 'product_id'))->not->toContain(2);
 })->with(['hidden option' => ['option'], 'hidden value' => ['option_value']]);
+
+// CF-710: the catalogue's yearly price is not twelve months of a price per unit.
+test('a licence billed per unit is not offered its own product in another cycle, only the products it lists', function (): void {
+    $db = upgradesDb();
+    $db->executeStatement('CREATE TABLE service_license (id INTEGER PRIMARY KEY, ips TEXT, config TEXT)');
+    $db->insert('service_license', ['id' => 101, 'ips' => '[]', 'config' => json_encode(['units' => ['billing' => true, 'count' => 257]])]);
+    $db->update('product', ['type' => 'license', 'config' => json_encode(['unit_price' => '0.10', 'unit_minimum' => '5'])], ['id' => 1]);
+    $db->update('client_order', ['service_type' => 'license', 'price' => 25.70], ['id' => 1]);
+    $db->update('invoice_item', ['price' => 25.70], ['type' => 'order', 'rel_id' => '1']);
+    $di = upgradesContainer($db);
+    $offered = static fn (): array => array_values(array_unique(array_column(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], 'product_id')));
+
+    expect($offered())->toBe([6])
+        ->and(fn () => Upgrades::request($di, upgradesOrder($di, 1), 1, '1Y', UPGRADES_NOW))->toThrow(ClientFence\InformationException::class);
+
+    $db->update('service_license', ['config' => json_encode(['units' => ['billing' => false, 'count' => 257]])], ['id' => 101]);
+    expect($offered())->toBe([1, 6]);
+});
