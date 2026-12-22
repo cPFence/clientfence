@@ -36553,3 +36553,12 @@ msgstr "Stripe rimborsa solo importi interi in :currency. Inserisca un importo s
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Pagamento non trovato."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Il pulsante «Rimborsa» storna comunque la commissione di affiliazione di questa fattura."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "Nelle impostazioni delle fatture, «Logica dei rimborsi» è impostata su «Manuale». ClientFence quindi non registra alcun rimborso e non restituisce denaro. Restituisci tu il denaro. Per registrare i rimborsi qui, scegli «Nota di credito» o «Fattura negativa»."

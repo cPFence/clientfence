@@ -37280,3 +37280,12 @@ msgstr "Stripe vrací peníze pouze v celých jednotkách měny :currency: zadej
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Platba nebyla nalezena."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Tlačítko „Vrátit peníze“ u této faktury i nadále stornuje affiliate provizi."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "V nastavení faktur je „Logika vrácení peněz“ nastavena na „Ručně“. ClientFence proto nezaznamená vrácení peněz ani žádné peníze neodešle zpět. Vraťte peníze sami. Chcete-li zde zaznamenávat vrácení peněz, zvolte „Dobropis“ nebo „Záporná faktura“."

@@ -35362,3 +35362,12 @@ msgstr "Stripe возвращает только целые единицы ва�
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Платеж не найден."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Кнопка «Возврат» по-прежнему отменяет партнёрскую комиссию по этому счёту."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "В настройках счетов для параметра «Логика возвратов» выбрано «Вручную». Поэтому ClientFence не регистрирует возврат и не возвращает деньги. Верните деньги самостоятельно. Чтобы регистрировать возвраты здесь, выберите «Кредитное сальдо» или «Отрицательный счёт»."

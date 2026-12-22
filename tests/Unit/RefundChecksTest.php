@@ -23,7 +23,7 @@ test('a late refund failure adds one note and one staff notice without changing 
     $waiting = "$now: Mollie refund reX1abc! of payment tr_2.       \n";
     $accepted = "$now: Mollie refund re_1%! of payment tr_1.       \n";
     $db->insert('invoice', ['id' => 1, 'status' => 'refunded', 'notes' => $waiting, 'updated_at' => $now]);
-    $db->insert('invoice', ['id' => 2, 'status' => 'refunded', 'notes' => $accepted, 'updated_at' => $now]);
+    $db->insert('invoice', ['id' => 2, 'status' => 'refunded', 'notes' => $accepted, 'updated_at' => date('Y-m-d H:i:s', strtotime('-46 days'))]);
 
     $di = container();
     $di['dbal'] = $db;

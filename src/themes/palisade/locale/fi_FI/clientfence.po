@@ -37952,3 +37952,12 @@ msgstr "Stripe hyvittää vain valuutan :currency kokonaisia yksiköitä: anna s
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Maksua ei löytynyt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "”Hyvitys”-painike peruu edelleen tämän laskun kumppaniprovision."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "Laskuasetuksissa asetuksen ”Hyvitysten logiikka” arvoksi on valittu ”Manuaalinen”, joten ClientFence ei kirjaa hyvitystä eikä palauta rahaa. Palauta rahat itse. Jos haluat kirjata hyvitykset täällä, valitse ”Hyvityslasku” tai ”Negatiivinen lasku”."

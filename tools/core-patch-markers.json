@@ -13730,5 +13730,13 @@
     {
         "file": "library/Payment/Adapter/Stripe.php",
         "done": "ClientFence core patch: sends money of a payment back (staff refunds): Stripe's refund ID."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch: with \"Manual\" refunds nothing is recorded, so the refund form says so."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch: with \"Manual\" refunds nothing is recorded, so the window says so instead of asking for an amount."
     }
 ]

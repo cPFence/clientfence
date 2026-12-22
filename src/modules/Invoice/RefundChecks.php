@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * ClientFence: a gateway can accept a refund and fail it days later. Once a day the refunds of the last 30 days are read back
+ * ClientFence: a gateway can accept a refund and fail it days later. Once a day the refunds of the last 50 days are read back
  * from the gateways that can tell (refundFailed()); a failed one gets a note on its credit note and staff a bell notice. The
  * credit note and its invoice stay as they are: staff settle it with the provider.
  */
@@ -27,7 +27,7 @@ final class RefundChecks
         $deadline = microtime(true) + 60;
         $rows = $di['dbal']->fetchAllAssociative(
             "SELECT id, notes FROM invoice WHERE status = 'refunded' AND updated_at >= ? AND notes LIKE '%: % refund % of payment %' AND notes NOT LIKE '%: Refund % failed at the payment gateway:%'",
-            [date('Y-m-d H:i:s', strtotime('-30 days'))],
+            [date('Y-m-d H:i:s', strtotime('-50 days'))], // Stripe gives up a refund that waits for its balance after 45 days.
         );
         shuffle($rows); // A run that ends at the deadline leaves other refunds out each day.
         foreach ($rows as ['id' => $id, 'notes' => $notes]) {

@@ -36972,3 +36972,12 @@ msgstr "Stripe erstattet nur ganze Beträge in :currency. Geben Sie einen Betrag
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Die Zahlung wurde nicht gefunden."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "„Rückerstatten“ macht die Affiliate-Provision für diese Rechnung weiterhin rückgängig."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "In den Rechnungseinstellungen steht „Erstattungslogik“ auf „Manuell“. ClientFence erfasst daher keine Erstattung und zahlt kein Geld zurück. Zahlen Sie den Betrag selbst zurück. Um Erstattungen hier zu erfassen, wählen Sie „Gutschrift“ oder „Negativrechnung“."

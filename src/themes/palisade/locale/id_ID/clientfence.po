@@ -37663,3 +37663,12 @@ msgstr "Stripe hanya mengembalikan dana dalam satuan utuh :currency. Masukkan ju
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Pembayaran tidak ditemukan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Tombol “Kembalikan dana” tetap membatalkan komisi afiliasi untuk faktur ini."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "Di pengaturan faktur, “Logika Pengembalian Dana” diatur ke “Manual”. Karena itu, ClientFence tidak mencatat pengembalian dana dan tidak mengirimkan uang kembali. Kembalikan dana sendiri. Untuk mencatat pengembalian dana di sini, pilih “Nota Kredit” atau “Faktur Negatif”."

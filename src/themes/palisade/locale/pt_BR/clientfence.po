@@ -30103,3 +30103,12 @@ msgstr "A Stripe só faz reembolsos em unidades inteiras de :currency. Informe u
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "O pagamento não foi encontrado."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "O botão “Reembolsar” ainda estorna a comissão do afiliado desta fatura."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "Nas configurações de faturas, a opção “Lógica de reembolso” está definida como “Manual”. Por isso, o ClientFence não registra o reembolso nem devolve o dinheiro. Faça a devolução por conta própria. Para registrar reembolsos aqui, escolha “Nota de crédito” ou “Fatura negativa”."

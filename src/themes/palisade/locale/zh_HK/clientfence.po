@@ -41169,3 +41169,12 @@ msgstr "Stripe 只接受以 :currency 整數單位退款：請輸入整數金額
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "找不到付款。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "「退款」按鈕仍會撤回這張發票的推薦佣金。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "發票設定中的「退款邏輯」已設為「手動」，因此 ClientFence 不會記錄退款，也不會退回款項。請自行退回款項。如要在這裏記錄退款，請選擇「貸項通知單」或「負數發票」。"

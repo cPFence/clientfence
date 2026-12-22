@@ -182,7 +182,10 @@ class Admin implements \ClientFence\InjectionAwareInterface
             && is_numeric($invoice['taxrate'] ?? null) && (float) $invoice['taxrate'] > 0
             && $this->di['mod_service']('system')->getParamValue('tax_staff_lines', true);
 
-        return $app->render('mod_invoice_invoice', ['invoice' => $invoice, 'tax_enabled' => $taxEnabled, 'tax_new_line' => $taxNewLine, 'prices_include_tax' => $inclusive]);
+        // ClientFence core patch: with "Manual" refunds nothing is recorded, so the refund form says so.
+        $refundsManual = $this->di['mod_service']('system')->getParamValue('invoice_refund_logic', 'manual') === 'manual';
+
+        return $app->render('mod_invoice_invoice', ['invoice' => $invoice, 'tax_enabled' => $taxEnabled, 'tax_new_line' => $taxNewLine, 'prices_include_tax' => $inclusive, 'refunds_manual' => $refundsManual]);
     }
 
     public function get_transaction(\ClientFence\App $app, $id): string

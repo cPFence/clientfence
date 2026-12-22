@@ -36760,3 +36760,12 @@ msgstr "Stripe solo admite reembolsos en unidades enteras de :currency: introduz
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "No se ha encontrado el pago."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "El botón «Reembolso» sigue revirtiendo la comisión de afiliado de esta factura."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "En los ajustes de facturación, «Lógica de reembolsos» está configurada en «Manual». Por eso, ClientFence no registra el reembolso ni devuelve el dinero. Devuelva el dinero por su cuenta. Para registrar reembolsos aquí, seleccione «Nota de crédito» o «Factura negativa»."

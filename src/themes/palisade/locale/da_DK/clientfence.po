@@ -41177,3 +41177,12 @@ msgstr "Stripe refunderer kun hele enheder af :currency. Indtast et beløb uden 
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Betalingen blev ikke fundet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Knappen »Refunder« tilbagefører stadig affiliateprovisionen for denne faktura."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "»Logik for refusioner« er sat til »Manuel« i fakturaindstillingerne, så ClientFence hverken registrerer en refusion eller sender penge tilbage. Send selv pengene tilbage. Vælg »Kreditnota« eller »Negativ faktura« for at registrere refusioner her."

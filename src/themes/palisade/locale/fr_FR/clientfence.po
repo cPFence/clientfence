@@ -36923,3 +36923,12 @@ msgstr "Stripe ne rembourse qu’en unités entières de :currency : saisissez u
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "Le paiement est introuvable."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "Même en mode manuel, le bouton « Remboursement » annule la commission d’affiliation de cette facture."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "Dans les paramètres de facturation, le paramètre « Logique des remboursements » est réglé sur « Manuel ». ClientFence n’enregistre donc aucun remboursement et ne renvoie pas d’argent. Renvoyez l’argent vous-même. Pour enregistrer les remboursements ici, choisissez « Avoir » ou « Facture négative »."

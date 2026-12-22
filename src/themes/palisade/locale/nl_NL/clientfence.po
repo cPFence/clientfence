@@ -36977,3 +36977,12 @@ msgstr "Stripe betaalt alleen hele eenheden van :currency terug: voer een bedrag
 #: src/library/Payment/Adapter/Stripe.php
 msgid "The payment was not found."
 msgstr "De betaling is niet gevonden."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refund still takes back the affiliate commission of this invoice."
+msgstr "De knop ‘Terugbetaling’ maakt de affiliatecommissie voor deze factuur nog steeds ongedaan."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
+msgstr "In de factuurinstellingen staat ‘Terugbetalingslogica’ op ‘Handmatig’. Daardoor registreert ClientFence geen terugbetaling en stort het geen geld terug. Stort het geld zelf terug. Kies ‘Creditnota’ of ‘Negatieve factuur’ om hier terugbetalingen te registreren."
