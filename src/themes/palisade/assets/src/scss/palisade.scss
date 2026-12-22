@@ -207,6 +207,18 @@ dd {
   text-align: start;
 }
 
+// A left-to-right value (an email, an IP address, an English title) on its own line or alone in a table cell starts
+// under its label on a right-to-left page. :dir() also reads what a dir="auto" became. Running text keeps its own side.
+[dir="rtl"] {
+  :is(td, dd:not(.bf-details-text), .text-truncate, .cf-sv-file-name, .cf-pub-head > h1, .cf-pay-hero-text > *, .bf-cart-item-text > *)[dir]:dir(ltr) {
+    text-align: end;
+  }
+
+  .bf-fact dd[dir]:not(.bf-details-text):dir(ltr) {
+    justify-content: flex-end;
+  }
+}
+
 .min-w-0 {
   min-width: 0;
 }
@@ -2665,6 +2677,12 @@ a.list-group-item {
       &:empty {
         display: none;
       }
+    }
+
+    // A left-to-right cell keeps its label and value on the sides of the other rows.
+    [dir="rtl"] & td[dir]:dir(ltr) {
+      flex-direction: row-reverse;
+      text-align: start;
     }
   }
 }
