@@ -1429,20 +1429,26 @@ test('handles after admin cron run event', function (): void {
 
 test('the cron reads waiting PayU, CCAvenue and module-provided payments back from the gateway', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, status TEXT, txn_status TEXT, type TEXT, gateway_id INTEGER, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, type TEXT, gateway_id INTEGER, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $db->executeStatement("INSERT INTO invoice (id, status) VALUES (1, 'unpaid'), (2, 'paid')");
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement("INSERT INTO pay_gateway (id, gateway) VALUES (10, 'ZzPay'), (11, 'PayTabs')");
     $now = date('Y-m-d H:i:s');
     // Row 2 was checked longest ago, so it is read first.
     foreach ([
-        [1, 'received', 'payu', null, $now, date('Y-m-d H:i:s', time() - 300)],
-        [2, 'received', 'ccavenue', null, $now, date('Y-m-d H:i:s', time() - 600)],
-        [3, 'received', 'paytabs', 11, $now, $now],
-        [4, 'received', 'payu', null, date('Y-m-d H:i:s', strtotime('-30 days')), $now],
-        [5, 'error', 'payu', null, $now, $now],
-        [6, 'received', 'zzpay', 10, $now, $now],
-    ] as [$id, $status, $type, $gatewayId, $at, $checked]) {
-        $db->insert('`transaction`', ['id' => $id, 'status' => $status, 'txn_status' => 'processing', 'type' => $type, 'gateway_id' => $gatewayId, 'created_at' => $at, 'updated_at' => $checked]);
+        [1, 'received', 'payu', null, $now, date('Y-m-d H:i:s', time() - 300), 'processing', 1],
+        [2, 'received', 'ccavenue', null, $now, date('Y-m-d H:i:s', time() - 600), 'processing', 1],
+        [3, 'received', 'paytabs', 11, $now, $now, 'processing', 1],
+        [4, 'received', 'payu', null, date('Y-m-d H:i:s', strtotime('-30 days')), $now, 'processing', 1],
+        [5, 'error', 'payu', null, $now, $now, 'processing', 1],
+        [6, 'received', 'zzpay', 10, $now, $now, 'processing', 1],
+        // Confirmed, but crediting it failed half way (CF-685); not a recorded one, nor one whose invoice staff settled by hand.
+        [7, 'received', 'payu', null, $now, date('Y-m-d H:i:s', time() - 60), 'Completed', 1],
+        [8, 'processed', 'payu', null, $now, $now, 'Completed', 1],
+        [9, 'received', 'payu', null, $now, $now, 'Completed', 2],
+    ] as [$id, $status, $type, $gatewayId, $at, $checked, $txnStatus, $invoiceId]) {
+        $db->insert('`transaction`', ['id' => $id, 'invoice_id' => $invoiceId, 'status' => $status, 'txn_status' => $txnStatus, 'type' => $type, 'gateway_id' => $gatewayId, 'created_at' => $at, 'updated_at' => $checked]);
     }
     $system = Mockery::mock(SystemService::class);
     $system->allows('getParamValue')->andReturnNull();
@@ -1473,7 +1479,7 @@ test('the cron reads waiting PayU, CCAvenue and module-provided payments back fr
     $event->allows('getDi')->andReturn($di);
 
     Service::onAfterAdminCronRun($event);
-    expect($read)->toBe([2, 1, 6])
+    expect($read)->toBe([2, 1, 7, 6])
         ->and($logged)->toContain('Invoice: reading pending payment #1 back failed: PayU did not answer')
         // The failed row moves behind the others, still waiting.
         ->and(strtotime($db->fetchOne('SELECT updated_at FROM `transaction` WHERE id = 1')))->toBeGreaterThan(time() - 60)
@@ -7401,7 +7407,7 @@ test('a full Add funds refund the client has spent is refused before anything is
     expect(fn () => $service->refundInvoice($invoice))->toThrow(ClientFence\InformationException::class, 'the client has spent it');
 });
 
-test('a refund sent back through PayPal notes its refund ID, and a refused one records nothing and emails no one', function (bool $accepted): void {
+test('a refund sent back through PayPal notes its refund ID, and a refused one records nothing and emails no one', function (bool $accepted, string $adapterClass = Payment_Adapter_PayPalEmail::class, string $gateway = 'PayPal', string $label = 'PayPal'): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
     foreach (['id' => 10, 'client_id' => 20, 'status' => 'paid', 'currency' => 'USD', 'serie' => 'CF', 'nr' => 7, 'taxrate' => '0', 'paid_at' => '2026-10-01 00:00:00'] as $key => $value) {
@@ -7424,18 +7430,18 @@ test('a refund sent back through PayPal notes its refund ID, and a refused one r
     $creditNote->loadBean(new Tests\Helpers\DummyBean());
     $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 10)->andReturn($invoice);
     $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 99)->andReturn($creditNote);
-    $adapter = Mockery::mock();
+    $adapter = Mockery::mock($adapterClass);
     $refund = $adapter->shouldReceive('refundPayment')->once()->with('97452580WT6535333', 5.0, 'USD');
     $accepted ? $refund->andReturn('1JU08902781691411') : $refund->andThrow(new ClientFence\InformationException('PayPal did not refund payment 97452580WT6535333: refused'));
     $service = Mockery::mock(Service::class)->makePartial();
-    $service->shouldReceive('gatewayRefundPayment')->with($invoice, 5.0)->andReturn(['transaction' => '97452580WT6535333', 'adapter' => $adapter, 'gateway' => 'PayPal']);
+    $service->shouldReceive('gatewayRefundPayment')->with($invoice, 5.0)->andReturn(['transaction' => '97452580WT6535333', 'adapter' => $adapter, 'gateway' => $gateway]);
     $service->shouldReceive('getTotalWithTax')->andReturnUsing(fn (Model_Invoice $i): float => $i === $creditNote ? -5.0 : 15.0);
     $service->shouldReceive('toApiArray')->andReturn(['id' => 10, 'serie_nr' => 'CF7', 'client' => []]);
     $service->shouldReceive('getTax')->andReturn(0.0);
     $service->shouldReceive('isInvoiceTypeDeposit')->andReturn(false);
     $service->shouldReceive('countIncome');
     $service->shouldReceive('creditNote')->once()->andReturn(99);
-    $service->shouldReceive('addNote')->times($accepted ? 1 : 0)->with($creditNote, 'PayPal refund 1JU08902781691411 of payment 97452580WT6535333.');
+    $service->shouldReceive('addNote')->times($accepted ? 1 : 0)->with($creditNote, $label . ' refund 1JU08902781691411 of payment 97452580WT6535333.');
     $service->setDi($di);
 
     expect(fn () => $service->refundInvoice($invoice, null, 5.0, true, true))->toThrow(ClientFence\InformationException::class, 'cannot also be sent back');
@@ -7444,7 +7450,12 @@ test('a refund sent back through PayPal notes its refund ID, and a refused one r
     } else {
         expect(fn () => $service->refundInvoice($invoice, null, 5.0, false, true))->toThrow(ClientFence\InformationException::class, 'PayPal did not refund payment');
     }
-})->with(['accepted' => [true], 'refused' => [false]]);
+})->with([
+    'accepted' => [true],
+    'refused' => [false],
+    'PayPal renamed by staff' => [true, Payment_Adapter_PayPalAutoPay::class, 'Cards'],
+    'another gateway' => [true, Payment_Adapter_Mollie::class, 'Mollie', 'Mollie'],
+]);
 
 test('a gateway refund goes against a payment with enough left, as WHMCS refunds a transaction', function (): void {
     $invoice = new Model_Invoice();

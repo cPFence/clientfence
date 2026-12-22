@@ -279,7 +279,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         $payment = $this->call('GetTransactionDetails', ['TRANSACTIONID' => $transactionId]);
         if (!empty($payment['CURRENCYCODE']) && strtoupper((string) $payment['CURRENCYCODE']) !== strtoupper($currency)) {
             // Converted for processing: the same share of what PayPal took, so a later rate never refunds more.
-            $recorded = (float) $this->di['dbal']->fetchOne('SELECT amount FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = ? ORDER BY id LIMIT 1', [$transactionId, $this->gatewayId(), Model_Transaction::STATUS_PROCESSED, 'Completed']);
+            $recorded = (float) $this->di['dbal']->fetchOne('SELECT amount FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = ? AND amount IS NOT NULL ORDER BY id LIMIT 1', [$transactionId, $this->gatewayId(), Model_Transaction::STATUS_PROCESSED, 'Completed']);
             $amount = min((float) $payment['AMT'], (float) $payment['AMT'] * $amount / $recorded);
             $currency = (string) $payment['CURRENCYCODE'];
         }
@@ -400,7 +400,8 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
     {
         $db = $this->di['dbal'];
         // Applied already ("Process again", the return page after PayPal's notice, or the other PayPal gateway): never twice.
-        $done = $db->fetchOne('SELECT id FROM `transaction` WHERE txn_id = ? AND status = ? AND txn_status = ? ORDER BY id LIMIT 1', [$txnId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
+        // Not a notice's own row (CF-686): it holds no money, and closed the waiting payment unpaid when PayPal's API still answered Pending.
+        $done = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND status = ? AND txn_status = ? AND COALESCE(type, '') <> 'paypal_ipn' ORDER BY id LIMIT 1", [$txnId, Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($done !== false) {
             if ((int) $done !== $id) {
                 // amount null: a row that waited for this payment must not count it in the paid totals again.
@@ -422,6 +423,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         }
         $service->validatePaymentAmount($amount, $due, $invoice);
         $db->update('`transaction`', $row + ['txn_status' => 'Completed'], ['id' => $id]);
+        ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $txnId, 'paypal_nvp', $id);
         // As PayPal Email: the payment goes to the client's credit, which then pays the invoice.
         // A retry after a try that failed once the payment was credited.
         if (!\ClientFence\Mod\Client\Service::hasGatewayCredit($this->di['dbal'], 'PayPal', $txnId)) {
@@ -445,7 +447,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
     private function reversal(string $paymentId, string $reversalId, float $amount, string $currency): string
     {
         $db = $this->di['dbal'];
-        $payment = $db->fetchAssociative('SELECT invoice_id, amount FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = ? ORDER BY id LIMIT 1', [$paymentId, $this->gatewayId(), Model_Transaction::STATUS_PROCESSED, 'Completed']);
+        $payment = $db->fetchAssociative('SELECT invoice_id, amount FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = ? AND amount IS NOT NULL ORDER BY id LIMIT 1', [$paymentId, $this->gatewayId(), Model_Transaction::STATUS_PROCESSED, 'Completed']);
         if ($payment === false || empty($payment['invoice_id'])) {
             return sprintf('PayPal reversed payment %s (%s): it is not a payment recorded here, settle it by hand.', $paymentId, $reversalId);
         }

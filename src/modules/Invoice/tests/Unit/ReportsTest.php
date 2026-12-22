@@ -254,6 +254,7 @@ test('income reports include native payouts once on their refund day', function 
         $note('2026-10-05', 'Refunded 7.00 USD, credit note #11.')
         . $note('2026-10-06', 'Refunded 6.00 USD to account credit, credit note #12.')
         . $note('2026-10-09', 'Refunded 7.00 USD, credit note #21.')
+        . $note('2026-10-09', 'Refunded 7.00 USD, credit note #22.')
         . $note('2026-10-10', 'Refunded 24.00 USD, credit note #13.')], [36.67], true);
     reportsInvoice($db, 8, ['paid_at' => '2026-09-02 23:30:00', 'taxrate' => '20'], [36.67], true);
     foreach ([
@@ -268,7 +269,7 @@ test('income reports include native payouts once on their refund day', function 
         reportsInvoice($db, $source, $fields + ['paid_at' => "$paid 23:30:00", 'notes' => $note($day, "Refund invoice #$refund generated.")], [$amount], $rate !== '0');
         reportsInvoice($db, $refund, $fields + ['paid_at' => "$day 23:30:00", 'created_at' => "$day 23:30:00", 'notes' => $note($day, "Refund for #$source invoice.") . $extra], [-$amount], $rate !== '0');
     }
-    foreach ([[11, '2026-10-05', -5.83, 'Refund for #1 invoice.'], [12, '2026-10-06', -5, 'Refund for #1 invoice.'], [21, '2026-10-09', -5.83, 'Refund for #1 invoice.'], [13, '2026-10-10', -20, 'Transaction 3 refund']] as [$id, $day, $amount, $text]) {
+    foreach ([[11, '2026-10-05', -5.83, 'Refund for #1 invoice.'], [12, '2026-10-06', -5, 'Refund for #1 invoice.'], [21, '2026-10-09', -5.83, 'Refund for #1 invoice.'], [22, '2026-10-09', -5.83, "Refund for #1 invoice.       \n2026-10-09 23:30:00: Mollie refund re_1 of payment tr_1."], [13, '2026-10-10', -20, 'Transaction 3 refund']] as [$id, $day, $amount, $text]) {
         reportsInvoice($db, $id, ['status' => 'refunded', 'paid_at' => "$day 23:30:00", 'created_at' => "$day 23:30:00", 'taxrate' => '20', 'notes' => $note($day, $text)], [$amount], true);
     }
     reportsInvoice($db, 20, ['status' => 'refunded', 'paid_at' => '2026-10-11 23:30:00', 'created_at' => '2026-10-11 23:30:00', 'notes' => $note('2026-10-11', 'Account credit for the downgrade of order #1.')], [-10]);
@@ -286,14 +287,14 @@ test('income reports include native payouts once on their refund day', function 
     $monthly = Reports::run($di, 'monthly_transactions', ['month' => '2026-10'], reportsNow());
     expect($monthly['rows'][4])->toBe(['2026-10-05', 0.0, 7.0, -7.0])
         ->and($monthly['rows'][7])->toBe(['2026-10-08', 0.0, 7.0, -7.0])
-        ->and($monthly['rows'][8])->toBe(['2026-10-09', 0.0, 5.0, -5.0])
+        ->and($monthly['rows'][8])->toBe(['2026-10-09', 0.0, 12.0, -12.0])
         ->and($monthly['rows'][30])->toBe(['2026-10-31', 0.0, 22.0, -22.0])
-        ->and($monthly['total'])->toBe(['Total', 66.0, 65.0, 1.0]);
+        ->and($monthly['total'])->toBe(['Total', 66.0, 72.0, -6.0]);
     expect(Reports::run($di, 'top_clients', ['from' => '2026-10-01', 'to' => '2026-10-05'], reportsNow())['rows'][0])
         ->toBe([['Alice Smith', 'client/manage/1'], 44.0, 7.0, 37.0]);
     expect(Reports::run($di, 'top_clients', ['from' => '2026-10-01', 'to' => '2026-10-31'], reportsNow())['rows'])->toBe([
-        [['Alice Smith', 'client/manage/1'], 44.0, 43.0, 1.0],
         [['Bob Ltd', 'client/manage/2'], 22.0, 22.0, 0.0],
+        [['Alice Smith', 'client/manage/1'], 44.0, 50.0, -6.0],
     ])->and(Reports::run($di, 'monthly_transactions', ['month' => '2026-10', 'currency' => 'EGP'], reportsNow())['total'])
         ->toBe(['Total', 0.0, 50.0, -50.0]);
 });

@@ -212,6 +212,24 @@ test('processing the only pending notice keeps the payment waiting while PayPal 
         ->and($world->db->fetchAssociative('SELECT status, txn_status, amount FROM `transaction` WHERE id = 42'))->toBe(['status' => 'received', 'txn_status' => 'processing', 'amount' => '12.5']);
 });
 
+test('a Completed notice PayPal\'s API does not confirm yet leaves the payment waiting, and it is paid later', function (): void {
+    $paypal = ['ACK' => 'Success', 'PAYMENTSTATUS' => 'Pending', 'AMT' => '12.50', 'CURRENCYCODE' => 'USD', 'CUSTOM' => 'cf-invoice-5'];
+    $world = autopayWorld(['GetTransactionDetails' => function () use (&$paypal): array {
+        return $paypal;
+    }]);
+    $world->invoices->allows('validatePaymentAmount');
+    $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
+    $world->db->insert('`transaction`', ['id' => 42, 'gateway_id' => 3, 'txn_id' => '8AB', 'type' => 'paypal_nvp', 'status' => 'received', 'txn_status' => 'processing']);
+    $world->db->insert('`transaction`', ['id' => 43, 'gateway_id' => 3, 'status' => 'received']);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once();
+    $api->shouldReceive('invoice_pay_with_credits')->once();
+    $world->adapter->processTransaction($api, 43, ['post' => ['txn_type' => 'merch_pmt', 'payment_status' => 'Completed', 'txn_id' => '8AB']], 3);
+    $paypal['PAYMENTSTATUS'] = 'Completed';
+    $world->adapter->processTransaction($api, 42, ['source' => 'saved_card', 'get' => ['paypal_txn' => '8AB']], 3);
+    expect($world->db->fetchAssociative('SELECT status, txn_status, amount FROM `transaction` WHERE id = 42'))->toBe(['status' => 'processed', 'txn_status' => 'Completed', 'amount' => '12.5']);
+});
+
 test('clears the amount when a notice closes while another row holds the payment', function (): void {
     $world = autopayWorld([]);
     $world->db->insert('`transaction`', ['id' => 42, 'gateway_id' => 3, 'txn_id' => '8AB', 'status' => 'received', 'txn_status' => 'processing']);
@@ -242,12 +260,15 @@ test('a PayPal notice removes a cancelled agreement, and completes a held paymen
     // Completed: recorded on that row (no longer pending when the invoice is paid), the notice's row holds no money.
     $paypal['PAYMENTSTATUS'] = 'Completed';
     $world->db->insert('`transaction`', ['id' => 43, 'gateway_id' => 3, 'status' => 'received']);
+    // The client's return after the Pending notice left a second waiting row.
+    $world->db->insert('`transaction`', ['id' => 44, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => '8AB', 'type' => 'paypal_nvp', 'amount' => '12.5', 'status' => 'received', 'txn_status' => 'processing']);
     $world->invoices->allows('validatePaymentAmount');
     $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
     $api->shouldReceive('client_balance_add_funds')->once();
     $atPay = null;
     $api->shouldReceive('invoice_pay_with_credits')->once()->andReturnUsing(function () use ($world, &$atPay): void {
         $atPay = $world->db->fetchOne('SELECT txn_status FROM `transaction` WHERE id = 42');
+        expect($world->db->fetchAssociative('SELECT status, amount FROM `transaction` WHERE id = 44'))->toBe(['status' => 'processed', 'amount' => null]);
     });
     $world->adapter->processTransaction($api, 43, ['post' => ['txn_type' => 'merch_pmt', 'payment_status' => 'Completed', 'txn_id' => '8AB']], 3);
     expect($atPay)->toBe('Completed')
@@ -285,6 +306,8 @@ test('a chargeback refunds the payment on its invoice and moves the renewed serv
 
 test('a partial chargeback refunds its part and leaves the due dates for staff', function (): void {
     $world = autopayWorld([]);
+    // A closed row of the same payment holds no money and is not the recorded payment.
+    $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 3, 'txn_id' => '8AB', 'type' => 'paypal_nvp', 'status' => 'processed', 'txn_status' => 'Completed']);
     $world->db->insert('`transaction`', ['id' => 50, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => '8AB', 'status' => 'processed', 'txn_status' => 'Completed', 'amount' => '6.25']);
     $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'status' => 'received']);
     $world->db->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '9', 'task' => 'renew', 'status' => 'executed', 'period' => '1M']);
@@ -342,6 +365,7 @@ test('converts invoices to the processing currency as WHMCS: charge, payment, re
     $world->adapter->processTransaction($api, 62, ['get' => ['paypal_txn' => '9FG']], 3);
     $paypal = ['ACK' => 'Success', 'AMT' => '15.63', 'CURRENCYCODE' => 'USD'];
 
+    $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 3, 'txn_id' => '8AB', 'type' => 'paypal_nvp', 'status' => 'processed', 'txn_status' => 'Completed']);
     // Refunding 5 of the 12.50 EUR sends back the same share of the 15.63 USD.
     $world->adapter->refundPayment('8AB', 5, 'EUR');
     expect(end($world->calls))->toMatchArray(['METHOD' => 'RefundTransaction', 'AMT' => '6.25', 'CURRENCYCODE' => 'USD']);

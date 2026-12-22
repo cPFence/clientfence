@@ -360,6 +360,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         }
         $service->validatePaymentAmount($amount, $due, $invoice);
         $db->update('`transaction`', $row + ['txn_status' => 'Completed'], ['id' => $id]);
+        ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $tranRef, 'paytabs', $id);
         // As PayPal: the payment goes to the client's credit, which then pays the invoice.
         // A retry after a try that failed once the payment was credited.
         if (!\ClientFence\Mod\Client\Service::hasGatewayCredit($this->di['dbal'], 'PayTabs', $tranRef)) {

@@ -202,6 +202,7 @@ class Payment_Adapter_PayU implements ClientFence\InjectionAwareInterface
         $service = $this->di['mod_service']('Invoice');
         $service->validatePaymentAmount($amount, $service->getBalanceDue($invoice), $invoice);
         $db->update('`transaction`', $row + ['txn_status' => 'Completed'], ['id' => $id]);
+        ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $mihpayid, 'payu', $id);
         // As PayPal: the payment goes to the client's credit, which then pays the invoice.
         // A retry after a try that failed once the payment was credited.
         if (!\ClientFence\Mod\Client\Service::hasGatewayCredit($db, 'PayU', $mihpayid)) {

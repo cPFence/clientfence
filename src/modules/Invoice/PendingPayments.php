@@ -45,6 +45,16 @@ final class PendingPayments
         );
     }
 
+    /** Closes the other rows that waited for payment $txnId, recorded on transaction $id. Before its invoice is paid: credit pays no invoice with a payment still clearing. */
+    public static function settle(\Pimple\Container $di, string $txnId, string $type, int $id): void
+    {
+        // amount null: the payment counts once in the paid totals.
+        $di['dbal']->executeStatement(
+            "UPDATE `transaction` SET amount = NULL, status = ?, error = NULL, note = ?, updated_at = ? WHERE txn_id = ? AND type = ? AND id <> ? AND status = ? AND txn_status = 'processing'",
+            [\Model_Transaction::STATUS_PROCESSED, 'Payment ' . $txnId . ' was already recorded on transaction #' . $id . '.', date('Y-m-d H:i:s'), $txnId, $type, $id, \Model_Transaction::STATUS_RECEIVED]
+        );
+    }
+
     private static function clearing(): string
     {
         return "pp.status = 'received' AND pp.txn_status = 'processing' AND pp.created_at > '" . self::since() . "'";

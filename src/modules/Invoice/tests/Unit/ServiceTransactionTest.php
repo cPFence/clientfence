@@ -457,6 +457,36 @@ test('preProcessTransaction marks error on a generic exception', function (): vo
         ->and($transactionModel->error)->toBe('Unexpected DB error');
 });
 
+test('Process Again asks the gateway again only for a payment not recorded yet', function (string $status, string $txnStatus, int $times, ?string $error = null): void {
+    $transaction = new Model_Transaction();
+    $transaction->loadBean(new Tests\Helpers\DummyBean());
+    foreach (['id' => 5, 'gateway_id' => 3, 'invoice_id' => null, 'status' => $status, 'txn_status' => $txnStatus, 'error' => $error, 'ipn' => null] as $key => $value) {
+        $transaction->{$key} = $value;
+    }
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $adapter = Mockery::mock(Payment_Adapter_PayPalAutoPay::class);
+    $adapter->shouldReceive('processTransaction')->times($times);
+    $gateways = Mockery::mock(ClientFence\Mod\Invoice\ServicePayGateway::class);
+    $gateways->allows('getPaymentAdapter')->andReturn($adapter);
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->allows('load')->andReturnUsing(fn (string $type): object => $type === 'Transaction' ? $transaction : $gateway);
+    $di['dbal']->allows('fetchOne')->andReturn(1);
+    $di['api_system'] = (new ReflectionClass(ClientFence\Api\Proxy::class))->newInstanceWithoutConstructor();
+    $di['mod_service'] = $di->protect(fn (): object => $gateways);
+    $service = new ServiceTransaction();
+    $service->setDi($di);
+    $service->processTransaction(5);
+    expect($transaction->status)->toBe($status);
+})->with([
+    'recorded payment' => ['processed', 'Completed', 0],
+    'recorded with an error' => ['processed', 'Completed', 1, 'Invoice not found'],
+    'waiting payment' => ['received', 'processing', 1],
+    'payment interrupted before it was applied' => ['received', 'Completed', 1],
+    'other processed notice' => ['processed', 'Pending', 1],
+]);
+
 // CF-144: a payment staff reversed is a record only: "Process" would credit money that never came, and is refused
 // without turning it into an error transaction (those can be processed).
 test('preProcessTransaction refuses a reversed payment and leaves it reversed', function (): void {

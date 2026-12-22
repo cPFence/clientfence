@@ -192,6 +192,16 @@ test('a tampered return or one encrypted with another key is refused without ask
     'none (cancelled before paying)' => [''],
 ]);
 
+test('closes the payment\'s waiting row before the invoice is paid', function (): void {
+    $world = ccavenueWorld(ccavenueOrder(ccavenueOrderId()));
+    $world->db->insert('`transaction`', ['id' => 39, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => '204000163469', 'type' => 'ccavenue', 'amount' => '12.5', 'status' => 'received', 'txn_status' => 'processing']);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once();
+    $api->shouldReceive('invoice_pay_with_credits')->once()->andReturnUsing(fn () => expect($world->db->fetchOne('SELECT status FROM `transaction` WHERE id = 39'))->toBe('processed'));
+    $world->adapter->processTransaction($api, 40, ccavenueReturn(ccavenueOrderId()), 3);
+    expect($world->db->fetchAssociative('SELECT amount, note FROM `transaction` WHERE id = 39'))->toBe(['amount' => null, 'note' => 'Payment 204000163469 was already recorded on transaction #40.']);
+});
+
 test('a payment recorded already is not credited again', function (): void {
     $world = ccavenueWorld(ccavenueOrder(ccavenueOrderId()));
     $world->db->insert('`transaction`', ['id' => 45, 'gateway_id' => 2, 'invoice_id' => 5, 'txn_id' => '204000163469', 'type' => 'ccavenue', 'status' => 'processed', 'txn_status' => 'Completed']);

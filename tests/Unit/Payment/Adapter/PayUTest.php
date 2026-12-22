@@ -183,11 +183,12 @@ test('a pending row settled by the webhook counts the payment once', function ()
 
     // The webhook's row records the payment; the cron then reads the waiting row back.
     $world = payuWorld(['verify_payment' => payuVerified()]);
-    $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'invoice_id' => 5, 'type' => 'payu', 'amount' => '12.5', 'txn_status' => 'processing', 'status' => 'received']);
+    $world->db->insert('`transaction`', ['id' => 40, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => '403993715521937565', 'type' => 'payu', 'amount' => '12.5', 'txn_status' => 'processing', 'status' => 'received']);
     $world->db->insert('`transaction`', ['id' => 41, 'gateway_id' => 3, 'status' => 'received']);
     $api = Mockery::mock();
     $api->shouldReceive('client_balance_add_funds')->once();
-    $api->shouldReceive('invoice_pay_with_credits')->once();
+    // Core pays no invoice that still has a waiting payment.
+    $api->shouldReceive('invoice_pay_with_credits')->once()->andReturnUsing(fn () => expect($world->db->fetchOne("SELECT COUNT(*) FROM `transaction` WHERE txn_status = 'processing' AND status = 'received'"))->toBe(0));
     $world->adapter->processTransaction($api, 41, ['source' => 'ipn', 'post' => payuPost()], 3);
     $world->adapter->processTransaction($api, 40, ['source' => 'ipn', 'post' => payuPost()], 3);
     expect($world->db->fetchOne("SELECT SUM(amount) FROM `transaction` WHERE status = 'processed'"))->toEqual(12.5)

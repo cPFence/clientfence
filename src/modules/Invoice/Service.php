@@ -771,6 +771,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: pending PayU, CCAvenue and module-provided payments are read back from the gateway until they settle.
         // processTransaction, not preProcessTransaction: a failed read (gateway down) leaves the row waiting instead of
         // marking it failed, so the next run tries again. A minute per run, longest unchecked first.
+        // A received row that is Completed was confirmed, but crediting it failed half way (CF-685); not once staff settled its invoice by hand.
         $deadline = microtime(true) + 60;
         $gatewayFilter = "type IN ('payu', 'ccavenue')";
         $params = [\Model_Transaction::STATUS_RECEIVED];
@@ -782,7 +783,7 @@ class Service implements InjectionAwareInterface
             $types[1] = \Doctrine\DBAL\ArrayParameterType::STRING;
         }
         $params[] = PendingPayments::since();
-        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND txn_status = 'processing' AND $gatewayFilter AND created_at > ? ORDER BY updated_at", $params, $types) as $id) {
+        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND (txn_status = 'processing' OR (txn_status = 'Completed' AND invoice_id IN (SELECT id FROM invoice WHERE status = 'unpaid'))) AND $gatewayFilter AND created_at > ? ORDER BY updated_at", $params, $types) as $id) {
             try {
                 $di['mod_service']('Invoice', 'Transaction')->processTransaction((int) $id);
             } catch (\Throwable $e) {
@@ -2182,8 +2183,9 @@ class Service implements InjectionAwareInterface
             throw new InformationException('This invoice has no payment that can be refunded through the payment gateway.');
         }
         $refundId = $payment['adapter']->refundPayment($payment['transaction'], $amount, (string) $invoice->currency);
-        // The PayPal IPN of this refund finds this note and records nothing more (PayPalEmail::refundedFromClientFence()).
-        $this->addNote($creditNote, 'PayPal refund ' . $refundId . ' of payment ' . $payment['transaction'] . '.');
+        // PayPal's IPN of this refund and the reports find this note by "PayPal refund", also when staff renamed the gateway (PayPalEmail::refundedFromClientFence(), Reports.php).
+        $paypal = $payment['adapter'] instanceof \Payment_Adapter_PayPalEmail || $payment['adapter'] instanceof \Payment_Adapter_PayPalAutoPay;
+        $this->addNote($creditNote, ($paypal ? 'PayPal' : $payment['gateway']) . ' refund ' . $refundId . ' of payment ' . $payment['transaction'] . '.');
         $this->di['logger']->info('Invoice #%s: refunded %s %s through %s (refund %s).', $invoice->id, number_format($amount, 2), $invoice->currency, $payment['gateway'], $refundId);
     }
 

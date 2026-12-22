@@ -662,7 +662,7 @@ final class Reports
                     WHERE p.invoice_id = s.id AND p.status = 'processed' AND p.txn_status = 'Completed'
                     AND r.status = 'processed' AND r.txn_status = 'Refunded' AND r.error LIKE 'Partial PayPal refund of % must be settled by hand.'
                     AND r.currency = i.currency AND CAST(r.amount AS DECIMAL(20, 2)) = ROUND({$total}, 2) AND r.created_at <= i.created_at
-                    AND s.notes LIKE {$partial} AND i.notes LIKE {$manualNote} AND i.notes NOT LIKE '%: PayPal refund % of payment %'))
+                    AND s.notes LIKE {$partial} AND i.notes LIKE {$manualNote} AND i.notes NOT LIKE '%: % refund % of payment %'))
             AND NOT (i.notes LIKE '%: PayPal %' AND EXISTS (SELECT 1 FROM {$table} r WHERE r.status = 'processed'
                 AND (CAST(r.amount AS DECIMAL(20, 2)) < 0 OR (r.type = 'refund' AND CAST(r.amount AS DECIMAL(20, 2)) > 0))
                 AND ((r.txn_status = 'Refunded' AND (i.notes LIKE {$paypalRefund} OR i.notes LIKE {$paypalPayout}))

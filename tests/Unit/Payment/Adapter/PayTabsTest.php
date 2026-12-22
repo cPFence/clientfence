@@ -264,6 +264,8 @@ test('a return without a payment reference is looked up by its cart, and a held 
         : paytabsPayment('cf-invoice-5-pay1700000000')]);
     $world->db->insert('`transaction`', ['id' => 50, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => 'TST9', 'status' => 'received', 'txn_status' => 'processing']);
     $world->db->insert('`transaction`', ['id' => 51, 'gateway_id' => 3, 'status' => 'received', 'amount' => '12.50']);
+    // The return and the notice of one held payment each left a waiting row.
+    $world->db->insert('`transaction`', ['id' => 52, 'gateway_id' => 3, 'invoice_id' => 5, 'txn_id' => 'TST9', 'type' => 'paytabs', 'amount' => '12.50', 'status' => 'received', 'txn_status' => 'processing']);
     $world->invoices->allows('validatePaymentAmount');
     $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
     $api = Mockery::mock();
@@ -271,6 +273,7 @@ test('a return without a payment reference is looked up by its cart, and a held 
     $atPay = null;
     $api->shouldReceive('invoice_pay_with_credits')->once()->andReturnUsing(function () use ($world, &$atPay): void {
         $atPay = $world->db->fetchOne('SELECT txn_status FROM `transaction` WHERE id = 50');
+        expect($world->db->fetchAssociative('SELECT status, amount FROM `transaction` WHERE id = 52'))->toBe(['status' => 'processed', 'amount' => null]);
     });
     $world->adapter->processTransaction($api, 51, ['source' => 'paytabs_return', 'get' => ['cart' => 'cf-invoice-5-pay1700000000']], 3);
     expect($world->calls[0][1])->toMatchArray(['cart_id' => 'cf-invoice-5-pay1700000000'])

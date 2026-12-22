@@ -685,7 +685,9 @@ class ServiceTransaction implements InjectionAwareInterface
             $ipn = [];
         }
 
-        $result = $adapter->processTransaction($this->di['api_system'], (int) $id, $ipn, (int) $tx->gateway_id);
+        // ClientFence core patch (CF-683): "Process Again" on a recorded payment never asks the gateway again: once refunded there, its new status turned the paid row into an error.
+        $recorded = $tx->status === \Model_Transaction::STATUS_PROCESSED && $tx->txn_status === 'Completed' && empty($tx->error);
+        $result = $recorded ? null : $adapter->processTransaction($this->di['api_system'], (int) $id, $ipn, (int) $tx->gateway_id);
         // ClientFence core patch (CF-171): a part-paid invoice gets the fee on what is left, as after credit (GatewayFees.php); not while a payment is clearing.
         $invoice = $tx->invoice_id ? $this->di['db']->load('Invoice', (int) $tx->invoice_id) : null;
         if ($invoice instanceof \Model_Invoice && $invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null) {
