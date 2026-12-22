@@ -36,6 +36,8 @@ class Service implements InjectionAwareInterface
     public const string CREDIT_NOTE_TAKEN_BACK_TASK = 'account_credit_taken_back';
     // ClientFence (CF-476): extension_meta key of an amount refunded to account credit (refundToCredit()), one row per refund.
     public const string REFUND_TO_CREDIT = 'refund_to_credit';
+    // ClientFence core patch: Stripe records successful payments with its own status or event name.
+    public const string COMPLETED_PAYMENT_SQL = "txn_status IN ('Completed', 'succeeded', 'invoice.paid', 'invoice.payment_succeeded', 'invoice_payment.paid')";
 
     /**
      * Columns on the `invoice` table permitted in CSV exports.
@@ -2137,7 +2139,7 @@ class Service implements InjectionAwareInterface
     public function gatewayRefundPayment(\Model_Invoice $invoice, ?float $amount = null): ?array
     {
         $rows = $this->di['dbal']->fetchAllAssociative(
-            "SELECT id, txn_id, gateway_id, amount FROM `transaction` WHERE invoice_id = ? AND status = ? AND txn_status = 'Completed' AND amount > 0 AND txn_id IS NOT NULL AND txn_id <> '' ORDER BY id DESC",
+            "SELECT id, txn_id, gateway_id, amount FROM `transaction` WHERE invoice_id = ? AND status = ? AND " . self::COMPLETED_PAYMENT_SQL . " AND amount > 0 AND txn_id IS NOT NULL AND txn_id <> '' ORDER BY id DESC",
             [(int) $invoice->id, \Model_Transaction::STATUS_PROCESSED],
         );
         $most = null;

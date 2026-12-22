@@ -13718,5 +13718,17 @@
     {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch: check accepted gateway refunds for late failures (Invoice/RefundChecks.php)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "public const string COMPLETED_PAYMENT_SQL = \"txn_status IN ('Completed', 'succeeded', 'invoice.paid', 'invoice.payment_succeeded', 'invoice_payment.paid')\";"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: a gateway refund needs a credit note."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch: sends money of a payment back (staff refunds): Stripe's refund ID."
     }
 ]

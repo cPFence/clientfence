@@ -39,7 +39,7 @@ final class RefundChecks
             }
             [, $refundId, $transactionId] = $match;
             try {
-                $gatewayId = $di['dbal']->fetchOne("SELECT gateway_id FROM `transaction` WHERE txn_id = ? AND status = ? AND txn_status = 'Completed' AND amount > 0 ORDER BY id DESC LIMIT 1", [$transactionId, \Model_Transaction::STATUS_PROCESSED]);
+                $gatewayId = $di['dbal']->fetchOne('SELECT gateway_id FROM `transaction` WHERE txn_id = ? AND status = ? AND ' . Service::COMPLETED_PAYMENT_SQL . ' AND amount > 0 ORDER BY id DESC LIMIT 1', [$transactionId, \Model_Transaction::STATUS_PROCESSED]);
                 $gateway = $di['db']->load('PayGateway', (int) $gatewayId);
                 if (!$gateway instanceof \Model_PayGateway) {
                     continue;

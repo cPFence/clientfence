@@ -119,6 +119,69 @@ test('does not reschedule a Stripe subscription already ending at period end', f
     $this->adapter->cancelSubscriptionAtPeriodEnd('sub_123');
 });
 
+test('refunds a Stripe payment', function (string $transactionId, float $amount, string $currency, array $params, string $status, ?array $invoicePayment = null): void {
+    $stripeMock = Mockery::mock(StripeClient::class);
+    $stripeMock->refunds = Mockery::mock();
+    $stripeMock->refunds->shouldReceive('create')
+        ->once()
+        ->with($params)
+        ->andReturn(Stripe\Refund::constructFrom(['id' => 're_123', 'status' => $status]));
+    if ($invoicePayment !== null) {
+        $stripeMock->invoicePayments = Mockery::mock();
+        $stripeMock->invoicePayments->shouldReceive('all')
+            ->once()
+            ->with(['invoice' => $transactionId, 'status' => 'paid'])
+            ->andReturn(Stripe\Collection::constructFrom(['data' => [['object' => 'invoice_payment', 'payment' => $invoicePayment]]]));
+    }
+    setPrivateProperty($this->adapter, 'stripe', $stripeMock);
+
+    expect($this->adapter->refundPayment($transactionId, $amount, $currency))->toBe('re_123');
+})->with([
+    'PaymentIntent' => ['pi_123', 5.25, 'USD', ['payment_intent' => 'pi_123', 'amount' => 525], 'succeeded'],
+    'ISK' => ['pi_123', 5.0, 'ISK', ['payment_intent' => 'pi_123', 'amount' => 500], 'pending'],
+    'invoice' => ['in_123', 5.25, 'USD', ['payment_intent' => 'pi_123', 'amount' => 525], 'requires_action', ['type' => 'payment_intent', 'payment_intent' => 'pi_123']],
+    'charge' => ['ch_123', 5.25, 'USD', ['charge' => 'ch_123', 'amount' => 525], 'succeeded'],
+]);
+
+test('reports Stripe refund refusals', function (): void {
+    $stripeMock = Mockery::mock(StripeClient::class);
+    $stripeMock->refunds = Mockery::mock();
+    $stripeMock->refunds->shouldReceive('create')
+        ->once()
+        ->with(['payment_intent' => 'pi_over', 'amount' => 525])
+        ->andThrow(new Stripe\Exception\InvalidRequestException('Amount exceeds the remaining balance.'));
+    $stripeMock->refunds->shouldReceive('create')
+        ->once()
+        ->with(['payment_intent' => 'pi_failed', 'amount' => 525])
+        ->andReturn(Stripe\Refund::constructFrom(['id' => 're_failed', 'status' => 'failed', 'failure_reason' => 'declined']));
+    setPrivateProperty($this->adapter, 'stripe', $stripeMock);
+
+    expect(fn () => $this->adapter->refundPayment('pi_over', 5.25, 'USD'))
+        ->toThrow(ClientFence\InformationException::class, 'Stripe did not make the refund: Amount exceeds the remaining balance.')
+        ->and(fn () => $this->adapter->refundPayment('pi_failed', 5.25, 'USD'))
+        ->toThrow(ClientFence\InformationException::class, 'Stripe did not make the refund: declined')
+        ->and(fn () => $this->adapter->refundPayment('pi_jpy', 5.25, 'JPY'))
+        ->toThrow(ClientFence\InformationException::class, 'Stripe refunds whole units of JPY only: enter a whole amount.');
+});
+
+test('reads the failure reason of a Stripe refund', function (string $status, ?string $reason, ?string $expected): void {
+    $stripeMock = Mockery::mock(StripeClient::class);
+    $stripeMock->refunds = Mockery::mock();
+    $stripeMock->refunds->shouldReceive('retrieve')
+        ->once()
+        ->with('re_123', [])
+        ->andReturn(Stripe\Refund::constructFrom(['id' => 're_123', 'status' => $status, 'failure_reason' => $reason]));
+    setPrivateProperty($this->adapter, 'stripe', $stripeMock);
+
+    expect($this->adapter->refundFailed('re_123', 'pi_123'))->toBe($expected);
+})->with([
+    'failed' => ['failed', 'declined', 'declined'],
+    'canceled' => ['canceled', null, 'canceled'],
+    'pending' => ['pending', null, null],
+    'requires action' => ['requires_action', null, null],
+    'succeeded' => ['succeeded', null, null],
+]);
+
 function setPrivateProperty(object $obj, string $property, mixed $value): void
 {
     $reflection = new ReflectionClass($obj);

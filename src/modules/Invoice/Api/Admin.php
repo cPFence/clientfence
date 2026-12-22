@@ -248,7 +248,12 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function refund_gateway($data): ?array
     {
         $this->checkPermissions('invoice', 'view');
-        $payment = $this->getService()->gatewayRefundPayment($this->_getInvoice($data));
+        $invoice = $this->_getInvoice($data);
+        // ClientFence core patch: a gateway refund needs a credit note.
+        if ($this->getDi()['mod_service']('system')->getParamValue('invoice_refund_logic', 'manual') === 'manual') {
+            return null;
+        }
+        $payment = $this->getService()->gatewayRefundPayment($invoice);
 
         return $payment === null ? null : ['gateway' => $payment['gateway'], 'left' => $payment['left']];
     }

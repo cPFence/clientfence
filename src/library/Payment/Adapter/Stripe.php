@@ -229,6 +229,46 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         $this->stripe->subscriptions->update($subscriptionId, ['cancel_at_period_end' => true]);
     }
 
+    /** ClientFence core patch: sends money of a payment back (staff refunds): Stripe's refund ID. */
+    public function refundPayment(string $transactionId, float $amount, string $currency): string
+    {
+        $digits = $this->getCurrencyFractionDigits($currency);
+        if (($digits === 0 || in_array(strtoupper($currency), ['ISK', 'UGX'], true)) && floor($amount) !== $amount) {
+            throw new ClientFence\InformationException('Stripe refunds whole units of :currency only: enter a whole amount.', [':currency' => $currency]);
+        }
+
+        try {
+            if (str_starts_with($transactionId, 'in_')) {
+                $payments = $this->stripe->invoicePayments->all(['invoice' => $transactionId, 'status' => 'paid']);
+                $payment = $payments->data[0]->payment ?? null;
+                $transactionId = $payment->payment_intent ?? $payment->charge
+                    ?? throw new ClientFence\InformationException('Stripe did not make the refund: :error', [':error' => __trans('The payment was not found.')]);
+            }
+
+            $reference = str_starts_with($transactionId, 'pi_') ? 'payment_intent' : 'charge';
+            $refund = $this->stripe->refunds->create([
+                $reference => $transactionId,
+                'amount' => (int) round($amount * 10 ** $digits),
+            ]);
+        } catch (Stripe\Exception\ApiErrorException $e) {
+            throw new ClientFence\InformationException('Stripe did not make the refund: :error', [':error' => $e->getMessage()]);
+        }
+
+        if (in_array($refund->status, ['failed', 'canceled'], true)) {
+            throw new ClientFence\InformationException('Stripe did not make the refund: :error', [':error' => $refund->failure_reason ?? $refund->status]);
+        }
+
+        return $refund->id;
+    }
+
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        $refund = $this->stripe->refunds->retrieve($refundId, []);
+
+        return in_array($refund->status, ['failed', 'canceled'], true) ? ($refund->failure_reason ?? $refund->status) : null;
+    }
+
     // The subscription price: the full invoice total.
     public function getAmountInCents(Model_Invoice $invoice): int
     {

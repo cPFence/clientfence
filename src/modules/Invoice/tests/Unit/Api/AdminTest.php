@@ -393,6 +393,21 @@ test('refunds an invoice', function (): void {
         ->and($api->refund($data + ['refund_to' => 'credit']))->toBe(4);
 });
 
+test('offers no gateway refund when invoices are refunded by hand', function (): void {
+    $di = container();
+    $di['db']->allows('getExistingModelById')->with('Invoice', 1, 'Invoice was not found')->andReturn(new Model_Invoice());
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->expects('getParamValue')->with('invoice_refund_logic', 'manual')->andReturn('manual');
+    $di['mod_service'] = $di->protect(moduleService(['system' => $system]));
+    $service = Mockery::mock(Service::class);
+    $service->shouldNotReceive('gatewayRefundPayment');
+    $api = new Admin();
+    $api->setDi($di);
+    $api->setService($service);
+
+    expect($api->refund_gateway(['id' => 1]))->toBeNull();
+});
+
 test('updates an invoice', function (): void {
     $api = apiEndpoint(new Admin());
     $data = [

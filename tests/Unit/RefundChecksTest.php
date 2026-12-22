@@ -10,11 +10,11 @@ use Doctrine\DBAL\DriverManager;
 use function Tests\Helpers\container;
 use function Tests\Helpers\moduleService;
 
-test('a late refund failure adds one note and one staff notice without changing the amount refunded', function (): void {
+test('a late refund failure adds one note and one staff notice without changing the amount refunded', function (string $txnStatus): void {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, notes TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT, gateway_id INTEGER, status TEXT, txn_status TEXT, amount REAL)');
-    $db->executeStatement("INSERT INTO `transaction` VALUES (1, 7, 'tr_1', 3, 'processed', 'Completed', 12.50), (2, 8, 'tr_2', 3, 'processed', 'Completed', 12.50)");
+    $db->executeStatement("INSERT INTO `transaction` VALUES (1, 7, 'tr_1', 3, 'processed', ?, 12.50), (2, 8, 'tr_2', 3, 'processed', 'Completed', 12.50)", [$txnStatus]);
     $db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, status TEXT, system_name TEXT)');
     $db->executeStatement("INSERT INTO admin VALUES (1, 'active', NULL)");
     $db->executeStatement('CREATE TABLE ' . Notifications::TABLE . ' (audience TEXT, recipient_id INTEGER, kind TEXT, params TEXT, url TEXT, dedupe TEXT, created_at TEXT, read_at TEXT, UNIQUE (audience, recipient_id, dedupe))');
@@ -91,4 +91,4 @@ test('a late refund failure adds one note and one staff notice without changing 
             'url' => 'invoice/manage/2', 'dedupe' => 'refund_failed:2',
         ]])
         ->and($invoices->gatewayRefundPayment($invoice)['left'])->toBe(7.5);
-});
+})->with(['Completed', 'succeeded']);

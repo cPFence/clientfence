@@ -7492,6 +7492,39 @@ test('a gateway refund goes against a payment with enough left, as WHMCS refunds
         ->and($service->gatewayRefundPayment($invoice))->toMatchArray(['transaction' => 'OLDEST00000001', 'gateway' => 'PayPal', 'left' => 6.0]);
 });
 
+test('a Stripe payment can be refunded only with a successful provider status', function (string $status, string $transactionId, bool $refundable): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, notes TEXT)');
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT, gateway_id INTEGER, status TEXT, txn_status TEXT, amount REAL)');
+    // Keep the local status processed to test the provider status filter on its own.
+    $db->executeStatement("INSERT INTO `transaction` VALUES (1, 10, ?, 7, 'processed', ?, 12.50)", [$transactionId, $status]);
+    $di = container();
+    $di['dbal'] = $db;
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    $invoice->id = 10;
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $gateway->id = 7;
+    $gateway->name = 'Stripe';
+    $di['db']->allows('load')->with('PayGateway', 7)->andReturn($gateway);
+    $adapter = Mockery::mock(Payment_Adapter_Stripe::class);
+    $payGateway = Mockery::mock(ServicePayGateway::class);
+    $payGateway->allows('getPaymentAdapter')->with($gateway)->andReturn($adapter);
+    $di['mod_service'] = $di->protect(moduleService(['invoice:paygateway' => $payGateway]));
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->gatewayRefundPayment($invoice))->toBe($refundable ? ['transaction' => $transactionId, 'adapter' => $adapter, 'gateway' => 'Stripe', 'left' => 12.5] : null);
+})->with([
+    'succeeded' => ['succeeded', 'pi_1Example', true],
+    'invoice.paid' => ['invoice.paid', 'in_1Example', true],
+    'invoice.payment_succeeded' => ['invoice.payment_succeeded', 'in_1Example', true],
+    'invoice_payment.paid' => ['invoice_payment.paid', 'in_1Example', true],
+    'processing' => ['processing', 'pi_1Example', false],
+    'payment_intent.payment_failed' => ['payment_intent.payment_failed', 'pi_1Example', false],
+]);
+
 test('a list of statuses finds those invoices of the client only, and only real statuses reach the SQL', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER)');
