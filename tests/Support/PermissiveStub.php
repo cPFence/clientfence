@@ -66,7 +66,8 @@ final class PermissiveStub implements \ArrayAccess, \Countable, \IteratorAggrega
 
     public function formatCurrency(mixed $amount, string $currency, array $attributes = [], ?string $locale = null): string
     {
-        return '';
+        // The real formatter: number_format() and sprintf() hide the sign of -0.0.
+        return is_numeric($amount) ? (string) (new \NumberFormatter('en_US', \NumberFormatter::CURRENCY))->formatCurrency((float) $amount, $currency) : '';
     }
 
     public function __toString(): string

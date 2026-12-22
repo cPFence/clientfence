@@ -533,6 +533,8 @@
                         </tr>
                     </thead>
                     <tbody>
+                        {# ClientFence core patch (CF-713): each taxed line's share of the invoice's tax; the API gives a line 0, as the tax is worked out on the whole invoice. + 0 turns a discount line's -0.0 into 0. #}
+                        {% set taxable = invoice.lines|filter(line => line.taxed)|reduce((sum, line) => sum + line.total, 0) %}
                         {% for i, item in invoice.lines %}
                         <tr>
                             <td>{{ i + 1 }}</td>
@@ -546,7 +548,7 @@
                             {{ item.title }} {% if item.quantity > 1 %} x {{ item.quantity }} {# item.unit #}{% endif %}
                             {% endif %}
                             </td>
-                            <td class="text-center">{{ item.tax|format_currency(invoice.currency ?? default_currency) }}</td>
+                            <td class="text-center">{{ (item.taxed and taxable|round(2) != 0 ? (invoice.tax * item.total / taxable)|round(2) + 0 : 0)|format_currency(invoice.currency ?? default_currency) }}</td>
                             <td class="fw-bold">{{  item.total|format_currency(invoice.currency ?? default_currency) }}</td>
                         </tr>
                         {% endfor %}
