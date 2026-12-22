@@ -14,11 +14,13 @@ use ClientFence\Mod\Cart\Repository\CartProductRepository;
 use ClientFence\Mod\Cart\Repository\CartRepository;
 use ClientFence\Mod\Cart\Service;
 use ClientFence\Mod\Order\Proration;
+use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Service as ProductService;
 use Doctrine\DBAL\DriverManager;
 
 use function Tests\Helpers\container;
 use function Tests\Helpers\createEntity;
+use function Tests\Helpers\moduleService;
 
 /** Products: 1 monthly on day 1 (charge next month from the 25th), 2 without prorata, 3 a monthly add-on, 4 a one-time add-on. */
 function prorataCart(array $lines): array
@@ -59,7 +61,7 @@ function prorataCart(array $lines): array
     $di = container();
     $di['em'] = $em;
     $di['dbal'] = $db;
-    $di['mod_service'] = $di->protect(fn (string $name) => $name === 'Product' ? $products : throw new RuntimeException('Unexpected service request'));
+    $di['mod_service'] = $di->protect(moduleService(['product' => $products]));
     $service = new Service();
     $service->setDi($di);
 
@@ -109,6 +111,28 @@ test('an add-on ordered with a prorata product follows its day; a one-time add-o
         ->and($addon['prorata_day'])->toBe(1)
         ->and($service->cartProductToApiArray($items[3], $cart, array_values($items))['price'])->toBe(9.0)
         ->and($service->cartProductToApiArray($items[4], $cart, array_values($items))['addon_due'])->toBeNull();
+});
+
+test('a recurring add-on for a service without a cycle is charged in full with no first due date', function (): void {
+    [$service, $cart, $items] = prorataCart([1 => [3, ['period' => '1M', Service::CART_ADDON_FOR_KEY => 7], 6.0]]);
+    $di = $service->getDi();
+    $parent = new Model_ClientOrder();
+    $parent->loadBean(new Tests\Helpers\DummyBean());
+    $parent->id = 7;
+    $parent->product_id = 2;
+    $parent->status = 'active';
+    $parent->period = $parent->expires_at = null;
+    $di['db']->shouldReceive('load')->once()->with('ClientOrder', 7)->andReturn($parent);
+    $products = $di['mod_service']('Product');
+    $products->shouldReceive('findProductById')->with(2)->andReturn(new Product());
+    $products->shouldReceive('getProductAddons')->once()->andReturn([Mockery::mock(Product::class, ['getId' => 3, 'getType' => 'custom', 'getProductCategoryId' => 1])]);
+    $products->shouldReceive('isRecurrentProductPricing')->andReturnTrue();
+    $products->shouldReceive('getProductPricingArray')->andReturn(['recurrent' => ['1M' => ['enabled' => true]]]);
+
+    $line = $service->cartProductToApiArray($items[1], $cart, array_values($items));
+
+    expect($line['price'])->toBe(6.0)
+        ->and($line['addon_due'])->toBeNull();
 });
 
 test('a backdated staff order is prorated from its start date', function (): void {

@@ -178,7 +178,7 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * ClientFence: the add-ons this service can take now (Order/AddonOrders.php), with the price to its due date.
+     * ClientFence: the add-ons this service can take now (Order/AddonOrders.php), with prices by available cycle.
      *
      * @return list<array<string, mixed>>
      */
@@ -188,8 +188,8 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * ClientFence: puts an add-on for this service in the cart (Order/AddonOrders.php): `product_id`. Checkout charges it
-     * to the service's due date; it then renews with the service.
+     * ClientFence: puts an add-on for this service in the cart (Order/AddonOrders.php): `product_id` and optional `period`.
+     * `period` is required for a recurring add-on when the service has no cycle of its own.
      */
     #[RequiredParams(['product_id' => 'Choose the add-on'])]
     public function addon_order($data): bool
@@ -199,7 +199,7 @@ class Client extends \ClientFence\Api\AbstractApi
         $cart = $this->getDi()['mod_service']('cart');
 
         // ClientFence core patch (CF-567): with the server IP addresses of an add-on that adds servers (checked by the cart).
-        return $cart->addItem($cart->getSessionCart(), $addon, ['quantity' => 1] + (isset($data['server_ips']) ? [\ClientFence\IpSeats::ADDON_IPS => $data['server_ips']] : []), $order);
+        return $cart->addItem($cart->getSessionCart(), $addon, ['quantity' => 1, 'period' => $data['period'] ?? null] + (isset($data['server_ips']) ? [\ClientFence\IpSeats::ADDON_IPS => $data['server_ips']] : []), $order);
     }
 
     /**

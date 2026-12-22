@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * ClientFence: add-ons ordered for a client's service (Order\AddonOrders): which add-ons the service offers, and the
- * part of a period the first invoice charges (to the service's due date).
+ * price the first invoice charges, with the add-on's own cycle or to the service's due date.
  */
 
 use ClientFence\Mod\Order\AddonOrders;
@@ -14,8 +14,8 @@ use function Tests\Helpers\container;
 use function Tests\Helpers\moduleService;
 
 /**
- * A service on product 1 with add-on 2 (monthly), 3 (yearly only) and 4 (one time). `$siteMonthly`: add-on 2's monthly
- * price (or what pricing it throws) on the site with that key, as Site::current() has it.
+ * Product 1 has add-on 2 (monthly and quarterly), 3 (yearly), 4 (one time) and 5 (no enabled cycle).
+ * `$siteMonthly` gives add-on 2's monthly price or pricing error by site key.
  */
 function addonOrdersDi(bool $parentIsAddon = false, array $siteMonthly = []): Pimple\Container
 {
@@ -26,22 +26,31 @@ function addonOrdersDi(bool $parentIsAddon = false, array $siteMonthly = []): Pi
         'isAddon' => $addon,
         'getType' => $id === 4 ? 'example' : 'custom',
     ]);
-    [$monthly, $yearly, $once] = [$product(2, true), $product(3, true), $product(4, true)];
+    $addons = [$product(2, true), $product(3, true), $product(4, true), $product(5, true)];
+    $pricing = static fn (Product $p, float $monthly = 10.0): array => match ($p->getId()) {
+        2 => ['type' => 'recurrent', 'recurrent' => [
+            '1M' => ['price' => $monthly, 'setup' => 1, 'enabled' => true],
+            '3M' => ['price' => 25, 'setup' => 2, 'enabled' => true],
+            '1Y' => ['price' => 90, 'setup' => 0, 'enabled' => false],
+        ]],
+        3 => ['type' => 'recurrent', 'recurrent' => ['1Y' => ['price' => 100, 'setup' => 3, 'enabled' => true]]],
+        4 => ['type' => 'once', 'once' => ['price' => 4, 'setup' => 0]],
+        5 => ['type' => 'recurrent', 'recurrent' => ['1M' => ['price' => 5, 'setup' => 0, 'enabled' => false]]],
+    };
     $products = Mockery::mock(ClientFence\Mod\Product\Service::class);
     $products->shouldReceive('findProductById')->with(1)->andReturn($product(1, $parentIsAddon));
-    $products->shouldReceive('getProductAddons')->andReturn([$monthly, $yearly, $once]);
-    $products->shouldReceive('isRecurrentProductPricing')->andReturnUsing(fn (Product $p): bool => $p !== $once);
-    $products->shouldReceive('isProductPeriodEnabled')->andReturnUsing(fn (Product $p, string $period): bool => $p === $monthly ? $period === '1M' : $period === '1Y');
+    $products->shouldReceive('getProductAddons')->andReturn($addons);
+    $products->shouldReceive('getProductPricingArray')->andReturnUsing($pricing);
+    $products->shouldReceive('isRecurrentProductPricing')->andReturnUsing(fn (Product $p): bool => $pricing($p)['type'] === 'recurrent');
+    $products->shouldReceive('isProductPeriodEnabled')->andReturnUsing(fn (Product $p, string $period): bool => $pricing($p)['recurrent'][$period]['enabled'] ?? false);
     $products->shouldReceive('inCurrency')->andReturnSelf();
-    $products->shouldReceive('toAddonArray')->andReturnUsing(function (Product $p) use ($once, $di, $siteMonthly): array {
+    $products->shouldReceive('toAddonArray')->andReturnUsing(function (Product $p) use ($pricing, $di, $siteMonthly): array {
         $monthly = $siteMonthly[ClientFence\Site::current($di)->key] ?? 10;
         if ($monthly instanceof Throwable) {
             throw $monthly;
         }
 
-        return ['title' => 'Add-on ' . $p->getId(), 'description' => '', 'pricing' => $p === $once
-            ? ['type' => 'once', 'once' => ['price' => 4, 'setup' => 0]]
-            : ['type' => 'recurrent', 'recurrent' => ['1M' => ['price' => $monthly, 'setup' => 1]]]];
+        return ['title' => 'Add-on ' . $p->getId(), 'description' => '', 'pricing' => $pricing($p, $monthly)];
     });
     // Prices come in default-currency terms; the service is billed in EGP at 50.
     $currencies = Mockery::mock(['getCurrencyRepository' => Mockery::mock(['getRateByCode' => 50.0])]);
@@ -79,16 +88,28 @@ test('a service offers its add-ons priced for its cycle or once, and only while 
         ->toThrow(ClientFence\InformationException::class, 'This add-on cannot be ordered for this service.');
 });
 
-test('a service on a Free product takes the add-ons priced once or free, not the recurring ones', function (): void {
-    // CF-585 (GitHub #159): no cycle or due date to bill a recurring add-on to.
+test('a service without a cycle offers one row per enabled add-on cycle at full price', function (): void {
     $di = addonOrdersDi();
-    $di['em']->getConnection()->shouldReceive('fetchOne')->andReturn('free');
     $order = addonOrdersService();
     $order->period = null;
     $order->expires_at = null;
+    $addons = AddonOrders::products($di, $order);
+    $offers = AddonOrders::offers($di, $order);
+    $error = 'This add-on cannot be ordered for this service.';
 
-    expect(array_keys(AddonOrders::products($di, $order)))->toBe([4])
-        ->and(AddonOrders::offers($di, $order))->toMatchArray([['id' => 4, 'title' => 'Add-on 4', 'description' => '', 'period' => null, 'price' => 200.0, 'setup' => 0.0, 'now' => 200.0, 'due' => null, 'servers' => 0]]);
+    expect(array_keys($addons))->toBe([2, 3, 4])
+        ->and(array_column($offers, 'id'))->toBe([2, 2, 3, 4])
+        ->and(array_column($offers, 'period'))->toBe(['1M', '3M', '1Y', null])
+        ->and(array_column($offers, 'price'))->toBe([500.0, 1250.0, 5000.0, 200.0])
+        ->and(array_column($offers, 'setup'))->toBe([50.0, 100.0, 150.0, 0.0])
+        ->and(array_column($offers, 'now'))->toBe(array_column($offers, 'price'))
+        ->and(array_column($offers, 'due'))->toBe([null, null, null, null])
+        ->and(AddonOrders::cycle($di, $order, $addons[2], '3M'))->toBe('3M')
+        ->and(AddonOrders::cycle($di, $order, $addons[4], '1Y'))->toBeNull()
+        ->and(AddonOrders::cycle($di, addonOrdersService(), $addons[2], '3M'))->toBe('1M');
+
+    expect(fn () => AddonOrders::cycle($di, $order, $addons[2], '1Y'))->toThrow(ClientFence\InformationException::class, $error);
+    expect(fn () => AddonOrders::cycle($di, $order, $addons[2], null))->toThrow(ClientFence\InformationException::class, $error);
 });
 
 test('a service excludes an add-on with a switched-off service module', function (): void {
@@ -146,6 +167,18 @@ test('an add-on of a prorata service is charged over the period from the prorata
 
     expect($anchor)->toBe('2027-03-31')
         ->and(ClientFence\Mod\Order\Proration::daysTotal('1M', (string) $order->expires_at, $anchor, true))->toBe(30);
+});
+
+test('the upgrade period uses an independent add-on activation after its parent gained a cycle', function (): void {
+    $di = addonOrdersDi();
+    $di['em']->getConnection()->shouldReceive('fetchOne')->once()->with('SELECT activated_at FROM client_order WHERE id = ?', [5])->andReturn('2026-12-31 09:00:00');
+    $order = addonOrdersService();
+    $order->activated_at = '2027-01-30 09:00:00';
+    $order->config = json_encode(['addon_for' => 5]);
+
+    expect(ClientFence\Mod\Order\Upgrades::anchorFor($di, $order))->toBe('2027-01-30 09:00:00');
+    $order->config = json_encode(['addon_for' => 5, 'addon_due' => '2027-01-31 09:00:00']);
+    expect(ClientFence\Mod\Order\Upgrades::anchorFor($di, $order))->toBe('2026-12-31 09:00:00');
 });
 
 test('staff see the add-on prices of the client\'s site, where create_many bills them; none while it cannot price them', function (): void {

@@ -881,7 +881,7 @@
                                 <label class="form-label" for="addon-product">{{ 'Add Add-on'|trans }}</label>
                                 <select class="form-select" id="addon-product" name="items[0][product_id]" required>
                                     {% for offer in addon_offers %}
-                                    <option value="{{ offer.id }}">{{ offer.title }}: {{ (offer.now + offer.setup)|format_currency(order.currency) }}{% if offer.period %} {{ 'to :date'|trans({':date': offer.due|format_date}) }}, {{ 'then'|trans }} {{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% endif %}</option>
+                                    <option value="{{ offer.id }}" data-period="{{ offer.period }}">{{ offer.title }}: {{ (offer.now + offer.setup)|format_currency(order.currency) }}{% if offer.due %} {{ 'to :date'|trans({':date': offer.due|format_date}) }}{% endif %}{% if offer.period %}, {{ 'then'|trans }} {{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% endif %}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -905,16 +905,26 @@
                             {% endif %}
                         </div>
                     </form>
+                    {# An add-on can be listed once per billing cycle: the chosen option's cycle is sent with it. #}
+                    <script nonce="{{ csp_nonce }}">
+                        (() => {
+                            const product = document.getElementById('addon-product');
+                            product.form.addEventListener('formdata', (event) => event.formData.set('items[0][period]', product.selectedOptions[0].dataset.period));
+                        })();
+                    </script>
                     {% elseif addon_offers is empty and addons_tab %}
                     {# ClientFence core patch: why no add-on can be added (AddonOrders::products()). #}
                     {% set product_link = has_permission('product', 'manage_products') %}
+                    {% set link_tags = { '%link%': product_link ? '<a href="' ~ (('product/manage/' ~ order.product_id)|url ~ '#tab-addons')|e ~ '">' : '', '%link_end%': product_link ? '</a>' : '' } %}
                     <p class="card-body border-top text-secondary mb-0">
                         {% if order.status != 'active' %}
                         {{ 'Add-ons can be added once the service is active.'|trans }}
-                        {% elseif not order.period or not order.expires_at or order.expires_at|slice(0, 10) <= 'now'|date('Y-m-d') %}
+                        {% elseif order.period and (not order.expires_at or order.expires_at|slice(0, 10) <= 'now'|date('Y-m-d')) %}
                         {{ 'Add-ons can only be added to a recurring service before its due date.'|trans }}
+                        {% elseif order.period %}
+                        {{ 'No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced for this billing cycle.'|trans_html({}, link_tags) }}
                         {% else %}
-                        {{ 'No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced for this billing cycle.'|trans_html({}, { '%link%': product_link ? '<a href="' ~ (('product/manage/' ~ order.product_id)|url ~ '#tab-addons')|e ~ '">' : '', '%link_end%': product_link ? '</a>' : '' }) }}
+                        {{ 'No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced.'|trans_html({}, link_tags) }}
                         {% endif %}
                     </p>
                     {% endif %}

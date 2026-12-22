@@ -391,9 +391,8 @@ class Service implements InjectionAwareInterface
     {
         unset($data[self::CART_ADDON_FOR_KEY]);
         if ($addonFor !== null) {
-            // ClientFence core patch: an add-on for the client's service (Order/AddonOrders.php) comes in that service's cycle.
             \ClientFence\Mod\Order\AddonOrders::offered($this->di, $addonFor, (int) $product->getId());
-            $data['period'] = $this->isRecurrentPricing($product) ? (string) $addonFor->period : null;
+            $data['period'] = \ClientFence\Mod\Order\AddonOrders::cycle($this->di, $addonFor, $product, is_string($data['period'] ?? null) ? $data['period'] : null);
             unset($data['addons'], $data['domain']);
         }
         // ClientFence core patch (CF-427): `_quote` prices the item before its order questions are answered (the checkout page's
@@ -1290,7 +1289,8 @@ class Service implements InjectionAwareInterface
                             throw new \ClientFence\InformationException('This add-on cannot be ordered for this service.');
                         }
                         \ClientFence\Mod\Order\AddonOrders::offered($this->di, $addonFor, (int) $item['product_id']);
-                        if (($item['period'] ?? null) !== ($this->isRecurrentPricing($product) ? (string) $addonFor->period : null)) {
+                        $period = $item['period'] ?? null;
+                        if ($period !== \ClientFence\Mod\Order\AddonOrders::cycle($this->di, $addonFor, $product, $period)) {
                             throw new \ClientFence\InformationException('This add-on cannot be ordered for this service.');
                         }
                         $item['addon_for'] = (int) $addonFor->id;
@@ -1383,7 +1383,7 @@ class Service implements InjectionAwareInterface
                     $order->setPeriod($item['period'] ?? null);
                     $order->setQuantity($item['quantity'] ?? null);
                     // ClientFence core patch (CF-145): a first period to a set due date (an add-on, a prorata product) keeps the full price.
-                    $firstPart = $addonFor !== null || !empty($item['addon_due']);
+                    $firstPart = !empty($item['addon_due']);
                     $order->setPrice(($firstPart ? $recurringPrice : $item['price']) * $currency->getConversionRate());
                     $order->setDiscount(($firstPart ? $recurringDiscount : $item['discount_price']) * $currency->getConversionRate());
                     $order->setStatus(Order::STATUS_PENDING_SETUP);
@@ -1881,15 +1881,17 @@ class Service implements InjectionAwareInterface
         $qty = $productView['quantity'];
 
         [$discount_price, $discount_setup, $promoLine] = $this->getProductDiscount($model, $setup, $cart, $cartProducts, $productView['options_setup_price']);
-        // ClientFence core patch: an add-on for the client's service (Order/AddonOrders.php) first runs to the service's due
-        // date: the price and its discount are for those days; the order keeps the full price for its renewals.
+        // ClientFence core patch: an add-on following the service's cycle is priced to its due date and renews at full price.
         $recurringPrice = $price;
         $recurringDiscount = $discount_price;
         $addonFor = $this->addonParent($config, (int) $productView['product_id']);
-        if ($addonFor !== null && !empty($config['period'])) {
+        $aligned = $addonFor !== null && (string) $addonFor->period !== '';
+        $addonDue = null;
+        if ($aligned && !empty($config['period'])) {
             $factor = \ClientFence\Mod\Order\AddonOrders::factor($this->di, $addonFor);
             $price *= $factor;
             $discount_price *= $factor;
+            $addonDue = (string) $addonFor->expires_at;
         }
         // ClientFence core patch: a staff price override is the item's final price, without a promotion (WHMCS Add New Order).
         if (isset($this->staffPrices[$this->cartProductId($model)])) {
@@ -1945,9 +1947,8 @@ class Service implements InjectionAwareInterface
             'recurring_discount' => $recurringDiscount,
             'renewal_discount' => $renewalDiscount,
             'promo_line' => $promoLine,
-            'addon_due' => $addonFor !== null && !empty($config['period']) ? (string) $addonFor->expires_at : ($prorata['due'] ?? null),
-            // An add-on for a service renews on that service's prorata day.
-            'prorata_day' => $addonFor !== null ? ((int) (json_decode((string) $addonFor->config, true)['prorata_day'] ?? 0) ?: null) : ($prorata['day'] ?? null),
+            'addon_due' => $addonDue ?? $prorata['due'] ?? null,
+            'prorata_day' => $aligned ? ((int) (json_decode((string) $addonFor->config, true)['prorata_day'] ?? 0) ?: null) : ($prorata['day'] ?? null),
         ]);
     }
 

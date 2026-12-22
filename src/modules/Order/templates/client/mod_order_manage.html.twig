@@ -214,7 +214,7 @@
             <div class="card mb-4" id="order-addons">
                 <div class="card-header py-3">
                     <h1 class="mb-1">{{ 'Available Add-ons'|trans }}</h1>
-                    <span class="small text-secondary">{{ 'Add-ons are charged to this service\'s due date, then renew with it.'|trans }}</span>
+                    {% if addon_offers|filter(o => o.due)|length > 0 %}<span class="small text-secondary">{{ 'Add-ons are charged to this service\'s due date, then renew with it.'|trans }}</span>{% endif %}
                 </div>
                 <div class="card-body">
                     <table class="table table-hover table-bordered table-sm">
@@ -234,7 +234,7 @@
                                 <td>{% if offer.period %}{{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% else %}{{ 'One time'|trans }}{% endif %}</td>
                                 <td class="actions">
                                     <a class="btn btn-primary btn-sm"
-                                       {{ fb_api_link({href: 'order/addon_order'|api_url(query: {id: order.id, product_id: offer.id}), redirect: 'cart'|url}) }}>{{ 'Order'|trans }}</a>
+                                       {{ fb_api_link({href: 'order/addon_order'|api_url(query: {id: order.id, product_id: offer.id, period: offer.period}), redirect: 'cart'|url}) }}>{{ 'Order'|trans }}</a>
                                 </td>
                             </tr>
                         {% endfor %}

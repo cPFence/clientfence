@@ -228,8 +228,8 @@
                 {% for offer in addon_offers %}
                     {% set offer_text %}
                         <div class="min-w-0">
-                            <div class="list-row-title">{{ offer.title }}</div>
-                            <div class="list-row-meta">{{ 'Due now'|trans }}: {{ (offer.now + offer.setup)|format_currency(order.currency) }}{% if offer.period %} {{ 'to :date'|trans({':date': offer.due|format_date}) }} · {{ 'Then'|trans }}: {{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% endif %}</div>
+                            <div class="list-row-title">{{ offer.title }}{% if offer.period and not offer.due %} · {{ offer.period|period_title }}{% endif %}</div>
+                            <div class="list-row-meta">{{ 'Due now'|trans }}: {{ (offer.now + offer.setup)|format_currency(order.currency) }}{% if offer.due %} {{ 'to :date'|trans({':date': offer.due|format_date}) }}{% endif %}{% if offer.period %} · {{ 'Then'|trans }}: {{ offer.price|format_currency(order.currency) }} {{ offer.period|period_title }}{% endif %}</div>
                         </div>
                     {% endset %}
                     {% if offer.servers|default(0) > 0 %}
@@ -237,22 +237,23 @@
                     <form class="list-row flex-wrap" method="post" action="{{ 'order/addon_order'|api_url }}" {{ fb_api_form({redirect: 'cart'|url}) }}>
                         <input type="hidden" name="id" value="{{ order.id }}">
                         <input type="hidden" name="product_id" value="{{ offer.id }}">
+                        <input type="hidden" name="period" value="{{ offer.period }}">
                         {{ offer_text }}
                         <button class="btn btn-primary btn-sm" type="submit">{{ 'Order'|trans }}</button>
                         <div class="bf-field w-100">
-                            <label class="bf-label" for="cf-addon-ips-{{ offer.id }}">{{ 'IP addresses'|trans }}</label>
-                            <textarea class="form-control bf-mono" id="cf-addon-ips-{{ offer.id }}" name="server_ips" rows="3"></textarea>
+                            <label class="bf-label" for="cf-addon-ips-{{ loop.index }}">{{ 'IP addresses'|trans }}</label>
+                            <textarea class="form-control bf-mono" id="cf-addon-ips-{{ loop.index }}" name="server_ips" rows="3"></textarea>
                             <span class="bf-hint">{{ 'One per line, up to :count. You can also add them later.'|trans({':count': offer.servers}) }}</span>
                         </div>
                     </form>
                     {% else %}
                     <div class="list-row">
                         {{ offer_text }}
-                        <a class="btn btn-primary btn-sm" {{ fb_api_link({href: 'order/addon_order'|api_url(query: {id: order.id, product_id: offer.id}), redirect: 'cart'|url}) }}>{{ 'Order'|trans }}</a>
+                        <a class="btn btn-primary btn-sm" {{ fb_api_link({href: 'order/addon_order'|api_url(query: {id: order.id, product_id: offer.id, period: offer.period}), redirect: 'cart'|url}) }}>{{ 'Order'|trans }}</a>
                     </div>
                     {% endif %}
                 {% endfor %}
-                {# ClientFence (CF-585): a free service has no due date; its one-time add-ons do not renew with it. #}
+                {# ClientFence (CF-585): a service without a billing cycle has no due date to charge to; its add-ons renew in their own cycle. #}
                 {% if addon_offers|filter(o => o.due)|length > 0 %}<div class="card-footer small text-secondary">{{ 'Add-ons are charged to this service\'s due date, then renew with it.'|trans }}</div>{% endif %}
             </div>
             {% endif %}

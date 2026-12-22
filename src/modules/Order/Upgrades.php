@@ -1578,8 +1578,9 @@ final class Upgrades
         if ($change !== false) {
             return substr((string) $change['to_expires_at'], 0, 10) === substr((string) $order->expires_at, 0, 10) ? (string) $change['applied_at'] : (string) $change['to_expires_at'];
         }
-        // An add-on ordered for a service renews on that service's day (Order\Service::orderActivatedAt()).
-        $parent = (int) ((json_decode((string) $order->config, true) ?? [])['addon_for'] ?? 0);
+        // An add-on charged to its service's due date renews on that service's day (Order\Service::orderActivatedAt()).
+        $config = json_decode((string) $order->config, true);
+        $parent = !empty($config['addon_due']) ? (int) ($config['addon_for'] ?? 0) : 0;
         $activated = $parent > 0 ? $db->fetchOne('SELECT activated_at FROM client_order WHERE id = ?', [$parent]) : $order->activated_at;
 
         return $activated !== null && $activated !== false && $activated !== '' ? (string) $activated : null;

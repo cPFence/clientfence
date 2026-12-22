@@ -210,8 +210,9 @@ class Service implements InjectionAwareInterface
 
     public function orderActivatedAt(Order|\Model_ClientOrder $order): ?string
     {
-        // ClientFence core patch: an add-on ordered for a service keeps that service's renewal day (Order/AddonOrders.php).
-        $parentId = (int) ($this->getConfig($order)['addon_for'] ?? 0);
+        // ClientFence core patch: an add-on charged to its service's due date keeps that service's renewal day (Order/AddonOrders.php).
+        $config = $this->getConfig($order);
+        $parentId = !empty($config['addon_due']) ? (int) ($config['addon_for'] ?? 0) : 0;
         $parent = $parentId > 0 ? $this->di['db']->load('ClientOrder', $parentId) : null;
         if ($parent instanceof \Model_ClientOrder && $parent->id) {
             return $parent->activated_at;
@@ -1651,8 +1652,7 @@ class Service implements InjectionAwareInterface
             if (!empty($period)) {
                 $from_time = ($expiresAt === null) ? $start : ($order instanceof Order ? ($expiresAt->getTimestamp() ?? time()) : strtotime((string) $expiresAt));
 
-                // ClientFence core patch: an add-on ordered for a service was charged to the service's due date then
-                // (Order/AddonOrders.php): it first runs to that date, then renews with the service.
+                // ClientFence core patch: an add-on charged to the service's due date first runs to that date (Order/AddonOrders.php).
                 $addonDue = $expiresAt === null && !$activatedBefore ? (string) ($this->getConfig($order)['addon_due'] ?? '') : '';
                 // ClientFence core patch: an existing domain runs to its expiry at the registrar (Servicedomain action_activate()).
                 $domainDue = $expiresAt === null && $result instanceof \Model_ServiceDomain && !empty($this->getConfig($order)['import']) ? (string) $result->expires_at : '';

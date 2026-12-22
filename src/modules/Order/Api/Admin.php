@@ -619,14 +619,15 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('order', 'view');
 
+        // ClientFence core patch: translated labels (the status lists showed them in English in every language).
         return [
-            Order::STATUS_PENDING_SETUP => 'Pending Setup',
-            Order::STATUS_FAILED_SETUP => 'Setup Failed',
+            Order::STATUS_PENDING_SETUP => __trans('Pending Setup'),
+            Order::STATUS_FAILED_SETUP => __trans('Setup Failed'),
             // ClientFence core patch (CF-566): failed renewals can be filtered and kept on the order page.
-            Order::STATUS_FAILED_RENEW => 'Renewal Failed',
-            Order::STATUS_ACTIVE => 'Active',
-            Order::STATUS_SUSPENDED => 'Suspended',
-            Order::STATUS_CANCELED => 'Canceled',
+            Order::STATUS_FAILED_RENEW => __trans('Renewal Failed'),
+            Order::STATUS_ACTIVE => __trans('Active'),
+            Order::STATUS_SUSPENDED => __trans('Suspended'),
+            Order::STATUS_CANCELED => __trans('Canceled'),
         ];
     }
 
