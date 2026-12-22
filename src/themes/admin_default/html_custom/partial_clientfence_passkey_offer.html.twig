@@ -1,7 +1,7 @@
 {# ClientFence admin frame: "Sign in faster next time", once after a staff sign-in without a passkey
    (Client/Passkeys.php offer()). clientfence-passkeys.js shows it only where the device unlocks passkeys
-   itself; "Not now" keeps it away from this browser for a year (Passkeys::NOT_NOW). #}
-<div class="card mb-3" data-cf-passkey="offer" data-role="admin" data-options="profile/passkey_options" data-add="profile/passkey_add" data-cookie="clientfence_passkey_later_staff"
+   itself; "Not now" keeps it away from this browser for 30 days (Passkeys::NOT_NOW). #}
+<div class="card mb-3" data-cf-passkey="offer" data-role="admin" data-options="profile/passkey_options" data-add="profile/passkey_add" data-cookie="clientfence_passkey_not_now_staff"
      data-saved="{{ 'Passkey saved. Next time, sign in with it.'|trans }}" data-already="{{ 'This device already has a passkey for your sign-in.'|trans }}" hidden>
     <div class="card-body d-flex flex-wrap align-items-center gap-3">
         <div class="flex-grow-1">

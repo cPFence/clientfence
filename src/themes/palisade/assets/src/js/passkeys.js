@@ -4,7 +4,7 @@
  *   field's autofill (autocomplete="username webauthn") where the browser has one;
  * - [data-clientfence-passkey="list"]: the two-factor page's "Add a passkey" form (with the password);
  * - [data-clientfence-passkey="offer"]: "Sign in faster next time" after a password sign-in, shown only
- *   where the device has a fingerprint, face or PIN unlock. "Not now" is a cookie for a year.
+ *   where the device has a fingerprint, face or PIN unlock. "Not now" is a cookie for 30 days.
  * Keys, challenges and ids travel as base64url (no padding).
  */
 import { api, errorText } from './store-utils.js';
@@ -150,7 +150,7 @@ async function initOffer(card) {
   }
   card.hidden = false;
   card.querySelector('[data-clientfence-passkey-later]').addEventListener('click', () => {
-    document.cookie = `${card.dataset.cookie}=1; max-age=31536000; path=/; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+    document.cookie = `${card.dataset.cookie}=1; max-age=2592000; path=/; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
     card.hidden = true;
   });
   const button = card.querySelector('[data-clientfence-passkey-create]');

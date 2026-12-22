@@ -4,7 +4,7 @@
  * - [data-cf-passkey="signin"]: the sign-in page's button, and the passkey list of the email field's autofill;
  * - [data-cf-passkey="list"]: the profile's "Add a passkey" form (with the password);
  * - [data-cf-passkey="offer"]: "Sign in faster next time" after a password sign-in, shown only where the
- *   device has a fingerprint, face or PIN unlock. "Not now" is a cookie for a year.
+ *   device has a fingerprint, face or PIN unlock. "Not now" is a cookie for 30 days.
  * Keys, challenges and ids travel as base64url (no padding). Same steps as Palisade's passkeys.js.
  */
 const bytes = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -132,7 +132,7 @@ async function initOffer(card) {
   if (!available) return;
   card.hidden = false;
   card.querySelector('[data-cf-passkey-later]').addEventListener('click', () => {
-    document.cookie = `${card.dataset.cookie}=1; max-age=31536000; path=/; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+    document.cookie = `${card.dataset.cookie}=1; max-age=2592000; path=/; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
     card.hidden = true;
   });
   const button = card.querySelector('[data-cf-passkey-create]');

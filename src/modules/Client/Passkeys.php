@@ -35,8 +35,8 @@ final class Passkeys
     public const OFFER = 'clientfence_passkey_offer';
     /** "kind:id" of the login this session signed in (or enrolled) with a passkey: only then it meets "required". */
     public const SIGNED_IN = 'clientfence_passkey_signed_in';
-    /** "Not now" on the offer card: a cookie for a year in that browser (set by the page script), per area. */
-    public const NOT_NOW = ['client' => 'clientfence_passkey_later', 'staff' => 'clientfence_passkey_later_staff'];
+    /** "Not now" on the offer card: a cookie for 30 days in that browser (set by the page script), per area. */
+    public const NOT_NOW = ['client' => 'clientfence_passkey_not_now', 'staff' => 'clientfence_passkey_not_now_staff'];
     public const CHALLENGE_SECONDS = 300;
     public const OFFER_SECONDS = 600;
     private const MAX_ID_BYTES = 255;

@@ -197,6 +197,26 @@ test('adding a passkey asks for the password, except just after the sign-in that
         ->and(fn () => Passkeys::createOptions($world->di, 'user', 8, [], '198.51.100.1'))->toThrow(InformationException::class, 'password is not correct');
 });
 
+test('"Not now" keeps the offer away; the cookie of the earlier one-year choice does not', function (string $area, int $id, string $oldCookie, string $card): void {
+    $world = new PasskeysTestWorld();
+    $offered = function (string $cookie) use ($world, $area, $id): bool {
+        $world->session = [];
+        unset($world->di['request']);
+        $world->di['request'] = new Request([], [], [], [$cookie => '1']);
+        Passkeys::offer($world->di, $area, $id);
+
+        return Passkeys::takeOffer($world->di, $area, $id);
+    };
+
+    expect($offered($oldCookie))->toBeTrue()
+        ->and($offered(Passkeys::NOT_NOW[$area]))->toBeFalse()
+        // The page script sets the cookie the card names.
+        ->and((string) file_get_contents(PATH_THEMES . $card))->toContain('data-cookie="' . Passkeys::NOT_NOW[$area] . '"');
+})->with([
+    'client' => ['client', 7, 'clientfence_passkey_later', '/palisade/html/partials/passkey_offer.html.twig'],
+    'staff' => ['staff', 1, 'clientfence_passkey_later_staff', '/admin_default/html_custom/partial_clientfence_passkey_offer.html.twig'],
+]);
+
 test('a browser without getPublicKey() cannot add a passkey', function (): void {
     $world = new PasskeysTestWorld();
     $answer = passkeyCreated($world, 'client', 7, 'cred-old', 'ec', ['publicKey' => '']);
