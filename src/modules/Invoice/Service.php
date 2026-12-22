@@ -2810,7 +2810,8 @@ class Service implements InjectionAwareInterface
         }
 
         // ClientFence core patch (CF-708): all lines or none; a refused price kept the new line, and the next save added it again.
-        $this->di['db']->transaction(function () use ($data, $model, $invoiceItemService, &$typedGross): void {
+        $feeRemoved = false;
+        $this->di['db']->transaction(function () use ($data, $model, $invoiceItemService, &$typedGross, &$feeRemoved): void {
             $ni = $data['new_item'] ?? [];
             if (isset($ni['title']) && !empty($ni['title'])) {
                 $typedGross[$invoiceItemService->addNew($model, $ni)] = $typedGross['new'] ?? null;
@@ -2821,7 +2822,13 @@ class Service implements InjectionAwareInterface
                 $item = $this->di['db']->load('InvoiceItem', $id);
                 // ClientFence core patch: only this invoice's own lines.
                 if ($item instanceof \Model_InvoiceItem && (int) $item->invoice_id === (int) $model->id) {
-                    $invoiceItemService->update($item, $d);
+                    // ClientFence core patch (CF-709): the editor's trash icon deletes the line with the save, not at once.
+                    if (!empty($d['remove'])) {
+                        $feeRemoved = $feeRemoved || $item->task === GatewayFees::TASK;
+                        $invoiceItemService->remove($item);
+                    } else {
+                        $invoiceItemService->update($item, $d);
+                    }
                 }
             }
         });
@@ -2838,7 +2845,7 @@ class Service implements InjectionAwareInterface
         $this->di['db']->store($model);
 
         // ClientFence core patch: the gateway fee follows a new gateway or new amounts of an unpaid invoice (GatewayFees.php).
-        if (!$markPaid && $model->status === \Model_Invoice::STATUS_UNPAID && ((int) $previousGateway !== (int) $model->gateway_id || $amountChanged)) {
+        if (!$markPaid && $model->status === \Model_Invoice::STATUS_UNPAID && ((int) $previousGateway !== (int) $model->gateway_id || ($amountChanged && !$feeRemoved))) {
             GatewayFees::apply($this->di, $model, $model->gateway_id ? (int) $model->gateway_id : null);
         }
 
@@ -3060,7 +3067,8 @@ class Service implements InjectionAwareInterface
             }
             if ((isset($d['price']) && round((float) $d['price'], 2) !== round((float) $item->price, 2))
                 || (array_key_exists('quantity', $d) && (int) $d['quantity'] !== (int) $item->quantity)
-                || !empty($d['taxed']) !== (bool) $item->taxed) {
+                || !empty($d['taxed']) !== (bool) $item->taxed
+                || !empty($d['remove'])) {
                 return true;
             }
         }

@@ -7032,6 +7032,35 @@ test('a refused line leaves no new line behind on an unpaid invoice', function (
         ->and((int) $lines->fetchOne('SELECT COUNT(*) FROM invoice_item'))->toBe(0);
 });
 
+test('a line marked for removal is deleted with the save', function (string $status, string $task, int $fees): void {
+    $line = Tests\Helpers\model(Model_InvoiceItem::class, ['id' => 7, 'invoice_id' => 5, 'price' => '10.00', 'quantity' => 1, 'task' => $task]);
+    $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('transaction')->andReturnUsing(static fn (callable $work): mixed => $work());
+    $db->shouldReceive('load')->with('InvoiceItem', 7)->andReturn($line);
+    $db->shouldReceive('store');
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('remove')->times($status === 'unpaid' ? 1 : 0)->with($line)->andReturn(true);
+    $items->shouldReceive('update')->never();
+    $di = container();
+    $di['db'] = $db;
+    $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $items);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    // The gateway fee follows the new amount (GatewayFees::apply() reads this), not when staff delete the fee line itself.
+    $di['dbal']->shouldReceive('fetchAssociative')->times($fees)->with('SELECT status, gateway_id FROM invoice WHERE id = ?', [5])->andReturn(false);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('toApiArray')->andReturn([]);
+    $service->setDi($di);
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 5, 'client_id' => 3, 'status' => $status]);
+    $save = fn () => $service->updateInvoice($invoice, ['items' => [7 => ['price' => '10.00', 'quantity' => 1, 'remove' => '1']]]);
+
+    $status === 'paid' ? expect($save)->toThrow(ClientFence\InformationException::class, 'cannot be changed') : expect($save())->toBeTrue();
+})->with([
+    'unpaid' => ['unpaid', 'void', 1],
+    'its gateway fee line' => ['unpaid', ClientFence\Mod\Invoice\GatewayFees::TASK, 0],
+    'paid' => ['paid', 'void', 0],
+]);
+
 test('a paid invoice keeps its amount but its other details can change', function (): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());

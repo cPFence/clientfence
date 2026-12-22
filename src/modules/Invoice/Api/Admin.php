@@ -273,6 +273,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $notes - notes
      * @optional int $gateway_id - selected payment method - gateway id
      * @optional array $new_item - [title] [price]
+     * @optional array $items - the invoice's lines by id: [title] [quantity] [price] [taxed], or [remove] set to 1 to delete the line
      * @optional string $text_1 - Custom invoice text 1
      * @optional string $text_2 - Custom invoice text 2
      * @optional string $seller_company - Seller company name

@@ -441,7 +441,7 @@
                                     <input class="form-control" type="text" name="items[{{ item.id }}][title]" value="{{ item.title }}">
                                 </td>
                                 <td>
-                                    <input class="form-control text-center" type="number" name="items[{{ item.id }}][quantity]" value="{{ item.quantity }}" min="1" max="1000" required>
+                                    <input class="form-control text-center" type="number" name="items[{{ item.id }}][quantity]" value="{{ item.quantity }}" min="1" required>
                                 </td>
                                 <td>
                                     <div class="input-group flex-nowrap">
@@ -457,12 +457,12 @@
                                 {% endif %}
                                 <td>
                                     {% if not show_tax and item.taxed %}<input type="hidden" name="items[{{ item.id }}][taxed]" value="1">{% endif %}
-                                    <a class="btn btn-icon" href="{{ 'invoice/item_delete'|api_url(query: { 'id': item.id }) }}"
-                                        {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
+                                    {# ClientFence core patch (CF-709): the line is deleted with Update; deleting it at once reloaded the page and lost the other typed values. #}
+                                    <button type="button" class="btn btn-icon" name="items[{{ item.id }}][remove]" title="{{ 'Delete'|trans }}" aria-label="{{ 'Delete'|trans }}">
                                         <svg class="icon">
                                             <use href="#trash" />
                                         </svg>
-                                    </a>
+                                    </button>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -962,7 +962,25 @@
     document.addEventListener('DOMContentLoaded', function() {
         const edit = document.getElementById('invoice-lines-edit');
         const form = document.getElementById('invoice-lines-form');
+        if (!form) {
+            return;
+        }
+
+        const rows = [...form.querySelectorAll('tbody tr')];
+        // A removed line's row leaves the form; a hidden field with its button's name takes its place.
+        form.querySelectorAll('button[name$="[remove]"]').forEach((button) => button.addEventListener('click', function() {
+            const row = button.closest('tr');
+            const mark = document.createElement('input');
+            mark.type = 'hidden';
+            mark.name = button.name;
+            mark.value = '1';
+            row.replaceWith(mark);
+            // The next line still there; the last row, for a new line, always is.
+            rows.slice(rows.indexOf(row)).find((next) => next.isConnected).querySelector('.form-control').focus();
+        }));
+
         const showEditor = function(editing) {
+            form.querySelector('tbody').replaceChildren(...rows);
             form.reset();
             // A reset does not undo data-cf-requires.
             form.elements['new_item[quantity]'].required = false;

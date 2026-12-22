@@ -17,6 +17,9 @@ test('staff edit the lines of a draft directly and of an issued unpaid invoice w
     ], hasPermission: static fn (string $module, ?string $permission): bool => $permission === 'manage_invoices');
 
     expect(str_contains($html, 'name="new_item[title]"'))->toBe($form)
+        ->and(str_contains($html, 'name="items[2][quantity]" value="1" min="1" required>'))->toBe($form)
+        // CF-709: the trash icon marks the line for the save.
+        ->and(str_contains($html, '<button type="button" class="btn btn-icon" name="items[2][remove]"'))->toBe($form)
         ->and(str_contains($html, 'id="invoice-lines-edit"'))->toBe($edit)
         ->and(str_contains($html, 'id="invoice-lines"'))->toBe($approved)
         ->and(str_contains($html, 'name="approve"'))->toBe(!$approved);
