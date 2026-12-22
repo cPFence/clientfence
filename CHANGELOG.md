@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.71-beta.1 (2026-12-22)
+
+Send Stripe refunds back from the invoice. ClientFence Pro adds refunds for 25 more gateways and payments through FastSpring. [Refunds guide](https://clientfence.com/docs/clients-and-billing/refunds/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.30 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **FastSpring.** Take invoice and order payments with FastSpring, which sells in its own name and handles the sales tax. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-fastspring)
+- **Refunds.** Staff can send a refund back from the invoice through 25 Pro gateways. BitPay, BTCPay Server and CoinGate refunds are made in the provider's dashboard. [Refund a payment](https://clientfence.com/docs/pro/payment-gateways/#refund-a-payment)
+
+### Added in the free version
+
+- **Stripe refunds.** Staff can send all or part of a Stripe payment back from the invoice.
+- **Failed refund alerts.** When a gateway reports that a refund it accepted has failed, staff get a notice in the bell and the credit note gets the reason.
+
+### Fixed
+
+- **Stripe currencies.** Stripe charges the full invoice amount in currencies such as HUF, IDR, COP, PKR and ALL.
+- **Waiting payments.** A PayU, CCAvenue, PayTabs or PayPal Auto-Pay payment that is confirmed later marks its invoice paid. PayU and CCAvenue payments whose recording was interrupted are tried again.
+- **Process Again.** Using it on a refunded payment no longer turns the payment into an error.
+- **PayTabs refunds.** A refund that waits for PayTabs is recorded instead of shown as refused.
+- **Refund window.** With Refunds Logic set to Manual, it says that nothing is recorded instead of asking for an amount. Refund notes name the gateway that made the refund.
+
+### Check after updating
+
+- **Refunds.** To send refunds back from the invoice, **Refunds Logic** in the invoice settings must be **Credit Note** or **Negative Invoice**.
+- **Stripe subscriptions in currencies such as HUF, IDR, COP, PKR or ALL** set up before this version: cancel them and have the client subscribe again.
+
 ## 1.0.70 (2026-12-21)
 
 Sell domains with 19 more registrars and take payments with 27 more gateways in ClientFence Pro, move tickets between clients, and share store links in a chosen currency and language. [Domain Registrars guide](https://clientfence.com/docs/pro/domain-registrars/)
