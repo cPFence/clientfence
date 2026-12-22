@@ -47,6 +47,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             'signup' => Service::registrationOpen($di),
             // A visitor may still make an account with an order when sign-up is off (Service::signupOpen()).
             'order_signup' => Service::storeOpenTo($di, 0),
+            // Order settings "Renewal Day": the checkout's renewal date stops on a short month's last day (Order\Service::periodEnd()).
+            'keeps_renewal_day' => \ClientFence\Mod\Order\Service::keepsRenewalDay($di),
         ];
     }
 

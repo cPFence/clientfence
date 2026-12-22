@@ -25,6 +25,7 @@ ClientFence Pro 1.0.31 works with this version. See the [Pro plans](https://clie
 ### Fixed
 
 - **Setup fee at checkout.** With a quantity above 1, the checkout showed the setup fee once per unit, although the invoice charges it once. Both now show the same amount.
+- **Renewal date at checkout.** The checkout could show a renewal date a day or more off. It now shows the date the service renews.
 - **Translations.** More than 600 short texts are corrected in 26 languages, and Romanian is improved with corrections from [Eriohost](https://eriohost.ro). Ticket statuses in the admin area and the names of user permissions now show in the chosen language.
 
 ## 1.0.71-beta.1 (2026-12-22)

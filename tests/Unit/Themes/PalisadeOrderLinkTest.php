@@ -243,6 +243,15 @@ test('the checkout charges each setup fee once whatever the quantity, as the car
         ->not->toMatch('/setup\)* \* q/');
 });
 
+test('the checkout counts the next renewal date in calendar units, not average months (CF-703)', function (): void {
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toContain("renewAt.setMonth(renewAt.getMonth() + qty * (unit === 'Y' ? 12 : 1));")
+        ->toContain("renewAt.setDate(renewAt.getDate() + qty * (unit === 'W' ? 7 : 1));")
+        ->toContain('if (data.keepsRenewalDay !== false && renewAt.getDate() !== day) {')
+        ->toMatch('/keepsRenewalDay !== false && [^{]+\{\s+renewAt\.setDate\(0\);/')
+        ->not->toContain('30.4375');
+});
+
 // ClientFence (CF-239): a domain registration or transfer needs the registrant details (Cart\Service::REGISTRANT_FIELDS).
 /** The registrant box of a page, or '' without one. */
 function palisadeRegistrantBox(string $html): string

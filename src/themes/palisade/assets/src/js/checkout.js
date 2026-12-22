@@ -7,7 +7,7 @@
  * prices; with a promo code the cart's own totals are shown. A hosting plan's domain (CF-146) is its
  * own section (hosting-domain.js), priced here as the cart prices it.
  */
-import { MONTHS, api, cycleTexts, errorText, fill, moneyFormatter, readJson } from './store-utils.js';
+import { api, cycleTexts, errorText, fill, moneyFormatter, readJson } from './store-utils.js';
 import { optionLines, readChoice, readOptions, showPrices } from './product-options.js';
 import initHostingDomain, { registrationTotal } from './hosting-domain.js';
 
@@ -306,7 +306,19 @@ export default function initCheckout(root) {
       const prorataDue = product.prorata?.[state.cycle]?.due;
       const renewAt = prorataDue ? new Date(`${prorataDue}T00:00:00`) : new Date();
       if (!prorataDue) {
-        renewAt.setDate(renewAt.getDate() + Math.round(MONTHS[state.cycle] * 30.4375));
+        // Calendar units, as Order\Service::periodEnd() adds them.
+        const qty = parseInt(state.cycle, 10);
+        const unit = state.cycle.slice(-1);
+        if (unit === 'M' || unit === 'Y') {
+          const day = renewAt.getDate();
+          renewAt.setMonth(renewAt.getMonth() + qty * (unit === 'Y' ? 12 : 1));
+          // Order settings "Renewal Day": 31 January + 1 month = 28 February when the day is kept, else 3 March.
+          if (data.keepsRenewalDay !== false && renewAt.getDate() !== day) {
+            renewAt.setDate(0);
+          }
+        } else {
+          renewAt.setDate(renewAt.getDate() + qty * (unit === 'W' ? 7 : 1));
+        }
       }
       then.textContent = fill(t.then, {
         amount: money(withTax(renew)),
