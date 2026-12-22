@@ -1,9 +1,10 @@
 {# ClientFence core patch: product add-ons belong to the standard order forms. #}
+{# ClientFence core patch: link_on, link_period and link_quantity are an order link's choices (link_addons, Palisade's mod_order_product.html.twig, CF-700). #}
 {% if product.addons is defined and product.addons|length > 0 %}
 <h4 class="mt-4 mb-1"><strong>{{ 'Addons & Extras'|trans }}</strong></h4>
 <table class="table table-sm table-borderless table-striped">
   <tbody>
-    {% for addon in product.addons %}
+    {% for addon in link_addons|default(product.addons) %}
     <tr>
       <td {% if not addon.icon_url %}style="display: none" {% endif %}>
         <label><img src="{{ addon.icon_url }}" alt="" width="36" /></label>
@@ -24,7 +25,7 @@
           <select class="form-select" name="addons[{{ addon.id }}][period]" rel="addon-periods-{{ addon.id }}">
             {% for code, prices in addon.pricing.recurrent %}
             {% if prices.enabled %}
-            <option value="{{ code }}">{{ (prices.price * cart_currency.conversion_rate)|format_currency(cart_currency.code) }} {% if prices.setup !=
+            <option value="{{ code }}"{% if addon.link_period|default('') is same as(code) %} selected{% endif %}>{{ (prices.price * cart_currency.conversion_rate)|format_currency(cart_currency.code) }} {% if prices.setup !=
               '0.00' %}{{ 'Setup:'|trans }} {{ (prices.setup * cart_currency.conversion_rate)|format_currency(cart_currency.code) }}{% endif %} ({{ periods[code] }})</option>
             {% endif %}
             {% endfor %}
@@ -45,7 +46,7 @@
           <input
             type="number"
             name="addons[{{ addon.id }}][quantity]"
-            value="1"
+            value="{{ addon.link_quantity|default(1) }}"
             min="1"
             class="form-control"
             style="max-width: 90px; text-align: center;"
@@ -53,14 +54,14 @@
           >
           {% endif %}
           <input type="radio" class="btn-check" name="addons[{{ addon.id }}][selected]" value="1"
-            id="addon_{{ addon.id }}" autocomplete="off">
+            id="addon_{{ addon.id }}" autocomplete="off"{% if addon.link_on|default(false) %} checked{% endif %}>
           <label class="btn btn-outline-success" for="addon_{{ addon.id }}" data-bs-toggle="tooltip"
             data-bs-title="{{ 'Add to cart'|trans }}">
             <svg class="icon"><use href="#check" /></svg>
           </label>
 
           <input type="radio" class="btn-check" name="addons[{{ addon.id }}][selected]" value="0"
-            id="addon_{{ addon.id }}_decline" autocomplete="off" checked>
+            id="addon_{{ addon.id }}_decline" autocomplete="off"{% if not addon.link_on|default(false) %} checked{% endif %}>
           <label class="btn btn-outline-danger" for="addon_{{ addon.id }}_decline" data-bs-toggle="tooltip"
             data-bs-title="{{ 'Remove from cart'|trans }}">
             <svg class="icon"><use href="#x" /></svg>

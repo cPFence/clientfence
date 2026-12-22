@@ -217,7 +217,7 @@
     },
     {
         "file": "modules/Invoice/Service.php",
-        "done": "ClientFence core patch: an add-on goes back on its service's renewal day, as it renews (Order/AddonOrders.php)."
+        "done": "ClientFence core patch: an add-on charged to its service's due date goes back on its renewal day."
     },
     {
         "file": "modules/Invoice/Service.php",
@@ -3593,7 +3593,7 @@
     },
     {
         "file": "modules/Servicehosting/Api/Client.php",
-        "done": "ClientFence core patch: backup restores require the account owner and the product's current permission."
+        "done": "ClientFence core patch: backup restores need the owner or a user with `restorebackups`, and the product's current permission."
     },
     {
         "file": "modules/Email/Service.php",
@@ -5953,7 +5953,7 @@
     },
     {
         "file": "modules/Order/Service.php",
-        "done": "ClientFence core patch: an add-on ordered for a service was charged to the service's due date then"
+        "done": "ClientFence core patch: an add-on charged to the service's due date first runs to that date (Order/AddonOrders.php)."
     },
     {
         "file": "modules/Order/Api/Client.php",
@@ -5981,7 +5981,7 @@
     },
     {
         "file": "modules/Order/Service.php",
-        "done": "ClientFence core patch: an add-on ordered for a service keeps that service's renewal day"
+        "done": "ClientFence core patch: an add-on charged to its service's due date keeps that service's renewal day"
     },
     {
         "file": "modules/Cart/Service.php",
@@ -13738,5 +13738,33 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
         "done": "ClientFence core patch: with \"Manual\" refunds nothing is recorded, so the window says so instead of asking for an amount."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: translated labels (the status lists showed them in English in every language)."
+    },
+    {
+        "file": "modules/Invoice/ServiceTransaction.php",
+        "done": "ClientFence core patch: translated labels, as in the other status lists."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
+        "done": "admin.support_ticket_get_statuses({ 'titles': true })|map(name => name|trans), ticket.status"
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets.html.twig",
+        "done": "admin.support_ticket_get_statuses({ 'titles': true })|map(name => name|trans), request.status"
+    },
+    {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "ClientFence core patch: an order link's ?quantity= and ?addons[<id>][selected|period|quantity]= (raw visitor input) preselect both order forms"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_addons.html.twig",
+        "done": "ClientFence core patch: link_on, link_period and link_quantity are an order link's choices"
+    },
+    {
+        "file": "modules/Product/templates/client/mod_product_options_form.html.twig",
+        "done": "ClientFence core patch: `link_options` is an order link's ?options[<id>]= (raw visitor input)"
     }
 ]

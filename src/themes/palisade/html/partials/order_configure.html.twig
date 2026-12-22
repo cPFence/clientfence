@@ -27,11 +27,11 @@
             <div class="bf-configure-row">
                 <label class="bf-label" for="bf-configure-qty">{{ 'Quantity'|trans }}</label>
                 {# ClientFence core patch: no stock limit here, as a client's product data has no stock fields; the cart checks the stock. #}
-                <input class="form-control bf-configure-qty" id="bf-configure-qty" type="number" name="quantity" value="1" min="1">
+                <input class="form-control bf-configure-qty" id="bf-configure-qty" type="number" name="quantity" value="{{ link_quantity }}" min="1">
             </div>
         {% endif %}
         {# ClientFence core patch: configurable options (Product/Options.php). #}
-        {{ include('mod_product_options_form.html.twig', { 'product_id': product.id, 'currency': cart_currency }) }}
+        {{ include('mod_product_options_form.html.twig', { 'product_id': product.id, 'currency': cart_currency, 'link_options': request.options }) }}
     </div>
 {% endset %}
 

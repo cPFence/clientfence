@@ -33,6 +33,14 @@
 {% endblock %}
 
 {% block content %}
+{# ClientFence core patch: an order link's ?quantity= and ?addons[<id>][selected|period|quantity]= (raw visitor input) preselect both order forms; anything not on offer leaves the default (CF-700). #}
+{% set link_number = '/^[1-9]\\d{0,5}\\z/' %}
+{% set link_quantity = product.allow_quantity_select and request.quantity is not iterable and request.quantity matches link_number ? request.quantity : 1 %}
+{% set link_addons = product.addons|default([])|map(a => a|merge({
+    link_on: (request.addons[a.id].selected ?? '') is same as('1'),
+    link_period: request.addons[a.id].period ?? '',
+    link_quantity: a.allow_quantity_select and (request.addons[a.id].quantity ?? []) is not iterable and request.addons[a.id].quantity matches link_number ? request.addons[a.id].quantity : 1,
+})) %}
 {% if stock_form %}
     <div class="bf-checkout">{{ include('partials/order_configure.html.twig') }}</div>
 {% else %}
@@ -54,7 +62,10 @@
 {% set period = request.period|default('') in prices|keys ? request.period : ('1M' in prices|keys ? '1M' : (prices|keys|first ?: '')) %}
 {# ClientFence core patch: a store link's ?promo= code goes through the promo box (checkout.js) and back here after a sign-in, as WHMCS's promocode link. #}
 {% set link_promo = request.promo is iterable ? '' : request.promo|default('') %}
-{% set back_query = { period: period, promo: link_promo }|filter(v => v) %}
+{% set back_query = {
+    period: period, promo: link_promo, quantity: link_quantity > 1 ? link_quantity : '',
+    options: request.options is iterable ? request.options : '', addons: request.addons is iterable ? request.addons : '',
+}|filter(v => v) %}
 {% set back = 'order/' ~ product.slug ~ (back_query ? '?' ~ back_query|url_encode : '') %}
 {# ClientFence core patch: the sign-up here asks name, email, password, country and the custom fields shown on the order form (and the VAT number
    where EU VAT numbers are checked); a store requiring more signs up on its sign-up page. #}
@@ -63,7 +74,7 @@
 {# ClientFence core patch: with sign-up off, as WHMCS, the account is still made here with the order (store_info order_signup). #}
 {% set signup_here = (store.signup|default(false) or store.order_signup|default(false)) and not signup_extra %}
 {% set addons = [] %}
-{% for addon in product.addons|default([]) %}
+{% for addon in link_addons %}
     {% set aprices = {} %}
     {% if addon.pricing.type == 'recurrent' %}
         {% for code, p in addon.pricing.recurrent %}
@@ -73,18 +84,20 @@
     {% set addons = addons|merge([{
         id: addon.id, title: addon.title, description: addon.description|default(''), type: addon.pricing.type,
         prices: aprices, once: addon.pricing.type == 'once' ? { price: addon.pricing.once.price, setup: addon.pricing.once.setup } : null,
-        quantity: addon.allow_quantity_select,
+        quantity: addon.allow_quantity_select, on: addon.link_on, qty: addon.link_quantity,
         servers: product.type in ['license', 'apikey'] ? addon.config.addon_ip_seats|default(0) : 0,
     }]) %}
 {% endfor %}
 {# ClientFence core patch: the cart holds only this plan with the link's code (applied here before a sign-in or a reload): the link applies it again without asking. #}
 {# CF-146: a hosting plan's registered or transferred domain is a cart item of its own, put there with the plan (and only that one). #}
 {% set link_cart = link_promo ? guest.cart_get : {} %}
-{% set link_items = link_cart.items|default([])|filter(i => i.type|default('') != 'domain') %}
+{# CF-700: the plan's add-ons that the link selects are its own too. #}
+{% set link_rest = link_cart.items|default([])|filter(i => not (i.parent_id|default(0) == product.id and i.product_id in link_addons|filter(a => a.link_on)|map(a => a.id))) %}
+{% set link_items = link_rest|filter(i => i.type|default('') != 'domain') %}
 {% set link_domain = (link_items|first).domain|default({}) %}
 {% set link_action = link_domain.action|default('') in ['register', 'transfer'] ? link_domain.action : '' %}
 {% set link_own = link_action ? link_cart.items|filter(i => i.type|default('') == 'domain' and i[link_action ~ '_sld']|default('') == link_domain[link_action ~ '_sld']|default('') and i[link_action ~ '_tld']|default('') == link_domain[link_action ~ '_tld']|default(''))|length : 0 %}
-{% set link_redo = link_promo and link_items|length == 1 and link_own == (link_action ? 1 : 0) and link_cart.items|length == 1 + link_own and (link_items|first).product_id == product.id and link_cart.promocode|default('')|upper == link_promo|upper %}
+{% set link_redo = link_promo and link_items|length == 1 and link_own == (link_action ? 1 : 0) and link_rest|length == 1 + link_own and (link_items|first).product_id == product.id and link_cart.promocode|default('')|upper == link_promo|upper %}
 {# ClientFence: data.tax is the tax the invoice adds, so "Due today" is what the invoice asks for. #}
 {# ClientFence core patch (CF-145): product.prorata is a prorata product's first period per cycle (factor of the price, first due date). #}
 {% set data = {
@@ -220,13 +233,13 @@
                         <strong>{{ 'Quantity'|trans }}</strong>
                         <div class="bf-stepper" role="group" aria-label="{{ 'Quantity'|trans }}" data-bf-stepper="product">
                             <button type="button" aria-label="{{ 'One less'|trans }}" data-step="-1">−</button>
-                            <input type="number" min="1" value="1" inputmode="numeric" aria-label="{{ 'Quantity'|trans }}">
+                            <input type="number" min="1" value="{{ link_quantity }}" inputmode="numeric" aria-label="{{ 'Quantity'|trans }}">
                             <button type="button" aria-label="{{ 'One more'|trans }}" data-step="1">+</button>
                         </div>
                     </div>
                 {% endif %}
                 {# ClientFence: configurable options (Product/Options.php), priced by checkout.js. #}
-                <div class="bf-divided cf-order-options">{{ include('mod_product_options_form.html.twig', { 'product_id': product.id, 'currency': cart_currency }) }}</div>
+                <div class="bf-divided cf-order-options">{{ include('mod_product_options_form.html.twig', { 'product_id': product.id, 'currency': cart_currency, 'link_options': request.options }) }}</div>
             </section>
 
             {% if product.type == 'hosting' %}{{ include('mod_servicehosting_order_form.html.twig') }}{% endif %}

@@ -19,6 +19,9 @@
     {% for option in shown_options %}
         {% set fid = 'cf-option-' ~ option.id %}
         {% set current = selected[option.id] ?? null %}
+        {# ClientFence core patch: `link_options` is an order link's ?options[<id>]= (raw visitor input): a value the option does not offer leaves the default (CF-700). #}
+        {% set asked = link_options[option.id] ?? '' %}
+        {% if asked is not iterable and asked matches '/^\\d{1,6}\\z/' and (option.type == 'quantity' ? asked >= option.qty_min and asked <= (option.qty_max ?: 100000) : asked in (option.type == 'yesno' ? [0, 1] : option.values|map(v => v.id))) %}{% set current = asked * 1 %}{% endif %}
         {% set kept = current is not null and current not in option.values|map(v => v.id) ? (lines|default([])|filter(l => l.option_id == option.id)|first) : null %}
         <div class="mb-3" data-cf-option="{{ option.id }}">
             {% if option.type == 'select' %}

@@ -30,8 +30,9 @@ export default function initCheckout(root) {
 
   const state = {
     cycle: data.period || '',
-    qty: 1,
-    addons: Object.fromEntries((data.addons ?? []).map((addon) => [addon.id, { on: false, qty: 1 }])),
+    // An order link's quantity and add-ons (CF-700); its options are chosen on the form itself.
+    qty: Math.max(1, parseInt($('[data-bf-stepper="product"] input')?.value, 10) || 1),
+    addons: Object.fromEntries((data.addons ?? []).map((addon) => [addon.id, { on: !!addon.on, qty: Number(addon.qty) || 1 }])),
     promo: null, // { code, discount, total } in the default currency, once the cart accepted a code
     signedIn: !!data.signedIn,
     accountReady: false, // the account was made, but the sign-up did not sign in
@@ -120,19 +121,20 @@ export default function initCheckout(root) {
     const base = recurrent ? product.prices?.[cycle] : (product.type === 'once' ? product.once : { price: 0, setup: 0 });
     // CF-145: a prorata product first charges part of a period (with its add-ons), setup fees in full.
     const part = recurrent ? Number(product.prorata?.[cycle]?.factor ?? 1) : 1;
+    // CF-701: a setup fee is charged once per line whatever the quantity, as the cart and the invoice charge it.
     if (base) {
       lines.push([qty > 1 ? `${product.title} × ${qty}` : product.title, base.price * qty * part]);
-      due += (base.price * part + Number(base.setup || 0)) * qty;
+      due += base.price * part * qty + Number(base.setup || 0);
       renew += recurrent ? base.price * qty : 0;
       if (Number(base.setup) > 0) {
-        lines.push([t.setup, base.setup * qty]);
+        lines.push([t.setup, Number(base.setup)]);
       }
       optionLines(options, readChoice(root, options), recurrent ? cycle : 'once').forEach((line) => {
         lines.push([line.title, line.price * qty * part]);
-        due += (line.price * part + line.setup) * qty;
+        due += line.price * part * qty + line.setup;
         renew += recurrent ? line.price * qty : 0;
         if (line.setup > 0) {
-          lines.push([`${line.title}: ${t.setup}`, line.setup * qty]);
+          lines.push([`${line.title}: ${t.setup}`, line.setup]);
         }
       });
     }
@@ -145,10 +147,10 @@ export default function initCheckout(root) {
       const q = addon.quantity ? choice.qty : 1;
       const addonPart = addon.type === 'recurrent' ? part : 1;
       lines.push([q > 1 ? `${addon.title} × ${q}` : addon.title, price.price * q * addonPart]);
-      due += (price.price * addonPart + Number(price.setup || 0)) * q;
+      due += price.price * addonPart * q + Number(price.setup || 0);
       renew += addon.type === 'recurrent' ? price.price * q : 0;
       if (Number(price.setup) > 0) {
-        lines.push([`${addon.title}: ${t.setup}`, price.setup * q]);
+        lines.push([`${addon.title}: ${t.setup}`, Number(price.setup)]);
       }
     });
     // The domain, once for the order and never prorated; it renews yearly on its own (the renewal line is the plan's).
@@ -486,6 +488,7 @@ export default function initCheckout(root) {
   });
 
   const setQty = (stepper, value) => {
+    stepper.querySelector('input').value = String(value);
     if (stepper.dataset.bfStepper === 'product') {
       state.qty = value;
     } else {
@@ -603,6 +606,16 @@ export default function initCheckout(root) {
     if (state.promo) {
       query.set('promo', state.promo.code);
     }
+    // So do the quantity, options and add-ons (CF-700).
+    const item = cartItem();
+    if (item.quantity > 1) {
+      query.set('quantity', item.quantity);
+    }
+    Object.entries(item.options ?? {}).forEach(([id, value]) => query.set(`options[${id}]`, value));
+    Object.entries(item.addons ?? {}).filter(([, addon]) => addon.selected).forEach(([id, addon]) => {
+      query.set(`addons[${id}][selected]`, 1);
+      query.set(`addons[${id}][quantity]`, addon.quantity ?? 1);
+    });
     const back = window.location.pathname + (query.toString() ? `?${query}` : '');
     const login = new URL(data.urls.login, window.location.href);
     login.searchParams.set('back', back);

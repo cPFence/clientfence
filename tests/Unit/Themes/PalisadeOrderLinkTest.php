@@ -6,7 +6,8 @@ declare(strict_types=1);
  * ClientFence: a store link to a product's order page (/order/<slug>?period=1Y&promo=CODE, as WHMCS's
  * billingcycle and promocode links) preselects the billing cycle and applies the promo code through
  * the page's own promo box (checkout.js, or cart.js on the cart page for domain products, configured first).
- * A hosting plan is ordered on the checkout with its domain section (CF-146).
+ * A hosting plan is ordered on the checkout with its domain section (CF-146). A link also preselects the
+ * quantity, configurable options and add-ons (CF-700).
  */
 
 use ClientFence\Twig\RequestDataView;
@@ -37,19 +38,19 @@ final class PalisadeOrderLinkGuestStub
  * @param array<string, mixed> $config the product's public config
  * @param array<string, mixed>|null $client the signed-in client's API answers (null: a guest)
  * @param list<array<string, mixed>> $methods the cart's available payment methods
+ * @param list<array<string, mixed>> $addons  the product's add-ons
+ * @param list<array<string, mixed>> $options the product's configurable options
  */
-function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = []): string
+function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = [], array $addons = [], array $options = []): string
 {
     $loader = new ChainLoader([
         new ArrayLoader([
             'layout_blank.html.twig' => '{% block content %}{% endblock %}',
             'macro_functions.html.twig' => '{% macro recaptcha() %}{% endmacro %}',
-            'mod_product_options_form.html.twig' => '',
-            'mod_order_addons.html.twig' => '',
-            'mod_servicedomain_order_form.html.twig' => '',
+            'mod_servicedomain_order_form.html.twig' => '{{ product_details }}',
         ]),
         new FilesystemLoader(PATH_THEMES . '/palisade/html'),
-        new FilesystemLoader([PATH_MODS . '/Servicehosting/templates/client', PATH_MODS . '/Servicedomain/templates/client']),
+        new FilesystemLoader([PATH_MODS . '/Servicehosting/templates/client', PATH_MODS . '/Servicedomain/templates/client', PATH_MODS . '/Order/templates/client', PATH_MODS . '/Product/templates/client']),
     ]);
     $twig = new Environment($loader, ['strict_variables' => true, 'autoescape' => 'html']);
     $twig->addExtension(new IntlExtension());
@@ -68,7 +69,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
         'settings' => [],
         'product' => [
             'id' => 7, 'type' => $type, 'title' => 'Trial', 'slug' => 'trial', 'description' => '', 'form_id' => 0,
-            'allow_quantity_select' => $quantity, 'addons' => [], 'config' => $config,
+            'allow_quantity_select' => $quantity, 'addons' => $addons, 'config' => $config,
             'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => ['enabled' => true, 'price' => 0, 'setup' => 0], '1Y' => ['enabled' => true, 'price' => 0, 'setup' => 0]]],
         ],
         'guest' => new PalisadeOrderLinkGuestStub([
@@ -86,6 +87,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
                 ['id' => 1, 'product_id' => 7, 'title' => 'Trial', 'type' => 'hosting', 'period' => '1Y', 'quantity' => 1, 'setup_price' => 0, 'discount_setup' => 0, 'total' => 0, 'discount_price' => 0],
             ]],
             'invoice_payment_methods' => $methods,
+            'product_options' => $options,
             'client_required' => [],
             'client_custom_fields' => [],
         ]),
@@ -215,6 +217,32 @@ test('a promo link reapplies its code without asking only over the plan and its 
         ->and($redo([$plan, ['register_sld' => 'other'] + $ownDomain]))->toBeFalse();
 });
 
+test('a promo link also reapplies its code over the add-ons it selects itself, and asks first over any other (CF-700)', function (): void {
+    $plan = ['id' => 1, 'product_id' => 7, 'type' => 'custom'];
+    $addon = ['id' => 2, 'product_id' => 8, 'type' => 'custom', 'parent_id' => 7];
+    $offered = ['title' => 'Extra', 'allow_quantity_select' => false, 'pricing' => ['type' => 'free']];
+    $redo = fn (array ...$items): bool => palisadeOrderLinkData(renderPalisadeOrderLink(
+        'mod_order_product.html.twig',
+        ['promo' => 'FREETRIAL', 'addons' => [8 => ['selected' => '1']]],
+        cart: ['promocode' => 'FREETRIAL', 'items' => $items],
+        addons: [['id' => 8] + $offered, ['id' => 9] + $offered],
+    ))['linkRedo'];
+
+    expect($redo($plan, $addon))->toBeTrue()
+        // An add-on the link does not select, one of another plan, or no plan: the link asks first.
+        ->and($redo($plan, $addon, ['id' => 3, 'product_id' => 9] + $addon))->toBeFalse()
+        ->and($redo($plan, ['parent_id' => 6] + $addon))->toBeFalse()
+        ->and($redo($addon))->toBeFalse();
+});
+
+test('the checkout charges each setup fee once whatever the quantity, as the cart does (CF-701)', function (): void {
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toContain('due += base.price * part * qty + Number(base.setup || 0);')
+        ->toContain('due += line.price * part * qty + line.setup;')
+        ->toContain('due += price.price * addonPart * q + Number(price.setup || 0);')
+        ->not->toMatch('/setup\)* \* q/');
+});
+
 // ClientFence (CF-239): a domain registration or transfer needs the registrant details (Cart\Service::REGISTRANT_FIELDS).
 /** The registrant box of a page, or '' without one. */
 function palisadeRegistrantBox(string $html): string
@@ -305,3 +333,80 @@ test('the domain cart restores the chosen payment method after a country changes
     expect($html)->toContain('name="gateway_id" value="23" checked')
         ->not->toContain('name="gateway_id" value="12" checked');
 });
+
+// CF-700: a link's quantity, options and add-ons, on the checkout (custom) and the configure step (domain).
+/** @param array<string, mixed> $query */
+function palisadeOrderLinkChoices(array $query, string $type): string
+{
+    $period = ['enabled' => true, 'price' => 1, 'setup' => 0];
+    $addon = ['title' => 'Extra', 'icon_url' => '', 'description' => '', 'allow_quantity_select' => true, 'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => $period, '1Y' => $period, '2Y' => ['enabled' => false] + $period]]];
+    $values = [['id' => 33, 'title' => 'Small'], ['id' => 34, 'title' => 'Large']];
+
+    return renderPalisadeOrderLink('mod_order_product.html.twig', $query, $type, quantity: true,
+        addons: [['id' => 7] + $addon, ['id' => 8, 'allow_quantity_select' => false] + $addon],
+        options: [
+            ['id' => 12, 'code' => '', 'type' => 'radio', 'title' => 'Size', 'values' => $values],
+            ['id' => 13, 'code' => '', 'type' => 'select', 'title' => 'Disk', 'values' => $values],
+            ['id' => 14, 'code' => '', 'type' => 'yesno', 'title' => 'Backups', 'values' => [['id' => 40, 'title' => 'Backups']]],
+            ['id' => 15, 'code' => '', 'type' => 'quantity', 'title' => 'IPs', 'unit' => '', 'qty_min' => 1, 'qty_max' => 5, 'values' => [['id' => 41, 'title' => 'IPs']]],
+        ]);
+}
+
+/** @return array<string, mixed> the choices a page shows: what is checked or selected, and the numbers */
+function palisadeOrderLinkShown(string $html): array
+{
+    $dom = new DOMDocument();
+    @$dom->loadHTML('<?xml encoding="utf-8"?>' . $html);
+    $xpath = new DOMXPath($dom);
+    $shown = [];
+    foreach ($xpath->query('//input[starts-with(@name, "options[") or starts-with(@name, "addons[") or @name="quantity"][@type="number" or @checked]') as $input) {
+        $shown[$input->getAttribute('name')] = $input->getAttribute('value');
+    }
+    foreach ($xpath->query('//select[starts-with(@name, "options[") or starts-with(@name, "addons[")]/option[@selected]') as $option) {
+        $shown[$option->parentNode->getAttribute('name')] = $option->getAttribute('value');
+    }
+
+    return $shown;
+}
+
+test('the quantity, options and add-ons in the order link are preselected and kept through a sign-in (CF-700)', function (): void {
+    $query = ['period' => '1Y', 'quantity' => '2', 'options' => [12 => '34', 13 => '34', 14 => '1', 15 => '3'], 'addons' => [7 => ['selected' => '1', 'period' => '1Y', 'quantity' => '4']]];
+    $options = ['options[12]' => '34', 'options[13]' => '34', 'options[14]' => '1', 'options[15]' => '3'];
+
+    $html = palisadeOrderLinkChoices($query, 'custom');
+    $addons = array_column(palisadeOrderLinkData($html)['addons'], null, 'id');
+    expect(palisadeOrderLinkShown($html))->toEqual($options)
+        ->and($html)->toContain('<input type="number" min="1" value="2"')
+        ->and($addons[7]['on'])->toBeTrue()->and((int) $addons[7]['qty'])->toBe(4)
+        ->and($addons[8]['on'])->toBeFalse()->and((int) $addons[8]['qty'])->toBe(1);
+    preg_match('#href="/login\?back=([^"]+)"#', $html, $match);
+    parse_str((string) parse_url(urldecode($match[1] ?? ''), PHP_URL_QUERY), $back);
+    expect($back)->toEqual($query);
+
+    expect(palisadeOrderLinkShown(palisadeOrderLinkChoices($query, 'domain')))->toEqual($options + [
+        'quantity' => '2', 'addons[7][selected]' => '1', 'addons[7][period]' => '1Y', 'addons[7][quantity]' => '4', 'addons[8][selected]' => '0',
+    ]);
+});
+
+test('a quantity, option or add-on the order link has wrong leaves the default (CF-700)', function (array $query): void {
+    $options = ['options[12]' => '33', 'options[15]' => '1'];
+
+    $html = palisadeOrderLinkChoices($query, 'custom');
+    expect(palisadeOrderLinkShown($html))->toEqual($options)
+        ->and($html)->toContain('<input type="number" min="1" value="1"')
+        ->not->toContain('<b>x');
+    foreach (palisadeOrderLinkData($html)['addons'] as $addon) {
+        expect($addon['on'])->toBeFalse()->and($addon['qty'])->toBe(1);
+    }
+
+    $html = palisadeOrderLinkChoices($query, 'domain');
+    expect(palisadeOrderLinkShown($html))->toEqual($options + [
+        'quantity' => '1', 'addons[7][selected]' => '0', 'addons[7][quantity]' => '1', 'addons[8][selected]' => '0',
+    ])->and($html)->not->toContain('<b>x');
+})->with([
+    'text where lists are expected' => [['quantity' => 'two', 'options' => '34', 'addons' => '1']],
+    'lists where text is expected' => [['quantity' => ['2'], 'options' => array_fill(12, 4, ['34']), 'addons' => [7 => ['selected' => ['1'], 'period' => ['1Y'], 'quantity' => ['2']], 8 => '1']]],
+    'not on offer' => [['quantity' => '0', 'options' => [12 => '99', 13 => '99', 14 => '2', 15 => '6', 77 => '1'], 'addons' => [7 => ['selected' => '2', 'period' => '2Y', 'quantity' => '-1'], 77 => ['selected' => '1']]]],
+    'not whole or too large' => [['quantity' => '1.5', 'options' => [12 => '34.5', 13 => '1e1', 14 => '-1', 15 => '99999999999999999999'], 'addons' => [7 => ['quantity' => '99999999999999999999'], 8 => ['quantity' => '3']]]],
+    'markup' => [['quantity' => '2"><b>x', 'options' => array_fill(12, 4, '34"><b>x'), 'addons' => [7 => ['selected' => '1"><b>x', 'period' => '1Y"><b>x', 'quantity' => "2\n"]]]],
+]);
