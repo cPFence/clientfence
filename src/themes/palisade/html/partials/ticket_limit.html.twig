@@ -1,6 +1,6 @@
 {# ClientFence: the ticket limit banners of the new-ticket forms (Support/TicketLimit.php); none without a limit. #}
 {% if ticket_limit and ticket_limit.left == 0 %}
-    <div class="alert alert-danger" role="alert">{{ 'You have reached your limit of :limit. You can open a new ticket on :date.'|trans({ ':limit': ticket_limit.limit, ':date': ticket_limit.date|format_date }) }}</div>
+    <div class="alert alert-danger" role="alert">{{ 'You have reached your limit of :limit. You can open a new ticket on :date.'|trans({ ':limit': ticket_limit.limit, ':date': ticket_limit.date|format_datetime }) }}</div>
 {% elseif ticket_limit and ticket_limit.left == 1 %}
-    <div class="alert alert-warning" role="status">{{ 'You can open one more ticket until :date.'|trans({ ':date': ticket_limit.date|format_date }) }}</div>
+    <div class="alert alert-warning" role="status">{{ 'You can open one more ticket until :date.'|trans({ ':date': ticket_limit.date|format_datetime }) }}</div>
 {% endif %}

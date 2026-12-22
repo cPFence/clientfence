@@ -101,7 +101,9 @@ test('the client ticket over the limit in the period is refused, and one is allo
 
     $newest = ticketLimitTicket($di, 1);
     expect($api->ticket_limit())->toMatchArray(['left' => 0, 'date' => date('Y-m-d H:i:s', strtotime($oldest) + 7 * 86400)])
-        ->and(fn () => $api->ticket_create(ticketLimitForm()))->toThrow(InformationException::class, 'You have reached your limit of 2 ticket');
+        ->and(fn () => $api->ticket_create(ticketLimitForm()))->toThrow(InformationException::class, 'You have reached your limit of 2 ticket')
+        // CF-702: with the time a place is free again, not the day alone.
+        ->and(fn () => $api->ticket_create(ticketLimitForm()))->toThrow(InformationException::class, (new IntlDateFormatter('en_US', IntlDateFormatter::NONE, IntlDateFormatter::SHORT, 'UTC'))->format(strtotime($oldest) + 7 * 86400));
 
     // The oldest leaves the period: one more again, until the next oldest leaves.
     $di['em']->getConnection()->update('support_ticket', ['created_at' => date('Y-m-d H:i:s', time() - 8 * 86400)], ['created_at' => $oldest]);

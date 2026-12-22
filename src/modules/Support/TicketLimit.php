@@ -59,18 +59,25 @@ final class TicketLimit
         if ($status === null || $status['left'] > 0) {
             return;
         }
-        // The date as the client area's format_date writes it (TwigFactory).
-        $format = new \IntlDateFormatter(
+        // The date and time as the client area's format_datetime writes them (TwigFactory, RtlDateExtension).
+        $style = static fn (string $key, string $default): int => constant('\IntlDateFormatter::' . strtoupper((string) Config::getProperty($key, $default)));
+        $format = static fn (int $date, int $time, ?string $pattern = null): string => (string) (new \IntlDateFormatter(
             i18n::getActiveLocale($di['request']),
-            constant('\IntlDateFormatter::' . strtoupper((string) Config::getProperty('i18n.date_format', 'MEDIUM'))),
-            \IntlDateFormatter::NONE,
+            $date,
+            $time,
             i18n::getActiveTimezone($di['request'], $client->timezone),
-            pattern: \ClientFence\Twig\Extension\RtlDateExtension::datePattern(),
-        );
+            pattern: $pattern,
+        ))->format(new \DateTimeImmutable($status['date']));
+        $time = $style('i18n.time_format', 'SHORT');
+        $pattern = \ClientFence\Twig\Extension\RtlDateExtension::datePattern();
+        $when = $format($style('i18n.date_format', 'MEDIUM'), $pattern === null ? $time : \IntlDateFormatter::NONE, $pattern);
+        if ($pattern !== null && $time !== \IntlDateFormatter::NONE) {
+            $when .= ' ' . $format(\IntlDateFormatter::NONE, $time);
+        }
 
         throw new InformationException('You have reached your limit of :limit. You can open a new ticket on :date.', [
             ':limit' => $status['limit'],
-            ':date' => $format->format(new \DateTimeImmutable($status['date'])),
+            ':date' => $when,
         ]);
     }
 }
