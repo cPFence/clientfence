@@ -401,18 +401,30 @@
                 {% endblock %}
             {% endembed %}
 
+            {# ClientFence core patch (CF-706): an issued unpaid invoice's lines are edited in place, without un-approving it (approving emails the client again). #}
+            {% set edit_issued = invoice.approved and invoice.status == 'unpaid' and has_permission('invoice', 'manage_invoices') and not invoice.pending_payment|default(null) and 'deposit' not in invoice.lines|map(l => l.type) %}
             {% embed 'partial_admin_related_section.html.twig' with {
                 title: 'Invoice Items'|trans,
                 card_class: 'mb-3'
             } %}
+                {% block section_action %}
+                {% if edit_issued %}
+                <button type="button" class="btn btn-outline-secondary" id="invoice-lines-edit" aria-expanded="false" aria-controls="invoice-lines-form">
+                    <svg class="icon">
+                        <use href="#edit" />
+                    </svg>
+                    {{ 'Edit'|trans }}
+                </button>
+                {% endif %}
+                {% endblock %}
                 {% block section_content %}
                 {# ClientFence core patch: keep wide invoice items inside the card on phones. #}
                 <div class="table-responsive">
-                {% if not invoice.approved and has_permission('invoice', 'manage_invoices') %}
+                {% if edit_issued or (not invoice.approved and has_permission('invoice', 'manage_invoices')) %}
                 {# ClientFence core patch: no Tax column while tax support is off for the invoice's site; a taxed line stays taxed on save. #}
                 {% set show_tax = tax_enabled ?? true %}
-                <form method="post" action="{{ 'invoice/update'|api_url }}" {{ fb_api_form({reload: true}) }}>
-                    <table class="table card-table table-vcenter table-striped text-nowrap">
+                <form{% if edit_issued %} class="d-none"{% endif %} id="invoice-lines-form" method="post" action="{{ 'invoice/update'|api_url }}" {{ fb_api_form({reload: true}) }}>
+                    <table class="table card-table table-vcenter table-striped text-nowrap" style="min-width: 40rem">
                         <thead>
                             <tr>
                                 <th>{{ 'Title'|trans }}</th>
@@ -432,7 +444,7 @@
                                     <input class="form-control text-center" type="number" name="items[{{ item.id }}][quantity]" value="{{ item.quantity }}" min="1" max="1000" required>
                                 </td>
                                 <td>
-                                    <div class="input-group">
+                                    <div class="input-group flex-nowrap">
                                         {# ClientFence core patch (CF-137): a taxed line's price with the tax in it when prices include tax (Invoice\Service::staffLineNet()). #}
                                         <input class="form-control" type="text" name="items[{{ item.id }}][price]" value="{{ item.taxed and prices_include_tax|default(false) ? (item.price * (100 + invoice.taxrate) / 100)|round(2)|number_format(2, '.', '') : item.price }}">
                                         <span class="input-group-text">{{ invoice.currency|currency_symbol }}</span>
@@ -462,7 +474,7 @@
                                     <input class="form-control text-center" type="number" name="new_item[quantity]" min="1" max="1000">
                                 </td>
                                 <td class="text-center">
-                                    <div class="input-group">
+                                    <div class="input-group flex-nowrap">
                                         <input class="form-control" type="text" name="new_item[price]" data-cf-requires="new_item[quantity]">
                                         <span class="input-group-text">{{ invoice.currency|currency_symbol }}</span>
                                     </div>
@@ -495,6 +507,9 @@
                     </table>
                     <div class="card-footer d-flex justify-content-end gap-2">
                         <input type="hidden" name="id" value="{{ invoice.id }}">
+                        {% if edit_issued %}
+                        <button type="button" class="btn btn-link link-secondary" id="invoice-lines-cancel">{{ 'Cancel'|trans }}</button>
+                        {% endif %}
                         <input type="submit" value="{{ 'Update'|trans }}" class="btn btn-primary">
                         {% if not invoice.approved %}
                         <button class="btn btn-success" type="submit" name="approve" value="1">
@@ -506,8 +521,9 @@
                         {% endif %}
                     </div>
                 </form>
-                {% else %}
-                <table class="table card-table table-vcenter table-striped text-nowrap">
+                {% endif %}
+                {% if invoice.approved or not has_permission('invoice', 'manage_invoices') %}
+                <table class="table card-table table-vcenter table-striped text-nowrap" id="invoice-lines">
                     <thead>
                         <tr>
                             <th class="w-1"></th>
@@ -669,7 +685,7 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
-                                    <label class="form-label" for="invoice_serie">{{ 'Serie'|trans }}</label>
+                                    <label class="form-label" for="invoice_serie">{{ 'Invoice Prefix / Series'|trans }}</label>
                                     <input class="form-control" id="invoice_serie" type="text" name="serie" value="{{ invoice.serie }}">
                                 </div>
                                 <div class="col-lg-6">
@@ -940,3 +956,24 @@
 {% endblock %}
 
 {% block head %}{{ wysiwyg('.editor-textarea') }}{% endblock %}
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+    document.addEventListener('DOMContentLoaded', function() {
+        const edit = document.getElementById('invoice-lines-edit');
+        const form = document.getElementById('invoice-lines-form');
+        const showEditor = function(editing) {
+            form.reset();
+            // A reset does not undo data-cf-requires.
+            form.elements['new_item[quantity]'].required = false;
+            form.classList.toggle('d-none', !editing);
+            edit.classList.toggle('d-none', editing);
+            document.getElementById('invoice-lines').classList.toggle('d-none', editing);
+            (editing ? form.querySelector('.form-control') : edit).focus();
+        };
+
+        edit?.addEventListener('click', () => showEditor(true));
+        document.getElementById('invoice-lines-cancel')?.addEventListener('click', () => showEditor(false));
+    });
+</script>
+{% endblock %}
