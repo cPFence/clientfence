@@ -27,6 +27,48 @@ beforeEach(function (): void {
 
 afterEach(fn () => Users::forget());
 
+test('staff see a client\'s other accounts and pending invitations', function (): void {
+    $di = container();
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['em']->allows('getConnection')->andReturn($db);
+    foreach ([
+        'CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, company TEXT, status TEXT DEFAULT "active")',
+        'CREATE TABLE client_user (id INTEGER PRIMARY KEY, own_client_id INTEGER, status TEXT, email TEXT, first_name TEXT, last_name TEXT, last_login_at TEXT)',
+        'CREATE TABLE client_user_account (user_id INTEGER, client_id INTEGER, owner INTEGER, permissions TEXT, last_login_at TEXT, created_at TEXT)',
+        'CREATE TABLE client_user_invite (id INTEGER PRIMARY KEY, client_id INTEGER, email TEXT, permissions TEXT, expires_at TEXT, created_at TEXT)',
+    ] as $sql) {
+        $db->executeStatement($sql);
+    }
+    $db->executeStatement("INSERT INTO client (id, email, first_name, last_name, company) VALUES
+        (1, 'source@example.test', 'Source', 'Client', ''),
+        (2, 'owner@example.test', 'Aaron', 'Owner', ' Zeta Company '),
+        (3, 'member@example.test', 'Beta', 'Person', ''),
+        (4, 'pending@example.test', 'Alpha', 'Invite', ''),
+        (5, 'expired@example.test', 'Harper', 'Client', ''),
+        (6, 'closed@example.test', 'Closed', 'Client', '')");
+    $db->update('client', ['status' => 'canceled'], ['id' => 6]);
+    $db->executeStatement("INSERT INTO client_user (id, own_client_id, status) VALUES (7, 1, 'active')");
+    $db->executeStatement("INSERT INTO client_user_account (user_id, client_id, owner, permissions) VALUES (7, 2, 1, ''), (7, 3, 0, 'invoices,products'), (7, 6, 1, '')");
+    $future = date('Y-m-d H:i:s', time() + 86400);
+    $db->executeStatement("INSERT INTO client_user_invite (client_id, email, permissions, expires_at) VALUES
+        (4, 'source@example.test', 'tickets', ?),
+        (5, 'source@example.test', '', ?),
+        (3, 'source@example.test', 'orders', ?)", [$future, date('Y-m-d H:i:s', time() - 86400), $future]);
+
+    $expected = [
+        ['client_id' => 3, 'name' => 'Beta Person', 'owner' => false, 'permissions' => ['products', 'invoices'], 'status' => 'active'],
+        ['client_id' => 2, 'name' => 'Zeta Company', 'owner' => true, 'permissions' => [], 'status' => 'active'],
+        ['client_id' => 4, 'name' => 'Alpha Invite', 'owner' => false, 'permissions' => ['tickets'], 'status' => 'invited'],
+    ];
+    expect(Users::accessOf($di, 1))->toBe($expected)
+        ->and(Users::accessOf($di, 5))->toBe([])
+        ->and((int) $db->fetchOne('SELECT COUNT(*) FROM client_user_invite'))->toBe(3)
+        ->and(Users::staffPage($di, 1)['other_accounts'])->toBe($expected);
+
+    $db->update('client_user', ['status' => 'disabled'], ['id' => 7]);
+    expect(array_column(Users::accessOf($di, 1), 'status'))->toBe(['disabled', 'disabled', 'invited']);
+});
+
 test('a ticket reply names the signed-in authorized user', function (): void {
     expect(Users::replyAuthor($this->di))->toBe('Test User (' . __trans('authorized user') . ')');
 });
@@ -43,6 +85,7 @@ test('authorized users can call product actions with their assigned permission',
     'API key IP add' => ['serviceapikey', 'ip_add', 'manageproducts'],
     'licence IP remove' => ['servicelicense', 'ip_remove', 'manageproducts'],
     'licence IP request withdraw' => ['servicelicense', 'ip_request_withdraw', 'manageproducts'],
+    'hosting backup restore' => ['servicehosting', 'restore', 'restorebackups'],
     'order options quote' => ['order', 'upgrade_options_quote', 'products'],
     'new Support PIN' => ['client', 'support_pin_new', 'profile'],
     // Declared by the module in its manifest ("client_calls"), not in Users::CALLS.

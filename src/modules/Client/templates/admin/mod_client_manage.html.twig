@@ -1249,7 +1249,7 @@
                             {% for i, tx in transactions.list %}
                                 <tr>
                                     <td>{{ tx.txn_id }}</td>
-                                    <td>{{ tx.type }}</td>
+                                    <td>{{ mf.status_name(tx.type|default('-')) }}</td>
                                     <td>{{ tx.gateway }}</td>
                                     <td>{% if tx.amount %}
                                             {{ tx.amount|format_currency(tx.currency ?? default_currency) }}

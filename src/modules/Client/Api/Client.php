@@ -144,7 +144,7 @@ class Client extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Invites `email` with `permissions` (WHMCS names) by email.
+     * Invites `email` with `permissions` (names of Users::PERMISSIONS) by email.
      */
     public function users_invite($data): bool
     {

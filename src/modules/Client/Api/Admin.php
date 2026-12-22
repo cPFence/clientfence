@@ -1103,7 +1103,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * Gives a user access to a client account: `client_id`, `email`, `permissions` (WHMCS names),
+     * Gives a user access to a client account: `client_id`, `email`, `permissions` (names of Users::PERMISSIONS),
      * `owner`; for a new user also `first_name`, `last_name` and `password`. Returns the user id.
      */
     public function user_create($data): int

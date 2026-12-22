@@ -104,7 +104,7 @@ function enhanceBackupsFixture(string $case = 'success'): array
     $di['db']->shouldReceive('load')->with('ServiceHosting', 9)->andReturn($model);
     $di['mod_config'] = $di->protect(fn (): array => ['panel_enhance' => '1']);
     $di['mod_service'] = $di->protect(fn (string $mod): object => $mod === 'activity' ? $calls : $hosting);
-    if ($case === 'sub-user') {
+    if (str_starts_with($case, 'user ')) {
         $di['session'] = new class {
             public function get(string $key): mixed
             {
@@ -113,7 +113,11 @@ function enhanceBackupsFixture(string $case = 'success'): array
         };
         $db->shouldReceive('fetchAssociative')->with(Mockery::pattern('/FROM client_user u/'), [5, ...Model_Client::OPEN, 4])->andReturn([
             'email' => 'user@example.test', 'first_name' => 'Test', 'last_name' => 'User', 'status' => 'active',
-            'session_version' => 1, 'owner' => 1, 'permissions' => '[]',
+            'session_version' => 1, 'owner' => (int) ($case === 'user owner'), 'permissions' => match ($case) {
+                'user restore' => 'products,restorebackups',
+                'user restore only' => 'restorebackups',
+                default => 'products,manageproducts,productsso',
+            },
         ]);
     }
     $client = new Model_Client();
@@ -143,7 +147,7 @@ test('backups list the latest ten per subscription website and the current resto
             'size' => 711174509, 'files' => true, 'databases' => true, 'mailboxes' => false,
         ])
         ->and($list['websites'][1]['backups'][0])->toMatchArray(['finishedAt' => null, 'size' => null, 'databases' => false, 'mailboxes' => true]);
-})->with(['owner' => ['success', true], 'current product disabled' => ['disabled product', false], 'sub-user' => ['sub-user', false], 'suspended' => ['suspended', false], 'unavailable' => ['unavailable', false]]);
+})->with(['owner' => ['success', true], 'current product disabled' => ['disabled product', false], 'user without the permission' => ['user panel', false], 'user with the permission' => ['user restore', true], 'user who owns the account' => ['user owner', true], 'suspended' => ['suspended', false], 'unavailable' => ['unavailable', false]]);
 
 test('restore refuses disallowed requests before sending a restore', function (string $case, string $message): void {
     [$api, $calls] = enhanceBackupsFixture($case);
@@ -154,7 +158,8 @@ test('restore refuses disallowed requests before sending a restore', function (s
         ->and($calls->activity)->toBe([]);
 })->with([
     'product disabled' => ['disabled product', 'not enabled for this product'],
-    'sub-user with full access' => ['sub-user', 'Only the account owner'],
+    'user without the permission' => ['user panel', 'You do not have permission to do this.'],
+    'user who may not view services' => ['user restore only', 'You do not have permission to do this.'],
     'suspended' => ['suspended', 'account is suspended'],
     'no confirmation' => ['unconfirmed', 'Confirm that you want'],
     'files backup failed' => ['failed backup', 'successful files backup'],
@@ -178,3 +183,11 @@ test('restore sends the selected mail option and logs the order domain and backu
         ]])
         ->and($calls->info)->toBe(['Client #5: Started restoring the backup from 2026-10-12T00:00:00Z for site.example on hosting order #7']);
 })->with([false, true]);
+
+test('a user with the restore permission or full access restores a backup', function (string $case): void {
+    [$api, $calls] = enhanceBackupsFixture($case);
+
+    expect($api->restore(['order_id' => 7, 'website_id' => 'W', 'backup_id' => 12, 'confirm' => 1]))->toBeTrue()
+        ->and(array_filter($calls->requests, fn (array $request): bool => $request['method'] === 'PUT'))->toHaveCount(1)
+        ->and($calls->activity[0]['message'])->toEndWith('on hosting order #7 by authorized user user@example.test');
+})->with(['user restore', 'user owner']);

@@ -1,7 +1,7 @@
 {# ClientFence, Hosting accounts: the panel's backups of one hosting order, newest first (the last ten
    per website). Loaded by the account's Backups tab (/hosting/:id/backups). `can_restore` is set
-   only for the account owner, on an active order of a product where staff allow restores; each
-   restore is a form that the account page sends to servicehosting/restore. #}
+   only for the account owner and users with the restore permission, on an active order of a product where
+   staff allow restores; each restore is a form that the account page sends to servicehosting/restore. #}
 
 {% from 'mod_servicehosting_account_usage.html.twig' import size %}
 

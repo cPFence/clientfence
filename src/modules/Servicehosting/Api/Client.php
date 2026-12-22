@@ -146,7 +146,7 @@ class Client extends \ClientFence\Api\AbstractApi
         return $this->panelFeature($data, 'usage', static fn (PanelManager $m, \Server_Account $a): array => $m->clientfenceUsage($a));
     }
 
-    // ClientFence core patch: backup restores require the account owner and the product's current permission.
+    // ClientFence core patch: backup restores need the owner or a user with `restorebackups`, and the product's current permission.
     public function backups($data): array
     {
         return $this->panelFeature($data, 'backups', function (PanelManager $manager, \Server_Account $account, array $order): array {
@@ -154,16 +154,23 @@ class Client extends \ClientFence\Api\AbstractApi
 
             return [
                 'websites' => $manager->clientfenceBackups($account),
-                'can_restore' => $order['status'] === 'active' && Users::context($this->getDi()) === null && (string) ($config['client_backup_restore'] ?? '0') === '1',
+                'can_restore' => $order['status'] === 'active' && $this->mayRestore() && (string) ($config['client_backup_restore'] ?? '0') === '1',
             ];
         });
+    }
+
+    private function mayRestore(): bool
+    {
+        $context = Users::context($this->getDi());
+
+        return $context === null || (Users::allows($context, 'products') && Users::allows($context, 'restorebackups'));
     }
 
     public function restore($data): bool
     {
         $di = $this->getDi();
-        if (Users::context($di) !== null) {
-            throw new InformationException('Only the account owner can restore backups.');
+        if (!$this->mayRestore()) {
+            throw new InformationException('You do not have permission to do this. Ask the account owner for access.', null, 403);
         }
         ['order' => $order, 'panel' => $panel, 'manager' => $manager, 'account' => $account] = Panels::forClientOrder($di, (int) ($data['order_id'] ?? 0), (int) $this->getIdentity()->id, 'backups');
         // ClientFence core patch: restoring the email needs the order's email feature too (Panels::orderFeatures()).
@@ -187,6 +194,8 @@ class Client extends \ClientFence\Api\AbstractApi
             throw new InformationException($e->getMessage());
         }
         $message = sprintf('Started restoring the backup from %s for %s on hosting order #%d', $restored['startedAt'], $restored['domain'], $order['id']);
+        $user = Users::context($di);
+        $message .= $user === null ? '' : ' by authorized user ' . $user['email'];
         Users::activity($di, [(int) $this->getIdentity()->id], $message);
         $di['logger']->info('Client #%s: %s', (int) $this->getIdentity()->id, $message);
 

@@ -59,9 +59,9 @@ final class Users
     public const INVITE_DAYS = 7;
     public const INVITES_PER_HOUR = 20;
 
-    /** WHMCS permission names, in WHMCS order. */
+    /** WHMCS permission names, in WHMCS order; `restorebackups` is ClientFence's own. */
     public const PERMISSIONS = [
-        'profile', 'contacts', 'products', 'manageproducts', 'productsso', 'domains', 'managedomains',
+        'profile', 'contacts', 'products', 'manageproducts', 'productsso', 'restorebackups', 'domains', 'managedomains',
         'invoices', 'quotes', 'tickets', 'affiliates', 'emails', 'orders',
     ];
 
@@ -72,6 +72,7 @@ final class Users
         'products' => 'View services',
         'manageproducts' => 'Manage services (passwords, email accounts)',
         'productsso' => 'Sign in to control panels and webmail',
+        'restorebackups' => 'Restore hosting backups',
         'domains' => 'View domains',
         'managedomains' => 'Manage domain settings',
         'invoices' => 'View and pay invoices',
@@ -83,7 +84,7 @@ final class Users
     ];
 
     /** The permissions the Users page offers (the others unlock nothing here yet; an import keeps them). */
-    public const PERMISSIONS_SHOWN = ['profile', 'contacts', 'products', 'manageproducts', 'productsso', 'domains', 'managedomains', 'invoices', 'tickets', 'affiliates', 'emails', 'orders'];
+    public const PERMISSIONS_SHOWN = ['profile', 'contacts', 'products', 'manageproducts', 'productsso', 'restorebackups', 'domains', 'managedomains', 'invoices', 'tickets', 'affiliates', 'emails', 'orders'];
 
     /**
      * Client API calls an authorized user may make: module => method => permission ('*': any user;
@@ -140,7 +141,7 @@ final class Users
         ],
         'servicedownloadable' => ['send_file' => 'products'],
         'servicehosting' => [
-            'accounts' => 'products', 'usage' => 'products', 'server' => 'products', 'backups' => 'products',
+            'accounts' => 'products', 'usage' => 'products', 'server' => 'products', 'backups' => 'products', 'restore' => 'restorebackups',
             'domains' => 'products', 'emails' => 'products', 'email_get' => 'products', 'email_settings' => 'products',
             'email_create' => 'manageproducts', 'email_update' => 'manageproducts',
             'email_password' => 'manageproducts', 'email_delete' => 'manageproducts',
@@ -1046,7 +1047,7 @@ final class Users
         return [
             'users' => self::listFor($di, $clientId),
             'invites' => self::invitesFor($di, $clientId),
-            'permissions' => array_map(static fn (string $p): array => ['name' => $p, 'label' => self::PERMISSION_LABELS[$p]], self::PERMISSIONS_SHOWN),
+            'permissions' => array_map(static fn (string $p): array => ['name' => $p, 'label' => self::permissionLabels()[$p]], self::PERMISSIONS_SHOWN),
             'self' => $context['user_id'] ?? null,
         ];
     }
@@ -1055,6 +1056,7 @@ final class Users
      * What the Users tab of the admin client page shows: the account's users (with the user's
      * sign-in status, which holds for every account), the pending invitations, the permissions
      * offered and the labels of all of them.
+     * It also shows the client's access and pending invitations to other accounts.
      */
     public static function staffPage(\Pimple\Container $di, int $clientId): array
     {
@@ -1069,8 +1071,9 @@ final class Users
             'owner_own_password' => Google::ownPassword($di, $clientId),
             'users' => self::listFor($di, $clientId),
             'invites' => self::invitesFor($di, $clientId),
-            'permissions' => array_map(static fn (string $p): array => ['name' => $p, 'label' => self::PERMISSION_LABELS[$p]], self::PERMISSIONS_SHOWN),
-            'labels' => self::PERMISSION_LABELS,
+            'other_accounts' => self::accessOf($di, $clientId),
+            'permissions' => array_map(static fn (string $p): array => ['name' => $p, 'label' => self::permissionLabels()[$p]], self::PERMISSIONS_SHOWN),
+            'labels' => self::permissionLabels(),
         ];
     }
 
@@ -1347,6 +1350,42 @@ final class Users
         ], $rows);
     }
 
+    /** The other open client accounts this client can sign in to, then its waiting invitations, for the Users tab of the admin client page (CF-699). */
+    public static function accessOf(\Pimple\Container $di, int $clientId): array
+    {
+        $db = $di['em']->getConnection();
+        $accounts = $db->fetchAllAssociativeIndexed(
+            "SELECT l.client_id, c.company, c.first_name, c.last_name, l.owner, l.permissions,
+                CASE WHEN u.status = 'active' THEN 'active' ELSE 'disabled' END AS status
+             FROM client_user_account l JOIN client_user u ON u.id = l.user_id JOIN client c ON c.id = l.client_id
+             WHERE u.own_client_id = ? AND l.client_id <> ? AND c.status IN (?, ?)",
+            [$clientId, $clientId, ...\Model_Client::OPEN]
+        );
+        $invites = $db->fetchAllAssociativeIndexed(
+            "SELECT i.client_id, c.company, c.first_name, c.last_name, 0 AS owner, i.permissions, 'invited' AS status
+             FROM client_user_invite i JOIN client c ON c.id = i.client_id
+             WHERE i.email = (SELECT email FROM client WHERE id = ?) AND i.client_id <> ? AND i.expires_at >= ? AND c.status IN (?, ?)",
+            [$clientId, $clientId, date('Y-m-d H:i:s'), ...\Model_Client::OPEN]
+        );
+
+        $access = [];
+        foreach ($accounts + $invites as $id => $row) {
+            if (\ClientFence\Site::staffMayOpen($di, 'client', (int) $id, 'view')) {
+                $access[] = [
+                    'client_id' => (int) $id,
+                    'name' => self::accountName($row),
+                    'owner' => (bool) $row['owner'],
+                    'permissions' => self::parsePermissions((string) $row['permissions']),
+                    'status' => $row['status'],
+                ];
+            }
+        }
+        usort($access, static fn (array $a, array $b): int => ($a['status'] === 'invited') <=> ($b['status'] === 'invited')
+            ?: strcasecmp($a['name'], $b['name']));
+
+        return $access;
+    }
+
     /**
      * Gives a user access to a client account. A new email makes a new user (password required);
      * an existing user's own details and password stay as they are. A client account's own email is
@@ -1569,6 +1608,27 @@ final class Users
     public static function userEmail(\Doctrine\DBAL\Connection $db, int $userId): string
     {
         return (string) $db->fetchOne('SELECT COALESCE(o.email, u.email) FROM client_user u LEFT JOIN client o ON o.id = u.own_client_id WHERE u.id = ?', [$userId]);
+    }
+
+    /** PERMISSION_LABELS in the reader's language (literal here so tools/locales.py finds them). */
+    private static function permissionLabels(): array
+    {
+        return [
+            'profile' => __trans('Change the account details'),
+            'contacts' => __trans('View and manage contacts'),
+            'products' => __trans('View services'),
+            'manageproducts' => __trans('Manage services (passwords, email accounts)'),
+            'productsso' => __trans('Sign in to control panels and webmail'),
+            'restorebackups' => __trans('Restore hosting backups'),
+            'domains' => __trans('View domains'),
+            'managedomains' => __trans('Manage domain settings'),
+            'invoices' => __trans('View and pay invoices'),
+            'quotes' => __trans('View and accept quotes'),
+            'tickets' => __trans('View and open support tickets'),
+            'affiliates' => __trans('View the affiliate account'),
+            'emails' => __trans('View emails sent to the account'),
+            'orders' => __trans('Place new orders'),
+        ];
     }
 
     /**

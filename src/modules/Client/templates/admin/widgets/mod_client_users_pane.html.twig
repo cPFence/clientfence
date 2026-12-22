@@ -3,7 +3,8 @@
    the client see the account's authorized users and pending invitations; staff with the client
    "edit profile" permission invite, change access (permissions or full access, like the owner),
    switch a user's sign-in off or on (every account), send a password reset link, remove
-   access, and switch off two-factor sign-in of the owner or a user (TwoFactor.php) or remove its passkeys (Passkeys.php). Every change is in the activity log (filtered by this client). Users.php. #}
+   access, and switch off two-factor sign-in of the owner or a user (TwoFactor.php) or remove its passkeys (Passkeys.php). Every change is in the activity log (filtered by this client).
+   The other accounts this client can sign in to are listed below, read-only. Users.php. #}
 {% set users_page = admin.client_user_page({ client_id: client.id }) %}
 {% set can_twofactor = has_permission('client', 'edit_profile') %}
 {% set can_manage = can_twofactor %}
@@ -226,4 +227,52 @@
             </div>
         {% endblock %}
     {% endembed %}
+    {# ClientFence: the other way round, the accounts this client can sign in to (CF-699). #}
+    {% if users_page.other_accounts|default([]) is not empty %}
+        {% embed 'partial_admin_related_section.html.twig' with {
+            title: 'Access to other accounts'|trans,
+            subtitle: 'Other client accounts this client can sign in to.'|trans,
+            card_class: 'm-3'
+        } %}
+            {% block section_content %}
+                <div class="table-responsive">
+                    <table class="table card-table table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>{{ 'Account'|trans }}</th>
+                                <th>{{ 'Access'|trans }}</th>
+                                <th>{{ 'Status'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for account in users_page.other_accounts %}
+                                <tr data-clientfence-other-account="{{ account.client_id }}">
+                                    <td>
+                                        <a class="fw-medium" href="{{ ('client/manage/' ~ account.client_id)|url }}">{{ account.name }}</a>
+                                        <div class="text-secondary small">#{{ account.client_id }}</div>
+                                    </td>
+                                    <td>
+                                        {% if account.owner %}
+                                            <span class="badge bg-blue-lt">{{ 'Full access, like the owner'|trans }}</span>
+                                        {% else %}
+                                            {% for permission in account.permissions %}<span class="badge bg-secondary-lt me-1 mb-1">{{ users_page.labels[permission]|trans }}</span>{% else %}<span class="text-secondary">{{ 'No permissions'|trans }}</span>{% endfor %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if account.status == 'active' %}
+                                            <span class="badge bg-green-lt">{{ 'Active'|trans }}</span>
+                                        {% elseif account.status == 'invited' %}
+                                            <span class="badge bg-yellow-lt">{{ 'Invitation pending'|trans }}</span>
+                                        {% else %}
+                                            <span class="badge bg-red-lt">{{ 'Switched off'|trans }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endblock %}
+        {% endembed %}
+    {% endif %}
 </div>
