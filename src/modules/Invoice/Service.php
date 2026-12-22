@@ -2809,19 +2809,22 @@ class Service implements InjectionAwareInterface
             $model->created_at = $this->formTime((string) $created_at, $model->created_at);
         }
 
-        $ni = $data['new_item'] ?? [];
-        if (isset($ni['title']) && !empty($ni['title'])) {
-            $typedGross[$invoiceItemService->addNew($model, $ni)] = $typedGross['new'] ?? null;
-        }
-
-        $items = $data['items'] ?? [];
-        foreach ($items as $id => $d) {
-            $item = $this->di['db']->load('InvoiceItem', $id);
-            // ClientFence core patch: only this invoice's own lines.
-            if ($item instanceof \Model_InvoiceItem && (int) $item->invoice_id === (int) $model->id) {
-                $invoiceItemService->update($item, $d);
+        // ClientFence core patch (CF-708): all lines or none; a refused price kept the new line, and the next save added it again.
+        $this->di['db']->transaction(function () use ($data, $model, $invoiceItemService, &$typedGross): void {
+            $ni = $data['new_item'] ?? [];
+            if (isset($ni['title']) && !empty($ni['title'])) {
+                $typedGross[$invoiceItemService->addNew($model, $ni)] = $typedGross['new'] ?? null;
             }
-        }
+
+            $items = $data['items'] ?? [];
+            foreach ($items as $id => $d) {
+                $item = $this->di['db']->load('InvoiceItem', $id);
+                // ClientFence core patch: only this invoice's own lines.
+                if ($item instanceof \Model_InvoiceItem && (int) $item->invoice_id === (int) $model->id) {
+                    $invoiceItemService->update($item, $d);
+                }
+            }
+        });
         // ClientFence core patch (CF-137): the cents that make a tax-inclusive total the prices staff typed, as at checkout.
         // shortcut: a price with no 2-decimal net (9.99 at 20%) shows on the form as the gross of its net (10.00) and
         // counts that way when a later save changes the amount, a cent off; a line deleted through the item API keeps

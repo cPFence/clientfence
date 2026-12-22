@@ -4149,6 +4149,7 @@ test('updates an invoice', function (): void {
         ->atLeast()->once();
 
     $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('transaction')->andReturnUsing(static fn (callable $work): mixed => $work());
     $dbMock->shouldReceive('store')
         ->atLeast()->once();
     $dbMock->shouldReceive('load')
@@ -7009,6 +7010,28 @@ test('staff cannot delete an unpaid invoice while its bank payment clears', func
     expect(fn () => $service->deleteInvoiceByAdmin($invoice))->toThrow(ClientFence\InformationException::class, 'A payment of this invoice is still clearing.');
 });
 
+test('a refused line leaves no new line behind on an unpaid invoice', function (): void {
+    $lines = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $lines->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, title TEXT)');
+    $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('transaction')->andReturnUsing(static fn (callable $work): mixed => $lines->transactional(static fn (): mixed => $work()));
+    $db->shouldReceive('load')->with('InvoiceItem', 7)->andReturn(Tests\Helpers\model(Model_InvoiceItem::class, ['id' => 7, 'invoice_id' => 5, 'price' => '10.00', 'quantity' => 1]));
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('addNew')->once()->andReturnUsing(static fn (): int => (int) $lines->insert('invoice_item', ['title' => 'Extra']));
+    $items->shouldReceive('update')->once()->andThrow(new ClientFence\InformationException('Price must be a valid number.'));
+    $di = container();
+    $di['db'] = $db;
+    $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $items);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service = new Service();
+    $service->setDi($di);
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 5, 'client_id' => 3, 'status' => Model_Invoice::STATUS_UNPAID]);
+
+    expect(fn () => $service->updateInvoice($invoice, ['new_item' => ['title' => 'Extra', 'price' => '3'], 'items' => [7 => ['price' => 'abc']]]))->toThrow(ClientFence\InformationException::class, 'Price must be')
+        ->and((int) $lines->fetchOne('SELECT COUNT(*) FROM invoice_item'))->toBe(0);
+});
+
 test('a paid invoice keeps its amount but its other details can change', function (): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
@@ -7024,6 +7047,7 @@ test('a paid invoice keeps its amount but its other details can change', functio
     $item->taxed = 1;
 
     $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('transaction')->andReturnUsing(static fn (callable $work): mixed => $work());
     $db->shouldReceive('load')->with('InvoiceItem', 7)->andReturn($item);
     $db->shouldReceive('store');
     $di = container();
