@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.71-beta.4 (2026-12-22)
+
+The average per day on the dashboard, and a better layout in Arabic and other right-to-left languages. [Admin area guide](https://clientfence.com/docs/getting-started/admin-area/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.31 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Average per day.** The **Income** chart on the dashboard also shows the average per day for the last 7, 30 or 90 days, for income, clients, orders, invoices and tickets.
+
+### Fixed
+
+- **Tax on invoice lines.** The **Tax** column of a sent invoice in the admin area shows the tax of each line. It always showed 0.00; the totals were right.
+- **Right-to-left languages.** Amounts, emails, phone numbers and IP addresses now sit under their labels in the admin and client areas.
+
 ## 1.0.71-beta.3 (2026-12-22)
 
 Edit sent invoices in place, and build order links with quantity, options and add-ons. [Invoices guide](https://clientfence.com/docs/clients-and-billing/invoices/)
