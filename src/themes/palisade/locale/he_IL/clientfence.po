@@ -14168,7 +14168,7 @@ msgstr "אופס... מצאתם עכשיו עמוד שגיאה"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig …
 msgid "Open"
-msgstr "פתח"
+msgstr "פתוחה"
 
 #: src/modules/System/Service.php
 msgid "Open Cron Settings"
@@ -42033,3 +42033,105 @@ msgstr "הכפתור „זיכוי” עדיין מבטל את עמלת השות
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
 msgstr "בהגדרות החשבוניות, „לוגיקת זיכויים” מוגדרת ל„ידני”. לכן ClientFence לא מתעדת זיכוי ולא מחזירה כסף. החזירו את הכסף בעצמכם. כדי לתעד זיכויים כאן, בחרו „חשבונית זיכוי” או „חשבונית שלילית”."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/Users.php
+msgid "Change the account details"
+msgstr "לשנות את פרטי החשבון"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. The account owner and users with full access or the permission \"Restore hosting backups\" can restore. Other users only see the backups."
+msgstr "זמין רק ב־Enhance. בעלי החשבון ומשתמשים עם גישה מלאה או עם ההרשאה ״לשחזר גיבויי אחסון״ יכולים לשחזר גיבויים. שאר המשתמשים יכולים רק לצפות בהם."
+
+#: src/modules/Client/Users.php
+msgid "Manage domain settings"
+msgstr "לנהל את הגדרות הדומיינים"
+
+#: src/modules/Client/Users.php
+msgid "Manage services (passwords, email accounts)"
+msgstr "לנהל שירותים (סיסמאות, חשבונות דואר)"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced."
+msgstr "אי אפשר להוסיף תוספות לשירות זה. %link%שייכו תוספות למוצר של השירות%link_end% בלשונית ״תוספות״, הפעילו אותן וקבעו להן מחיר."
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Pending validation"
+msgstr "ממתין לאימות"
+
+#: src/modules/Client/Users.php
+msgid "Place new orders"
+msgstr "לבצע הזמנות חדשות"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Processing"
+msgstr "בעיבוד"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Renewal Failed"
+msgstr "החידוש נכשל"
+
+#: src/modules/Client/Users.php
+msgid "Restore hosting backups"
+msgstr "לשחזר גיבויי אחסון"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Setup Failed"
+msgstr "ההגדרה נכשלה"
+
+#: src/modules/Client/Users.php
+msgid "Sign in to control panels and webmail"
+msgstr "להיכנס ללוחות בקרה ולדואר אינטרנט"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription cancel"
+msgstr "ביטול מינוי"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription create"
+msgstr "יצירת מינוי"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Succeeded"
+msgstr "הושלם בהצלחה"
+
+#: src/modules/Client/Users.php
+msgid "View and accept quotes"
+msgstr "לצפות בהצעות מחיר ולאשר אותן"
+
+#: src/modules/Client/Users.php
+msgid "View and manage contacts"
+msgstr "לצפות באנשי קשר ולנהל אותם"
+
+#: src/modules/Client/Users.php
+msgid "View and open support tickets"
+msgstr "לצפות בפניות תמיכה ולפתוח פניות חדשות"
+
+#: src/modules/Client/Users.php
+msgid "View and pay invoices"
+msgstr "לצפות בחשבוניות ולשלם אותן"
+
+#: src/modules/Client/Users.php
+msgid "View emails sent to the account"
+msgstr "לצפות בהודעות דואר שנשלחו לחשבון"
+
+#: src/modules/Client/Users.php
+msgid "View services"
+msgstr "לצפות בשירותים"
+
+#: src/modules/Client/Users.php
+msgid "View the affiliate account"
+msgstr "לצפות בחשבון השותף"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Access to other accounts"
+msgstr "גישה לחשבונות אחרים"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Invitation pending"
+msgstr "הזמנה ממתינה"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Other client accounts this client can sign in to."
+msgstr "חשבונות של לקוחות אחרים שהלקוח הזה יכול להיכנס אליהם."

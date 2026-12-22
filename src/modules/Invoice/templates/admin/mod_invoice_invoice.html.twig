@@ -592,7 +592,7 @@
                         {% for i, tx in transactions %}
                         <tr>
                             <td>{{ tx.txn_id }}</td>
-                            <td>{{ tx.type }}</td>
+                            <td>{{ mf.status_name(tx.type|default('-')) }}</td>
                             <td>{{ tx.gateway }}</td>
                             <td>{{ (tx.amount ?? 0)|format_currency(tx.currency ?? default_currency) }}</td>
                             <td>{{ mf.status_badge(tx.status, 'transaction') }}</td>

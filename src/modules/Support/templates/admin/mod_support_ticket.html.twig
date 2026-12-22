@@ -416,7 +416,7 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Status'|trans }}</label>
-                                    {{ mf.selectbox('status', admin.support_ticket_get_statuses({ 'titles': true }), ticket.status, 1) }}
+                                    {{ mf.selectbox('status', admin.support_ticket_get_statuses({ 'titles': true })|map(name => name|trans), ticket.status, 1) }}
                                 </div>
                                 {# ClientFence core patch: Low, Medium or High, and the assignee (Support/TicketPriority.php, TicketAssign.php). #}
                                 <div class="col-lg-6">

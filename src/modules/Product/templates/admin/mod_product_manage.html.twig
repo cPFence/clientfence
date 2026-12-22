@@ -129,7 +129,7 @@
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Category'|trans }}</label>
                                     {# ClientFence core patch: every category, hidden ones too (the store's list leaves them out and saving would clear the category). #}
-                                    {{ mf.selectbox('product_category_id', admin.product_category_get_pairs, product.product_category_id, 0, 'None') }}
+                                    {{ mf.selectbox('product_category_id', admin.product_category_get_pairs, product.product_category_id, 0, 'None'|trans) }}
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Icon/Image URL'|trans }}</label>
@@ -171,7 +171,7 @@
                                         </div>
                                     {% else %}
                                         <div class="input-group">
-                                            {{ mf.selectbox('form_id', admin.formbuilder_get_pairs, product.form_id, 0, 'None') }}
+                                            {{ mf.selectbox('form_id', admin.formbuilder_get_pairs, product.form_id, 0, 'None'|trans) }}
                                             <a href="{{ 'extension/settings/formbuilder'|url }}{% if product.form_id %}?id={{ product.form_id }}{% endif %}" class="btn" id="formbuilder_btn">
                                                 {% if product.form_id %}
                                                 <svg class="icon">

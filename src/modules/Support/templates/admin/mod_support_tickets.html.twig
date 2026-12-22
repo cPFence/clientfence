@@ -209,7 +209,7 @@
                         <div class="col-md-6 col-xl-3">
                             <div>
                                 <label class="form-label text-muted small mb-1" for="status">{{ 'Status'|trans }}</label>
-                                {{ mf.selectbox('status', admin.support_ticket_get_statuses({ 'titles': true }), request.status, 0, 'All Statuses'|trans) }}
+                                {{ mf.selectbox('status', admin.support_ticket_get_statuses({ 'titles': true })|map(name => name|trans), request.status, 0, 'All Statuses'|trans) }}
                             </div>
                         </div>
                         <div class="col-md-6 col-xl-3">

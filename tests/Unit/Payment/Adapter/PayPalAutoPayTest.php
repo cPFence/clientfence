@@ -292,8 +292,10 @@ test('a chargeback refunds the payment on its invoice and moves the renewed serv
     $world->db->insert('client_order', ['id' => 10, 'expires_at' => '2027-11-01 10:00:00', 'period' => '1Y']);
     // An add-on goes back on its service's renewal day (the 31st), not its own (the 1st).
     $world->db->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '11', 'task' => 'renew', 'status' => 'executed', 'period' => '1M']);
-    $world->db->insert('client_order', ['id' => 11, 'expires_at' => '2026-02-28 10:00:00', 'period' => '1M', 'activated_at' => '2026-01-01 10:00:00', 'config' => '{"addon_for":12}']);
+    $world->db->insert('client_order', ['id' => 11, 'expires_at' => '2026-02-28 10:00:00', 'period' => '1M', 'activated_at' => '2026-01-01 10:00:00', 'config' => '{"addon_for":12,"addon_due":"2026-01-31 10:00:00"}']);
     $world->db->insert('client_order', ['id' => 12, 'expires_at' => '2026-02-28 10:00:00', 'period' => '1M', 'activated_at' => '2025-12-31 10:00:00']);
+    $world->db->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '13', 'task' => 'renew', 'status' => 'executed', 'period' => '1M']);
+    $world->db->insert('client_order', ['id' => 13, 'expires_at' => '2026-02-28 10:00:00', 'period' => '1M', 'activated_at' => '2025-12-30 10:00:00', 'config' => '{"addon_for":12}']);
     $world->invoices->shouldReceive('refundInvoice')->once()->with(Mockery::type(Model_Invoice::class), 'PayPal chargeback 7RV of payment 8AB.', null, false, false, true);
     $world->invoices->shouldReceive('addNote')->once()->with(Mockery::type(Model_Invoice::class), Mockery::on(fn (string $note): bool => str_contains($note, 'order #9 due 2026-11-15')));
 
@@ -301,6 +303,7 @@ test('a chargeback refunds the payment on its invoice and moves the renewed serv
     expect($world->db->fetchOne('SELECT expires_at FROM client_order WHERE id = 9'))->toBe('2026-11-15 10:00:00')
         ->and($world->db->fetchOne('SELECT expires_at FROM client_order WHERE id = 10'))->toBe('2027-11-01 10:00:00')
         ->and($world->db->fetchOne('SELECT expires_at FROM client_order WHERE id = 11'))->toBe('2026-01-31 10:00:00')
+        ->and($world->db->fetchOne('SELECT expires_at FROM client_order WHERE id = 13'))->toBe('2026-01-30 10:00:00')
         ->and($world->db->fetchOne('SELECT note FROM `transaction` WHERE id = 51'))->toContain('PayPal chargeback 7RV of payment 8AB.');
 });
 

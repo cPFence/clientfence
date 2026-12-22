@@ -102,20 +102,20 @@
         {% set to_setup = extra.orders_to_setup|default(0) %}
         {% set held = extra.orders_held|default(0) %}
         {% if failed_setup > 0 %}
-            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'alert-triangle', 'title': 'Failed setup'|trans, 'detail': failed_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': failed_setup }), 'url': 'order'|url(query: { 'status': 'failed_setup' }), 'action': 'Open'|trans }]) %}
+            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'alert-triangle', 'title': 'Failed setup'|trans, 'detail': failed_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': failed_setup }), 'url': 'order'|url(query: { 'status': 'failed_setup' }), 'action': 'View'|trans }]) %}
         {% endif %}
         {% if failed_renew > 0 %}
-            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'refresh', 'title': 'Failed renewals'|trans, 'detail': failed_renew == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': failed_renew }), 'url': 'order'|url(query: { 'status': 'failed_renew' }), 'action': 'Open'|trans }]) %}
+            {% set items = items|merge([{ 'tone': 'bad', 'icon': 'refresh', 'title': 'Failed renewals'|trans, 'detail': failed_renew == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': failed_renew }), 'url': 'order'|url(query: { 'status': 'failed_renew' }), 'action': 'View'|trans }]) %}
         {% endif %}
         {% if to_setup > 0 %}
-            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'package', 'title': 'Orders to set up'|trans, 'detail': to_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': to_setup }), 'url': 'order'|url(query: { 'status': 'pending_setup', 'paid': 1 }), 'action': 'Open'|trans }]) %}
+            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'package', 'title': 'Orders to set up'|trans, 'detail': to_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': to_setup }), 'url': 'order'|url(query: { 'status': 'pending_setup', 'paid': 1 }), 'action': 'View'|trans }]) %}
         {% endif %}
         {% if held > 0 %}
             {% set items = items|merge([{ 'tone': 'warn', 'icon': 'eye', 'title': 'Orders waiting for review'|trans, 'detail': held == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': held }), 'url': 'order'|url ~ '#tab-holds', 'action': 'Review'|trans }]) %}
         {% endif %}
     {% endif %}
     {% if can.order and order_statuses.suspended|default(0) > 0 %}
-        {% set items = items|merge([{ 'tone': 'warn', 'icon': 'lock', 'title': 'Suspended services'|trans, 'detail': order_statuses.suspended == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.suspended }), 'url': 'order'|url(query: { 'status': 'suspended' }), 'action': 'Open'|trans }]) %}
+        {% set items = items|merge([{ 'tone': 'warn', 'icon': 'lock', 'title': 'Suspended services'|trans, 'detail': order_statuses.suspended == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': order_statuses.suspended }), 'url': 'order'|url(query: { 'status': 'suspended' }), 'action': 'View'|trans }]) %}
     {% endif %}
 
     {% set layout = admin.clientfence_dashboard_layout_get %}

@@ -15813,7 +15813,7 @@ msgstr "Pașii de configurare"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Shown on invoices, emails and the client area."
-msgstr "Apare pe facturi, în e-mailuri și în zona clienților."
+msgstr "Apare pe facturi, în e-mailuri și în portalul clienților."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Sign-in page"
@@ -15942,7 +15942,7 @@ msgstr "Furnizorul dumneavoastră de e-mail sau un serviciu de trimitere. Cea ma
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Your logo and color on the client area, the sign-in page, invoices and this admin area."
-msgstr "Logo-ul și culoarea dumneavoastră în zona clienților, pe pagina de autentificare, pe facturi și în această zonă de administrare."
+msgstr "Logo-ul și culoarea dumneavoastră în portalul clienților, pe pagina de autentificare, pe facturi și în această zonă de administrare."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Your own mail server address (DSN), set up in System → Settings → Email."
@@ -16053,7 +16053,7 @@ msgstr "PIN prin e-mail la autentificare"
 
 #: src/modules/Client/templates/email/mod_client_clientfence_signin_pin.html.twig
 msgid "Enter this PIN to finish signing in to the client area. It works for %minutes% minutes."
-msgstr "Introduceți acest PIN pentru a finaliza autentificarea în zona clienților. Funcționează %minutes% minute."
+msgstr "Introduceți acest PIN pentru a finaliza autentificarea în portalul clienților. Funcționează %minutes% minute."
 
 #: src/modules/Staff/templates/email/mod_staff_clientfence_signin_pin.html.twig
 msgid "Enter this PIN to finish signing in to the staff panel. It works for %minutes% minutes."
@@ -17857,7 +17857,7 @@ msgstr "Nicio redirecționare nu corespunde căutării dvs."
 
 #: src/modules/Custompages/templates/admin/mod_custompages_index.html.twig
 msgid "Pages you write for the client area, with their own address."
-msgstr "Pagini pe care le scrieți pentru zona clienților, cu adresă proprie."
+msgstr "Pagini pe care le scrieți pentru portalul clienților, cu adresă proprie."
 
 #: src/modules/Redirect/templates/admin/mod_redirect_settings.html.twig
 msgid "Permanent"
@@ -17904,7 +17904,7 @@ msgstr "Tipul de redirecționare trebuie să fie 301 sau 302."
 
 #: src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
 msgid "Show in the client-area menu"
-msgstr "Afișați în meniul zonei clienților"
+msgstr "Afișați în meniul portalului clienților"
 
 #: src/modules/Custompages/templates/admin/mod_custompages_page.html.twig
 msgid "Show in the footer"
@@ -17967,7 +17967,7 @@ msgstr "%count% au renunțat la e-mailurile de marketing și vor fi omiși."
 
 #: src/modules/Cookieconsent/templates/admin/mod_cookieconsent_index.html.twig
 msgid "A notice about cookies for visitors of the client area. Once a visitor accepts it, it does not show again in that browser."
-msgstr "O notificare despre cookie-uri pentru vizitatorii zonei de client. După ce vizitatorul o acceptă, nu mai este afișată în acel browser."
+msgstr "O notificare despre cookie-uri pentru vizitatorii portalului clienților. După ce vizitatorul o acceptă, nu mai este afișată în acel browser."
 
 #: src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "A placeholder is filled in for each client. It goes into the subject or the message, wherever you clicked last."
@@ -19612,7 +19612,7 @@ msgstr "Vindeți chei API: fiecare comandă primește o cheie pe care aplicația
 
 #: src/modules/Redirect/manifest.json
 msgid "Sends visitors from old client-area paths to new pages or other sites, with a permanent (301) or temporary (302) redirect."
-msgstr "Trimite vizitatorii de pe căile vechi ale zonei de client către pagini noi sau alte site-uri, cu o redirecționare permanentă (301) sau temporară (302)."
+msgstr "Trimite vizitatorii de pe căile vechi ale portalului clienților către pagini noi sau alte site-uri, cu o redirecționare permanentă (301) sau temporară (302)."
 
 #: src/modules/Cart/manifest.json
 msgid "Shopping cart"
@@ -19620,7 +19620,7 @@ msgstr "Coș de cumpărături"
 
 #: src/modules/Cookieconsent/manifest.json
 msgid "Shows a cookie notice with an Accept button to visitors of the client area."
-msgstr "Afișează o notificare despre cookie-uri cu un buton Accept vizitatorilor zonei de client."
+msgstr "Afișează o notificare despre cookie-uri cu un buton Accept vizitatorilor portalului clienților."
 
 #: src/modules/Activity/manifest.json
 msgid "Tracks and displays system activity logs for staff, clients, orders, invoices, and other administrative events."
@@ -21067,7 +21067,7 @@ msgstr ":registrar nu acceptă ștergerea domeniilor prin API-ul său."
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid ":registrar has no test system: turn test mode off for this registrar."
-msgstr ":registrar nu are sistem de test: dezactivați modul de test pentru acest registrator."
+msgstr ":registrar nu are sistem de test: dezactivați modul de test pentru acest registrar."
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid ":registrar needs the PHP soap extension."
@@ -21083,7 +21083,7 @@ msgstr "Număr de firmă (:state)"
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid ":tld domains have no registrar lock."
-msgstr "Domeniile :tld nu au blocare la registrator."
+msgstr "Domeniile :tld nu au blocare la registrar."
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid "Australian citizen or resident"
@@ -21298,7 +21298,7 @@ msgstr "Lipsește contactul registrantului."
 # To translate (tools/locales.py starter).
 #: src/library/Registrar/Adapter/Namesilo.php
 msgid ":domain is in its restore period: restore it at the registrar if it should be kept."
-msgstr ":domain se află în perioada de restaurare: restaurați-l la registrator dacă trebuie păstrat."
+msgstr ":domain se află în perioada de restaurare: restaurați-l la registrar dacă trebuie păstrat."
 
 #: src/modules/Servicedomain/Service.php
 msgid ":field is required to transfer a :tld domain."
@@ -21693,7 +21693,7 @@ msgstr "Moneda pentru comenzile Dynadot, de exemplu USD."
 
 #: src/library/Registrar/Adapter/Custom.php
 msgid "Custom Registrar always responds with positive results. Useful if no other registrar is suitable."
-msgstr "Custom Registrar răspunde mereu pozitiv. Util dacă niciun alt registrator nu se potrivește."
+msgstr "Custom Registrar răspunde mereu pozitiv. Util dacă niciun alt registrar nu se potrivește."
 
 #: src/library/Server/Manager/Custom.php
 msgid "Custom Server Manager"
@@ -22129,7 +22129,7 @@ msgstr "Numele de utilizator cu care vă conectați la panoul de control Nameche
 
 #: src/library/Registrar/Adapter/Email.php
 msgid "This registrar type sends notifications to the given email about domain management events. For example, when client registers a new domain an email with domain details will be sent to you. It is then your responsibility to register domain on real registrar."
-msgstr "Acest tip de registrator trimite notificări la e-mailul indicat despre evenimentele de gestionare a domeniilor. De exemplu, când un client înregistrează un domeniu nou, primiți un e-mail cu detaliile domeniului. Apoi este responsabilitatea dvs. să înregistrați domeniul la un registrator real."
+msgstr "Acest tip de registrar trimite notificări la e-mailul indicat despre evenimentele de gestionare a domeniilor. De exemplu, când un client înregistrează un domeniu nou, primiți un e-mail cu detaliile domeniului. Apoi este responsabilitatea dvs. să înregistrați domeniul la un registrar real."
 
 #: src/modules/Clientfence/Whmcs/Run.php
 msgid "Ticket attachments copied"
@@ -22833,11 +22833,11 @@ msgstr "Ținta redirecționării nu a fost transmisă"
 
 #: src/modules/Servicedomain/Api/Admin.php
 msgid "Registrar ID is missing"
-msgstr "Lipsește ID-ul registratorului"
+msgstr "Lipsește ID-ul registrarului"
 
 #: src/modules/Servicedomain/Api/Admin.php
 msgid "Registrar code is missing"
-msgstr "Lipsește codul registratorului"
+msgstr "Lipsește codul registrarului"
 
 #: src/modules/Servicedomain/Api/Admin.php
 msgid "Registration price is missing"
@@ -22982,7 +22982,7 @@ msgstr "Lipsește TLD"
 
 #: src/modules/Servicedomain/Api/Admin.php
 msgid "TLD registrar ID is missing"
-msgstr "Lipsește ID-ul registratorului TLD"
+msgstr "Lipsește ID-ul registrarului TLD"
 
 #: src/modules/Invoice/Api/Admin.php
 msgid "Tax ID is missing"
@@ -25933,7 +25933,7 @@ msgstr ":tld nu poate fi aplicat. Nu s-a modificat nimic."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Apply the ticked TLDs (:count)? New TLDs are created inactive. Existing domains of a changed TLD renew at the new price; unpaid invoices keep their amount. A moved TLD changes the registrar for new orders only."
-msgstr "Aplicați TLD-urile bifate (:count)? TLD-urile noi se creează inactive. Domeniile existente ale unui TLD modificat se reînnoiesc la noul preț; facturile neplătite își păstrează suma. Un TLD mutat schimbă registratorul doar pentru comenzile noi."
+msgstr "Aplicați TLD-urile bifate (:count)? TLD-urile noi se creează inactive. Domeniile existente ale unui TLD modificat se reînnoiesc la noul preț; facturile neplătite își păstrează suma. Un TLD mutat schimbă registrarul doar pentru comenzile noi."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Changes"
@@ -25949,7 +25949,7 @@ msgstr "Gata: :created create, :updated actualizate, :moved mutate."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Each price is the registrar's cost for one year, converted to :currency with your own exchange rate, plus the markup. Prices are never below cost."
-msgstr "Fiecare preț este costul registratorului pentru un an, convertit în :currency cu cursul dvs. de schimb, plus adaosul. Prețurile nu sunt niciodată sub cost."
+msgstr "Fiecare preț este costul registrarului pentru un an, convertit în :currency cu cursul dvs. de schimb, plus adaosul. Prețurile nu sunt niciodată sub cost."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Enter TLD prices by hand on the Top Level Domains tab."
@@ -26016,7 +26016,7 @@ msgstr "Fără transferuri"
 #: src/modules/Servicedomain/PriceSync.php
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Not supported by this registrar."
-msgstr "Nu este acceptat de acest registrator."
+msgstr "Nu este acceptat de acest registrar."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Nothing to show."
@@ -26024,11 +26024,11 @@ msgstr "Nimic de afișat."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Other registrar"
-msgstr "Alt registrator"
+msgstr "Alt registrar"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Other registrar: :name"
-msgstr "Alt registrator: :name"
+msgstr "Alt registrar: :name"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Percent"
@@ -26048,7 +26048,7 @@ msgstr "Prețurile s-au schimbat de la previzualizare. Verificați din nou previ
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Registrar cost"
-msgstr "Costul registratorului"
+msgstr "Costul registrarului"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Registration / renewal / transfer, one year."
@@ -26075,11 +26075,11 @@ msgstr "Importul de prețuri și sincronizarea programată nu modifică prețuri
 
 #: src/modules/Servicedomain/PriceSync.php
 msgid "The registrar charges in :code, which is not one of your currencies. Add :code under Currencies first: its rate converts the costs."
-msgstr "Registratorul facturează în :code, care nu este una dintre monedele dvs. Adăugați mai întâi :code la Monede: cursul ei convertește costurile."
+msgstr "Registrarul facturează în :code, care nu este una dintre monedele dvs. Adăugați mai întâi :code la Monede: cursul ei convertește costurile."
 
 #: src/modules/Servicedomain/PriceSync.php
 msgid "The registrar returned no prices. Nothing was changed; try again later."
-msgstr "Registratorul nu a returnat prețuri. Nu s-a modificat nimic; încercați din nou mai târziu."
+msgstr "Registrarul nu a returnat prețuri. Nu s-a modificat nimic; încercați din nou mai târziu."
 
 #: src/modules/Servicedomain/PriceSync.php
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
@@ -26113,7 +26113,7 @@ msgstr "Sub cost"
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Costs are in the registrar's currency for one year, your prices in your default currency."
-msgstr "Costurile sunt în moneda registratorului pentru un an, prețurile dvs. în moneda dvs. implicită."
+msgstr "Costurile sunt în moneda registrarului pentru un an, prețurile dvs. în moneda dvs. implicită."
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Needs your review"
@@ -26125,7 +26125,7 @@ msgstr "Doar notificare"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Once a day. Follows the TLDs you imported from this registrar; TLDs marked Keep my price are skipped. Apply holds a change of more than 50% for you."
-msgstr "O dată pe zi. Urmărește TLD-urile importate de la acest registrator; TLD-urile marcate „Păstrează prețul meu” sunt omise. „Aplică” reține pentru dvs. o modificare de peste 50%."
+msgstr "O dată pe zi. Urmărește TLD-urile importate de la acest registrar; TLD-urile marcate „Păstrează prețul meu” sunt omise. „Aplică” reține pentru dvs. o modificare de peste 50%."
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Open the price list"
@@ -26149,7 +26149,7 @@ msgstr "Sincronizarea zilnică a prețurilor cu %registrar% a găsit aceste modi
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "The daily price sync with %registrar% found these changes. Rows marked Applied are your new prices; rows marked Needs your review changed by more than half, or the registrar no longer prices them, and wait for you."
-msgstr "Sincronizarea zilnică a prețurilor cu %registrar% a găsit aceste modificări. Rândurile „Aplicat” sunt noile dvs. prețuri; rândurile „Necesită verificarea dvs.” s-au modificat cu mai mult de jumătate, sau registratorul nu le mai tarifează, și vă așteaptă."
+msgstr "Sincronizarea zilnică a prețurilor cu %registrar% a găsit aceste modificări. Rândurile „Aplicat” sunt noile dvs. prețuri; rândurile „Necesită verificarea dvs.” s-au modificat cu mai mult de jumătate, sau registrarul nu le mai tarifează, și vă așteaptă."
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Your price"
@@ -26166,7 +26166,7 @@ msgstr "Ambele sunt dezactivate până când le activați. Au nevoie de sarcina 
 
 #: src/modules/Clientfence/Notifications.php
 msgid "Domain :domain expires at the registrar on :date, before its next due date :due"
-msgstr "Domeniul :domain expiră la registrator la :date, înainte de următoarea scadență din :due"
+msgstr "Domeniul :domain expiră la registrar la :date, înainte de următoarea scadență din :due"
 
 #: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig
 msgid "Domain transfer"
@@ -26182,7 +26182,7 @@ msgstr "Transferul domeniului %domain% a fost finalizat"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Each day a share of the domains gets its expiry date from the registrar, so every domain is checked about once a month without one big run. A date at the registrar before the order's next due date is a notification for you; the order's date is never changed. Off: the old monthly run."
-msgstr "În fiecare zi, o parte dintre domenii își primește data de expirare de la registrator, astfel încât fiecare domeniu este verificat aproximativ o dată pe lună, fără o singură rulare mare. O dată la registrator anterioară următoarei scadențe a comenzii este o notificare pentru dvs.; data comenzii nu se modifică niciodată. Dezactivat: vechea rulare lunară."
+msgstr "În fiecare zi, o parte dintre domenii își primește data de expirare de la registrar, astfel încât fiecare domeniu este verificat aproximativ o dată pe lună, fără o singură rulare mare. O dată la registrar anterioară următoarei scadențe a comenzii este o notificare pentru dvs.; data comenzii nu se modifică niciodată. Dezactivat: vechea rulare lunară."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Sync"
@@ -26194,7 +26194,7 @@ msgstr "Sincronizează zilnic datele de expirare"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Sync with registrars"
-msgstr "Sincronizare cu registratorii"
+msgstr "Sincronizare cu registrarii"
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Thank you for your order. The transfer of %title% to us has started. It usually takes a few days; we will email you when it is complete."
@@ -26223,7 +26223,7 @@ msgstr "Transfer în curs"
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 #: src/themes/palisade/html/mod_servicedomain_manage.html.twig
 msgid "Transfer in progress: we will email you when the registrar completes it."
-msgstr "Transfer în curs: vă vom trimite un e-mail când registratorul îl finalizează."
+msgstr "Transfer în curs: vă vom trimite un e-mail când registrarul îl finalizează."
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 #: src/themes/palisade/html/mod_servicedomain_manage.html.twig
@@ -26240,7 +26240,7 @@ msgstr "Transferul domeniului %title% a început"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "With a registrar that reports it, a transfer stays in progress until the registrar completes it: then the client is emailed. A failed transfer goes to Orders > Failed actions. Off: a transfer counts as done once the registrar accepts it."
-msgstr "La un registrator care raportează starea, un transfer rămâne în curs până când registratorul îl finalizează: atunci clientul primește un e-mail. Un transfer eșuat ajunge în Comenzi > Acțiuni eșuate. Dezactivat: un transfer se consideră încheiat imediat ce registratorul îl acceptă."
+msgstr "La un registrar care raportează starea, un transfer rămâne în curs până când registrarul îl finalizează: atunci clientul primește un e-mail. Un transfer eșuat ajunge în Comenzi > Acțiuni eșuate. Dezactivat: un transfer se consideră încheiat imediat ce registrarul îl acceptă."
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Your domain transfer has started"
@@ -28332,7 +28332,7 @@ msgstr "Clienții pot încărca o dovadă de plată:"
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Delete :domain at the registrar"
-msgstr "Șterge :domain la registrator"
+msgstr "Șterge :domain la registrar"
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Domain requests: :domain"
@@ -28340,7 +28340,7 @@ msgstr "Cereri pentru domeniu: :domain"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Expiry date at the registrar (optional)"
-msgstr "Data de expirare la registrator (opțional)"
+msgstr "Data de expirare la registrar (opțional)"
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Lock :domain"
@@ -28348,7 +28348,7 @@ msgstr "Blochează :domain"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Make the changes at the registrar first. Marking them done stores the requested values on this domain and replies to the client on the ticket."
-msgstr "Faceți mai întâi modificările la registrator. Marcarea lor ca finalizate salvează valorile cerute pentru acest domeniu și răspunde clientului în tichet."
+msgstr "Faceți mai întâi modificările la registrar. Marcarea lor ca finalizate salvează valorile cerute pentru acest domeniu și răspunde clientului în tichet."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Mark Done"
@@ -28400,7 +28400,7 @@ msgstr "Trimite codul de transfer (cod EPP) pentru :domain"
 
 #: src/library/Registrar/Adapter/Email.php
 msgid "The Email registrar takes domain requests in support tickets, opened from the domain pages."
-msgstr "Registratorul prin e-mail primește cererile pentru domenii în tichete de asistență, deschise din paginile domeniului."
+msgstr "Registrarul prin e-mail primește cererile pentru domenii în tichete de asistență, deschise din paginile domeniului."
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "The domain of this ticket was not found."
@@ -28416,7 +28416,7 @@ msgstr "Această metodă de plată nu acceptă încărcarea de dovezi."
 
 #: src/library/Registrar/Adapter/Email.php
 msgid "This registrar opens a support ticket for each domain request (registration, transfer, renewal, nameservers, contacts, lock, privacy, transfer code). You make the change at your real registrar, then mark the request done on the ticket or the domain page: the domain is updated and the client is told."
-msgstr "Acest registrator deschide un tichet de asistență pentru fiecare cerere de domeniu (înregistrare, transfer, reînnoire, nameservere, contacte, blocare, confidențialitate, cod de transfer). Faceți modificarea la registratorul real, apoi marcați cererea ca finalizată în tichet sau pe pagina domeniului: domeniul este actualizat, iar clientul este anunțat."
+msgstr "Acest registrar deschide un tichet de asistență pentru fiecare cerere de domeniu (înregistrare, transfer, reînnoire, nameservere, contacte, blocare, confidențialitate, cod de transfer). Faceți modificarea la registrarul real, apoi marcați cererea ca finalizată în tichet sau pe pagina domeniului: domeniul este actualizat, iar clientul este anunțat."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Ticket #:id"
@@ -28478,7 +28478,7 @@ msgstr "Domeniu existent"
 
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "No registrar action: the expiry date is read from the registrar when it can tell."
-msgstr "Nicio acțiune la registrator: data de expirare se citește de la registrator când acesta o poate indica."
+msgstr "Nicio acțiune la registrar: data de expirare se citește de la registrar când acesta o poate indica."
 
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "Start date"
@@ -31198,7 +31198,7 @@ msgstr "Nicio factură plătită nu a fost scadentă în ultimele 12 luni: 20 di
 
 #: src/modules/Invoice/SavedCards.php
 msgid "This invoice is a draft. Approve it before charging it."
-msgstr "Această factură este o schiță. Aprobați-o înainte de a o taxa."
+msgstr "Această factură este o ciornă. Aprobați-o înainte de a o taxa."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
@@ -31385,7 +31385,7 @@ msgstr "Ce nu se importă din Paymenter"
 # To translate (tools/locales.py starter).
 #: src/modules/Order/Api/Admin.php
 msgid "A draft invoice cannot be marked as paid."
-msgstr "O factură schiță nu poate fi marcată ca plătită."
+msgstr "O factură în stadiul de ciornă nu poate fi marcată ca plătită."
 
 #: src/modules/Invoice/Api/Admin.php
 msgid "Amounts in :currency have at most :digits decimals."
@@ -31437,7 +31437,7 @@ msgstr "Factură trimisă"
 
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "Leave the invoice as a draft"
-msgstr "Lasă factura ca schiță"
+msgstr "Lasă factura ca ciornă"
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Less than the balance due is recorded as a part payment; the invoice stays unpaid until the rest is paid."
@@ -31515,7 +31515,7 @@ msgstr "Mută la alt client"
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "Nothing changes on servers or registrars: a hosting account keeps its panel account. Move it on the panel by hand if needed, then check the Enhance Link card."
-msgstr "Nu se schimbă nimic pe servere sau la registratori: un cont de găzduire își păstrează contul din panou. Dacă e nevoie, mutați-l manual în panou, apoi verificați cardul Legătură Enhance."
+msgstr "Nu se schimbă nimic pe servere sau la registrari: un cont de găzduire își păstrează contul din panou. Dacă e nevoie, mutați-l manual în panou, apoi verificați cardul Legătură Enhance."
 
 #: src/modules/Order/ClientMove.php
 msgid "The service already belongs to this client."
@@ -32469,7 +32469,7 @@ msgstr "Registrul pentru :tld nu oferă protecția confidențialității."
 
 #: src/library/Registrar/Adapter/Webhosting4u.php
 msgid "This registrar is in test mode and no test API endpoint is set, so it does not send registrations, transfers or renewals to the live registry. Turn test mode off, or enter a test API endpoint."
-msgstr "Acest registrator este în mod de test și nu este setat niciun endpoint API de test, așa că nu trimite înregistrări, transferuri sau reînnoiri către registrul real. Dezactivați modul de test sau introduceți un endpoint API de test."
+msgstr "Acest registrar este în mod de test și nu este setat niciun endpoint API de test, așa că nu trimite înregistrări, transferuri sau reînnoiri către registrul real. Dezactivați modul de test sau introduceți un endpoint API de test."
 
 #: src/library/Registrar/Adapter/Webhosting4u.php
 msgid "United Kingdom"
@@ -32481,7 +32481,7 @@ msgstr "Statele Unite"
 
 #: src/library/Registrar/Adapter/Webhosting4u.php
 msgid "Used only while this registrar is in test mode. Leave it empty and test mode will refuse registrations, transfers and renewals rather than send them to the live registry."
-msgstr "Folosit doar cât timp acest registrator este în mod de test. Lăsați gol și modul de test va refuza înregistrările, transferurile și reînnoirile în loc să le trimită către registrul real."
+msgstr "Folosit doar cât timp acest registrar este în mod de test. Lăsați gol și modul de test va refuza înregistrările, transferurile și reînnoirile în loc să le trimită către registrul real."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Health.php
@@ -32608,7 +32608,7 @@ msgstr "Activat: datele clientului sunt folosite și pentru contactele administr
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
 msgid "Only changes the registrar stored for this domain: nothing is sent to either registrar. Transfer the domain to the new registrar first."
-msgstr "Modifică doar registratorul stocat pentru acest domeniu: nu se trimite nimic niciunui registrator. Transferați mai întâi domeniul la noul registrator."
+msgstr "Modifică doar registrarul stocat pentru acest domeniu: nu se trimite nimic niciunui registrar. Transferați mai întâi domeniul la noul registrar."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "The Registrant of a domain is always the client. These settings choose the Admin, Billing and Technical contacts."
@@ -33118,7 +33118,7 @@ msgstr "ID-ul produsului este obligatoriu."
 
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "Publish these DS records at your domain registrar."
-msgstr "Publicați aceste înregistrări DS la registratorul domeniului dumneavoastră."
+msgstr "Publicați aceste înregistrări DS la registrarul domeniului dumneavoastră."
 
 #: src/modules/Servicednshosting/Api/Client.php
 msgid "Record ID is required."
@@ -33130,7 +33130,7 @@ msgstr "Gestionarea înregistrărilor pentru :domain este suspendată. Zona cont
 
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "Remove the DS records at your domain registrar before you disable DNSSEC, or the domain stops resolving."
-msgstr "Eliminați înregistrările DS la registratorul domeniului dumneavoastră înainte de a dezactiva DNSSEC, altfel domeniul nu se mai rezolvă."
+msgstr "Eliminați înregistrările DS la registrarul domeniului dumneavoastră înainte de a dezactiva DNSSEC, altfel domeniul nu se mai rezolvă."
 
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
 msgid "Save DNS settings"
@@ -33143,7 +33143,7 @@ msgstr "Salvează înregistrarea"
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 #: src/modules/Servicednshosting/templates/email/mod_servicednshosting_activated.html.twig
 msgid "Set these nameservers at your domain registrar."
-msgstr "Setați aceste nameservere la registratorul domeniului dumneavoastră."
+msgstr "Setați aceste nameservere la registrarul domeniului dumneavoastră."
 
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
@@ -33357,30 +33357,30 @@ msgstr ":action: a eșuat (:type:). Verificați jurnalele de erori pentru mai mu
 
 #: src/library/Registrar/Adapter/Centralnicreseller.php
 msgid "The registrar has emailed the transfer code to the domain's registrant."
-msgstr "Registratorul a trimis codul de transfer prin e-mail titularului domeniului."
+msgstr "Registrarul a trimis codul de transfer prin e-mail titularului domeniului."
 
 #: src/library/Registrar/Adapter/Email.php
 msgid "The registrar is unable to :action:"
-msgstr "Registratorul nu poate efectua această acțiune: :action:"
+msgstr "Registrarul nu poate efectua această acțiune: :action:"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig
 msgid "The registrar of this domain does not support this action through its API."
-msgstr "Registratorul acestui domeniu nu acceptă această acțiune prin API-ul său."
+msgstr "Registrarul acestui domeniu nu acceptă această acțiune prin API-ul său."
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 #: src/themes/palisade/html/mod_servicedomain_manage.html.twig
 msgid "The registrar of this domain does not support this action. Please contact support."
-msgstr "Registratorul acestui domeniu nu acceptă această acțiune. Contactați asistența."
+msgstr "Registrarul acestui domeniu nu acceptă această acțiune. Contactați asistența."
 
 #: src/library/Registrar/Exception.php
 msgid "the registrar"
-msgstr "registratorul"
+msgstr "registrarul"
 
 # To translate (tools/locales.py starter).
 #: src/library/Registrar/Adapter/Namesilo.php
 #: src/library/Registrar/Adapter/Opensrs.php
 msgid "The registrar has emailed the transfer code to the domain's administrative contact."
-msgstr "Registratorul a trimis codul de transfer prin e-mail contactului administrativ al domeniului."
+msgstr "Registrarul a trimis codul de transfer prin e-mail contactului administrativ al domeniului."
 
 # To translate (tools/locales.py starter).
 #: src/library/Registrar/Adapter/Ovh.php
@@ -34143,7 +34143,7 @@ msgstr "Chitanță de plată: factura :number"
 # To translate (tools/locales.py starter).
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_order_form.html.twig
 msgid "After the order, set these nameservers at your domain registrar."
-msgstr "După plasarea comenzii, setați aceste nameservere la registratorul domeniului dumneavoastră."
+msgstr "După plasarea comenzii, setați aceste nameservere la registrarul domeniului dumneavoastră."
 
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
 msgid "An SPF policy that starts with v=spf1."
@@ -34533,7 +34533,7 @@ msgstr "Înregistrează și gestionează domenii prin contul dvs. Subreg.CZ, fol
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 #: …
 msgid "The registrar has emailed the transfer code to the domain contact."
-msgstr "Registratorul a trimis codul de transfer prin e-mail contactului domeniului."
+msgstr "Registrarul a trimis codul de transfer prin e-mail contactului domeniului."
 
 # To translate (tools/locales.py starter).
 #: src/library/Registrar/Adapter/Subreg.php
@@ -34582,12 +34582,12 @@ msgstr "Fișierul certificatului de client"
 
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 9 February 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
-msgstr "Gestionează domeniile .uk de pe eticheta dvs. Nominet prin serviciul EPP al Nominet. În Nominet Online Services, activați EPP pentru etichetă, setați parola EPP (cel puțin 14 caractere) și permiteți accesul de la adresa IP a acestui server. Modul de test folosește serverul OT&E al Nominet cu datele mediului de testare EPP (Online Services > Tag Settings > EPP Testbed). Pentru transferurile primite până la 9 februarie 2027, registratorul actual mută domeniul pe eticheta dvs. De la acea dată se folosește noua platformă .uk a Nominet. Transferul necesită codul de transfer al domeniului și prelungește înregistrarea cu un an."
+msgstr "Gestionează domeniile .uk de pe eticheta dvs. Nominet prin serviciul EPP al Nominet. În Nominet Online Services, activați EPP pentru etichetă, setați parola EPP (cel puțin 14 caractere) și permiteți accesul de la adresa IP a acestui server. Modul de test folosește serverul OT&E al Nominet cu datele mediului de testare EPP (Online Services > Tag Settings > EPP Testbed). Pentru transferurile primite până la 9 februarie 2027, registrarul actual mută domeniul pe eticheta dvs. De la acea dată se folosește noua platformă .uk a Nominet. Transferul necesită codul de transfer al domeniului și prelungește înregistrarea cu un an."
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig
 #: src/themes/palisade/html/mod_servicedomain_manage.html.twig
 msgid "Most domain names (except a few top-level domains like .EU) have a Domain Secret Key/Authorization Code (EPP Code) associated with them. This code is typically required when transferring the domain to a new registrar."
-msgstr "Majoritatea numelor de domenii au o cheie secretă sau un cod de autorizare (cod EPP). Câteva domenii de nivel superior, precum .EU, fac excepție. Codul este de obicei necesar la transferul domeniului către un nou registrator."
+msgstr "Majoritatea numelor de domenii au o cheie secretă sau un cod de autorizare (cod EPP). Câteva domenii de nivel superior, precum .EU, fac excepție. Codul este de obicei necesar la transferul domeniului către un nou registrar."
 
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Only if you uploaded a client certificate to Nominet instead of allowing this server's IP address: the full path on this server of a PEM file with the certificate and its private key."
@@ -34838,7 +34838,7 @@ msgstr "Cotele de impozitare au fost preluate din produsele și facturile HostFa
 
 #: src/modules/Clientfence/Hostfact/Snapshot.php
 msgid "HostFact registrar #:id"
-msgstr "Registrator HostFact nr. :id"
+msgstr "Registrar HostFact nr. :id"
 
 #: src/modules/Clientfence/Hostfact/Api.php
 msgid "HostFact returned no :controller record for #:id."
@@ -34998,7 +34998,7 @@ msgstr "1 marcă"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "AI reply drafts"
-msgstr "Schițe de răspuns generate cu IA"
+msgstr "Ciorne de răspuns generate cu IA"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Allowance"
@@ -35178,7 +35178,7 @@ msgstr "În proprietate"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing and AI reply drafts."
-msgstr "Module plătite pentru ClientFence: VPS la furnizori de servicii cloud și pe Proxmox, Multi-Brand, facturare pe consum și schițe de răspuns generate cu IA."
+msgstr "Module plătite pentru ClientFence: VPS la furnizori de servicii cloud și pe Proxmox, Multi-Brand, facturare pe consum și ciorne de răspuns generate cu IA."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Plan"
@@ -35355,11 +35355,11 @@ msgstr "Veți primi acest e-mail o dată pe zi cât timp problema persistă și 
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "%count% additional brands"
-msgstr "%count% mărci suplimentare"
+msgstr "Branduri suplimentare: %count%"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "1 additional brand"
-msgstr "1 marcă suplimentară"
+msgstr "1 brand suplimentar"
 
 # To translate (tools/locales.py starter).
 #: src/modules/System/templates/admin/mod_system_index.html.twig
@@ -35391,7 +35391,7 @@ msgstr "Nameserver 5"
 # To translate (tools/locales.py starter).
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Manages .uk domains on your Nominet tag through Nominet's EPP service. In Nominet Online Services, turn on EPP for the tag, set its EPP password (at least 14 characters) and allow this server's IP address. Test mode uses Nominet's OT&E server with the EPP testbed details (Online Services > Tag Settings > EPP Testbed). Transfers in: until 11 May 2027 the current registrar moves the domain to your tag; from then on Nominet's new .uk platform is used and a transfer needs the domain's transfer code and adds one year."
-msgstr "Gestionează domeniile .uk de pe eticheta dvs. Nominet prin serviciul EPP al Nominet. În Nominet Online Services, activați EPP pentru etichetă, setați parola EPP (cel puțin 14 caractere) și permiteți accesul de la adresa IP a acestui server. Modul de test folosește serverul OT&E al Nominet cu datele mediului de testare EPP (Online Services > Tag Settings > EPP Testbed). Pentru transferurile primite până la 11 mai 2027, registratorul actual mută domeniul pe eticheta dvs. De la acea dată se folosește noua platformă .uk a Nominet. Transferul necesită codul de transfer al domeniului și prelungește înregistrarea cu un an."
+msgstr "Gestionează domeniile .uk de pe eticheta dvs. Nominet prin serviciul EPP al Nominet. În Nominet Online Services, activați EPP pentru etichetă, setați parola EPP (cel puțin 14 caractere) și permiteți accesul de la adresa IP a acestui server. Modul de test folosește serverul OT&E al Nominet cu datele mediului de testare EPP (Online Services > Tag Settings > EPP Testbed). Pentru transferurile primite până la 11 mai 2027, registrarul actual mută domeniul pe eticheta dvs. De la acea dată se folosește noua platformă .uk a Nominet. Transferul necesită codul de transfer al domeniului și prelungește înregistrarea cu un an."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
@@ -35513,7 +35513,7 @@ msgstr "Găzduire doar pentru e-mail"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
-msgstr "Module plătite pentru ClientFence: VPS la furnizori de servicii cloud și pe Proxmox, Multi-Brand, facturare pe consum, schițe de răspuns generate cu IA și găzduire doar pentru e-mail."
+msgstr "Module plătite pentru ClientFence: VPS la furnizori de servicii cloud și pe Proxmox, Multi-Brand, facturare pe consum, ciorne de răspuns generate cu IA și găzduire doar pentru e-mail."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -35617,7 +35617,7 @@ msgstr "Editor în masă pentru domenii"
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Change many domain extensions and domains at once: registrar, prices and order settings of extensions; nameservers, lock and privacy of domains."
-msgstr "Modificați mai multe extensii și domenii simultan: registratorul, prețurile și setările de comandă pentru extensii, respectiv nameserverele, blocarea și confidențialitatea pentru domenii."
+msgstr "Modificați mai multe extensii și domenii simultan: registrarul, prețurile și setările de comandă pentru extensii, respectiv nameserverele, blocarea și confidențialitatea pentru domenii."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Change the nameservers, lock or privacy of many client domains in one step."
@@ -35677,7 +35677,7 @@ msgstr "Setați mementouri pentru dumneavoastră sau pentru echipă și primiți
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Set the registrar, prices and order settings of many domain extensions at once."
-msgstr "Stabiliți registratorul, prețurile și setările de comandă pentru mai multe extensii de domeniu simultan."
+msgstr "Stabiliți registrarul, prețurile și setările de comandă pentru mai multe extensii de domeniu simultan."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Staff see their own and their group’s tasks; Super Administrators see them all."
@@ -35934,7 +35934,7 @@ msgstr "Contul dumneavoastră este configurat și gata de utilizare."
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/Service.php
 msgid "This domain has no registrar. Choose one in the Registrar field of the domain first."
-msgstr "Acest domeniu nu are un registrator. Selectați mai întâi unul în câmpul „Registrator” al domeniului."
+msgstr "Acest domeniu nu are un registrar. Selectați mai întâi unul în câmpul „Registrar” al domeniului."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Clientfence/Backups.php
@@ -36143,11 +36143,11 @@ msgstr "Pe %date% vom încasa suma prin metoda de plată %method%. Nu este nevoi
 # To translate (tools/locales.py starter).
 #: src/themes/admin_default/html_custom/layout_default.html.twig src/themes/palisade/html/layout_default.html.twig
 msgid "Discard"
-msgstr "Renunțați"
+msgstr "Renunță"
 
 #: src/themes/admin_default/html_custom/layout_default.html.twig src/themes/palisade/html/layout_default.html.twig
 msgid "Draft restored."
-msgstr "Schița a fost restaurată."
+msgstr "Ciorna a fost restaurată."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
@@ -36247,7 +36247,7 @@ msgstr "Un link „Retrageți-vă din contract aici” pe fiecare pagină din po
 
 #: src/themes/palisade/html/mod_support_withdrawal.html.twig
 msgid "Confirm withdrawal"
-msgstr "Confirmați retragerea"
+msgstr "Confirmă retragerea"
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "Contract Withdrawal"
@@ -36397,7 +36397,7 @@ msgid "Domain Privacy Settings"
 msgstr "Setări de confidențialitate domeniu"
 
 msgid "Draft"
-msgstr "Schiță"
+msgstr "Ciornă"
 
 msgid "Due Date"
 msgstr "Data scadenței"
@@ -36719,7 +36719,7 @@ msgstr "Oprit: vizitatorii și clienții nu o pot alege. Gateway-urile de plată
 
 #: src/modules/Currency/templates/admin/mod_currency_manage.html.twig
 msgid "Offer in the store and client area"
-msgstr "Oferă în magazin și în portalul clienți"
+msgstr "Oferă în magazin și în portalul clienților"
 
 #: src/modules/Product/templates/admin/mod_product_category.html.twig
 msgid "Opens on"
@@ -36743,7 +36743,7 @@ msgstr "Ciclul de facturare afișat primul când se deschide această categorie.
 
 #: src/modules/Currency/Service.php
 msgid "The default currency is always offered in the store and client area."
-msgstr "Moneda implicită este oferită întotdeauna în magazin și în portalul clienți."
+msgstr "Moneda implicită este oferită întotdeauna în magazin și în portalul clienților."
 
 #: src/modules/Product/Service.php
 msgid "The store order is a whole number."
@@ -36821,7 +36821,7 @@ msgstr "Necesară pentru modulul „Facturare pe consum”."
 
 #: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
 msgid "No renewal invoice is issued for this domain. Renew it at the registrar if it should be kept."
-msgstr "Pentru acest domeniu nu se emite o factură de reînnoire. Reînnoiți-l la registrator dacă trebuie păstrat."
+msgstr "Pentru acest domeniu nu se emite o factură de reînnoire. Reînnoiți-l la registrar dacă trebuie păstrat."
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "Only signed-in clients can read it"
@@ -36837,7 +36837,7 @@ msgstr "Autentificați-vă pentru a citi baza de cunoștințe."
 
 #: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
 msgid "The client gets a renewal invoice of %amount%. Once it is paid, check that the domain was renewed at the registrar."
-msgstr "Clientul primește o factură de reînnoire de %amount%. După ce este plătită, verificați dacă domeniul a fost reînnoit la registrator."
+msgstr "Clientul primește o factură de reînnoire de %amount%. După ce este plătită, verificați dacă domeniul a fost reînnoit la registrar."
 
 #: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
 msgid "These domains expire soon or have expired. Make sure each one is renewed in time, or let it go if it should not be kept."
@@ -36943,15 +36943,15 @@ msgstr "Când metoda principală este refuzată, celelalte metode salvate ale cl
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary method pays your invoices when they are due. If a charge is refused, we email you a link to pay the invoice. Set as primary applies to your whole account."
-msgstr "Metoda dumneavoastră principală vă plătește facturile la scadență. Dacă o debitare este refuzată, vă trimitem pe e-mail un link pentru a plăti factura. „Setează ca principală” se aplică întregului dumneavoastră cont."
+msgstr "Metoda principală de plată este folosită pentru plata facturilor la scadență. Dacă o debitare este refuzată, vă trimitem pe e-mail un link pentru plata facturii. „Setează ca principală” se aplică întregului dumneavoastră cont."
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary method pays your invoices when they are due. If a charge is refused, your other saved methods are tried. Set as primary applies to your whole account."
-msgstr "Metoda dumneavoastră principală vă plătește facturile la scadență. Dacă o debitare este refuzată, sunt încercate celelalte metode salvate ale dumneavoastră. „Setează ca principală” se aplică întregului dumneavoastră cont."
+msgstr "Metoda principală de plată este folosită pentru plata facturilor la scadență. Dacă o debitare este refuzată, se încearcă celelalte metode de plată salvate. „Setează ca principală” se aplică întregului dumneavoastră cont."
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Your primary payment method pays your invoices when they are due. You can also save one when you pay an invoice."
-msgstr "Metoda dumneavoastră principală de plată vă plătește facturile la scadență. Puteți salva una și când plătiți o factură."
+msgstr "Metoda principală de plată este folosită pentru plata facturilor la scadență. Puteți salva o metodă de plată și atunci când plătiți o factură."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
@@ -36982,7 +36982,7 @@ msgstr "Alegeți fusul orar"
 
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
 msgid "Dates and times are saved and shown in this zone; staff and clients can choose their own in their profile. Times already saved keep their clock time."
-msgstr "Datele și orele sunt salvate și afișate în acest fus; echipa și clienții își pot alege propriul fus în profil. Orele deja salvate își păstrează ora de pe ceas."
+msgstr "Datele și orele sunt salvate și afișate în acest fus orar; membrii echipei și clienții își pot alege propriul fus orar din profil. Orele deja salvate rămân neschimbate."
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "Used for dates, the dashboard day and scheduled times."
@@ -37021,7 +37021,7 @@ msgstr "Acest tarif se aplică facturilor viitoare. Factura neachitată își p�
 # To translate (tools/locales.py starter).
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "0 sets the due date to the registrar expiry date. A sync can move the billing date earlier or later. Orders with unpaid invoices or active gateway subscriptions are skipped."
-msgstr "Valoarea 0 setează data scadentă la data de expirare de la registrar. O sincronizare poate muta data scadentă mai devreme sau mai târziu. Comenzile cu facturi neachitate sau cu abonamente active la gateway-ul de plată sunt omise."
+msgstr "Valoarea 0 setează data scadenței la data de expirare de la registrar. O sincronizare poate muta data de facturare mai devreme sau mai târziu. Comenzile cu facturi neachitate sau cu abonamente active la gateway-ul de plată sunt omise."
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "All switches are off by default. Scheduled checks need the cron job."
@@ -37293,7 +37293,7 @@ msgstr "Extensii populare:"
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_order_form.html.twig
 msgid "Search one name across the extensions you choose."
-msgstr "Căutați un nume cu toate extensiile pe care le alegeți."
+msgstr "Căutați același nume în toate extensiile alese."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Product/templates/admin/mod_product_manage.html.twig
@@ -37389,3 +37389,165 @@ msgstr "Butonul „Rambursează” anulează în continuare comisionul de afilia
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
 msgstr "În setările facturilor, opțiunea „Logica rambursărilor” este setată la „Manual”, așa că ClientFence nu înregistrează nicio rambursare și nu returnează banii. Returnați dvs. banii. Pentru a înregistra rambursările aici, alegeți „Notă de credit” sau „Factură negativă”."
+
+msgid "Amount"
+msgstr "Sumă"
+
+msgid "Order not found"
+msgstr "Comanda nu a fost găsită"
+
+msgid "Registrar"
+msgstr "Registrar"
+
+msgid "Registrars"
+msgstr "Registrari"
+
+msgid "Failed to :action: with the :type: registrar, check the error logs for further details"
+msgstr "Nu s-a reușit :action: cu registrarul :type:, verificați jurnalele de erori pentru detalii suplimentare"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/Users.php
+msgid "Change the account details"
+msgstr "Modificarea datelor contului"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. The account owner and users with full access or the permission \"Restore hosting backups\" can restore. Other users only see the backups."
+msgstr "Doar pentru Enhance. Titularul contului și utilizatorii cu acces complet sau cu permisiunea „Restaurarea copiilor de rezervă ale găzduirii” pot restaura copiile de rezervă. Ceilalți utilizatori le pot doar vizualiza."
+
+#: src/modules/Client/Users.php
+msgid "Manage domain settings"
+msgstr "Gestionarea setărilor domeniilor"
+
+#: src/modules/Client/Users.php
+msgid "Manage services (passwords, email accounts)"
+msgstr "Gestionarea serviciilor (parole, conturi de e-mail)"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced."
+msgstr "Nu se pot adăuga suplimente la acest serviciu. În fila „Suplimente”, %link%asociați suplimente cu produsul serviciului%link_end%, activați-le și stabiliți-le prețurile."
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Pending validation"
+msgstr "În așteptarea validării"
+
+#: src/modules/Client/Users.php
+msgid "Place new orders"
+msgstr "Plasarea de comenzi noi"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Processing"
+msgstr "În curs de procesare"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Renewal Failed"
+msgstr "Reînnoire eșuată"
+
+#: src/modules/Client/Users.php
+msgid "Restore hosting backups"
+msgstr "Restaurarea copiilor de rezervă ale găzduirii"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Setup Failed"
+msgstr "Configurare eșuată"
+
+#: src/modules/Client/Users.php
+msgid "Sign in to control panels and webmail"
+msgstr "Autentificarea în panourile de control și în webmail"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription cancel"
+msgstr "Anularea abonamentului"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription create"
+msgstr "Crearea abonamentului"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Succeeded"
+msgstr "Reușit"
+
+#: src/modules/Client/Users.php
+msgid "View and accept quotes"
+msgstr "Vizualizarea și acceptarea ofertelor"
+
+#: src/modules/Client/Users.php
+msgid "View and manage contacts"
+msgstr "Vizualizarea și gestionarea contactelor"
+
+#: src/modules/Client/Users.php
+msgid "View and open support tickets"
+msgstr "Vizualizarea și deschiderea tichetelor de suport"
+
+#: src/modules/Client/Users.php
+msgid "View and pay invoices"
+msgstr "Vizualizarea și plata facturilor"
+
+#: src/modules/Client/Users.php
+msgid "View emails sent to the account"
+msgstr "Vizualizarea e-mailurilor trimise către cont"
+
+#: src/modules/Client/Users.php
+msgid "View services"
+msgstr "Vizualizarea serviciilor"
+
+#: src/modules/Client/Users.php
+msgid "View the affiliate account"
+msgstr "Vizualizarea contului de afiliat"
+
+msgid "Custom_"
+msgstr "Personalizat_"
+
+msgid "Domain Secret"
+msgstr "Cod secret al domeniului"
+
+msgid "Hourly"
+msgstr "În fiecare oră"
+
+msgid "IPN"
+msgstr "IPN"
+
+msgid "Last Name"
+msgstr "Nume"
+
+msgid "Letter"
+msgstr "Letter"
+
+msgid "Lock"
+msgstr "Blochează"
+
+msgid "Non-binary"
+msgstr "Nebinar"
+
+msgid "Process"
+msgstr "Procesează"
+
+msgid "Product Promotions"
+msgstr "Promoții produse"
+
+msgid "Recurrent"
+msgstr "Recurent"
+
+msgid "Request"
+msgstr "Solicită"
+
+msgid "Unlock"
+msgstr "Deblochează"
+
+msgid "Validate IPN"
+msgstr "Validează IPN"
+
+msgid "Year"
+msgstr "An"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Access to other accounts"
+msgstr "Acces la alte conturi"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Invitation pending"
+msgstr "Invitație în așteptare"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Other client accounts this client can sign in to."
+msgstr "Alte conturi de client în care acest client se poate autentifica."

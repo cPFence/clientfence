@@ -26118,7 +26118,7 @@ msgstr "فقط اطلاع‌رسانی"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Once a day. Follows the TLDs you imported from this registrar; TLDs marked Keep my price are skipped. Apply holds a change of more than 50% for you."
-msgstr "روزی یک بار. پسوندهایی را که از این ثبت کننده درون‌ریزی کرده‌اید دنبال می‌کند؛ پسوندهای علامت‌خورده با «نگه داشتن قیمت من» رد می‌شوند. «انجام» تغییر بیش از 50% را برای شما نگه می‌دارد."
+msgstr "روزی یک بار. پسوندهایی را که از این ثبت کننده درون‌ریزی کرده‌اید دنبال می‌کند؛ پسوندهای علامت‌خورده با «نگه داشتن قیمت من» رد می‌شوند. «اعمال» تغییر بیش از 50% را برای شما نگه می‌دارد."
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Open the price list"
@@ -37015,3 +37015,195 @@ msgstr "دکمهٔ «برگشت زدن» همچنان پورسانت همکار 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
 msgstr "در تنظیمات فاکتور، «منطق بازپرداخت‌ها» روی «دستی» تنظیم شده است. بنابراین ClientFence نه بازپرداختی ثبت می‌کند و نه پولی پس می‌فرستد. خودتان پول را پس بفرستید. برای ثبت بازپرداخت در اینجا، «یادداشت اعتبار» یا «فاکتور منفی» را انتخاب کنید."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/Users.php
+msgid "Change the account details"
+msgstr "تغییر مشخصات حساب"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. The account owner and users with full access or the permission \"Restore hosting backups\" can restore. Other users only see the backups."
+msgstr "فقط برای Enhance. مالک حساب و کاربرانی که دسترسی کامل یا مجوز «بازیابی پشتیبان‌های هاستینگ» دارند می‌توانند پشتیبان‌ها را بازیابی کنند. سایر کاربران فقط می‌توانند پشتیبان‌ها را ببینند."
+
+#: src/modules/Client/Users.php
+msgid "Manage domain settings"
+msgstr "مدیریت تنظیمات دامنه‌ها"
+
+#: src/modules/Client/Users.php
+msgid "Manage services (passwords, email accounts)"
+msgstr "مدیریت سرویس‌ها (گذرواژه‌ها، حساب‌های ایمیل)"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced."
+msgstr "هیچ افزونه‌ای نمی‌توان به این سرویس اضافه کرد. در زبانه «افزونه ها» %link%افزونه‌ها را به محصول این سرویس اختصاص دهید%link_end%، آن‌ها را فعال کنید و قیمتشان را تعیین کنید."
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Pending validation"
+msgstr "در انتظار اعتبارسنجی"
+
+#: src/modules/Client/Users.php
+msgid "Place new orders"
+msgstr "ثبت سفارش‌های جدید"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Processing"
+msgstr "در حال پردازش"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Renewal Failed"
+msgstr "تمدید ناموفق"
+
+#: src/modules/Client/Users.php
+msgid "Restore hosting backups"
+msgstr "بازیابی پشتیبان‌های هاستینگ"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Setup Failed"
+msgstr "راه‌اندازی ناموفق"
+
+#: src/modules/Client/Users.php
+msgid "Sign in to control panels and webmail"
+msgstr "ورود به پنل‌های کنترل و وب‌میل"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription cancel"
+msgstr "لغو اشتراک"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription create"
+msgstr "ایجاد اشتراک"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Succeeded"
+msgstr "موفق"
+
+#: src/modules/Client/Users.php
+msgid "View and accept quotes"
+msgstr "مشاهده و پذیرش پیش‌فاکتورها"
+
+#: src/modules/Client/Users.php
+msgid "View and manage contacts"
+msgstr "مشاهده و مدیریت مخاطبان"
+
+#: src/modules/Client/Users.php
+msgid "View and open support tickets"
+msgstr "مشاهده و ایجاد تیکت‌های پشتیبانی"
+
+#: src/modules/Client/Users.php
+msgid "View and pay invoices"
+msgstr "مشاهده و پرداخت فاکتورها"
+
+#: src/modules/Client/Users.php
+msgid "View emails sent to the account"
+msgstr "مشاهده ایمیل‌های ارسال‌شده به حساب"
+
+#: src/modules/Client/Users.php
+msgid "View services"
+msgstr "مشاهده سرویس‌ها"
+
+#: src/modules/Client/Users.php
+msgid "View the affiliate account"
+msgstr "مشاهده حساب همکار"
+
+msgid "Allow register:"
+msgstr "اجازهٔ ثبت:"
+
+msgid "Allow transfer:"
+msgstr "اجازهٔ انتقال:"
+
+msgid "Append text"
+msgstr "متن پس از فیلد"
+
+msgid "Apply"
+msgstr "اعمال"
+
+msgid "Bank Account"
+msgstr "حساب بانکی"
+
+msgid "Canned Response"
+msgstr "پاسخ آماده"
+
+msgid "Checkout"
+msgstr "تکمیل سفارش"
+
+msgid "Custom Pages"
+msgstr "صفحه‌های سفارشی"
+
+msgid "Disable"
+msgstr "غیرفعال کردن"
+
+msgid "Enable"
+msgstr "فعال کردن"
+
+msgid "Export Clients"
+msgstr "خروجی مشتریان"
+
+msgid "Last ping"
+msgstr "آخرین پینگ"
+
+msgid "Letter"
+msgstr "Letter"
+
+msgid "Manage Categories"
+msgstr "مدیریت دسته‌بندی‌ها"
+
+msgid "New Promotion"
+msgstr "فروش ویژه جدید"
+
+msgid "Non-binary"
+msgstr "غیردودویی"
+
+msgid "Other/Unknown"
+msgstr "سایر/نامشخص"
+
+msgid "Prepend text"
+msgstr "متن پیش از فیلد"
+
+msgid "Product Configuration"
+msgstr "پیکربندی محصول"
+
+msgid "Product Links"
+msgstr "پیوندهای محصول"
+
+msgid "Recurring"
+msgstr "دوره‌ای"
+
+msgid "Register"
+msgstr "ثبت‌نام"
+
+msgid "SMTP Password"
+msgstr "رمز عبور SMTP"
+
+msgid "SMTP Username"
+msgstr "نام کاربری SMTP"
+
+msgid "SendMail"
+msgstr "SendMail"
+
+msgid "Valid Domains"
+msgstr "دامنه‌های معتبر"
+
+msgid "Valid IPs"
+msgstr "آدرس‌های IP معتبر"
+
+msgid "Validate Hostname"
+msgstr "اعتبارسنجی نام میزبان"
+
+msgid "Zip"
+msgstr "کد پستی"
+
+msgid "views"
+msgstr "بازدیدها"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Access to other accounts"
+msgstr "دسترسی به حساب‌های دیگر"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Invitation pending"
+msgstr "دعوت‌نامه در انتظار پذیرش"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Other client accounts this client can sign in to."
+msgstr "حساب‌های دیگر مشتریان که این مشتری می‌تواند به آن‌ها وارد شود."

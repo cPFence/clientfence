@@ -494,14 +494,15 @@ class ServiceTransaction implements InjectionAwareInterface
 
     public function getStatusPairs(): array
     {
+        // ClientFence core patch: translated labels, as in the other status lists.
         return [
-            \Model_Transaction::STATUS_RECEIVED => 'Received',
-            \Model_Transaction::STATUS_APPROVED => 'Approved',
-            \Model_Transaction::STATUS_PROCESSING => 'Processing',
-            \Model_Transaction::STATUS_PROCESSED => 'Processed',
-            \Model_Transaction::STATUS_ERROR => 'Error',
+            \Model_Transaction::STATUS_RECEIVED => __trans('Received'),
+            \Model_Transaction::STATUS_APPROVED => __trans('Approved'),
+            \Model_Transaction::STATUS_PROCESSING => __trans('Processing'),
+            \Model_Transaction::STATUS_PROCESSED => __trans('Processed'),
+            \Model_Transaction::STATUS_ERROR => __trans('Error'),
             // ClientFence core patch (CF-144): staff payments undone with Reverse payment.
-            \Model_Transaction::STATUS_REVERSED => 'Reversed',
+            \Model_Transaction::STATUS_REVERSED => __trans('Reversed'),
         ];
     }
 
@@ -520,22 +521,22 @@ class ServiceTransaction implements InjectionAwareInterface
     public function getGatewayStatuses(): array
     {
         return [
-            \Payment_Transaction::STATUS_SUCCEEDED => 'Succeeded',
-            \Payment_Transaction::STATUS_COMPLETE => 'Complete',
-            \Payment_Transaction::STATUS_PENDING => 'Pending validation',
-            \Payment_Transaction::STATUS_FAILED => 'Failed',
-            \Payment_Transaction::STATUS_UNKNOWN => 'Unknown',
+            \Payment_Transaction::STATUS_SUCCEEDED => __trans('Succeeded'),
+            \Payment_Transaction::STATUS_COMPLETE => __trans('Complete'),
+            \Payment_Transaction::STATUS_PENDING => __trans('Pending validation'),
+            \Payment_Transaction::STATUS_FAILED => __trans('Failed'),
+            \Payment_Transaction::STATUS_UNKNOWN => __trans('Unknown'),
         ];
     }
 
     public function getTypes(): array
     {
         return [
-            \Payment_Transaction::TXTYPE_PAYMENT => 'Payment',
-            \Payment_Transaction::TXTYPE_REFUND => 'Refund',
-            \Payment_Transaction::TXTYPE_SUBSCR_CREATE => 'Subscription create',
-            \Payment_Transaction::TXTYPE_SUBSCR_CANCEL => 'Subscription cancel',
-            \Payment_Transaction::TXTYPE_UNKNOWN => 'Unknown',
+            \Payment_Transaction::TXTYPE_PAYMENT => __trans('Payment'),
+            \Payment_Transaction::TXTYPE_REFUND => __trans('Refund'),
+            \Payment_Transaction::TXTYPE_SUBSCR_CREATE => __trans('Subscription create'),
+            \Payment_Transaction::TXTYPE_SUBSCR_CANCEL => __trans('Subscription cancel'),
+            \Payment_Transaction::TXTYPE_UNKNOWN => __trans('Unknown'),
         ];
     }
 

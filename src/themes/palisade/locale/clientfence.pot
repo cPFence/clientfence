@@ -1962,11 +1962,15 @@ msgstr ""
 msgid "Access lists saved."
 msgstr ""
 
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Access to other accounts"
+msgstr ""
+
 #: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
 msgid "Access type"
 msgstr ""
 
-#: src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_invoice_invoice.html.twig …
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig src/themes/palisade/html/mod_cart_index.html.twig …
 msgid "Account"
 msgstr ""
 
@@ -4238,7 +4242,7 @@ msgstr ""
 msgid "Approve this IP change?"
 msgstr ""
 
-#: src/modules/Client/templates/admin/widgets/mod_client_id_documents_pane.html.twig src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig …
+#: src/modules/Client/templates/admin/widgets/mod_client_id_documents_pane.html.twig src/modules/Invoice/ServiceTransaction.php src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Approved"
 msgstr ""
 
@@ -5836,6 +5840,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_order_manage.html.twig
 msgid "Change plan or billing cycle"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "Change the account details"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Opensrs.php
@@ -7646,7 +7654,7 @@ msgstr ""
 msgid "Company, charity or school number (UK companies, charities and schools)"
 msgstr ""
 
-#: src/themes/admin_default/html/macro_functions.html.twig
+#: src/modules/Invoice/ServiceTransaction.php src/themes/admin_default/html/macro_functions.html.twig
 msgid "Complete"
 msgstr ""
 
@@ -11219,7 +11227,7 @@ msgid "Enhance logins are email addresses and cannot be renamed here."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
-msgid "Enhance only. The account owner can restore, sub-users only see the backups."
+msgid "Enhance only. The account owner and users with full access or the permission \"Restore hosting backups\" can restore. Other users only see the backups."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig src/modules/Support/templates/admin/modal/mod_support_new_helpdesk.html.twig
@@ -11834,7 +11842,7 @@ msgstr ""
 msgid "Erases the personal data"
 msgstr ""
 
-#: src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/Embed/templates/client/mod_embed_domainchecker.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig …
+#: src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/Embed/templates/client/mod_embed_domainchecker.html.twig src/modules/Invoice/ServiceTransaction.php …
 msgid "Error"
 msgstr ""
 
@@ -12286,7 +12294,7 @@ msgstr ""
 msgid "Fail: HTTPS is not enforced."
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig src/modules/Security/templates/admin/mod_security_index.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Invoice/ServiceTransaction.php src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig …
 msgid "Failed"
 msgstr ""
 
@@ -15358,6 +15366,10 @@ msgstr ""
 msgid "Invitation not found."
 msgstr ""
 
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Invitation pending"
+msgstr ""
+
 #: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig src/modules/Client/templates/client/mod_client_users_page.html.twig
 msgid "Invite user"
 msgstr ""
@@ -17254,6 +17266,10 @@ msgstr ""
 msgid "Manage domain"
 msgstr ""
 
+#: src/modules/Client/Users.php
+msgid "Manage domain settings"
+msgstr ""
+
 #: src/modules/Servicedomain/Service.php
 msgid "Manage domains"
 msgstr ""
@@ -17368,6 +17384,10 @@ msgstr ""
 
 #: src/modules/Order/templates/email/mod_order_cancel_request.html.twig src/modules/Order/templates/email/mod_order_ip_request.html.twig src/modules/Serviceapikey/templates/email/mod_serviceapikey_activated.html.twig …
 msgid "Manage service"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "Manage services (passwords, email accounts)"
 msgstr ""
 
 #: src/modules/Extension/Service.php src/modules/Staff/Service.php
@@ -19042,6 +19062,10 @@ msgstr ""
 msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced for this billing cycle."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_affiliates_list.html.twig
 msgid "No affiliates yet. Clients join on the Affiliates page of the client area, or staff activate them on the client's Affiliate tab."
 msgstr ""
@@ -20578,10 +20602,6 @@ msgstr ""
 msgid "Only the account owner can change the account email."
 msgstr ""
 
-#: src/modules/Servicehosting/Api/Client.php
-msgid "Only the account owner can restore backups."
-msgstr ""
-
 #: src/modules/Invoice/Api/Client.php src/modules/Invoice/Controller/Client.php
 msgid "Only the account owner can save a payment method."
 msgstr ""
@@ -20630,7 +20650,7 @@ msgstr ""
 msgid "Oops... You just found an error page"
 msgstr ""
 
-#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig …
+#: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Index/templates/client/mod_index_dashboard.html.twig …
 msgid "Open"
 msgstr ""
 
@@ -21232,6 +21252,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Nominet.php
 msgid "Other UK organisation (such as a club or association)"
+msgstr ""
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Other client accounts this client can sign in to."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -22270,7 +22294,7 @@ msgstr ""
 msgid "PayU takes payments in Indian rupees (INR) only."
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig src/modules/Invoice/templates/client/mod_invoice_banklink.html.twig
+#: src/modules/Invoice/ServiceTransaction.php src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig src/modules/Invoice/templates/client/mod_invoice_banklink.html.twig
 msgid "Payment"
 msgstr ""
 
@@ -22602,7 +22626,7 @@ msgstr ""
 msgid "Pending Request"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig …
+#: src/modules/Order/Api/Admin.php src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/client/mod_order_list.html.twig …
 msgid "Pending Setup"
 msgstr ""
 
@@ -22616,6 +22640,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Synergywholesale.php
 msgid "Pending trademark owner"
+msgstr ""
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Pending validation"
 msgstr ""
 
 #: src/modules/Client/templates/admin/widgets/mod_client_contacts_pane.html.twig
@@ -22772,6 +22800,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig
 msgid "Place a registrar adapter on the server, then install it here before using it for TLD configuration."
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "Place new orders"
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
@@ -23446,7 +23478,7 @@ msgstr ""
 msgid "Process Again"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig src/modules/Support/templates/admin/mod_support_tickets_bulk.html.twig …
+#: src/modules/Invoice/ServiceTransaction.php src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Invoice/templates/admin/mod_invoice_transactions.html.twig …
 msgid "Processed"
 msgstr ""
 
@@ -23456,6 +23488,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Processed by staff"
+msgstr ""
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Processing"
 msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_banklink.html.twig
@@ -24246,7 +24282,7 @@ msgstr ""
 msgid "Receipt received."
 msgstr ""
 
-#: src/themes/admin_default/html/macro_functions.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
+#: src/modules/Invoice/ServiceTransaction.php src/themes/admin_default/html/macro_functions.html.twig src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Received"
 msgstr ""
 
@@ -24490,7 +24526,7 @@ msgstr ""
 msgid "Referred orders"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
+#: src/modules/Invoice/ServiceTransaction.php src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Refund"
 msgstr ""
 
@@ -25082,6 +25118,10 @@ msgstr ""
 msgid "Renewal Day"
 msgstr ""
 
+#: src/modules/Order/Api/Admin.php
+msgid "Renewal Failed"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Renewal Logic"
 msgstr ""
@@ -25526,6 +25566,10 @@ msgstr ""
 msgid "Restore default for :image"
 msgstr ""
 
+#: src/modules/Client/Users.php
+msgid "Restore hosting backups"
+msgstr ""
+
 #: src/modules/System/templates/admin/mod_system_update_finalize.html.twig
 msgid "Restoring maintenance mode settings and reopening the installation."
 msgstr ""
@@ -25602,7 +25646,7 @@ msgstr ""
 msgid "Reverse this payment of :amount? It no longer counts as paid and its credit is taken back from the client. No money is sent anywhere."
 msgstr ""
 
-#: src/themes/admin_default/html/macro_functions.html.twig
+#: src/modules/Invoice/ServiceTransaction.php src/themes/admin_default/html/macro_functions.html.twig
 msgid "Reversed"
 msgstr ""
 
@@ -27394,6 +27438,10 @@ msgstr ""
 msgid "Setup"
 msgstr ""
 
+#: src/modules/Order/Api/Admin.php
+msgid "Setup Failed"
+msgstr ""
+
 #: src/modules/Invoice/Api/Client.php
 msgid "Setup ID was not passed"
 msgstr ""
@@ -27756,6 +27804,10 @@ msgstr ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "Sign in to continue"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "Sign in to control panels and webmail"
 msgstr ""
 
 #: src/themes/palisade/html/mod_page_login.html.twig src/themes/palisade/html/partials/guest_dashboard.html.twig
@@ -28570,6 +28622,14 @@ msgstr ""
 msgid "Subscription Settings"
 msgstr ""
 
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription cancel"
+msgstr ""
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription create"
+msgstr ""
+
 #: src/modules/Invoice/Api/Admin.php
 msgid "Subscription currency was not passed"
 msgstr ""
@@ -28592,6 +28652,10 @@ msgstr ""
 
 #: src/modules/Invoice/QuotePdf.php src/modules/Invoice/Reports.php src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig …
 msgid "Subtotal"
+msgstr ""
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Succeeded"
 msgstr ""
 
 #: src/modules/System/Service.php src/themes/admin_default/html/macro_functions.html.twig src/themes/admin_default/html_custom/partial_clientfence_toasts.html.twig …
@@ -35087,7 +35151,7 @@ msgstr ""
 msgid "Very good"
 msgstr ""
 
-#: src/modules/Email/templates/client/mod_email_index.html.twig src/modules/Invoice/templates/client/mod_invoice_index.html.twig src/modules/News/templates/admin/mod_news_index.html.twig …
+#: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Email/templates/client/mod_email_index.html.twig …
 msgid "View"
 msgstr ""
 
@@ -35155,8 +35219,24 @@ msgstr ""
 msgid "View and accept quote"
 msgstr ""
 
+#: src/modules/Client/Users.php
+msgid "View and accept quotes"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "View and manage contacts"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "View and open support tickets"
+msgstr ""
+
 #: src/modules/Invoice/templates/email/mod_invoice_created.html.twig
 msgid "View and pay invoice"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "View and pay invoices"
 msgstr ""
 
 #: src/modules/Support/templates/email/mod_support_ticket_staff_open.html.twig
@@ -35195,7 +35275,7 @@ msgstr ""
 msgid "View custom pages"
 msgstr ""
 
-#: src/modules/Order/templates/client/mod_order_list.html.twig
+#: src/modules/Client/Users.php src/modules/Order/templates/client/mod_order_list.html.twig
 msgid "View domains"
 msgstr ""
 
@@ -35209,6 +35289,10 @@ msgstr ""
 
 #: src/modules/Email/Service.php
 msgid "View email templates"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "View emails sent to the account"
 msgstr ""
 
 #: src/modules/Extension/Service.php
@@ -35267,6 +35351,10 @@ msgstr ""
 msgid "View security information"
 msgstr ""
 
+#: src/modules/Client/Users.php
+msgid "View services"
+msgstr ""
+
 #: src/modules/Staff/Service.php
 msgid "View staff details"
 msgstr ""
@@ -35277,6 +35365,10 @@ msgstr ""
 
 #: src/modules/Support/Service.php
 msgid "View support tickets"
+msgstr ""
+
+#: src/modules/Client/Users.php
+msgid "View the affiliate account"
 msgstr ""
 
 #: src/themes/palisade/html/mod_invoice_quote.html.twig src/themes/palisade/html/mod_invoice_thankyou.html.twig
@@ -36335,7 +36427,7 @@ msgstr ""
 msgid "You do not have permission to access the :mod: module"
 msgstr ""
 
-#: src/modules/Client/Users.php src/modules/Invoice/Api/Guest.php
+#: src/modules/Client/Users.php src/modules/Invoice/Api/Guest.php src/modules/Servicehosting/Api/Client.php
 msgid "You do not have permission to do this. Ask the account owner for access."
 msgstr ""
 

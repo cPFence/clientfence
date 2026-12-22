@@ -24648,7 +24648,7 @@ msgstr "Faqat xabar berish"
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Once a day. Follows the TLDs you imported from this registrar; TLDs marked Keep my price are skipped. Apply holds a change of more than 50% for you."
-msgstr "Kuniga bir marta. Bu registratordan import qilgan TLDlaringizni kuzatadi; “Narximni saqlash” belgilangan TLDlar o'tkazib yuboriladi. “Murojaat qiling” 50% dan oshiq o'zgarishni siz uchun ushlab turadi."
+msgstr "Kuniga bir marta. Bu registratordan import qilgan TLDlaringizni kuzatadi; “Narximni saqlash” belgilangan TLDlar o'tkazib yuboriladi. “Qo'llash” 50% dan oshiq o'zgarishni siz uchun ushlab turadi."
 
 #: src/modules/Staff/templates/email/mod_staff_tld_price_changes.html.twig
 msgid "Open the price list"
@@ -35540,3 +35540,195 @@ msgstr "«To'lovni qaytarish» tugmasi ushbu hisob-faktura bo‘yicha hamkor kom
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Refunds Logic is set to Manual in the invoice settings, so ClientFence records no refund and sends no money back. Send the money back yourself. To record refunds here, choose Credit Note or Negative Invoice."
 msgstr "Hisob-faktura sozlamalarida «Qaytarish mantig'i» uchun «Qo'lda» tanlangan. Shuning uchun ClientFence pul qaytarilganini qayd etmaydi va pulni qaytarib yubormaydi. Pulni o‘zingiz qaytarib yuboring. Qaytarishlarni shu yerda qayd etish uchun «Kredit-nota» yoki «Manfiy hisob-faktura»ni tanlang."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/Users.php
+msgid "Change the account details"
+msgstr "Hisob ma’lumotlarini o‘zgartirish"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
+msgid "Enhance only. The account owner and users with full access or the permission \"Restore hosting backups\" can restore. Other users only see the backups."
+msgstr "Faqat Enhance uchun. Hisob egasi, to‘liq kirish huquqiga yoki «Xosting zaxira nusxalarini tiklash» ruxsatiga ega foydalanuvchilar zaxira nusxalarini tiklashi mumkin. Boshqa foydalanuvchilar ularni faqat ko‘ra oladi."
+
+#: src/modules/Client/Users.php
+msgid "Manage domain settings"
+msgstr "Domen sozlamalarini boshqarish"
+
+#: src/modules/Client/Users.php
+msgid "Manage services (passwords, email accounts)"
+msgstr "Xizmatlarni boshqarish (parollar, elektron pochta hisoblari)"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "No add-ons can be added to this service. %link%Assign add-ons to its product%link_end% on its Addons tab, enabled and priced."
+msgstr "Bu xizmatga qo‘shimcha qo‘shib bo‘lmaydi. «Qo'shimchalar» varag‘ida %link%xizmat mahsulotiga qo‘shimchalarni biriktiring%link_end%, ularni faollashtiring va narxlarini belgilang."
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Pending validation"
+msgstr "Tekshiruv kutilmoqda"
+
+#: src/modules/Client/Users.php
+msgid "Place new orders"
+msgstr "Yangi buyurtmalar berish"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Processing"
+msgstr "Qayta ishlanmoqda"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Renewal Failed"
+msgstr "Muddatni uzaytirib bo‘lmadi"
+
+#: src/modules/Client/Users.php
+msgid "Restore hosting backups"
+msgstr "Xosting zaxira nusxalarini tiklash"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Setup Failed"
+msgstr "Sozlab bo‘lmadi"
+
+#: src/modules/Client/Users.php
+msgid "Sign in to control panels and webmail"
+msgstr "Boshqaruv panellari va veb-pochtaga kirish"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription cancel"
+msgstr "Obunani bekor qilish"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Subscription create"
+msgstr "Obuna yaratish"
+
+#: src/modules/Invoice/ServiceTransaction.php
+msgid "Succeeded"
+msgstr "Muvaffaqiyatli"
+
+#: src/modules/Client/Users.php
+msgid "View and accept quotes"
+msgstr "Takliflarni ko‘rish va qabul qilish"
+
+#: src/modules/Client/Users.php
+msgid "View and manage contacts"
+msgstr "Kontaktlarni ko‘rish va boshqarish"
+
+#: src/modules/Client/Users.php
+msgid "View and open support tickets"
+msgstr "Qo‘llab-quvvatlash chiptalarini ko‘rish va ochish"
+
+#: src/modules/Client/Users.php
+msgid "View and pay invoices"
+msgstr "Hisob-fakturalarni ko‘rish va to‘lash"
+
+#: src/modules/Client/Users.php
+msgid "View emails sent to the account"
+msgstr "Hisobga yuborilgan elektron xatlarni ko‘rish"
+
+#: src/modules/Client/Users.php
+msgid "View services"
+msgstr "Xizmatlarni ko‘rish"
+
+#: src/modules/Client/Users.php
+msgid "View the affiliate account"
+msgstr "Hamkor hisobini ko‘rish"
+
+msgid "Amount"
+msgstr "Summa"
+
+msgid "Append text"
+msgstr "Maydon oxiriga matn qo'shish"
+
+msgid "Apply"
+msgstr "Qo'llash"
+
+msgid "Canned Response"
+msgstr "Tayyor javob"
+
+msgid "Canned Responses"
+msgstr "Tayyor javoblar"
+
+msgid "ClientFence"
+msgstr "ClientFence"
+
+msgid "Cloudflare Turnstile"
+msgstr "Cloudflare Turnstile"
+
+msgid "Company Legal"
+msgstr "Kompaniyaning yuridik ma'lumotlari"
+
+msgid "Discount: :product"
+msgstr "Chegirma: :product"
+
+msgid "Instance ID"
+msgstr "Instansiya identifikatori"
+
+msgid "Letter"
+msgstr "Letter"
+
+msgid "Logins"
+msgstr "Kirishlar tarixi"
+
+msgid "Prepend text"
+msgstr "Maydon oldiga matn qo'shish"
+
+msgid "Process"
+msgstr "Qayta ishlash"
+
+msgid "Read only"
+msgstr "Faqat o'qish"
+
+msgid "Renew"
+msgstr "Muddatni uzaytirish"
+
+msgid "Request"
+msgstr "So'rash"
+
+msgid "Slot"
+msgstr "Joy"
+
+msgid "State"
+msgstr "Viloyat"
+
+msgid "Test Connection"
+msgstr "Ulanishni sinash"
+
+msgid "Theme"
+msgstr "Dizayn mavzusi"
+
+msgid "Themes"
+msgstr "Dizayn mavzulari"
+
+msgid "Tries"
+msgstr "Urinishlar"
+
+msgid "Unsuspend"
+msgstr "Qayta faollashtirish"
+
+msgid "Update Priority"
+msgstr "Ustuvorlikni yangilash"
+
+msgid "Update Rates"
+msgstr "Valyuta kurslarini yangilash"
+
+msgid "Upgrade To"
+msgstr "Yuqori tarifga o'tish"
+
+msgid "Variable"
+msgstr "O'zgaruvchi"
+
+msgid "unsuspend account"
+msgstr "hisobni qayta faollashtirish"
+
+msgid "username changes"
+msgstr "foydalanuvchi nomi o'zgarishlari"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Access to other accounts"
+msgstr "Boshqa hisoblarga kirish huquqi"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Invitation pending"
+msgstr "Kutilayotgan taklif"
+
+#: src/modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig
+msgid "Other client accounts this client can sign in to."
+msgstr "Bu mijoz kirishi mumkin bo'lgan boshqa mijoz hisoblari."

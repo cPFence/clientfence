@@ -76,7 +76,7 @@
                 <span class="bf-muted bf-small">{{ check.detail }}</span>
             </span>
             <span class="bf-chip">{{ (groups[check.group]|default(check.group))|trans }}</span>
-            {% if check.url %}<a class="bf-row-action" href="{{ check.url|url }}">{{ 'Open'|trans }}</a>{% endif %}
+            {% if check.url %}<a class="bf-row-action" href="{{ check.url|url }}">{{ 'View'|trans }}</a>{% endif %}
         </div>
         {% endfor %}
     </section>
