@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.71-beta.3 (2026-12-22)
+
+Edit sent invoices in place, and build order links with quantity, options and add-ons. [Invoices guide](https://clientfence.com/docs/clients-and-billing/invoices/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.31 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Edit sent invoices.** Staff can change, add and remove the lines of an unpaid invoice with **Edit** on its page. The invoice stays open to the client and is not emailed again.
+- **Build a link.** A product's **Links** tab also offers the quantity, configurable options and add-ons. [Store and order form guide](https://clientfence.com/docs/products-and-orders/store-and-order-form/)
+
+### Changed
+
+- **Removing an invoice line.** The line is removed when you select **Update**, together with your other changes.
+
+### Fixed
+
+- **Invoice lines.** Saving again after an invalid price no longer adds a new line twice.
+- **Ticket limit.** The message shows the time, not only the date, when the client can open the next ticket.
+- **Links in ticket messages.** A link pasted as plain text in a reply can now be clicked by staff and clients.
+- **Per-unit licences.** Clients billed per unit are no longer offered their plan in another billing cycle at the fixed price. [Per-unit billing guide](https://clientfence.com/docs/products-and-orders/per-unit-billing/)
+
 ## 1.0.71-beta.2 (2026-12-22)
 
 Renewing add-ons for free services, a permission to restore hosting backups, and corrected translations. [Add-ons guide](https://clientfence.com/docs/products-and-orders/addons-and-promotions/)
