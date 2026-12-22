@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.0.71-beta.2 (2026-12-22)
+
+Renewing add-ons for free services, a permission to restore hosting backups, and corrected translations. [Add-ons guide](https://clientfence.com/docs/products-and-orders/addons-and-promotions/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.31 works with this version. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **VPS order links.** A link to a VPS product can choose the location, system, size and extras.
+- **Translations.** The VPS buttons are now **Start server** and **Reset server**, with the right meaning in every language, and more Romanian texts are corrected.
+
+### Added in the free version
+
+- **Add-ons on free services.** Clients and staff can add renewing add-ons to a service that is free or charged once. Every billing cycle is listed with its price, and the add-on renews on its own date. ([#170](https://github.com/cPFence/clientfence/issues/170))
+- **Permission to restore backups.** An account owner can let a user restore hosting backups with **Restore hosting backups**. It is off until you tick it. [Client users guide](https://clientfence.com/docs/accounts-and-security/client-users/)
+- **Access to other accounts.** The **Users** tab of a client's page in the admin area shows which other client accounts that client can sign in to, with the permissions and status. ([#169](https://github.com/cPFence/clientfence/issues/169))
+- **Order links.** A link to a product can now also choose the quantity, configurable options and add-ons. ([#171](https://github.com/cPFence/clientfence/issues/171))
+
+### Changed
+
+- **Users with full access** can restore hosting backups, like the account owner.
+
+### Fixed
+
+- **Setup fee at checkout.** With a quantity above 1, the checkout showed the setup fee once per unit, although the invoice charges it once. Both now show the same amount.
+- **Translations.** More than 600 short texts are corrected in 26 languages, and Romanian is improved with corrections from [Eriohost](https://eriohost.ro). Ticket statuses in the admin area and the names of user permissions now show in the chosen language.
+
 ## 1.0.71-beta.1 (2026-12-22)
 
 Send Stripe refunds back from the invoice. ClientFence Pro adds refunds for 25 more gateways and payments through FastSpring. [Refunds guide](https://clientfence.com/docs/clients-and-billing/refunds/)
