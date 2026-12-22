@@ -891,6 +891,20 @@ document.addEventListener('DOMContentLoaded', function() {
         return (string) $body['id'];
     }
 
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        // ClientFence core patch: read a REST refund back to catch late failures.
+        [$http, $body] = $this->rest('GET', '/v2/payments/refunds/' . rawurlencode($refundId));
+        $status = $body['status'] ?? null;
+        if ($http !== 200 || !in_array($status, ['FAILED', 'CANCELLED'], true)) {
+            return null;
+        }
+        $reason = $body['status_details']['reason'] ?? null;
+
+        return is_string($reason) && $reason !== '' ? $reason : $status;
+    }
+
     /** ClientFence core patch: a refund staff sent from ClientFence (refundPayment()) has its credit note already. */
     private function refundedFromClientFence(string $refundId): bool
     {

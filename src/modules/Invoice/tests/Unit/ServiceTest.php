@@ -1399,6 +1399,7 @@ test('handles after admin cron run event', function (): void {
         ->andReturn($remove_after_days);
     // The other settings (EU VAT recheck) stay unset.
     $systemServiceMock->shouldReceive('getParamValue')->withArgs(fn (string $param) => $param !== 'remove_after_days')->andReturnNull();
+    $systemServiceMock->shouldReceive('setParamValue')->once()->with('refunds_checked_on', date('Y-m-d'))->andReturn(true);
 
     $invoiceModel = new Model_Invoice();
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
@@ -1452,6 +1453,7 @@ test('the cron reads waiting PayU, CCAvenue and module-provided payments back fr
     }
     $system = Mockery::mock(SystemService::class);
     $system->allows('getParamValue')->andReturnNull();
+    $system->allows('getParamValue')->with('refunds_checked_on')->andReturn(date('Y-m-d'));
     $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
     $extension->allows('getModuleAdapterFiles')->with('Payment/Adapter')->andReturn(['ZzPay' => '/x/ZzPay.php']);
     $read = [];

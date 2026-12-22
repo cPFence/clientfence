@@ -130,6 +130,15 @@ class Payment_Adapter_PayU implements ClientFence\InjectionAwareInterface
         return (string) $reply['request_id'];
     }
 
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        $reply = $this->call('check_action_status_txnid', $refundId);
+        $status = $reply['transaction_details'][$refundId][$refundId]['status'] ?? null;
+
+        return is_string($status) && strcasecmp($status, 'failure') === 0 ? $status : null;
+    }
+
     /**
      * PayU's post to ipn.php: the browser's return (surl, furl) or a payment webhook. Its reverse hash must match; the
      * payment it names is then read back from PayU and recorded on its invoice.

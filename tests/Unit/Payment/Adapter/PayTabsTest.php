@@ -316,6 +316,30 @@ test('converts invoices to the processing currency as WHMCS: charge, payment and
         ->and(end($world->calls)[1])->toMatchArray(['tran_type' => 'refund', 'tran_ref' => 'TST9', 'cart_currency' => 'EGP', 'cart_amount' => 250.0, 'cart_id' => 'cf-invoice-5-attempt_1']);
 });
 
+test('accepts a pending PayTabs refund with a reference', function (): void {
+    $world = paytabsWorld([
+        '/payment/query' => paytabsPayment('cf-invoice-5-attempt_1'),
+        '/payment/request' => ['tran_ref' => 'TSTR', 'payment_result' => ['response_status' => 'P']],
+    ]);
+
+    expect($world->adapter->refundPayment('TST9', 5.0, 'USD'))->toBe('TSTR');
+});
+
+test('reads back the outcome of an accepted PayTabs refund', function (int $http, array $result, ?string $reason): void {
+    $world = paytabsWorld(['/payment/query' => [$http, ['payment_result' => $result]]]);
+
+    expect($world->adapter->refundFailed('TSTR', 'TST9'))->toBe($reason)
+        ->and($world->calls)->toBe([['/payment/query', ['profile_id' => 142064, 'tran_ref' => 'TSTR']]]);
+})->with([
+    'declined' => [200, ['response_status' => 'D', 'response_message' => 'Declined'], 'Declined'],
+    'error' => [200, ['response_status' => 'E'], 'E'],
+    'waiting' => [200, ['response_status' => 'P'], null],
+    'done' => [200, ['response_status' => 'A'], null],
+    'voided' => [200, ['response_status' => 'V'], null],
+    'expired' => [200, ['response_status' => 'X'], null],
+    'HTTP error' => [404, [], null],
+]);
+
 test('with saved cards off, the invoice only pays once and no card is saved, offered or charged (CF-434)', function (string $saving): void {
     $world = paytabsWorld([], ['saved_methods' => $saving]);
     $world->db->executeStatement('DELETE FROM pay_gateway_customer');

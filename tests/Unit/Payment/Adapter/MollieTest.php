@@ -369,6 +369,20 @@ test('refunds in the currency\'s decimals', function (): void {
     expect(fn () => $refused->adapter->refundPayment('tr_abc', 50.0, 'EUR'))->toThrow(ClientFence\InformationException::class, 'remaining amount');
 });
 
+test('reads back the outcome of an accepted Mollie refund', function (array $reply, ?string $reason): void {
+    $path = 'GET /v2/payments/tr_abc/refunds/re_1';
+    $world = mollieWorld([$path => $reply]);
+
+    expect($world->adapter->refundFailed('re_1', 'tr_abc'))->toBe($reason)
+        ->and(array_column($world->calls, 0))->toBe([$path]);
+})->with([
+    'failed' => [['status' => 'failed'], 'failed'],
+    'canceled' => [['status' => 'canceled'], 'canceled'],
+    'waiting' => [['status' => 'pending'], null],
+    'done' => [['status' => 'refunded'], null],
+    'HTTP error' => [[404, ['status' => 'canceled']], null],
+]);
+
 test('with saved payment methods off, Mollie only takes one-time payments and never charges a saved method', function (): void {
     $world = mollieWorld(['POST /v2/payments' => mollieCreated()], ['saved_methods' => '0']);
     $gateway = mollieModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'Mollie']);

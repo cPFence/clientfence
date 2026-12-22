@@ -435,3 +435,18 @@ test('refunds in the currency\'s smallest unit, confirming the total refunded, a
     ]);
     expect(fn () => $off->adapter->refundPayment('PM123', 5.0, 'GBP'))->toThrow(ClientFence\InformationException::class, 'ask GoCardless to enable them');
 });
+
+test('reads back the outcome of an accepted GoCardless refund', function (string $status, int $http, ?string $reason): void {
+    $path = 'GET /refunds/RF1';
+    $world = gcWorld([$path => [$http, ['refunds' => ['status' => $status]]]]);
+
+    expect($world->adapter->refundFailed('RF1', 'PM123'))->toBe($reason)
+        ->and(array_column($world->calls, 0))->toBe([$path]);
+})->with([
+    'bounced' => ['bounced', 200, 'bounced'],
+    'funds returned' => ['funds_returned', 200, 'funds_returned'],
+    'cancelled' => ['cancelled', 200, 'cancelled'],
+    'waiting' => ['submitted', 200, null],
+    'done' => ['paid', 200, null],
+    'HTTP error' => ['bounced', 404, null],
+]);

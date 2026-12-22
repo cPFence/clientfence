@@ -795,6 +795,12 @@ class Service implements InjectionAwareInterface
                 break;
             }
         }
+        // ClientFence core patch: check accepted gateway refunds for late failures (Invoice/RefundChecks.php).
+        try {
+            RefundChecks::run($di);
+        } catch (\Throwable $e) {
+            $di['logger']->error('Invoice: checking gateway refunds failed: %s', $e->getMessage());
+        }
         // ClientFence core patch (CF-365): a Mass Pay invoice that can no longer be paid gives its payment back as free credit.
         try {
             MassPay::releaseAll($di);
@@ -2131,7 +2137,7 @@ class Service implements InjectionAwareInterface
     public function gatewayRefundPayment(\Model_Invoice $invoice, ?float $amount = null): ?array
     {
         $rows = $this->di['dbal']->fetchAllAssociative(
-            "SELECT id, txn_id, gateway_id, amount FROM transaction WHERE invoice_id = ? AND status = ? AND txn_status = 'Completed' AND amount > 0 AND txn_id IS NOT NULL AND txn_id <> '' ORDER BY id DESC",
+            "SELECT id, txn_id, gateway_id, amount FROM `transaction` WHERE invoice_id = ? AND status = ? AND txn_status = 'Completed' AND amount > 0 AND txn_id IS NOT NULL AND txn_id <> '' ORDER BY id DESC",
             [(int) $invoice->id, \Model_Transaction::STATUS_PROCESSED],
         );
         $most = null;

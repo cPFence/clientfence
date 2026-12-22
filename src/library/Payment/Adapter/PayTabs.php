@@ -260,11 +260,24 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
             'cart_description' => 'Refund',
             'tran_ref' => $transactionId,
         ]);
-        if (($reply['payment_result']['response_status'] ?? '') !== 'A' || empty($reply['tran_ref'])) {
+        if (!in_array($reply['payment_result']['response_status'] ?? '', ['A', 'P'], true) || empty($reply['tran_ref'])) {
             throw new ClientFence\InformationException('PayTabs did not make the refund: :error', [':error' => $this->error($reply)]);
         }
 
         return (string) $reply['tran_ref'];
+    }
+
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        $reply = $this->call('/payment/query', ['tran_ref' => $refundId]);
+        $status = $reply['payment_result']['response_status'] ?? null;
+        if (!in_array($status, ['D', 'E'], true)) {
+            return null;
+        }
+        $reason = $reply['payment_result']['response_message'] ?? null;
+
+        return is_string($reason) && $reason !== '' ? $reason : $status;
     }
 
     /**

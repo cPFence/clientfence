@@ -212,3 +212,17 @@ test('refunds a payment by its mihpayid with a new token each time', function ()
     $silent = payuWorld(['cancel_refund_transaction' => fn () => throw new RuntimeException('timeout')]);
     expect(fn () => $silent->adapter->refundPayment('403993715521937565', 5.0, 'INR'))->toThrow(Payment_Exception::class);
 });
+
+test('reads back the outcome of an accepted PayU refund by request ID', function (string $status, ?string $reason): void {
+    $id = '130247421';
+    $world = payuWorld(['check_action_status_txnid' => ['status' => 1, 'transaction_details' => [$id => [$id => ['status' => $status]]]]]);
+
+    expect($world->adapter->refundFailed($id, '403993715521937565'))->toBe($reason)
+        ->and($world->calls)->toHaveCount(1)
+        ->and($world->calls[0][0])->toMatchArray(['command' => 'check_action_status_txnid', 'var1' => $id])
+        ->and($world->calls[0][1])->toBe('POST https://test.payu.in/merchant/postservice.php?form=2');
+})->with([
+    'failed' => ['FAILURE', 'FAILURE'],
+    'waiting' => ['queued', null],
+    'done' => ['success', null],
+]);

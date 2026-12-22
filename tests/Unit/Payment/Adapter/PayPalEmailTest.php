@@ -1025,6 +1025,21 @@ test('refunds a PayPal payment through the REST API', function (): void {
     expect(fn () => $badKeys->testConnection())->toThrow(ClientFence\InformationException::class, 'PayPal did not accept the REST API keys: Client Authentication failed');
 });
 
+test('reads back the outcome of an accepted PayPal refund', function (int $http, array $body, ?string $reason): void {
+    $path = '/v2/payments/refunds/1JU08902781691411';
+    $adapter = paypalRestAdapter(PAYPAL_TOKEN + ['GET ' . $path => [$http, $body]], $calls);
+
+    expect($adapter->refundFailed('1JU08902781691411', '97452580WT6535333'))->toBe($reason)
+        ->and(array_column($calls, 0))->toBe(['POST', 'GET'])
+        ->and(parse_url($calls[1][1], PHP_URL_PATH))->toBe($path);
+})->with([
+    'failed' => [200, ['status' => 'FAILED', 'status_details' => ['reason' => 'ECHECK']], 'ECHECK'],
+    'cancelled' => [200, ['status' => 'CANCELLED'], 'CANCELLED'],
+    'waiting' => [200, ['status' => 'PENDING', 'status_details' => ['reason' => 'ECHECK']], null],
+    'done' => [200, ['status' => 'COMPLETED'], null],
+    'HTTP error' => [404, ['status' => 'FAILED'], null],
+]);
+
 test('records nothing more for the IPN of a refund staff sent from ClientFence', function (int $storedAmount, ?int $expectedAmount): void {
     $tx = ['invoice_id' => 16, 'type' => 'web_accept', 'txn_id' => '1JU08902781691411', 'txn_status' => 'Refunded', 'amount' => $storedAmount, 'currency' => 'USD'];
     $api = Mockery::mock();

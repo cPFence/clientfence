@@ -13710,5 +13710,13 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_transaction.html.twig",
         "done": "ClientFence core patch (CF-647): the error code prefixes the message only when there is one."
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch: read a REST refund back to catch late failures."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: check accepted gateway refunds for late failures (Invoice/RefundChecks.php)."
     }
 ]

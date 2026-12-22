@@ -240,6 +240,7 @@ final class Notifications
             'usage_held' => __trans('A big drop in the reported units of order #:id waits for approval: :title', $v),
             'usage_missing' => __trans('No usage report for order #:id: :title', $v),
             'payment_failed' => __trans('A payment could not be processed (transaction #:id)', $v),
+            'refund_failed' => __trans('Refund :number failed at the payment gateway: check it with the provider', $v),
             'email_failed' => __trans('Emails could not be sent: check the email settings', $v),
             'mail_import_failed' => __trans('Email import cannot read the mailbox of :helpdesk', $v),
             'backup_failed' => __trans('The database backup failed', $v),
@@ -305,6 +306,7 @@ final class Notifications
             __trans('Billing') => [
                 'payment_received' => __trans('Invoice paid'),
                 'payment_failed' => __trans('Payment failed'),
+                'refund_failed' => __trans('Refund failed at the gateway'),
                 'quote_accepted' => __trans('Quote accepted'),
                 'accounting_stopped' => __trans('Accounting sync gave up on a record'),
                 'accounting_paused' => __trans('Accounting sync paused'),

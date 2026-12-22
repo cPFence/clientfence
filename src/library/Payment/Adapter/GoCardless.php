@@ -244,6 +244,15 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         throw new ClientFence\InformationException('GoCardless did not make the refund: :error', [':error' => $this->error($reply)]);
     }
 
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        $reply = $this->call('GET', '/refunds/' . rawurlencode($refundId));
+        $status = $reply['refunds']['status'] ?? null;
+
+        return !isset($reply['http']) && in_array($status, ['bounced', 'funds_returned', 'cancelled'], true) ? $status : null;
+    }
+
     /**
      * A payment made here (source saved_card, get.gocardless_payment) or GoCardless's signed webhook to ipn.php. Every
      * payment and mandate a webhook names is read back from GoCardless.

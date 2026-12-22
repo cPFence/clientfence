@@ -230,6 +230,15 @@ class Payment_Adapter_Mollie implements ClientFence\InjectionAwareInterface
         return (string) $reply['id'];
     }
 
+    /** The provider's reason when this refund failed after it was accepted; null while it waits, when it is done or when the reply is unclear. */
+    public function refundFailed(string $refundId, string $transactionId): ?string
+    {
+        $reply = $this->call('GET', '/payments/' . rawurlencode($transactionId) . '/refunds/' . rawurlencode($refundId));
+        $status = $reply['status'] ?? null;
+
+        return !isset($reply['http']) && in_array($status, ['failed', 'canceled'], true) ? $status : null;
+    }
+
     /** Back from Mollie after checkout(): the payment our reference names, '' when there is none (expired or unknown). */
     public function paymentOf(string $reference): string
     {
