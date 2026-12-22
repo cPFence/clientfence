@@ -58,6 +58,7 @@ import './ckeditor.css';
 import { escapeTags } from '../core/markdown-tags.mts';
 import { findCodeFences } from '../core/code-fence.mts';
 import { looksLikeMarkdown } from '../core/markdown-paste.mts';
+import { unescapeLinks } from '../core/plain-links.mts';
 import { UpcastWriter } from '@ckeditor/ckeditor5-engine/dist/index.js';
 
 // Elements that only wrap text, as in the HTML some apps put on the clipboard next to (or instead of) plain text.
@@ -116,6 +117,14 @@ function PasteMarkdown(editor) {
       data.content = content;
     }
   });
+}
+
+// ClientFence (CF-711): the Markdown plugin escapes an address typed or pasted as text (https\://...), so it was saved as
+// text nobody can click; it is saved bare, and the server makes it a link.
+function PlainLinks(editor) {
+  const { processor } = editor.data;
+  const toData = processor.toData.bind(processor);
+  processor.toData = (fragment) => unescapeLinks(toData(fragment));
 }
 
 // ClientFence (CF-473): paragraphs between ``` lines become a code block however they arrived (a phone keyboard or a paste
@@ -187,6 +196,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     Link,
     List,
     Markdown,
+    PlainLinks,
     Paragraph,
     PasteFromOffice,
     PasteMarkdown,
