@@ -36413,3 +36413,16 @@ msgstr "تعذّر ردّ مبلغ الإشعار الدائن :number عبر ب
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "تعذّر ردّ المبلغ عبر بوابة الدفع"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "لم يردّ Stripe المبلغ: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "لا يقبل Stripe إلا مبالغ استرداد بوحدات كاملة من :currency: أدخل مبلغًا دون كسور."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "لم يُعثر على الدفعة."

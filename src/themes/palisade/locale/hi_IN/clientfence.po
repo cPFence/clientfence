@@ -41164,3 +41164,16 @@ msgstr "क्रेडिट नोट :number का रिफ़ंड भु
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "गेटवे पर रिफ़ंड विफल रहा"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe रिफ़ंड नहीं कर सका: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe केवल :currency की पूरी इकाइयों में रिफ़ंड करता है। बिना दशमलव की राशि दर्ज करें।"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "भुगतान नहीं मिला।"

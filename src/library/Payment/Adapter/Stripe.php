@@ -292,8 +292,11 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
     {
         $currency = strtoupper($currency);
 
-        // ClientFence core patch: Stripe requires two decimal places for ISK and UGX for backwards compatibility.
-        return in_array($currency, ['ISK', 'UGX'], true) || !Currencies::exists($currency) ? 2 : Currencies::getFractionDigits($currency);
+        // ClientFence core patch: Stripe defines its own minor units for API amounts.
+        return match ($currency) {
+            'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XOF', 'XPF' => 0,
+            default => Currencies::exists($currency) && Currencies::getFractionDigits($currency) === 3 ? 3 : 2,
+        };
     }
 
     public function getInvoiceTitle(Model_Invoice $invoice): string

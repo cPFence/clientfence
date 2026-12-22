@@ -36540,3 +36540,16 @@ msgstr "Il rimborso della nota di credito :number non è riuscito sul gateway di
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Rimborso non riuscito sul gateway di pagamento"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe non ha eseguito il rimborso: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe rimborsa solo importi interi in :currency. Inserisca un importo senza decimali."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Pagamento non trovato."

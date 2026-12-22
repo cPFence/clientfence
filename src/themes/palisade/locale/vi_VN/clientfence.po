@@ -37556,3 +37556,16 @@ msgstr "Cổng thanh toán không hoàn được tiền cho giấy báo có :num
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Hoàn tiền qua cổng thanh toán thất bại"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe không thực hiện được khoản hoàn tiền: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe chỉ hoàn tiền theo đơn vị nguyên của :currency. Hãy nhập số tiền không có phần thập phân."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Không tìm thấy giao dịch thanh toán."

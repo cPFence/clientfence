@@ -36910,3 +36910,16 @@ msgstr "Le remboursement associé à l’avoir :number a échoué sur la passere
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Échec du remboursement sur la passerelle de paiement"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe n’a pas effectué le remboursement : :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe ne rembourse qu’en unités entières de :currency : saisissez un montant entier."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Le paiement est introuvable."

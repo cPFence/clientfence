@@ -41164,3 +41164,16 @@ msgstr "Refunderingen for kreditnota :number mislykkedes i betalingsgatewayen. U
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Mislykket refundering i betalingsgatewayen"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe refunderede ikke beløbet: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe refunderer kun hele enheder af :currency. Indtast et beløb uden decimaler."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Betalingen blev ikke fundet."

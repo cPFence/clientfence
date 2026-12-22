@@ -36933,3 +36933,16 @@ msgstr "贷项通知单 :number 对应的退款在支付网关处理失败，请
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "支付网关退款失败"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe 未完成退款：:error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe 只接受以 :currency 整数单位退款，请输入不含小数的金额。"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "未找到这笔付款。"

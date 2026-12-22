@@ -41172,3 +41172,16 @@ msgstr "Refundácia k dobropisu :number zlyhala na platobnej bráne. Overte ju u
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Refundácia na platobnej bráne zlyhala"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe platbu nerefundoval: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe refunduje sumy v mene :currency len v celých jednotkách. Zadajte sumu bez desatinných miest."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Platba sa nenašla."

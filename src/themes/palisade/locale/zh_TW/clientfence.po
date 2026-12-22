@@ -38044,3 +38044,16 @@ msgstr "貸項通知單 :number 的退款在付款閘道處理失敗，請向服
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "付款閘道退款失敗"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe 未能完成退款：:error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe 僅接受 :currency 的整數退款金額。請輸入不含小數的金額。"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "找不到付款。"

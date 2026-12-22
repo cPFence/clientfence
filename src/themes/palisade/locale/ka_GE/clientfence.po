@@ -41164,3 +41164,16 @@ msgstr "საკრედიტო ნოტის :number თანხის �
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "თანხის დაბრუნება გადახდის სისტემაში ვერ მოხერხდა"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe-მა თანხა ვერ დააბრუნა: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe თანხას მხოლოდ :currency ვალუტის მთელ ერთეულებში აბრუნებს: შეიყვანეთ თანხა ათწილადის გარეშე."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "გადახდა ვერ მოიძებნა."

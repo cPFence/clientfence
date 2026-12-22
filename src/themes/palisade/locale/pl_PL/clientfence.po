@@ -37671,3 +37671,16 @@ msgstr "Zwrot powiązany z fakturą korygującą :number nie powiódł się w br
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Nieudany zwrot w bramce płatności"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe nie wykonał zwrotu: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe zwraca środki wyłącznie w pełnych jednostkach waluty :currency. Wpisz kwotę bez części dziesiętnej."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Nie znaleziono płatności."

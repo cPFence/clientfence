@@ -41172,3 +41172,16 @@ msgstr "Povrat novca za odobrenje :number nije uspio na pristupniku za plaćanje
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Povrat novca nije uspio na pristupniku za plaćanje"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe nije izvršio povrat novca: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe vraća novac samo u cijelim jedinicama valute :currency: unesite iznos bez decimala."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Uplata nije pronađena."

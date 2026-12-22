@@ -37367,3 +37367,16 @@ msgstr "Rambursarea aferentă notei de credit :number a eșuat la gateway-ul de 
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Rambursare eșuată la gateway-ul de plată"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe nu a efectuat rambursarea: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe rambursează numai sume în unități întregi de :currency: introduceți o sumă fără zecimale."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Plata nu a fost găsită."

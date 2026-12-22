@@ -36959,3 +36959,16 @@ msgstr "Die Rückerstattung zur Gutschrift :number ist im Zahlungsgateway fehlge
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Rückerstattung im Zahlungsgateway fehlgeschlagen"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe konnte die Rückerstattung nicht ausführen: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe erstattet nur ganze Beträge in :currency. Geben Sie einen Betrag ohne Nachkommastellen ein."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Die Zahlung wurde nicht gefunden."

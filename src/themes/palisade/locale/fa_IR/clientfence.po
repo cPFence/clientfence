@@ -36993,3 +36993,16 @@ msgstr "بازپرداخت اعلامیه بستانکار :number در درگا
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "بازپرداخت در درگاه پرداخت ناموفق بود"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe نتوانست بازپرداخت را انجام دهد: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe فقط مبالغ صحیح به :currency را بازپرداخت می‌کند. مبلغی بدون اعشار وارد کنید."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "پرداخت پیدا نشد."

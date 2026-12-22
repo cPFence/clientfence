@@ -219,7 +219,7 @@ function invokePrivateMethod(object $obj, string $method, array $args = []): mix
     return $methodObj->invokeArgs($obj, $args);
 }
 
-test('converts ISK and UGX amounts using two Stripe decimal places', function (string $currency, float $amount, int $minorUnits): void {
+test('converts amounts to and from Stripe minor units', function (string $currency, float $amount, int $minorUnits): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new DummyBean());
     $invoice->currency = $currency;
@@ -234,7 +234,12 @@ test('converts ISK and UGX amounts using two Stripe decimal places', function (s
 })->with([
     'ISK' => ['ISK', 10000.0, 1000000],
     'UGX' => ['UGX', 5.0, 500],
+    'HUF' => ['HUF', 20000.0, 2000000],
+    'IDR' => ['IDR', 15000.0, 1500000],
+    'COP' => ['COP', 10000.0, 1000000],
     'JPY' => ['JPY', 500.0, 500],
+    'KRW' => ['KRW', 5000.0, 5000],
+    'KWD' => ['KWD', 1.23, 1230],
 ]);
 
 function buildTransaction(): Model_Transaction

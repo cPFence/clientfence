@@ -35213,3 +35213,16 @@ msgstr "การคืนเงินตามใบลดหนี้ :number 
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "คืนเงินผ่านเกตเวย์ไม่สำเร็จ"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe ไม่ได้คืนเงิน: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe คืนเงินได้เฉพาะยอดที่เป็นจำนวนเต็มในสกุล :currency โปรดระบุยอดที่ไม่มีทศนิยม"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "ไม่พบรายการชำระเงิน"

@@ -35145,3 +35145,16 @@ msgstr ":number numaralı alacak dekontunun ücret iadesi ödeme ağ geçidinde 
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Ödeme ağ geçidinde ücret iadesi başarısız oldu"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe ücret iadesini yapmadı: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe yalnızca :currency para biriminde küsuratsız tutarları iade eder: küsuratsız bir tutar girin."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Ödeme bulunamadı."

@@ -37939,3 +37939,16 @@ msgstr "Hyvityslaskun :number hyvitys epäonnistui maksuyhdyskäytävässä: tar
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "Hyvitys epäonnistui maksuyhdyskäytävässä"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe ei tehnyt hyvitystä: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe hyvittää vain valuutan :currency kokonaisia yksiköitä: anna summa ilman desimaaleja."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "Maksua ei löytynyt."

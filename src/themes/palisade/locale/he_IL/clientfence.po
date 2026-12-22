@@ -42011,3 +42011,16 @@ msgstr "הזיכוי עבור חשבונית זיכוי :number נכשל בשע�
 #: src/modules/Clientfence/Notifications.php
 msgid "Refund failed at the gateway"
 msgstr "זיכוי נכשל בשער התשלום"
+
+# To translate (tools/locales.py starter).
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe did not make the refund: :error"
+msgstr "Stripe לא ביצע את הזיכוי: :error"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe refunds whole units of :currency only: enter a whole amount."
+msgstr "Stripe מאפשר זיכויים רק ביחידות שלמות של :currency. יש להזין סכום ללא ספרות אחרי הנקודה."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "The payment was not found."
+msgstr "התשלום לא נמצא."
