@@ -506,7 +506,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * The dashboard cards below the key figures in their default columns (as WHMCS: each
      * card right under the one above it). The template names the same ids.
      */
-    private const DASHBOARD_CARDS = [['income', 'billing', 'paypal', 'orders', 'activity'], ['products', 'health', 'invoices', 'clients']];
+    private const DASHBOARD_CARDS = [['income', 'billing', 'paypal', 'orders', 'activity'], ['products', 'health', 'modules', 'invoices', 'clients']];
 
     /**
      * The signed-in staff member's dashboard card order: `cols`, two columns of card ids; the order

@@ -637,6 +637,9 @@
         </div>
         {% endset %}{% set cards = cards|merge({ 'health': card }) %}
         {% endif %}
+        {# ClientFence core patch: cards of modules (each a .bf-card), placed and arranged as one. #}
+        {% set card %}{{ render_widgets('admin.index.dashboard.cards') }}{% endset %}
+        {% if card|trim is not empty %}{% set cards = cards|merge({ 'modules': card }) %}{% endif %}
 
     {# Two columns, each card right under the one above it (as WHMCS): the staff member's saved
        order (Super Administrators, clientfence_dashboard_layout_save) or the default. One column on
@@ -653,7 +656,7 @@
         {% set labels = {
             'income': 'Income'|trans, 'products': 'Top products'|trans, 'billing': 'Billing'|trans,
             'health': 'System health'|trans, 'paypal': 'PayPal balance'|trans, 'orders': 'Latest orders'|trans, 'invoices': 'Latest invoices'|trans,
-            'activity': 'Recent activity'|trans, 'clients': 'Client activity'|trans
+            'activity': 'Recent activity'|trans, 'clients': 'Client activity'|trans, 'modules': 'Module cards'|trans
         } %}
         {% for col in layout.cols %}
         <div class="bf-col" data-bf-col="{{ loop.index0 }}">

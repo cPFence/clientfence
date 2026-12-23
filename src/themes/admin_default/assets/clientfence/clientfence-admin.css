@@ -607,6 +607,7 @@ a.bf-row:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-dec
 .bf-btn-sm .icon { width: 16px; height: 16px; }
 .bf-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .bf-slot { min-width: 0; }
+.bf-slot > .bf-card + .bf-card { margin-top: 16px; }
 .bf-slot-tools { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border: 1px dashed var(--bf-brand); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--bf-soft); color: var(--bf-soft-ink); cursor: grab; }
 .bf-slot-tools[hidden] { display: none; }
 .bf-slot-grip .icon { width: 18px; height: 18px; }
