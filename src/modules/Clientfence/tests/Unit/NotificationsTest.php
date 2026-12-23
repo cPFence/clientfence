@@ -261,6 +261,11 @@ test('every kind has its own text and an unknown kind reads generic', function (
         ->and(Notifications::text('announcement', ['title' => 'Office closed']))->toBe('Announcement: Office closed')
         ->and(Notifications::text('task_assigned', ['title' => 'Call the bank']))->toBe('A to-do task was assigned to you: Call the bank')
         ->and(Notifications::text('reminder_due', ['title' => 'Call the bank']))->toBe('Reminder: Call the bank')
+        ->and(Notifications::text('service_down', ['name' => 'example.com']))->toBe('example.com stopped working')
+        ->and(Notifications::text('services_down', ['count' => 12, 'server' => 'web1']))->toBe('12 websites on web1 stopped working')
+        ->and(Notifications::text('service_up', ['name' => 'example.com']))->toBe('example.com works again')
+        ->and(Notifications::text('certificate_expiring', ['name' => 'example.com', 'date' => '2027-01-15']))->toBe('The SSL certificate of example.com expires on 2027-01-15')
+        ->and(Notifications::text('network_down', []))->toBe('This server cannot reach the network, so websites and servers cannot be checked')
         ->and(Notifications::text('gone_kind', []))->toBe('Notification');
 });
 

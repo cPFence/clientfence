@@ -113,7 +113,7 @@ final class ChatAlerts
                 + ['error' => $status[$destination['id']]['error'] ?? null, 'error_at' => $status[$destination['id']]['at'] ?? null];
         }
 
-        return ['destinations' => $out, 'kinds' => Notifications::staffKinds()];
+        return ['destinations' => $out, 'kinds' => Notifications::staffKinds($di)];
     }
 
     /**
@@ -148,7 +148,7 @@ final class ChatAlerts
         if ($telegram && preg_match('/\A(-?\d{1,20}|@[A-Za-z0-9_]{5,32})\z/', $chatId) !== 1) {
             throw new InformationException('Enter the Telegram chat ID: a number, or @ and the channel name.');
         }
-        $known = array_merge(...array_values(array_map('array_keys', Notifications::staffKinds())));
+        $known = array_merge(...array_values(array_map('array_keys', Notifications::staffKinds($di))));
         $list = self::destinations($di);
         $id = $old === null ? max([0, ...array_column($list, 'id')]) + 1 : $id;
         $row = [
@@ -158,7 +158,8 @@ final class ChatAlerts
             'enabled' => in_array(strtolower((string) ($data['enabled'] ?? '')), ['1', 'true', 'on', 'yes'], true),
             'secret' => $stored,
             'chat_id' => $chatId,
-            'kinds' => array_values(array_intersect($known, array_map('strval', (array) ($data['kinds'] ?? [])))),
+            // A saved kind the form does not offer now (its extension is off) stays.
+            'kinds' => [...array_intersect($known, array_map('strval', (array) ($data['kinds'] ?? []))), ...array_diff($old['kinds'] ?? [], $known)],
         ];
         $list = array_values(array_filter($list, static fn (array $d): bool => $d['id'] !== $id));
         $list[] = $row;
@@ -187,6 +188,8 @@ final class ChatAlerts
 
     private static function takers(array $destinations, string $kind): array
     {
+        $kind = $kind === 'services_down' ? 'service_down' : $kind;
+
         return array_filter($destinations, static fn (array $d): bool => $d['enabled'] && in_array($kind, $d['kinds'], true));
     }
 

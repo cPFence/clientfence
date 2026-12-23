@@ -221,6 +221,12 @@ final class Notifications
             'ticket_assigned' => __trans('Ticket #:id was assigned to you: :subject', $v),
             'task_assigned' => __trans('A to-do task was assigned to you: :title', $v),
             'reminder_due' => __trans('Reminder: :title', $v),
+            // Website and server checks (an extension sends them).
+            'service_down' => __trans(':name stopped working', $v),
+            'services_down' => __trans(':count websites on :server stopped working', $v),
+            'service_up' => __trans(':name works again', $v),
+            'certificate_expiring' => __trans('The SSL certificate of :name expires on :date', $v),
+            'network_down' => __trans('This server cannot reach the network, so websites and servers cannot be checked', $v),
             'ticket_escalated' => __trans('Ticket #:id needs attention: :rule', $v),
             'client_signup' => __trans('New client: :name', $v),
             'quote_accepted' => __trans('Quote :number was accepted', $v),
@@ -282,10 +288,11 @@ final class Notifications
     /**
      * The kinds staff get (every kind passed to staff() but ticket_assigned, whose text says "to you"), by
      * group, with their names: what a chat destination can forward (ChatAlerts). Add a new staff kind here and in text().
+     * The website and server checks are listed only while the extension that sends them is on; services_down goes with service_down.
      *
      * @return array<string, array<string, string>>
      */
-    public static function staffKinds(): array
+    public static function staffKinds(\Pimple\Container $di): array
     {
         return [
             __trans('Orders') => [
@@ -326,6 +333,12 @@ final class Notifications
                 'health_bad' => __trans('System health needs attention'),
                 'update_ready' => __trans('ClientFence update ready to install'),
                 'pro_update_ready' => __trans('ClientFence Pro update ready to install'),
+                ...($di['mod_service']('extension')->isExtensionActive('mod', 'monitoring') ? [
+                    'service_down' => __trans('Website or server stopped working'),
+                    'service_up' => __trans('Website or server works again'),
+                    'certificate_expiring' => __trans('SSL certificate expires soon'),
+                    'network_down' => __trans('Checks cannot reach the network'),
+                ] : []),
             ],
         ];
     }

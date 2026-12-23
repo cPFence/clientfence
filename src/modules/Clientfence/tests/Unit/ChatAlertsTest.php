@@ -41,6 +41,13 @@ function chatContainer(array &$sent, int $httpCode = 200): array
         }
     };
     $staff = new class {
+        public bool $monitoring = false;
+
+        public function isExtensionActive(string $type, string $id): bool
+        {
+            return $this->monitoring && $type === 'mod' && $id === 'monitoring';
+        }
+
         public function hasPermission(Model_Admin $admin, string $module): bool
         {
             return (int) $admin->id === 1 || $module === 'order';
@@ -125,6 +132,30 @@ test('a daily repeat is not sent again after a new staff member joins', function
 
     expect($sent)->toHaveCount(1)
         ->and((int) $db->fetchOne('SELECT COUNT(*) FROM ' . Notifications::TABLE . ' WHERE recipient_id = 3'))->toBe(1);
+});
+
+test('website and server alerts are offered only while their extension is on, and saving while it is off keeps them', function (): void {
+    $sent = [];
+    [$di] = chatContainer($sent);
+    $data = ['name' => 'Ops', 'type' => 'slack', 'enabled' => '1', 'webhook_url' => 'https://hooks.slack.com/services/a'];
+    $offered = fn (): array => array_keys(array_merge(...array_values(ChatAlerts::forStaff($di)['kinds'])));
+    $kinds = ['service_down', 'service_up', 'certificate_expiring', 'network_down'];
+
+    expect(array_intersect($kinds, $offered()))->toBe([]);
+
+    $di['mod_service']('extension')->monitoring = true;
+    expect(array_intersect($kinds, $offered()))->toBe($kinds);
+    $id = ChatAlerts::save($di, $data + ['kinds' => ['order_new', 'service_down']]);
+
+    $di['mod_service']('extension')->monitoring = false;
+    ChatAlerts::save($di, $data + ['id' => $id, 'kinds' => ['ticket_new']]);
+    expect(ChatAlerts::forStaff($di)['destinations'][0]['kinds'])->toBe(['ticket_new', 'service_down']);
+
+    // Several websites at once go to the destinations that take one.
+    Notifications::staff($di, 'services_down', ['count' => 12, 'server' => 'web1'], 'monitoring', 'order');
+    ChatAlerts::flush($di);
+    expect($sent)->toHaveCount(1)
+        ->and($sent[0]['body']['text'])->toContain('12 websites on web1 stopped working');
 });
 
 test('Discord shows client text as typed, not as a link, and keeps the admin link working', function (): void {

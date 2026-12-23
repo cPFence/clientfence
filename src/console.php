@@ -15,8 +15,8 @@ if (php_sapi_name() !== 'cli') {
 
 // ClientFence core patch: every command refuses root on an install owned by another user, before loading: loading already
 // writes cache files into data/, and root-owned files break the site and later updates. system:update and pro:update always refuse root.
-// cron:run switches to that user instead, as cron.php does.
-if (in_array('cron:run', $_SERVER['argv'] ?? [], true)) {
+// The commands that a cron line runs (cron:run, monitoring:run) switch to that user instead, as cron.php does.
+if (array_intersect(['cron:run', 'monitoring:run'], $_SERVER['argv'] ?? []) !== []) {
     require_once __DIR__ . '/library/ClientFence/SiteUser.php';
     ClientFence\SiteUser::switchFromRoot(__DIR__);
 }
