@@ -447,7 +447,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         $emailService = $this->di['mod_service']('email');
-        $emailService->sendMail($data['to'], $data['from'], $data['subject'], $data['content'], $data['to_name'], $data['from_name'], $data['client_id'], null, $sendNow, unsubscribe: $unsubscribe);
+        // ClientFence core patch (CF-739): a mailing leaves the queue after all other mail.
+        $emailService->sendMail($data['to'], $data['from'], $data['subject'], $data['content'], $data['to_name'], $data['from_name'], $data['client_id'], null, $sendNow, unsubscribe: $unsubscribe, priority: -1);
 
         // ClientFence core patch (ext massmailer): the queued email's id for the delivery report (sendMail() returns none); a test sent at once has left the queue.
         return $sendNow ? null : (int) $this->di['dbal']->fetchOne('SELECT MAX(id) FROM email_queue WHERE client_id = ?', [$client_id]);
