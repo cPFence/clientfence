@@ -16,7 +16,10 @@ test('a record is right, missing or different, and shows what to publish', funct
         ->toBe([['type' => $record['type'], 'value' => $value, 'purpose' => $record['purpose'], 'name' => 'example.com', 'priority' => null, 'required' => true, 'status' => $status, 'found' => $shown]]);
 })->with(function (): Generator {
     $mx = ['type' => 'MX', 'value' => 'mail.example.net', 'purpose' => 'mx', 'match' => '/^mail\.example\.net$/'];
-    yield 'MX right in any case' => [$mx, [['target' => 'old.example.org', 'pri' => 20], ['target' => 'Mail.Example.net.', 'pri' => 10]], 'ok', 'mail.example.net', ['old.example.org', 'mail.example.net']];
+    yield 'only our MX, in any case' => [$mx, [['target' => 'Mail.Example.net.', 'pri' => 10]], 'ok', 'mail.example.net', ['mail.example.net']];
+    foreach (['worse' => [20, 'ok'], 'equal' => [10, 'different'], 'better' => [5, 'different']] as $case => [$priority, $status]) {
+        yield "our MX and another with a {$case} priority" => [$mx, [['target' => 'old.example.org', 'pri' => $priority], ['target' => 'mail.example.net', 'pri' => 10]], $status, 'mail.example.net', ['old.example.org', 'mail.example.net']];
+    }
     yield 'MX elsewhere' => [$mx, [['target' => 'old.example.org', 'pri' => 10]], 'different', 'mail.example.net', ['old.example.org']];
 
     $dkim = ['type' => 'TXT', 'value' => 'v=DKIM1;k=rsa;p=KEY', 'purpose' => 'dkim', 'match' => '/^v=DKIM1.*p=KEY$/'];

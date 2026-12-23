@@ -53,8 +53,9 @@ final class Dns
     /**
      * The records a mail server's domain needs (PanelManager::clientfenceDomains()), each compared with public DNS:
      * `ok` (one found matches `match`, a pattern read without spaces; `value` is then that one), `missing` or
-     * `different`, and the values `found`. A domain has one SPF record only, so when it has another one `value` is
-     * that record with ours merged into it.
+     * `different`, and the values `found`. An MX is not right while another host has the same or a lower priority
+     * number. A domain has one SPF record only, so when it has another one `value` is that record with ours merged
+     * into it.
      *
      * @param list<array{type: string, name: string, value: string, priority: ?int, purpose: string, required: bool, match: string}> $records
      *
@@ -65,14 +66,22 @@ final class Dns
         $types = ['MX' => [DNS_MX, 'target'], 'CNAME' => [DNS_CNAME, 'target'], 'TXT' => [DNS_TXT, 'txt']];
         foreach ($records as &$record) {
             [$type, $field] = $types[$record['type']];
-            $found = array_column(self::lookup($record['name'], $type), $field);
+            $rows = self::lookup($record['name'], $type);
+            $found = array_column($rows, $field);
             if ($field === 'target') {
                 $found = array_map(static fn (string $host): string => strtolower(rtrim($host, '.')), $found);
             }
             if ($record['purpose'] === 'spf') {
                 $found = array_values(preg_grep('/^v=spf1(\s|$)/i', $found));
             }
-            $right = array_key_first(preg_grep($record['match'], preg_replace('/\s+/', '', $found)));
+            $matching = preg_grep($record['match'], preg_replace('/\s+/', '', $found));
+            $right = array_key_first($matching);
+            if ($record['type'] === 'MX' && $right !== null) {
+                // The other host still receives mail: a move from another provider is not finished.
+                $priorities = array_column($rows, 'pri');
+                $ours = min(array_intersect_key($priorities, $matching));
+                $right = array_filter(array_diff_key($priorities, $matching), static fn (int $other): bool => $other <= $ours) === [] ? $right : null;
+            }
             if ($record['purpose'] === 'spf' && $found !== []) {
                 $record['value'] = self::mergeSpf($record['value'], $found);
                 // Two SPF records are an error even when one of them is right.

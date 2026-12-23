@@ -89,11 +89,12 @@ test('a module adds a panel, which is on without a switch and cannot replace a b
 
 test('the Hosting accounts page is there for the clients of a module\'s panel, with those accounts only, and for all with Enhance on', function (array $orders, bool $module, bool $enhance, bool $signedIn, bool $on, array $listed): void {
     $di = $module ? modulePanelsDi($orders, enhance: $enhance) : modulePanelsDi($orders, null, $enhance);
-    $di['auth'] = Mockery::mock()->shouldReceive('isClientLoggedIn')->andReturn($signedIn)->getMock();
-    $di['loggedin_client'] = (object) ['id' => 1];
+    $di['session'] = Mockery::mock()->shouldReceive('get')->with('client_id')->andReturn($signedIn ? 1 : null)->getMock();
 
-    expect(Panels::anyOn($di))->toBe($on)
-        ->and(array_column(Panels::clientAccounts($di, 1), 'mail_server', 'order_id'))->toBe($listed);
+    expect(Panels::anyOn($di))->toBe($on);
+    // The menu asks this on every page, so it does not read the accounts' features.
+    $di['events_manager']->shouldNotHaveReceived('fire', [Mockery::on(static fn (array $data): bool => $data['event'] === 'onServicehostingOrderFeatures')]);
+    expect(array_column(Panels::clientAccounts($di, 1), 'mail_server', 'order_id'))->toBe($listed);
 })->with([
     'with a mail account' => [[[1, 'active'], [2, 'suspended']], true, false, true, true, [2 => true]],
     'without one' => [[[1, 'active'], [2, 'canceled']], true, false, true, false, []],

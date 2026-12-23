@@ -118,7 +118,7 @@
                                 {% if long %}<button class="btn btn-link btn-sm p-0 cf-dns-more" type="button" aria-expanded="false" aria-controls="cf-mail-dns-value-{{ loop.index }}" data-show="{{ 'Show all'|trans }}" data-hide="{{ 'Show less'|trans }}">{{ 'Show all'|trans }}</button>{% endif %}
                                 {% if record.status == 'different' %}
                                     <p class="clientfence-dns-note">
-                                        {%- if record.purpose == 'spf' %}{{ 'Keep one SPF record: replace the one you have with this one.'|trans }} {% elseif record.purpose == 'mx' %}{{ 'Its MX records point to another mail service, so the mailboxes here do not receive its mail.'|trans }} {% endif -%}
+                                        {%- if record.purpose == 'spf' %}{{ 'Keep one SPF record: replace the one you have with this one.'|trans }} {% elseif record.purpose == 'mx' %}{{ 'Another mail service still receives mail for this domain. Remove its MX records, so that only this one is left.'|trans }} {% endif -%}
                                         {{ 'Now:'|trans }} <bdi dir="ltr">{{ record.found|join(', ') }}</bdi></p>
                                 {% endif %}
                             </td>

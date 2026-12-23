@@ -110,12 +110,9 @@ final class Panels
         if (self::switchedOn($di)) {
             return true;
         }
-        if (self::all($di) === self::PANELS || !$di['auth']->isClientLoggedIn()) {
-            return false;
-        }
-        $clientId = (int) $di['loggedin_client']->id;
+        $clientId = (int) $di['session']->get('client_id');
 
-        return RequestCache::remember($di, 'hosting.client.' . $clientId, static fn (): bool => self::clientAccounts($di, $clientId) !== []);
+        return $clientId > 0 && RequestCache::remember($di, 'hosting.client.' . $clientId, static fn (): bool => self::orders($di, $clientId, 'o.id', 'LIMIT 1') !== []);
     }
 
     private static function switchedOn(\Pimple\Container $di): bool
@@ -238,36 +235,52 @@ final class Panels
      * The client's active and suspended hosting orders (no panel calls): the order title, the
      * domain, the hosting plan's name, when the order renews (null: never), whether the plan allows
      * email accounts (its email accounts limit is not 0), the order's features (orderFeatures()) and whether it is on a
-     * mail server. While no panel with a switch is on, only the orders on a module's panel. On a site that
-     * keeps its records apart, that site's orders only (ClientFence\Site::recordScope()).
+     * mail server. Which orders: orders().
      *
      * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, mail_server: bool, features: list<string>}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
+        $rows = self::orders($di, $clientId, "o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop, COALESCE(s.manager, '') AS manager", 'ORDER BY o.id');
+
+        return array_map(static function (array $r) use ($di): array {
+            $panel = self::panelNamed($di, (string) $r['manager']);
+
+            return ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
+                'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
+                'email' => (string) $r['max_pop'] !== '0', 'mail_server' => self::mailServer($di, $panel), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
+        }, $rows);
+    }
+
+    /**
+     * The client's active and suspended hosting orders that the Hosting accounts page lists (its menu entry asks for
+     * one): all of them while a panel with a switch is on, else those on a module's panel. On a site that keeps its
+     * records apart, that site's orders only (ClientFence\Site::recordScope()).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function orders(\Pimple\Container $di, int $clientId, string $columns, string $end): array
+    {
+        $db = $di['em']->getConnection();
+        $on = '';
+        if (!self::switchedOn($di)) {
+            $managers = array_column(array_diff_key(self::all($di), self::PANELS), 'manager');
+            if ($managers === []) {
+                return [];
+            }
+            $on = ' AND s.manager IN (' . implode(',', array_map($db->quote(...), $managers)) . ')';
+        }
         $scope = \ClientFence\Site::scopeSql($di, 'o.site', 'o.client_id');
-        $rows = $di['em']->getConnection()->fetchAllAssociative(
-            "SELECT o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop, COALESCE(s.manager, '') AS manager
+
+        return $db->fetchAllAssociative(
+            "SELECT {$columns}
              FROM client_order o LEFT JOIN service_hosting h ON h.id = o.service_id
              LEFT JOIN service_hosting_hp hp ON hp.id = h.service_hosting_hp_id
              LEFT JOIN service_hosting_server s ON s.id = h.service_hosting_server_id
-             WHERE o.client_id = ? AND o.service_type = 'hosting' AND o.status IN ('active', 'suspended')" . ($scope === null ? '' : ' AND ' . $scope[0]) . '
-             ORDER BY o.id',
+             WHERE o.client_id = ? AND o.service_type = 'hosting' AND o.status IN ('active', 'suspended')" . $on . ($scope === null ? '' : ' AND ' . $scope[0]) . '
+             ' . $end,
             [$clientId, ...($scope[1] ?? [])]
         );
-        $all = self::switchedOn($di);
-        $accounts = [];
-        foreach ($rows as $r) {
-            $panel = self::panelNamed($di, (string) $r['manager']);
-            if (!$all && ($panel === null || !self::on($di, $panel))) {
-                continue;
-            }
-            $accounts[] = ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
-                'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
-                'email' => (string) $r['max_pop'] !== '0', 'mail_server' => self::mailServer($di, $panel), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
-        }
-
-        return $accounts;
     }
 
     /**
