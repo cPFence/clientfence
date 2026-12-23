@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.0.71-beta.7 (2026-12-24)
+
+Email marketing, cloud storage and two more mail servers in ClientFence Pro, and a safer price import for Openprovider in the free version. [Email marketing guide](https://clientfence.com/docs/pro/email-marketing/)
+
+### Check after updating
+
+- **Openprovider prices.** If you import prices from Openprovider, check your renewal prices of TLDs that must be registered for 2 years or more, for example .com.pa, .pa and .as. Since 1.0.70 the import could set some of them to half of the real cost. This update does not change prices that are already saved, and importing again can show the low price again. Compare with the yearly price in your Openprovider control panel. If yours is too low, enter your own price on the TLD's page and turn on **Keep my price**. ([#163](https://github.com/cPFence/clientfence/issues/163))
+
+### New in ClientFence Pro
+
+- **Email marketing.** Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought. Clients can unsubscribe in every email. ClientFence Pro runs 3 automations and sends 2,000 newsletter emails a month, ClientFence Business has no limit. Everything is off until you turn it on. [Email marketing guide](https://clientfence.com/docs/pro/email-marketing/)
+- **Cloud storage.** Sell Nextcloud and ownCloud accounts. Clients see their space, set their password and add team users. After a cancellation the files stay for 30 days, or the number of days you set. ClientFence Pro runs up to 25 active services, ClientFence Business has no limit. [Cloud storage guide](https://clientfence.com/docs/pro/cloud-storage/)
+- **Mailcow and SmarterMail.** Email-only hosting now also works with these two mail servers, next to Enhance. With these two, a client can have a website and an email order for the same domain. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/)
+- **Monitoring.** Staff who may only view a brand can open the Monitoring tab of its orders. The dashboard card and the port list no longer show something as working before its first check.
+- **VPS.** The **Unsuspend** button has the right word in Bulgarian, Portuguese, Serbian and Uzbek.
+
+All come with ClientFence Pro 1.0.35. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Fixed
+
+- **Openprovider prices.** The scheduled import no longer applies a new price by itself for TLDs that must be registered for 2 years or more. It waits for staff with the note **Needs your review**. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Two payment gateways of one kind.** With two PayTabs, eWAY, Mollie or PayPal Auto-Pay gateways on one site, a single payment goes to the gateway the client chose. It always went to the first one. GoCardless works with one gateway per site, the one you installed first.
+- **Accepted currencies.** Payment links and **Pay now** with a saved method use a gateway only for the currencies you chose for it.
+- **Speed with many orders.** The cron job, the staff dashboard and the removal of unpaid orders stay fast with tens of thousands of orders.
+- **Free orders.** The removal of old unpaid orders no longer deletes a free order that still waits for staff to set it up.
+- **Mass mailer.** Invoices and other service emails go out before a large mailing. The report counts emails that could not be sent as failed.
+- **Enhance mail check.** The **Domains** and **Mail DNS** tabs no longer say that mail arrives here while an MX record of the old provider still receives it.
+- **Product translations.** A translated product with an empty description uses the default text, also when you change that text later.
+- **Hosting servers.** **Update and Test Connection** tests the key you just entered.
+- **Suspend without a reason.** An empty reason no longer stops the suspension.
+- **Texts.** More texts with a number use the right plural form, and some staff messages that were always in English are translated.
+
 ## 1.0.71-beta.6 (2026-12-23)
 
 Monitoring for your own websites and servers, and the state of your servers on the clients' Network Status page, in ClientFence Pro. [Monitoring guide](https://clientfence.com/docs/pro/monitoring/)
