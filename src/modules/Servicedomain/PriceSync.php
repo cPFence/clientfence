@@ -240,6 +240,7 @@ final class PriceSync
                 ),
                 'fixed_currencies' => $current !== null ? ($fixed[(int) $current['id']] ?? []) : [],
                 'offers_transfer' => $costOf['transfer'] !== null,
+                'review' => self::unsureRenewal($cost),
             ];
         }
 
@@ -336,8 +337,9 @@ final class PriceSync
      * not off, for the TLDs applied once through the import (applied_rate set) and not locked. A TLD
      * counts when the registrar changed a cost since it was applied, or its price is below cost at
      * today's rate; an exchange rate move alone is ignored (the import re-bases on demand). Notify only
-     * emails staff; Apply writes the new prices, except a change of more than MAX_JUMP, which waits
-     * for staff. One email per new set of changes. At most $seconds of registrar calls per cron run.
+     * emails staff; Apply writes the new prices, except a change of more than MAX_JUMP or any change of
+     * a TLD with unsureRenewal(), which wait for staff. One email per new set of changes. At most $seconds of
+     * registrar calls per cron run.
      */
     public static function runIfDue(\Pimple\Container $di, int $seconds = 30): void
     {
@@ -431,8 +433,8 @@ final class PriceSync
                 $new = $changed || $below ? self::price($cost, $rate, $settings['markup'][$action], $settings['rounding']) ?? $now : $now;
                 $row['changed'] = $row['changed'] || $changed;
                 $row['below'] = $row['below'] || $below;
-                // A big jump, or a registrar that stopped pricing register or renew, waits for staff.
-                $row['held'] = $row['held'] || ($now > 0 && abs($new - $now) / $now > self::MAX_JUMP) || ($cost === null && $action !== 'transfer');
+                // A big jump, an unsure renewal cost, or a registrar that stopped pricing register or renew, waits for staff.
+                $row['held'] = $row['held'] || ($new !== $now && self::unsureRenewal($item['cost'])) || ($now > 0 && abs($new - $now) / $now > self::MAX_JUMP) || ($cost === null && $action !== 'transfer');
                 $row['actions'][$action] = ['cost_old' => $applied, 'cost_new' => $cost, 'price_now' => $now, 'price_new' => $new];
             }
             if ($row['changed'] || $row['below']) {
@@ -504,6 +506,17 @@ final class PriceSync
             ]);
         }
         self::saveState($db, 'tld_sync_mail_' . $registrarId, ['sent' => $set]);
+    }
+
+    /**
+     * With a minimum term of several years the renewal quote may cover one year (.com.pa) or the whole term (.ai),
+     * and the registrar does not say which: staff check the price before it is applied (GitHub #163).
+     *
+     * @param array<string, mixed> $cost a tld_registrar_cost row
+     */
+    private static function unsureRenewal(array $cost): bool
+    {
+        return (int) $cost['min_years'] > 1;
     }
 
     /** Whether the registrar's adapter has a price list. */

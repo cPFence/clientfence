@@ -17,7 +17,8 @@ interface Registrar_TldPrices
      *
      * @param list<string> $tlds only these TLDs (with the leading dot); [] = every TLD the account can sell
      *
-     * `min_years` is the registrar's minimum registration term in years. Prices stay per one year.
+     * `min_years` is the registrar's minimum registration term in years. Prices stay per one year;
+     * above 1, staff check them before they are applied (PriceSync::unsureRenewal()).
      * Shape: {currency: string, prices: array<string, {register: ?float, renew: ?float, transfer: ?float, min_years?: int}>,
      * remaining: list<string>}. Left loose for PHPStan: PriceSync checks it, adapters may be third-party.
      *

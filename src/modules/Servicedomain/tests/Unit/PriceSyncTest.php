@@ -386,7 +386,6 @@ test('apply writes changes and below-cost prices, holds a jump over half, and sk
     // The rate moved too: only the renewal, whose cost changed, gets a new price (at today's rate).
     $db->update('currency', ['conversion_rate' => 1.3], ['code' => 'USD']);
     $registrar->prices['.com']['renew'] = 13.75;
-    $registrar->prices['.com']['min_years'] = 2;
     $registrar->prices['.io']['register'] = 80.0;
     $registrar->prices['.io']['min_years'] = 2;
     $registrar->prices['.dev']['register'] = 99.0;
@@ -396,7 +395,6 @@ test('apply writes changes and below-cost prices, holds a jump over half, and sk
     expect(array_keys($rows))->toBe(['.com', '.io'])
         ->and($rows['.com']['what'])->toBe('applied')
         ->and($db->fetchAssociative("SELECT price_registration, price_renew FROM tld WHERE tld = '.com'"))->toEqual(['price_registration' => 8.0, 'price_renew' => 10.58])
-        ->and((int) $db->fetchOne("SELECT min_years FROM tld WHERE tld = '.com'"))->toBe(2)
         ->and($rows['.io']['what'])->toBe('review')
         ->and((float) $db->fetchOne("SELECT price_registration FROM tld WHERE tld = '.io'"))->toBe(32.0)
         ->and((int) $db->fetchOne("SELECT min_years FROM tld WHERE tld = '.io'"))->toBe(1)
@@ -416,6 +414,29 @@ test('apply writes changes and below-cost prices, holds a jump over half, and sk
         ->and(array_column($emails[1]['sync']['rows'], 'tld'))->toBe(['.com'])
         ->and($emails[1]['sync']['rows'][0])->toMatchArray(['below' => true, 'what' => 'applied'])
         ->and((float) $db->fetchOne("SELECT price_renew FROM tld WHERE tld = '.com'"))->toBe(10.58);
+});
+
+test('a TLD with a minimum of several years waits for staff: its renewal cost may be half the real one (GitHub #163)', function (): void {
+    [$di, $db, $registrar, $emails] = priceSyncScheduled('apply');
+    // .com.pa in 1.0.70: a one-year quote divided by the two-year minimum, a drop of exactly half.
+    $registrar->prices['.com'] = ['register' => 10.00, 'renew' => 6.25, 'transfer' => 10.00, 'min_years' => 2];
+    PriceSync::runIfDue($di);
+
+    expect($emails)->toHaveCount(1)
+        ->and($emails[0]['sync']['rows'][0])->toMatchArray(['tld' => '.com', 'what' => 'review'])
+        ->and($db->fetchAssociative("SELECT price_renew, min_years FROM tld WHERE tld = '.com'"))->toEqual(['price_renew' => 10.0, 'min_years' => 1]);
+
+    PriceSync::fetch($di, 1, 30, true);
+    $preview = PriceSync::preview($di, 1);
+    expect(priceRow($preview, '.com')['review'])->toBeTrue()
+        ->and(priceRow($preview, '.net')['review'])->toBeFalse();
+
+    // A cost change that rounds to the same prices has nothing to review: it is the new baseline.
+    $registrar->prices['.com'] = ['register' => 9.995, 'renew' => 12.50, 'transfer' => 10.00, 'min_years' => 2];
+    priceSyncTomorrow($db);
+    PriceSync::runIfDue($di);
+    expect($emails[1]['sync']['rows'][0])->toMatchArray(['tld' => '.com', 'what' => 'applied'])
+        ->and($db->fetchAssociative("SELECT price_registration, price_renew, min_years FROM tld WHERE tld = '.com'"))->toEqual(['price_registration' => 8.0, 'price_renew' => 10.0, 'min_years' => 2]);
 });
 
 test('the scheduled sync prices a transfer that became free at 0, held for staff as a big drop (GitHub #52)', function (): void {

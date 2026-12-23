@@ -1807,6 +1807,7 @@ if (prices) {
       cell(tr, trio(r.current));
       cell(tr, trio(r.new));
       const notes = [];
+      if (r.review) notes.push(t.review);
       if (r.rate_only) notes.push(t.rate_only);
       if (!r.offers_transfer) notes.push(t.no_transfer);
       r.fixed_currencies.forEach((c) => notes.push(say(t.fixed, { currency: c })));
@@ -1824,7 +1825,7 @@ if (prices) {
     const { result, error } = await apiCall('servicedomain/price_sync_preview', { id });
     if (error !== undefined) { if (!quiet) notifyError(error); return; }
     preview = result;
-    preview.rows.forEach((r) => { r.ticked = r.status === 'change'; });
+    preview.rows.forEach((r) => { r.ticked = r.status === 'change' && !r.review; });
     // A first fetch has nothing changed: show the new endings rather than an empty table, and the
     // changes again (they are preselected) as soon as there are some.
     const filter = part('filter');
