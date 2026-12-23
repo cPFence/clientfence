@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.71-beta.5 (2026-12-23)
+
+Five new languages, and an account menu that stays on the screen with many accounts. [Languages guide](https://clientfence.com/docs/getting-started/languages/)
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.32 adds the same five languages to every Pro module. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+### Added in the free version
+
+- **Five new languages.** Urdu, which reads right to left, Japanese, Malay, Filipino and Albanian, in the client area, the admin area, emails and PDFs.
+- **Find an account.** With more than 10 accounts, a search box under **Switch account** finds one by name. [Users and accounts guide](https://clientfence.com/docs/accounts-and-security/client-users/)
+
+### Changed
+
+- **Passkey offer.** **Not now** hides the offer for 30 days instead of a year, for clients and staff. Everyone who chose it before is asked once more. ([#172](https://github.com/cPFence/clientfence/issues/172))
+
+### Fixed
+
+- **Account menu.** With many accounts, the list scrolls inside the menu, so **Sign Out** and the other links stay on the screen. ([#173](https://github.com/cPFence/clientfence/issues/173))
+
 ## 1.0.71-beta.4 (2026-12-22)
 
 The average per day on the dashboard, and a better layout in Arabic and other right-to-left languages. [Admin area guide](https://clientfence.com/docs/getting-started/admin-area/)
