@@ -45,13 +45,15 @@ class Run extends Command implements \ClientFence\InjectionAwareInterface
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $service = $this->di['mod_service']('cron');
+        // ClientFence core patch: a successful run prints only with -v.
+        $service->verbose = $output->isVerbose();
 
         $output->writeln([
             'ClientFence Cron Job Runner',
             '============',
             'Last executed: ' . $service->getLastExecutionTime(),
             '',
-        ]);
+        ], OutputInterface::VERBOSITY_VERBOSE);
 
         try {
             $success = $service->runCrons();
@@ -68,7 +70,7 @@ class Run extends Command implements \ClientFence\InjectionAwareInterface
         }
 
         // ClientFence core patch: a run that found another one going did nothing.
-        $output->writeln($service->skipped ? '<comment>Skipped: another cron run is still running.</comment>' : '<info>Successfully ran the cron jobs.</info>');
+        $output->writeln($service->skipped ? '<comment>Skipped: another cron run is still running.</comment>' : '<info>Successfully ran the cron jobs.</info>', OutputInterface::VERBOSITY_VERBOSE);
 
         return Command::SUCCESS;
     }

@@ -82,18 +82,22 @@ test('isLate returns boolean indicating if cron execution is late', function ():
     expect($result)->toBeFalse();
 });
 
-test('exec passes empty array when cron task has no params', function (): void {
+test('exec passes empty array when cron task has no params, and prints only when verbose', function (bool $verbose, string $output): void {
     $service = new Service();
+    $service->verbose = $verbose;
     $api = new CronServiceApiDouble();
 
     $method = new ReflectionMethod(Service::class, '_exec');
     ob_start();
     $method->invoke($service, $api, 'invoice_batch_pay_with_credits');
-    ob_end_clean();
 
+    expect(ob_get_clean())->toBe($output);
     expect($api->method)->toBe('invoice_batch_pay_with_credits');
     expect($api->params)->toBe([]);
-});
+})->with([
+    'quiet' => [false, ''],
+    'verbose' => [true, "\e[32mSuccessfully ran invoice_batch_pay_with_credits([]).\e[0m\n"],
+]);
 
 test('runCrons isolates failures in core batch tasks', function (string $failedTask): void {
     $updateFinalization = Mockery::mock();
@@ -106,6 +110,9 @@ test('runCrons isolates failures in core batch tasks', function (string $failedT
     $systemService->shouldReceive('setParamValue')
         ->once()
         ->with('last_cron_exec', Mockery::type('string'), true);
+    $systemService->shouldReceive('setParamValue')
+        ->once()
+        ->with('last_cron_failed', $failedTask, true);
 
     $db = Mockery::mock('ClientFence\Database');
     $db->shouldReceive('exec')->once()->andReturn(0);
@@ -128,7 +135,7 @@ test('runCrons isolates failures in core batch tasks', function (string $failedT
     ob_end_clean();
 
     $positions = array_flip($api->methods);
-    expect($result)->toBeFalse()
+    expect($result)->toBe($failedTask === '')
         ->and($positions['invoice_batch_generate'])
         ->toBeLessThan($positions['invoice_batch_send_reminders'])
         ->and($positions['invoice_batch_send_reminders'])
@@ -145,7 +152,39 @@ test('runCrons isolates failures in core batch tasks', function (string $failedT
     'password reminder expiry' => 'client_batch_expire_password_reminders',
     'cart expiry' => 'cart_batch_expire',
     'email queue' => 'email_batch_sendmail',
+    'nothing fails' => '',
 ]);
+
+test('a failed credit step still ends the run, is saved for System Health and keeps its own error', function (bool $saveFails): void {
+    $updateFinalization = Mockery::mock();
+    $updateFinalization->shouldReceive('isRequired')->once()->andReturnFalse();
+    $eventsManager = Mockery::mock('ClientFence\EventManager');
+    $eventsManager->shouldReceive('fire')->once()->andThrow(new RuntimeException('module down'));
+    $systemService = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $save = $systemService->shouldReceive('setParamValue')->once()->with('last_cron_failed', 'onBeforeAdminCronRun,invoice_batch_pay_with_credits', true);
+    if ($saveFails) {
+        $save->andThrow(new LogicException('database gone'));
+    }
+    // A health run saved just now, so Health::runIfDue() only reads it.
+    $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $connection->shouldReceive('fetchOne')->times($saveFails ? 0 : 1)->andReturn(json_encode(['ran_at' => date('Y-m-d H:i:s'), 'version' => ClientFence\Version::CLIENTFENCE, 'checks' => []]));
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($connection);
+    $api = new CronServiceApiDouble();
+    $api->throwOn = 'invoice_batch_pay_with_credits';
+    $di = container();
+    $di['api_system'] = $api;
+    $di['em'] = $em;
+    $di['events_manager'] = $eventsManager;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $systemService);
+    $di['update_finalization'] = $updateFinalization;
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->runCrons())->toThrow(RuntimeException::class, 'Failed to run invoice_batch_pay_with_credits')
+        ->and($api->methods)->toBe(['hook_batch_connect', 'invoice_batch_pay_with_credits']);
+})->with(['saved' => false, 'saving fails too' => true]);
 
 test('runCrons restores the previous cron context when update finalization interrupts execution', function (): void {
     $updateFinalization = Mockery::mock()->shouldIgnoreMissing();
@@ -240,6 +279,7 @@ test('a throwing module at the cron start, the listener connect or the cron end 
     });
     $systemService = Mockery::mock(ClientFence\Mod\System\Service::class);
     $systemService->shouldReceive('setParamValue')->once()->with('last_cron_exec', Mockery::type('string'), true);
+    $systemService->shouldReceive('setParamValue')->once()->with('last_cron_failed', 'hook_batch_connect,onBeforeAdminCronRun,onAfterAdminCronRun', true);
     $db = Mockery::mock('ClientFence\Database');
     $db->shouldReceive('exec')->once()->andReturn(0);
     $api = new CronServiceApiDouble();

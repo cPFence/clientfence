@@ -26,11 +26,14 @@ $di = include Path::join(PATH_ROOT, 'di.php');
 $di['translate']();
 
 $success = false;
+// ClientFence core patch: a successful run prints nothing, as a crontab emails any output; -v or --verbose prints all.
+$verbose = array_intersect(['-v', '--verbose'], $_SERVER['argv'] ?? []) !== [];
 
 try {
     $service = $di['mod_service']('cron');
+    $service->verbose = $verbose;
 
-    if (Environment::isCLI()) {
+    if ($verbose) {
         echo "\e[33m- Welcome to ClientFence.\n";
         echo "\e[34mLast executed: {$service->getLastExecutionTime()}.\e[0m";
     }
@@ -39,7 +42,7 @@ try {
 } catch (Exception $exception) {
     throw new Exception($exception->getMessage(), $exception->getCode(), $exception);
 } finally {
-    if (Environment::isCLI()) {
+    if (Environment::isCLI() && (!$success || $verbose)) {
         echo $success
             // ClientFence core patch: a run that found another one going did nothing.
             ? (isset($service) && $service->skipped ? "\e[33mSkipped: another cron run is still running.\e[0m" : "\e[32mSuccessfully ran the cron jobs.\e[0m")

@@ -13,7 +13,7 @@ declare(strict_types=1);
  * mod_clientfence_state, so the dashboard never waits for them; "Run checks now" on the page runs
  * them at once. When a check first needs attention, the Super Administrators get one email
  * (template mod_clientfence_health_alert); nothing more until it passes and breaks again.
- * Registrar and hosting server checks email after two failed runs in a row.
+ * Registrar, hosting server and scheduled task result checks email after two failed runs in a row.
  *
  * Pack integrity compares the install with modules/Clientfence/pack-manifest.json, which
  * the release build writes (tools/build-pack-manifest.php): the hash of every pack file, the core patches and the
@@ -101,7 +101,7 @@ final class Health
         }
         $report = self::summarize(['ran_at' => date('Y-m-d H:i:s'), 'checks' => $checks]);
 
-        $newlyBad = array_values(array_filter($checks, static fn (array $c): bool => $c['fails'] === (str_starts_with($c['id'], 'svc_registrar_') || str_starts_with($c['id'], 'svc_server_') ? 2 : 1)));
+        $newlyBad = array_values(array_filter($checks, static fn (array $c): bool => $c['fails'] === (str_starts_with($c['id'], 'svc_registrar_') || str_starts_with($c['id'], 'svc_server_') || $c['id'] === 'svc_cron_tasks' ? 2 : 1)));
         if ($newlyBad !== []) {
             try {
                 self::notify($di, $newlyBad);
@@ -555,6 +555,10 @@ final class Health
         $last = (string) $di['mod_service']('system')->getParamValue('last_cron_exec');
         $age = $last !== '' ? time() - (int) strtotime($last) : null;
         yield self::check('services', 'svc_cron', self::msg('Scheduled tasks (cron)'), $age === null ? 'bad' : ($age <= 900 ? 'ok' : ($age <= 7200 ? 'warn' : 'bad')), $age === null ? self::msg('Cron has never run.') : ($age > 900 ? self::msg('Last run :ago ago; it should run every 5 minutes.') : self::msg('Last run :ago ago.')), 'system', [':ago' => $age]);
+        $tasks = $di['mod_service']('system')->getParamValue('last_cron_failed');
+        if ($tasks !== null) {
+            yield self::check('services', 'svc_cron_tasks', self::msg('Scheduled task results'), $tasks === '' ? 'ok' : 'bad', $tasks === '' ? self::msg('Every task finished in the last run.') : self::msg('Failed in the last run: :list. System Activity has the details.'), $tasks === '' ? 'system' : 'activity', [':list' => str_replace(',', ', ', $tasks)]);
+        }
 
         $stale = date('Y-m-d H:i:s', time() - \ClientFence\Mod\Email\Repository\QueuedEmailRepository::SENDING_STALE_MINUTES * 60);
         $queue = $db->fetchAssociative("SELECT SUM(status IN ('unsent', 'pending')) AS waiting, SUM(status = 'failed' OR (status = 'sending' AND updated_at < ?)) AS failed, MIN(CASE WHEN status IN ('unsent', 'pending') THEN created_at END) AS oldest FROM email_queue", [$stale]) ?: [];
@@ -674,6 +678,12 @@ final class Health
     // ---- Alert email to the Super Administrators.
     private static function notify(\Pimple\Container $di, array $checks): void
     {
+        // A failed save earlier in the cron run closed it, and the email could not be prepared.
+        if (!$di['em']->isOpen()) {
+            $em = \ClientFence\Doctrine\EntityManagerFactory::create($di);
+            unset($di['em']);
+            $di['em'] = $em;
+        }
         $staff = $di['mod_service']('staff');
         $ids = $di['em']->getConnection()->fetchFirstColumn("SELECT id FROM admin WHERE status = 'active' AND (system_name IS NULL OR system_name <> 'cron')");
         $list = array_map(static fn (array $c): array => ['title' => $c['title'], 'detail' => $c['detail'], 'group' => __trans(self::groups()[$c['group']] ?? $c['group'])], array_map(self::localize(...), $checks));
@@ -688,6 +698,8 @@ final class Health
                 'to_admin' => (int) $id,
                 'checks' => $list,
                 'count' => count($list),
+                // Not left in the queue: the cron task that sends it may be the one that failed. (A page sends it after its response.)
+                'send_now' => !empty($di['is_cron']),
             ]);
         }
         $di['logger']->info('ClientFence health: %s check(s) need attention, Super Administrators emailed', count($checks));

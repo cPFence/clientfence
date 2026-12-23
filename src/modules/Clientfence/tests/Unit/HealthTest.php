@@ -187,9 +187,10 @@ test('a CLI health run keeps the saved web results for PHP settings', function (
     }
 });
 
-test('a registrar failure emails only after two consecutive failed runs', function (): void {
+test('a registrar or scheduled task failure emails only after two consecutive failed runs', function (): void {
     $saved = null;
     $emails = [];
+    $failedTasks = null;
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('fetchOne')->with('SELECT value FROM mod_clientfence_state WHERE name = ?', [Health::STATE])->andReturnUsing(function () use (&$saved): string {
         return json_encode($saved);
@@ -207,6 +208,7 @@ test('a registrar failure emails only after two consecutive failed runs', functi
     $connection->shouldReceive('createSchemaManager')->andReturn($schema);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($connection);
+    $em->shouldReceive('isOpen')->andReturnTrue();
     // A real method: Health checks method_exists(), which a plain mock does not pass.
     $adapter = new class () {
         public array $answers = [true, false, false, false];
@@ -218,7 +220,9 @@ test('a registrar failure emails only after two consecutive failed runs', functi
     };
     $service = Mockery::mock();
     $service->shouldReceive('getAllChecks', 'getMessages', 'getConfig')->andReturn([]);
-    $service->shouldReceive('getParamValue')->andReturn(date('Y-m-d H:i:s'));
+    $service->shouldReceive('getParamValue')->andReturnUsing(function (string $param) use (&$failedTasks): ?string {
+        return $param === 'last_cron_failed' ? $failedTasks : date('Y-m-d H:i:s');
+    });
     $service->shouldReceive('registrarGetRegistrarAdapter')->andReturn($adapter);
     $service->shouldReceive('isSuperAdministrator')->andReturnTrue();
     $service->shouldReceive('sendTemplate')->andReturnUsing(function (array $data) use (&$emails): bool {
@@ -227,6 +231,7 @@ test('a registrar failure emails only after two consecutive failed runs', functi
         return true;
     });
     $di = new Pimple\Container();
+    $di['is_cron'] = true;
     $di['em'] = $em;
     $di['db'] = Mockery::mock();
     $di['db']->shouldReceive('load')->andReturn(new stdClass());
@@ -238,20 +243,29 @@ test('a registrar failure emails only after two consecutive failed runs', functi
     expect($emails)->toHaveCount(1)
         ->and(array_column($emails[0]['checks'], 'title'))->toContain(__trans('Email delivery'))
         // Saved for staff runs, which clear the script reports read after this time (Api\Admin::health_run).
-        ->and($saved['started_at'] <= $saved['ran_at'])->toBeTrue();
+        ->and($saved['started_at'] <= $saved['ran_at'])->toBeTrue()
+        // No cron run has saved its results yet.
+        ->and(array_column($saved['checks'], 'id'))->not->toContain('svc_cron_tasks');
     $emails = [];
 
+    $failedTasks = '';
     Health::run($di);
     expect($emails)->toBe([])
-        ->and(array_column($saved['checks'], 'fails', 'id')['svc_registrar_1'])->toBe(1);
+        ->and(array_column($saved['checks'], 'fails', 'id')['svc_registrar_1'])->toBe(1)
+        ->and(array_column($saved['checks'], 'state', 'id')['svc_cron_tasks'])->toBe('ok');
 
+    $failedTasks = 'invoice_batch_generate,email_batch_sendmail';
     Health::run($di);
     expect($emails)->toHaveCount(1)
         ->and($emails[0]['count'])->toBe(1)
-        ->and(array_column($saved['checks'], 'fails', 'id')['svc_registrar_1'])->toBe(2);
+        ->and(array_column($saved['checks'], 'fails', 'id')['svc_registrar_1'])->toBe(2)
+        ->and(array_column($saved['checks'], 'state', 'id')['svc_cron_tasks'])->toBe('bad')
+        ->and(array_column($saved['checks'], 'params', 'id')['svc_cron_tasks'])->toBe([':list' => 'invoice_batch_generate, email_batch_sendmail']);
 
     Health::run($di);
-    expect($emails)->toHaveCount(1);
+    expect($emails)->toHaveCount(2)
+        ->and($emails[1]['send_now'])->toBeTrue()
+        ->and(array_column($emails[1]['checks'], 'title'))->toBe([__trans('Scheduled task results')]);
 });
 
 test('a saved check is read with its values filled in', function (): void {
@@ -299,6 +313,7 @@ test('a served data folder shows under private paths (Nginx without the rules)',
     $connection->shouldReceive('createSchemaManager')->andReturn($schema);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($connection);
+    $em->shouldReceive('isOpen')->andReturnTrue();
     $service = Mockery::mock();
     $service->shouldReceive('getAllChecks', 'getMessages', 'getConfig')->andReturn([]);
     $service->shouldReceive('getParamValue')->andReturn(date('Y-m-d H:i:s'));

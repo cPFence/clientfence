@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Cron;
 
 use ClientFence\Config;
-use ClientFence\Environment;
 use ClientFence\Tools;
 use Symfony\Component\Filesystem\Path;
 
@@ -22,6 +21,8 @@ class Service
 
     // ClientFence core patch: the last runCrons() found another run going and did nothing (cron.php says so).
     public bool $skipped = false;
+    // ClientFence core patch: a line per task is printed only for a verbose run (cron.php -v, cron:run -v).
+    public bool $verbose = false;
 
     public function setDi(\Pimple\Container $di): void
     {
@@ -105,9 +106,11 @@ class Service
         $this->isolated($failedTasks, 'hook_batch_connect', fn () => $this->_exec($api, 'hook_batch_connect'));
         $this->isolated($failedTasks, 'onBeforeAdminCronRun', fn () => $this->di['events_manager']->fire(['event' => 'onBeforeAdminCronRun', 'isolated' => true]));
 
-        $this->_exec($api, 'invoice_batch_pay_with_credits');
-        $this->_exec($api, 'invoice_batch_activate_paid');
-        $isolatedTasks = [
+        // ClientFence core patch: a throw in one of the first two still ends the run, so nobody is suspended before their
+        // credit is used; it is saved here for System Health, as the run never reaches onAfterAdminCronRun.
+        $required = ['invoice_batch_pay_with_credits', 'invoice_batch_activate_paid'];
+        $tasks = [
+            ...$required,
             'invoice_batch_generate',
             'invoice_batch_send_reminders',
             'invoice_batch_invoke_due_event',
@@ -119,7 +122,7 @@ class Service
             'cart_batch_expire',
             'email_batch_sendmail',
         ];
-        foreach ($isolatedTasks as $method) {
+        foreach ($tasks as $method) {
             try {
                 $this->_exec($api, $method);
             } catch (\Throwable $exception) {
@@ -132,6 +135,14 @@ class Service
                     $exception->getFile(),
                     $exception->getLine()
                 ));
+                if (in_array($method, $required, true)) {
+                    try {
+                        $this->di['mod_service']('system')->setParamValue('last_cron_failed', implode(',', $failedTasks), true);
+                        \ClientFence\Mod\Clientfence\Health::runIfDue($this->di);
+                    } finally {
+                        throw $exception;
+                    }
+                }
             }
         }
 
@@ -143,6 +154,8 @@ class Service
         $this->di['logger']->setChannel('cron')->info("Cleared {$count} outdated sessions from the database.");
 
         $this->isolated($failedTasks, 'onAfterAdminCronRun', fn () => $this->di['events_manager']->fire(['event' => 'onAfterAdminCronRun', 'isolated' => true]));
+        // ClientFence core patch: System Health names the tasks that failed in the last run.
+        $this->di['mod_service']('system')->setParamValue('last_cron_failed', implode(',', $failedTasks), true);
 
         if ($failedTasks !== []) {
             $this->di['logger']->setChannel('cron')->warning('Finished executing cron jobs, but the following tasks failed: ' . implode(', ', $failedTasks) . '.');
@@ -178,7 +191,7 @@ class Service
     {
         $api->{$method}($params);
 
-        if (Environment::isCLI()) {
+        if ($this->verbose) {
             echo "\e[32mSuccessfully ran {$method}(" . json_encode($params) . ").\e[0m\n";
         }
     }
