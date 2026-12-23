@@ -3048,6 +3048,18 @@ test('prepareCartProductConfig shows a quote to the module check (CF-440)', func
     expect(isset($hostingService->checked[ClientFence\Mod\Cart\Service::CART_QUOTE_KEY]))->toBe($quote);
 })->with(['quote' => [true], 'client cart' => [false]]);
 
+test('prepareCartProductConfig checks a hosting domain for the client of a staff order', function (): void {
+    $hosting = Mockery::mock(ClientFence\Mod\Servicehosting\Service::class);
+    $hosting->shouldReceive('attachOrderConfig')->andReturnArg(1);
+    $hosting->shouldReceive('validateOrderData')->once()->with(Mockery::type('array'), Mockery::type(Product::class), 5);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'servicehosting' ? $hosting : extensionServiceWithoutClientfence());
+    $service = new Service();
+    $service->setDi($di);
+
+    $service->prepareCartProductConfig(productTestCreateProductEntity(1)->setType('hosting')->setConfig('{}'), ['period' => '1M'], true, false, 5);
+});
+
 test('prepareCartProductConfig drops staff-only order form fields from a client cart only (CF-426)', function (bool $staff): void {
     $service = new Service();
     $product = productTestCreateProductEntity(1)->setType('custom')->setConfig('{}')->setFormId(5);

@@ -104,14 +104,16 @@ test('the Hosting accounts page is there for the clients of a module\'s panel, w
     'Enhance off' => [[[4, 'active']], true, false, true, false, []],
 ]);
 
-test('a domain takes one website order and one on a mail server', function (int $has, string $status, int $new, bool $refused): void {
+test('a client takes one website order and one on a mail server for a domain', function (int $has, string $status, int $new, bool $refused, ?int $clientId = 1, ?int $signedIn = null): void {
+    $di = modulePanelsDi([[$has, $status]]);
+    $di['session']->shouldReceive('get')->with('client_id')->andReturn($signedIn);
     $service = new Service();
-    $service->setDi(modulePanelsDi([[$has, $status]]));
+    $service->setDi($di);
     $data = ['server_id' => $new, 'hosting_plan_id' => 1, 'sld' => 'example', 'tld' => '.com'];
-    $check = fn () => $service->validateOrderData($data);
+    $check = fn () => $service->validateOrderData($data, null, $clientId);
 
     $refused
-        ? expect($check)->toThrow(InformationException::class, 'This domain is already hosted with us.')
+        ? expect($check)->toThrow(InformationException::class, 'This domain is already hosted with us. Manage it from its service, or contact us.')
         : expect($check)->not->toThrow(InformationException::class);
 })->with([
     'website, then mail' => [1, 'active', 2, false],
@@ -119,4 +121,26 @@ test('a domain takes one website order and one on a mail server', function (int 
     'two websites' => [1, 'active', 4, true],
     'two mail' => [2, 'active', 3, true],
     'canceled mail, then mail' => [2, 'canceled', 3, false],
+    'another client\'s website, then mail' => [1, 'active', 2, true, 2],
+    'another client\'s mail, then website' => [2, 'active', 1, true, 2],
+    'another client\'s canceled website, then mail' => [1, 'canceled', 2, false, 2],
+    'store, signed in' => [1, 'active', 2, false, null, 1],
+    'store, another client signed in' => [1, 'active', 2, true, null, 2],
+    'store, guest' => [1, 'active', 2, true, null],
+    'staff order while another client is signed in' => [1, 'active', 2, true, 2, 1],
 ]);
+
+test('activation checks the domain for the order\'s client', function (string $action): void {
+    $di = modulePanelsDi([[1, 'active']]);
+    $orders = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orders->shouldReceive('getConfig')->andReturn(['server_id' => 2, 'hosting_plan_id' => 1, 'sld' => 'example', 'tld' => '.com']);
+    $di['mod_service'] = $di->protect(fn (): object => $orders);
+    $di['session']->shouldReceive('get')->with('client_id')->andReturn(1);
+    $service = new Service();
+    $service->setDi($di);
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->client_id = 2;
+
+    expect(fn () => $service->{$action}($order))->toThrow(InformationException::class, 'This domain is already hosted with us.');
+})->with(['action_create', 'action_uncancel']);

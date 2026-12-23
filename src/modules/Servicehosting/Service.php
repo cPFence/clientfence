@@ -109,8 +109,10 @@ class Service implements InjectionAwareInterface
      * provided (client-facing ordering paths), admin-controlled values are
      * additionally cross-checked against the product configuration.
      * Admin-created orders omit the context so staff can override them.
+     *
+     * @param int|null $clientId ClientFence core patch: the client the order is for, else the signed-in one (Panels::sameKindSql())
      */
-    public function validateOrderData(array &$data, ?Product $product = null): void
+    public function validateOrderData(array &$data, ?Product $product = null, ?int $clientId = null): void
     {
         if (!isset($data['server_id'])) {
             throw new InformationException('Hosting product is not configured completely. Configure server for hosting product.', null, 701);
@@ -130,7 +132,7 @@ class Service implements InjectionAwareInterface
 
             // ClientFence core patch: every domain, not only free subdomains. A second order for a hosted domain was
             // activated on the same website, and cancelling either order deleted the website of the other.
-            $this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain');
+            $this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain', $clientId ?? (int) $this->di['session']->get('client_id'));
         }
 
         if ($product instanceof Product) {
@@ -173,7 +175,7 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    private function assertSubdomainAvailable(string $sld, string $tld, int $serverId, bool $subdomain): void
+    private function assertSubdomainAvailable(string $sld, string $tld, int $serverId, bool $subdomain, int $clientId): void
     {
         [$sld, $tld] = [self::asciiDomain($sld), '.' . self::asciiDomain($tld)];
         $query = 'SELECT COUNT(*)
@@ -181,8 +183,8 @@ class Service implements InjectionAwareInterface
             INNER JOIN client_order co ON co.service_id = sh.id AND co.service_type = :service_type
             WHERE LOWER(CONCAT(sh.sld, sh.tld)) = LOWER(:domain)
                 AND co.status != :canceled_status'
-            // ClientFence core patch: a domain may have one website order and one on a mail server (Panels::sameKindSql()).
-            . Panel\Panels::sameKindSql($this->di, $serverId);
+            // ClientFence core patch: a client may have one website order and one on a mail server for a domain (Panels::sameKindSql()).
+            . Panel\Panels::sameKindSql($this->di, $serverId, $clientId);
 
         // ClientFence core patch: the whole name, as one domain can be split two ways (shop.example + .com, shop + .example.com).
         $count = (int) $this->di['db']->getCell($query, [
@@ -208,7 +210,7 @@ class Service implements InjectionAwareInterface
     {
         $orderService = $this->di['mod_service']('order');
         $c = $orderService->getConfig($order);
-        $this->validateOrderData($c);
+        $this->validateOrderData($c, clientId: (int) $order->client_id);
 
         // ClientFence core patch: an account that is already set up (import) is not a new account on the server; an
         // explicit request to create one still needs an available slot.
@@ -455,7 +457,7 @@ class Service implements InjectionAwareInterface
     {
         $orderService = $this->di['mod_service']('order');
         $c = $orderService->getConfig($order);
-        $this->validateOrderData($c);
+        $this->validateOrderData($c, clientId: (int) $order->client_id);
         $model = $orderService->getOrderService($order);
         $server = $this->di['db']->getExistingModelById('ServiceHostingServer', $model->service_hosting_server_id, 'Server not found');
         $this->assertServerTakesAccounts($server);
@@ -1965,10 +1967,10 @@ class Service implements InjectionAwareInterface
         };
     }
 
-    public function getDomainProductFromConfig(Product $product, array &$data): bool|array
+    public function getDomainProductFromConfig(Product $product, array &$data, ?int $clientId = null): bool|array
     {
         $data = $this->attachOrderConfig($product, $data);
-        $this->validateOrderData($data, $product);
+        $this->validateOrderData($data, $product, $clientId);
 
         $c = json_decode($product->getConfig() ?? '', true) ?? [];
 

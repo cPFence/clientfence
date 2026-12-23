@@ -58,8 +58,6 @@
             <div class="alert alert-warning m-3 mb-0">{{ 'Too many checks in a short time. This is the last result; try again later.'|trans }}</div>
         {% endif %}
         {% for item in dns.domains %}
-            {% set web = web_states[item.web.status] %}
-            {% set mail = mail_states[item.mail.status] %}
             <div class="clientfence-hosting-site">
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <svg class="icon text-secondary" aria-hidden="true"><use href="#world"/></svg>
@@ -69,6 +67,8 @@
                 {% if records %}
                 <div class="small text-secondary mt-1">{{ records|filter(r => r.status != 'ok') ? 'Add these records where the DNS of this domain is managed.'|trans : 'All records are correct.'|trans }}</div>
                 {% else %}
+                {% set web = web_states[item.web.status] %}
+                {% set mail = mail_states[item.mail.status] %}
                 <dl class="clientfence-hosting-site-stats">
                     {% if not mail_only %}<div><dt>{{ 'Website'|trans }}</dt><dd><span class="badge {{ web.class }}">{{ web.label }}</span></dd></div>{% endif %}
                     <div><dt>{{ 'Mail'|trans }}</dt><dd><span class="badge {{ mail.class }}">{{ mail.label }}</span></dd></div>

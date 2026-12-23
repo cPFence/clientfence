@@ -2721,7 +2721,7 @@
     },
     {
         "file": "modules/Servicehosting/Service.php",
-        "done": "$this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain');"
+        "done": "$this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain', $clientId ?? (int) $this->di['session']->get('client_id'));"
     },
     {
         "file": "library/Server/Client.php",
@@ -13813,7 +13813,7 @@
     },
     {
         "file": "modules/Servicehosting/Service.php",
-        "done": "ClientFence core patch: a domain may have one website order and one on a mail server (Panels::sameKindSql())."
+        "done": "ClientFence core patch: a client may have one website order and one on a mail server for a domain (Panels::sameKindSql())."
     },
     {
         "file": "modules/Servicehosting/Service.php",
@@ -13830,5 +13830,17 @@
     {
         "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
         "done": "ClientFence core patch: an account on a mail server is its mailboxes."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql())."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql())."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: the client staffOrder() runs for (Servicehosting\\Service::validateOrderData())."
     }
 ]

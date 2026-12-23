@@ -261,7 +261,8 @@ class Client extends \ClientFence\Api\AbstractApi
                 return [
                     'checked_at' => time(),
                     'websites' => $m->clientfenceWebsites($a),
-                    'domains' => Dns::check($site),
+                    // The page of a domain with its own records shows no website or mail check.
+                    'domains' => $records === [] ? Dns::check($site) : $site['domains'],
                     'records' => $records,
                     'expected' => ['web_ips' => $site['web_ips'], 'mail_ips' => $site['mail_ips'], 'mail_host' => $site['mail_host']],
                 ];

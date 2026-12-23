@@ -241,7 +241,7 @@ final class ProductMove
         // The same domain test as a new hosting order (Servicehosting assertSubdomainAvailable()).
         $taken = $db->fetchOne(
             "SELECT co.id FROM service_hosting sh JOIN client_order co ON co.service_type = 'hosting' AND co.service_id = sh.id
-             WHERE LOWER(" . $db->getDatabasePlatform()->getConcatExpression('sh.sld', 'sh.tld') . ') IN (' . self::quoteList($db, self::spellings([$domain])) . ") AND co.status <> 'canceled' AND co.id <> ?" . Panels::sameKindSql($di, $serverId),
+             WHERE LOWER(" . $db->getDatabasePlatform()->getConcatExpression('sh.sld', 'sh.tld') . ') IN (' . self::quoteList($db, self::spellings([$domain])) . ") AND co.status <> 'canceled' AND co.id <> ?" . Panels::sameKindSql($di, $serverId, (int) $order['client_id']),
             [(int) $order['id']],
         );
         if ($taken !== false) {

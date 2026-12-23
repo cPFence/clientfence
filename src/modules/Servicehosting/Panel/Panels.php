@@ -141,10 +141,11 @@ final class Panels
     }
 
     /**
-     * What a query of the hosting orders of a domain (service_hosting as `sh`) adds to leave out those a new order on
-     * this server may stand next to: a domain may have one website order and one on a mail server.
+     * What a query of the hosting orders of a domain (service_hosting as `sh`, client_order as `co`) adds to leave out
+     * those a new order of this client (0: not known yet) on this server may stand next to: a client may have one
+     * website order and one on a mail server for a domain. Another client's order always counts.
      */
-    public static function sameKindSql(\Pimple\Container $di, int $serverId): string
+    public static function sameKindSql(\Pimple\Container $di, int $serverId, int $clientId): string
     {
         $managers = array_column(array_filter(self::all($di), static fn (string $id): bool => self::mailServer($di, $id), ARRAY_FILTER_USE_KEY), 'manager');
         if ($managers === []) {
@@ -153,7 +154,7 @@ final class Panels
         $list = implode(',', array_map($di['em']->getConnection()->quote(...), $managers));
         $mail = static fn (string $id): string => "(COALESCE((SELECT cf_s.manager FROM service_hosting_server cf_s WHERE cf_s.id = {$id}), '') IN ({$list}))";
 
-        return ' AND ' . $mail('sh.service_hosting_server_id') . ' = ' . $mail((string) $serverId);
+        return " AND (co.client_id <> {$clientId} OR " . $mail('sh.service_hosting_server_id') . ' = ' . $mail((string) $serverId) . ')';
     }
 
     /** Whether a built-in panel offers a feature. */

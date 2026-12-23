@@ -19,7 +19,7 @@ test('the Mail DNS tab lists the records of a mail server with their status', fu
         public function servicehosting_domains(array $data): array
         {
             return ['checked_at' => 0, 'websites' => ['example.com'], 'refresh_refused' => false, 'records' => $this->records, 'expected' => ['web_ips' => [], 'mail_ips' => [], 'mail_host' => 'mail.example.net'],
-                'domains' => [['domain' => 'example.com', 'kind' => 'primary', 'web' => ['status' => 'none', 'addresses' => []], 'mail' => $this->mail]]];
+                'domains' => [['domain' => 'example.com', 'kind' => 'primary'] + ($this->records === [] ? ['web' => ['status' => 'none', 'addresses' => []], 'mail' => $this->mail] : [])]];
         }
     };
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig', [

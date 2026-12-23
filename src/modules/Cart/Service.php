@@ -52,6 +52,9 @@ class Service implements InjectionAwareInterface
     /** ClientFence: true while staffOrder() fills its cart, for the onBeforeProductAddedToCart listeners. */
     private bool $staffOrder = false;
 
+    /** ClientFence core patch: the client staffOrder() runs for (Servicehosting\Service::validateOrderData()). */
+    private ?int $staffOrderClientId = null;
+
     /** ClientFence: the client's language while staffOrder() runs: its order titles are written in it (Product/Translations.php). */
     private ?string $staffOrderLocale = null;
 
@@ -498,7 +501,7 @@ class Service implements InjectionAwareInterface
 
         // check for required domain product
         if (method_exists($productService, 'getDomainProductFromConfig')) {
-            $dc = $productService->getDomainProductFromConfig($product, $data);
+            $dc = $productService->getDomainProductFromConfig($product, $data, $this->staffOrderClientId);
             if (isset($dc['config']) && ($dc['product'] ?? null) instanceof Product) {
                 if (!$this->staffOrder && !\ClientFence\Site::shows($this->di, 'product_category', $dc['product']->getProductCategoryId())) {
                     throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
@@ -544,7 +547,7 @@ class Service implements InjectionAwareInterface
 
         foreach ($list as $c) {
             $productFromList = $c['product'];
-            $productFromListConfig = $this->getProductService()->prepareCartProductConfig($productFromList, $c['config'], $this->staffOrder, $quote);
+            $productFromListConfig = $this->getProductService()->prepareCartProductConfig($productFromList, $c['config'], $this->staffOrder, $quote, $this->staffOrderClientId);
             // One add-to-cart action equals one order family. Stamped after
             // prepareCartProductConfig() so the client-input filter can
             // neither strip it nor be bypassed with a forged value.
@@ -1637,6 +1640,7 @@ class Service implements InjectionAwareInterface
         }
         $run = function () use ($client, $items, $promoCode, $gatewayId, $staff, $currency): array {
             $this->staffOrder = true;
+            $this->staffOrderClientId = (int) $client->id;
             $this->staffOrderLocale = \ClientFence\Mod\Product\Translations::locale($client->lang);
             $cart = new Cart();
             $cart->setSessionId('staff-' . bin2hex(random_bytes(13))); // session_id holds 32 characters
@@ -1739,6 +1743,7 @@ class Service implements InjectionAwareInterface
         } finally {
             $this->staffPrices = [];
             $this->staffOrder = false;
+            $this->staffOrderClientId = null;
         }
     }
 

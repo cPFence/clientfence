@@ -435,8 +435,9 @@ class Service implements InjectionAwareInterface
      * @param bool $staff ClientFence core patch: a staff order (Cart\Service::staffOrder()) keeps staff fields (hosting import,
      *                    username) and skips the client order form check, as order/create
      * @param bool $quote ClientFence core patch (CF-427): the item is only priced (Cart\Service::addItem() `_quote`): its order form is not checked
+     * @param int|null $clientId ClientFence core patch: the client of a staff order (Servicehosting\Service::validateOrderData())
      */
-    public function prepareCartProductConfig(Product $product, array $config, bool $staff = false, bool $quote = false): array
+    public function prepareCartProductConfig(Product $product, array $config, bool $staff = false, bool $quote = false, ?int $clientId = null): array
     {
         $service = $this->getProductModuleService($product);
 
@@ -480,7 +481,12 @@ class Service implements InjectionAwareInterface
         }
 
         if (method_exists($service, 'validateOrderData')) {
-            $service->validateOrderData($config, $product);
+            // ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql()).
+            if ($service instanceof \ClientFence\Mod\Servicehosting\Service) {
+                $service->validateOrderData($config, $product, $clientId);
+            } else {
+                $service->validateOrderData($config, $product);
+            }
         }
 
         if (!$staff && !$quote && method_exists($service, 'validateCustomForm')) {

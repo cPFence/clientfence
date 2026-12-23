@@ -2144,7 +2144,7 @@ test('addItem rejects overlapping DNS hosting zones and accepts a different zone
     $productService->shouldReceive('getProductModuleService')->with($productModel)->andReturn(new ClientFence\Mod\Servicednshosting\Service());
     $productService->shouldReceive('isRecurrentProductPricing')->with($productModel)->andReturn(false);
     $productService->shouldReceive('isStockAvailable')->with($productModel, 1)->andReturn(true);
-    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => 'example.net'], false, false)
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => 'example.net'], false, false, null)
         ->andReturn(['domain_name' => 'example.net']);
 
     $di = container();
@@ -2161,7 +2161,7 @@ test('addItem rejects overlapping DNS hosting zones and accepts a different zone
     expect($service->addItem($cartModel, $productModel, ['domain_name' => 'example.net']))->toBeTrue();
 
     // An empty domain reaches the module's own check instead of a PHP error from idn_to_ascii().
-    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false, false)
+    $productService->shouldReceive('prepareCartProductConfig')->with($productModel, ['domain_name' => ' . '], false, false, null)
         ->andThrow(new ClientFence\InformationException('Enter a valid domain name.'));
     expect(fn () => $service->addItem($cartModel, $productModel, ['domain_name' => ' . ']))
         ->toThrow(ClientFence\InformationException::class, 'Enter a valid domain name.');
@@ -2232,7 +2232,7 @@ test('addItem for hosting type returns true', function (array $data, bool $quote
 
     $serviceHostingServiceMock = Mockery::mock(ClientFence\Mod\Servicehosting\Service::class)->shouldIgnoreMissing();
     $serviceHostingServiceMock->shouldReceive('getDomainProductFromConfig')->atLeast()->once()
-        ->with($productModel, Mockery::on(fn (array $config): bool => !empty($config[Service::CART_QUOTE_KEY]) === $quote))->andReturn($domainProduct);
+        ->with($productModel, Mockery::on(fn (array $config): bool => !empty($config[Service::CART_QUOTE_KEY]) === $quote), null)->andReturn($domainProduct);
     $serviceHostingServiceMock->shouldReceive('attachOrderConfig')->atLeast()->once()->andReturn([]);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();

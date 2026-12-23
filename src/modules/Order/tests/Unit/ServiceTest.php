@@ -1734,6 +1734,27 @@ test('createOrder of a domain registration or transfer checks the client\'s regi
         ->toThrow(ClientFence\InformationException::class, 'no Phone Number');
 })->with(['register', 'transfer']);
 
+test('createOrder checks a hosting domain for the order\'s client', function (): void {
+    $currencyRepository = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $currencyRepository->shouldReceive('findOneByCode')->andReturn(Mockery::mock(ClientFence\Mod\Currency\Entity\Currency::class)->shouldIgnoreMissing());
+    $currencyService = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currencyService->shouldReceive('getCurrencyRepository')->andReturn($currencyRepository);
+    $cartService = Mockery::mock(ClientFence\Mod\Cart\Service::class);
+    $cartService->shouldReceive('isStockAvailable')->andReturn(true);
+    $cartService->shouldReceive('isRecurrentPricing')->andReturn(false);
+    $hosting = Mockery::mock(ClientFence\Mod\Servicehosting\Service::class);
+    $hosting->shouldReceive('attachOrderConfig')->andReturnArg(1);
+    $hosting->shouldReceive('validateOrderData')->once()->with(Mockery::type('array'), null, 5)->andThrow(new ClientFence\InformationException('Hosted.'));
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name): object => ['currency' => $currencyService, 'cart' => $cartService, 'servicehosting' => $hosting][$name]);
+    $di['events_manager'] = Mockery::mock(\ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->createOrder(createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 5, 'currency' => 'USD']), orderServiceCreateProductEntity(1, 'hosting'), []))
+        ->toThrow(ClientFence\InformationException::class, 'Hosted.');
+});
+
 test('createOrder refuses a period the product does not sell unless staff set a price', function (): void {
     $modelClient = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['currency' => 'USD']);
     $modelProduct = orderServiceCreateProductEntity(1);

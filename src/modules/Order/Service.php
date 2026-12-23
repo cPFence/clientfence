@@ -1263,7 +1263,12 @@ class Service implements InjectionAwareInterface
 
         if (method_exists($se, 'validateOrderData')) {
             if (!$skipValidation) {
-                $se->validateOrderData($config);
+                // ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql()).
+                if ($se instanceof \ClientFence\Mod\Servicehosting\Service) {
+                    $se->validateOrderData($config, clientId: (int) ($client instanceof ClientEntity ? $client->getId() : $client->id));
+                } else {
+                    $se->validateOrderData($config);
+                }
             }
         }
         // ClientFence core patch (CF-239): the single staff order (order/create) checks the registrant details as the

@@ -122,7 +122,7 @@ test('the DNS answer has the records a mail server lists, and tells it when ever
         {
             $record = ['type' => 'TXT', 'priority' => null];
 
-            return ['domains' => [], 'web_ips' => [], 'mail_ips' => [], 'mail_host' => 'mail.example.net', 'records' => [
+            return ['domains' => [['domain' => 'example.com', 'kind' => 'primary']], 'web_ips' => [], 'mail_ips' => [], 'mail_host' => 'mail.example.net', 'records' => [
                 ['name' => 'k1._domainkey.example.com', 'value' => 'v=DKIM1; p=KEY', 'purpose' => 'dkim', 'required' => true, 'match' => '/p=KEY$/'] + $record,
                 ['name' => '_dmarc.example.com', 'value' => 'v=DMARC1; p=none', 'purpose' => 'dmarc', 'required' => false, 'match' => '/^v=DMARC1/'] + $record,
             ]];
@@ -135,7 +135,12 @@ test('the DNS answer has the records a mail server lists, and tells it when ever
     };
     $di = hostingHooksDi(fn () => null, panel: $panel);
     $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
-    Dns::$resolver = static fn (string $name): array => isset($txt[$name]) ? [['txt' => $txt[$name]]] : [];
+    $asked = [];
+    Dns::$resolver = static function (string $name) use ($txt, &$asked): array {
+        $asked[] = $name;
+
+        return isset($txt[$name]) ? [['txt' => $txt[$name]]] : [];
+    };
     try {
         $dns = hostingHooksApi($di)->domains(['order_id' => 7]);
     } finally {
@@ -143,7 +148,10 @@ test('the DNS answer has the records a mail server lists, and tells it when ever
     }
 
     expect(array_column($dns['records'], 'status'))->toBe($statuses)
-        ->and($panel->told)->toBe($told);
+        ->and($panel->told)->toBe($told)
+        // Only the records are looked up: the page shows no website or mail check of the domain.
+        ->and($asked)->toBe(['k1._domainkey.example.com', '_dmarc.example.com'])
+        ->and($dns['domains'])->toBe([['domain' => 'example.com', 'kind' => 'primary']]);
 })->with([
     'key right, no DMARC' => [['k1._domainkey.example.com' => 'v=DKIM1; p=KEY'], ['ok', 'missing'], 1],
     'another key' => [['k1._domainkey.example.com' => 'v=DKIM1; p=OLD', '_dmarc.example.com' => 'v=DMARC1; p=reject'], ['different', 'ok'], 0],
