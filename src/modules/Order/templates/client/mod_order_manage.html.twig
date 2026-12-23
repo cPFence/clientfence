@@ -107,7 +107,7 @@
                         {% elseif order.period %}
                             {# ClientFence core patch: no number of days once the renewal date has passed. #}
                             <tr>
-                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at and order.expires_at|daysleft >= 0 %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
+                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at and date(order.expires_at) > date() %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
                             </tr>
                         {% endif %}

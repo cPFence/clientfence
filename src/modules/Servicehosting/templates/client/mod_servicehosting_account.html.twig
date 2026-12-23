@@ -49,7 +49,7 @@
                 <span>{{ 'Next renewal'|trans }}</span>
                 <strong>{{ account.expires_at|format_date }}</strong>
                 {# ClientFence core patch: no number of days once the renewal date has passed. #}
-                {% if account.expires_at|daysleft >= 0 %}<span class="cf-svc-sub">{{ 'in :count day'|trans_plural('in :count days', account.expires_at|daysleft) }}</span>{% endif %}
+                {% if date(account.expires_at) > date() %}<span class="cf-svc-sub">{{ 'in :count day'|trans_plural('in :count days', account.expires_at|daysleft) }}</span>{% endif %}
             </div>
         {% endif %}
         <div class="clientfence-hosting-actions">

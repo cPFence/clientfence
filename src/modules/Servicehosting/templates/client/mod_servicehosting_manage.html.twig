@@ -1,4 +1,6 @@
 {% if order.status == 'active' %}
+{# ClientFence core patch: on a mail server the username is not something the client can use (as Palisade). #}
+{% set mail_server = (client.servicehosting_accounts|column('mail_server', 'order_id'))[order.id] ?? false %}
 <div class="card mb-4">
     <div class="card-header">
         <h2>{{ 'Manage Hosting Account'|trans }}</h2>
@@ -14,9 +16,11 @@
             <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="tab" href="#domain">{{ 'Domain'|trans }}</a>
             </li>
+            {% if not mail_server %}
             <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="tab" href="#username">{{ 'Username'|trans }}</a>
             </li>
+            {% endif %}
         </ul>
         <div class="tab-content">
             {# Hosting details #}
@@ -43,10 +47,12 @@
                             <td>{{ server.hostname }}</td>
                         </tr>
 
+                        {% if not mail_server %}
                         <tr>
                             <td>{{ 'Username'|trans }}:</td>
                             <td>{{ service.username }}</td>
                         </tr>
+                        {% endif %}
 
                         <tr>
                             <td>{{ 'Password'|trans }}:</td>
@@ -127,6 +133,7 @@
                 </form>
             </div>
             {# Hosting username #}
+            {% if not mail_server %}
             <div class="tab-pane fade" role="tabpanel" id="username">
                 <h3>{{ 'Change Username'|trans }}</h3>
                 <form method="post" action="{{ 'servicehosting/change_username'|api_url }}" {{ fb_api_form({message: 'Username Changed'|trans}) }}>
@@ -147,6 +154,7 @@
                     </fieldset>
                 </form>
             </div>
+            {% endif %}
         </div>
     </div>
 </div>

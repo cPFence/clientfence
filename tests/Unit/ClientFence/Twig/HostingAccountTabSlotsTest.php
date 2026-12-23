@@ -31,4 +31,4 @@ test('the hosting account page counts the days to the renewal only until its dat
 
     expect($html)->toContain('Next renewal')
         ->and(str_contains($html, '<span class="cf-svc-sub">in '))->toBe($counted);
-})->with(['before it' => ['+9 days', true], 'after it' => ['-9 days', false]]);
+})->with(['before it' => ['+9 days', true], 'later that day' => ['+2 hours', true], 'just after it' => ['-2 hours', false], 'after it' => ['-9 days', false]]);

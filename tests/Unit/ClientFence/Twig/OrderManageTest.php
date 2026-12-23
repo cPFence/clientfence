@@ -111,4 +111,4 @@ test('the staff order page counts the days to the renewal only until its date', 
 
     expect(preg_match('#<dt>Renewal Date</dt><dd>[^<]+ <span class="text-secondary">\(\d+ days?\)</span></dd>#', $html))->toBe($counted)
         ->and(preg_match('#-\d+ days?\b#', $html))->toBe(0);
-})->with(['before it' => ['+9 days', 1], 'after it' => ['-9 days', 0]]);
+})->with(['before it' => ['+9 days', 1], 'later that day' => ['+2 hours', 1], 'just after it' => ['-2 hours', 0], 'after it' => ['-9 days', 0]]);
