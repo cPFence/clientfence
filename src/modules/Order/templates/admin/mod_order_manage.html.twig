@@ -516,6 +516,10 @@
                                 <input type="hidden" name="id" value="{{ order.id }}">
                                 <label class="form-label" for="cancellationReason">{{ 'Reason for Cancellation'|trans }}</label>
                                 <input class="form-control mb-3" id="cancellationReason" type="text" name="reason">
+                                {# ClientFence core patch: an account on a mail server is its mailboxes. #}
+                                {% if command_service.mail_server ?? false %}
+                                <p class="text-danger">{{ 'The mailboxes of this account and all their mail are deleted from the server.'|trans }}</p>
+                                {% endif %}
 
                                 {% if can_cancel_at_period_end %}
                                 <label class="form-label">{{ 'Cancellation Timing'|trans }}</label>

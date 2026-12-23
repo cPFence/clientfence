@@ -7,7 +7,7 @@ use Tests\Support\StrictTemplateRenderer;
 // ClientFence: the hosting account page gives a module a slot for its tab button and one for its tab pane.
 test('the hosting account page gives a module its tab and pane slots with the account', function (): void {
     $account = ['order_id' => 7, 'title' => 'Business', 'domain' => 'example.net', 'plan' => 'Business', 'status' => 'active',
-        'expires_at' => null, 'email' => true, 'features' => ['usage', 'server', 'email', 'dns', 'backups', 'login']];
+        'expires_at' => null, 'email' => true, 'mail_server' => false, 'features' => ['usage', 'server', 'email', 'dns', 'backups', 'login']];
     $seen = [];
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account.html.twig', [
         'account' => $account,

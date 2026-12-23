@@ -7,7 +7,7 @@
 {% set read_only = account.status != 'active' %}
 <div class="clientfence-email" data-clientfence-email="{{ account.order_id }}"{% if read_only %} data-read-only{% endif %}>
     {% if read_only %}
-        <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}</div>
+        <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}{% if account.mail_server %} {{ 'New mail still arrives.'|trans }}{% endif %}</div>
     {% endif %}
     <div class="card">
         <div class="card-header clientfence-email-head">
@@ -328,7 +328,8 @@
             element.querySelector('[data-row-address]').textContent = account.address;
             element.querySelector('[data-row-badge="forwarder"]').hidden = account.mailbox;
             element.querySelector('[data-row-badge="catch_all"]').hidden = !account.catch_all;
-            element.querySelector('[data-row-badge="status"]').hidden = account.status === 'active';
+            // Not on every row of a suspended account on a mail server: the line above the list says it.
+            element.querySelector('[data-row-badge="status"]').hidden = account.status === 'active' || {{ read_only and account.mail_server ? 'true' : 'false' }};
             if (!account.mailbox) {
                 element.querySelector('[data-row-icon] use').setAttribute('href', '#mail-forward');
             }

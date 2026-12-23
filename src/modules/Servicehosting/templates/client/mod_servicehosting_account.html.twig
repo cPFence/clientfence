@@ -163,6 +163,7 @@
             'backups_unavailable': 'Backups are unavailable right now.'|trans,
             'restore_started': 'The restore has started. It can take a few minutes; check your website afterwards.'|trans,
             'retry': 'Try again'|trans,
+            'copied': 'Copied'|trans,
         }|json_encode|raw }};
 
         // A panel of the page loaded from its own address (an HTML fragment), with a spinner while it
@@ -230,6 +231,17 @@
             domains.addEventListener('click', (event) => {
                 if (event.target.closest('[data-domains-refresh]')) {
                     loadDomains(`refresh=1&website=${encodeURIComponent(domainsWebsite)}`);
+                }
+                // A mail server's records: the Copy buttons, and Show all of a long value.
+                const copy = event.target.closest('[data-bf-copy]');
+                if (copy) {
+                    navigator.clipboard?.writeText(copy.dataset.bfCopy).then(() => ClientFence.message(texts.copied, 'success'), (error) => ClientFence.message(error.message, 'error'));
+                }
+                const more = event.target.closest('.cf-dns-more');
+                if (more) {
+                    const open = document.getElementById(more.getAttribute('aria-controls')).classList.toggle('is-clamped') === false;
+                    more.setAttribute('aria-expanded', String(open));
+                    more.textContent = open ? more.dataset.hide : more.dataset.show;
                 }
             });
             domains.addEventListener('change', (event) => {

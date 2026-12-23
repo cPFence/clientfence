@@ -5668,3 +5668,12 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
     td.empty-state { flex: 1 1 100%; text-align: center; }
   }
 }
+// The Mail DNS tab's records (mod_servicehosting_account_domains): the same table with what each record is for under
+// its name, and a status.
+.cf-mail-dns {
+  .cf-dns-name { min-width: 14rem; max-width: 20rem; bdi { overflow-wrap: anywhere; } }
+  .bf-copy { vertical-align: -1px; }
+  .cf-dns-status .badge { white-space: nowrap; }
+  @include media-breakpoint-up(xl) { .cf-dns-name { min-width: 19.5rem; } }
+  @include media-breakpoint-down(sm) { .cf-dns-name { flex: 1 1 100%; min-width: 0; max-width: none; } }
+}

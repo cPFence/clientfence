@@ -130,7 +130,7 @@ class Service implements InjectionAwareInterface
 
             // ClientFence core patch: every domain, not only free subdomains. A second order for a hosted domain was
             // activated on the same website, and cancelling either order deleted the website of the other.
-            $this->assertSubdomainAvailable($data['sld'], $data['tld'], ($data['domain']['action'] ?? null) === 'subdomain');
+            $this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain');
         }
 
         if ($product instanceof Product) {
@@ -173,14 +173,16 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    private function assertSubdomainAvailable(string $sld, string $tld, bool $subdomain = true): void
+    private function assertSubdomainAvailable(string $sld, string $tld, int $serverId, bool $subdomain): void
     {
         [$sld, $tld] = [self::asciiDomain($sld), '.' . self::asciiDomain($tld)];
         $query = 'SELECT COUNT(*)
             FROM service_hosting sh
             INNER JOIN client_order co ON co.service_id = sh.id AND co.service_type = :service_type
             WHERE LOWER(CONCAT(sh.sld, sh.tld)) = LOWER(:domain)
-                AND co.status != :canceled_status';
+                AND co.status != :canceled_status'
+            // ClientFence core patch: a domain may have one website order and one on a mail server (Panels::sameKindSql()).
+            . Panel\Panels::sameKindSql($this->di, $serverId);
 
         // ClientFence core patch: the whole name, as one domain can be split two ways (shop.example + .com, shop + .example.com).
         $count = (int) $this->di['db']->getCell($query, [
@@ -855,7 +857,7 @@ class Service implements InjectionAwareInterface
     {
         $manager = (string) $this->di['em']->getConnection()->fetchOne('SELECT s.manager FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ?', [$serviceId]);
 
-        return in_array('login', Panel\Panels::orderFeatures($this->di, $orderId, Panel\Panels::panelNamed($manager)), true);
+        return in_array('login', Panel\Panels::orderFeatures($this->di, $orderId, Panel\Panels::panelNamed($this->di, $manager)), true);
     }
 
     public function toApiArray(\Model_ServiceHosting $model, $deep = false, $identity = null): array
@@ -880,6 +882,10 @@ class Service implements InjectionAwareInterface
         if ($identity instanceof \Model_Admin) {
             $result['panel_org_id'] = $model->panel_org_id;
             $result['panel_subscription_id'] = $model->panel_subscription_id;
+            // ClientFence core patch: a mail server cannot change an account's domain, username or IP address, and only an
+            // order with the control panel sign-in has a password there.
+            $result['mail_server'] = Panel\Panels::mailServer($this->di, Panel\Panels::panelNamed($this->di, (string) $serviceHostingServerModel->manager));
+            $result['has_password'] = !$result['mail_server'] || $this->offersPanelLogin((int) $this->di['mod_service']('order')->getServiceOrder($model)->id, (int) $model->id);
         }
 
         return $result;

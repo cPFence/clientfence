@@ -2,7 +2,9 @@
    whether each of the website's domains points to its server, for the website (A/AAAA) and for
    mail (MX), looked up in public DNS by Servicehosting/Panel/Dns.php. The API never throws; `error` renders a
    line of text. An account with several websites (one Enhance subscription) gets a picker; `website` is the
-   one shown, '' the account's own. A mail-only order (`mail_only`) shows the mail checks only. #}
+   one shown, '' the account's own. A mail-only order (`mail_only`) shows the mail checks only. A mail server's
+   domain has `records`: the list of every record it needs, to copy, instead of the checks (the page's own script
+   has the Copy and Show all buttons). #}
 {% set dns = client.servicehosting_domains({ 'order_id': order_id, 'refresh': refresh ? 1 : 0, 'website': website|default('') }) %}
 
 {% set web_states = {
@@ -16,6 +18,14 @@
     'elsewhere': { 'label': 'Mail goes elsewhere'|trans, 'class': 'text-bg-warning' },
     'none': { 'label': 'No MX record'|trans, 'class': 'text-bg-warning' },
 } %}
+{% set purposes = {
+    'mx': 'Brings the mail here'|trans,
+    'spf': 'SPF: says who may send for the domain'|trans,
+    'dkim': 'DKIM: signs the mail you send'|trans,
+    'dmarc': 'DMARC: what to do with mail that fails the checks'|trans,
+    'autoconfig': 'Mail apps set themselves up'|trans,
+} %}
+{% set records = dns.records|default([]) %}
 {% set kinds = { 'primary': 'Primary'|trans, 'alias': 'Alias'|trans, 'addon': 'Addon domain'|trans, 'subdomain': 'Subdomain'|trans } %}
 
 {% if dns.error is defined %}
@@ -55,6 +65,9 @@
                     <span class="clientfence-hosting-site-domain"><bdi dir="ltr">{{ item.domain }}</bdi></span>
                     <span class="badge text-bg-secondary">{{ kinds[item.kind] ?? item.kind }}</span>
                 </div>
+                {% if records %}
+                <div class="small text-secondary mt-1">{{ records|filter(r => r.status != 'ok') ? 'Add these records where the DNS of this domain is managed.'|trans : 'All records are correct.'|trans }}</div>
+                {% else %}
                 <dl class="clientfence-hosting-site-stats">
                     {% if not mail_only %}<div><dt>{{ 'Website'|trans }}</dt><dd><span class="badge {{ web.class }}">{{ web.label }}</span></dd></div>{% endif %}
                     <div><dt>{{ 'Mail'|trans }}</dt><dd><span class="badge {{ mail.class }}">{{ mail.label }}</span></dd></div>
@@ -72,10 +85,56 @@
                 {% elseif item.mail.status == 'none' and dns.expected.mail_host %}
                     <p class="clientfence-dns-note">{{ 'To receive mail here, add an MX record pointing to :host.'|trans({ ':host': dns.expected.mail_host }) }}</p>
                 {% endif %}
+                {% endif %}
             </div>
         {% else %}
             <div class="empty-state">{{ 'The website has no domains to check.'|trans }}</div>
         {% endfor %}
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table mb-0 table-stack cf-dns-table cf-mail-dns">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Name'|trans }}</th>
+                        <th scope="col">{{ 'Type'|trans }}</th>
+                        <th scope="col">{{ 'Value'|trans }}</th>
+                        <th scope="col">{{ 'Status'|trans }}</th>
+                        <th scope="col"><span class="visually-hidden">{{ 'Actions'|trans }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        {# Longer than two lines (a DKIM key). #}
+                        {% set long = record.value|length > 120 %}
+                        <tr>
+                            <td class="cf-dns-name"><bdi dir="ltr">{{ record.name|e|replace({'.': '.<wbr>'})|raw }}</bdi>
+                                <button class="bf-copy" type="button" data-bf-copy="{{ record.name }}" title="{{ 'Copy the name'|trans }}" aria-label="{{ 'Copy the name'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>
+                                <div class="small text-secondary fw-normal">{{ purposes[record.purpose] }}</div>
+                            </td>
+                            <td class="cf-dns-type"><span class="cf-dns-badge">{{ record.type }}</span></td>
+                            <td class="cf-dns-val">
+                                <code dir="ltr" class="cf-dns-value{% if long %} is-clamped{% endif %}" id="cf-mail-dns-value-{{ loop.index }}">{{ record.value }}</code>
+                                {% if record.priority is not null %}<span class="small text-secondary">{{ 'Priority'|trans }} <bdi>{{ record.priority }}</bdi></span>{% endif %}
+                                {% if long %}<button class="btn btn-link btn-sm p-0 cf-dns-more" type="button" aria-expanded="false" aria-controls="cf-mail-dns-value-{{ loop.index }}" data-show="{{ 'Show all'|trans }}" data-hide="{{ 'Show less'|trans }}">{{ 'Show all'|trans }}</button>{% endif %}
+                                {% if record.status == 'different' %}
+                                    <p class="clientfence-dns-note">
+                                        {%- if record.purpose == 'spf' %}{{ 'Keep one SPF record: replace the one you have with this one.'|trans }} {% elseif record.purpose == 'mx' %}{{ 'Its MX records point to another mail service, so the mailboxes here do not receive its mail.'|trans }} {% endif -%}
+                                        {{ 'Now:'|trans }} <bdi dir="ltr">{{ record.found|join(', ') }}</bdi></p>
+                                {% endif %}
+                            </td>
+                            <td class="cf-dns-status">
+                                {%- if record.status == 'ok' %}<span class="badge text-bg-success">{{ 'Correct'|trans }}</span>
+                                {%- elseif record.status == 'different' %}<span class="badge text-bg-warning">{{ 'Different value'|trans }}</span>
+                                {%- elseif record.required %}<span class="badge text-bg-warning">{{ 'Missing'|trans }}</span>
+                                {%- else %}<span class="badge text-bg-secondary">{{ 'Recommended'|trans }}</span>{% endif -%}
+                            </td>
+                            <td class="cf-dns-actions"><button class="btn btn-sm btn-outline-secondary" type="button" data-bf-copy="{{ record.value }}" aria-label="{{ 'Copy the value'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg> {{ 'Copy'|trans }}</button></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
         <div class="card-footer small text-secondary">{{ 'Changes at your DNS provider can take up to a day to show everywhere.'|trans }}</div>
     </div>
 {% endif %}

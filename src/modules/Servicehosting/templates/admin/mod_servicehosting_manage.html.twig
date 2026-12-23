@@ -123,6 +123,8 @@
     </div>
     {% endif %}
 
+    {# ClientFence core patch: a mail server cannot change the IP address, username or domain of an account. #}
+    {% if not service.mail_server %}
     <div class="mb-5">
         <div class="mb-3 cf-section-head{% if not is_enhance and not show_account_form %} border-0 pt-0{% endif %}">
             <h3 class="card-title mb-1">{{ 'Change IP'|trans }}</h3>
@@ -188,4 +190,5 @@
             </div>
         </form>
     </div>
+    {% endif %}
 </div>

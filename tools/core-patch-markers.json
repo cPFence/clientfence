@@ -2721,7 +2721,7 @@
     },
     {
         "file": "modules/Servicehosting/Service.php",
-        "done": "$this->assertSubdomainAvailable($data['sld'], $data['tld'], ($data['domain']['action'] ?? null) === 'subdomain');"
+        "done": "$this->assertSubdomainAvailable($data['sld'], $data['tld'], (int) $data['server_id'], ($data['domain']['action'] ?? null) === 'subdomain');"
     },
     {
         "file": "library/Server/Client.php",
@@ -13810,5 +13810,25 @@
     {
         "file": "themes/palisade/html/mod_support_network_status.html.twig",
         "done": "ClientFence core patch: live state added by a module; data-ns-down in it marks something that is not working."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: a domain may have one website order and one on a mail server (Panels::sameKindSql())."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: a mail server cannot change an account's domain, username or IP address"
+    },
+    {
+        "file": "modules/Servicehosting/Api/Client.php",
+        "done": "ClientFence core patch: a mail server may switch its DKIM signing on once the domain's records are right."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig",
+        "done": "ClientFence core patch: a mail server cannot change the IP address, username or domain of an account."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch: an account on a mail server is its mailboxes."
     }
 ]

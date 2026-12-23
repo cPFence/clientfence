@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * ClientFence: what a hosting panel's server manager offers the ClientFence pages (Panels::PANELS
- * lists the panels and the features each one has). Implemented by the server managers ClientFence
+ * lists the built-in panels and the features each one has). Implemented by the server managers ClientFence
  * ships, such as Server_Manager_Enhance.
  */
 
@@ -44,9 +44,11 @@ interface PanelManager
     public function clientfenceMailboxes(\Server_Account $account, string $website = ''): Mailboxes;
 
     /**
-     * One website's domains ('' = the account's own) and the addresses its DNS should point to (feature "dns").
+     * One website's domains ('' = the account's own) and the addresses its DNS should point to (feature "dns"). A mail
+     * server also lists the `records` its domain needs: Dns::records() looks them up and the page shows them to copy.
+     * A manager with clientfenceRecordsFound(\Server_Account) is told when every required one is right.
      *
-     * @return array{domains: list<array{domain: string, kind: string}>, web_ips: list<string>, mail_ips: list<string>, mail_host: string}
+     * @return array{domains: list<array{domain: string, kind: string}>, web_ips: list<string>, mail_ips: list<string>, mail_host: string, records?: list<array{type: 'MX'|'TXT'|'CNAME', name: string, value: string, priority: ?int, purpose: 'mx'|'spf'|'dkim'|'dmarc'|'autoconfig', required: bool, match: string}>}
      */
     public function clientfenceDomains(\Server_Account $account, string $website = ''): array;
 

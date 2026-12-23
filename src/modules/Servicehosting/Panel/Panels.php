@@ -5,14 +5,15 @@ declare(strict_types=1);
 /**
  * ClientFence: the hosting control panels the Servicehosting module works with, each an optional
  * feature in its settings (Hosting Plans and Servers page). A panel is a FOSSBilling server manager that ClientFence ships (in
- * library/Server/Manager/) and declares here with the features its client pages offer. The
- * client and admin pages ask this class, never a panel directly: with a panel switched off (or
- * the module off) its features are gone and its server manager refuses to act.
+ * library/Server/Manager/) and declares here with the features its client pages offer, or that a
+ * module brings (all()). The client and admin pages ask this class, never a panel directly: with a
+ * panel switched off (or the module off) its features are gone and its server manager refuses to act.
  */
 
 namespace ClientFence\Mod\Servicehosting\Panel;
 
 use ClientFence\InformationException;
+use ClientFence\RequestCache;
 
 final class Panels
 {
@@ -33,6 +34,31 @@ final class Panels
     ];
 
     public const HOSTING_STATUSES = ['active', 'suspended'];
+
+    /**
+     * Every panel: the built-in ones and those of modules. An onServicehostingPanels listener adds its own to the
+     * others' ($event->setReturnValue(($event->getReturnValue() ?? []) + ['id' => [...]])); it cannot replace a
+     * built-in one. Such a panel has no `setting`: it is on while its module is. Its class implements PanelManager;
+     * without the `usage` feature it is a mail server (mailServer()).
+     *
+     * @return array<string, array{label: string, manager: string, class: string, features: list<string>, setting?: string, options?: list<string>}>
+     */
+    public static function all(\Pimple\Container $di): array
+    {
+        return self::PANELS + RequestCache::remember($di, 'hosting.panels', static fn (): array => $di['events_manager']->fire(['event' => 'onServicehostingPanels', 'params' => []]) ?? []);
+    }
+
+    /** One panel; modules are asked only for one that is not built in. */
+    private static function get(\Pimple\Container $di, string $panel): ?array
+    {
+        return self::PANELS[$panel] ?? self::all($di)[$panel] ?? null;
+    }
+
+    /** The first panel $is accepts; modules are asked only when it is not a built-in one. */
+    private static function find(\Pimple\Container $di, callable $is): ?string
+    {
+        return array_key_first(array_filter(self::PANELS, $is) ?: array_filter(self::all($di), $is));
+    }
 
     /**
      * The panels' setting keys (each panel's switch and its options): Extension\Service::setConfig()
@@ -62,9 +88,9 @@ final class Panels
 
     public static function on(\Pimple\Container $di, string $panel): bool
     {
-        $setting = self::PANELS[$panel]['setting'] ?? null;
+        $found = self::get($di, $panel);
 
-        return $setting !== null && (string) (self::settings($di)[$setting] ?? '0') === '1';
+        return $found !== null && (!isset($found['setting']) || (string) (self::settings($di)[$found['setting']] ?? '0') === '1');
     }
 
     /**
@@ -75,7 +101,24 @@ final class Panels
         return in_array($setting, self::PANELS[$panel]['options'] ?? [], true) && self::on($di, $panel) && (string) (self::settings($di)[$setting] ?? '0') === '1';
     }
 
+    /**
+     * Whether the Hosting accounts page is there: for everyone while a panel with a switch is on; with modules' panels
+     * only, for a signed-in client who has an account on one of their servers.
+     */
     public static function anyOn(\Pimple\Container $di): bool
+    {
+        if (self::switchedOn($di)) {
+            return true;
+        }
+        if (self::all($di) === self::PANELS || !$di['auth']->isClientLoggedIn()) {
+            return false;
+        }
+        $clientId = (int) $di['loggedin_client']->id;
+
+        return RequestCache::remember($di, 'hosting.client.' . $clientId, static fn (): bool => self::clientAccounts($di, $clientId) !== []);
+    }
+
+    private static function switchedOn(\Pimple\Container $di): bool
     {
         foreach (array_keys(self::PANELS) as $panel) {
             if (self::on($di, $panel)) {
@@ -89,17 +132,34 @@ final class Panels
     /**
      * The panel a server manager belongs to, or null when it is not one of ours.
      */
-    public static function panelOf(object $manager): ?string
+    public static function panelOf(\Pimple\Container $di, object $manager): ?string
     {
-        foreach (self::PANELS as $id => $panel) {
-            if ($manager instanceof PanelManager && $manager instanceof $panel['class']) {
-                return $id;
-            }
-        }
-
-        return null;
+        return self::find($di, static fn (array $panel): bool => $manager instanceof PanelManager && $manager instanceof $panel['class']);
     }
 
+    /** Whether a panel (null: none) is a mail server: it runs a domain's mailboxes and no website. */
+    public static function mailServer(\Pimple\Container $di, ?string $panel): bool
+    {
+        return $panel !== null && !in_array('usage', self::get($di, $panel)['features'], true);
+    }
+
+    /**
+     * What a query of the hosting orders of a domain (service_hosting as `sh`) adds to leave out those a new order on
+     * this server may stand next to: a domain may have one website order and one on a mail server.
+     */
+    public static function sameKindSql(\Pimple\Container $di, int $serverId): string
+    {
+        $managers = array_column(array_filter(self::all($di), static fn (string $id): bool => self::mailServer($di, $id), ARRAY_FILTER_USE_KEY), 'manager');
+        if ($managers === []) {
+            return '';
+        }
+        $list = implode(',', array_map($di['em']->getConnection()->quote(...), $managers));
+        $mail = static fn (string $id): string => "(COALESCE((SELECT cf_s.manager FROM service_hosting_server cf_s WHERE cf_s.id = {$id}), '') IN ({$list}))";
+
+        return ' AND ' . $mail('sh.service_hosting_server_id') . ' = ' . $mail((string) $serverId);
+    }
+
+    /** Whether a built-in panel offers a feature. */
     public static function supports(string $panel, string $feature): bool
     {
         return in_array($feature, self::PANELS[$panel]['features'] ?? [], true);
@@ -140,7 +200,7 @@ final class Panels
     public static function orderFeatures(\Pimple\Container $di, int $orderId, ?string $panel): array
     {
         // An order off any panel keeps every tab (each says it is unavailable), as before; forService() still refuses.
-        $features = [...($panel === null ? array_values(array_unique(array_merge(...array_column(self::PANELS, 'features')))) : self::PANELS[$panel]['features']), 'login'];
+        $features = [...($panel === null ? array_values(array_unique(array_merge(...array_column(self::PANELS, 'features')))) : self::get($di, $panel)['features']), 'login'];
         $narrowed = $di['events_manager']->fire(['event' => 'onServicehostingOrderFeatures', 'params' => ['order_id' => $orderId, 'panel' => $panel, 'features' => $features]]);
 
         return is_array($narrowed) ? array_values(array_intersect($features, $narrowed)) : $features;
@@ -149,15 +209,9 @@ final class Panels
     /**
      * The panel whose server manager is $manager (a service_hosting_server.manager), or null.
      */
-    public static function panelNamed(string $manager): ?string
+    public static function panelNamed(\Pimple\Container $di, string $manager): ?string
     {
-        foreach (self::PANELS as $id => $panel) {
-            if ($panel['manager'] === $manager) {
-                return $id;
-            }
-        }
-
-        return null;
+        return self::find($di, static fn (array $panel): bool => $panel['manager'] === $manager);
     }
 
     /**
@@ -172,8 +226,8 @@ final class Panels
             throw new InformationException('Hosting account not found');
         }
         [$manager, $account] = $di['mod_service']('servicehosting')->_getAM($model);
-        $panel = self::panelOf($manager);
-        if ($panel === null || !$manager instanceof PanelManager || !self::on($di, $panel) || !self::supports($panel, $feature)) {
+        $panel = self::panelOf($di, $manager);
+        if ($panel === null || !$manager instanceof PanelManager || !self::on($di, $panel) || !in_array($feature, self::get($di, $panel)['features'], true)) {
             throw new InformationException('This hosting account does not offer this feature.');
         }
 
@@ -183,10 +237,11 @@ final class Panels
     /**
      * The client's active and suspended hosting orders (no panel calls): the order title, the
      * domain, the hosting plan's name, when the order renews (null: never), whether the plan allows
-     * email accounts (its email accounts limit is not 0) and the order's features (orderFeatures()). On a site that
+     * email accounts (its email accounts limit is not 0), the order's features (orderFeatures()) and whether it is on a
+     * mail server. While no panel with a switch is on, only the orders on a module's panel. On a site that
      * keeps its records apart, that site's orders only (ClientFence\Site::recordScope()).
      *
-     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, features: list<string>}>
+     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, mail_server: bool, features: list<string>}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
@@ -200,10 +255,19 @@ final class Panels
              ORDER BY o.id',
             [$clientId, ...($scope[1] ?? [])]
         );
+        $all = self::switchedOn($di);
+        $accounts = [];
+        foreach ($rows as $r) {
+            $panel = self::panelNamed($di, (string) $r['manager']);
+            if (!$all && ($panel === null || !self::on($di, $panel))) {
+                continue;
+            }
+            $accounts[] = ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
+                'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
+                'email' => (string) $r['max_pop'] !== '0', 'mail_server' => self::mailServer($di, $panel), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
+        }
 
-        return array_map(static fn (array $r): array => ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
-            'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
-            'email' => (string) $r['max_pop'] !== '0', 'features' => self::orderFeatures($di, (int) $r['id'], self::panelNamed((string) $r['manager']))], $rows);
+        return $accounts;
     }
 
     /**
@@ -213,7 +277,7 @@ final class Panels
      */
     public static function servers(\Pimple\Container $di, string $panel): array
     {
-        $manager = self::PANELS[$panel]['manager'] ?? null;
+        $manager = self::get($di, $panel)['manager'] ?? null;
         if ($manager === null) {
             return [];
         }
@@ -228,7 +292,7 @@ final class Panels
     public static function serverManager(\Pimple\Container $di, string $panel, int $serverId): PanelManager
     {
         $server = $di['db']->load('ServiceHostingServer', $serverId);
-        if (!$server instanceof \Model_ServiceHostingServer || empty($server->id) || $server->manager !== (self::PANELS[$panel]['manager'] ?? '')) {
+        if (!$server instanceof \Model_ServiceHostingServer || empty($server->id) || $server->manager !== (self::get($di, $panel)['manager'] ?? '')) {
             throw new InformationException('Server not found');
         }
         $manager = $di['mod_service']('servicehosting')->getServerManager($server);

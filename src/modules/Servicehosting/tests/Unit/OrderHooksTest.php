@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ClientFence\InformationException;
 use ClientFence\Mod\Servicehosting\Api\Client;
+use ClientFence\Mod\Servicehosting\Panel\Dns;
 use ClientFence\Mod\Servicehosting\Panel\Mailboxes;
 use ClientFence\Mod\Servicehosting\Panel\Panels;
 
@@ -12,7 +13,7 @@ use function Tests\Helpers\container;
 /**
  * Client #1's active Enhance hosting order #7 (service #3), with $listener answering every event fired.
  */
-function hostingHooksDi(callable $listener, ?Mailboxes $mailboxes = null): Pimple\Container
+function hostingHooksDi(callable $listener, ?Mailboxes $mailboxes = null, ?Server_Manager_Enhance $panel = null): Pimple\Container
 {
     $di = container();
     $di['logger'] = Mockery::mock()->shouldIgnoreMissing();
@@ -26,8 +27,7 @@ function hostingHooksDi(callable $listener, ?Mailboxes $mailboxes = null): Pimpl
     $service->loadBean(new Tests\Helpers\DummyBean());
     $service->id = 3;
     $di['db'] = Mockery::mock(ClientFence\Database::class)->shouldReceive('load')->andReturn($service)->getMock();
-    $manager = Mockery::mock(Server_Manager_Enhance::class);
-    $manager->shouldReceive('clientfenceMailboxes')->andReturn($mailboxes);
+    $manager = $panel ?? Mockery::mock(Server_Manager_Enhance::class)->shouldReceive('clientfenceMailboxes')->andReturn($mailboxes)->getMock();
     $di['mod_service'] = $di->protect(fn (): object => Mockery::mock(ClientFence\Mod\Servicehosting\Service::class)->shouldReceive('_getAM')->andReturn([$manager, new Server_Account()])->getMock());
     $di['events_manager'] = new class($listener) {
         public function __construct(private $listener)
@@ -104,3 +104,47 @@ test('a listener sets or refuses the size of a new mailbox', function (): void {
 
     expect(fn () => $api->email_create($data))->toThrow(InformationException::class, 'Mailbox sizes are set by staff.');
 });
+
+test('the DNS answer has the records a mail server lists, and tells it when every required one is right', function (array $txt, array $statuses, int $told): void {
+    $panel = new class extends Server_Manager_Enhance {
+        public int $told = 0;
+
+        public function __construct()
+        {
+        }
+
+        public function clientfenceWebsites(Server_Account $account): array
+        {
+            return ['example.com'];
+        }
+
+        public function clientfenceDomains(Server_Account $account, string $website = ''): array
+        {
+            $record = ['type' => 'TXT', 'priority' => null];
+
+            return ['domains' => [], 'web_ips' => [], 'mail_ips' => [], 'mail_host' => 'mail.example.net', 'records' => [
+                ['name' => 'k1._domainkey.example.com', 'value' => 'v=DKIM1; p=KEY', 'purpose' => 'dkim', 'required' => true, 'match' => '/p=KEY$/'] + $record,
+                ['name' => '_dmarc.example.com', 'value' => 'v=DMARC1; p=none', 'purpose' => 'dmarc', 'required' => false, 'match' => '/^v=DMARC1/'] + $record,
+            ]];
+        }
+
+        public function clientfenceRecordsFound(Server_Account $account): void
+        {
+            ++$this->told;
+        }
+    };
+    $di = hostingHooksDi(fn () => null, panel: $panel);
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    Dns::$resolver = static fn (string $name): array => isset($txt[$name]) ? [['txt' => $txt[$name]]] : [];
+    try {
+        $dns = hostingHooksApi($di)->domains(['order_id' => 7]);
+    } finally {
+        Dns::$resolver = null;
+    }
+
+    expect(array_column($dns['records'], 'status'))->toBe($statuses)
+        ->and($panel->told)->toBe($told);
+})->with([
+    'key right, no DMARC' => [['k1._domainkey.example.com' => 'v=DKIM1; p=KEY'], ['ok', 'missing'], 1],
+    'another key' => [['k1._domainkey.example.com' => 'v=DKIM1; p=OLD', '_dmarc.example.com' => 'v=DMARC1; p=reject'], ['different', 'ok'], 0],
+]);

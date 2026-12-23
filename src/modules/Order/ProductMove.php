@@ -7,6 +7,7 @@ namespace ClientFence\Mod\Order;
 use ClientFence\InformationException;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Servicehosting\Panel\Enhance\Panel;
+use ClientFence\Mod\Servicehosting\Panel\Panels;
 use ClientFence\Mod\Servicehosting\Service as HostingService;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Connection;
@@ -240,7 +241,7 @@ final class ProductMove
         // The same domain test as a new hosting order (Servicehosting assertSubdomainAvailable()).
         $taken = $db->fetchOne(
             "SELECT co.id FROM service_hosting sh JOIN client_order co ON co.service_type = 'hosting' AND co.service_id = sh.id
-             WHERE LOWER(" . $db->getDatabasePlatform()->getConcatExpression('sh.sld', 'sh.tld') . ') IN (' . self::quoteList($db, self::spellings([$domain])) . ") AND co.status <> 'canceled' AND co.id <> ?",
+             WHERE LOWER(" . $db->getDatabasePlatform()->getConcatExpression('sh.sld', 'sh.tld') . ') IN (' . self::quoteList($db, self::spellings([$domain])) . ") AND co.status <> 'canceled' AND co.id <> ?" . Panels::sameKindSql($di, $serverId),
             [(int) $order['id']],
         );
         if ($taken !== false) {

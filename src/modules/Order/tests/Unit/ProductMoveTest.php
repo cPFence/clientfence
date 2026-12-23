@@ -517,3 +517,15 @@ test('the new order title is cut to the column length', function (): void {
     expect(ProductMove::move($this->di, ['from_product_id' => 1, 'to_product_id' => 2, 'order_ids' => [1]])['moved'])->toBe(1)
         ->and(mb_strlen((string) $this->connection->fetchOne('SELECT title FROM client_order WHERE id = 1')))->toBe(255);
 });
+
+test('a service moves next to an order on a mail server for its domain, not next to another website', function (string $manager, ?string $reason): void {
+    $this->di['events_manager']->shouldReceive('fire')->andReturnUsing(fn (array $data): ?array => $data['event'] === 'onServicehostingPanels'
+        ? ['post' => ['label' => 'Post', 'manager' => 'Post', 'class' => 'Server_Manager_Post', 'features' => ['email', 'dns']]] : null);
+    $this->connection->insert('service_hosting_server', ['id' => 3, 'name' => 'Other', 'manager' => $manager]);
+    $this->connection->insert('service_hosting', ['id' => 8, 'client_id' => 5, 'service_hosting_server_id' => 3, 'sld' => 'site', 'tld' => '.example']);
+    $this->connection->insert('client_order', ['id' => 8, 'client_id' => 5, 'product_id' => 3, 'title' => 'Mail', 'status' => 'active', 'service_type' => 'hosting', 'service_id' => 8, 'currency' => 'USD', 'config' => '{}']);
+
+    $rows = array_column(ProductMove::preview($this->di, ['from_product_id' => 1, 'to_product_id' => 2, 'statuses' => ['active']])['rows'], null, 'id');
+
+    expect($rows[1]['reason'])->toBe($reason);
+})->with(['mail' => ['Post', null], 'website' => ['Whm', 'Order #8 is already a hosting service for this domain.']]);

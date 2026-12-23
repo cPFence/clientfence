@@ -11,8 +11,8 @@
 {% elseif part == 'more' %}
     {# The plan list needs "manage plans"; without it the item is left out (the page crashed for those staff). #}
     {% set can_package = has_permission('servicehosting', 'manage_plans') %}
-    {# Dashmox has no password change in its API (Server_Manager_Dashmox). #}
-    {% set can_password = not server or server.manager != 'Dashmox' %}
+    {# Dashmox has no password change in its API (Server_Manager_Dashmox); a mail server has one only with the control panel sign-in. #}
+    {% set can_password = service.has_password and (not server or server.manager != 'Dashmox') %}
     {# Only for panels that can read the account back (DirectAdmin, Plesk, CyberPanel and OpenPanel refuse; HestiaCP, Dashmox and Custom change nothing). #}
     {% set can_sync = server and server.manager in ['Whm', 'CWP', 'Enhance', 'Novapanel'] %}
     {# The control panel commands come first under their own heading; the order's own items follow the divider. Nothing at all when none applies, so an empty More menu is not shown. #}

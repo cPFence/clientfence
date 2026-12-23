@@ -14,6 +14,8 @@ declare(strict_types=1);
  * - mail: `ok` (an MX host resolves to the mail server), `elsewhere` (MX records point to
  *   another mail service) or `none` (no MX record).
  *
+ * A mail server's domain has its own list of records to compare (records()).
+ *
  * Enhance's own DNS status is not used: it calls every Cloudflare-proxied domain "ForeignServer".
  */
 
@@ -46,6 +48,60 @@ final class Dns
         }
 
         return $results;
+    }
+
+    /**
+     * The records a mail server's domain needs (PanelManager::clientfenceDomains()), each compared with public DNS:
+     * `ok` (one found matches `match`, a pattern read without spaces; `value` is then that one), `missing` or
+     * `different`, and the values `found`. A domain has one SPF record only, so when it has another one `value` is
+     * that record with ours merged into it.
+     *
+     * @param list<array{type: string, name: string, value: string, priority: ?int, purpose: string, required: bool, match: string}> $records
+     *
+     * @return list<array{type: string, name: string, value: string, priority: ?int, purpose: string, required: bool, status: string, found: list<string>}>
+     */
+    public static function records(array $records): array
+    {
+        $types = ['MX' => [DNS_MX, 'target'], 'CNAME' => [DNS_CNAME, 'target'], 'TXT' => [DNS_TXT, 'txt']];
+        foreach ($records as &$record) {
+            [$type, $field] = $types[$record['type']];
+            $found = array_column(self::lookup($record['name'], $type), $field);
+            if ($field === 'target') {
+                $found = array_map(static fn (string $host): string => strtolower(rtrim($host, '.')), $found);
+            }
+            if ($record['purpose'] === 'spf') {
+                $found = array_values(preg_grep('/^v=spf1(\s|$)/i', $found));
+            }
+            $right = array_key_first(preg_grep($record['match'], preg_replace('/\s+/', '', $found)));
+            if ($record['purpose'] === 'spf' && $found !== []) {
+                $record['value'] = self::mergeSpf($record['value'], $found);
+                // Two SPF records are an error even when one of them is right.
+                $right = count($found) === 1 && ($right !== null || $record['value'] === $found[0]) ? 0 : null;
+            }
+            if ($right !== null) {
+                $record['value'] = $found[$right];
+            }
+            $record['status'] = $right !== null ? 'ok' : ($found === [] ? 'missing' : 'different');
+            $record['found'] = $found;
+            unset($record['match']);
+        }
+
+        return $records;
+    }
+
+    /**
+     * One SPF record of those found that also lets our servers send. Ours come first, and what the domain says about
+     * all other servers (its "all" or redirect) stays.
+     *
+     * @param list<string> $found
+     */
+    private static function mergeSpf(string $ours, array $found): string
+    {
+        $rest = '/^([-~?+]?all|redirect=.*)$/i';
+        $terms = preg_grep('/^v=spf1$/i', preg_split('/\s+/', trim(implode(' ', $found))), PREG_GREP_INVERT);
+        $add = array_diff(preg_grep($rest, array_slice(explode(' ', $ours), 1), PREG_GREP_INVERT), $terms);
+
+        return implode(' ', array_unique(['v=spf1', ...$add, ...preg_grep($rest, $terms, PREG_GREP_INVERT), ...array_slice(preg_grep($rest, $terms), 0, 1)]));
     }
 
     /**

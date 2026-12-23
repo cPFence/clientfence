@@ -100,7 +100,7 @@ class Client extends \ClientFence\Api\AbstractApi
     private function assertLogin(\Model_ClientOrder $order, \Model_ServiceHosting $s): void
     {
         $manager = (string) $this->getDi()['em']->getConnection()->fetchOne('SELECT manager FROM service_hosting_server WHERE id = ?', [$s->service_hosting_server_id]);
-        if (!in_array('login', Panels::orderFeatures($this->getDi(), (int) $order->id, Panels::panelNamed($manager)), true)) {
+        if (!in_array('login', Panels::orderFeatures($this->getDi(), (int) $order->id, Panels::panelNamed($this->getDi(), $manager)), true)) {
             throw new InformationException('This hosting account does not offer this feature.');
         }
     }
@@ -224,8 +224,9 @@ class Client extends \ClientFence\Api\AbstractApi
     /**
      * Whether one of the client's hosting accounts' domains point to its server, for its Domains
      * tab: each domain's website and mail status (Panel/Dns.php) and the addresses to use. Kept
-     * for 5 minutes; `refresh=1` looks again (20 times an hour). Never fails: `['error' => true]`
-     * when the panel cannot answer. `website` picks another website of the account (`websites` lists them).
+     * for 5 minutes; `refresh=1` looks again (20 times an hour). `records` are the ones a mail server's
+     * domain needs, else empty. Never fails: `['error' => true]` when the panel cannot answer. `website`
+     * picks another website of the account (`websites` lists them).
      */
     public function domains($data): array
     {
@@ -251,11 +252,17 @@ class Client extends \ClientFence\Api\AbstractApi
             return $di['cache']->get($key, static function (\Symfony\Contracts\Cache\ItemInterface $item) use ($m, $a, $website): array {
                 $item->expiresAfter(300);
                 $site = $m->clientfenceDomains($a, $website);
+                $records = Dns::records($site['records'] ?? []);
+                // ClientFence core patch: a mail server may switch its DKIM signing on once the domain's records are right.
+                if ($records !== [] && method_exists($m, 'clientfenceRecordsFound') && array_filter($records, static fn (array $r): bool => $r['required'] && $r['status'] !== 'ok') === []) {
+                    $m->clientfenceRecordsFound($a);
+                }
 
                 return [
                     'checked_at' => time(),
                     'websites' => $m->clientfenceWebsites($a),
                     'domains' => Dns::check($site),
+                    'records' => $records,
                     'expected' => ['web_ips' => $site['web_ips'], 'mail_ips' => $site['mail_ips'], 'mail_host' => $site['mail_host']],
                 ];
             });
