@@ -120,7 +120,7 @@ final class BulkPrices
         }
 
         $currentPrice = trim((string) ($data['current_price'] ?? ''));
-        $currentPrice = $currentPrice === '' ? null : self::money($currentPrice, 'current price', false);
+        $currentPrice = $currentPrice === '' ? null : self::money($currentPrice, __trans('current price'), false);
 
         $mode = (string) ($data['mode'] ?? '');
         if (!in_array($mode, self::MODES, true)) {
@@ -128,9 +128,9 @@ final class BulkPrices
         }
         $amount = null;
         if ($mode === self::MODE_PRICE) {
-            $amount = self::money((string) ($data['amount'] ?? ''), 'new price', false);
+            $amount = self::money((string) ($data['amount'] ?? ''), __trans('new price'), false);
         } elseif ($mode === self::MODE_INCREASE) {
-            $amount = self::money((string) ($data['amount'] ?? ''), 'amount to add', true);
+            $amount = self::money((string) ($data['amount'] ?? ''), __trans('amount to add'), true);
             if ($amount == 0.0) {
                 throw new InformationException('Enter an amount to add other than 0 (a negative amount lowers the price).');
             }
@@ -304,7 +304,7 @@ final class BulkPrices
                     [number_format((float) $row['new_price'], 2, '.', ''), $now, $row['id'], number_format($row['old_price'], 2, '.', '')]
                 );
                 if ($updated !== 1) {
-                    throw new InformationException(sprintf('Order #%d changed while applying. Nothing was changed; preview again.', $row['id']));
+                    throw new InformationException('Order #:id changed while applying. Nothing was changed; preview again.', [':id' => $row['id']]);
                 }
                 $db->insert('client_order_status', [
                     'client_order_id' => $row['id'],
@@ -407,11 +407,11 @@ final class BulkPrices
     {
         $value = str_replace(' ', '', trim($value));
         if (preg_match($signed ? '/^-?[0-9]+(\.[0-9]{1,2})?$/' : '/^[0-9]+(\.[0-9]{1,2})?$/', $value) !== 1) {
-            throw new InformationException(sprintf('Enter the %s as a number with up to 2 decimals.', $name));
+            throw new InformationException('Enter the :field as a number with up to 2 decimals.', [':field' => $name]);
         }
         $number = round((float) $value, 2);
         if (abs($number) > self::MAX_PRICE) {
-            throw new InformationException(sprintf('The %s is too large.', $name));
+            throw new InformationException('The :field is too large.', [':field' => $name]);
         }
 
         return $number;

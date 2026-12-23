@@ -2664,10 +2664,6 @@
         "done": "The order must be in the client\\'s currency (:currency)."
     },
     {
-        "file": "library/Payment/Adapter/Custom.php",
-        "done": "The invoice is in %s but the client account is in %s. Record this payment by hand."
-    },
-    {
         "file": "modules/Invoice/Service.php",
         "done": "private function updateInvoiceLocked(\\Model_Invoice $model, array $data): bool"
     },
@@ -13842,5 +13838,37 @@
     {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: the client staffOrder() runs for (Servicehosting\\Service::validateOrderData())."
+    },
+    {
+        "file": "library/Payment/Adapter/Custom.php",
+        "done": "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "__pluralTrans(':count email template has syntax errors"
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "'Email template syntax error: :error'"
+    },
+    {
+        "file": "modules/Servicecustom/Service.php",
+        "done": "'You must fill in all required fields. :field is missing'"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "'You can submit one ticket per :hours hours. :left hours left'"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "'Payment gateway configuration error: :error'"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "'An order with the status :status cannot be canceled.'"
+    },
+    {
+        "file": "library/ClientFence/Twig/Extension/ClientFenceExtension.php",
+        "done": "#[AsTwigFilter('trans_plural')]"
     }
 ]

@@ -64,14 +64,14 @@ class Service implements \ClientFence\InjectionAwareInterface
                 if (($field['required'] ?? 0) == 1) {
                     $field_name = $field['name'];
                     if (!isset($data[$field_name]) || empty($data[$field_name])) {
-                        throw new \ClientFence\InformationException('You must fill in all required fields. ' . $field['label'] . ' is missing', null, 9684);
+                        throw new \ClientFence\InformationException('You must fill in all required fields. :field is missing', [':field' => $field['label']], 9684);
                     }
                 }
 
                 if (($field['readonly'] ?? 0) == 1) {
                     $field_name = $field['name'];
                     if ($data[$field_name] != $field['default_value']) {
-                        throw new \ClientFence\InformationException('Field ' . $field['label'] . ' is read only. You cannot change its value', null, 5468);
+                        throw new \ClientFence\InformationException('Field :field is read only. You cannot change its value', [':field' => $field['label']], 5468);
                     }
                 }
 
@@ -79,12 +79,12 @@ class Service implements \ClientFence\InjectionAwareInterface
                     $field_name = $field['name'];
                     if (!empty($data[$field_name])) {
                         if (!is_string($data[$field_name])) {
-                            throw new \ClientFence\InformationException('Field ' . $field['label'] . ' must be a valid URL with a TLD (e.g., https://example.com)', null, 1248);
+                            throw new \ClientFence\InformationException('Field :field must be a valid URL with a TLD (e.g., https://example.com)', [':field' => $field['label']], 1248);
                         }
 
                         $formbuilderService = $this->di['mod_service']('formbuilder');
                         if (!$formbuilderService->validateUrlField($data[$field_name])) {
-                            throw new \ClientFence\InformationException('Field ' . $field['label'] . ' must be a valid URL with a TLD (e.g., https://example.com)', null, 1248);
+                            throw new \ClientFence\InformationException('Field :field must be a valid URL with a TLD (e.g., https://example.com)', [':field' => $field['label']], 1248);
                         }
                     }
                 }

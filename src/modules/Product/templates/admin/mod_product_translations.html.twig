@@ -45,6 +45,28 @@
                         field.value = value;
                     }
                 };
+                // The names filled with a copy of the default texts, with the values their fields had then. A copy left as it is
+                // is sent blank, so the language follows later changes of the default; the fields keep showing it. Empty feature rows do not count.
+                const copies = {};
+                const values = function (name) {
+                    return JSON.stringify(Array.from(form.elements).filter(function (field) { return field.name === name; }).map(function (field) { return field.value; }).filter(Boolean));
+                };
+                form.addEventListener('formdata', function (e) {
+                    Object.keys(copies).forEach(function (name) {
+                        if (values(name) === copies[name]) {
+                            e.formData.set(name, '');
+                        }
+                    });
+                });
+                // An editor's text is read after that (ClientFence.editor.syncForm) and may be written a little differently, so its own copy is compared.
+                const blankCopy = function (editor) {
+                    const read = editor.getData;
+                    const copy = read();
+                    editor.getData = function () {
+                        const text = read();
+                        return text === copy ? '' : text;
+                    };
+                };
                 const show = function (lang) {
                     bar.querySelectorAll('[data-cf-lang]').forEach(function (button) {
                         const on = button.dataset.cfLang === lang;
@@ -59,8 +81,14 @@
                     form.querySelectorAll('[data-cf-text-pane="' + lang + '"] [data-cf-editor=""]').forEach(function (field) {
                         // Marked as started only once it is: a failed start is tried again on the next show.
                         field.dataset.cfEditor = 'starting';
+                        // Text typed while the editor loads is no copy.
+                        let copied = copies[field.name] === values(field.name);
+                        field.addEventListener('input', function () { copied = false; }, { once: true });
                         ClientFence.editor.create(field, { language: { content: field.lang } }).then(function () {
                             field.dataset.cfEditor = 'on';
+                            if (copied) {
+                                blankCopy(field.editor);
+                            }
                         }).catch(function (error) {
                             field.dataset.cfEditor = '';
                             console.error('Editor initialization error:', error);
@@ -84,6 +112,10 @@
                     form.querySelectorAll('[data-cf-text-pane="' + lang + '"] [data-cf-field]').forEach(function (field) {
                         if (field.value.trim() === '') {
                             fill(field, field.placeholder);
+                            copies[field.name] = values(field.name);
+                            if (field.editor) {
+                                blankCopy(field.editor);
+                            }
                         }
                     });
                     show(lang);

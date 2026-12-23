@@ -695,7 +695,7 @@ final class Money
             }
         }
         if ($unnumbered > 0) {
-            $this->warn(sprintf('%d unpaid invoice(s) had no WHMCS number yet: they took the next numbers.', $unnumbered));
+            $this->warn(sprintf($unnumbered === 1 ? '%d unpaid invoice had no WHMCS number yet: it took the next number.' : '%d unpaid invoices had no WHMCS number yet: they took the next numbers.', $unnumbered));
         }
         $this->writeSetting('invoice_series', $prefix);
         $this->writeSetting('invoice_series_paid', $prefix);

@@ -26,7 +26,7 @@
 <div class="ns-summary ns-{{ open_count or live_down ? 'warn' : 'ok' }} mb-4" role="status">
     <span class="ns-summary-icon"><svg class="icon" aria-hidden="true"><use href="#{{ open_count or live_down ? 'alert-triangle' : 'circle-check' }}"/></svg></span>
     <div>
-        <strong>{{ open_count ? ':count open issue(s)'|trans({ ':count': open_count }) : (live_down ? 'Some systems are not working'|trans : 'All systems operational'|trans) }}</strong>
+        <strong>{{ open_count ? ':count open issue'|trans_plural(':count open issues', open_count) : (live_down ? 'Some systems are not working'|trans : 'All systems operational'|trans) }}</strong>
         <span>{{ open_count ? 'Our team is working on it. Details are below.'|trans : (live_down ? 'The current state is below.'|trans : 'No open issues: everything is running normally.'|trans) }}</span>
     </div>
 </div>

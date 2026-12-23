@@ -34,7 +34,7 @@ final class Promotions
             $orderLines = array_filter($lines, static fn (array $l): bool => $l['type'] === \Model_InvoiceItem::TYPE_ORDER);
             $orderIds = array_values(array_unique(array_map(static fn (array $l): int => (int) $l['rel_id'], $orderLines)));
             if ($orderId === null && count($orderIds) !== 1) {
-                throw new InformationException($orderIds === [] ? 'This invoice has no order to apply a promotion to.' : 'Choose the order on this invoice.');
+                throw new InformationException($orderIds === [] ? __trans('This invoice has no order to apply a promotion to.') : __trans('Choose the order on this invoice.'));
             }
             $orderId ??= $orderIds[0];
             if (!in_array($orderId, $orderIds, true)) {

@@ -420,7 +420,7 @@ class ServicePayGateway implements InjectionAwareInterface
         } catch (\Payment_Exception $e) {
             throw new \ClientFence\Exception($e->getMessage(), null, 819);
         } catch (\Throwable $e) {
-            throw new \ClientFence\Exception('Payment gateway configuration error: ' . $e->getMessage(), null, 819);
+            throw new \ClientFence\Exception('Payment gateway configuration error: :error', [':error' => $e->getMessage()], 819);
         }
     }
 

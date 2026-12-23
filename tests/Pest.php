@@ -46,6 +46,8 @@ if (!function_exists('__trans')) {
 if (!function_exists('__pluralTrans')) {
     function __pluralTrans(string $msgid, string $msgidPlural, int $number, ?array $values = null): string
     {
+        $msgid = $number === 1 ? $msgid : $msgidPlural;
+
         return $values ? strtr($msgid, $values) : $msgid;
     }
 }

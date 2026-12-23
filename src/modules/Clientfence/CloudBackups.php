@@ -171,7 +171,7 @@ final class CloudBackups
             $new['tokens'] = $sameService && $new['key'] === $old['key'] ? (string) $old['tokens'] : '';
         }
         if ($new['secret'] === '') {
-            throw new InformationException($provider === 'bunny' ? 'Enter the storage zone password.' : ($provider === 's3' ? 'Enter the secret key.' : 'Enter the client secret of your app.'));
+            throw new InformationException($provider === 'bunny' ? __trans('Enter the storage zone password.') : ($provider === 's3' ? __trans('Enter the secret key.') : __trans('Enter the client secret of your app.')));
         }
         $new['db_every'] = (string) ($data['db_every'] ?? '');
         $new['files_every'] = (string) ($data['files_every'] ?? '');

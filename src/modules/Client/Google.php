@@ -585,7 +585,7 @@ final class Google
      */
     private static function matchEmail(\Pimple\Container $di, array $claims): ?array
     {
-        $none = 'There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account.';
+        $none = __trans('There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account.');
         if (!$claims['email_verified'] || $claims['email'] === '') {
             throw new InformationException($none);
         }
@@ -608,7 +608,7 @@ final class Google
             return null;
         }
         if (count($logins) !== 1) {
-            throw new InformationException($logins === [] ? $none : 'More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page.');
+            throw new InformationException($logins === [] ? $none : __trans('More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page.'));
         }
 
         return $logins[0];

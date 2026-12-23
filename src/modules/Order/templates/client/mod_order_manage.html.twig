@@ -106,7 +106,7 @@
                             {% endif %}
                         {% elseif order.period %}
                             <tr>
-                                <td><label>{{ 'Renewal Date'|trans }} {% if order.expires_at %} in {{ order.expires_at|daysleft }} day(s) {% endif %}</label></td>
+                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
                             </tr>
                         {% endif %}

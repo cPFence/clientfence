@@ -2,7 +2,7 @@
 
 {% import 'macro_functions.html.twig' as mf %}
 
-{% block meta_title %}{{ ticket.subject }} - {{ ticket.messages|length }} {{ 'message(s)'|trans }}{% endblock %}
+{% block meta_title %}{{ ticket.subject }} - {{ ':count message'|trans_plural(':count messages', ticket.messages|length) }}{% endblock %}
 
 {% block breadcrumbs %}
     <ul class="breadcrumb">
@@ -72,7 +72,7 @@
                             <div class="cf-inv-hero">
                                 <div>
                                     <div class="cf-client-name" dir="auto">{{ ticket.subject }}</div>
-                                    <div class="text-secondary"><bdi>#{{ ticket.id }}</bdi> · {{ ticket.messages|length }} {{ 'message(s)'|trans }}</div>
+                                    <div class="text-secondary"><bdi>#{{ ticket.id }}</bdi> · {{ ':count message'|trans_plural(':count messages', ticket.messages|length) }}</div>
                                 </div>
                                 <div class="cf-inv-chips">
                                     {# ClientFence core patch: the status and priority chips at a larger size (cf-status-lg cf-status-md). #}

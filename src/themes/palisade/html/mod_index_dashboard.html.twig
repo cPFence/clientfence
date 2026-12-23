@@ -110,7 +110,7 @@
                     <a class="btn btn-primary" href="{{ "invoice/#{due_invoice.hash}"|url }}">{{ 'Pay now'|trans }}</a>
                 {% endif %}
             {% else %}
-                <div class="cf-due-text"><strong>{{ 'You have :count unpaid invoice(s).'|trans({ ':count': dashboard.invoices.unpaid }) }}</strong></div>
+                <div class="cf-due-text"><strong>{{ 'You have :count unpaid invoice.'|trans_plural('You have :count unpaid invoices.', dashboard.invoices.unpaid) }}</strong></div>
                 <a class="btn btn-primary" href="{{ 'invoice'|url }}">{{ 'View invoices'|trans }}</a>
             {% endif %}
         </div>

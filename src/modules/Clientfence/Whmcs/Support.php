@@ -766,7 +766,7 @@ final class Support
         }
         $what = sprintf('Ticket #%d', $ticketId);
         if ($clientId === null) {
-            $this->warn(sprintf('%s (a guest\'s) has %d attachment(s) in WHMCS; guest tickets keep no files here, so they were left out.', $what, count($names)));
+            $this->warn(sprintf('%s (a guest\'s) has %d %s in WHMCS; guest tickets keep no files here, so %s left out.', $what, count($names), count($names) === 1 ? 'attachment' : 'attachments', count($names) === 1 ? 'it was' : 'they were'));
 
             return;
         }

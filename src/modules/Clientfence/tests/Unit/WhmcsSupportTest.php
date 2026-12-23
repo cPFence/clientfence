@@ -417,7 +417,7 @@ test('attachments are copied from the WHMCS folder; removed, missing and unsafe 
     expect($warnings)->toContain('Ticket #5: attachment missing.log was not found in the WHMCS attachments folder')
         ->not->toContain('old.pdf')
         ->toContain('Ticket #5: attachment page.png (text/html) is a type ClientFence does not keep')
-        ->toContain("Ticket #6 (a guest's) has 1 attachment(s)")
+        ->toContain("Ticket #6 (a guest's) has 1 attachment in WHMCS")
         // CF-413: files come, so "Keep ticket files" (180 days here) becomes 0 (kept) before the first is copied, and says so.
         ->toContain('"Keep ticket files" (Support settings) was changed from 180 days to 0 (kept)')
         ->and($config['mod_support']['ticket_files_days'])->toBe('0');

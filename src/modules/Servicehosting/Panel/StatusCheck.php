@@ -67,9 +67,9 @@ final class StatusCheck
         }
         $state = $manager->clientfenceSubscriptionState($account);
         $message = match (true) {
-            $state === 'gone' => 'The panel subscription no longer exists',
-            $state === 'suspended' && $order['status'] === 'active' => 'Suspended on the panel but active in billing',
-            $state === 'active' && $order['status'] === 'suspended' => 'Active on the panel but suspended in billing',
+            $state === 'gone' => __trans('The panel subscription no longer exists'),
+            $state === 'suspended' && $order['status'] === 'active' => __trans('Suspended on the panel but active in billing'),
+            $state === 'active' && $order['status'] === 'suspended' => __trans('Active on the panel but suspended in billing'),
             default => null,
         };
         if ($message !== null) {

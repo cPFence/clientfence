@@ -45,6 +45,7 @@
     <div class="bf-checkout">{{ include('partials/order_configure.html.twig') }}</div>
 {% else %}
 {% set cart_currency = guest.cart_get_currency %}
+{% set cart_count = guest.cart_count %}
 {% set store = guest.clientfence_store_info %}
 {% set profile = client ? client.profile_get : null %}
 {% set form = product.form_id and guest.extension_is_on({ mod: 'formbuilder' }) ? guest.formbuilder_get({ id: product.form_id }) : null %}
@@ -121,7 +122,7 @@
     currency: cart_currency.code,
     rate: cart_currency.conversion_rate,
     signedIn: client ? true : false,
-    cartCount: guest.cart_count,
+    cartCount: cart_count,
     linkRedo: link_redo,
     signup: signup_here,
     balance: profile ? (profile.balance|default(0)) : 0,
@@ -178,8 +179,8 @@
         stepCompact: 'Step :n of 3 · :label'|trans,
         stepDone: 'Done'|trans,
         failed: 'The order could not be placed: :error'|trans,
-        promoOthers: 'Your cart has :count other item(s). Checking a code here empties your cart. Continue?'|trans,
-        cartOthers: 'Your cart has :count other item(s). Paying here orders only this plan and empties your cart. Continue?'|trans,
+        promoOthers: 'Your cart has :count other item. Checking a code here empties your cart. Continue?'|trans_plural('Your cart has :count other items. Checking a code here empties your cart. Continue?', cart_count),
+        cartOthers: 'Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?'|trans_plural('Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?', cart_count),
         year: ' Year @ '|trans,
         years: ' Years @ '|trans,
         yearOne: 'Year'|trans,

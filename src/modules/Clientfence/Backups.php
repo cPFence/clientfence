@@ -601,7 +601,7 @@ final class Backups
     {
         $bytes = (int) filesize($file);
         if ($bytes > self::MAX_EMAIL_MB * 1024 * 1024) {
-            throw new InformationException('The backup (' . round($bytes / 1048576, 1) . ' MB) is larger than ' . self::MAX_EMAIL_MB . ' MB, too large to email; use SFTP/FTP.');
+            throw new InformationException('The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP.', [':size' => round($bytes / 1048576, 1), ':max' => self::MAX_EMAIL_MB]);
         }
         $settings = $di['mod']('email')->getConfig();
         $system = $di['mod_service']('system');
@@ -700,7 +700,7 @@ final class Backups
             return strtolower($m[1]);
         }
 
-        throw new InformationException($errno === 60 || $errno === CURLE_SSH ? 'The SFTP server\'s key could not be read: ' . $error : self::curlReason($errno, $error, $host, (int) $ftp['port'], ''));
+        throw new InformationException($errno === 60 || $errno === CURLE_SSH ? __trans('The SFTP server\'s key could not be read: :error', [':error' => $error]) : self::curlReason($errno, $error, $host, (int) $ftp['port'], ''));
     }
 
     /** SFTP details saved before keys were kept trust the server's key at their next run, and keep it. */

@@ -90,6 +90,12 @@ test('settings encrypted with another salt are reported', function (): void {
     expect(Health::unreadableSettings($di))->toBe(['mod_order']);
 });
 
+test('a check text with a plural form is read in the form its count needs', function (int $count, string $text): void {
+    $check = ['title' => 'Database updates', 'state' => 'bad', 'detail' => Health::msgs(':count update pending', ':count updates pending'), 'params' => [':count' => $count]];
+
+    expect(Health::summarize(['checks' => [$check]])['checks'][0]['detail'])->toBe($text);
+})->with([[1, '1 update pending'], [2, '2 updates pending']]);
+
 test('a recent health run from another version is refreshed', function (): void {
     // The cron keeps the last web result of the proxy check untranslated, so staff read it in their language.
     $proxy = ['group' => 'security', 'id' => 'sec_proxy', 'title' => 'Visitor addresses', 'state' => 'ok', 'detail' => 'Read from the trusted proxy at :ip.', 'params' => [':ip' => '203.0.113.9']];

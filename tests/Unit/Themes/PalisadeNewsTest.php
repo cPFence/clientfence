@@ -40,6 +40,7 @@ function renderPalisadeNews(string $template, PalisadeNewsStub $guest, array $se
     ]);
     $twig = new Environment($loader, ['autoescape' => 'html']);
     $twig->addFilter(new TwigFilter('trans', static fn (string $text): string => $text));
+    $twig->addFilter(new TwigFilter('trans_plural', static fn (string $text): string => $text));
     $twig->addFilter(new TwigFilter('url', static fn (string $path, ?array $query = null): string => '/' . ltrim($path, '/') . ($query ? '?' . http_build_query($query) : '')));
     foreach (['format_date', 'format_datetime', 'markdown_to_html', 'timeago'] as $filter) {
         $twig->addFilter(new TwigFilter($filter, static fn (?string $value): string => (string) $value));

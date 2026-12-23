@@ -2435,7 +2435,7 @@ class Service implements InjectionAwareInterface
             return;
         }
 
-        throw new \ClientFence\Exception('Cannot cancel ' . $status . ' order');
+        throw new \ClientFence\Exception('An order with the status :status cannot be canceled.', [':status' => __trans(ucwords(str_replace('_', ' ', $status)))]);
     }
 
     private function beginCancellation(Order|\Model_ClientOrder $order, bool $skipEvent): void

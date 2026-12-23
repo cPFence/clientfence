@@ -38,7 +38,7 @@ test('Translate::with drops the catalogues it loaded and keeps the page language
 
 // ClientFence: a language with a yes/no plural rule (n != 1, n > 1) got the singular form for every count.
 test('a count gets its own form in every kind of plural rule', function (string $locale, array $forms): void {
-    // The tests' own __pluralTrans() takes no form, so this asks the catalogue library as the real one does.
+    // The tests' own __pluralTrans() knows only English, so this asks the catalogue library as the real one does.
     $days = static fn (int $count): string => str_replace(':count', (string) $count, _ngettext(':count day', ':count days', $count));
 
     expect(ClientFence\Translate::with($locale, static fn (): array => array_map($days, [1, 2, 5])))->toBe($forms);

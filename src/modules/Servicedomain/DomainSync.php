@@ -246,7 +246,7 @@ final class DomainSync
 
         if ($answer['status'] === \Registrar_TransferStatus::FAILED) {
             if ($db->executeStatement('UPDATE service_domain SET action = ? WHERE id = ? AND action = ?', [self::FAILED, (int) $model->id, self::PENDING]) === 1) {
-                ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException($message !== '' ? $message : 'The registrar reports that the transfer failed.'));
+                ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException($message !== '' ? $message : __trans('The registrar reports that the transfer failed.')));
             }
 
             return \Registrar_TransferStatus::FAILED;
@@ -263,7 +263,7 @@ final class DomainSync
         $since = (string) $model->transfer_since;
         if ($since !== '' && strtotime($since) < time() - self::STUCK_DAYS * 86400
             && self::db($di)->fetchOne('SELECT 1 FROM ' . ActionFailures::TABLE . ' WHERE client_order_id = ? AND action = ? AND first_failed_at >= ?', [(int) $order->id, self::ACTION, $since]) === false) {
-            ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException(sprintf('The transfer is still pending after %d days: check it at the registrar.%s', self::STUCK_DAYS, trim($message) !== '' ? ' ' . trim($message) : '')));
+            ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException(trim(__trans('The transfer is still pending after :days days: check it at the registrar.', [':days' => self::STUCK_DAYS]) . ' ' . trim($message))));
         }
     }
 

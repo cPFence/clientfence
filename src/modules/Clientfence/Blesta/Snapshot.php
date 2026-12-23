@@ -440,7 +440,7 @@ final class Snapshot extends Base
         }
         $months = self::months((string) $s['period'], (int) $s['term']);
         if ($months === null) {
-            $this->warn(sprintf('Service #%d of client #%d was not imported: it renews every %d %s(s), which ClientFence does not bill.', $id, $client, (int) $s['term'], (string) $s['period']));
+            $this->warn(sprintf('Service #%d of client #%d was not imported: it renews every %d %s, which ClientFence does not bill.', $id, $client, (int) $s['term'], (string) $s['period'] . ((int) $s['term'] === 1 ? '' : 's')));
 
             return;
         }
