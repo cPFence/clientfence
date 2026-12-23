@@ -47,7 +47,7 @@ test('the note of a suspended account says that mail still arrives only on a mai
 })->with([true, false]);
 
 test('staff are offered only the changes a mail server can make', function (bool $mailServer, bool $hasPassword): void {
-    $context = ['order' => new PermissiveStub(['id' => 7]), 'service' => new PermissiveStub(['mail_server' => $mailServer, 'has_password' => $hasPassword, 'server' => ['manager' => 'Post'] + array_fill_keys(['id', 'name', 'ip', 'ns1', 'ns2', 'ns3', 'ns4', 'ns5'], '')])];
+    $context = ['order' => new PermissiveStub(['id' => 7]), 'service' => new PermissiveStub(['reseller' => false, 'mail_server' => $mailServer, 'has_password' => $hasPassword, 'server' => ['manager' => 'Post'] + array_fill_keys(['id', 'name', 'ip', 'ns1', 'ns2', 'ns3', 'ns4', 'ns5'], '')])];
     $render = static fn (string $template, array $more = []): string => (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . "/Servicehosting/templates/admin/{$template}.html.twig", $context + $more);
     $manage = $render('mod_servicehosting_manage');
 
