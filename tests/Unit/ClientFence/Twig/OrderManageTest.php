@@ -81,6 +81,7 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         // The module's note replaces the general text about servers; everything else stays the same.
         ->and($html)->not->toContain('Nothing changes on servers')
         ->and($plain = $render(static fn (): string => ''))->toContain('Nothing changes on servers')
+        ->and($render(static fn (): string => "\n"))->toContain('Nothing changes on servers')
         ->and(str_replace($slots, '', $html))->toBe(preg_replace('#\s*<p class="text-muted mb-0">Nothing changes on servers[^<]*</p>#', '', $plain));
 });
 
