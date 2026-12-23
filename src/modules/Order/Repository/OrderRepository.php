@@ -84,6 +84,7 @@ class OrderRepository extends EntityRepository
      * can legitimately stay pending_setup for a long time awaiting manual
      * setup. Used by the cron cleanup that removes stale, never-paid orders.
      * ClientFence core patch: orders held for review wait for staff (Order/Holds.php).
+     * ClientFence core patch: the order id as text, so that the index of invoice_item.rel_id (text) is used.
      *
      * @return Order[]
      */
@@ -99,7 +100,7 @@ class OrderRepository extends EntityRepository
                       SELECT 1
                       FROM invoice_item ii
                       INNER JOIN invoice pi ON pi.id = ii.invoice_id
-                      WHERE ii.rel_id = o.id AND ii.type = :item_type AND pi.status = :paid_status
+                      WHERE ii.rel_id = CONCAT('', o.id) AND ii.type = :item_type AND pi.status = :paid_status
                   )
                   AND (
                       EXISTS (

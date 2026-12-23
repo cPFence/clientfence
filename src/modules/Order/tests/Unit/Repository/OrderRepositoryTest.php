@@ -33,7 +33,7 @@ test('stale unpaid orders are matched by pending-setup status, unpaid invoice ov
             ]
                 // Orders any paid invoice ever covered are never touched.
                 && str_contains($sql, 'NOT EXISTS')
-                && str_contains($sql, 'ii.rel_id = o.id AND ii.type = :item_type AND pi.status = :paid_status')
+                && str_contains($sql, 'ii.rel_id = CONCAT(\'\', o.id) AND ii.type = :item_type AND pi.status = :paid_status')
                 // Still linked to a live, overdue unpaid invoice - falling back to the
                 // order's own creation date if that invoice has no due date set.
                 && str_contains($sql, 'i.id = o.unpaid_invoice_id')

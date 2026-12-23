@@ -1294,7 +1294,8 @@ test('getSoonExpiringActiveOrdersQuery excludes orders with scheduled cancellati
                     SELECT 1
                     FROM invoice_item pending_item
                     INNER JOIN invoice pending_invoice ON pending_invoice.id = pending_item.invoice_id
-                    WHERE pending_item.rel_id = co.id
+                    /* ClientFence core patch: rel_id is text: compared with a number, its index is not used and every item is read for every order. */
+                    WHERE pending_item.rel_id = CONCAT('', co.id)
                     AND pending_item.type = :pending_item_type
                     AND pending_item.task = :pending_item_task
                     AND pending_item.status != :pending_item_status

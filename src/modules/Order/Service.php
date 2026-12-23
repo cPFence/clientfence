@@ -329,14 +329,14 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch (CF-566): the condition "order `$alias` is paid and waits for staff" (the admin dashboard's
      * orders to set up and the order list's `paid` filter): an invoice for it is paid, or it costs nothing and was never
      * invoiced; no unpaid invoice, and not waiting for review (Holds). An empty unpaid_invoice_id alone is not a payment:
-     * deleting the invoice clears it too.
+     * deleting the invoice clears it too. The order id is compared as text, so that the index of invoice_item.rel_id is used.
      */
     public static function paidSql(string $alias): string
     {
         return "COALESCE({$alias}.unpaid_invoice_id, 0) = 0
             AND NOT EXISTS (SELECT 1 FROM " . Holds::TABLE . " h WHERE h.client_order_id = {$alias}.id AND h.status = '" . Holds::STATUS_HELD . "')
-            AND (EXISTS (SELECT 1 FROM invoice_item pi_i JOIN invoice pi ON pi.id = pi_i.invoice_id WHERE pi_i.rel_id = {$alias}.id AND pi_i.type = 'order' AND pi.status = 'paid')
-                OR (COALESCE({$alias}.price, 0) - COALESCE({$alias}.discount, 0) <= 0 AND NOT EXISTS (SELECT 1 FROM invoice_item fi WHERE fi.rel_id = {$alias}.id AND fi.type = 'order')))";
+            AND (EXISTS (SELECT 1 FROM invoice_item pi_i JOIN invoice pi ON pi.id = pi_i.invoice_id WHERE pi_i.rel_id = CONCAT('', {$alias}.id) AND pi_i.type = 'order' AND pi.status = 'paid')
+                OR (COALESCE({$alias}.price, 0) - COALESCE({$alias}.discount, 0) <= 0 AND NOT EXISTS (SELECT 1 FROM invoice_item fi WHERE fi.rel_id = CONCAT('', {$alias}.id) AND fi.type = 'order')))";
     }
 
     public function counter(?array $siteFilter = null): array
@@ -775,7 +775,8 @@ class Service implements InjectionAwareInterface
                     SELECT 1
                     FROM invoice_item pending_item
                     INNER JOIN invoice pending_invoice ON pending_invoice.id = pending_item.invoice_id
-                    WHERE pending_item.rel_id = co.id
+                    /* ClientFence core patch: rel_id is text: compared with a number, its index is not used and every item is read for every order. */
+                    WHERE pending_item.rel_id = CONCAT(\'\', co.id)
                     AND pending_item.type = :pending_item_type
                     AND pending_item.task = :pending_item_task
                     AND pending_item.status != :pending_item_status

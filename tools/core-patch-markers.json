@@ -13962,5 +13962,13 @@
     {
         "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
         "done": "ClientFence core patch: order page widget slots (a module's note in this window)."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "rel_id is text: compared with a number, its index is not used and every item is read for every order."
+    },
+    {
+        "file": "modules/Order/Repository/OrderRepository.php",
+        "done": "ClientFence core patch: the order id as text, so that the index of invoice_item.rel_id (text) is used."
     }
 ]
