@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.71-beta.6 (2026-12-23)
+
+Monitoring for your own websites and servers, and the state of your servers on the clients' Network Status page, in ClientFence Pro. [Monitoring guide](https://clientfence.com/docs/pro/monitoring/)
+
+### New in ClientFence Pro
+
+- **Your own websites and servers.** Monitoring also checks websites and servers without an order, for example your company website or a mail server. You see at once if they work.
+- **Servers on Network Status.** Clients can see if your servers work and their uptime for the last 30 days. You choose the servers and the names clients see. It is off until you turn it on.
+- **Monitoring on the dashboard.** A card shows how many websites and servers work and what does not. You can hide it in the Monitoring settings.
+- **New orders are checked sooner.** Monitoring adds a new hosting order or server within 5 minutes instead of an hour.
+- **Email-only orders.** Monitoring no longer checks them as websites.
+- **Monitoring lists.** Status labels stay on one line, and the websites list fits on phones.
+
+All come with ClientFence Pro 1.0.33. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
 ## 1.0.71-beta.5 (2026-12-23)
 
 Website and server monitoring in ClientFence Pro, five new languages, and an account menu that stays on the screen with many accounts. [Languages guide](https://clientfence.com/docs/getting-started/languages/)
