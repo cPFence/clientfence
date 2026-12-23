@@ -112,7 +112,7 @@
                                 });
                             },
                             (res) => {
-                                ClientFence.message(`${res.message} (${res.code})`, 'error');
+                                ClientFence.message(res.message, 'error');
                                 toggleLoader();
                             }
                         )

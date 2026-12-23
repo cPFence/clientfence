@@ -17,7 +17,10 @@
 {% set ip = live_server.ip|default(null) ?: server.ip %}
 {% set hostname = live_server.hostname|default(null) ?: server.hostname %}
 {# The control panel password goes with the control panel sign-in (Panels::orderFeatures()). #}
-{% set panel_login = 'login' in ((client.servicehosting_accounts|column('features', 'order_id'))[order.id] ?? ['login']) %}
+{% set accounts = client.servicehosting_accounts %}
+{% set panel_login = 'login' in ((accounts|column('features', 'order_id'))[order.id] ?? ['login']) %}
+{# ClientFence core patch: on a mail server the username is not something the client can use. #}
+{% set mail_server = (accounts|column('mail_server', 'order_id'))[order.id] ?? false %}
 <div class="card mb-4">
     <ul class="nav bf-card-tabs" role="tablist">
         <li class="nav-item" role="presentation">
@@ -42,7 +45,7 @@
                 <div class="bf-fact"><dt>{{ 'Hosting Plan'|trans }}</dt><dd>{{ hp.name }}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Server IP'|trans }}</dt><dd><bdi dir="ltr">{{ ip }}</bdi>{% if ip %} <button class="bf-copy" type="button" data-bf-copy="{{ ip }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Server Hostname'|trans }}</dt><dd><bdi dir="ltr">{{ hostname }}</bdi>{% if hostname %} <button class="bf-copy" type="button" data-bf-copy="{{ hostname }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
-                <div class="bf-fact"><dt>{{ 'Username'|trans }}</dt><dd><bdi dir="ltr">{{ service.username }}</bdi>{% if service.username %} <button class="bf-copy" type="button" data-bf-copy="{{ service.username }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>
+                {% if not mail_server %}<div class="bf-fact"><dt>{{ 'Username'|trans }}</dt><dd><bdi dir="ltr">{{ service.username }}</bdi>{% if service.username %} <button class="bf-copy" type="button" data-bf-copy="{{ service.username }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>{% endif %}
                 {% if panel_login %}<div class="bf-fact"><dt>{{ 'Password'|trans }}</dt><dd><button class="btn btn-link p-0" type="button" id="hosting-password-link">{{ 'Change Password'|trans }}</button></dd></div>{% endif %}
                 <div class="bf-fact"><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.quota) }}{% endif %}</dd></div>
                 <div class="bf-fact"><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.bandwidth) }} / {{ 'per month'|trans }}{% endif %}</dd></div>

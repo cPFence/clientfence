@@ -22,3 +22,13 @@ test('the hosting account page gives a module its tab and pane slots with the ac
         ->and($html)->toMatch('#<ul class="nav nav-pills clientfence-hosting-tabs[^"]*"[^>]*>.*<i data-slot="client\.servicehosting\.account\.tabs"></i>\s*</ul>#s')
         ->and($html)->toMatch('#<div class="tab-content">.*<i data-slot="client\.servicehosting\.account\.panes"></i>\s*</div>#s');
 });
+
+test('the hosting account page counts the days to the renewal only until its date', function (string $date, bool $counted): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account.html.twig', [
+        'account' => ['order_id' => 7, 'title' => 'Business', 'domain' => 'example.net', 'plan' => 'Business', 'status' => 'active',
+            'expires_at' => date('Y-m-d H:i:s', strtotime($date)), 'email' => true, 'mail_server' => false, 'features' => ['usage', 'login']],
+    ]);
+
+    expect($html)->toContain('Next renewal')
+        ->and(str_contains($html, '<span class="cf-svc-sub">in '))->toBe($counted);
+})->with(['before it' => ['+9 days', true], 'after it' => ['-9 days', false]]);

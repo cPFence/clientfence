@@ -13890,5 +13890,69 @@
     {
         "file": "modules/Servicehosting/Service.php",
         "done": "ClientFence core patch: a hosting service's data (toApiArray()) for an email. A mail server's address is its"
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig",
+        "done": "ClientFence core patch: tested once the settings are saved; sent together, the test could still use the old ones."
+    },
+    {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig",
+        "done": "{# ClientFence core patch: no number of days once the renewal date has passed. #}"
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "{# ClientFence core patch: no number of days once the renewal date has passed. #}"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "{# ClientFence core patch: no number of days once the renewal date has passed. #}"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "{# ClientFence core patch: no number of days once the renewal date has passed. #}"
+    },
+    {
+        "file": "themes/palisade/html/mod_servicehosting_manage.html.twig",
+        "done": "ClientFence core patch: on a mail server the username is not something the client can use."
+    },
+    {
+        "file": "modules/Email/templates/client/mod_email_email.html.twig",
+        "done": "ClientFence.message(res.message, 'error')"
+    },
+    {
+        "file": "modules/Email/templates/client/mod_email_index.html.twig",
+        "done": "ClientFence.message(res.message, 'error')"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "ClientFence.message(res.message, 'error')"
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig",
+        "done": "ClientFence.message(error.message, 'error')"
+    },
+    {
+        "file": "modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence.message(error.message, 'error')"
+    },
+    {
+        "file": "modules/Servicedownloadable/templates/admin/mod_servicedownloadable_config.html.twig",
+        "done": "ClientFence.message(error.message, 'error')"
+    },
+    {
+        "file": "modules/Servicedownloadable/templates/admin/mod_servicedownloadable_manage.html.twig",
+        "done": "ClientFence.message(error.message, 'error')"
+    },
+    {
+        "file": "modules/Support/templates/client/mod_support_ticket.html.twig",
+        "done": "ClientFence.message(res.message, 'error')"
+    },
+    {
+        "file": "modules/Support/templates/client/mod_support_tickets.html.twig",
+        "done": "ClientFence.message(res.message, 'error')"
+    },
+    {
+        "file": "themes/palisade/html/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence.message(error.message, 'error')"
     }
 ]

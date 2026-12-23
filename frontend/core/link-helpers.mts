@@ -32,7 +32,7 @@ export function dispatchLinkAction(apiData, rawHref, modalsLib, onRequest) {
   if (!modalsLib || typeof modalsLib.create !== 'function') {
     if (modal.type === 'prompt') {
       const value = window.prompt(modal.label ?? modal.title ?? '', modal.value ?? '');
-      if (value) {
+      if (value !== null) {
         onRequest(method, rawHref, { [modal.key]: value });
       }
     } else if (window.confirm([modal.title, modal.content].filter(Boolean).join('\n\n') || 'Are you sure?')) {
@@ -44,10 +44,9 @@ export function dispatchLinkAction(apiData, rawHref, modalsLib, onRequest) {
       title: text(modal.title),
       label: text(modal.label ?? 'Label'),
       value: text(modal.value),
+      // ClientFence core patch: confirming always runs the action; an empty text is sent, and the API says so when it needs one.
       promptConfirmCallback: (value) => {
-        if (value) {
-          onRequest(method, rawHref, { [modal.key]: value });
-        }
+        onRequest(method, rawHref, { [modal.key]: value });
       },
     });
   } else {

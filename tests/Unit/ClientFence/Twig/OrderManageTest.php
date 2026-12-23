@@ -98,3 +98,17 @@ test('the domain summary separates registrar expiry from the next payment', func
     'future expiry' => ['2099-06-10', 'Jun 10, 2099'],
     'unknown expiry' => ['', '-'],
 ]);
+
+test('the staff order page counts the days to the renewal only until its date', function (string $date, int $counted): void {
+    preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
+        'order' => ['id' => 1, 'service_type' => 'example', 'status' => 'active', 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00', 'expires_at' => date('Y-m-d H:i:s', strtotime($date)),
+            'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => []]
+            + array_fill_keys($fields[1], null),
+        'admin' => orderManageApi(['system_template_exists' => false]),
+        'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
+    ]);
+
+    expect(preg_match('#<dt>Renewal Date</dt><dd>[^<]+ <span class="text-secondary">\(\d+ days?\)</span></dd>#', $html))->toBe($counted)
+        ->and(preg_match('#-\d+ days?\b#', $html))->toBe(0);
+})->with(['before it' => ['+9 days', 1], 'after it' => ['-9 days', 0]]);

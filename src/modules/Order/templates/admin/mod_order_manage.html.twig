@@ -180,7 +180,8 @@
                                 <div><dt>{{ 'Order Date'|trans }}</dt><dd>{{ order.created_at|format_date }}</dd></div>
                                 <div><dt>{{ 'Activation Date'|trans }}</dt><dd>{% if order.activated_at %}{{ order.activated_at|format_date }} <span class="text-secondary">({{ order.activated_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
                                 {% if order.service_type != 'domain' %}
-                                <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }} <span class="text-secondary">({{ ':count day'|trans_plural(':count days', order.expires_at|daysleft) }})</span>{% else %}-{% endif %}</dd></div>
+                                {# ClientFence core patch: no number of days once the renewal date has passed. #}
+                                <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }}{% if order.expires_at|daysleft >= 0 %} <span class="text-secondary">({{ ':count day'|trans_plural(':count days', order.expires_at|daysleft) }})</span>{% endif %}{% else %}-{% endif %}</dd></div>
                                 {% endif %}
                                 <div><dt>{{ 'Invoice Option'|trans }}</dt><dd>{{ admin.order_get_invoice_options[order.invoice_option]|default('-') }}</dd></div>
                                 {% if order.discount and order.discount > 0 %}

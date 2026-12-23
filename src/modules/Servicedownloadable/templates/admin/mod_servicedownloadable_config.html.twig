@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (submitButton) {
                     submitButton.disabled = false;
                 }
-                ClientFence.message(`${error.message} (${error.code})`, 'error');
+                ClientFence.message(error.message, 'error');
             }
         );
     });

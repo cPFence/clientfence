@@ -105,8 +105,9 @@
                             </tr>
                             {% endif %}
                         {% elseif order.period %}
+                            {# ClientFence core patch: no number of days once the renewal date has passed. #}
                             <tr>
-                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
+                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at and order.expires_at|daysleft >= 0 %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
                             </tr>
                         {% endif %}
@@ -365,7 +366,7 @@
                         cancelRequestModal.hide();
                     },
                     (res) => {
-                        ClientFence.message(`${res.message} (${res.code})`, 'error');
+                        ClientFence.message(res.message, 'error');
                     });
             });
 
@@ -379,7 +380,7 @@
                         upgradeRequestModal.hide();
                     },
                     (res) => {
-                        ClientFence.message(`${res.message} (${res.code})`, 'error')
+                        ClientFence.message(res.message, 'error')
                     });
             });
 
@@ -393,7 +394,7 @@
                         openTicketModal.hide();
                     },
                     (res) => {
-                        ClientFence.message(`${res.message} (${res.code})`, 'error')
+                        ClientFence.message(res.message, 'error')
                     });
             });
 

@@ -346,17 +346,8 @@
                 ? ClientFence.tools.serializeFormDataToJSON(formData)
                 : ClientFence.tools.serializeFormData(formData);
 
-            ClientFence.api.makeRequest(
-                formElement.getAttribute('method'),
-                ClientFence.tools.getBaseURL(formElement.getAttribute('action')),
-                data,
-                (result) => ClientFence.api._afterComplete(formElement, result),
-                (error) => {
-                    ClientFence.message(`${error.message} (${error.code})`, 'error');
-                }
-            );
-
-            ClientFence.api.makeRequest(
+            {# ClientFence core patch: tested once the settings are saved; sent together, the test could still use the old ones. #}
+            const test = () => ClientFence.api.makeRequest(
                 formElement.getAttribute('method'),
                 ClientFence.tools.getBaseURL('admin/servicehosting/server_test_connection'),
                 { id: {{ server.id }} },
@@ -364,7 +355,20 @@
                     ClientFence.message(`{{ 'Server connected'|trans }}`, 'message');
                 },
                 (error) => {
-                    ClientFence.message(`${error.message} (${error.code})`, 'error');
+                    ClientFence.message(error.message, 'error');
+                }
+            );
+
+            ClientFence.api.makeRequest(
+                formElement.getAttribute('method'),
+                ClientFence.tools.getBaseURL(formElement.getAttribute('action')),
+                data,
+                (result) => {
+                    ClientFence.api._afterComplete(formElement, result);
+                    test();
+                },
+                (error) => {
+                    ClientFence.message(error.message, 'error');
                 }
             );
         });

@@ -222,7 +222,7 @@
                             bootstrap.Modal.getOrCreateInstance(holdModal).show();
                             return;
                         }
-                        ClientFence.message(`${res.message} (${res.code})`, 'error');
+                        ClientFence.message(res.message, 'error');
                     }
                 )
             });
@@ -258,7 +258,7 @@
                             reload: true
                         });
                     },
-                    (res) => ClientFence.message(`${res.message} (${res.code})`, 'error')
+                    (res) => ClientFence.message(res.message, 'error')
                 )
             });
 

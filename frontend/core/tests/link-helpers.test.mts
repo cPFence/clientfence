@@ -96,6 +96,26 @@ describe('dispatchLinkAction', () => {
     assert.deepEqual(request, ['GET', '/endpoint', { reason: 'Because' }]);
   });
 
+  test('sends an empty prompt answer, and nothing when the prompt is cancelled', () => {
+    const link = { modal: { type: 'prompt', key: 'reason' } };
+    const created: any[] = [];
+    const requests: unknown[] = [];
+    const request = (...args: unknown[]) => { requests.push(args); };
+
+    window.prompt = () => null;
+    dispatchLinkAction(link, '/suspend', null, request);
+    dispatchLinkAction(link, '/suspend', { create: (config: any) => created.push(config) }, request);
+    assert.deepEqual(requests, []);
+
+    window.prompt = () => '';
+    dispatchLinkAction(link, '/suspend', null, request);
+    created[0].promptConfirmCallback('');
+    assert.deepEqual(requests, [
+      ['GET', '/suspend', { reason: '' }],
+      ['GET', '/suspend', { reason: '' }],
+    ]);
+  });
+
   test('configures library confirm and prompt callbacks', () => {
     const created: any[] = [];
     const modals = { create: (config: any) => created.push(config) };

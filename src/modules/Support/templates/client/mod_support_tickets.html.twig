@@ -122,7 +122,7 @@
                         window.location = "{{ 'support/ticket'|url }}" + '/' + res
                     },
                     (res) => {
-                        ClientFence.message(`${res.message} (${res.code})`, 'error')
+                        ClientFence.message(res.message, 'error')
                     });
             });
             {% if request.ticket %}

@@ -60,3 +60,14 @@ test('staff are offered only the changes a mail server can make', function (bool
     'mail server without the sign-in' => [true, false],
     'mail server with the sign-in' => [true, true],
 ]);
+
+test('the client\'s service page shows the username, but not of an account on a mail server', function (bool $mailServer): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_THEMES . '/palisade/html/mod_servicehosting_manage.html.twig', [
+        'order' => ['id' => 7, 'status' => 'active'],
+        'service' => new PermissiveStub(['domain' => 'example.com', 'username' => 'exampleuser']),
+        'client' => new PermissiveStub(['servicehosting_accounts' => [['order_id' => 7, 'features' => ['login'], 'mail_server' => $mailServer]]]),
+    ]);
+
+    expect($html)->toContain('id="hosting-details"')
+        ->and(str_contains($html, 'exampleuser'))->toBe(!$mailServer);
+})->with([true, false]);

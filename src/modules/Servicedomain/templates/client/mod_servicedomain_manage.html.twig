@@ -323,7 +323,7 @@
                         () => flashMessage({ message: {{ 'Domain synchronized with registrar'|trans|json_encode|raw }}, reload: true }),
                         (error) => {
                             syncButton.disabled = false;
-                            ClientFence.message(`${error.message} (${error.code})`, 'error');
+                            ClientFence.message(error.message, 'error');
                         });
                 });
             });

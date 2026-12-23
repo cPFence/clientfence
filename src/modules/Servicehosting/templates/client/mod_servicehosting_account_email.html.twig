@@ -356,6 +356,8 @@
             });
             if (readOnly) {
                 element.querySelectorAll('[data-change]').forEach((item) => item.remove());
+                // Only the mail app settings are left, which a forwarder does not have.
+                element.querySelector('.dropdown').hidden = !account.mailbox;
             }
             return element;
         };
