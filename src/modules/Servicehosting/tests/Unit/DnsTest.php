@@ -38,3 +38,23 @@ test('a record is right, missing or different, and shows what to publish', funct
         yield $case => [$spf, array_map(static fn (string $text): array => ['txt' => $text], $texts), $status, $value, $status === 'missing' ? [] : $texts];
     }
 });
+
+// ClientFence: whether a hosting account's mail comes to its server (Dns::check()): not while another provider's MX wins.
+test('the mail comes here only while no other host has the same or a lower MX priority number', function (array $mx, string $status, array $hosts): void {
+    Dns::$resolver = static fn (string $name, int $type): array => match (true) {
+        $type === DNS_MX => array_map(static fn (string $host, int $priority): array => ['target' => $host, 'pri' => $priority], array_keys($mx), $mx),
+        $type === DNS_A && $name === 'mail.example.net' => [['ip' => '192.0.2.10']],
+        default => [],
+    };
+
+    $site = ['domains' => [['domain' => 'example.com', 'kind' => 'primary']], 'web_ips' => [], 'mail_ips' => ['192.0.2.10'], 'mail_host' => 'mail.example.net'];
+
+    expect(Dns::check($site)[0]['mail'])->toBe(['status' => $status, 'hosts' => $hosts]);
+})->with([
+    'only ours' => [['Mail.Example.net.' => 10], 'ok', ['mail.example.net']],
+    'ours and a worse one' => [['old.example.org' => 20, 'mail.example.net' => 10], 'ok', ['mail.example.net', 'old.example.org']],
+    'ours and an equal one' => [['old.example.org' => 10, 'mail.example.net' => 10], 'both', ['old.example.org', 'mail.example.net']],
+    'ours and a better one' => [['old.example.org' => 5, 'mail.example.net' => 10], 'both', ['old.example.org', 'mail.example.net']],
+    'only another' => [['old.example.org' => 10], 'elsewhere', ['old.example.org']],
+    'none' => [['.' => 0], 'none', []],
+]);

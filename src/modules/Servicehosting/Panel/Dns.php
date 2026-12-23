@@ -11,8 +11,9 @@ declare(strict_types=1);
  * - website: `ok` (its A/AAAA records are the server's), `cloudflare` (every address is in
  *   Cloudflare's proxy ranges, cloudflare-ranges.json: the server behind it cannot be seen),
  *   `elsewhere` (other addresses) or `none` (no A or AAAA record);
- * - mail: `ok` (an MX host resolves to the mail server), `elsewhere` (MX records point to
- *   another mail service) or `none` (no MX record).
+ * - mail: `ok` (an MX host resolves to the mail server), `both` (one does, but another mail
+ *   service still wins, mxWins()), `elsewhere` (MX records point to another mail service) or
+ *   `none` (no MX record).
  *
  * A mail server's domain has its own list of records to compare (records()).
  *
@@ -76,11 +77,8 @@ final class Dns
             }
             $matching = preg_grep($record['match'], preg_replace('/\s+/', '', $found));
             $right = array_key_first($matching);
-            if ($record['type'] === 'MX' && $right !== null) {
-                // The other host still receives mail: a move from another provider is not finished.
-                $priorities = array_column($rows, 'pri');
-                $ours = min(array_intersect_key($priorities, $matching));
-                $right = array_filter(array_diff_key($priorities, $matching), static fn (int $other): bool => $other <= $ours) === [] ? $right : null;
+            if ($record['type'] === 'MX' && $right !== null && !self::mxWins(array_column($rows, 'pri'), $matching)) {
+                $right = null;
             }
             if ($record['purpose'] === 'spf' && $found !== []) {
                 $record['value'] = self::mergeSpf($record['value'], $found);
@@ -138,28 +136,38 @@ final class Dns
     }
 
     /**
+     * Whether the mail comes to our MX hosts: not while another host has the same or a lower priority number, as in an
+     * unfinished move from another provider.
+     *
+     * @param list<int>          $priorities of every MX record
+     * @param array<int, string> $ours       our hosts, under the keys their priorities have
+     */
+    private static function mxWins(array $priorities, array $ours): bool
+    {
+        $best = min(array_intersect_key($priorities, $ours));
+
+        return array_filter(array_diff_key($priorities, $ours), static fn (int $other): bool => $other <= $best) === [];
+    }
+
+    /**
      * @param list<string> $mailIps
      *
      * @return array{status: string, hosts: list<string>}
      */
     private static function mail(string $domain, array $mailIps): array
     {
-        $records = self::lookup($domain, DNS_MX);
+        // A lone "." is no host.
+        $records = array_filter(self::lookup($domain, DNS_MX), static fn (array $r): bool => rtrim((string) ($r['target'] ?? ''), '.') !== '');
         usort($records, static fn (array $a, array $b): int => (int) ($a['pri'] ?? 0) <=> (int) ($b['pri'] ?? 0));
-        $hosts = array_values(array_unique(array_filter(array_map(static fn (array $r): string => strtolower(rtrim((string) ($r['target'] ?? ''), '.')), $records))));
+        $hosts = array_map(static fn (array $r): string => strtolower(rtrim((string) $r['target'], '.')), $records);
         if ($hosts === []) {
             return ['status' => 'none', 'hosts' => []];
         }
         $mail = array_map([self::class, 'normal'], $mailIps);
-        foreach ($hosts as $host) {
-            foreach (self::addresses($host) as $ip) {
-                if (in_array(self::normal($ip), $mail, true)) {
-                    return ['status' => 'ok', 'hosts' => $hosts];
-                }
-            }
-        }
+        $ours = array_filter($hosts, static fn (string $host): bool => array_intersect(array_map([self::class, 'normal'], self::addresses($host)), $mail) !== []);
+        $status = $ours === [] ? 'elsewhere' : (self::mxWins(array_column($records, 'pri'), $ours) ? 'ok' : 'both');
 
-        return ['status' => 'elsewhere', 'hosts' => $hosts];
+        return ['status' => $status, 'hosts' => array_values(array_unique($hosts))];
     }
 
     /**

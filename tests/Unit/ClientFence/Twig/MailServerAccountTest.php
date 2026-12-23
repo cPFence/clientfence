@@ -10,16 +10,16 @@ declare(strict_types=1);
 use Tests\Support\PermissiveStub;
 use Tests\Support\StrictTemplateRenderer;
 
-test('the Mail DNS tab lists the records of a mail server with their status', function (array $records, array $shown, array $hidden): void {
-    $client = new class($records) {
-        public function __construct(private readonly array $records)
+test('the Mail DNS tab lists the records of a mail server with their status', function (array $records, array $shown, array $hidden, array $mail = ['status' => 'none', 'hosts' => []]): void {
+    $client = new class($records, $mail) {
+        public function __construct(private readonly array $records, private readonly array $mail)
         {
         }
 
         public function servicehosting_domains(array $data): array
         {
             return ['checked_at' => 0, 'websites' => ['example.com'], 'refresh_refused' => false, 'records' => $this->records, 'expected' => ['web_ips' => [], 'mail_ips' => [], 'mail_host' => 'mail.example.net'],
-                'domains' => [['domain' => 'example.com', 'kind' => 'primary', 'web' => ['status' => 'none', 'addresses' => []], 'mail' => ['status' => 'none', 'hosts' => []]]]];
+                'domains' => [['domain' => 'example.com', 'kind' => 'primary', 'web' => ['status' => 'none', 'addresses' => []], 'mail' => $this->mail]]];
         }
     };
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig', [
@@ -31,6 +31,7 @@ test('the Mail DNS tab lists the records of a mail server with their status', fu
 })->with(function (): Generator {
     $record = static fn (string $status, bool $required, string $purpose = 'spf', array $found = []): array => ['type' => 'TXT', 'name' => 'example.com', 'value' => 'v=spf1 mx -all', 'priority' => null, 'purpose' => $purpose, 'required' => $required, 'status' => $status, 'found' => $found];
     yield 'none (as Enhance)' => [[], ['No MX record', 'To receive mail here'], ['cf-mail-dns']];
+    yield 'none, and another provider still wins (as Enhance)' => [[], ['Mail goes elsewhere', 'Another mail service still receives mail', 'old.example.org, mail.example.net'], ['Mail comes here', 'do not receive its mail'], ['status' => 'both', 'hosts' => ['old.example.org', 'mail.example.net']]];
     yield 'all right' => [[$record('ok', true)], ['All records are correct.', '>Correct<', 'data-bf-copy="v=spf1 mx -all"'], ['No MX record', 'To receive mail here']];
     yield 'to do' => [[$record('different', true, found: ['v=spf1 -all']), $record('missing', true, 'dkim'), $record('missing', false, 'dmarc')],
         ['Add these records', '>Different value<', 'Keep one SPF record', 'v=spf1 -all', '>Missing<', '>Recommended<'], ['>Correct<']];

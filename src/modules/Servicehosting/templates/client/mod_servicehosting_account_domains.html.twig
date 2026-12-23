@@ -15,6 +15,7 @@
 } %}
 {% set mail_states = {
     'ok': { 'label': 'Mail comes here'|trans, 'class': 'text-bg-success' },
+    'both': { 'label': 'Mail goes elsewhere'|trans, 'class': 'text-bg-warning' },
     'elsewhere': { 'label': 'Mail goes elsewhere'|trans, 'class': 'text-bg-warning' },
     'none': { 'label': 'No MX record'|trans, 'class': 'text-bg-warning' },
 } %}
@@ -82,6 +83,8 @@
                 {% endif %}
                 {% if item.mail.status == 'elsewhere' %}
                     <p class="clientfence-dns-note">{{ 'Its MX records point to another mail service, so the mailboxes here do not receive its mail.'|trans }} {{ 'Now:'|trans }} <bdi dir="ltr">{{ item.mail.hosts|join(', ') }}</bdi></p>
+                {% elseif item.mail.status == 'both' %}
+                    <p class="clientfence-dns-note">{{ 'Another mail service still receives mail for this domain. If you no longer use it, remove its MX records.'|trans }} {{ 'Now:'|trans }} <bdi dir="ltr">{{ item.mail.hosts|join(', ') }}</bdi></p>
                 {% elseif item.mail.status == 'none' and dns.expected.mail_host %}
                     <p class="clientfence-dns-note">{{ 'To receive mail here, add an MX record pointing to :host.'|trans({ ':host': dns.expected.mail_host }) }}</p>
                 {% endif %}
@@ -118,7 +121,7 @@
                                 {% if long %}<button class="btn btn-link btn-sm p-0 cf-dns-more" type="button" aria-expanded="false" aria-controls="cf-mail-dns-value-{{ loop.index }}" data-show="{{ 'Show all'|trans }}" data-hide="{{ 'Show less'|trans }}">{{ 'Show all'|trans }}</button>{% endif %}
                                 {% if record.status == 'different' %}
                                     <p class="clientfence-dns-note">
-                                        {%- if record.purpose == 'spf' %}{{ 'Keep one SPF record: replace the one you have with this one.'|trans }} {% elseif record.purpose == 'mx' %}{{ 'Another mail service still receives mail for this domain. Remove its MX records, so that only this one is left.'|trans }} {% endif -%}
+                                        {%- if record.purpose == 'spf' %}{{ 'Keep one SPF record: replace the one you have with this one.'|trans }} {% elseif record.purpose == 'mx' %}{{ 'Another mail service still receives mail for this domain. If you no longer use it, remove its MX records.'|trans }} {% endif -%}
                                         {{ 'Now:'|trans }} <bdi dir="ltr">{{ record.found|join(', ') }}</bdi></p>
                                 {% endif %}
                             </td>
