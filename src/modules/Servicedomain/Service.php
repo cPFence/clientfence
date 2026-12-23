@@ -411,7 +411,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     /**
      * The nameservers of the server that hosts the hosting order this domain was ordered with (the same cart family,
-     * Cart\Service::resolveFamilyGroupId()), or null.
+     * Cart\Service::resolveFamilyGroupId()), or null; also null for a mail server, which answers for no website.
      *
      * @return array<string, string>|null
      */
@@ -439,6 +439,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             if ($rows === [] || count($rows) !== count($ids)) {
                 return null;
             }
+            $serverId = (int) $ids[0];
             $row = array_shift($rows);
             foreach ($rows as $member) {
                 foreach ($member as $key => $value) {
@@ -448,7 +449,7 @@ class Service implements \ClientFence\InjectionAwareInterface
                 }
             }
         }
-        if ($row === false || trim((string) $row['ns1']) === '') {
+        if ($row === false || trim((string) $row['ns1']) === '' || \ClientFence\Mod\Servicehosting\Panel\Panels::onMailServer($this->di, $serverId)) {
             return null;
         }
 

@@ -140,6 +140,12 @@ final class Panels
         return $panel !== null && !in_array('usage', self::get($di, $panel)['features'], true);
     }
 
+    /** Whether a hosting server is a mail server: its nameservers are not for the clients' domains. */
+    public static function onMailServer(\Pimple\Container $di, int $serverId): bool
+    {
+        return self::mailServer($di, self::panelNamed($di, (string) $di['dbal']->fetchOne('SELECT manager FROM service_hosting_server WHERE id = ?', [$serverId])));
+    }
+
     /**
      * What a query of the hosting orders of a domain (service_hosting as `sh`, client_order as `co`) adds to leave out
      * those a new order of this client (0: not known yet) on this server may stand next to: a client may have one

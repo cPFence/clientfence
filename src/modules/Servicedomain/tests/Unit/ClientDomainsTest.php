@@ -171,7 +171,7 @@ test('domain creation takes client nameservers only after order and hosting name
     if ($group !== null) {
         $this->db->executeStatement('CREATE TABLE client_order (id INTEGER, client_id INTEGER, group_id TEXT, service_type TEXT, service_id INTEGER, config TEXT)');
         $this->db->executeStatement('CREATE TABLE service_hosting (id INTEGER, service_hosting_server_id INTEGER)');
-        $this->db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT)');
+        $this->db->executeStatement('CREATE TABLE service_hosting_server (manager TEXT, id INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT)');
         $this->db->insert('client_order', ['id' => 1, 'client_id' => 7, 'group_id' => $group, 'service_type' => 'hosting', 'config' => '{"server_id":8}']);
         $this->db->insert('service_hosting_server', ['id' => 8, 'ns1' => 'a.host.test', 'ns2' => 'b.host.test', 'ns5' => 'e.host.test']);
     }

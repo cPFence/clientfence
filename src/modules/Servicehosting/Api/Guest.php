@@ -61,8 +61,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $product = $di['mod_service']('product')->findProductById((int) $data['product_id']);
         $config = json_decode($product?->getConfig() ?? '', true) ?? [];
         $servers = empty($config['server_group_id']) ? null : $di['dbal']->fetchOne('SELECT servers FROM service_hosting_server_group WHERE id = ?', [(int) $config['server_group_id']]);
-        $manager = $di['dbal']->fetchOne('SELECT manager FROM service_hosting_server WHERE id = ?', [(int) (json_decode((string) $servers, true)[0] ?? $config['server_id'] ?? 0)]);
 
-        return \ClientFence\Mod\Servicehosting\Panel\Panels::mailServer($di, \ClientFence\Mod\Servicehosting\Panel\Panels::panelNamed($di, (string) $manager));
+        return \ClientFence\Mod\Servicehosting\Panel\Panels::onMailServer($di, (int) (json_decode((string) $servers, true)[0] ?? $config['server_id'] ?? 0));
     }
 }

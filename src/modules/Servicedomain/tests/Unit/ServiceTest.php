@@ -585,7 +585,8 @@ test('creates a transfer service with one year despite client-supplied registrat
     'own nameservers' => [['ns1' => 'a.test', 'ns2' => 'b.test', 'ns3' => 'c.test', 'ns4' => 'd.test'], null],
 ]);
 
-test('a domain ordered with hosting uses the nameservers shared by its hosting servers', function (?bool $shared): void {
+test('a domain ordered with hosting uses the nameservers shared by its hosting servers, not those of a mail server', function (?bool $shared, string $manager = 'Enhance'): void {
+    $own = $shared !== false && $manager !== 'Post';
     $service = new Service();
     $tldModel = new Model_Tld();
     $tldModel->loadBean(new Tests\Helpers\DummyBean());
@@ -621,7 +622,8 @@ test('a domain ordered with hosting uses the nameservers shared by its hosting s
         $dbalMock->expects('fetchAllAssociative')->with(Mockery::pattern('/ns4, ns5 FROM service_hosting_server /'), [[4, 5]], [Doctrine\DBAL\ArrayParameterType::INTEGER])
             ->andReturn([$nameservers, ['ns1' => ' NS1.server-a.test ', 'ns2' => 'ns2.server-a.test', 'ns3' => '', 'ns4' => 'NS4.server-a.test', 'ns5' => $shared ? 'NS5.server-a.test' : 'ns5.server-b.test']]);
     }
-    if ($shared === false) {
+    $dbalMock->allows('fetchOne')->with(Mockery::pattern('/SELECT manager FROM service_hosting_server/'), [4])->andReturn($manager);
+    if (!$own) {
         $systemServiceMock->expects('getNameservers')->andReturn(['nameserver_1' => 'ns1.default.test', 'nameserver_2' => 'ns2.default.test', 'nameserver_3' => '', 'nameserver_4' => '', 'nameserver_5' => 'ns5.default.test']);
     } else {
         $systemServiceMock->shouldNotReceive('getNameservers');
@@ -673,6 +675,8 @@ test('a domain ordered with hosting uses the nameservers shared by its hosting s
     });
     $di['db'] = $dbMock;
     $di['dbal'] = $dbalMock;
+    $di['events_manager'] = Mockery::mock(ClientFence\EventManager::class);
+    $di['events_manager']->allows('fire')->andReturn(['post' => ['label' => 'Post', 'manager' => 'Post', 'class' => 'Server_Manager_Post', 'features' => ['email', 'dns']]]);
 
     $serviceMock->setDi($di);
 
@@ -683,10 +687,10 @@ test('a domain ordered with hosting uses the nameservers shared by its hosting s
     $order->group_id = 'c9_1';
 
     $result = $serviceMock->action_create($order);
-    expect([$result->ns1, $result->ns2, $result->ns3, $result->ns4, $result->ns5])->toBe($shared === false
-        ? ['ns1.default.test', 'ns2.default.test', '', '', 'ns5.default.test']
-        : ['ns1.server-a.test', 'ns2.server-a.test', '', 'ns4.server-a.test', 'ns5.server-a.test']);
-})->with(['single server' => [null], 'group with different nameservers' => [false], 'group with matching nameservers' => [true]]);
+    expect([$result->ns1, $result->ns2, $result->ns3, $result->ns4, $result->ns5])->toBe($own
+        ? ['ns1.server-a.test', 'ns2.server-a.test', '', 'ns4.server-a.test', 'ns5.server-a.test']
+        : ['ns1.default.test', 'ns2.default.test', '', '', 'ns5.default.test']);
+})->with(['single server' => [null], 'group with different nameservers' => [false], 'group with matching nameservers' => [true], 'mail server' => [null, 'Post'], 'group of mail servers' => [true, 'Post']]);
 
 test('throws exception when creating action with missing nameservers', function (): void {
     $service = new Service();
