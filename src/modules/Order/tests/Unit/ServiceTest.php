@@ -1616,6 +1616,25 @@ test('getSearchQuery returns expected query and bindings', function (array $data
     expect($result[1])->toEqual($expectedParams);
 })->with('searchQueryData');
 
+test('paidSql finds the order of a paid invoice, not one whose number starts the same or that has an unpaid invoice', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->getNativeConnection()->sqliteCreateFunction('CONCAT', fn (string ...$parts): string => implode('', $parts));
+    foreach ([
+        'CREATE TABLE client_order (id INTEGER PRIMARY KEY, unpaid_invoice_id INTEGER, price REAL, discount REAL)',
+        'CREATE TABLE ' . ClientFence\Mod\Order\Holds::TABLE . ' (client_order_id INTEGER, status TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)',
+        'CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT)',
+        // 6 is free and has an unpaid invoice line, 7 is free and was never invoiced.
+        'INSERT INTO client_order VALUES (5, NULL, 10, 0), (50, NULL, 10, 0), (6, NULL, 0, 0), (7, NULL, 0, 0)',
+        "INSERT INTO invoice VALUES (1, 'paid'), (2, 'unpaid')",
+        "INSERT INTO invoice_item VALUES (1, 'order', '5'), (2, 'order', '50'), (2, 'order', '6')",
+    ] as $sql) {
+        $db->executeStatement($sql);
+    }
+
+    expect($db->fetchFirstColumn('SELECT o.id FROM client_order o WHERE ' . Service::paidSql('o') . ' ORDER BY o.id'))->toBe([5, 7]);
+});
+
 test('getSearchQuery keeps client scope when action required filter is used', function (): void {
     $di = container();
 

@@ -85,6 +85,19 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         ->and(str_replace($slots, '', $html))->toBe(preg_replace('#\s*<p class="text-muted mb-0">Nothing changes on servers[^<]*</p>#', '', $plain));
 });
 
+test('the move window of a hosting or domain order shows the general text about servers and the module\'s note', function (string $type): void {
+    preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
+        'order' => ['id' => 1, 'service_type' => $type, 'status' => 'pending_setup', 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
+            'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => [], 'config' => []]
+            + array_fill_keys($fields[1], null),
+        'admin' => orderManageApi(['system_template_exists' => false, 'order_service' => null]),
+        'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
+    ], hasPermission: static fn (string $module, ?string $permission): bool => $module === 'order' && $permission === 'manage', widgets: static fn (string $slot): string => $slot === 'admin.order.manage.move_client' ? '<p id="module-note"></p>' : '');
+
+    expect(preg_match('#Nothing changes on servers[^<]*</p>\s*<p id="module-note"></p>#', $html))->toBe(1);
+})->with(['hosting', 'domain']);
+
 // ClientFence: a past billing date does not mean that the domain expired.
 test('the domain summary separates registrar expiry from the next payment', function (string $expiry, string $expected): void {
     preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
