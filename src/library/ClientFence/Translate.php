@@ -125,6 +125,9 @@ class Translate
                 }
             }
         }
+        // ClientFence core patch: the catalogue library takes only a number from a language's plural rule, so with a yes/no rule
+        // (n != 1, n > 1) every count got the singular form; such a rule says 1 or 0 here.
+        $main->setTranslation('', preg_replace('/plural=(\(?n *(?:!=|>) *\d+\)?);/', 'plural=$1 ? 1 : 0;', $main->gettext('')));
     }
 
     /**

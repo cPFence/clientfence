@@ -35,3 +35,16 @@ test('Translate::with drops the catalogues it loaded and keeps the page language
         (new ClientFence\Translate())->setLocale($previous ?: 'en_US')->setup();
     }
 });
+
+// ClientFence: a language with a yes/no plural rule (n != 1, n > 1) got the singular form for every count.
+test('a count gets its own form in every kind of plural rule', function (string $locale, array $forms): void {
+    // The tests' own __pluralTrans() takes no form, so this asks the catalogue library as the real one does.
+    $days = static fn (int $count): string => str_replace(':count', (string) $count, _ngettext(':count day', ':count days', $count));
+
+    expect(ClientFence\Translate::with($locale, static fn (): array => array_map($days, [1, 2, 5])))->toBe($forms);
+})->with([
+    'n != 1' => ['de_DE', ['1 Tag', '2 Tage', '5 Tage']],
+    'n > 1' => ['fr_FR', ['1 jour', '2 jours', '5 jours']],
+    'three forms' => ['cs_CZ', ['1 den', '2 dny', '5 dní']],
+    'one form' => ['ja_JP', ['1 日', '2 日', '5 日']],
+]);
