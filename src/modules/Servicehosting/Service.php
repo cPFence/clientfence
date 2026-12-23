@@ -178,13 +178,14 @@ class Service implements InjectionAwareInterface
     private function assertSubdomainAvailable(string $sld, string $tld, int $serverId, bool $subdomain, int $clientId): void
     {
         [$sld, $tld] = [self::asciiDomain($sld), '.' . self::asciiDomain($tld)];
+        $sameKind = Panel\Panels::sameKindSql($this->di, $serverId, $clientId);
         $query = 'SELECT COUNT(*)
             FROM service_hosting sh
             INNER JOIN client_order co ON co.service_id = sh.id AND co.service_type = :service_type
             WHERE LOWER(CONCAT(sh.sld, sh.tld)) = LOWER(:domain)
                 AND co.status != :canceled_status'
             // ClientFence core patch: a client may have one website order and one on a mail server for a domain (Panels::sameKindSql()).
-            . Panel\Panels::sameKindSql($this->di, $serverId, $clientId);
+            . $sameKind;
 
         // ClientFence core patch: the whole name, as one domain can be split two ways (shop.example + .com, shop + .example.com).
         $count = (int) $this->di['db']->getCell($query, [
@@ -195,6 +196,10 @@ class Service implements InjectionAwareInterface
 
         if ($count > 0 && $subdomain) {
             throw new InformationException('This free subdomain is already in use.');
+        }
+        // ClientFence core patch: the client of the other order may add this one. Said whatever that order is, so a visitor learns no more.
+        if ($count > 0 && $clientId === 0 && $sameKind !== '') {
+            throw new InformationException('This domain is already hosted with us. If it is yours, sign in first, then order.');
         }
         if ($count > 0) {
             throw new InformationException('This domain is already hosted with us. Manage it from its service, or contact us.');
@@ -857,9 +862,26 @@ class Service implements InjectionAwareInterface
      */
     public function offersPanelLogin(int $orderId, int $serviceId): bool
     {
-        $manager = (string) $this->di['em']->getConnection()->fetchOne('SELECT s.manager FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ?', [$serviceId]);
+        return in_array('login', Panel\Panels::orderFeatures($this->di, $orderId, $this->panelOfService($serviceId)), true);
+    }
 
-        return in_array('login', Panel\Panels::orderFeatures($this->di, $orderId, Panel\Panels::panelNamed($this->di, $manager)), true);
+    /**
+     * ClientFence core patch: a hosting service's data (toApiArray()) for an email. A mail server's address is its
+     * administrator's page, and the account may have no username there yet: the client signs in from the client area.
+     */
+    public function emailData(array $data, int $serviceId): array
+    {
+        if (Panel\Panels::mailServer($this->di, $this->panelOfService($serviceId))) {
+            $data['username'] = $data['server']['cpanel_url'] = $data['server']['reseller_cpanel_url'] = null;
+            $data['panel_login'] = false;
+        }
+
+        return $data;
+    }
+
+    private function panelOfService(int $serviceId): ?string
+    {
+        return Panel\Panels::panelNamed($this->di, (string) $this->di['em']->getConnection()->fetchOne('SELECT s.manager FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ?', [$serviceId]));
     }
 
     public function toApiArray(\Model_ServiceHosting $model, $deep = false, $identity = null): array

@@ -386,6 +386,16 @@ class Service implements InjectionAwareInterface
         return $di['em']->getRepository(ClientEntity::class)->find((int) $order->getClientId());
     }
 
+    /** ClientFence core patch: the service data of an order email, for hosting as Servicehosting\Service::emailData() gives it. */
+    private static function emailServiceData(\Pimple\Container $di, Order $order, ?ClientEntity $identity): ?array
+    {
+        $data = $di['mod_service']('order')->getOrderServiceData($order, $identity);
+
+        return $data !== null && $order->getServiceType() === \ClientFence\Mod\Product\Service::HOSTING
+            ? $di['mod_service']('servicehosting')->emailData($data, (int) $order->getServiceId())
+            : $data;
+    }
+
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
@@ -396,13 +406,13 @@ class Service implements InjectionAwareInterface
         try {
             $order = self::getOrderForEmail($di, $order_id);
             $identity = self::emailIdentity($di, $order);
-            $s = $service->getOrderServiceData($order, $identity);
+            $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {
                 $s['server']['ip'] = $di['mod_service']('servicehosting')->websiteIp((int) $order->getServiceId()) ?? $s['server']['ip'];
                 // ClientFence core patch: an account without the control panel sign-in gets no Control panel section in the email.
-                $s['panel_login'] = $di['mod_service']('servicehosting')->offersPanelLogin((int) $order->getId(), (int) $order->getServiceId());
+                $s['panel_login'] ??= $di['mod_service']('servicehosting')->offersPanelLogin((int) $order->getId(), (int) $order->getServiceId());
             }
 
             $email = $params;
@@ -432,7 +442,7 @@ class Service implements InjectionAwareInterface
         try {
             $order = self::getOrderForEmail($di, $order_id);
             $identity = self::emailIdentity($di, $order);
-            $service = $orderService->getOrderServiceData($order, $identity);
+            $service = self::emailServiceData($di, $order, $identity);
             $orderArr = $orderService->toApiArray($order, true, $identity);
 
             $email = [];
@@ -458,7 +468,7 @@ class Service implements InjectionAwareInterface
         try {
             $order = self::getOrderForEmail($di, $order_id);
             $identity = self::emailIdentity($di, $order);
-            $s = $service->getOrderServiceData($order, $identity);
+            $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
             // ClientFence core patch (forum #181): a reason from the Orders settings in the client's language.
@@ -496,7 +506,7 @@ class Service implements InjectionAwareInterface
             }
             $order = self::getOrderForEmail($di, $order_id);
             $identity = self::emailIdentity($di, $order);
-            $s = $service->getOrderServiceData($order, $identity);
+            $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
             $email = [];
@@ -550,7 +560,7 @@ class Service implements InjectionAwareInterface
         try {
             $order = self::getOrderForEmail($di, $order_id);
             $identity = self::emailIdentity($di, $order);
-            $s = $service->getOrderServiceData($order, $identity);
+            $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
 
             $email = [];

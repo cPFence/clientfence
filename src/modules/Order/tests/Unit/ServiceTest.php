@@ -366,6 +366,35 @@ test('the hosting activation email gives the website IP from the panel, else the
     'no panel or it failed' => [null, '198.51.100.1'],
 ]);
 
+test('every hosting order email takes its service data from emailData()', function (string $event): void {
+    $sent = null;
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $email->shouldReceive('sendTemplate')->once()->andReturnUsing(function (array $data) use (&$sent): bool {
+        $sent = $data;
+
+        return true;
+    });
+    $hosting = Mockery::mock(ClientFence\Mod\Servicehosting\Service::class);
+    $hosting->shouldReceive('emailData')->once()->with(['username' => 'example', 'server' => ['ip' => '192.0.2.1']], 5)
+        ->andReturn(['username' => null, 'server' => ['ip' => '192.0.2.1'], 'panel_login' => false]);
+    $hosting->shouldReceive('websiteIp')->andReturn(null);
+    $hosting->shouldNotReceive('offersPanelLogin');
+    $orders = Mockery::mock(Service::class)->makePartial();
+    $orders->shouldReceive('getOrderServiceData')->andReturn(['username' => 'example', 'server' => ['ip' => '192.0.2.1']]);
+    $orders->shouldReceive('toApiArray')->andReturn(['id' => 1, 'client' => ['id' => 1], 'service_type' => 'hosting']);
+    $orders->shouldReceive('paidRenewalLineId')->andReturn(null);
+    $di = container();
+    $di['em']->getRepository(Order::class)->shouldReceive('find')->andReturn(createEntity(Order::class, ['id' => 1, 'service_id' => 5, 'service_type' => 'hosting']));
+    $di['mod_service'] = $di->protect(fn (string $name): object => ['email' => $email, 'order' => $orders, 'servicehosting' => $hosting][$name]);
+    $eventMock = Mockery::mock(\ClientFence\Event::class);
+    $eventMock->shouldReceive('getParameters')->andReturn(['id' => 1]);
+    $eventMock->shouldReceive('getDi')->andReturn($di);
+
+    Service::{$event}($eventMock);
+
+    expect($sent['service'])->toBe(['username' => null, 'server' => ['ip' => '192.0.2.1'], 'panel_login' => false]);
+})->with(['onAfterAdminOrderActivate', 'onAfterAdminOrderRenew', 'onAfterAdminOrderSuspend', 'onAfterAdminOrderUnsuspend', 'onAfterAdminOrderUncancel']);
+
 test('onAfterAdminOrderRenew fires template', function (): void {
     $params = ['id' => 1];
 
