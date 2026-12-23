@@ -56,6 +56,7 @@ import '@ckeditor/ckeditor5-source-editing/dist/index.css';
 import '@ckeditor/ckeditor5-table/dist/index.css';
 import './ckeditor.css';
 import { escapeTags } from '../core/markdown-tags.mts';
+import { editorLanguage } from './languages.mts';
 import { findCodeFences } from '../core/code-fence.mts';
 import { looksLikeMarkdown } from '../core/markdown-paste.mts';
 import { unescapeLinks } from '../core/plain-links.mts';
@@ -176,6 +177,10 @@ function CodeFenceParagraphs(editor) {
   });
 }
 
+const uiLanguage = editorLanguage(document.documentElement.lang);
+const scriptUrl = document.currentScript?.src;
+let translation;
+
 class ClientFenceCKEditor extends ClassicEditor {
   static builtinPlugins = [
     Autoformat,
@@ -211,7 +216,8 @@ class ClientFenceCKEditor extends ClassicEditor {
   static defaultConfig = {
     licenseKey: 'GPL',
     // The text follows the page language, so Arabic, Persian and Hebrew are typed right to left.
-    language: { ui: 'en', content: document.documentElement.lang.split(/[-_]/)[0] || 'en' },
+    // ClientFence (CF-722): the buttons too, where CKEditor has them (languages.mts).
+    language: { ui: uiLanguage, content: document.documentElement.lang.split(/[-_]/)[0] || 'en' },
     toolbar: {
       items: [ 'undo', 'redo', '|', 'sourceEditing', '|', 'heading', '|',
         'bold', 'italic', 'underline', 'strikethrough', 'code', 'codeBlock', '|',
@@ -235,14 +241,34 @@ class ClientFenceCKEditor extends ClassicEditor {
   };
 }
 
+// Loaded once, next to this script and with its version. If it does not load, the buttons are in English.
+const loadTranslation = () => (translation ??= new Promise((resolve) => {
+  if (uiLanguage === 'en' || !scriptUrl) return resolve();
+  const script = document.createElement('script');
+  script.src = scriptUrl.replace(/ckeditor\.js/, `translations/${uiLanguage}.js`);
+  script.onload = script.onerror = () => resolve();
+  document.head.append(script);
+}));
+
 window.ClientFence.editor.registerAdapter('ckeditor', {
-  create(element, options = {}) {
+  async create(element, options = {}) {
+    const before = element.value;
+    await loadTranslation();
+    // Staff who began to type while it loaded go on typing in the editor.
+    const typing = element === document.activeElement && element.value !== before;
     const { adapter, ...editorOptions } = options;
+    if (editorOptions.language) {
+      editorOptions.language = { ...editorOptions.language, ui: uiLanguage };
+    }
     // Tag-like text in a saved description ("Protect <domain>") survives the editor (markdown-tags.mts).
     if (element instanceof HTMLTextAreaElement) {
       element.value = escapeTags(element.value);
     }
 
-    return ClientFenceCKEditor.create(element, editorOptions);
+    const editor = await ClientFenceCKEditor.create(element, editorOptions);
+    if (typing) {
+      editor.focus();
+    }
+    return editor;
   },
 });

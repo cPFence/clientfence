@@ -113,7 +113,7 @@
                 box.querySelectorAll('[data-cf-version-pane="' + lang + '"] [data-cf-editor=""]').forEach(function (field) {
                     // Marked as started only once it is: a failed start is tried again on the next show.
                     field.dataset.cfEditor = 'starting';
-                    ClientFence.editor.create(field, { language: { ui: 'en', content: field.lang } }).then(function () {
+                    ClientFence.editor.create(field, { language: { content: field.lang } }).then(function () {
                         field.dataset.cfEditor = 'on';
                     }).catch(function (error) {
                         field.dataset.cfEditor = '';

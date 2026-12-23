@@ -1,3 +1,4 @@
+import { copyFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
 import {
@@ -7,6 +8,7 @@ import {
   sharedLoaders,
   writeAssetManifest,
 } from './tools/esbuild-helpers.mts';
+import { EDITOR_LANGUAGES } from './editor/languages.mts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
@@ -17,7 +19,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 async function build() {
   await ensureDir(resolve(outputDir, 'js'));
   await ensureDir(resolve(outputDir, 'css'));
-  await ensureDir(resolve(outputDir, 'editor'));
+  await ensureDir(resolve(outputDir, 'editor/translations'));
 
   await buildJsFile({
     entryPoint: resolve(__dirname, 'core/clientfence.ts'),
@@ -43,6 +45,11 @@ async function build() {
       '.svg': 'dataurl',
     },
   });
+
+  await Promise.all(EDITOR_LANGUAGES.map((code) => copyFile(
+    resolve(nodeModulesDir, `ckeditor5/dist/translations/${code}.umd.js`),
+    resolve(outputDir, `editor/translations/${code}.js`),
+  )));
 
   await buildCssFile({
     entryPoint: resolve(__dirname, 'styles/markdown.css'),
