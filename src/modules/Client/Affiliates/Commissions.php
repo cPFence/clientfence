@@ -181,7 +181,7 @@ final class Commissions
         $missing = $db->fetchAllAssociative(
             "SELECT DISTINCT i.id, i.currency, r.affiliate_id, r.client_id, r.client_order_id FROM invoice i
              JOIN invoice_item ii ON ii.invoice_id = i.id AND ii.type = 'order'
-             JOIN client_affiliate_referral r ON r.client_order_id = ii.rel_id AND r.source <> 'staff'
+             JOIN client_affiliate_referral r ON ii.rel_id = CONCAT('', r.client_order_id) AND r.source <> 'staff'
              JOIN client_affiliate a ON a.id = r.affiliate_id AND a.status = 'active'
              LEFT JOIN client_affiliate_entry e ON e.invoice_id = i.id AND e.client_order_id = r.client_order_id
              WHERE i.status = 'paid' AND i.paid_at >= ? AND i.paid_at >= a.updated_at AND e.id IS NULL
