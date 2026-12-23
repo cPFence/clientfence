@@ -18591,7 +18591,7 @@ msgstr "لم يتم العثور على الموقع في حساب الاستض�
 
 #: src/modules/Servicehosting/Panel/Enhance/Panel.php
 msgid "This hosting account has no stored panel subscription. Run Sync on the service first."
-msgstr "لا يوجد اشتراك محفوظ في اللوحة لحساب الاستضافة هذا. نفّذ أولًا «المزامنة مع السيرفر» على الخدمة."
+msgstr "لا يوجد اشتراك محفوظ في اللوحة لحساب الاستضافة هذا. نفّذ أولًا «المزامنة مع الخادم» على الخدمة."
 
 #: src/modules/Servicehosting/Api/Client.php
 msgid "This hosting account is suspended, so backups cannot be restored."
@@ -24963,7 +24963,7 @@ msgstr "إجاباتك في نموذج الطلب."
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 #: src/themes/palisade/html/partials/ip_seats.html.twig
 msgid ":used of :seats servers used"
-msgstr "المستخدم :used من :seats سيرفر"
+msgstr "الخوادم المستخدمة: :used من :seats"
 
 #: src/library/ClientFence/IpSeats.php
 msgid "A change of these IP addresses is already waiting for approval."
@@ -24976,7 +24976,7 @@ msgstr "الفحص من عنوان IP جديد يشغل مكانًا شاغرً�
 
 #: src/themes/palisade/html/partials/ip_seats.html.twig
 msgid "A check from a new server takes a free place by itself."
-msgstr "الفحص من سيرفر جديد يشغل مكانًا شاغرًا تلقائيًا."
+msgstr "الفحص من خادم جديد يشغل مكانًا شاغرًا تلقائيًا."
 
 #: src/modules/Order/templates/email/mod_order_ip_request.html.twig
 msgid "Add %ip%"
@@ -25144,7 +25144,7 @@ msgstr "إزالة عنوان IP. فارغ: بلا حد. 0: الفريق فقط.
 #: src/modules/Serviceapikey/templates/admin/mod_serviceapikey_config.html.twig
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
 msgid "Servers (IP addresses)"
-msgstr "السيرفرات (عناوين IP)"
+msgstr "الخوادم (عناوين IP)"
 
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 msgid "The client can make the full number of IP changes again."
@@ -25172,15 +25172,15 @@ msgstr "هذا الترخيص غير مرتبط بعناوين IP أو نطاق�
 
 #: src/modules/Serviceapikey/Service.php
 msgid "This plan has a server limit: add or remove one IP address at a time."
-msgstr "هذه الخطة لها حد للسيرفرات: أضف عنوان IP واحدًا أو أزله في كل مرة."
+msgstr "هذه الخطة لها حد للخوادم: أضف عنوان IP واحدًا أو أزله في كل مرة."
 
 #: src/library/ClientFence/IpSeats.php
 msgid "This plan has no server limit, so its IP addresses are not added or removed one at a time."
-msgstr "هذه الخطة ليس لها حد للسيرفرات، لذا لا تُضاف عناوين IP الخاصة بها ولا تُزال واحدًا تلو الآخر."
+msgstr "هذه الخطة ليس لها حد للخوادم، لذا لا تُضاف عناوين IP الخاصة بها ولا تُزال واحدًا تلو الآخر."
 
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 msgid "This product has no server limit."
-msgstr "هذا المنتج ليس له حد للسيرفرات."
+msgstr "هذا المنتج ليس له حد للخوادم."
 
 #: src/themes/palisade/html/partials/ip_seats.html.twig
 msgid "This uses one of your IP changes."
@@ -25188,7 +25188,7 @@ msgstr "يستهلك هذا واحدًا من تغييرات IP الخاصة ب�
 
 #: src/modules/Order/Upgrades.php
 msgid "To move to a plan with fewer servers, first remove the IP addresses it cannot hold."
-msgstr "للانتقال إلى خطة بعدد سيرفرات أقل، أزل أولًا عناوين IP التي لا تتسع لها."
+msgstr "للانتقال إلى خطة بعدد خوادم أقل، أزل أولًا عناوين IP التي لا تتسع لها."
 
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 #: src/themes/palisade/html/partials/ip_seats.html.twig
@@ -25207,7 +25207,7 @@ msgstr "بانتظار الموافقة: إعادة تعيين الترخيص"
 
 #: src/modules/Serviceapikey/Service.php
 msgid "With a server limit, the list holds single IP addresses, not ranges: :ip"
-msgstr "مع حد السيرفرات، تحتوي القائمة على عناوين IP مفردة لا نطاقات: :ip"
+msgstr "مع حد الخوادم، تحتوي القائمة على عناوين IP مفردة لا نطاقات: :ip"
 
 #: src/themes/palisade/html/partials/ip_seats.html.twig
 msgid "Withdraw the request?"
@@ -36114,11 +36114,11 @@ msgstr "الفواتير المتأخرة"
 # To translate (tools/locales.py starter).
 #: src/modules/Serviceapikey/Service.php
 msgid "Add the IP addresses of the servers that use this key first."
-msgstr "أضف أولًا عناوين IP للسيرفرات التي تستخدم هذا المفتاح."
+msgstr "أضف أولًا عناوين IP للخوادم التي تستخدم هذا المفتاح."
 
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 msgid "Leave empty to use the product's setting (no server limit)."
-msgstr "اتركه فارغًا لاستخدام إعداد المنتج (دون حد للسيرفرات)."
+msgstr "اتركه فارغًا لاستخدام إعداد المنتج (دون حد للخوادم)."
 
 #: src/modules/Serviceapikey/Service.php
 msgid "Replace the IP ranges of this key with single IP addresses first."
@@ -36126,16 +36126,16 @@ msgstr "استبدل نطاقات IP في هذا المفتاح بعناوين I
 
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 msgid "Servers for this order"
-msgstr "السيرفرات لهذا الطلب"
+msgstr "الخوادم لهذا الطلب"
 
 # To translate (tools/locales.py starter).
 #: src/modules/Order/templates/admin/mod_order_ip_seats.html.twig
 msgid "Leave empty to use the server limit set on the product (:count)."
-msgstr "اتركه فارغًا لاستخدام حد السيرفرات المحدد في المنتج (:count)."
+msgstr "اتركه فارغًا لاستخدام حد الخوادم المحدد في المنتج (:count)."
 
 #: src/library/ClientFence/IpSeats.php
 msgid "Servers must be a whole number from 1 to 100000. Leave it empty to use the server limit set on the product."
-msgstr "يجب أن يكون عدد السيرفرات عددًا صحيحًا من 1 إلى 100000. اتركه فارغًا لاستخدام حد السيرفرات المحدد في المنتج."
+msgstr "يجب أن يكون عدد الخوادم عددًا صحيحًا من 1 إلى 100000. اتركه فارغًا لاستخدام حد الخوادم المحدد في المنتج."
 
 # To translate (tools/locales.py starter).
 #: src/modules/Servicednshosting/Service.php
@@ -36164,7 +36164,7 @@ msgstr "تحدد الأعلام والوسم والقيمة جهات إصدار 
 
 #: src/modules/Serviceapikey/Service.php
 msgid "With a server limit, an empty list refuses every check. Keep at least one IP address, or turn on Bind on first check."
-msgstr "عند تحديد حد للسيرفرات، تُرفض جميع عمليات الفحص إذا كانت القائمة فارغة. أبقِ عنوان IP واحدًا على الأقل أو فعّل «الربط عند أول فحص»."
+msgstr "عند تحديد حد للخوادم، تُرفض جميع عمليات الفحص إذا كانت القائمة فارغة. أبقِ عنوان IP واحدًا على الأقل أو فعّل «الربط عند أول فحص»."
 
 # To translate (tools/locales.py starter).
 #: src/themes/palisade/html/mod_page_login.html.twig src/themes/palisade/html/mod_page_signup.html.twig
