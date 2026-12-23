@@ -493,6 +493,8 @@
                                 <select class="form-control autocomplete-selector" id="moveClientId" name="client_id" placeholder="{{ 'Start typing the client name or ID'|trans }}" data-resturl="/api/admin/client/get_pairs" required></select>
                                 <p class="text-muted mt-3 mb-2">{{ 'The service and its add-ons move to the new client, who is invoiced for the next renewals. Invoices, payments and credit stay with the current client.'|trans }}</p>
                                 <p class="text-muted mb-0">{{ 'Nothing changes on servers or registrars: a hosting account keeps its panel account. Move it on the panel by hand if needed, then check the Enhance Link card.'|trans }}</p>
+                                {#- ClientFence core patch: order page widget slots (a module's note in this window). #}
+                                {{- render_widgets('admin.order.manage.move_client', { order: order }) }}
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>

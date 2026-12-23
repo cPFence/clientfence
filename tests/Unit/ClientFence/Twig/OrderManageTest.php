@@ -56,16 +56,17 @@ test('the Service Management tab shows the order form answers next to a module\'
 test('the order page shows a module\'s tab and its content in its widget slots with the order and its service, and adds nothing without one', function (): void {
     preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
     $order = ['id' => 1, 'service_type' => 'example', 'status' => 'pending_setup', 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
-        'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => []]
+        'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => [], 'config' => []]
         + array_fill_keys($fields[1], null);
     $render = static fn (Closure $widgets): string => (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
         'order' => $order,
         'admin' => orderManageApi(['system_template_exists' => false]),
         'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
-    ], widgets: $widgets);
-    $slots = ['admin.order.manage.tabs' => '<li id="module-tab"></li>', 'admin.order.manage.panes' => '<div id="module-pane"></div>'];
-    $seen = [];
-    $html = $render(static function (string $slot, array $context = []) use ($slots, &$seen): string {
+    ], hasPermission: static fn (string $module, ?string $permission): bool => $module === 'order' && $permission === 'manage', widgets: $widgets);
+    $slots = ['admin.order.manage.tabs' => '<li id="module-tab"></li>', 'admin.order.manage.panes' => '<div id="module-pane"></div>', 'admin.order.manage.move_client' => '<p id="module-note"></p>'];
+    $seen = $orders = [];
+    $html = $render(static function (string $slot, array $context = []) use ($slots, &$seen, &$orders): string {
+        $orders[$slot] = $context['order']['id'] ?? null;
         // No type section here, so no service: the key is there, null.
         $seen[$slot] = ($context['order']['id'] ?? null) === 1 && array_key_exists('service', $context) && $context['service'] === null;
 
@@ -75,6 +76,8 @@ test('the order page shows a module\'s tab and its content in its widget slots w
     expect($seen)->toMatchArray(['admin.order.manage.tabs' => true, 'admin.order.manage.panes' => true])
         ->and(strpos($html, 'id="module-tab"'))->toBeLessThan(strpos($html, 'class="tab-content'))
         ->and(strpos($html, 'id="tab-support"'))->toBeLessThan(strpos($html, 'id="module-pane"'))
+        ->and($orders['admin.order.manage.move_client'] ?? null)->toBe(1)
+        ->and(preg_match('#id="moveClientId".*</p><p id="module-note"></p>\s*</div>\s*<div class="modal-footer">#s', $html))->toBe(1)
         ->and(str_replace($slots, '', $html))->toBe($render(static fn (): string => ''));
 });
 

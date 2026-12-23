@@ -311,6 +311,8 @@ final class StrictTemplateRenderer
         $di = $stringifyUrls ? $this->buildUrlAwareContainer() : new PermissiveContainer();
         // A signed-in staff member with the rights $hasPermission gives; without it has_permission() is false.
         if ($hasPermission !== null) {
+            // service_type() reads the real manifests, which the stub cannot answer.
+            $di['request_cache'] = new \ArrayObject();
             $di['auth'] = new class {
                 public function isAdminLoggedIn(): bool
                 {
