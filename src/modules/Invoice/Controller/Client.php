@@ -560,10 +560,11 @@ class Client implements \ClientFence\InjectionAwareInterface
         return $this->movesOn('invoice/thank-you/' . $invoice->hash);
     }
 
-    /** ClientFence core patch: hosted payments follow the invoice's site and product categories. */
+    /** ClientFence core patch: hosted payments take only what the invoice page offers (Receipts::paymentMethods()): its site, product categories, currency and one-time payments. */
     private function offered(\Model_Invoice $invoice, int $gatewayId): bool
     {
-        if (!\ClientFence\Site::shows($this->di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))) {
+        if (!\ClientFence\Site::shows($this->di, 'gateway', $gatewayId, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))
+            || $this->di['mod_service']('Invoice', 'PayGateway')->enabledFor($gatewayId, (string) $invoice->currency) === null) {
             return false;
         }
         $allowed = \ClientFence\Mod\Invoice\ServicePayGateway::invoiceCategoryGateways($this->di, $invoice);

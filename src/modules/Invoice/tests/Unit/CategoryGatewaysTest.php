@@ -109,6 +109,29 @@ test('hosted payment excludes a method restricted by the invoice categories', fu
     expect((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 9))->toBeFalse();
 });
 
+test('hosted payment takes a gateway only for its currencies and while it is offered for one-time payments', function (array $gateway, bool $offered): void {
+    [$di, $invoice] = categoryGatewayFixture();
+    $model = new Model_PayGateway();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    foreach ($gateway + ['id' => 8, 'enabled' => 1, 'allow_single' => 1, 'accepted_currencies' => '["USD"]'] as $field => $value) {
+        $model->{$field} = $value;
+    }
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('load')->with('PayGateway', 8)->andReturn($model);
+    $service = new ServicePayGateway();
+    $service->setDi($di);
+    $di['mod_service'] = $di->protect(static fn (): object => $service);
+    $controller = new ClientFence\Mod\Invoice\Controller\Client();
+    $controller->setDi($di);
+
+    expect((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 8))->toBe($offered);
+})->with([
+    'offered' => [[], true],
+    'another currency' => [['accepted_currencies' => '["EUR"]'], false],
+    'hidden at checkout and on invoices' => [['allow_single' => 0], false],
+    'off' => [['enabled' => 0], false],
+]);
+
 test('receipt uploads refuse a manual method excluded by the invoice categories', function (): void {
     [$di, $invoice] = categoryGatewayFixture();
     $di['dbal']->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '10']);

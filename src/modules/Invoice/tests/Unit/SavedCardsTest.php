@@ -81,8 +81,9 @@ function savedCardsWorld(): object
     // A new adapter per lookup, as ServicePayGateway::getPaymentAdapter() builds one.
     $payGateway->allows('getPaymentAdapter')->andReturnUsing(fn (): object => clone $adapter)->byDefault();
     $payGateway->allows('getAdapterClassName')->andReturnUsing(fn (Model_PayGateway $gateway): string => 'Payment_Adapter_' . $gateway->gateway);
-    // Every gateway takes the invoice's currency (ServicePayGateway::acceptsCurrency()).
+    // Every gateway takes the invoice's currency (ServicePayGateway::acceptsCurrency()) and one-time payments (enabledFor()).
     $payGateway->allows('acceptsCurrency')->andReturnTrue()->byDefault();
+    $payGateway->allows('enabledFor')->andReturnArg(0)->byDefault();
     $transactions = Mockery::mock();
     $transactions->allows('createAndProcess')->andReturnUsing(function (array $data) use ($world, $db): int {
         $world->recorded[] = $data;
