@@ -380,6 +380,7 @@ test('every hosting order email takes its service data from emailData()', functi
     $hosting->shouldReceive('websiteIp')->andReturn(null);
     $hosting->shouldNotReceive('offersPanelLogin');
     $orders = Mockery::mock(Service::class)->makePartial();
+    $orders->shouldAllowMockingProtectedMethods();
     $orders->shouldReceive('getOrderServiceData')->andReturn(['username' => 'example', 'server' => ['ip' => '192.0.2.1']]);
     $orders->shouldReceive('toApiArray')->andReturn(['id' => 1, 'client' => ['id' => 1], 'service_type' => 'hosting']);
     $orders->shouldReceive('paidRenewalLineId')->andReturn(null);
