@@ -1169,7 +1169,9 @@ test('the account owner\'s invoice offers to pay now with the saved PayPal accou
     $invoice = paypalBean(Model_Invoice::class, ['id' => 16, 'client_id' => 9, 'currency' => 'USD', 'nr' => 42, 'serie' => 'CF', 'hash' => 'hash16', 'status' => 'unpaid']);
     $redbean = Mockery::mock(ClientFence\Database::class);
     $redbean->allows('load')->with('Invoice', 16)->andReturn($invoice);
+    $redbean->allows('findOne')->andReturn(paypalBean(Model_PayGateway::class, ['id' => 2, 'gateway' => 'PayPalEmail']));
     $invoices = Mockery::mock();
+    $invoices->allows('getCoreAndActiveModules')->andReturn([]);
     $invoices->allows('toApiArray')->andReturn(['id' => 16, 'nr' => 42, 'serie' => 'CF', 'currency' => 'USD', 'subtotal' => 10, 'tax' => 0, 'status' => 'unpaid', 'lines' => [['title' => 'Hosting']]]);
     $adapter = paypalVaultAdapter(PAYPAL_TOKEN, $calls, $db, $invoices, $redbean);
     setPrivateProperty($adapter, 'config', ['email' => 'merchant@example.com', 'test_mode' => true, 'gateway_id' => 2, 'vault' => '1', 'test_api_client_id' => 'sandbox-id', 'test_api_secret' => 'sandbox-secret', 'thankyou_url' => 'https://billing.example/thanks', 'cancel_url' => 'https://billing.example/cancel', 'notify_url' => 'https://billing.example/ipn.php']);

@@ -128,7 +128,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $saving = $this->option('saved_methods');
+        $saving = $this->option('saved_methods') && ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'PayPalAutoPay', $this->gatewayId());
         $owner = $saving && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;
         $link = fn (string $path): string => htmlspecialchars((string) $this->di['url']->link($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -147,7 +147,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
                 . '<p class="text-muted">' . $text(__trans('Your renewal invoices are then paid from your PayPal account. You can stop this on your Payment methods page or in PayPal.')) . '</p>';
         }
         if (!$saving || $this->option('pay_once')) {
-            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paypal-autopay/' . $invoice->hash . '?once=1') . '">' . $text($saving ? __trans('Pay once with PayPal') : __trans('Pay now')) . '</a></p>';
+            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paypal-autopay/' . $invoice->hash . '?once=1&gateway=' . $this->gatewayId()) . '">' . $text($saving ? __trans('Pay once with PayPal') : __trans('Pay now')) . '</a></p>';
         }
 
         return $html !== '' ? $html : '<p>' . $text(__trans('Sign in as the account owner to pay with PayPal.')) . '</p>';

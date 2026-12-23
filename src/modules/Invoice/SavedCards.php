@@ -78,25 +78,25 @@ final class SavedCards
      * The enabled PayPal Auto-Pay gateway's adapter (billing agreements), or null; with $saving also null when its
      * "Automatic payments" are off, as mollie().
      */
-    public static function autopay(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_PayPalAutoPay
+    public static function autopay(\Pimple\Container $di, bool $saving = true, ?Site $site = null, int $gatewayId = 0): ?\Payment_Adapter_PayPalAutoPay
     {
-        $adapter = self::adapter($di, 'PayPalAutoPay', $site);
+        $adapter = self::adapter($di, 'PayPalAutoPay', $site, $gatewayId);
 
         return $adapter instanceof \Payment_Adapter_PayPalAutoPay && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
 
     /** The enabled PayTabs gateway's adapter (cards saved on PayTabs' page), or null; with $saving also null when its "Saved cards" are off, as mollie(). */
-    public static function paytabs(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_PayTabs
+    public static function paytabs(\Pimple\Container $di, bool $saving = true, ?Site $site = null, int $gatewayId = 0): ?\Payment_Adapter_PayTabs
     {
-        $adapter = self::adapter($di, 'PayTabs', $site);
+        $adapter = self::adapter($di, 'PayTabs', $site, $gatewayId);
 
         return $adapter instanceof \Payment_Adapter_PayTabs && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
 
     /** The enabled eWAY gateway's adapter (cards saved on eWAY's page), or null; with $saving also null when its "Saved cards" are off, as mollie(). */
-    public static function eway(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_Eway
+    public static function eway(\Pimple\Container $di, bool $saving = true, ?Site $site = null, int $gatewayId = 0): ?\Payment_Adapter_Eway
     {
-        $adapter = self::adapter($di, 'Eway', $site);
+        $adapter = self::adapter($di, 'Eway', $site, $gatewayId);
 
         return $adapter instanceof \Payment_Adapter_Eway && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
@@ -113,9 +113,9 @@ final class SavedCards
      * The enabled Mollie gateway's adapter (methods saved at Mollie), or null; with $saving (charging, saving, the Payment
      * methods page) also null when its "Saved payment methods" are off.
      */
-    public static function mollie(\Pimple\Container $di, bool $saving = true, ?Site $site = null): ?\Payment_Adapter_Mollie
+    public static function mollie(\Pimple\Container $di, bool $saving = true, ?Site $site = null, int $gatewayId = 0): ?\Payment_Adapter_Mollie
     {
-        $adapter = self::adapter($di, 'Mollie', $site);
+        $adapter = self::adapter($di, 'Mollie', $site, $gatewayId);
 
         return $adapter instanceof \Payment_Adapter_Mollie && (!$saving || $adapter->option('saved_methods')) ? $adapter : null;
     }
@@ -128,7 +128,24 @@ final class SavedCards
         return $adapter instanceof \Payment_Adapter_PayPalEmail && $adapter->canVault() ? $adapter : null;
     }
 
-    private static function adapter(\Pimple\Container $di, string $code, ?Site $site = null): ?object
+    /**
+     * Whether the invoice's site saves methods on this gateway: on the first one of its kind only, the one the Payment methods
+     * page and the automatic charges use (adapters()). Another one of the same kind takes single payments (CF-346).
+     */
+    public static function saves(\Pimple\Container $di, \Model_Invoice $invoice, string $code, int $gatewayId): bool
+    {
+        return (int) self::gateway($di, $code, Site::forRecord($di, 'invoice', (int) $invoice->id))?->id === $gatewayId;
+    }
+
+    private static function adapter(\Pimple\Container $di, string $code, ?Site $site = null, int $gatewayId = 0): ?object
+    {
+        $gateway = self::gateway($di, $code, $site, $gatewayId);
+
+        return $gateway === null ? null : $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway);
+    }
+
+    /** The enabled gateway of this kind that the site offers: the one asked for ($gatewayId), or the first. */
+    private static function gateway(\Pimple\Container $di, string $code, ?Site $site, int $gatewayId = 0): ?\Model_PayGateway
     {
         // Staff and cron need the site's own gateways even when staff can see every gateway.
         $visible = Site::visible($di, 'gateway', $site, true);
@@ -136,9 +153,10 @@ final class SavedCards
             return null;
         }
         $offered = $visible === null ? '' : ' AND id IN (' . implode(',', $visible) . ')';
-        $gateway = $di['db']->findOne('PayGateway', 'gateway = ? AND enabled = 1' . $offered . ' ORDER BY id', [$code]);
+        $asked = $gatewayId > 0 ? ' AND id = ' . $gatewayId : '';
+        $gateway = $di['db']->findOne('PayGateway', 'gateway = ? AND enabled = 1' . $offered . $asked . ' ORDER BY id', [$code]);
 
-        return $gateway instanceof \Model_PayGateway ? $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
+        return $gateway instanceof \Model_PayGateway ? $gateway : null;
     }
 
     /** @return list<\Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless> the gateways that charge saved methods */

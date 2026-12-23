@@ -394,8 +394,13 @@ test('with automatic payments off, the invoice only pays once and no agreement i
             return 'https://portal.example/' . $path;
         }
     };
-    $world->di['db']->allows('find')->andReturn([new Model_PayGateway()]);
+    $gateway = new Model_PayGateway();
+    $gateway->loadBean(new Tests\Helpers\DummyBean());
+    $gateway->id = 3;
+    $world->di['db']->allows('find')->andReturn([$gateway]);
+    $world->di['db']->allows('findOne')->andReturn($gateway);
     $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $world->invoices->allows('getCoreAndActiveModules')->andReturn([]);
     $html = $world->adapter->getHtml(null, 5, false);
 
     expect(str_contains($html, 'invoice/paypal-autopay/abc"'))->toBe($saving === '1')

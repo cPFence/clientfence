@@ -177,7 +177,7 @@ test('opens a payment page that saves the card for the owner and one that only p
     expect($save)->toMatchArray(['tran_type' => 'sale', 'tran_class' => 'ecom', 'tokenise' => 2, 'cart_amount' => 12.5])
         ->and($save['cart_id'])->toStartWith('cf-invoice-5-save')
         ->and($save['customer_details'])->toMatchArray(['name' => 'Test Client', 'email' => 'test@example.com', 'country' => 'EG'])
-        ->and($save['return'])->toBe('https://portal.example/invoice/paytabs-paid?cart=' . $save['cart_id'] . '&hash=abc')
+        ->and($save['return'])->toBe('https://portal.example/invoice/paytabs-paid?cart=' . $save['cart_id'] . '&hash=abc&gateway=3')
         ->and($save['callback'])->toEndWith('ipn.php?gateway_id=3&invoice_id=5')
         ->and($save)->not->toHaveKey('alt_currency');
 
@@ -344,8 +344,11 @@ test('with saved cards off, the invoice only pays once and no card is saved, off
     $world = paytabsWorld([], ['saved_methods' => $saving]);
     $world->db->executeStatement('DELETE FROM pay_gateway_customer');
     $world->di['session']->allows('get')->with('client_id')->andReturn(7);
-    $world->di['db']->allows('find')->andReturn([paytabsModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'PayTabs'])]);
+    $gateway = paytabsModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'PayTabs']);
+    $world->di['db']->allows('find')->andReturn([$gateway]);
+    $world->di['db']->allows('findOne')->andReturn($gateway);
     $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $world->invoices->allows('getCoreAndActiveModules')->andReturn([]);
     $html = $world->adapter->getHtml(null, 5, false);
 
     expect(str_contains($html, 'invoice/paytabs/abc"'))->toBe($saving === '1')
@@ -365,3 +368,21 @@ test('a client\'s saved card stays offered and charged until saved cards are tur
     expect(ClientFence\Mod\Invoice\SavedCards::paytabs($world->di))->toBe($kept ? $world->adapter : null)
         ->and(str_contains($world->adapter->getHtml(null, 5, false), 'Pay now with Visa'))->toBe($kept);
 })->with(['an install that never set it' => [[], true], 'turned off' => [['saved_methods' => '0'], false]]);
+
+test('a second PayTabs gateway on the site takes a single payment on its own account and saves no card (CF-346)', function (): void {
+    $world = paytabsWorld([], []);
+    $world->di['session']->allows('get')->with('client_id')->andReturn(7);
+    $first = new Payment_Adapter_PayTabs(['gateway_id' => 2, 'test_mode' => true, 'region' => 'EGY', 'test_profile_id' => '1', 'test_server_key' => 'OTHER']);
+    $world->di['db']->allows('findOne')->andReturnUsing(fn (string $type, string $where): Model_PayGateway => paytabsModel(Model_PayGateway::class, ['id' => str_contains($where, ' AND id = 3') ? 3 : 2, 'gateway' => 'PayTabs']));
+    $world->invoices->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): Payment_Adapter_PayTabs => (int) $gateway->id === 3 ? $world->adapter : $first);
+    $world->invoices->allows('getCoreAndActiveModules')->andReturn([]);
+    $html = $world->adapter->getHtml(null, 5, false);
+
+    expect($html)->toContain('invoice/paytabs/abc?once=1&amp;gateway=3')
+        ->and($html)->toContain('>Pay now</a>')
+        ->and($html)->not->toContain('invoice/paytabs/abc"')
+        ->and($html)->not->toContain('Pay now with Visa')
+        ->and(ClientFence\Mod\Invoice\SavedCards::paytabs($world->di, false, null, 3))->toBe($world->adapter)
+        // A link from before this change names no gateway: the first one, as then.
+        ->and(ClientFence\Mod\Invoice\SavedCards::paytabs($world->di, false))->toBe($first);
+});

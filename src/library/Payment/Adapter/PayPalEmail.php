@@ -123,7 +123,8 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
         // ClientFence core patch: on their own invoice, a signed-in account owner may pay and save their PayPal account,
         // so the page waits for their choice instead of going to PayPal at once.
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $save = !$subscription && $this->canVault() && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoiceModel->client_id && ($user === null || $user['owner']);
+        $save = !$subscription && $this->canVault() && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoiceModel->client_id && ($user === null || $user['owner'])
+            && ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoiceModel, 'PayPalEmail', $this->gatewayId());
         if ($save) {
             $this->config['auto_redirect'] = false;
         }

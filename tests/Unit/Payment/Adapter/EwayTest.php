@@ -139,7 +139,7 @@ test('opens a payment page that saves the card for the owner and one that only p
     $world = ewayWorld(['POST /AccessCodesShared' => ['AccessCode' => 'AC1', 'SharedPaymentUrl' => 'https://secure-au.sandbox.ewaypayments.com/sharedpage/sharedpayment?AccessCode=AC1']]);
     expect($world->adapter->checkout(ewayInvoice(), true))->toEndWith('AccessCode=AC1');
     $save = $world->calls[0][1];
-    expect($save)->toMatchArray(['Method' => 'TokenPayment', 'TransactionType' => 'Purchase', 'RedirectUrl' => 'https://portal.example/invoice/eway-paid?hash=abc'])
+    expect($save)->toMatchArray(['Method' => 'TokenPayment', 'TransactionType' => 'Purchase', 'RedirectUrl' => 'https://portal.example/invoice/eway-paid?hash=abc&gateway=3'])
         ->and($save['Payment']['InvoiceReference'])->toStartWith('cf-invoice-5-save')
         ->and($save['Customer'])->toMatchArray(['Reference' => 'cf-client-7', 'FirstName' => 'Test', 'LastName' => 'Client', 'Country' => 'au']);
 
@@ -236,8 +236,11 @@ test('with saved cards off, the invoice only pays once and no card is saved, off
     $world->adapter->setDi($di);
     $world->db->executeStatement('DELETE FROM pay_gateway_customer');
     $di['session']->allows('get')->with('client_id')->andReturn(7);
-    $di['db']->allows('find')->andReturn([ewayModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'Eway'])]);
+    $gateway = ewayModel(Model_PayGateway::class, ['id' => 3, 'gateway' => 'Eway']);
+    $di['db']->allows('find')->andReturn([$gateway]);
+    $di['db']->allows('findOne')->andReturn($gateway);
     $world->invoices->allows('getPaymentAdapter')->andReturn($world->adapter);
+    $world->invoices->allows('getCoreAndActiveModules')->andReturn([]);
     $html = $world->adapter->getHtml(null, 5, false);
 
     expect(str_contains($html, 'invoice/eway/abc"'))->toBe($saving === '1')

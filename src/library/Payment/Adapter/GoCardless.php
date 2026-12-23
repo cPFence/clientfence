@@ -113,6 +113,10 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
     public function getHtml($api_admin, $invoice_id, $subscription): string
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
+        // Every payment here sets up a Direct Debit, which only the gateway that saves methods can keep.
+        if (!ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'GoCardless', $this->gatewayId())) {
+            return '<p>' . htmlspecialchars(__trans('GoCardless is not available.'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+        }
         $user = ClientFence\Mod\Client\Users::context($this->di);
         $owner = (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;

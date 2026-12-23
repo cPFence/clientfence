@@ -187,8 +187,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Mollie is not available.');
-        $saving = $adapter->option('saved_methods');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app)) ?? throw new InformationException('Mollie is not available.');
+        $saving = $adapter->option('saved_methods') && \ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'Mollie', $adapter->gatewayId());
         $once = !$saving || (string) $app->getRequest()->query->get('once', '') === '1';
         if ($once && $saving && !$adapter->option('pay_once')) {
             throw new InformationException('Mollie is not available.');
@@ -218,7 +218,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
         if ($adapter === null || ($paymentId = $adapter->paymentOf((string) $app->getRequest()->query->get('ref', ''))) === '') {
             return $this->movesOn('invoice');
         }
@@ -267,8 +267,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('eWAY is not available.');
-        $saving = $adapter->option('saved_methods');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app)) ?? throw new InformationException('eWAY is not available.');
+        $saving = $adapter->option('saved_methods') && \ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'Eway', $adapter->gatewayId());
         $once = !$saving || (string) $app->getRequest()->query->get('once', '') === '1';
         if ($once && $saving && !$adapter->option('pay_once')) {
             throw new InformationException('eWAY is not available.');
@@ -298,7 +298,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -367,8 +367,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('PayTabs is not available.');
-        $saving = $adapter->option('saved_methods');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app)) ?? throw new InformationException('PayTabs is not available.');
+        $saving = $adapter->option('saved_methods') && \ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'PayTabs', $adapter->gatewayId());
         $once = !$saving || (string) $app->getRequest()->query->get('once', '') === '1';
         if ($once && $saving && !$adapter->option('pay_once')) {
             throw new InformationException('PayTabs is not available.');
@@ -402,7 +402,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -493,8 +493,8 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice || !\ClientFence\Site::recordInScope($this->di, 'invoice', (int) $invoice->id)) {
             return $app->redirect('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('PayPal is not available.');
-        $saving = $adapter->option('saved_methods');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app)) ?? throw new InformationException('PayPal is not available.');
+        $saving = $adapter->option('saved_methods') && \ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'PayPalAutoPay', $adapter->gatewayId());
         $once = !$saving || (string) $app->getRequest()->query->get('once', '') === '1';
         if ($once && $saving && !$adapter->option('pay_once')) {
             throw new InformationException('PayPal is not available.');
@@ -509,7 +509,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         // A stale payment page of this method: its fee comes back on the invoice before the payment is set up (GatewayFees.php).
         \ClientFence\Mod\Invoice\GatewayFees::apply($this->di, $invoice, $adapter->gatewayId());
         $checkout = $adapter->checkout($invoice, !$once, (string) $this->di['url']->link('invoice/paypal-autopay-paid'), (string) $this->di['url']->link('invoice/' . $invoice->hash));
-        $this->paypalBind($checkout['token'], ['invoice' => (int) $invoice->id]);
+        $this->paypalBind($checkout['token'], ['invoice' => (int) $invoice->id, 'gateway' => $adapter->gatewayId()]);
 
         return $app->redirectUrl($checkout['url']);
     }
@@ -524,7 +524,7 @@ class Client implements \ClientFence\InjectionAwareInterface
             return $this->movesOn('invoice');
         }
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $flow['invoice'], 'Invoice not found');
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), (int) ($flow['gateway'] ?? 0));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -569,6 +569,12 @@ class Client implements \ClientFence\InjectionAwareInterface
         $allowed = \ClientFence\Mod\Invoice\ServicePayGateway::invoiceCategoryGateways($this->di, $invoice);
 
         return $allowed === null || in_array($gatewayId, $allowed, true);
+    }
+
+    /** The gateway the payment page's link or the provider's return names (?gateway=), 0 for a link without one (CF-346). */
+    private function chosenGateway(\ClientFence\App $app): int
+    {
+        return (int) $app->getRequest()->query->get('gateway', '');
     }
 
     /** The signed-in client's ID when the account owner (not an authorized user) is signed in. */

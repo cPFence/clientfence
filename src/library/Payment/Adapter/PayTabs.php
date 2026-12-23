@@ -122,7 +122,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
     {
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoice_id, 'Invoice not found');
         $user = ClientFence\Mod\Client\Users::context($this->di);
-        $saving = $this->option('saved_methods');
+        $saving = $this->option('saved_methods') && ClientFence\Mod\Invoice\SavedCards::saves($this->di, $invoice, 'PayTabs', $this->gatewayId());
         $owner = $saving && (int) ($this->di['session']->get('client_id') ?? 0) === (int) $invoice->client_id && ($user === null || $user['owner']);
         $saved = $owner ? $this->savedCard((int) $invoice->client_id) : null;
         $link = fn (string $path): string => htmlspecialchars((string) $this->di['url']->link($path), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -141,7 +141,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
                 . '<p class="text-muted">' . $text(__trans('Your renewal invoices are then charged to this card. You can remove it on your Payment methods page.')) . '</p>';
         }
         if (!$saving || $this->option('pay_once')) {
-            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paytabs/' . $invoice->hash . '?once=1') . '">' . $text($saving ? __trans('Pay once with a card') : __trans('Pay now')) . '</a></p>';
+            $html .= '<p><a class="btn ' . ($saving ? 'btn-outline-primary' : 'btn-primary') . '" href="' . $link('invoice/paytabs/' . $invoice->hash . '?once=1&gateway=' . $this->gatewayId()) . '">' . $text($saving ? __trans('Pay once with a card') : __trans('Pay now')) . '</a></p>';
         }
 
         return $html !== '' ? $html : '<p>' . $text(__trans('Sign in as the account owner to pay with a card.')) . '</p>';
@@ -160,7 +160,7 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
 
         return $this->startPage($cart + [
             'tran_type' => 'sale',
-            'return' => (string) $this->di['url']->link('invoice/paytabs-paid', ['cart' => $cart['cart_id'], 'hash' => $invoice->hash]),
+            'return' => (string) $this->di['url']->link('invoice/paytabs-paid', ['cart' => $cart['cart_id'], 'hash' => $invoice->hash, 'gateway' => $this->gatewayId()]),
         ] + (str_starts_with($back, 'https://') ? ['callback' => $back] : []) // PayTabs refuses http callbacks; the return records the payment.
           + ($save ? ['tokenise' => 2] : [])
           // A converted invoice: PayTabs' page also shows its amount in the invoice's own currency, as an approximate figure.
