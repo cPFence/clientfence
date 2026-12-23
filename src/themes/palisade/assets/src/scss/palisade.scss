@@ -721,8 +721,9 @@ dd {
   }
 }
 
-// The language list shows a thin scrollbar so more languages below are seen (left side in RTL, by dir).
-.lang-menu-list {
+// The language and account lists show a thin scrollbar so more entries below are seen (left side in RTL, by dir).
+.lang-menu-list,
+.user-menu-accounts {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--bs-secondary-color) 45%, transparent) transparent;
 
@@ -917,12 +918,58 @@ dd {
     box-shadow: $box-shadow;
   }
 
+  // The menu ends above the bottom of the window (4.5rem: the top bar above it and a gap below). Only the account
+  // list gives way, down to two rows; in a window too short for that, the whole menu scrolls.
+  .dropdown-menu.show {
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+
+    > li {
+      flex-shrink: 0;
+    }
+
+    > .user-menu-accounts {
+      flex-shrink: 1;
+      min-height: 4.75rem;
+      overflow-y: auto;
+    }
+  }
+
   .dropdown-item {
     display: flex;
     align-items: center;
     gap: .625rem;
     border-radius: $border-radius-sm;
     padding: .5rem .75rem;
+  }
+
+  // A small laptop: tighter rows, so the account list keeps its two rows beside the search and every link.
+  @media (max-height: 700px) {
+    .dropdown-menu:has([data-cf-account-search]) .dropdown-item {
+      padding-block: .375rem;
+    }
+  }
+
+  // With the search the width is fixed, so filtering does not change it.
+  .dropdown-menu.show:has([data-cf-account-search]) {
+    width: 20rem;
+  }
+
+  // Without it, an account name widens the menu to 20rem at most (min-width: the rows still fill a wider menu).
+  .user-menu-accounts,
+  [data-clientfence-account]:has(~ .user-menu-accounts) {
+    min-width: 100%;
+    max-width: 20rem;
+  }
+
+  // A long account name wraps inside the menu.
+  .user-menu-accounts .dropdown-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -572,6 +572,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // The account menu's search (more than 10 accounts): only the names that contain the text stay, empty at each opening.
+  const accountSearch = document.querySelector('[data-cf-account-search]');
+  if (accountSearch) {
+    const menu = accountSearch.closest('.user-menu');
+    const accounts = [...menu.querySelectorAll('.user-menu-accounts .dropdown-item')];
+    const none = menu.querySelector('[data-cf-account-none]');
+    // Names match without accents and with any Turkish i (in lower case, "IŞIK" is "işik" and "İ" is an i with a combining dot).
+    const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('ı', 'i');
+    const filter = () => {
+      const text = plain(accountSearch.value.trim());
+      accounts.forEach((account) => { account.parentElement.hidden = !plain(account.textContent).includes(text); });
+      none.hidden = accounts.some((account) => !account.parentElement.hidden);
+    };
+    accountSearch.addEventListener('input', filter);
+    menu.addEventListener('show.bs.dropdown', () => { accountSearch.value = ''; filter(); });
+    // Bootstrap moves through the menu with the arrow keys, but not from a field.
+    accountSearch.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      accounts.find((account) => !account.parentElement.hidden)?.focus();
+    });
+  }
+
   // Mass Pay (CF-182; invoice list): the ticked unpaid invoices, or all of them, become one invoice to pay, which opens.
   document.querySelectorAll('form[data-cf-mass-pay]').forEach((form) => {
     form.addEventListener('submit', (event) => {

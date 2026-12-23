@@ -181,15 +181,25 @@
                         {% if switch_accounts|length > 1 %}
                             <li><hr class="dropdown-divider"></li>
                             <li><h6 class="dropdown-header">{{ 'Switch account'|trans }}</h6></li>
-                            {% for account in switch_accounts %}
-                                <li>
-                                    {% if account.current %}
-                                        <span class="dropdown-item active" aria-current="true"><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg>{{ account.name }}</span>
-                                    {% else %}
-                                        <button type="button" class="dropdown-item js-clientfence-switch" data-client-id="{{ account.id }}" data-home="{{ '/'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg>{{ account.name }}</button>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
+                            {# Filters the list below while typing (palisade.js). #}
+                            {% set account_search = switch_accounts|length > 10 %}
+                            {% if account_search %}
+                                <li class="px-2 pb-2"><input type="search" class="form-control form-control-sm" placeholder="{{ 'Search'|trans }}" aria-label="{{ 'Search'|trans }}" autocomplete="off" data-cf-account-search></li>
+                            {% endif %}
+                            <li class="user-menu-accounts">
+                                <ul class="list-unstyled mb-0">
+                                    {% for account in switch_accounts %}
+                                        <li>
+                                            {% if account.current %}
+                                                <span class="dropdown-item active" aria-current="true" tabindex="-1"><svg class="icon icon-sm" aria-hidden="true"><use href="#check"/></svg>{{ account.name }}</span>
+                                            {% else %}
+                                                <button type="button" class="dropdown-item js-clientfence-switch" data-client-id="{{ account.id }}" data-home="{{ '/'|url }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#arrows-exchange"/></svg>{{ account.name }}</button>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                    {% if account_search %}<li class="px-3 py-2 small text-body-secondary" data-cf-account-none hidden>{{ 'No results'|trans }}</li>{% endif %}
+                                </ul>
+                            </li>
                         {% endif %}
                         <li><hr class="dropdown-divider"></li>
                         {% if clientfence_user %}
