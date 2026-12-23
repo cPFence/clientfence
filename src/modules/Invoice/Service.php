@@ -4043,6 +4043,10 @@ class Service implements InjectionAwareInterface
         if (!$subscribe && !$payGatewayService->canPerformSinglePayment($gtw)) {
             throw new \ClientFence\Exception('One-time payments are not enabled for the selected payment gateway', null, 815);
         }
+        // ClientFence core patch: only in a currency the gateway takes, as the invoice page lists it; 815 leads back there (get_banklink()).
+        if (!$payGatewayService->acceptsCurrency($gtw, (string) $invoice->currency)) {
+            throw new \ClientFence\Exception('Payment method not found', null, 815);
+        }
         // ClientFence core patch: paying with a gateway makes it the invoice's, with its fee (GatewayFees.php).
         GatewayFees::apply($this->di, $invoice, (int) $gtw->id);
 

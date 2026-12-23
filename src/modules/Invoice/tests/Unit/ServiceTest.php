@@ -6161,6 +6161,7 @@ test('processes an invoice', function (): void {
         ->andReturn(true);
 
     $payGatewayService = Mockery::mock(ServicePayGateway::class);
+    $payGatewayService->shouldReceive('acceptsCurrency')->andReturn(true);
     $payGatewayService->shouldReceive('canPerformRecurrentPayment')
         ->atLeast()->once()
         ->andReturn(true);
@@ -6241,6 +6242,7 @@ test('a gateway that cannot start payment returns a message on the payment page'
     $subscription->allows('isSubscribable')->andReturn(false);
     $payGateway = Mockery::mock(ServicePayGateway::class);
     $payGateway->allows('canPerformSinglePayment')->andReturn(true);
+    $payGateway->allows('acceptsCurrency')->andReturn(true)->byDefault();
     $payGateway->allows('getPaymentAdapter')->andReturn($adapter);
     $di['mod_service'] = $di->protect(moduleService(['invoice:subscription' => $subscription, 'invoice:paygateway' => $payGateway]));
     $service = new Service();
@@ -6253,6 +6255,10 @@ test('a gateway that cannot start payment returns a message on the payment page'
         'subscription' => false,
         'result' => '<p>This payment method cannot start the payment right now. Choose another payment method or try again later.</p>',
     ])->and($di['logger']->calls)->toBe([['method' => 'error', 'params' => ['Invoice: starting payment via %s failed: %s', 'Custom', $message]]]);
+
+    // A currency the gateway does not take: back to the invoice page (code 815), before its fee is applied.
+    $payGateway->allows('acceptsCurrency')->andReturn(false);
+    expect(fn () => $service->processInvoice(['hash' => 'hashString', 'gateway_id' => 2]))->toThrow(ClientFence\Exception::class, 'Payment method not found', 815);
 })->with([
     'payment exception' => [Payment_Exception::class, 'Gateway does not support payments in <XYZ>'],
     'information exception' => [ClientFence\InformationException::class, 'Provider rejected <keys> & account'],

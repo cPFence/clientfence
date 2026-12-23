@@ -103,10 +103,14 @@ test('a saved-card charge skips a gateway excluded by the invoice categories', f
 test('hosted payment excludes a method restricted by the invoice categories', function (): void {
     [$di, $invoice] = categoryGatewayFixture();
     $di['dbal']->insert('invoice_item', ['invoice_id' => 5, 'type' => 'order', 'rel_id' => '10']);
+    $service = Mockery::mock(ServicePayGateway::class);
+    $service->allows('enabledFor')->andReturnArg(0);
+    $di['mod_service'] = $di->protect(static fn (): object => $service);
     $controller = new ClientFence\Mod\Invoice\Controller\Client();
     $controller->setDi($di);
 
-    expect((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 9))->toBeFalse();
+    expect((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 9))->toBeFalse()
+        ->and((new ReflectionMethod($controller, 'offered'))->invoke($controller, $invoice, 8))->toBeTrue();
 });
 
 test('hosted payment takes a gateway only for its currencies and while it is offered for one-time payments', function (array $gateway, bool $offered): void {

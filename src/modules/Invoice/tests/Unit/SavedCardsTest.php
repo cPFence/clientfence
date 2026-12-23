@@ -887,6 +887,17 @@ test('a cron try or the client\'s Pay now leaves an invoice held after runDue re
         ->and(SavedCards::charge($world->di, $invoice, SavedCards::stripe($world->di), true)['paid'])->toBeTrue();
 });
 
+test('the client\'s Pay now needs a gateway the invoice page offers, staff can still charge the saved method', function (): void {
+    $world = savedCardsWorld();
+    $world->db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);
+    $world->di['mod_service']('Invoice', 'PayGateway')->allows('enabledFor')->andReturn(null);
+    $invoice = $world->di['db']->load('Invoice', 1);
+
+    expect(SavedCards::charge($world->di, $invoice, SavedCards::stripe($world->di), true, true))->toBe(['paid' => false, 'error' => 'Payment method not found'])
+        ->and($world->charged)->toBe([])
+        ->and(SavedCards::charge($world->di, $invoice, SavedCards::stripe($world->di), true)['paid'])->toBeTrue();
+});
+
 /** Adds an enabled PayPal gateway (2) with saved accounts on to the world: its adapter mock. */
 function savedCardsPaypal(object $world): Mockery\MockInterface
 {

@@ -467,8 +467,9 @@ final class SavedCards
             if (PendingPayments::forInvoice($di, (int) $invoice->id) !== null) {
                 return ['paid' => false, 'error' => __trans('A payment for this invoice is still clearing.')];
             }
-            // The client's own Pay now is a new payment: only with a gateway the invoice's site offers (ClientFence\Site::visible()).
-            if ($byClient && !\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))) {
+            // The client's own Pay now is a new payment: only with a gateway the invoice page offers (Receipts::paymentMethods()).
+            if ($byClient && (!\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))
+                || $di['mod_service']('Invoice', 'PayGateway')->enabledFor($adapter->gatewayId(), (string) $invoice->currency) === null)) {
                 return ['paid' => false, 'error' => __trans('Payment method not found')];
             }
             // A cron try leaves an invoice whose payment method changed after runDue chose its saved methods (the client chose
