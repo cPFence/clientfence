@@ -437,6 +437,10 @@ test('a TLD with a minimum of several years waits for staff: its renewal cost ma
     PriceSync::runIfDue($di);
     expect($emails[1]['sync']['rows'][0])->toMatchArray(['tld' => '.com', 'what' => 'applied'])
         ->and($db->fetchAssociative("SELECT price_registration, price_renew, min_years FROM tld WHERE tld = '.com'"))->toEqual(['price_registration' => 8.0, 'price_renew' => 10.0, 'min_years' => 2]);
+
+    // Applied: the price is the same, so there is nothing left to review.
+    PriceSync::fetch($di, 1, 30, true);
+    expect(priceRow(PriceSync::preview($di, 1), '.com'))->toMatchArray(['status' => 'same', 'review' => false]);
 });
 
 test('the scheduled sync prices a transfer that became free at 0, held for staff as a big drop (GitHub #52)', function (): void {

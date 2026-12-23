@@ -56,3 +56,32 @@ test('stale unpaid orders are matched by pending-setup status, unpaid invoice ov
 
     expect($repository->getStaleUnpaid(5))->toBe([]);
 });
+
+test('a free order that was never invoiced waits for staff and is not removed as unpaid', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $pdo = $db->getNativeConnection();
+    $pdo->sqliteCreateFunction('CONCAT', fn (string ...$parts): string => implode('', $parts));
+    // Every order here is old enough: in SQLite a text compares above the bound number of days.
+    $pdo->sqliteCreateFunction('NOW', fn (): string => '');
+    $pdo->sqliteCreateFunction('DATEDIFF', fn (): string => 'old');
+    foreach ([
+        'CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT, unpaid_invoice_id INTEGER, price REAL, discount REAL, created_at TEXT)',
+        'CREATE TABLE client_order_hold (client_order_id INTEGER, status TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, due_at TEXT)',
+        'CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT)',
+        // 1 costs money, 2 is free, 3 is fully discounted, 4 costs nothing but has a line on an overdue invoice (a setup fee).
+        "INSERT INTO client_order VALUES (1, 'pending_setup', NULL, 10, 0, '2000-01-01'), (2, 'pending_setup', NULL, 0, NULL, '2000-01-01'),
+            (3, 'pending_setup', NULL, 10, 10, '2000-01-01'), (4, 'pending_setup', 9, 0, 0, '2000-01-01')",
+        "INSERT INTO invoice VALUES (9, 'unpaid', '2000-01-01')",
+        "INSERT INTO invoice_item VALUES (9, 'order', '4')",
+    ] as $sql) {
+        $db->executeStatement($sql);
+    }
+
+    $entityManager = Mockery::mock(EntityManagerInterface::class);
+    $entityManager->shouldReceive('getConnection')->andReturn($db);
+    $repository = Mockery::mock(OrderRepository::class, [$entityManager, new ClassMetadata(Order::class)])->makePartial();
+    $repository->shouldReceive('findBy')->once()->with(['id' => [1, 4]])->andReturn([]);
+
+    $repository->getStaleUnpaid(5);
+});

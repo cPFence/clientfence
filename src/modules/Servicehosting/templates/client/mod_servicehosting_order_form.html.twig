@@ -90,7 +90,7 @@
                            value="{{ request.owndomain_tld|default('.com') }}"
                            placeholder=".com" aria-label="{{ 'Use your existing domain'|trans }}">
                 </div>
-                <p class="fs-7 text-muted mt-2 mb-0">{{ 'You will need to update your nameservers to point to our servers.'|trans }}</p>
+                {% if not guest.servicehosting_mail_server({ 'product_id': product.id|default(0) }) %}<p class="fs-7 text-muted mt-2 mb-0">{{ 'You will need to update your nameservers to point to our servers.'|trans }}</p>{% endif %}
             </div>
         {% endif %}
 

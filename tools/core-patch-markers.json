@@ -13970,5 +13970,17 @@
     {
         "file": "modules/Order/Repository/OrderRepository.php",
         "done": "ClientFence core patch: the order id as text, so that the index of invoice_item.rel_id (text) is used."
+    },
+    {
+        "file": "modules/Order/Repository/OrderRepository.php",
+        "done": "ClientFence core patch: a free order that was never invoiced waits for staff, as in Service::paidSql()."
+    },
+    {
+        "file": "modules/System/Api/Admin.php",
+        "done": "ClientFence core patch: the activity log names this product."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: nor its nameservers: a domain pointed at them would take its website to a mail server."
     }
 ]

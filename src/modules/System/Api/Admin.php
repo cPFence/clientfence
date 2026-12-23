@@ -515,7 +515,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->getDi()['events_manager']->fire(['event' => 'onBeforeAdminManualUpdate']);
         $updater->performManualUpdate();
         $this->getDi()['events_manager']->fire(['event' => 'onAfterAdminManualUpdate']);
-        $this->getDi()['logger']->info('Updated FOSSBilling - applied patches and updated configuration file.');
+        // ClientFence core patch: the activity log names this product.
+        $this->getDi()['logger']->info('Updated ClientFence - applied patches and updated configuration file.');
 
         return true;
     }

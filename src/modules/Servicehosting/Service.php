@@ -874,6 +874,8 @@ class Service implements InjectionAwareInterface
         if (Panel\Panels::mailServer($this->di, $this->panelOfService($serviceId))) {
             $data['username'] = $data['server']['cpanel_url'] = $data['server']['reseller_cpanel_url'] = null;
             $data['panel_login'] = false;
+            // ClientFence core patch: nor its nameservers: a domain pointed at them would take its website to a mail server.
+            $data['server']['ns1'] = $data['server']['ns2'] = $data['server']['ns3'] = $data['server']['ns4'] = $data['server']['ns5'] = null;
         }
 
         return $data;

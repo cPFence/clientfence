@@ -240,7 +240,8 @@ final class PriceSync
                 ),
                 'fixed_currencies' => $current !== null ? ($fixed[(int) $current['id']] ?? []) : [],
                 'offers_transfer' => $costOf['transfer'] !== null,
-                'review' => self::unsureRenewal($cost),
+                // Only where applying would change a price: not once applied, nor on a TLD that keeps its price.
+                'review' => self::unsureRenewal($cost) && in_array($status, [self::CHANGE, self::NEW, self::OTHER], true) && $new !== $old,
             ];
         }
 

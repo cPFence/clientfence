@@ -85,6 +85,9 @@ class OrderRepository extends EntityRepository
      * setup. Used by the cron cleanup that removes stale, never-paid orders.
      * ClientFence core patch: orders held for review wait for staff (Order/Holds.php).
      * ClientFence core patch: the order id as text, so that the index of invoice_item.rel_id (text) is used.
+     * ClientFence core patch: a free order that was never invoiced waits for staff, as in Service::paidSql().
+     * shortcut: a free line whose unpaid invoice was already deleted reads as never invoiced and stays too; keep
+     * a mark on the order if that matters.
      *
      * @return Order[]
      */
@@ -96,6 +99,8 @@ class OrderRepository extends EntityRepository
                 FROM client_order o
                 WHERE o.status = :status
                   AND NOT EXISTS (SELECT 1 FROM client_order_hold h WHERE h.client_order_id = o.id AND h.status = 'held')
+                  AND NOT (COALESCE(o.price, 0) - COALESCE(o.discount, 0) <= 0
+                      AND NOT EXISTS (SELECT 1 FROM invoice_item fi WHERE fi.rel_id = CONCAT('', o.id) AND fi.type = :item_type))
                   AND NOT EXISTS (
                       SELECT 1
                       FROM invoice_item ii

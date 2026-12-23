@@ -87,6 +87,26 @@ test('a module adds a panel, which is on without a switch and cannot replace a b
         ->and(Panels::mailServer($di, 'enhance'))->toBeFalse();
 });
 
+test('the order form asks for our nameservers, except for a product on a mail server', function (?string $config, bool $mail): void {
+    $di = modulePanelsDi();
+    $di['dbal'] = $di['em']->getConnection();
+    $di['dbal']->executeStatement('CREATE TABLE service_hosting_server_group (id INTEGER PRIMARY KEY, servers TEXT)');
+    $di['dbal']->executeStatement("INSERT INTO service_hosting_server_group VALUES (5, '[3,2]'), (6, '[1]')");
+    $product = $config === null ? null : (new ClientFence\Mod\Product\Entity\Product())->setConfig($config);
+    $di['mod_service'] = $di->protect(static fn (): object => Mockery::mock(['findProductById' => $product]));
+    $api = new ClientFence\Mod\Servicehosting\Api\Guest();
+    $api->setDi($di);
+
+    expect($api->mail_server(['product_id' => 7]))->toBe($mail);
+})->with([
+    'a mail server' => ['{"server_id":"2"}', true],
+    'a hosting server' => ['{"server_id":"1"}', false],
+    'a group of mail servers' => ['{"server_id":"1","server_group_id":"5"}', true],
+    'a group of hosting servers' => ['{"server_group_id":6}', false],
+    'no server yet' => ['{}', false],
+    'no product' => [null, false],
+]);
+
 test('the Hosting accounts page is there for the clients of a module\'s panel, with those accounts only, and for all with Enhance on', function (array $orders, bool $module, bool $enhance, bool $signedIn, bool $on, array $listed): void {
     $di = $module ? modulePanelsDi($orders, enhance: $enhance) : modulePanelsDi($orders, null, $enhance);
     $di['session'] = Mockery::mock()->shouldReceive('get')->with('client_id')->andReturn($signedIn ? 1 : null)->getMock();
@@ -140,12 +160,13 @@ test('a guest is not told to sign in where no mail server exists: it would not h
     expect(fn () => $service->validateOrderData($data))->toThrow(InformationException::class, 'Manage it from its service, or contact us.');
 });
 
-test('an email never gives the panel address or the username of a mail server', function (int $serverId, bool $given): void {
+test('an email never gives the panel address, the username or the nameservers of a mail server', function (int $serverId, bool $given): void {
     $service = new Service();
     $service->setDi(modulePanelsDi([[$serverId, 'active']]));
-    $data = ['username' => 'example', 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => 'https://host.example.net/admin', 'reseller_cpanel_url' => 'https://host.example.net/admin']];
+    $nameservers = ['ns1' => 'ns1.example.net', 'ns2' => 'ns2.example.net', 'ns3' => 'ns3.example.net', 'ns4' => 'ns4.example.net', 'ns5' => 'ns5.example.net'];
+    $data = ['username' => 'example', 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => 'https://host.example.net/admin', 'reseller_cpanel_url' => 'https://host.example.net/admin'] + $nameservers];
 
-    expect($service->emailData($data, 1))->toBe($given ? $data : ['username' => null, 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => null, 'reseller_cpanel_url' => null], 'panel_login' => false]);
+    expect($service->emailData($data, 1))->toBe($given ? $data : ['username' => null, 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => null, 'reseller_cpanel_url' => null] + array_fill_keys(array_keys($nameservers), null), 'panel_login' => false]);
 })->with(['mail server' => [2, false], 'hosting server' => [1, true], 'Enhance' => [4, true]]);
 
 test('activation checks the domain for the order\'s client', function (string $action): void {
