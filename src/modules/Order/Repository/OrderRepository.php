@@ -86,7 +86,7 @@ class OrderRepository extends EntityRepository
      * ClientFence core patch: orders held for review wait for staff (Order/Holds.php).
      * ClientFence core patch: the order id as text, so that the index of invoice_item.rel_id (text) is used.
      * ClientFence core patch: a free order that was never invoiced waits for staff, as in Service::paidSql().
-     * One ordered together with an unpaid order goes with it (group '0': an add-on that was taken off its order).
+     * One ordered together with an order that goes because its invoice was deleted goes with it (group '0': an add-on that was taken off its order).
      * shortcut: a free product with a setup fee whose unpaid invoice was already deleted reads as never invoiced and
      * stays; keep a mark on the order if that matters.
      *
@@ -107,12 +107,8 @@ class OrderRepository extends EntityRepository
                           FROM client_order p
                           WHERE p.client_id = o.client_id AND p.group_id = o.group_id AND p.group_id NOT IN ('', '0')
                             AND p.status = :status AND COALESCE(p.price, 0) - COALESCE(p.discount, 0) > 0
-                            AND NOT EXISTS (
-                                SELECT 1
-                                FROM invoice_item gi
-                                INNER JOIN invoice g ON g.id = gi.invoice_id
-                                WHERE gi.rel_id = CONCAT('', p.id) AND gi.type = :item_type AND g.status = :paid_status
-                            )
+                            AND DATEDIFF(NOW(), p.created_at) > :days
+                            AND NOT EXISTS (SELECT 1 FROM invoice_item gi WHERE gi.rel_id = CONCAT('', p.id) AND gi.type = :item_type)
                       ))
                   AND NOT EXISTS (
                       SELECT 1

@@ -72,12 +72,14 @@ test('a free order that was never invoiced waits for staff and is not removed as
         // 1 costs money, 2 is free, 3 is fully discounted, 4 costs nothing but has a line on an overdue invoice (a setup fee).
         "INSERT INTO client_order (id, status, unpaid_invoice_id, price, discount, created_at) VALUES (1, 'pending_setup', NULL, 10, 0, '2000-01-01'), (2, 'pending_setup', NULL, 0, NULL, '2000-01-01'),
             (3, 'pending_setup', NULL, 10, 10, '2000-01-01'), (4, 'pending_setup', 9, 0, 0, '2000-01-01')",
-        // 5 is hosting whose unpaid invoice was deleted, 6 its free domain; 7 is paid and 8 its free add-on; 9 and 10 share only the group of taken off add-ons.
+        // 5 is hosting whose unpaid invoice was deleted, 6 its free domain; 7 is paid and 8 its free add-on; 9 and 10 share only the group of taken off add-ons;
+        // 11 has a new open invoice and 12 is its free domain.
         "INSERT INTO client_order VALUES (5, 'pending_setup', NULL, 10, 0, '2000-01-01', 7, 'a'), (6, 'pending_setup', NULL, 12, 12, '2000-01-01', 7, 'a'),
             (7, 'pending_setup', NULL, 10, 0, '2000-01-01', 7, 'b'), (8, 'pending_setup', NULL, 0, 0, '2000-01-01', 7, 'b'),
-            (9, 'pending_setup', NULL, 10, 0, '2000-01-01', 7, '0'), (10, 'pending_setup', NULL, 0, 0, '2000-01-01', 7, '0')",
-        "INSERT INTO invoice VALUES (9, 'unpaid', '2000-01-01'), (10, 'paid', '2000-01-01')",
-        "INSERT INTO invoice_item VALUES (9, 'order', '4'), (10, 'order', '7')",
+            (9, 'pending_setup', NULL, 10, 0, '2000-01-01', 7, '0'), (10, 'pending_setup', NULL, 0, 0, '2000-01-01', 7, '0'),
+            (11, 'pending_setup', 11, 10, 0, '2000-01-01', 7, 'c'), (12, 'pending_setup', NULL, 12, 12, '2000-01-01', 7, 'c')",
+        "INSERT INTO invoice VALUES (9, 'unpaid', '2000-01-01'), (10, 'paid', '2000-01-01'), (11, 'unpaid', '2000-01-01')",
+        "INSERT INTO invoice_item VALUES (9, 'order', '4'), (10, 'order', '7'), (11, 'order', '11')",
     ] as $sql) {
         $db->executeStatement($sql);
     }
@@ -85,7 +87,7 @@ test('a free order that was never invoiced waits for staff and is not removed as
     $entityManager = Mockery::mock(EntityManagerInterface::class);
     $entityManager->shouldReceive('getConnection')->andReturn($db);
     $repository = Mockery::mock(OrderRepository::class, [$entityManager, new ClassMetadata(Order::class)])->makePartial();
-    $repository->shouldReceive('findBy')->once()->with(['id' => [1, 4, 5, 6, 9]])->andReturn([]);
+    $repository->shouldReceive('findBy')->once()->with(['id' => [1, 4, 5, 6, 9, 11]])->andReturn([]);
 
     $repository->getStaleUnpaid(5);
 });
