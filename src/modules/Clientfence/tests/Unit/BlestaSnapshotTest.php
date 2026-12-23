@@ -227,7 +227,7 @@ test('Blesta is read a page at a time into WHMCS\'s tables, and what cannot come
         ['id' => 1, 'packageid' => 1, 'amount' => 5.0, 'billingcycle' => 'Monthly', 'domainstatus' => 'Active', 'nextduedate' => '2026-12-05', 'domain' => 'site.example'],
         ['id' => 4, 'packageid' => 1, 'amount' => 80.0, 'billingcycle' => 'Annually', 'domainstatus' => 'Active', 'nextduedate' => '2027-01-05', 'domain' => ''],
     ])
-        ->and($warnings)->toContain('Service #3 of client #1 was not imported: it renews every 1 week(s)')
+        ->and($warnings)->toContain('Service #3 of client #1 was not imported: it renews every 1 week,')
         // A package of an add-on group is an add-on of its parent group's packages; its service is linked to its parent.
         ->and($db->fetchAllAssociative('SELECT id, packages, name, billingcycle FROM tbladdons'))->toBe([['id' => 4, 'packages' => '1,3', 'name' => 'Backups', 'billingcycle' => 'recurring']])
         ->and($db->fetchOne("SELECT monthly FROM tblpricing WHERE type = 'addon' AND relid = 4"))->toBe(2.0)

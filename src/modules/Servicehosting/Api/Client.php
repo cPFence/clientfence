@@ -273,7 +273,8 @@ class Client extends \ClientFence\Api\AbstractApi
     {
         return $this->mail($data, false, static fn (Mailboxes $mail, PanelManager $m, \Server_Account $a): array => [
             'websites' => $m->clientfenceWebsites($a),
-            'accounts' => $mail->list(),
+            // The count in its own plural form (the page's script has none).
+            'accounts' => array_map(static fn (array $account): array => $account + ['forwards_text' => __pluralTrans('Forwards to :count address', 'Forwards to :count addresses', $account['forwarders'], [':count' => $account['forwarders']])], $mail->list()),
             'domains' => $mail->domains(),
             'allowance' => $mail->allowance(),
         ]);

@@ -104,7 +104,7 @@ class Payment_Adapter_Custom
         // ClientFence core patch: processing a processed transaction again credited the client again
         // (Process pressed twice, or a transaction id returned by the IPN-hash dedupe).
         if ($currencyTx->status === Model_Transaction::STATUS_PROCESSED) {
-            throw new Payment_Exception(sprintf('Transaction %d is already processed.', $id));
+            throw new Payment_Exception('Transaction :id is already processed.', [':id' => $id]);
         }
         // ClientFence core patch: without an amount the invoice total is credited, which is only right
         // while the invoice is unpaid; on a paid invoice it credited the total again.
@@ -112,14 +112,14 @@ class Payment_Adapter_Custom
             throw new Payment_Exception('The invoice is already paid. Enter the amount received to credit it to the client balance.');
         }
         if (trim((string) $currencyTx->currency) !== '' && strcasecmp(trim((string) $currencyTx->currency), (string) $currencyInvoice->currency) !== 0) {
-            throw new Payment_Exception(sprintf('The transaction currency %s does not match the invoice currency %s. Enter the amount in %s.', $currencyTx->currency, $currencyInvoice->currency, $currencyInvoice->currency));
+            throw new Payment_Exception('The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice.', [':transaction' => $currencyTx->currency, ':invoice' => $currencyInvoice->currency]);
         }
 
         // ClientFence core patch: the amount goes to the client's credit, which is in the account's currency; an invoice
         // in another currency was credited 1:1 (EGP 100 became USD 100).
         $accountCurrency = (string) $this->di['db']->getCell('SELECT currency FROM client WHERE id = :id', ['id' => $currencyInvoice->client_id]);
         if ($accountCurrency !== '' && strcasecmp($accountCurrency, (string) $currencyInvoice->currency) !== 0) {
-            throw new Payment_Exception(sprintf('The invoice is in %s but the client account is in %s. Record this payment by hand.', $currencyInvoice->currency, $accountCurrency));
+            throw new Payment_Exception('The invoice is in :invoice but the client account is in :account. Record this payment by hand.', [':invoice' => $currencyInvoice->currency, ':account' => $accountCurrency]);
         }
 
         try {

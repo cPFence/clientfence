@@ -40,7 +40,7 @@
             </div>
         </div>
         <dl class="cf-facts">
-            <div><dt>{{ 'Close Tickets After'|trans }}</dt><dd>{% if helpdesk.close_after > 0 %}<bdi>{{ helpdesk.close_after }}</bdi> {{ 'hour(s)'|trans }}{% else %}{{ 'Off'|trans }}{% endif %}</dd></div>
+            <div><dt>{{ 'Close Tickets After'|trans }}</dt><dd>{% if helpdesk.close_after > 0 %}{{ ':count hour'|trans_plural(':count hours', helpdesk.close_after) }}{% else %}{{ 'Off'|trans }}{% endif %}</dd></div>
             <div><dt>{{ 'Tickets Can Be Reopened?'|trans }}</dt><dd>{{ helpdesk.can_reopen ? 'Yes'|trans : 'No'|trans }}</dd></div>
         </dl>
     </div>

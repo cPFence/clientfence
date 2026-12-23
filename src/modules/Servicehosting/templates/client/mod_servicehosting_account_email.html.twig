@@ -218,7 +218,6 @@
         'used_of': ':used of :quota'|trans,
         'used_unlimited': ':used used, no limit'|trans,
         'in_use': ':used in use'|trans,
-        'forwards': 'Forwards to :count address(es)'|trans,
         'created': 'The email account :address was created.'|trans,
         'saved': 'Saved.'|trans,
         'password_changed': 'The password was changed.'|trans,
@@ -348,7 +347,7 @@
                 }
             }
             if (account.forwarders > 0) {
-                meta.textContent += `${meta.textContent ? ' · ' : ''}${fill(texts.forwards, { count: account.forwarders })}`;
+                meta.textContent += `${meta.textContent ? ' · ' : ''}${account.forwards_text}`;
             }
             element.querySelector('[data-email-action="webmail"]').hidden = readOnly || !account.webmail;
             element.querySelectorAll('[data-mailbox-only]').forEach((item) => {

@@ -1485,7 +1485,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $timeSinceLast = $createdAtStr !== null ? round(abs(strtotime($createdAtStr) - strtotime(date('Y-m-d H:i:s'))) / 3600, 0) : 0;
 
         if ($timeSinceLast < $hours) {
-            throw new InformationException(sprintf('You can submit one ticket per %s hours. %s hours left', $hours, $hours - $timeSinceLast));
+            throw new InformationException('You can submit one ticket per :hours hours. :left hours left', [':hours' => $hours, ':left' => $hours - $timeSinceLast]);
         }
 
         return true;

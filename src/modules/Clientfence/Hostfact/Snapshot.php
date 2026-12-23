@@ -314,7 +314,7 @@ final class Snapshot extends Base
         $months = $this->months($period, $count);
         $cycle = $months === 0 ? 'One Time' : (self::CYCLES[$months] ?? null);
         if ($cycle === null) {
-            $this->warn(__trans('HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type ":period".', [':id' => $reference, ':count' => $count, ':period' => $period]));
+            $this->warn(__pluralTrans('HostFact service #:id was skipped because ClientFence does not bill :count period of type ":period".', 'HostFact service #:id was skipped because ClientFence does not bill :count periods of type ":period".', $count, [':id' => $reference, ':count' => $count, ':period' => $period]));
 
             return;
         }

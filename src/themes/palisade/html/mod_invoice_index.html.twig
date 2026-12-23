@@ -47,7 +47,7 @@
                 <section class="card bf-card cf-pay-hero mb-4 {{ late ? 'is-bad' : 'is-warn' }}">
                     <div class="cf-pay-hero-text">
                         <div class="d-flex flex-wrap align-items-center gap-2">
-                            <strong>{{ 'You have :count unpaid invoice(s).'|trans({ ':count': unpaid_invoices.total }) }}</strong>
+                            <strong>{{ 'You have :count unpaid invoice.'|trans_plural('You have :count unpaid invoices.', unpaid_invoices.total) }}</strong>
                             <span class="bf-chip {{ late ? 'bf-chip-bad' : 'bf-chip-warn' }}">{{ late ? 'Overdue'|trans : 'Unpaid'|trans }}</span>
                         </div>
                     </div>

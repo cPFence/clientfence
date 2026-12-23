@@ -1173,11 +1173,22 @@ test('a renewal before the upgrade invoice is paid fails the upgrade for staff, 
     Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
     expect($db->fetchAssociative('SELECT product_id, price FROM client_order WHERE id = 1'))->toBe(['product_id' => 1, 'price' => 5.0])
         ->and($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))
-        ->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade was priced (renewed or its expiry date was changed). Change it by hand and settle the amount with the client.'])
+        ->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade or downgrade was priced (it was renewed or its expiry date was changed). Change it by hand and settle the amount with the client.'])
         ->and($db->fetchAssociative('SELECT client_order_id, action, status FROM ' . ActionFailures::TABLE))->toBe(['client_order_id' => 1, 'action' => 'upgrade', 'status' => 'open'])
         ->and(fn () => Upgrades::retryForOrder($di, 1))->toThrow(InformationException::class, 'renewed')
         ->and($db->fetchOne('SELECT attempts FROM ' . ActionFailures::TABLE))->toBe(2);
 });
+
+test('an upgrade paid while the service is not active fails and tells staff its status', function (string $status, string $label): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $result = Upgrades::request($di, upgradesOrder($di, 1), 2, '1M', UPGRADES_NOW);
+    $db->update('client_order', ['status' => $status], ['id' => 1]);
+    upgradesPay($db, $result['id']);
+
+    Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
+    expect($db->fetchOne('SELECT error FROM ' . Upgrades::TABLE))->toContain('its status is now ' . $label);
+})->with([['suspended', 'Suspended'], ['failed_renew', 'Renewal Failed']]);
 
 test('a hosting upgrade paid at expiry fails for staff without changing the plan', function (): void {
     $db = upgradesDb();
@@ -1189,7 +1200,7 @@ test('a hosting upgrade paid at expiry fails for staff without changing the plan
 
     expect($db->fetchOne('SELECT product_id FROM client_order WHERE id = 5'))->toBe(20)
         ->and($di['db']->planChanges)->toBe([])
-        ->and($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade was priced (it has expired). Change it by hand and settle the amount with the client.'])
+        ->and($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade or downgrade was priced (it has expired). Change it by hand and settle the amount with the client.'])
         ->and($db->fetchAssociative('SELECT client_order_id, action, status FROM ' . ActionFailures::TABLE))->toBe(['client_order_id' => 5, 'action' => 'upgrade', 'status' => 'open']);
 });
 
@@ -1957,7 +1968,7 @@ test('options changed by staff after pricing fail the upgrade for staff', functi
     upgradesPay($db, $result['id']);
     Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
     expect($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toMatchArray(['status' => 'failed'])
-        ->and($db->fetchOne('SELECT error FROM ' . Upgrades::TABLE))->toContain('other options')
+        ->and($db->fetchOne('SELECT error FROM ' . Upgrades::TABLE))->toContain('its options were changed')
         ->and(upgradesOrderOptions($db, 1)['lines'])->toBe(['RAM=5', 'Support=0']);
 });
 
@@ -2247,7 +2258,7 @@ test('a change to another cycle paid on a later day goes to staff (D-05)', funct
     upgradesPay($db, $result['id']);
 
     Upgrades::onPaid($di, $result['id'], '2026-10-21 09:00:00');
-    expect($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade was priced (priced for 16 days left, 11 now). Change it by hand and settle the amount with the client.'])
+    expect($db->fetchAssociative('SELECT status, error FROM ' . Upgrades::TABLE))->toBe(['status' => 'failed', 'error' => 'The service changed after this upgrade or downgrade was priced (days left when priced: 16, now: 11). Change it by hand and settle the amount with the client.'])
         ->and($db->fetchOne('SELECT product_id FROM client_order WHERE id = 1'))->toBe(1);
 });
 
@@ -2259,7 +2270,7 @@ test('a failed downgrade retried on a later day goes to staff, on the same day i
     $di = upgradesContainer($db);
 
     expect(Upgrades::apply($di, $result['id'], '2026-10-21 09:00:00'))->toBeFalse()
-        ->and($db->fetchOne('SELECT error FROM ' . Upgrades::TABLE))->toContain('priced for 25 days left, 20 now')
+        ->and($db->fetchOne('SELECT error FROM ' . Upgrades::TABLE))->toContain('days left when priced: 25, now: 20')
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
         ->and(Upgrades::apply($di, $result['id'], UPGRADES_NOW))->toBeTrue();
 });

@@ -319,7 +319,7 @@ final class Quotes
                 throw new InformationException('Quote not found', [], 404);
             }
             if (!in_array($row['stage'], self::OPEN_STAGES, true)) {
-                throw new InformationException($row['stage'] === 'accepted' ? 'This quote is already accepted.' : 'This quote can no longer be accepted.');
+                throw new InformationException($row['stage'] === 'accepted' ? __trans('This quote is already accepted.') : __trans('This quote can no longer be accepted.'));
             }
             if ($by !== 'staff' && $row['valid_until'] !== null && (string) $row['valid_until'] < date('Y-m-d')) {
                 throw new InformationException('This quote has expired. Please contact us for a new one.');

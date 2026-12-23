@@ -115,11 +115,11 @@
                             {% if left is not null %}
                                 <span class="cf-dom-left{{ tone }}">
                                     {%- if left < 0 -%}
-                                        {{ 'Expired :count day(s) ago'|trans({ ':count': -left }) }}
+                                        {{ 'Expired :count day ago'|trans_plural('Expired :count days ago', -left) }}
                                     {%- elseif left == 0 -%}
                                         {{ 'Expires today'|trans }}
                                     {%- else -%}
-                                        {{ ':count day(s) left'|trans({ ':count': left }) }}
+                                        {{ ':count day left'|trans_plural(':count days left', left) }}
                                     {%- endif -%}
                                 </span>
                                 {% if length > 0 %}

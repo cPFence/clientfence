@@ -56,6 +56,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
     $twig->addExtension(new IntlExtension());
     $twig->addGlobal('csp_nonce', 'test-nonce');
     $twig->addFilter(new TwigFilter('trans', static fn (string $text, array $values = []): string => strtr($text, $values)));
+    $twig->addFilter(new TwigFilter('trans_plural', static fn (string $text): string => $text));
     $twig->addFilter(new TwigFilter('url', static fn (string $path, ?array $query = null): string => '/' . ltrim($path, '/') . ($query ? '?' . http_build_query($query) : '')));
     $twig->addFilter(new TwigFilter('api_url', static fn (string $path, ?array $query = null, string $role = 'client'): string => "/api/{$role}/{$path}"));
     $twig->addFilter(new TwigFilter('markdown_to_html', static fn (string $text): string => $text));

@@ -137,7 +137,7 @@ final class ChatAlerts
         if ($secret === '') {
             // A saved secret belongs to its type: a Slack URL is no Telegram token.
             if ($old === null || $old['type'] !== $type) {
-                throw new InformationException($telegram ? 'Enter the bot token.' : 'Enter the webhook URL.');
+                throw new InformationException($telegram ? __trans('Enter the bot token.') : __trans('Enter the webhook URL.'));
             }
             $stored = $old['secret'];
         } else {

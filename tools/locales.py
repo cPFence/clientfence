@@ -14,7 +14,7 @@
 LANG may be "all": every locale with a ClientFence catalogue.
 
 Files:
-- src/themes/palisade/locale/clientfence.pot  the template: every text in `'…'|trans`,
+- src/themes/palisade/locale/clientfence.pot  the template: every text in `'…'|trans`, `'…'|trans_plural('…')`,
   `__trans('…')`, `__pluralTrans('…', '…')` and the message of a translating exception
   (`new InformationException('…')` and the like) and the required-parameter messages, made by `extract`; commit it.
 - translations/LANG/fossbilling.po  FOSSBilling's own catalogue as released with 0.8.8.
@@ -159,10 +159,11 @@ def unescape(body, quote, php):
 
 LITERAL = r"""(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")"""
 TWIG = re.compile(LITERAL + r'\s*\|\s*trans(?:_html)?\b', re.S)
+TWIG_PLURAL = re.compile(LITERAL + r'\s*\|\s*trans_plural\(\s*' + LITERAL, re.S)
 PHP_SINGLE = re.compile(r'\b__trans\(\s*' + LITERAL, re.S)
 # System Health check texts, translated when read (Health::localize()).
 PHP_HEALTH = re.compile(r'\b(?:self|Health)::msg\(\s*' + LITERAL, re.S)
-PHP_PLURAL = re.compile(r'\b__pluralTrans\(\s*' + LITERAL + r'\s*,\s*' + LITERAL, re.S)
+PHP_PLURAL = re.compile(r'\b(?:__pluralTrans|self::msgs)\(\s*' + LITERAL + r'\s*,\s*' + LITERAL, re.S)
 # Exceptions whose constructor translates the message (ClientFence\Exception and its subclasses).
 PHP_THROW = re.compile(r'\bnew\s+(\\?[A-Za-z_][A-Za-z0-9_\\]*)\(\s*' + LITERAL, re.S)
 # Required-parameter messages, thrown as InformationException (translated) when a field is empty:
@@ -214,6 +215,7 @@ def extract(destination=TEMPLATE):
             hits = []
             if name.endswith('.twig'):
                 hits += [(literal(m, 1, False), None) for m in TWIG.finditer(text)]
+                hits += [(literal(m, 1, False), literal(m, 3, False)) for m in TWIG_PLURAL.finditer(text)]
             if php:
                 hits += [(literal(m, 1, True), None) for m in PHP_SINGLE.finditer(text)]
                 hits += [(literal(m, 1, True), literal(m, 3, True)) for m in PHP_PLURAL.finditer(text)]

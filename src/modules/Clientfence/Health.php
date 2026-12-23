@@ -243,6 +243,12 @@ final class Health
         return $text;
     }
 
+    /** As msg(), for a text with a plural form for :count: both forms in one string, a NUL between; localize() picks one. */
+    public static function msgs(string $one, string $many): string
+    {
+        return $one . "\0" . $many;
+    }
+
     /**
      * A saved check in the reader's language: the cron runs in the default one, staff read in their own.
      * A list value is translated item by item; :ago is seconds.
@@ -258,7 +264,9 @@ final class Health
             };
         }
 
-        return ['title' => __trans((string) ($check['title'] ?? ''), $params), 'detail' => __trans((string) ($check['detail'] ?? ''), $params)] + $check;
+        $detail = explode("\0", (string) ($check['detail'] ?? ''));
+
+        return ['title' => __trans((string) ($check['title'] ?? ''), $params), 'detail' => isset($detail[1]) ? __pluralTrans($detail[0], $detail[1], (int) $params[':count'], $params) : __trans($detail[0], $params)] + $check;
     }
 
     /**
@@ -405,7 +413,10 @@ final class Health
         $blocked = CspReports::recent();
         yield self::check('security', 'sec_csp', self::msg('Script policy'), $blocked === [] ? 'ok' : 'warn', $blocked === []
             ? self::msg('Enforced. No script was blocked in the last 7 days.')
-            : self::msg(":count kind(s) of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."),
+            : self::msgs(
+                ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts.",
+                ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+            ),
             params: [':count' => count($blocked), ':list' => implode('; ', array_map(static fn (array $e): string => $e['blocked'] . ' (' . ($e['page'] !== '' ? $e['page'] : '/') . ($e['source'] !== '' ? ', ' . $e['source'] . ':' . $e['line'] : '') . ')', array_slice($blocked, 0, 3)))]);
         $served = [];
         $answered = 0;
@@ -467,7 +478,10 @@ final class Health
             $pending = Migrations::pending($di['pdo']) + array_sum(array_map(static fn (string $module): int => ModuleMigrations::pending($di, $module), \ClientFence\Module::CORE_MODULES));
             yield self::check('integrity', 'int_migrations', self::msg('Database updates'), $pending === 0 ? 'ok' : 'bad', $pending === 0
                 ? self::msg('ClientFence database at update :level.')
-                : self::msg(':count ClientFence database update(s) pending: open Finalize update in the admin, or run php console.php system:run-patcher.'), params: [':level' => Migrations::latest(), ':count' => $pending]);
+                : self::msgs(
+                    ':count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher.',
+                    ':count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher.'
+                ), params: [':level' => Migrations::latest(), ':count' => $pending]);
         } catch (\Throwable) {
             yield self::check('integrity', 'int_migrations', self::msg('Database updates'), 'warn', self::msg('Could not read the ClientFence database update level.'));
         }
@@ -476,7 +490,10 @@ final class Health
         $unreadable = self::unreadableSettings($di);
         yield self::check('integrity', 'int_salt', self::msg('Encryption key'), $unreadable === [] ? 'ok' : 'bad', $unreadable === []
             ? self::msg('Module settings can be read with info.salt in config.php.')
-            : self::msg(':count module setting(s) were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings.'),
+            : self::msgs(
+                ':count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings.',
+                ':count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings.'
+            ),
             params: [':count' => count($unreadable), ':list' => implode(', ', array_slice($unreadable, 0, 3)) . (count($unreadable) > 3 ? ', …' : '')]);
 
         $manifest = self::manifest();
@@ -487,8 +504,8 @@ final class Health
         }
         $patches = $manifest['patches'] ?? [];
         $undone = self::undonePatches($patches, PATH_ROOT);
-        yield self::check('integrity', 'int_patches', self::msg('Core patches'), $undone === [] ? 'ok' : 'bad', $undone === [] ? self::msg(':count core patches applied.') : self::msg(':undone file(s) without their core patch: :list. Install the ClientFence release again.'),
-            params: [':count' => count($patches), ':undone' => count($undone), ':list' => implode(', ', array_slice($undone, 0, 3)) . (count($undone) > 3 ? ', …' : '')]);
+        yield self::check('integrity', 'int_patches', self::msg('Core patches'), $undone === [] ? 'ok' : 'bad', $undone === [] ? self::msg(':count core patches applied.') : self::msgs(':count file without its core patch: :list. Install the ClientFence release again.', ':count files without their core patch: :list. Install the ClientFence release again.'),
+            params: [':count' => count($undone === [] ? $patches : $undone), ':list' => implode(', ', array_slice($undone, 0, 3)) . (count($undone) > 3 ? ', …' : '')]);
 
         // Every file of the release, as System → Update compares them (Customized.php): a hand edit shows until the next
         // release replaces it. Without that list (built from source, or the file is gone) only the pack files are checked, as a warning.
@@ -507,9 +524,9 @@ final class Health
             $files = count($manifest['files'] ?? []);
         }
         yield self::check('integrity', 'int_files', self::msg('Release files unchanged'), $changed !== [] ? 'bad' : ($listed ? 'ok' : 'warn'), $changed !== []
-            ? self::msg(':changed file(s) changed or missing: :list. Install the ClientFence release again.')
+            ? self::msgs(':count file changed or missing: :list. Install the ClientFence release again.', ':count files changed or missing: :list. Install the ClientFence release again.')
             : ($listed ? self::msg(':count files as installed.') : self::msg('The release file list (library/ClientFence/release-files.json) is missing, so only :count pack files were checked. Install the ClientFence release again.')),
-            params: [':count' => $files, ':changed' => count($changed), ':list' => implode(', ', array_slice($changed, 0, 3)) . (count($changed) > 3 ? ', …' : '')]);
+            params: [':count' => $changed === [] ? $files : count($changed), ':list' => implode(', ', array_slice($changed, 0, 3)) . (count($changed) > 3 ? ', …' : '')]);
     }
 
     /**

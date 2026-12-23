@@ -471,6 +471,13 @@ class ClientFenceExtension
         return __trans($text, $values);
     }
 
+    /** ClientFence: the text in the page language's plural form for $number, which fills :count. */
+    #[AsTwigFilter('trans_plural')]
+    public function transPlural(string $text, string $plural, mixed $number, array $values = []): string
+    {
+        return __pluralTrans($text, $plural, (int) $number, [':count' => (int) $number] + $values);
+    }
+
     /**
      * ClientFence: a sentence with a link or bold part stays one text to translate. The translation
      * and the $values are escaped; $html holds the template's own markup (it escapes what it inserts).

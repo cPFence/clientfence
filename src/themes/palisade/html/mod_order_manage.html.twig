@@ -127,7 +127,7 @@
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>
                 <span>{{ 'Next renewal'|trans }}</span>
                 <strong>{{ expires_at ? expires_at|format_date : '-' }}</strong>
-                <span class="cf-svc-sub">{{ expires_at ? 'in :days day(s)'|trans({ ':days': expires_at|daysleft }) : 'Does not renew'|trans }}</span>
+                <span class="cf-svc-sub">{{ expires_at ? 'in :count day'|trans_plural('in :count days', expires_at|daysleft) : 'Does not renew'|trans }}</span>
             </div>
             {% endif %}
             {% if has_head %}

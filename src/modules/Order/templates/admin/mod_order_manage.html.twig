@@ -143,7 +143,7 @@
                                             <span class="badge bg-red-lt">{{ 'Expired'|trans }} · {{ order.expires_at|timeago }} {{ 'ago'|trans }}</span>
                                         {% else %}
                                             {% set days = order.expires_at|daysleft %}
-                                            <span class="badge {{ days <= 14 ? 'bg-yellow-lt' : 'bg-green-lt' }}">{{ 'Renewal Date'|trans }} · {{ days }} {{ 'day(s)'|trans }}</span>
+                                            <span class="badge {{ days <= 14 ? 'bg-yellow-lt' : 'bg-green-lt' }}">{{ 'Renewal Date'|trans }} · {{ ':count day'|trans_plural(':count days', days) }}</span>
                                         {% endif %}
                                     {% endif %}
                                     {% if order.auto_suspend_off|default(false) %}
@@ -180,7 +180,7 @@
                                 <div><dt>{{ 'Order Date'|trans }}</dt><dd>{{ order.created_at|format_date }}</dd></div>
                                 <div><dt>{{ 'Activation Date'|trans }}</dt><dd>{% if order.activated_at %}{{ order.activated_at|format_date }} <span class="text-secondary">({{ order.activated_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
                                 {% if order.service_type != 'domain' %}
-                                <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }} <span class="text-secondary">({{ order.expires_at|daysleft }} {{ 'day(s)'|trans }})</span>{% else %}-{% endif %}</dd></div>
+                                <div><dt>{{ 'Renewal Date'|trans }}</dt><dd>{% if order.expires_at %}{{ order.expires_at|format_date }} <span class="text-secondary">({{ ':count day'|trans_plural(':count days', order.expires_at|daysleft) }})</span>{% else %}-{% endif %}</dd></div>
                                 {% endif %}
                                 <div><dt>{{ 'Invoice Option'|trans }}</dt><dd>{{ admin.order_get_invoice_options[order.invoice_option]|default('-') }}</dd></div>
                                 {% if order.discount and order.discount > 0 %}

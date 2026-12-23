@@ -594,13 +594,13 @@ final class Upgrades
                 $opt = self::upgradeOptions($db, $id);
                 $changed = self::changedSince($row, $up);
                 if ($changed === null && $opt !== null && !self::sameChoice(self::optionsOf($row['config'])['choice'], $opt['from'])) {
-                    $changed = 'other options';
+                    $changed = __trans('its options were changed');
                 }
                 // Only the options change: same product and cycle.
                 $optionsOnly = $opt !== null && (int) $up['to_product_id'] === (int) $up['from_product_id'] && (string) $up['to_period'] === (string) $up['from_period'];
                 $now ??= date('Y-m-d H:i:s');
                 if ($changed === null && (string) $row['expires_at'] !== '' && strtotime((string) $row['expires_at']) <= strtotime($now)) {
-                    $changed = 'it has expired';
+                    $changed = __trans('it has expired');
                 }
                 // ClientFence (QA r10 D-05, D-07): priced for the days left on the day it was asked; on a later day
                 // (an invoice paid late, a failed change retried) it must not ask less or credit more than is due now.
@@ -608,7 +608,7 @@ final class Upgrades
                     $changed = self::repriced($up, $now);
                 }
                 if ($changed !== null) {
-                    throw new InformationException('The service changed after this ' . $up['kind'] . ' was priced (' . $changed . '). Change it by hand and settle the amount with the client.');
+                    throw new InformationException('The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client.', [':reason' => $changed]);
                 }
                 $order = $di['db']->load('ClientOrder', $orderId);
                 $to = self::catalog($di, (int) $up['to_product_id'], false);
@@ -775,7 +775,7 @@ final class Upgrades
         if (!self::apply($di, (int) $id)) {
             $error = (string) self::db($di)->fetchOne('SELECT error FROM ' . self::TABLE . ' WHERE id = ?', [(int) $id]);
 
-            throw new InformationException($error !== '' ? $error : 'The upgrade failed again.');
+            throw new InformationException($error !== '' ? $error : __trans('The upgrade failed again.'));
         }
     }
 
@@ -1502,17 +1502,17 @@ final class Upgrades
     private static function changedSince(array $order, array $up): ?string
     {
         if ($order['status'] !== \Model_ClientOrder::STATUS_ACTIVE) {
-            return 'it is ' . str_replace('_', ' ', (string) $order['status']);
+            return __trans('its status is now :status', [':status' => __trans(ucwords(str_replace(['failed_renew', '_'], ['Renewal Failed', ' '], (string) $order['status'])))]);
         }
         if ((int) $order['product_id'] !== (int) $up['from_product_id']) {
-            return 'another product';
+            return __trans('it has another product now');
         }
         if ((string) $order['period'] !== (string) $up['from_period']) {
-            return 'another billing cycle';
+            return __trans('it has another billing cycle now');
         }
         // CF-585: a change from a free service (no period) had no due date to compare.
         if ((string) $up['from_period'] !== '' && substr((string) $order['expires_at'], 0, 10) !== substr((string) $up['from_expires_at'], 0, 10)) {
-            return 'renewed or its expiry date was changed';
+            return __trans('it was renewed or its expiry date was changed');
         }
 
         return null;
@@ -1533,7 +1533,7 @@ final class Upgrades
         $credit = round((float) $up['credit'] * $left / $then, 2);
         $charge = (string) $up['to_period'] === (string) $up['from_period'] ? round((float) $up['charge'] * $left / $then, 2) : (float) $up['charge'];
 
-        return round($charge - $credit, 2) > round((float) $up['amount'], 2) + 0.01 ? sprintf('priced for %d days left, %d now', $then, $left) : null;
+        return round($charge - $credit, 2) > round((float) $up['amount'], 2) + 0.01 ? __trans('days left when priced: :priced, now: :now', [':priced' => $then, ':now' => $left]) : null;
     }
 
     /**
@@ -1620,7 +1620,7 @@ final class Upgrades
             [$invoiceId, \Model_InvoiceItem::TYPE_ORDER, (string) (int) $order->id]
         );
         if ($other > 0) {
-            throw new InformationException(sprintf('Unpaid invoice #%d bills this service at its old price together with other items. Cancel or edit it, then retry.', $invoiceId));
+            throw new InformationException('Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry.', [':id' => $invoiceId]);
         }
         $db->update('invoice', ['status' => \Model_Invoice::STATUS_CANCELED, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $invoiceId]);
         $order->unpaid_invoice_id = null;

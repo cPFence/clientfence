@@ -524,7 +524,7 @@ class Service
                 $emailSettingsUrl = $this->di['url']->adminLink('extension/settings/email');
                 $messages[] = $this->createAdminAlert(
                     'warning',
-                    __trans(':count email template(s) have syntax errors and cannot send emails. Please review and fix them.', [':count' => $brokenTemplates]),
+                    __pluralTrans(':count email template has syntax errors and cannot send emails. Please review and fix it.', ':count email templates have syntax errors and cannot send emails. Please review and fix them.', $brokenTemplates, [':count' => $brokenTemplates]),
                     __trans('Broken Email Templates'),
                     [[
                         'link' => $emailSettingsUrl,
@@ -542,7 +542,7 @@ class Service
         if ($failedActions > 0) {
             $messages[] = $this->createAdminAlert(
                 'danger',
-                __trans(':count order action(s) failed: a hosting panel, registrar or other service refused or could not finish them.', [':count' => $failedActions]),
+                __pluralTrans(':count order action failed: a hosting panel, registrar or other service refused or could not finish it.', ':count order actions failed: a hosting panel, registrar or other service refused or could not finish them.', $failedActions, [':count' => $failedActions]),
                 __trans('Failed Order Actions'),
                 [[
                     'link' => $this->di['url']->adminLink('order/failed-actions'),
@@ -693,10 +693,10 @@ class Service
             // template runs; checkSecurity() runs that check now, without the variables a render would need.
             $twig->createTemplate($tpl, '__validation__')->unwrap($twig)->checkSecurity();
         } catch (\Twig\Sandbox\SecurityError $e) {
-            throw new \ClientFence\InformationException('Email template contains disallowed Twig syntax: ' . SandboxedStringRenderer::message($e, $withLine));
+            throw new \ClientFence\InformationException('Email template contains disallowed Twig syntax: :error', [':error' => SandboxedStringRenderer::message($e, $withLine)]);
         } catch (\Twig\Error\Error $e) {
             // ClientFence core patch: every Twig error, not only a syntax one ({% use %} fails to load), without the internal name.
-            throw new \ClientFence\InformationException('Email template syntax error: ' . SandboxedStringRenderer::message($e, $withLine));
+            throw new \ClientFence\InformationException('Email template syntax error: :error', [':error' => SandboxedStringRenderer::message($e, $withLine)]);
         }
     }
 

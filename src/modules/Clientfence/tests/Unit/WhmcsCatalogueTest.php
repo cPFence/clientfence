@@ -1150,7 +1150,7 @@ test('invoices keep their ids, numbers and lines; unpaid ones renew their orders
         'invoice_number_padding' => '4', 'invoice_series' => '', 'invoice_series_paid' => '', 'invoice_starting_number' => '106',
     ])
         ->and($warnings)->toContain('New invoices continue WHMCS\'s numbering at 105')
-        ->toContain('2 unpaid invoice(s) had no WHMCS number yet')
+        ->toContain('2 unpaid invoices had no WHMCS number yet')
         ->toContain('Invoice #16 was partly paid in WHMCS (20.00 USD): the rest is due.')
         ->toContain('Invoice #13 was not imported: its client was not imported.')
         ->toContain('Payment gateway "banktransfer": this install has no such gateway');

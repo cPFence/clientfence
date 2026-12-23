@@ -327,6 +327,14 @@ test('trans_html escapes the text and the values but keeps the template\'s own m
         ->toBe('Hi &amp; welcome &lt;b&gt;Eve&lt;/b&gt;: <a href="https://x.test/?a=1&amp;b=2">open</a> <strong>A&lt;B</strong>');
 });
 
+test('trans_plural takes the form the count needs and fills the count and the other values', function (int|string $count, string $text): void {
+    $twig = new Environment(new ArrayLoader(['t' => "{{ ':count item for :name'|trans_plural(':count items for :name', count, {':name': name}) }}"]));
+    $twig->addExtension(new Twig\Extension\AttributeExtension(ClientFenceExtension::class));
+    $twig->addRuntimeLoader(new Twig\RuntimeLoader\FactoryRuntimeLoader([ClientFenceExtension::class => fn () => makeClientFenceTwigExtension()]));
+
+    expect($twig->render('t', ['count' => $count, 'name' => 'Ann']))->toBe($text);
+})->with([[1, '1 item for Ann'], [2, '2 items for Ann'], ['1', '1 item for Ann']]);
+
 test('poweredByShown shows the line unless a listener returns false, asking once per request', function (?bool $answer, bool $shown): void {
     $di = new Container();
     $di['request_cache'] = new ArrayObject();

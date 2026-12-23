@@ -576,7 +576,7 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
 
         $echoedInvoice = trim((string) ($ipn['invoice'] ?? ''));
         if ($echoedInvoice !== '' && (int) $echoedInvoice !== (int) $invoice->id) {
-            throw new Payment_Exception('PayPal invoice reference does not match invoice ' . $invoice->id);
+            throw new Payment_Exception('PayPal invoice reference does not match invoice :id', [':id' => $invoice->id]);
         }
     }
 
@@ -605,7 +605,7 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
             throw new Payment_Exception('PayPal payment is missing currency details');
         }
         if (strcasecmp($received, $expected) !== 0) {
-            throw new Payment_Exception(sprintf('PayPal payment currency %s does not match invoice currency %s', $received, $expected));
+            throw new Payment_Exception('PayPal payment currency :received does not match invoice currency :expected', [':received' => $received, ':expected' => $expected]);
         }
     }
 

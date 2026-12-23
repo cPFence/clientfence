@@ -48,7 +48,7 @@
                 <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>
                 <span>{{ 'Next renewal'|trans }}</span>
                 <strong>{{ account.expires_at|format_date }}</strong>
-                <span class="cf-svc-sub">{{ 'in :days day(s)'|trans({ ':days': account.expires_at|daysleft }) }}</span>
+                <span class="cf-svc-sub">{{ 'in :count day'|trans_plural('in :count days', account.expires_at|daysleft) }}</span>
             </div>
         {% endif %}
         <div class="clientfence-hosting-actions">

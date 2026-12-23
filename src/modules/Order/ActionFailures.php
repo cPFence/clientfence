@@ -290,7 +290,7 @@ final class ActionFailures
         }
         $statuses = self::retryStatuses((string) $entry['action']);
         if ($statuses !== null && !in_array($order->status, $statuses, true)) {
-            throw new InformationException('The order is :status now, so this action no longer fits. Dismiss it, or act from the order page.', [':status' => str_replace('_', ' ', (string) $order->status)]);
+            throw new InformationException('The order is :status now, so this action no longer fits. Dismiss it, or act from the order page.', [':status' => __trans(ucwords(str_replace(['failed_renew', '_'], ['Renewal Failed', ' '], (string) $order->status)))]);
         }
         $service = $di['mod_service']('order');
         // ClientFence core patch: a waiting paid renewal line is what is retried (Order\Service::applyPaidRenewal).
@@ -394,7 +394,7 @@ final class ActionFailures
 
     private static function clip(string $message): string
     {
-        $message = trim($message) === '' ? 'No error message was given.' : trim($message);
+        $message = trim($message) === '' ? __trans('No error message was given.') : trim($message);
 
         return mb_strlen($message) > self::MAX_MESSAGE ? mb_substr($message, 0, self::MAX_MESSAGE - 1) . '…' : $message;
     }

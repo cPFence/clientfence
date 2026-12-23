@@ -127,7 +127,7 @@
                 {# The cart and its item count (cart/count makes no cart for visitors who have none). #}
                 {% if guest.clientfence_store_open %}
                     {% set cart_count = guest.cart_count %}
-                    <a class="topbar-bell-btn topbar-cart" href="{{ 'cart'|url }}" title="{{ 'Cart'|trans }}" aria-label="{{ cart_count ? ':count item(s) in your cart'|trans({ ':count': cart_count }) : 'Cart'|trans }}">
+                    <a class="topbar-bell-btn topbar-cart" href="{{ 'cart'|url }}" title="{{ 'Cart'|trans }}" aria-label="{{ cart_count ? ':count item in your cart'|trans_plural(':count items in your cart', cart_count) : 'Cart'|trans }}">
                         <svg class="icon" aria-hidden="true"><use href="#shopping-cart"/></svg>
                         {% if cart_count %}<span class="topbar-bell-count">{{ cart_count }}</span>{% endif %}
                     </a>
