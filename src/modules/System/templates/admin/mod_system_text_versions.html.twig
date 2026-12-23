@@ -44,7 +44,7 @@
         <div id="{{ cf_box }}-pane-{{ locale }}" role="tabpanel" aria-labelledby="{{ cf_box }}-tab-{{ locale }}" data-cf-version-pane="{{ locale }}" hidden>
             {% for f in fields %}
                 {% set key = f.key ~ '_' ~ locale|lower %}
-                {% set attributes %}id="{{ cf_box }}-{{ key }}" name="{{ name_format|default('%s')|format(key) }}" aria-label="{{ f.label }}" lang="{{ locale[:2] }}" dir="{{ rtl ? 'rtl' : 'ltr' }}" data-cf-default="{{ name_format|default('%s')|format(f.key) }}"{% if f.maxlength is defined %} maxlength="{{ f.maxlength }}"{% endif %}{% endset %}
+                {% set attributes %}id="{{ cf_box }}-{{ key }}" name="{{ name_format|default('%s')|format(key) }}" aria-label="{{ f.label }}" lang="{{ locale|split('_')|first }}" dir="{{ rtl ? 'rtl' : 'ltr' }}" data-cf-default="{{ name_format|default('%s')|format(f.key) }}"{% if f.maxlength is defined %} maxlength="{{ f.maxlength }}"{% endif %}{% endset %}
                 {% if f.textarea|default(false) %}
                     <textarea class="form-control{% if not loop.last %} mb-2{% endif %}" rows="{{ f.rows|default(4) }}" {{ attributes }}{% if f.editor|default(false) %} data-cf-editor{% else %} placeholder="{{ values[f.key]|default('') }}"{% endif %}>{{ values[key]|default('') }}</textarea>
                 {% else %}

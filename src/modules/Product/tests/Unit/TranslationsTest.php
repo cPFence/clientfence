@@ -45,7 +45,7 @@ test('a client\'s texts are in their language when it is turned on, else in the 
     expect(Translations::locale($lang))->toBe($expected ?? (string) ClientFence\Config::getProperty('i18n.locale', 'en_US'));
 })->with([
     'turned on' => ['fr_FR', 'fr_FR'],
-    'not installed' => ['ja_JP', null],
+    'not installed' => ['is_IS', null],
     'none' => [null, null],
 ]);
 

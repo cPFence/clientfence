@@ -1331,7 +1331,7 @@ test('sendTemplate renders in the recipient\'s language if it is turned on, else
         ->and(array_values(array_unique($timezones)))->toBe([(string) ClientFence\Config::getProperty('i18n.timezone', 'UTC')]);
 })->with([
     'client with a turned-on language' => [['to_client' => 1], 'fr_FR', 'fr_FR'],
-    'client with a language that is not installed' => [['to_client' => 1], 'ja_JP', null],
+    'client with a language that is not installed' => [['to_client' => 1], 'is_IS', null],
     'client without a language' => [['to_client' => 1], null, null],
     'authorized user (to_lang)' => [['to' => 'user@example.com', 'to_lang' => 'fr_FR'], null, 'fr_FR'],
     'plain address' => [['to' => 'someone@example.com'], null, null],

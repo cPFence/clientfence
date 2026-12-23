@@ -271,8 +271,8 @@ test('a rule\'s reply goes out in the client\'s language when it has a version, 
     $di = ticketEscalationContainer($db, $mails, $calls);
     $db->insert('client', ['id' => 6, 'first_name' => 'Jonas', 'last_name' => 'Weber', 'email' => 'jonas@example.com', 'lang' => 'de_DE']);
     $db->insert('client', ['id' => 7, 'first_name' => 'Jean', 'last_name' => 'Roux', 'email' => 'jean@example.com', 'lang' => 'fr_FR']);
-    $id = TicketEscalation::save($di, ticketEscalationRule(['reply' => 'Hello [FIRSTNAME]', 'reply_de_de' => " Hallo [FIRSTNAME]\r\n", 'reply_fr_fr' => '', 'reply_ja_jp' => 'Off']));
-    expect(TicketEscalation::get($di, $id))->toMatchArray(['reply_de_de' => 'Hallo [FIRSTNAME]'])->not->toHaveKeys(['reply_fr_fr', 'reply_ja_jp']);
+    $id = TicketEscalation::save($di, ticketEscalationRule(['reply' => 'Hello [FIRSTNAME]', 'reply_de_de' => " Hallo [FIRSTNAME]\r\n", 'reply_fr_fr' => '', 'reply_is_is' => 'Off']));
+    expect(TicketEscalation::get($di, $id))->toMatchArray(['reply_de_de' => 'Hallo [FIRSTNAME]'])->not->toHaveKeys(['reply_fr_fr', 'reply_is_is']);
     // A version the form did not send (a language turned off since) is kept.
     $db->update(TicketEscalation::RULES, ['translations' => json_encode(['reply_de_de' => 'Hallo [FIRSTNAME]', 'reply_fr_fr' => 'Bonjour [FIRSTNAME]'])], ['id' => $id]);
     TicketEscalation::save($di, ticketEscalationRule(['id' => $id, 'reply' => 'Hello [FIRSTNAME]', 'reply_de_de' => 'Guten Tag [FIRSTNAME]']));

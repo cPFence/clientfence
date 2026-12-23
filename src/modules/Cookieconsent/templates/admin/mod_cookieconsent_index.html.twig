@@ -60,11 +60,11 @@
                                     <label class="form-label mb-0" for="cookie-message-{{ lang }}">{{ 'Message'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
                                     <button class="btn btn-sm btn-outline-danger" type="button" data-cf-remove-lang>{{ 'Remove'|trans }}</button>
                                 </div>
-                                <textarea class="form-control mb-3" rows="4" maxlength="1000" name="translations[{{ lang }}][message]" id="cookie-message-{{ lang }}" placeholder="{{ notice.builtin[lang].message }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="message">{{ own.message ?? '' }}</textarea>
+                                <textarea class="form-control mb-3" rows="4" maxlength="1000" name="translations[{{ lang }}][message]" id="cookie-message-{{ lang }}" placeholder="{{ notice.builtin[lang].message }}" lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="message">{{ own.message ?? '' }}</textarea>
                                 <label class="form-label" for="cookie-button-{{ lang }}">{{ 'Accept button text'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
-                                <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][button]" id="cookie-button-{{ lang }}" value="{{ own.button ?? '' }}" placeholder="{{ notice.builtin[lang].button }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="button">
+                                <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][button]" id="cookie-button-{{ lang }}" value="{{ own.button ?? '' }}" placeholder="{{ notice.builtin[lang].button }}" lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="button">
                                 <label class="form-label" for="cookie-reject-{{ lang }}">{{ 'Reject button text'|trans }} <span class="badge bg-blue-lt ms-1">{{ title }}</span></label>
-                                <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][reject]" id="cookie-reject-{{ lang }}" value="{{ own.reject ?? '' }}" placeholder="{{ notice.builtin[lang].reject }}" lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="reject">
+                                <input class="form-control mb-3" type="text" maxlength="40" name="translations[{{ lang }}][reject]" id="cookie-reject-{{ lang }}" value="{{ own.reject ?? '' }}" placeholder="{{ notice.builtin[lang].reject }}" lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %} data-cf-field="reject">
                             </div>
                         {% endfor %}
                         {# A turned-off language keeps its texts. #}

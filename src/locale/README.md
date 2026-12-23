@@ -11,7 +11,8 @@ is built from two catalogues:
 
 Hebrew (`he_IL`), Hindi (`hi_IN`), Swedish (`sv_SE`), Danish (`da_DK`), Norwegian Bokmål (`nb_NO`), Estonian (`et_EE`),
 Slovak (`sk_SK`), Slovenian (`sl_SI`), Croatian (`hr_HR`), Bosnian (`bs_BA`), Serbian in Cyrillic (`sr_Cyrl_RS`), Georgian
-(`ka_GE`), Azerbaijani (`az_AZ`), Korean (`ko_KR`), Chinese (Hong Kong, `zh_HK`), Bengali (`bn_BD`) and Kannada (`kn_IN`)
+(`ka_GE`), Azerbaijani (`az_AZ`), Korean (`ko_KR`), Chinese (Hong Kong, `zh_HK`), Bengali (`bn_BD`), Kannada (`kn_IN`),
+Urdu (`ur_PK`), Japanese (`ja_JP`), Malay (`ms_MY`), Filipino (`fil_PH`) and Albanian (`sq_AL`)
 have a complete standalone ClientFence catalogue, without an upstream catalogue.
 The language menu lists installed locales, including regional English, Portuguese and Chinese variants.
 

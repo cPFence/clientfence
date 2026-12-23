@@ -121,16 +121,16 @@
                         <label class="form-label mb-0" for="cf-title-{{ kind }}{{ item.id }}-{{ lang }}">{{ title_label|default('Title'|trans) }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
                         <button class="btn btn-sm btn-outline-danger" type="button" data-cf-remove-lang>{{ 'Remove'|trans }}</button>
                     </div>
-                    <input class="form-control" type="text" name="translations[{{ lang }}][title]" id="cf-title-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own.title ?? '' }}" placeholder="{{ item.title }}" data-cf-field lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>
+                    <input class="form-control" type="text" name="translations[{{ lang }}][title]" id="cf-title-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own.title ?? '' }}" placeholder="{{ item.title }}" data-cf-field lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %}>
                     <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
                 {% elseif part == 'description' %}
                     <label class="form-label" for="cf-description-{{ kind }}{{ item.id }}-{{ lang }}">{{ 'Description'|trans }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
-                    <textarea class="form-control" name="translations[{{ lang }}][description]" id="cf-description-{{ kind }}{{ item.id }}-{{ lang }}" rows="5" placeholder="{{ item.description }}" data-cf-field{% if kind in ['product', 'category'] %} data-cf-editor{% endif %} lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>{{ own.description ?? '' }}</textarea>
+                    <textarea class="form-control" name="translations[{{ lang }}][description]" id="cf-description-{{ kind }}{{ item.id }}-{{ lang }}" rows="5" placeholder="{{ item.description }}" data-cf-field{% if kind in ['product', 'category'] %} data-cf-editor{% endif %} lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %}>{{ own.description ?? '' }}</textarea>
                     <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
                 {% elseif part in ['headline', 'tagline'] %}
                     {# ClientFence: a category's store headline and tagline. #}
                     <label class="form-label" for="cf-{{ part }}-{{ kind }}{{ item.id }}-{{ lang }}">{{ part == 'headline' ? 'Headline'|trans : 'Tagline'|trans }} <span class="badge bg-blue-lt ms-1">{{ language_names[lang] ?? lang }}</span></label>
-                    <input class="form-control" type="text" name="translations[{{ lang }}][{{ part }}]" id="cf-{{ part }}-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own[part] ?? '' }}" placeholder="{{ item[part] }}" maxlength="255" data-cf-field lang="{{ lang[:2] }}"{% if rtl %} dir="rtl"{% endif %}>
+                    <input class="form-control" type="text" name="translations[{{ lang }}][{{ part }}]" id="cf-{{ part }}-{{ kind }}{{ item.id }}-{{ lang }}" value="{{ own[part] ?? '' }}" placeholder="{{ item[part] }}" maxlength="255" data-cf-field lang="{{ lang|split('_')|first }}"{% if rtl %} dir="rtl"{% endif %}>
                     <div class="form-hint">{{ 'Leave blank to use the default'|trans }}</div>
                 {% elseif part == 'features' %}
                     {# ClientFence: a category's store features; all blank shows the default list. #}
@@ -165,7 +165,7 @@
 
 {% macro feature_row(name, value, placeholder, lang) %}
     <div class="input-group mb-2" data-cf-feature>
-        <input class="form-control" type="text" name="{{ name }}[]" value="{{ value }}" maxlength="255" aria-label="{{ 'Feature'|trans }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if lang %} data-cf-field lang="{{ lang[:2] }}"{% if lang is rtl %} dir="rtl"{% endif %}{% endif %}>
+        <input class="form-control" type="text" name="{{ name }}[]" value="{{ value }}" maxlength="255" aria-label="{{ 'Feature'|trans }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if lang %} data-cf-field lang="{{ lang|split('_')|first }}"{% if lang is rtl %} dir="rtl"{% endif %}{% endif %}>
         <button class="btn btn-icon" type="button" data-cf-feature-move="up" title="{{ 'Move up'|trans }}" aria-label="{{ 'Move up'|trans }}"><svg class="icon"><use href="#bf-chevron-up" /></svg></button>
         <button class="btn btn-icon" type="button" data-cf-feature-move="down" title="{{ 'Move down'|trans }}" aria-label="{{ 'Move down'|trans }}"><svg class="icon"><use href="#chevron-down" /></svg></button>
         <button class="btn btn-icon" type="button" data-cf-feature-remove title="{{ 'Remove'|trans }}" aria-label="{{ 'Remove'|trans }}"><svg class="icon"><use href="#trash" /></svg></button>

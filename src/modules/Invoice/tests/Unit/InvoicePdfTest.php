@@ -96,6 +96,8 @@ test('PDF documents use a font that has the letters of their language', function
     'Bengali (not in DejaVu Sans)' => ['bn_BD', 'freesans'],
     'Thai' => ['th_TH', 'freeserif'],
     'Korean' => ['ko_KR', 'cid0kr'],
+    'Japanese' => ['ja_JP', 'cid0jp'],
+    'Urdu (its heh and yeh are not in DejaVu Sans)' => ['ur_PK', 'freeserif'],
     'Chinese (Simplified)' => ['zh_CN', 'cid0cs'],
     'Chinese (Hong Kong)' => ['zh_HK', 'cid0ct'],
     'Arabic' => ['ar_SA', 'dejavusans'],

@@ -230,10 +230,10 @@ test('the store title versions are saved and read with the title, and the store 
     $api = new ClientFence\Mod\Clientfence\Api\Admin();
     $api->setDi($di);
 
-    $api->store_update(['store_mode' => 'public', 'store_title' => 'Store', 'store_title_de_de' => ' Shop ', 'store_subtitle_de_de' => 'Alles', 'store_title_ja_jp' => 'Off']);
+    $api->store_update(['store_mode' => 'public', 'store_title' => 'Store', 'store_title_de_de' => ' Shop ', 'store_subtitle_de_de' => 'Alles', 'store_title_is_is' => 'Off']);
     expect($saved)->toHaveKeys(['mod_order'])->not->toHaveKey('mod_clientfence')
         ->and($saved['mod_order'])->toMatchArray(['store_title' => 'Store', 'store_title_de_de' => 'Shop', 'store_subtitle_de_de' => 'Alles'])
-        ->and($saved['mod_order'])->not->toHaveKey('store_title_ja_jp')
+        ->and($saved['mod_order'])->not->toHaveKey('store_title_is_is')
         ->and(fn () => $api->store_update(['store_mode' => 'public', 'store_title_de_de' => str_repeat('x', 81)]))->toThrow(ClientFence\InformationException::class, 'The store title can have');
     // The store shows cycles up to three years only (CF-419).
     expect(fn () => $api->store_update(['store_mode' => 'public', 'store_cycle' => '4Y']))->toThrow(ClientFence\InformationException::class, 'Choose a billing cycle for the store.');

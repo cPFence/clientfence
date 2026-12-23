@@ -211,7 +211,7 @@ class ClientFenceCKEditor extends ClassicEditor {
   static defaultConfig = {
     licenseKey: 'GPL',
     // The text follows the page language, so Arabic, Persian and Hebrew are typed right to left.
-    language: { ui: 'en', content: document.documentElement.lang.slice(0, 2) || 'en' },
+    language: { ui: 'en', content: document.documentElement.lang.split(/[-_]/)[0] || 'en' },
     toolbar: {
       items: [ 'undo', 'redo', '|', 'sourceEditing', '|', 'heading', '|',
         'bold', 'italic', 'underline', 'strikethrough', 'code', 'codeBlock', '|',

@@ -33,6 +33,7 @@ return [
     // area's language menu shows them).
     'fa_IR' => 'فارسی',
     'fi_FI' => 'Suomi',
+    'fil_PH' => 'Filipino',
     'fr_FR' => 'Français',
     'he_IL' => 'עִברִית',
     'hi_IN' => 'हिन्दी',
@@ -58,6 +59,7 @@ return [
     'si_LK' => 'Sinhala',
     'sk_SK' => 'Slovenčina',
     'sl_SI' => 'Slovenščina',
+    'sq_AL' => 'Shqip',
     'sr_RS' => 'Srpski',
     'sr_Cyrl_RS' => 'Српски',
     'sv_SE' => 'Svenska',

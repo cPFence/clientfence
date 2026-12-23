@@ -19,10 +19,10 @@ final class RtlPdf
 
     /**
      * Fonts shipped with TCPDF for scripts DejaVu Sans lacks, by locale or language: FreeSans (Devanagari, Bengali, for
-     * names in a PDF labelled in English), FreeSerif (Thai) and the CID fonts whose letters the PDF reader supplies.
+     * names in a PDF labelled in English), FreeSerif (Thai, and Urdu's own letters) and the CID fonts whose letters the PDF reader supplies.
      */
     public const SCRIPT_FONTS = [
-        'hi' => 'freesans', 'bn' => 'freesans', 'th' => 'freeserif', 'ko' => 'cid0kr', 'ja' => 'cid0jp',
+        'hi' => 'freesans', 'bn' => 'freesans', 'th' => 'freeserif', 'ur' => 'freeserif', 'ko' => 'cid0kr', 'ja' => 'cid0jp',
         'zh' => 'cid0cs', 'zh_TW' => 'cid0ct', 'zh_HK' => 'cid0ct',
     ];
 
@@ -73,7 +73,7 @@ final class RtlPdf
         $pdf->SetAuthor((string) ($company['name'] ?? ''));
         $pdf->SetTitle($title);
         $pdf->setRTL($rtl);
-        $pdf->setLanguageArray(['a_meta_charset' => 'UTF-8', 'a_meta_dir' => $rtl ? 'rtl' : 'ltr', 'a_meta_language' => substr($locale, 0, 2), 'w_page' => '']);
+        $pdf->setLanguageArray(['a_meta_charset' => 'UTF-8', 'a_meta_dir' => $rtl ? 'rtl' : 'ltr', 'a_meta_language' => explode('_', $locale)[0], 'w_page' => '']);
         $pdf->SetFont(self::SCRIPT_FONTS[$locale] ?? self::SCRIPT_FONTS[strtolower(substr($locale, 0, 2))] ?? 'dejavusans', '', 9);
         $pdf->SetMargins(15, 15, 15);
         $pdf->SetAutoPageBreak(true, 15);

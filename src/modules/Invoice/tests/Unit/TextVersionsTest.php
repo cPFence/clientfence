@@ -48,7 +48,7 @@ test('a new invoice gets the default note in its client\'s language, else the de
 })->with([
     'German client' => ['de_DE', 'Vielen Dank'],
     'blank French version' => ['fr_FR', 'Thank you'],
-    'a language that is not turned on' => ['ja_JP', 'Thank you'],
+    'a language that is not turned on' => ['is_IS', 'Thank you'],
     'no language' => [null, 'Thank you'],
 ]);
 

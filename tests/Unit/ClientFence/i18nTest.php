@@ -50,6 +50,13 @@ test('a language without an upstream catalogue is installed and selected for its
     'Swedish' => ['sv_SE', 'sv-SE,sv;q=0.9'],
     'Korean' => ['ko_KR', 'ko-KR,ko;q=0.9'],
     'Georgian' => ['ka_GE', 'ka-GE,ka;q=0.9'],
+    'Urdu' => ['ur_PK', 'ur-PK,ur;q=0.9'],
+    'Japanese' => ['ja_JP', 'ja,en;q=0.5'],
+    'Malay' => ['ms_MY', 'ms-MY,ms;q=0.9'],
+    'Filipino' => ['fil_PH', 'fil-PH,fil;q=0.9'],
+    'Filipino, no region (not Finnish)' => ['fil_PH', 'fil'],
+    'Finnish, no region' => ['fi_FI', 'fi'],
+    'Albanian' => ['sq_AL', 'sq-AL,sq;q=0.9'],
     'Chinese (Hong Kong)' => ['zh_HK', 'zh-HK,zh;q=0.9'],
     'Serbian, Cyrillic' => ['sr_Cyrl_RS', 'sr-Cyrl-RS,sr;q=0.9'],
     'Serbian, Latin script asked' => ['sr_RS', 'sr-Latn-RS,sr;q=0.9'],
@@ -289,7 +296,7 @@ test('headerless email requests use the configured locale', function (): void {
 
 // ClientFence (forum #181): language versions of staff-entered texts that clients see, kept next to the default text.
 test('a text is its version in the reader\'s language when that language is on and the version is filled, else the default', function (?string $locale, ?string $expected): void {
-    $values = ['tos' => 'Terms', 'tos_de_de' => 'AGB', 'tos_fr_fr' => ' ', 'tos_en_us' => 'Not shown', 'tos_ja_jp' => 'Not shown'];
+    $values = ['tos' => 'Terms', 'tos_de_de' => 'AGB', 'tos_fr_fr' => ' ', 'tos_en_us' => 'Not shown', 'tos_is_is' => 'Not shown'];
 
     expect(i18n::text($values, 'tos', $locale))->toBe($expected)
         ->and(i18n::text([], 'tos', 'de_DE'))->toBeNull();
@@ -297,7 +304,7 @@ test('a text is its version in the reader\'s language when that language is on a
     'a German version' => ['de_DE', 'AGB'],
     'a blank French version' => ['fr_FR', 'Terms'],
     'the default language has no versions' => ['en_US', 'Terms'],
-    'a language that is not turned on' => ['ja_JP', 'Terms'],
+    'a language that is not turned on' => ['is_IS', 'Terms'],
     'no language: the client has none' => ['', 'Terms'],
 ]);
 
@@ -309,7 +316,7 @@ test('without a language a text is in the page language', function (): void {
 });
 
 test('a form\'s texts are the default one and the versions it sent for languages that are on, trimmed', function (): void {
-    $data = ['reply' => " Hello\r\nthere ", 'reply_de_de' => ' Hallo ', 'reply_fr_fr' => '', 'reply_ja_jp' => 'Off', 'other' => 'x'];
+    $data = ['reply' => " Hello\r\nthere ", 'reply_de_de' => ' Hallo ', 'reply_fr_fr' => '', 'reply_is_is' => 'Off', 'other' => 'x'];
 
     expect(i18n::postedTexts($data, 'reply'))->toBe(['reply' => "Hello\nthere", 'reply_de_de' => 'Hallo', 'reply_fr_fr' => ''])
         ->and(i18n::postedTexts([], 'message'))->toBe(['message' => '']);

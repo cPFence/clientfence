@@ -24,8 +24,8 @@ Clients manage invoices, payments, orders, domains, hosting accounts and support
 
 ## Features
 
-- **Client and admin areas** with light and dark modes and 46 language options, including
-  regional variants. Arabic, Hebrew and Persian use right-to-left layouts. Palisade is the
+- **Client and admin areas** with light and dark modes and 51 language options, including
+  regional variants. Arabic, Hebrew, Persian and Urdu use right-to-left layouts. Palisade is the
   default client theme. The admin area has a sidebar, a dashboard and Ctrl+K search. Set the portal's
   time zone and date format.
 - **Accounts and security** include authorized users with permissions and account switching,

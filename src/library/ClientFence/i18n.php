@@ -144,8 +144,10 @@ class i18n
             }
             $locales = self::getLocales();
             usort($locales, static fn (string $a, string $b): int => substr_count($a, '_') <=> substr_count($b, '_'));
+            // ClientFence core patch: the whole language code, so Filipino (fil) is not taken for Finnish (fi).
+            $language = \Locale::getPrimaryLanguage($detectedLocale) . '_';
             foreach ($locales as $locale) {
-                if (str_starts_with((string) $locale, substr($detectedLocale, 0, 2))) {
+                if (str_starts_with((string) $locale, $language)) {
                     $cookies?->queue(CookieNames::LOCALE, (string) $locale, strtotime('+1 month'), '/');
 
                     return $locale;
