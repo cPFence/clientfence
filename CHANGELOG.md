@@ -2,11 +2,14 @@
 
 ## 1.0.71-beta.5 (2026-12-23)
 
-Five new languages, and an account menu that stays on the screen with many accounts. [Languages guide](https://clientfence.com/docs/getting-started/languages/)
+Website and server monitoring in ClientFence Pro, five new languages, and an account menu that stays on the screen with many accounts. [Languages guide](https://clientfence.com/docs/getting-started/languages/)
 
 ### New in ClientFence Pro
 
-ClientFence Pro 1.0.32 adds the same five languages to every Pro module. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+- **Monitoring.** Checks your clients' hosting websites and your servers, and tells staff when one stops working and when it works again. A stopped server gives one alert, and you can publish it on Network Status for your clients. ClientFence Pro checks up to 50 websites and 5 servers, ClientFence Business has no limit. It is off until you switch it on and add its cron line. [Monitoring guide](https://clientfence.com/docs/pro/monitoring/)
+- **Five new languages** in every Pro module.
+
+Both come with ClientFence Pro 1.0.32. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
 ### Added in the free version
 
@@ -20,6 +23,9 @@ ClientFence Pro 1.0.32 adds the same five languages to every Pro module. See the
 ### Fixed
 
 - **Account menu.** With many accounts, the list scrolls inside the menu, so **Sign Out** and the other links stay on the screen. ([#173](https://github.com/cPFence/clientfence/issues/173))
+- **Text editor.** Its buttons and link box follow the page language in 43 of the 48 languages. They were always in English. A few names stay in English where the editor has no translation. Bosnian, Filipino, Georgian, Kannada and Slovenian keep the English ones.
+- **Numbers in 27 languages.** Texts with a number now use the plural form, for example "2 Tage" instead of "2 Tag" in German.
+- **Ticket list on phones.** The labels of the three filter boxes are no longer cut off in languages with longer words.
 
 ## 1.0.71-beta.4 (2026-12-22)
 
