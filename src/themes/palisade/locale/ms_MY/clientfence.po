@@ -38116,3 +38116,343 @@ msgstr "Sesetengah sistem tidak berfungsi"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Keadaan semasa ada di bawah."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count kemas kini pangkalan data ClientFence belum selesai: buka Muktamadkan kemas kini dalam pentadbir, atau jalankan php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count hari lagi"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count templat e-mel mempunyai ralat sintaks dan tidak boleh menghantar e-mel. Sila semak dan betulkannya."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count fail telah berubah atau tiada: :list. Pasang keluaran ClientFence semula."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count fail tanpa tampalan terasnya: :list. Pasang keluaran ClientFence semula."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count item"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count item dalam troli anda"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count jenis skrip telah disekat (7 hari terakhir), contohnya :list. Sambungan pelayar atau bot juga boleh menjadi puncanya; semak mana-mana yang menamakan halaman dan skrip portal itu sendiri."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count mesej"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count tetapan modul disimpan dengan kunci penyulitan lain dan dibaca sebagai kosong (:list). Jika pangkalan data ini dipulihkan daripada sandaran, letakkan semula info.salt asal dalam config.php sebelum menyimpan sebarang tetapan."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count masalah belum selesai"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count tindakan pesanan gagal: panel pengehosan, pendaftar atau perkhidmatan lain menolaknya atau tidak dapat menyelesaikannya."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Aktif pada panel tetapi digantung dalam pengebilan"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Tambah rekod ini di tempat DNS domain ini diuruskan."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Semua rekod betul."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Pesanan dengan status :status tidak boleh dibatalkan."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Perkhidmatan mel lain masih menerima mel untuk domain ini. Jika anda tidak menggunakannya lagi, buang rekod MX perkhidmatan itu."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Membawa mel ke sini"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Pilih pesanan pada invois ini."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Salin nama"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Salin nilai"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Betul"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: menandatangani mel yang anda hantar"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: tindakan untuk mel yang gagal semakan"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Nilai berbeza"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Templat e-mel mengandungi sintaks Twig yang tidak dibenarkan: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Ralat sintaks templat e-mel: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Masukkan :field sebagai nombor dengan maksimum 2 tempat perpuluhan."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Masukkan token bot."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Masukkan rahsia klien aplikasi anda."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Masukkan kunci rahsia."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Masukkan kata laluan zon storan."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Masukkan URL webhook."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Tamat tempoh :count hari lalu"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Medan :field mestilah URL yang sah dengan TLD (cth. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Dimajukan kepada :count alamat"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Perkhidmatan HostFact #:id dilangkau kerana ClientFence tidak mengebil :count tempoh jenis \":period\"."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Simpan satu rekod SPF sahaja: gantikan rekod sedia ada dengan yang ini."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Aplikasi mel disediakan secara automatik"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Lebih daripada satu log masuk di sini menggunakan e-mel ini. Log masuk dengan kata laluan anda, kemudian pautkan Google di halaman log masuk Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Mel baharu masih diterima."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Tiada mesej ralat diberikan."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Pesanan #:id berubah semasa perubahan digunakan. Tiada apa-apa yang diubah; buat pratonton semula."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Rujukan invois PayPal tidak sepadan dengan invois :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Mata wang bayaran PayPal :received tidak sepadan dengan mata wang invois :expected"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Ralat konfigurasi gerbang pembayaran: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: menyatakan siapa yang boleh menghantar mel bagi pihak domain"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Digantung pada panel tetapi aktif dalam pengebilan"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Nilai :field terlalu besar."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Kunci pelayan SFTP tidak dapat dibaca: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Sandaran (:size MB) lebih besar daripada :max MB, terlalu besar untuk dihantar melalui e-mel; gunakan SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Invois ini dalam :invoice tetapi akaun pelanggan dalam :account. Rekodkan bayaran ini secara manual."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Peti mel akaun ini dan semua melnya akan dipadamkan daripada pelayan."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Langganan panel tidak wujud lagi"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Pendaftar melaporkan bahawa pemindahan gagal."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Perkhidmatan ini berubah selepas harga naik taraf atau turun taraf ini dikira (:reason). Ubah secara manual dan selesaikan amaunnya dengan pelanggan."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Mata wang transaksi :transaction tidak sepadan dengan mata wang invois :invoice. Masukkan amaun dalam :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Pemindahan masih belum selesai selepas :days hari: semak dengan pendaftar."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Naik taraf gagal lagi."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Tiada akaun di sini untuk akaun Google ini. Jika anda mempunyai akaun, log masuk dengan e-mel dan kata laluan anda, kemudian pautkan Google di halaman log masuk Google akaun anda."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Invois ini tiada pesanan untuk dikenakan promosi."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Sebut harga ini tidak boleh diterima lagi."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Sebut harga ini sudah diterima."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Transaksi :id sudah diproses."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Invois belum dibayar #:id mengebil perkhidmatan ini pada harga lamanya bersama item lain. Batalkan atau edit invois itu, kemudian cuba lagi."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Anda boleh menghantar satu tiket setiap :hours jam. :left jam lagi"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Anda mempunyai :count invois belum dibayar."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Troli anda mempunyai :count item lain. Menyemak kod di sini akan mengosongkan troli anda. Teruskan?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Troli anda mempunyai :count item lain. Membayar di sini hanya memesan pelan ini dan mengosongkan troli anda. Teruskan?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "amaun untuk ditambah"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "harga semasa"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "baki hari semasa harga dikira: :priced, sekarang: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "dalam :count hari"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "kitaran pengebilannya kini berbeza"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "produknya kini berbeza"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "tempohnya telah tamat"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "perkhidmatan telah diperbaharui atau tarikh tamat tempohnya diubah"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "pilihannya telah diubah"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "statusnya kini :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "harga baharu"

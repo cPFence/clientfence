@@ -37864,3 +37864,362 @@ msgstr "Ορισμένα συστήματα δεν λειτουργούν"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Η τρέχουσα κατάσταση φαίνεται παρακάτω."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "Εκκρεμεί :count ενημέρωση της βάσης δεδομένων του ClientFence: ανοίξτε την Οριστικοποίηση ενημέρωσης στη διαχείριση ή εκτελέστε php console.php system:run-patcher."
+msgstr[1] "Εκκρεμούν :count ενημερώσεις της βάσης δεδομένων του ClientFence: ανοίξτε την Οριστικοποίηση ενημέρωσης στη διαχείριση ή εκτελέστε php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "Απομένει :count ημέρα"
+msgstr[1] "Απομένουν :count ημέρες"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count πρότυπο email έχει συντακτικά σφάλματα και δεν μπορεί να στείλει email. Ελέγξτε το και διορθώστε το."
+msgstr[1] ":count πρότυπα email έχουν συντακτικά σφάλματα και δεν μπορούν να στείλουν email. Ελέγξτε τα και διορθώστε τα."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count αρχείο έχει αλλάξει ή λείπει: :list. Εγκαταστήστε ξανά την έκδοση του ClientFence."
+msgstr[1] ":count αρχεία έχουν αλλάξει ή λείπουν: :list. Εγκαταστήστε ξανά την έκδοση του ClientFence."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count αρχείο χωρίς την επιδιόρθωση πυρήνα του: :list. Εγκαταστήστε ξανά την έκδοση του ClientFence."
+msgstr[1] ":count αρχεία χωρίς την επιδιόρθωση πυρήνα τους: :list. Εγκαταστήστε ξανά την έκδοση του ClientFence."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count προϊόν"
+msgstr[1] ":count προϊόντα"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count προϊόν στο καλάθι σας"
+msgstr[1] ":count προϊόντα στο καλάθι σας"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "Αποκλείστηκε :count είδος σεναρίου (τις τελευταίες 7 ημέρες), για παράδειγμα :list. Μπορεί να το προκαλεί και μια επέκταση προγράμματος περιήγησης ή ένα bot· ελέγξτε όσα αναφέρουν τις σελίδες και τα σενάρια της ίδιας της πύλης."
+msgstr[1] "Αποκλείστηκαν :count είδη σεναρίων (τις τελευταίες 7 ημέρες), για παράδειγμα :list. Μπορεί να τα προκαλεί και μια επέκταση προγράμματος περιήγησης ή ένα bot· ελέγξτε όσα αναφέρουν τις σελίδες και τα σενάρια της ίδιας της πύλης."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count μήνυμα"
+msgstr[1] ":count μηνύματα"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count ρύθμιση μονάδας αποθηκεύτηκε με άλλο κλειδί κρυπτογράφησης και διαβάζεται ως κενή (:list). Αν η βάση δεδομένων επαναφέρθηκε από αντίγραφο ασφαλείας, βάλτε πίσω το αρχικό info.salt στο config.php πριν αποθηκεύσετε ρυθμίσεις."
+msgstr[1] ":count ρυθμίσεις μονάδων αποθηκεύτηκαν με άλλο κλειδί κρυπτογράφησης και διαβάζονται ως κενές (:list). Αν η βάση δεδομένων επαναφέρθηκε από αντίγραφο ασφαλείας, βάλτε πίσω το αρχικό info.salt στο config.php πριν αποθηκεύσετε ρυθμίσεις."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count ανοιχτό πρόβλημα"
+msgstr[1] ":count ανοιχτά προβλήματα"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count ενέργεια παραγγελίας απέτυχε: ένα πάνελ φιλοξενίας, καταχωρητής ή άλλη υπηρεσία την απέρριψε ή δεν μπόρεσε να την ολοκληρώσει."
+msgstr[1] ":count ενέργειες παραγγελιών απέτυχαν: ένα πάνελ φιλοξενίας, καταχωρητής ή άλλη υπηρεσία τις απέρριψε ή δεν μπόρεσε να τις ολοκληρώσει."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Ενεργό στο πάνελ αλλά σε αναστολή στη χρέωση"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Προσθέστε αυτές τις εγγραφές εκεί όπου γίνεται η διαχείριση του DNS αυτού του ονόματος χώρου."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Όλες οι εγγραφές είναι σωστές."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Μια παραγγελία με κατάσταση :status δεν μπορεί να ακυρωθεί."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Μια άλλη υπηρεσία αλληλογραφίας εξακολουθεί να λαμβάνει αλληλογραφία για αυτό το όνομα χώρου. Αν δεν τη χρησιμοποιείτε πλέον, αφαιρέστε τις εγγραφές MX της."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Φέρνει την αλληλογραφία εδώ"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Επιλέξτε την παραγγελία αυτού του παραστατικού."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Αντιγραφή του ονόματος"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Αντιγραφή της τιμής"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Σωστό"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: υπογράφει την αλληλογραφία που στέλνετε"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: τι γίνεται με την αλληλογραφία που δεν περνά τους ελέγχους"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Διαφορετική τιμή"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Το πρότυπο email περιέχει μη επιτρεπόμενη σύνταξη Twig: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Συντακτικό σφάλμα προτύπου email: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Εισαγάγετε :field ως αριθμό με έως 2 δεκαδικά ψηφία."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Εισαγάγετε το διακριτικό του bot."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Εισαγάγετε το μυστικό πελάτη (Client secret) της εφαρμογής σας."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Εισαγάγετε το μυστικό κλειδί."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Εισαγάγετε τον κωδικό πρόσβασης της ζώνης αποθήκευσης."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Εισαγάγετε τη διεύθυνση URL του webhook."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Έληξε πριν από :count ημέρα"
+msgstr[1] "Έληξε πριν από :count ημέρες"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Το πεδίο :field πρέπει να είναι έγκυρη διεύθυνση URL με TLD (π.χ. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Προωθεί σε :count διεύθυνση"
+msgstr[1] "Προωθεί σε :count διευθύνσεις"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Η υπηρεσία αρ. :id του HostFact παραλείφθηκε επειδή το ClientFence δεν χρεώνει :count περίοδο τύπου «:period»."
+msgstr[1] "Η υπηρεσία αρ. :id του HostFact παραλείφθηκε επειδή το ClientFence δεν χρεώνει :count περιόδους τύπου «:period»."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Κρατήστε μόνο μία εγγραφή SPF: αντικαταστήστε αυτήν που έχετε με αυτήν εδώ."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Οι εφαρμογές αλληλογραφίας ρυθμίζονται μόνες τους"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Περισσότεροι από ένας λογαριασμοί σύνδεσης εδώ χρησιμοποιούν αυτό το email. Συνδεθείτε με τον κωδικό σας και στη συνέχεια συνδέστε το Google στη σελίδα Σύνδεσης με Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Η νέα αλληλογραφία εξακολουθεί να φτάνει."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Δεν δόθηκε μήνυμα σφάλματος."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Η παραγγελία αρ. :id άλλαξε κατά την εφαρμογή. Δεν έγινε καμία αλλαγή· κάντε ξανά προεπισκόπηση."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Η αναφορά παραστατικού PayPal δεν ταιριάζει με το παραστατικό :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Το νόμισμα της πληρωμής PayPal (:received) δεν ταιριάζει με το νόμισμα του παραστατικού (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Σφάλμα διαμόρφωσης πύλης πληρωμών: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: ορίζει ποιος μπορεί να στέλνει για το όνομα χώρου"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Σε αναστολή στο πάνελ αλλά ενεργό στη χρέωση"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Πολύ μεγάλος αριθμός για :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Δεν ήταν δυνατή η ανάγνωση του κλειδιού του διακομιστή SFTP: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Το αντίγραφο ασφαλείας (:size MB) ξεπερνά τα :max MB και είναι πολύ μεγάλο για αποστολή με email· χρησιμοποιήστε SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Το παραστατικό είναι σε :invoice, αλλά ο λογαριασμός του πελάτη είναι σε :account. Καταχωρίστε αυτή την πληρωμή χειροκίνητα."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Τα γραμματοκιβώτια αυτού του λογαριασμού και όλη η αλληλογραφία τους διαγράφονται από τον διακομιστή."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Η συνδρομή στο πάνελ δεν υπάρχει πλέον"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Ο καταχωρητής αναφέρει ότι η μεταφορά απέτυχε."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Η υπηρεσία άλλαξε αφού υπολογίστηκε η τιμή αυτής της αναβάθμισης ή υποβάθμισης (:reason). Αλλάξτε την χειροκίνητα και τακτοποιήστε το ποσό με τον πελάτη."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Το νόμισμα της συναλλαγής (:transaction) δεν ταιριάζει με το νόμισμα του παραστατικού (:invoice). Εισαγάγετε το ποσό σε :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Η μεταφορά εκκρεμεί ακόμη μετά από :days ημέρες: ελέγξτε την στον καταχωρητή."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Η αναβάθμιση απέτυχε ξανά."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Δεν υπάρχει εδώ λογαριασμός για αυτόν τον λογαριασμό Google. Αν έχετε λογαριασμό, συνδεθείτε με το email και τον κωδικό σας και στη συνέχεια συνδέστε το Google στη σελίδα Σύνδεσης με Google του λογαριασμού σας."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Αυτό το παραστατικό δεν έχει παραγγελία για να εφαρμοστεί προσφορά."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Αυτή η προσφορά δεν μπορεί πλέον να γίνει αποδεκτή."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Αυτή η προσφορά έχει ήδη γίνει αποδεκτή."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Η συναλλαγή :id έχει ήδη διεκπεραιωθεί."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Το ανεξόφλητο παραστατικό αρ. :id χρεώνει αυτή την υπηρεσία στην παλιά της τιμή μαζί με άλλα προϊόντα. Ακυρώστε το ή επεξεργαστείτε το και δοκιμάστε ξανά."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Μπορείτε να υποβάλετε ένα αίτημα κάθε :hours ώρες. Ώρες που απομένουν: :left"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Έχετε :count ανεξόφλητο παραστατικό."
+msgstr[1] "Έχετε :count ανεξόφλητα παραστατικά."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Το καλάθι σας έχει :count ακόμη προϊόν. Ο έλεγχος κωδικού εδώ αδειάζει το καλάθι σας. Συνέχεια;"
+msgstr[1] "Το καλάθι σας έχει :count ακόμη προϊόντα. Ο έλεγχος κωδικού εδώ αδειάζει το καλάθι σας. Συνέχεια;"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Το καλάθι σας έχει :count ακόμη προϊόν. Η πληρωμή εδώ παραγγέλνει μόνο αυτό το πακέτο και αδειάζει το καλάθι σας. Συνέχεια;"
+msgstr[1] "Το καλάθι σας έχει :count ακόμη προϊόντα. Η πληρωμή εδώ παραγγέλνει μόνο αυτό το πακέτο και αδειάζει το καλάθι σας. Συνέχεια;"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "το ποσό που θα προστεθεί"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "την τρέχουσα τιμή"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "ημέρες που απέμεναν στον υπολογισμό της τιμής: :priced, τώρα: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "σε :count ημέρα"
+msgstr[1] "σε :count ημέρες"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "έχει πλέον άλλον κύκλο χρέωσης"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "έχει πλέον άλλο προϊόν"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "έχει λήξει"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "ανανεώθηκε ή άλλαξε η ημερομηνία λήξης της"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "άλλαξαν οι επιλογές της"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "η κατάστασή της είναι πλέον :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "τη νέα τιμή"

@@ -35499,3 +35499,343 @@ msgstr "บางระบบไม่ทำงาน"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "ดูสถานะปัจจุบันได้ด้านล่าง"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "มีการอัปเดตฐานข้อมูล ClientFence รอดำเนินการ :count รายการ เปิด “ทำการอัปเดตให้เสร็จสมบูรณ์” ในส่วนผู้ดูแลระบบ หรือรัน php console.php system:run-patcher"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "เหลืออีก :count วัน"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] "เทมเพลตอีเมล :count รายการมีข้อผิดพลาดของไวยากรณ์และไม่สามารถส่งอีเมลได้ โปรดตรวจสอบและแก้ไข"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] "มีไฟล์ที่เปลี่ยนแปลงหรือหายไป :count ไฟล์: :list ติดตั้งรุ่น ClientFence ใหม่อีกครั้ง"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] "มีไฟล์ที่ไม่มีแพตช์แกนหลักของตน :count ไฟล์: :list ติดตั้งรุ่น ClientFence ใหม่อีกครั้ง"
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count รายการ"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count รายการในตะกร้าของคุณ"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "สคริปต์ :count ประเภทถูกบล็อก (7 วันที่ผ่านมา) เช่น :list ส่วนขยายเบราว์เซอร์หรือบอตก็อาจเป็นสาเหตุได้ ตรวจสอบรายการที่ระบุหน้าและสคริปต์ของพอร์ทัลเอง"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count ข้อความ"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] "การตั้งค่าโมดูล :count รายการถูกบันทึกด้วยคีย์เข้ารหัสอื่นและอ่านได้เป็นค่าว่าง (:list) หากฐานข้อมูลนี้กู้คืนมาจากข้อมูลสำรอง ให้ใส่ info.salt เดิมกลับใน config.php ก่อนบันทึกการตั้งค่าใดๆ"
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] "ปัญหาที่ยังเปิดอยู่ :count รายการ"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] "การดำเนินการของคำสั่งซื้อ :count รายการล้มเหลว: แผงควบคุมโฮสติ้ง ผู้รับจดทะเบียน หรือบริการอื่นปฏิเสธหรือดำเนินการไม่สำเร็จ"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "ใช้งานอยู่บนแผงควบคุม แต่ถูกระงับในระบบเรียกเก็บเงิน"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "เพิ่มเรคคอร์ดเหล่านี้ในที่ที่คุณจัดการ DNS ของโดเมนนี้"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "เรคคอร์ดทั้งหมดถูกต้อง"
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "ไม่สามารถยกเลิกคำสั่งซื้อที่มีสถานะ :status ได้"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "บริการอีเมลอื่นยังรับอีเมลของโดเมนนี้อยู่ หากคุณไม่ได้ใช้บริการนั้นแล้ว ให้ลบเรคคอร์ด MX ของบริการนั้น"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "นำอีเมลมาส่งที่นี่"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "เลือกคำสั่งซื้อในใบแจ้งหนี้นี้"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "คัดลอกชื่อ"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "คัดลอกค่า"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "ถูกต้อง"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: ลงลายเซ็นในอีเมลที่คุณส่ง"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: กำหนดว่าจะทำอย่างไรกับอีเมลที่ไม่ผ่านการตรวจสอบ"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "ค่าไม่ตรงกัน"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "เทมเพลตอีเมลมีไวยากรณ์ Twig ที่ไม่อนุญาต: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "ข้อผิดพลาดไวยากรณ์ของเทมเพลตอีเมล: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "ป้อน :field เป็นตัวเลขที่มีทศนิยมไม่เกิน 2 ตำแหน่ง"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "ป้อนโทเค็นบอต"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "ป้อนความลับของไคลเอนต์ของแอปของคุณ"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "ป้อนคีย์ลับ"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "ป้อนรหัสผ่านของโซนจัดเก็บ"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "ป้อน URL ของเว็บฮุก"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "หมดอายุเมื่อ :count วันที่แล้ว"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "ฟิลด์ :field ต้องเป็น URL ที่ถูกต้องและมี TLD (เช่น https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "ส่งต่อไปยัง :count ที่อยู่"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "ข้ามบริการ HostFact เลขที่ :id เนื่องจาก ClientFence ไม่เรียกเก็บเงินสำหรับรอบประเภท “:period” จำนวน :count รอบ"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "ใช้เรคคอร์ด SPF เพียงรายการเดียว: แทนที่รายการที่มีอยู่ด้วยรายการนี้"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "แอปอีเมลตั้งค่าให้เองโดยอัตโนมัติ"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "มีบัญชีเข้าสู่ระบบที่นี่มากกว่าหนึ่งบัญชีที่ใช้อีเมลนี้ เข้าสู่ระบบด้วยรหัสผ่าน แล้วเชื่อมโยง Google ที่หน้าเข้าสู่ระบบด้วย Google"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "อีเมลใหม่ยังเข้ามาตามปกติ"
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "ไม่มีข้อความแสดงข้อผิดพลาด"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "คำสั่งซื้อเลขที่ :id มีการเปลี่ยนแปลงระหว่างดำเนินการ ไม่มีการแก้ไขใดๆ โปรดดูตัวอย่างอีกครั้ง"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "การอ้างอิงใบแจ้งหนี้ของ PayPal ไม่ตรงกับใบแจ้งหนี้ :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "สกุลเงินของการชำระเงิน PayPal :received ไม่ตรงกับสกุลเงินของใบแจ้งหนี้ :expected"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "ข้อผิดพลาดการกำหนดค่าเกตเวย์การชำระเงิน: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: ระบุว่าใครส่งอีเมลในนามโดเมนนี้ได้"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "ถูกระงับบนแผงควบคุม แต่ใช้งานอยู่ในระบบเรียกเก็บเงิน"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":field มากเกินไป"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "อ่านคีย์ของเซิร์ฟเวอร์ SFTP ไม่ได้: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "ข้อมูลสำรอง (:size MB) มีขนาดเกิน :max MB ซึ่งใหญ่เกินกว่าจะส่งทางอีเมล โปรดใช้ SFTP/FTP"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "ใบแจ้งหนี้เป็นสกุลเงิน :invoice แต่บัญชีลูกค้าเป็นสกุลเงิน :account โปรดบันทึกการชำระเงินนี้ด้วยตนเอง"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "กล่องจดหมายของบัญชีนี้และอีเมลทั้งหมดในนั้นจะถูกลบออกจากเซิร์ฟเวอร์"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "การสมัครสมาชิกบนแผงควบคุมไม่มีอยู่แล้ว"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "ผู้รับจดทะเบียนแจ้งว่าการโอนย้ายล้มเหลว"
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "บริการมีการเปลี่ยนแปลงหลังจากคำนวณราคาการอัปเกรดหรือดาวน์เกรดนี้แล้ว (:reason) โปรดเปลี่ยนด้วยตนเองและตกลงยอดเงินกับลูกค้า"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "สกุลเงินของธุรกรรม :transaction ไม่ตรงกับสกุลเงินของใบแจ้งหนี้ :invoice โปรดป้อนจำนวนเงินเป็น :invoice"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "การโอนย้ายยังรอดำเนินการหลังผ่านไป :days วัน: โปรดตรวจสอบกับผู้รับจดทะเบียน"
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "การอัปเกรดล้มเหลวอีกครั้ง"
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "ไม่มีบัญชีที่นี่สำหรับบัญชี Google นี้ หากคุณมีบัญชีอยู่แล้ว ให้เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน แล้วเชื่อมโยง Google ที่หน้าเข้าสู่ระบบด้วย Google ของบัญชี"
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "ใบแจ้งหนี้นี้ไม่มีคำสั่งซื้อที่จะใช้โปรโมชันได้"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "ยอมรับใบเสนอราคานี้ไม่ได้อีกต่อไป"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "ใบเสนอราคานี้ได้รับการยอมรับแล้ว"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "ธุรกรรม :id ได้รับการประมวลผลแล้ว"
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "ใบแจ้งหนี้ที่ยังไม่ชำระเลขที่ :id เรียกเก็บเงินบริการนี้ในราคาเดิมร่วมกับรายการอื่น โปรดยกเลิกหรือแก้ไขใบแจ้งหนี้นั้น แล้วลองอีกครั้ง"
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "คุณส่งคำขอสนับสนุนได้หนึ่งรายการทุก :hours ชั่วโมง เหลืออีก :left ชั่วโมง"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "คุณมีใบแจ้งหนี้ที่ยังไม่ชำระ :count ใบ"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "ตะกร้าของคุณมีสินค้าอื่นอีก :count รายการ การตรวจสอบรหัสที่นี่จะล้างตะกร้าของคุณ ดำเนินการต่อหรือไม่?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "ตะกร้าของคุณมีสินค้าอื่นอีก :count รายการ การชำระเงินที่นี่จะสั่งซื้อเฉพาะแพ็กเกจนี้และล้างตะกร้าของคุณ ดำเนินการต่อหรือไม่?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "จำนวนเงินที่จะเพิ่ม"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "ราคาปัจจุบัน"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "จำนวนวันที่เหลือตอนคำนวณราคา: :priced ตอนนี้: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "ในอีก :count วัน"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "ขณะนี้มีรอบการเรียกเก็บเงินอื่น"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "ขณะนี้ใช้ผลิตภัณฑ์อื่น"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "บริการหมดอายุแล้ว"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "มีการต่ออายุหรือเปลี่ยนวันหมดอายุ"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "มีการเปลี่ยนตัวเลือก"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "สถานะตอนนี้คือ :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "ราคาใหม่"

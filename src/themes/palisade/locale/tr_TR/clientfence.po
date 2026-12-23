@@ -35371,3 +35371,362 @@ msgstr "Bazı sistemler çalışmıyor"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Güncel durum aşağıdadır."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ClientFence veritabanı güncellemesi bekliyor: yönetimde Güncellemeyi Tamamla seçeneğini açın veya php console.php system:run-patcher komutunu çalıştırın."
+msgstr[1] ":count ClientFence veritabanı güncellemesi bekliyor: yönetimde Güncellemeyi Tamamla seçeneğini açın veya php console.php system:run-patcher komutunu çalıştırın."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count gün kaldı"
+msgstr[1] ":count gün kaldı"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count e-posta şablonunda sözdizimi hataları var ve e-posta gönderemiyor. Lütfen inceleyip düzeltin."
+msgstr[1] ":count e-posta şablonunda sözdizimi hataları var ve bunlar e-posta gönderemiyor. Lütfen inceleyip düzeltin."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count dosya değişmiş veya eksik: :list. ClientFence sürümünü yeniden kurun."
+msgstr[1] ":count dosya değişmiş veya eksik: :list. ClientFence sürümünü yeniden kurun."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count dosyanın çekirdek yaması yok: :list. ClientFence sürümünü yeniden kurun."
+msgstr[1] ":count dosyanın çekirdek yaması yok: :list. ClientFence sürümünü yeniden kurun."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count ürün"
+msgstr[1] ":count ürün"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "Sepetinizde :count ürün"
+msgstr[1] "Sepetinizde :count ürün"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count betik türü engellendi (son 7 gün), örneğin :list. Buna bir tarayıcı eklentisi veya bot da neden olabilir; portalın kendi sayfalarını ve betiklerini içerenleri kontrol edin."
+msgstr[1] ":count betik türü engellendi (son 7 gün), örneğin :list. Bunlara bir tarayıcı eklentisi veya bot da neden olabilir; portalın kendi sayfalarını ve betiklerini içerenleri kontrol edin."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count mesaj"
+msgstr[1] ":count mesaj"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count modül ayarı başka bir şifreleme anahtarıyla kaydedilmiş ve boş okunuyor (:list). Bu veritabanı bir yedekten geri yüklendiyse, herhangi bir ayarı kaydetmeden önce orijinal info.salt değerini config.php içine geri koyun."
+msgstr[1] ":count modül ayarı başka bir şifreleme anahtarıyla kaydedilmiş ve boş okunuyor (:list). Bu veritabanı bir yedekten geri yüklendiyse, herhangi bir ayarı kaydetmeden önce orijinal info.salt değerini config.php içine geri koyun."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count açık sorun"
+msgstr[1] ":count açık sorun"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count sipariş işlemi başarısız oldu: bir barındırma paneli, alan adı sağlayıcısı veya başka bir hizmet bunu reddetti ya da tamamlayamadı."
+msgstr[1] ":count sipariş işlemi başarısız oldu: bir barındırma paneli, alan adı sağlayıcısı veya başka bir hizmet bunları reddetti ya da tamamlayamadı."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Panelde etkin, faturalandırmada askıda"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Bu kayıtları, alan adının DNS'inin yönetildiği yere ekleyin."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Tüm kayıtlar doğru."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Durumu “:status” olan bir sipariş iptal edilemez."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Bu alan adının postalarını hâlâ başka bir posta hizmeti alıyor. Artık kullanmıyorsanız onun MX kayıtlarını kaldırın."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Postaların buraya gelmesini sağlar"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Bu faturadaki siparişi seçin."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Adı kopyala"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Değeri kopyala"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Doğru"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: gönderdiğiniz postaları imzalar"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: denetimlerden geçemeyen postalara ne yapılacağını belirler"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Farklı değer"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "E-posta şablonu izin verilmeyen Twig sözdizimi içeriyor: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "E-posta şablonu sözdizimi hatası: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "En fazla 2 ondalık basamaklı bir sayı girin: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Bot belirtecini girin."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Uygulamanızın istemci gizli anahtarını girin."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Gizli anahtarı girin."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Depolama bölgesinin parolasını girin."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Webhook URL'sini girin."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Süresi :count gün önce doldu"
+msgstr[1] "Süresi :count gün önce doldu"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr ":field alanı, TLD içeren geçerli bir URL olmalıdır (ör. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] ":count adrese yönlendirir"
+msgstr[1] ":count adrese yönlendirir"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "ClientFence “:period” türünde :count dönem için faturalandırma yapmadığından HostFact hizmeti no. :id atlandı."
+msgstr[1] "ClientFence “:period” türünde :count dönem için faturalandırma yapmadığından HostFact hizmeti no. :id atlandı."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Tek bir SPF kaydı bulundurun: mevcut kaydı bununla değiştirin."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Posta uygulamaları kendiliğinden ayarlanır"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Bu e-postayı burada birden fazla giriş kullanıyor. Parolanızla giriş yapın, ardından Google ile giriş sayfasında Google'ı bağlayın."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Yeni postalar gelmeye devam eder."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Hata mesajı verilmedi."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr ":id no.lu sipariş, işlem uygulanırken değişti. Hiçbir değişiklik yapılmadı; yeniden ön izleyin."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal fatura referansı :id no.lu faturayla eşleşmiyor"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal ödemesinin para birimi (:received) faturanın para birimiyle (:expected) eşleşmiyor"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Ödeme ağ geçidi yapılandırma hatası: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: alan adı adına kimlerin posta gönderebileceğini belirtir"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Panelde askıda, faturalandırmada etkin"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Tutar çok yüksek: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "SFTP sunucusunun anahtarı okunamadı: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Yedek (:size MB) :max MB sınırını aşıyor ve e-postayla gönderilemeyecek kadar büyük; SFTP/FTP kullanın."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Faturanın para birimi :invoice, müşteri hesabının para birimi ise :account. Bu ödemeyi elle kaydedin."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Bu hesabın posta kutuları ve içlerindeki tüm postalar sunucudan silinir."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Panel aboneliği artık mevcut değil"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Alan adı sağlayıcısı transferin başarısız olduğunu bildiriyor."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Bu yükseltme veya düşürme fiyatlandırıldıktan sonra hizmet değişti (:reason). Değişikliği elle yapın ve tutar konusunda müşteriyle anlaşın."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "İşlemin para birimi (:transaction) faturanın para birimiyle (:invoice) eşleşmiyor. Tutarı :invoice olarak girin."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Transfer :days gün sonra hâlâ beklemede: alan adı sağlayıcısında kontrol edin."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Yükseltme yine başarısız oldu."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Bu Google hesabına ait bir hesap burada yok. Hesabınız varsa e-postanız ve parolanızla giriş yapın, ardından hesabınızın Google ile giriş sayfasında Google'ı bağlayın."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Bu faturada promosyon uygulanabilecek bir sipariş yok."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Bu teklif artık kabul edilemez."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Bu teklif zaten kabul edildi."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr ":id no.lu işlem zaten işlendi."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr ":id no.lu ödenmemiş fatura, bu hizmeti eski fiyatıyla ve başka kalemlerle birlikte faturalandırıyor. Faturayı iptal edin veya düzenleyin, ardından yeniden deneyin."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Her :hours saatte bir destek talebi gönderebilirsiniz. Kalan süre: :left saat"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] ":count ödenmemiş faturanız var."
+msgstr[1] ":count ödenmemiş faturanız var."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Sepetinizde :count ürün daha var. Burada bir kodu denetlemek sepetinizi boşaltır. Devam edilsin mi?"
+msgstr[1] "Sepetinizde :count ürün daha var. Burada bir kodu denetlemek sepetinizi boşaltır. Devam edilsin mi?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Sepetinizde :count ürün daha var. Burada ödeme yaparsanız yalnızca bu plan sipariş edilir ve sepetiniz boşaltılır. Devam edilsin mi?"
+msgstr[1] "Sepetinizde :count ürün daha var. Burada ödeme yaparsanız yalnızca bu plan sipariş edilir ve sepetiniz boşaltılır. Devam edilsin mi?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "eklenecek tutar"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "geçerli fiyat"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "fiyatlandırma sırasında kalan gün: :priced, şimdi: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count gün sonra"
+msgstr[1] ":count gün sonra"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "artık başka bir faturalama dönemi var"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "artık başka bir ürüne bağlı"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "süresi doldu"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "yenilendi veya bitiş tarihi değiştirildi"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "seçenekleri değiştirildi"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "durumu artık :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "yeni fiyat"

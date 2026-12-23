@@ -41368,3 +41368,381 @@ msgstr "Niektoré systémy nefungujú"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Aktuálny stav nájdete nižšie."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "Čaká :count aktualizácia databázy ClientFence: otvorte v administrácii Dokončiť aktualizáciu alebo spustite php console.php system:run-patcher."
+msgstr[1] "Čakajú :count aktualizácie databázy ClientFence: otvorte v administrácii Dokončiť aktualizáciu alebo spustite php console.php system:run-patcher."
+msgstr[2] "Čaká :count aktualizácií databázy ClientFence: otvorte v administrácii Dokončiť aktualizáciu alebo spustite php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "Zostáva :count deň"
+msgstr[1] "Zostávajú :count dni"
+msgstr[2] "Zostáva :count dní"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count šablóna e-mailu má chyby syntaxe a nemôže odosielať e-maily. Skontrolujte a opravte ju."
+msgstr[1] ":count šablóny e-mailov majú chyby syntaxe a nemôžu odosielať e-maily. Skontrolujte a opravte ich."
+msgstr[2] ":count šablón e-mailov má chyby syntaxe a nemôže odosielať e-maily. Skontrolujte a opravte ich."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count zmenený alebo chýbajúci súbor: :list. Nainštalujte vydanie ClientFence znova."
+msgstr[1] ":count zmenené alebo chýbajúce súbory: :list. Nainštalujte vydanie ClientFence znova."
+msgstr[2] ":count zmenených alebo chýbajúcich súborov: :list. Nainštalujte vydanie ClientFence znova."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count súbor bez svojej opravy jadra: :list. Nainštalujte vydanie ClientFence znova."
+msgstr[1] ":count súbory bez svojej opravy jadra: :list. Nainštalujte vydanie ClientFence znova."
+msgstr[2] ":count súborov bez svojej opravy jadra: :list. Nainštalujte vydanie ClientFence znova."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count položka"
+msgstr[1] ":count položky"
+msgstr[2] ":count položiek"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count položka v košíku"
+msgstr[1] ":count položky v košíku"
+msgstr[2] ":count položiek v košíku"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "Zablokoval sa :count druh skriptov (za posledných 7 dní), napríklad :list. Príčinou môže byť aj rozšírenie prehliadača alebo bot; skontrolujte tie, ktoré uvádzajú vlastné stránky a skripty portálu."
+msgstr[1] "Zablokovali sa :count druhy skriptov (za posledných 7 dní), napríklad :list. Príčinou môže byť aj rozšírenie prehliadača alebo bot; skontrolujte tie, ktoré uvádzajú vlastné stránky a skripty portálu."
+msgstr[2] "Zablokovalo sa :count druhov skriptov (za posledných 7 dní), napríklad :list. Príčinou môže byť aj rozšírenie prehliadača alebo bot; skontrolujte tie, ktoré uvádzajú vlastné stránky a skripty portálu."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count správa"
+msgstr[1] ":count správy"
+msgstr[2] ":count správ"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count nastavenie modulu bolo uložené s iným šifrovacím kľúčom a číta sa ako prázdne (:list). Ak bola táto databáza obnovená zo zálohy, vráťte pred uložením akýchkoľvek nastavení pôvodný info.salt do config.php."
+msgstr[1] ":count nastavenia modulov boli uložené s iným šifrovacím kľúčom a čítajú sa ako prázdne (:list). Ak bola táto databáza obnovená zo zálohy, vráťte pred uložením akýchkoľvek nastavení pôvodný info.salt do config.php."
+msgstr[2] ":count nastavení modulov bolo uložených s iným šifrovacím kľúčom a číta sa ako prázdne (:list). Ak bola táto databáza obnovená zo zálohy, vráťte pred uložením akýchkoľvek nastavení pôvodný info.salt do config.php."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count otvorený problém"
+msgstr[1] ":count otvorené problémy"
+msgstr[2] ":count otvorených problémov"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count akcia objednávky zlyhala: hostingový panel, registrátor alebo iná služba ju odmietla alebo ju nedokázala dokončiť."
+msgstr[1] ":count akcie objednávok zlyhali: hostingový panel, registrátor alebo iná služba ich odmietla alebo ich nedokázala dokončiť."
+msgstr[2] ":count akcií objednávok zlyhalo: hostingový panel, registrátor alebo iná služba ich odmietla alebo ich nedokázala dokončiť."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "V paneli aktívne, ale vo fakturácii pozastavené"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Pridajte tieto záznamy tam, kde sa spravuje DNS tejto domény."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Všetky záznamy sú správne."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Objednávku so stavom :status nemožno zrušiť."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Poštu pre túto doménu stále prijíma iná poštová služba. Ak ju už nepoužívate, odstráňte jej záznamy MX."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Privádza poštu sem"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Zvoľte objednávku na tejto faktúre."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Kopírovať názov"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Kopírovať hodnotu"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Správne"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: podpisuje poštu, ktorú odosielate"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: čo robiť s poštou, ktorá neprejde kontrolami"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Iná hodnota"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Šablóna e-mailu obsahuje nepovolenú syntax Twig: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Chyba syntaxe šablóny e-mailu: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Zadajte číslo s najviac 2 desatinnými miestami do poľa: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Zadajte token bota."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Zadajte tajný kľúč klienta svojej aplikácie."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Zadajte tajný kľúč."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Zadajte heslo zóny úložiska."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Zadajte URL webhooku."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Platnosť vypršala pred :count dňom"
+msgstr[1] "Platnosť vypršala pred :count dňami"
+msgstr[2] "Platnosť vypršala pred :count dňami"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Pole :field musí obsahovať platnú adresu URL s doménou najvyššej úrovne (napr. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Preposiela na :count adresu"
+msgstr[1] "Preposiela na :count adresy"
+msgstr[2] "Preposiela na :count adries"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Služba HostFact #:id bola vynechaná, pretože ClientFence nefakturuje za :count obdobie typu „:period“."
+msgstr[1] "Služba HostFact #:id bola vynechaná, pretože ClientFence nefakturuje za :count obdobia typu „:period“."
+msgstr[2] "Služba HostFact #:id bola vynechaná, pretože ClientFence nefakturuje za :count období typu „:period“."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Ponechajte si jeden záznam SPF: ten, ktorý máte, nahraďte týmto."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Poštové aplikácie sa nastavia samy"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Tento e-mail tu používa viac prihlásení. Prihláste sa heslom a potom prepojte Google na stránke Prihlásenie cez Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Nová pošta stále prichádza."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Nebolo uvedené žiadne chybové hlásenie."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Objednávka #:id sa počas použitia zmien zmenila. Nič sa nezmenilo; pozrite si náhľad znova."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Referencia faktúry v PayPal sa nezhoduje s faktúrou :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Mena platby PayPal (:received) sa nezhoduje s menou faktúry (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Chyba konfigurácie platobnej brány: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: určuje, kto môže odosielať poštu za doménu"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "V paneli pozastavené, ale vo fakturácii aktívne"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Príliš veľká hodnota v poli: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Kľúč servera SFTP sa nepodarilo prečítať: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Záloha (:size MB) je väčšia ako :max MB, na odoslanie e-mailom je príliš veľká; použite SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Faktúra je v mene :invoice, ale účet klienta je v mene :account. Zaznamenajte túto platbu ručne."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Poštové schránky tohto účtu a všetka ich pošta sa odstránia zo servera."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Predplatné v paneli už neexistuje"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Registrátor hlási, že prevod zlyhal."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Služba sa zmenila po výpočte ceny tohto prechodu na vyšší alebo nižší balík (:reason). Zmeňte ju ručne a sumu vyrovnajte s klientom."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Mena transakcie :transaction sa nezhoduje s menou faktúry :invoice. Zadajte sumu v mene :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Prevod čaká aj po :days dňoch: overte ho u registrátora."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Prechod na vyšší balík znova zlyhal."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "K tomuto účtu Google tu nie je žiadny účet. Ak u nás účet máte, prihláste sa e-mailom a heslom a potom prepojte Google na stránke Prihlásenie cez Google vo svojom účte."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Táto faktúra nemá objednávku, na ktorú by sa dala použiť propagačná akcia."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Túto cenovú ponuku už nemožno prijať."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Táto cenová ponuka je už prijatá."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Transakcia :id je už spracovaná."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Nezaplatená faktúra #:id účtuje túto službu za starú cenu spolu s ďalšími položkami. Zrušte ju alebo upravte a skúste to znova."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Môžete odoslať jeden tiket za :hours h. Zostáva :left h"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Máte :count nezaplatenú faktúru."
+msgstr[1] "Máte :count nezaplatené faktúry."
+msgstr[2] "Máte :count nezaplatených faktúr."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Váš košík obsahuje :count ďalšiu položku. Overením kódu tu sa košík vyprázdni. Pokračovať?"
+msgstr[1] "Váš košík obsahuje :count ďalšie položky. Overením kódu tu sa košík vyprázdni. Pokračovať?"
+msgstr[2] "Váš košík obsahuje :count ďalších položiek. Overením kódu tu sa košík vyprázdni. Pokračovať?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Váš košík obsahuje :count ďalšiu položku. Platbou tu objednáte len tento balík a košík sa vyprázdni. Pokračovať?"
+msgstr[1] "Váš košík obsahuje :count ďalšie položky. Platbou tu objednáte len tento balík a košík sa vyprázdni. Pokračovať?"
+msgstr[2] "Váš košík obsahuje :count ďalších položiek. Platbou tu objednáte len tento balík a košík sa vyprázdni. Pokračovať?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "suma na pripočítanie"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "aktuálna cena"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "zostávajúce dni pri výpočte ceny: :priced, teraz: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "o :count deň"
+msgstr[1] "o :count dni"
+msgstr[2] "o :count dní"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "má teraz iný fakturačný cyklus"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "má teraz iný produkt"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "jej platnosť skončila"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "bola obnovená alebo sa zmenil dátum skončenia jej platnosti"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "zmenili sa jej možnosti"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "jej stav je teraz :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "nová cena"

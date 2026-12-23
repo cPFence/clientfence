@@ -38183,3 +38183,362 @@ msgstr "Osa järjestelmistä ei toimi"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Nykyinen tilanne näkyy alla."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ClientFence-tietokantapäivitys odottaa: avaa Viimeistele päivitys hallinnassa tai suorita php console.php system:run-patcher."
+msgstr[1] ":count ClientFence-tietokantapäivitystä odottaa: avaa Viimeistele päivitys hallinnassa tai suorita php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count päivä jäljellä"
+msgstr[1] ":count päivää jäljellä"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count sähköpostipohjassa on syntaksivirheitä, eikä se voi lähettää sähköpostia. Tarkista ja korjaa se."
+msgstr[1] ":count sähköpostipohjassa on syntaksivirheitä, eivätkä ne voi lähettää sähköpostia. Tarkista ja korjaa ne."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count tiedosto on muuttunut tai puuttuu: :list. Asenna ClientFence-julkaisu uudelleen."
+msgstr[1] ":count tiedostoa on muuttunut tai puuttuu: :list. Asenna ClientFence-julkaisu uudelleen."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count tiedosto ilman ydinkorjaustaan: :list. Asenna ClientFence-julkaisu uudelleen."
+msgstr[1] ":count tiedostoa ilman ydinkorjaustaan: :list. Asenna ClientFence-julkaisu uudelleen."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count tuote"
+msgstr[1] ":count tuotetta"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count tuote ostoskorissasi"
+msgstr[1] ":count tuotetta ostoskorissasi"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count skriptityyppi estettiin (viimeiset 7 päivää), esimerkiksi :list. Syynä voi olla myös selaimen laajennus tai botti; tarkista ne, joissa mainitaan portaalin omat sivut ja skriptit."
+msgstr[1] ":count skriptityyppiä estettiin (viimeiset 7 päivää), esimerkiksi :list. Syynä voi olla myös selaimen laajennus tai botti; tarkista ne, joissa mainitaan portaalin omat sivut ja skriptit."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count viesti"
+msgstr[1] ":count viestiä"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count moduulin asetus tallennettiin toisella salausavaimella, ja se luetaan tyhjänä (:list). Jos tämä tietokanta palautettiin varmuuskopiosta, laita alkuperäinen info.salt takaisin tiedostoon config.php ennen asetusten tallentamista."
+msgstr[1] ":count moduulin asetusta tallennettiin toisella salausavaimella, ja ne luetaan tyhjinä (:list). Jos tämä tietokanta palautettiin varmuuskopiosta, laita alkuperäinen info.salt takaisin tiedostoon config.php ennen asetusten tallentamista."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count avoin ongelma"
+msgstr[1] ":count avointa ongelmaa"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count tilaustoiminto epäonnistui: webhotellin hallintapaneeli, rekisterinpitäjä tai muu palvelu hylkäsi sen tai ei pystynyt viimeistelemään sitä."
+msgstr[1] ":count tilaustoimintoa epäonnistui: webhotellin hallintapaneeli, rekisterinpitäjä tai muu palvelu hylkäsi ne tai ei pystynyt viimeistelemään niitä."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Aktiivinen paneelissa, mutta keskeytetty laskutuksessa"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Lisää nämä tietueet siellä, missä verkkotunnuksen DNS:ää hallitaan."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Kaikki tietueet ovat oikein."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Tilausta, jonka tila on :status, ei voi peruuttaa."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Toinen postipalvelu vastaanottaa edelleen tämän verkkotunnuksen postia. Jos et enää käytä sitä, poista sen MX-tietueet."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Ohjaa postin tänne"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Valitse tilaus, joka on tällä laskulla."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Kopioi nimi"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Kopioi arvo"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Oikein"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: allekirjoittaa lähettämäsi postin"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: mitä tehdään postille, joka ei läpäise tarkistuksia"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Eri arvo"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Sähköpostipohja sisältää kiellettyä Twig-syntaksia: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Sähköpostipohjan syntaksivirhe: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Anna numero, jossa on enintään 2 desimaalia: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Anna botin tunnus."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Anna sovelluksesi asiakassalaisuus."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Anna salainen avain."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Anna tallennusvyöhykkeen salasana."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Anna webhookin URL-osoite."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Vanheni :count päivä sitten"
+msgstr[1] "Vanheni :count päivää sitten"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Kentässä :field on oltava kelvollinen URL-osoite, jossa on verkkotunnuspääte (esim. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Välittää :count osoitteeseen"
+msgstr[1] "Välittää :count osoitteeseen"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "HostFact-palvelu nro :id ohitettiin, koska ClientFence ei laskuta :count kautta tyyppiä ”:period”."
+msgstr[1] "HostFact-palvelu nro :id ohitettiin, koska ClientFence ei laskuta :count kautta tyyppiä ”:period”."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Pidä vain yksi SPF-tietue: korvaa nykyinen tällä."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Sähköpostisovellukset tekevät asetukset itse"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Useampi kuin yksi kirjautumistunnus käyttää täällä tätä sähköpostia. Kirjaudu salasanallasi ja yhdistä sitten Google-tilisi Google-kirjautumissivulla."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Uusi posti saapuu edelleen."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Virheilmoitusta ei annettu."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Tilaus #:id muuttui käyttöönoton aikana. Mitään ei muutettu; esikatsele uudelleen."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPalin laskuviite ei täsmää laskuun :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal-maksun valuutta :received ei täsmää laskun valuuttaan :expected"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Maksuyhdyskäytävän määritysvirhe: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: kertoo, kuka saa lähettää verkkotunnuksen nimissä"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Keskeytetty paneelissa, mutta aktiivinen laskutuksessa"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Liian suuri arvo: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "SFTP-palvelimen avainta ei voitu lukea: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Varmuuskopio (:size Mt) on suurempi kuin :max Mt eli liian suuri sähköpostitse lähetettäväksi. Käytä SFTP/FTP-yhteyttä."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Laskun valuutta on :invoice, mutta asiakastilin valuutta on :account. Kirjaa tämä maksu käsin."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Tämän tilin postilaatikot ja kaikki niiden postit poistetaan palvelimelta."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Paneelin kestotilausta ei ole enää olemassa"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Rekisterinpitäjän mukaan siirto epäonnistui."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Palvelu muuttui sen jälkeen, kun päivityksen tai alempaan pakettiin vaihtamisen hinta laskettiin (:reason). Tee muutos käsin ja sovi summasta asiakkaan kanssa."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Tapahtuman valuutta :transaction ei täsmää laskun valuuttaan :invoice. Anna summa valuutassa :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Siirto odottaa edelleen, vaikka on kulunut :days päivää: tarkista se rekisterinpitäjältä."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Päivitys epäonnistui uudelleen."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Tälle Google-tilille ei ole täällä tiliä. Jos sinulla on tili, kirjaudu sähköpostillasi ja salasanallasi ja yhdistä sitten Google tilisi Google-kirjautumissivulla."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Tällä laskulla ei ole tilausta, johon kampanjan voisi käyttää."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Tätä tarjousta ei voi enää hyväksyä."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Tämä tarjous on jo hyväksytty."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Tapahtuma :id on jo käsitelty."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Maksamaton lasku #:id laskuttaa tätä palvelua vanhalla hinnalla yhdessä muiden tuotteiden kanssa. Peruuta lasku tai muokkaa sitä ja yritä sitten uudelleen."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Voit lähettää yhden tukipyynnön :hours tunnin välein. Tunteja jäljellä: :left"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Sinulla on :count maksamaton lasku."
+msgstr[1] "Sinulla on :count maksamatonta laskua."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Ostoskorissasi on :count muu tuote. Koodin tarkistaminen tässä tyhjentää ostoskorisi. Jatketaanko?"
+msgstr[1] "Ostoskorissasi on :count muuta tuotetta. Koodin tarkistaminen tässä tyhjentää ostoskorisi. Jatketaanko?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Ostoskorissasi on :count muu tuote. Maksaminen tässä tilaa vain tämän paketin ja tyhjentää ostoskorisi. Jatketaanko?"
+msgstr[1] "Ostoskorissasi on :count muuta tuotetta. Maksaminen tässä tilaa vain tämän paketin ja tyhjentää ostoskorisi. Jatketaanko?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "lisättävä summa"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "nykyinen hinta"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "päiviä jäljellä hintaa laskettaessa: :priced, nyt: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count päivän kuluttua"
+msgstr[1] ":count päivän kuluttua"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "sen laskutuskausi on nyt toinen"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "sen tuote on nyt toinen"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "se on vanhentunut"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "se uusittiin tai sen vanhenemispäivää muutettiin"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "sen valintoja muutettiin"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "sen tila on nyt :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "uusi hinta"

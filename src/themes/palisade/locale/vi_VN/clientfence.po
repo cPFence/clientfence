@@ -37824,3 +37824,343 @@ msgstr "Một số hệ thống không hoạt động"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Tình trạng hiện tại ở bên dưới."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "Có :count bản cập nhật cơ sở dữ liệu ClientFence đang chờ: hãy mở “Hoàn tất cập nhật” trong trang quản trị, hoặc chạy php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "Còn :count ngày"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count mẫu email có lỗi cú pháp và không thể gửi email. Vui lòng kiểm tra và sửa."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count tệp đã thay đổi hoặc bị thiếu: :list. Hãy cài lại bản phát hành ClientFence."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count tệp không có bản vá lõi của chúng: :list. Hãy cài lại bản phát hành ClientFence."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count mục"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count mục trong giỏ hàng của bạn"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "Đã chặn :count loại tập lệnh (7 ngày qua), ví dụ :list. Tiện ích mở rộng của trình duyệt hoặc bot cũng có thể gây ra; hãy kiểm tra những mục nêu tên trang và tập lệnh của chính cổng."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count tin nhắn"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count thiết lập mô-đun đã được lưu bằng khóa mã hóa khác và đọc ra là trống (:list). Nếu cơ sở dữ liệu này được khôi phục từ bản sao lưu, hãy đặt lại info.salt gốc vào config.php trước khi lưu bất kỳ thiết lập nào."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count sự cố đang mở"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count thao tác đơn hàng thất bại: bảng điều khiển hosting, nhà đăng ký tên miền hoặc dịch vụ khác đã từ chối hoặc không thể hoàn tất."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Đang hoạt động trên bảng điều khiển nhưng bị tạm dừng trong hệ thống thanh toán"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Hãy thêm các bản ghi này tại nơi quản lý DNS của tên miền."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Tất cả bản ghi đều đúng."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Không thể hủy đơn hàng có trạng thái :status."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Một dịch vụ thư khác vẫn đang nhận thư cho tên miền này. Nếu bạn không còn dùng dịch vụ đó, hãy xóa các bản ghi MX của nó."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Đưa thư về đây"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Hãy chọn đơn hàng trên hóa đơn này."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Sao chép tên"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Sao chép giá trị"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Đúng"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: ký thư bạn gửi đi"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: cách xử lý thư không vượt qua các bước kiểm tra"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Giá trị khác"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Mẫu email chứa cú pháp Twig không được phép: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Lỗi cú pháp mẫu email: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Nhập :field là một số có tối đa 2 chữ số thập phân."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Nhập mã thông báo bot."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Nhập khóa bí mật (client secret) của ứng dụng."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Nhập khóa bí mật."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Nhập mật khẩu vùng lưu trữ."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Nhập URL webhook."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Đã hết hạn :count ngày trước"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Trường :field phải là một URL hợp lệ có TLD (ví dụ: https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Chuyển tiếp đến :count địa chỉ"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Đã bỏ qua dịch vụ HostFact số :id vì ClientFence không tính phí cho :count kỳ thuộc loại “:period”."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Chỉ giữ một bản ghi SPF: hãy thay bản ghi hiện có bằng bản ghi này."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Ứng dụng thư tự thiết lập"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Có nhiều tài khoản đăng nhập ở đây dùng email này. Hãy đăng nhập bằng mật khẩu, sau đó liên kết Google tại trang đăng nhập Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Thư mới vẫn được nhận."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Không có thông báo lỗi nào được đưa ra."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Đơn hàng #:id đã thay đổi trong lúc áp dụng. Chưa có gì được thay đổi; hãy xem thử lại."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Mã tham chiếu hóa đơn PayPal không khớp với hóa đơn :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Đơn vị tiền tệ của khoản thanh toán PayPal (:received) không khớp với đơn vị tiền tệ của hóa đơn (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Lỗi cấu hình cổng thanh toán: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: cho biết ai được phép gửi thư thay mặt tên miền"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Bị tạm dừng trên bảng điều khiển nhưng đang hoạt động trong hệ thống thanh toán"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Giá trị quá lớn: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Không thể đọc khóa của máy chủ SFTP: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Bản sao lưu (:size MB) lớn hơn :max MB, quá lớn để gửi qua email; hãy dùng SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Hóa đơn dùng :invoice nhưng tài khoản khách hàng dùng :account. Hãy ghi nhận khoản thanh toán này theo cách thủ công."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Các hộp thư của tài khoản này và toàn bộ thư trong đó sẽ bị xóa khỏi máy chủ."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Thuê bao trên bảng điều khiển không còn tồn tại"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Nhà đăng ký báo rằng việc chuyển tên miền đã thất bại."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Dịch vụ đã thay đổi sau khi lần nâng cấp hoặc hạ cấp này được tính giá (:reason). Hãy thay đổi thủ công và thống nhất số tiền với khách hàng."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Đơn vị tiền tệ của giao dịch (:transaction) không khớp với đơn vị tiền tệ của hóa đơn (:invoice). Hãy nhập số tiền bằng :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Việc chuyển tên miền vẫn đang chờ sau :days ngày: hãy kiểm tra tại nhà đăng ký."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Nâng cấp lại thất bại."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Ở đây không có tài khoản nào cho tài khoản Google này. Nếu bạn đã có tài khoản, hãy đăng nhập bằng email và mật khẩu, sau đó liên kết Google tại trang đăng nhập Google của tài khoản."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Hóa đơn này không có đơn hàng nào để áp dụng khuyến mãi."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Không thể chấp nhận báo giá này nữa."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Báo giá này đã được chấp nhận."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Giao dịch :id đã được xử lý."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Hóa đơn chưa thanh toán #:id tính dịch vụ này theo giá cũ cùng với các mục khác. Hãy hủy hoặc sửa hóa đơn, rồi thử lại."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Bạn có thể gửi một phiếu yêu cầu mỗi :hours giờ. Còn :left giờ"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Bạn có :count hóa đơn chưa thanh toán."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Giỏ hàng của bạn còn :count mục khác. Kiểm tra mã tại đây sẽ làm trống giỏ hàng. Tiếp tục?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Giỏ hàng của bạn còn :count mục khác. Thanh toán tại đây chỉ đặt gói này và làm trống giỏ hàng của bạn. Tiếp tục?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "số tiền cộng thêm"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "giá hiện tại"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "số ngày còn lại khi tính giá: :priced, hiện tại: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "sau :count ngày"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "dịch vụ hiện có chu kỳ thanh toán khác"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "dịch vụ hiện thuộc sản phẩm khác"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "dịch vụ đã hết hạn"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "dịch vụ đã được gia hạn hoặc đổi ngày hết hạn"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "các tùy chọn của dịch vụ đã thay đổi"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "trạng thái hiện tại là :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "giá mới"

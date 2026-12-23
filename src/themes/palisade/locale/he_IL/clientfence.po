@@ -42207,3 +42207,362 @@ msgstr "חלק מהמערכות לא פועלות"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "המצב הנוכחי מוצג למטה."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "עדכון :count של מסד הנתונים של ClientFence ממתין: פתחו את מסך השלמת העדכון באזור הניהול, או הריצו php console.php system:run-patcher."
+msgstr[1] ":count עדכוני מסד נתונים של ClientFence ממתינים: פתחו את מסך השלמת העדכון באזור הניהול, או הריצו php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "נותר :count יום"
+msgstr[1] "נותרו :count ימים"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] "תבנית דוא״ל :count מכילה שגיאות תחביר ולא ניתן לשלוח ממנה הודעות. בדקו ותקנו אותה."
+msgstr[1] ":count תבניות דוא״ל מכילות שגיאות תחביר ולא ניתן לשלוח מהן הודעות. בדקו ותקנו אותן."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] "קובץ :count השתנה או חסר: :list. התקינו שוב את גרסת ClientFence."
+msgstr[1] ":count קבצים השתנו או חסרים: :list. התקינו שוב את גרסת ClientFence."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] "קובץ :count ללא תיקון הליבה שלו: :list. התקינו שוב את גרסת ClientFence."
+msgstr[1] ":count קבצים ללא תיקון הליבה שלהם: :list. התקינו שוב את גרסת ClientFence."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] "פריט :count"
+msgstr[1] ":count פריטים"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "פריט :count בעגלת הקניות"
+msgstr[1] ":count פריטים בעגלת הקניות"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "סוג :count של סקריפט נחסם (ב-7 הימים האחרונים), למשל :list. גם תוסף לדפדפן או בוט עלולים לגרום לכך; בדקו סוגים שמזכירים את דפי האתר והסקריפטים שלו."
+msgstr[1] ":count סוגי סקריפטים נחסמו (ב-7 הימים האחרונים), למשל :list. גם תוסף לדפדפן או בוט עלולים לגרום לכך; בדקו סוגים שמזכירים את דפי האתר והסקריפטים שלו."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] "הודעה :count"
+msgstr[1] ":count הודעות"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] "הגדרת מודול :count נשמרה עם מפתח הצפנה אחר ונקראת כריקה (:list). אם מסד הנתונים שוחזר מגיבוי, החזירו את info.salt המקורי לקובץ config.php לפני שמירת הגדרות כלשהן."
+msgstr[1] ":count הגדרות מודול נשמרו עם מפתח הצפנה אחר ונקראות כריקות (:list). אם מסד הנתונים שוחזר מגיבוי, החזירו את info.salt המקורי לקובץ config.php לפני שמירת הגדרות כלשהן."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] "בעיה פתוחה :count"
+msgstr[1] ":count בעיות פתוחות"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] "פעולת הזמנה :count נכשלה: לוח אחסון, רשם דומיינים או שירות אחר סירב לבצע אותה או לא הצליח להשלים אותה."
+msgstr[1] ":count פעולות הזמנה נכשלו: לוח אחסון, רשם דומיינים או שירות אחר סירב לבצע אותן או לא הצליח להשלים אותן."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "פעיל בלוח אך מושעה במערכת החיוב"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "הוסיפו את הרשומות האלה במקום שבו מנוהל ה-DNS של הדומיין הזה."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "כל הרשומות נכונות."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "אי אפשר לבטל הזמנה בסטטוס :status."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "שירות דוא״ל אחר עדיין מקבל דואר עבור הדומיין הזה. אם אינכם משתמשים בו יותר, הסירו את רשומות ה-MX שלו."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "מביאה את הדואר לכאן"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "בחרו את ההזמנה שבחשבונית הזו."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "העתקת השם"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "העתקת הערך"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "תקין"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: חותם על הדואר שאתם שולחים"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: מה לעשות בדואר שלא עובר את הבדיקות"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "ערך שונה"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "תבנית הדוא״ל מכילה תחביר Twig שאינו מותר: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "שגיאת תחביר בתבנית הדוא״ל: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "הזינו מספר עם עד 2 ספרות עשרוניות בשדה: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "הזינו את אסימון הבוט."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "הזינו את סוד הלקוח של האפליקציה שלכם."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "הזינו את המפתח הסודי."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "הזינו את סיסמת אזור האחסון."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "הזינו את כתובת ה-webhook."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "פג תוקף לפני יום :count"
+msgstr[1] "פג תוקף לפני :count ימים"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "השדה :field חייב להכיל כתובת URL תקינה עם סיומת דומיין (למשל https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "מעביר לכתובת :count"
+msgstr[1] "מעביר ל-:count כתובות"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "שירות מס׳ :id של HostFact דולג כי ClientFence אינו מחייב עבור תקופה :count מסוג ״:period״."
+msgstr[1] "שירות מס׳ :id של HostFact דולג כי ClientFence אינו מחייב עבור :count תקופות מסוג ״:period״."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "השאירו רשומת SPF אחת בלבד: החליפו את הקיימת ברשומה הזו."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "אפליקציות דואר מוגדרות מעצמן"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "יותר ממשתמש אחד נכנס כאן עם כתובת הדוא״ל הזו. היכנסו באמצעות הסיסמה שלכם ואז קשרו את Google בעמוד הכניסה באמצעות Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "דואר חדש ממשיך להגיע."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "לא התקבלה הודעת שגיאה."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "הזמנה #:id השתנתה במהלך ההחלה. לא בוצע שום שינוי; הציגו שוב תצוגה מקדימה."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "הפניה של חשבונית PayPal אינה תואמת לחשבונית :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "מטבע התשלום ב-PayPal (:received) אינו תואם למטבע החשבונית (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "שגיאה בהגדרות שער התשלום: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: קובע מי רשאי לשלוח דואר בשם הדומיין"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "מושעה בלוח אך פעיל במערכת החיוב"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "הערך גדול מדי: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "לא ניתן היה לקרוא את המפתח של שרת ה-SFTP: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "הגיבוי (:size MB) גדול מ-:max MB, גדול מדי לשליחה בדוא״ל; השתמשו ב-SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "החשבונית במטבע :invoice אך חשבון הלקוח במטבע :account. רשמו את התשלום הזה באופן ידני."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "תיבות הדואר של החשבון הזה וכל הדואר שבהן יימחקו מהשרת."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "המינוי בלוח כבר אינו קיים"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "הרשם דיווח שההעברה נכשלה."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "השירות השתנה לאחר חישוב המחיר של השדרוג או הורדת התוכנית (:reason). שנו אותו באופן ידני והסדירו את הסכום מול הלקוח."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "מטבע העסקה :transaction אינו תואם למטבע החשבונית :invoice. הזינו את הסכום במטבע :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "ההעברה עדיין ממתינה לאחר :days ימים: בדקו אותה אצל הרשם."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "השדרוג נכשל שוב."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "אין כאן חשבון שמקושר לחשבון Google הזה. אם יש לכם חשבון, היכנסו באמצעות כתובת הדוא״ל והסיסמה ואז קשרו את Google בעמוד הכניסה באמצעות Google בחשבון שלכם."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "אין בחשבונית הזו הזמנה שאפשר להחיל עליה מבצע."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "אי אפשר עוד לאשר את הצעת המחיר הזו."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "הצעת המחיר הזו כבר אושרה."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "עסקה :id כבר עובדה."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "חשבונית שלא שולמה #:id מחייבת על השירות הזה במחיר הישן יחד עם פריטים אחרים. בטלו או ערכו אותה ואז נסו שוב."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "אפשר לשלוח פנייה אחת בכל :hours שעות. שעות שנותרו: :left"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "יש לכם חשבונית :count שלא שולמה."
+msgstr[1] "יש לכם :count חשבוניות שלא שולמו."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "יש עוד פריט :count בעגלה שלכם. בדיקת קוד כאן תרוקן את העגלה. להמשיך?"
+msgstr[1] "יש עוד :count פריטים בעגלה שלכם. בדיקת קוד כאן תרוקן את העגלה. להמשיך?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "יש עוד פריט :count בעגלה שלכם. תשלום כאן יזמין רק את התוכנית הזו וירוקן את העגלה. להמשיך?"
+msgstr[1] "יש עוד :count פריטים בעגלה שלכם. תשלום כאן יזמין רק את התוכנית הזו וירוקן את העגלה. להמשיך?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "סכום להוספה"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "מחיר נוכחי"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "ימים שנותרו בעת חישוב המחיר: :priced, כעת: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "בעוד יום :count"
+msgstr[1] "בעוד :count ימים"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "מחזור החיוב שלו השתנה"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "המוצר שלו השתנה"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "תוקפו פג"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "הוא חודש או שתאריך התפוגה שלו שונה"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "האפשרויות שלו שונו"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "הסטטוס שלו כעת :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "מחיר חדש"

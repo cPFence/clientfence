@@ -37775,3 +37775,362 @@ msgstr "Néhány rendszer nem működik"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "A jelenlegi állapot alább látható."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ClientFence adatbázis-frissítés vár: nyissa meg a Frissítés véglegesítése oldalt az adminban, vagy futtassa: php console.php system:run-patcher."
+msgstr[1] ":count ClientFence adatbázis-frissítés vár: nyissa meg a Frissítés véglegesítése oldalt az adminban, vagy futtassa: php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "még :count nap"
+msgstr[1] "még :count nap"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count e-mail-sablon szintaktikai hibás, ezért nem tud e-mailt küldeni. Kérjük, ellenőrizze és javítsa."
+msgstr[1] ":count e-mail-sablon szintaktikai hibás, ezért nem tud e-mailt küldeni. Kérjük, ellenőrizze és javítsa őket."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count fájl megváltozott vagy hiányzik: :list. Telepítse újra a ClientFence kiadását."
+msgstr[1] ":count fájl megváltozott vagy hiányzik: :list. Telepítse újra a ClientFence kiadását."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count fájl a saját maglogikai javítása nélkül: :list. Telepítse újra a ClientFence kiadását."
+msgstr[1] ":count fájl a saját maglogikai javítása nélkül: :list. Telepítse újra a ClientFence kiadását."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count tétel"
+msgstr[1] ":count tétel"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count tétel a kosarában"
+msgstr[1] ":count tétel a kosarában"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count fajta szkript le lett tiltva (az elmúlt 7 napban), például: :list. Böngészőbővítmény vagy bot is okozhatja; ellenőrizze azokat, amelyek a portál saját oldalait és szkriptjeit nevezik meg."
+msgstr[1] ":count fajta szkript le lett tiltva (az elmúlt 7 napban), például: :list. Böngészőbővítmény vagy bot is okozhatja; ellenőrizze azokat, amelyek a portál saját oldalait és szkriptjeit nevezik meg."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count üzenet"
+msgstr[1] ":count üzenet"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count modulbeállítás más titkosítási kulccsal lett mentve, és üresként olvasódik be (:list). Ha ezt az adatbázist biztonsági mentésből állították vissza, tegye vissza az eredeti info.salt értéket a config.php fájlba, mielőtt beállításokat ment."
+msgstr[1] ":count modulbeállítás más titkosítási kulccsal lett mentve, és üresként olvasódik be (:list). Ha ezt az adatbázist biztonsági mentésből állították vissza, tegye vissza az eredeti info.salt értéket a config.php fájlba, mielőtt beállításokat ment."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count nyitott probléma"
+msgstr[1] ":count nyitott probléma"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count megrendelési művelet sikertelen volt: egy tárhelypanel, regisztrátor vagy más szolgáltatás elutasította vagy nem tudta befejezni."
+msgstr[1] ":count megrendelési művelet sikertelen volt: egy tárhelypanel, regisztrátor vagy más szolgáltatás elutasította vagy nem tudta befejezni őket."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "A panelen aktív, de a számlázásban felfüggesztett"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Ezeket a rekordokat ott adja hozzá, ahol a domain DNS-ét kezeli."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Minden rekord helyes."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "„:status” állapotú megrendelés nem mondható le."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Egy másik levelezőszolgáltatás még mindig fogadja a domain leveleit. Ha már nem használja, távolítsa el az MX rekordjait."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Ide irányítja a leveleket"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Válassza ki a számlán szereplő megrendelést."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Név másolása"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Érték másolása"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Helyes"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: aláírja az Ön által küldött leveleket"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: mi történjen az ellenőrzésen megbukó levelekkel"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Eltérő érték"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Az e-mail-sablon nem engedélyezett Twig-szintaxist tartalmaz: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "E-mail-sablon szintaktikai hiba: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Adjon meg egy legfeljebb 2 tizedesjegyű számot ehhez: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Adja meg a bot tokent."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Adja meg az alkalmazás ügyfélkulcsát."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Adja meg a titkos kulcsot."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Adja meg a tárolási zóna jelszavát."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Adja meg a webhook URL-címét."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ":count napja lejárt"
+msgstr[1] ":count napja lejárt"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "A(z) :field mezőben érvényes, végződéssel rendelkező URL-címnek kell szerepelnie (pl. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] ":count címre továbbít"
+msgstr[1] ":count címre továbbít"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "A(z) :id. sz. HostFact-szolgáltatás kimaradt, mert a ClientFence nem számláz :count „:period” típusú időszakra."
+msgstr[1] "A(z) :id. sz. HostFact-szolgáltatás kimaradt, mert a ClientFence nem számláz :count „:period” típusú időszakra."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Csak egy SPF rekordot tartson meg: a meglévőt cserélje le erre."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "A levelezőalkalmazások maguktól beállítódnak"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Itt több bejelentkezés is ezt az e-mail-címet használja. Jelentkezzen be a jelszavával, majd kapcsolja össze a Google-t a Google-bejelentkezés oldalán."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Az új levelek továbbra is megérkeznek."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Nem érkezett hibaüzenet."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "A(z) #:id megrendelés az alkalmazás közben megváltozott. Semmi sem módosult; nézze meg újra az előnézetet."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "A PayPal számlahivatkozás nem egyezik ezzel a számlával: :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "A PayPal-fizetés pénzneme (:received) nem egyezik a számla pénznemével (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Fizetési átjáró konfigurációs hibája: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: megadja, ki küldhet levelet a domain nevében"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "A panelen felfüggesztett, de a számlázásban aktív"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Túl nagy érték: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Az SFTP-szerver kulcsa nem olvasható: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "A biztonsági mentés (:size MB) nagyobb, mint :max MB, ezért e-mailben nem küldhető el; használjon SFTP/FTP-t."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "A számla pénzneme :invoice, az ügyfélfióké viszont :account. Ezt a fizetést kézzel rögzítse."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "A fiók postafiókjai és minden levelük törlődik a szerverről."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "A panel-előfizetés már nem létezik"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "A regisztrátor szerint az átvitel sikertelen volt."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "A szolgáltatás megváltozott azóta, hogy a frissítés vagy visszaminősítés árát kiszámítottuk (:reason). Módosítsa kézzel, és rendezze az összeget az ügyféllel."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "A tranzakció pénzneme (:transaction) nem egyezik a számla pénznemével (:invoice). Az összeget ebben a pénznemben adja meg: :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Az átvitel :days nap után is függőben van: ellenőrizze a regisztrátornál."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "A frissítés ismét sikertelen volt."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Ehhez a Google-fiókhoz itt nem tartozik fiók. Ha van fiókja, jelentkezzen be e-mail-címével és jelszavával, majd kapcsolja össze a Google-t a fiókja Google-bejelentkezés oldalán."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Ezen a számlán nincs olyan megrendelés, amelyre promóció alkalmazható."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Ez az árajánlat már nem fogadható el."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Ezt az árajánlatot már elfogadták."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "A(z) :id tranzakció már fel van dolgozva."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "A(z) #:id számú kifizetetlen számla ezt a szolgáltatást a régi áron, más tételekkel együtt számlázza. Mondja le vagy szerkessze, majd próbálja újra."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr ":hours óránként egy jegyet küldhet be. Hátralévő órák: :left"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Önnek :count ki nem fizetett számlája van."
+msgstr[1] "Önnek :count ki nem fizetett számlája van."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "A kosarában még :count további tétel van. A kód itt történő ellenőrzése kiüríti a kosarát. Folytatja?"
+msgstr[1] "A kosarában még :count további tétel van. A kód itt történő ellenőrzése kiüríti a kosarát. Folytatja?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "A kosarában még :count további tétel van. Az itteni fizetéssel csak ezt a csomagot rendeli meg, és a kosara kiürül. Folytatja?"
+msgstr[1] "A kosarában még :count további tétel van. Az itteni fizetéssel csak ezt a csomagot rendeli meg, és a kosara kiürül. Folytatja?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "hozzáadandó összeg"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "aktuális ár"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "hátralévő napok az ár kiszámításakor: :priced, most: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count nap múlva"
+msgstr[1] ":count nap múlva"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "már más a számlázási ciklusa"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "már más terméke van"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "lejárt"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "megújították, vagy módosult a lejárati dátuma"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "módosultak a beállításai"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "az állapota most: :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "új ár"

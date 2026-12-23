@@ -41360,3 +41360,362 @@ msgstr "Vissa system fungerar inte"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Aktuell status finns nedan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ClientFence-databasuppdatering väntar: öppna Slutför uppdatering i administrationen eller kör php console.php system:run-patcher."
+msgstr[1] ":count ClientFence-databasuppdateringar väntar: öppna Slutför uppdatering i administrationen eller kör php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count dag kvar"
+msgstr[1] ":count dagar kvar"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count e-postmall har syntaxfel och kan inte skicka mejl. Granska och rätta den."
+msgstr[1] ":count e-postmallar har syntaxfel och kan inte skicka mejl. Granska och rätta dem."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count fil har ändrats eller saknas: :list. Installera ClientFence-versionen igen."
+msgstr[1] ":count filer har ändrats eller saknas: :list. Installera ClientFence-versionen igen."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count fil saknar sin kärnpatch: :list. Installera ClientFence-versionen igen."
+msgstr[1] ":count filer saknar sina kärnpatchar: :list. Installera ClientFence-versionen igen."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count objekt"
+msgstr[1] ":count objekt"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count objekt i din varukorg"
+msgstr[1] ":count objekt i din varukorg"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count typ av skript blockerades (senaste 7 dagarna), till exempel :list. Ett webbläsartillägg eller en bot kan också orsaka detta; kontrollera de som nämner portalens egna sidor och skript."
+msgstr[1] ":count typer av skript blockerades (senaste 7 dagarna), till exempel :list. Ett webbläsartillägg eller en bot kan också orsaka detta; kontrollera de som nämner portalens egna sidor och skript."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count meddelande"
+msgstr[1] ":count meddelanden"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count modulinställning sparades med en annan krypteringsnyckel och läses som tom (:list). Om databasen återställdes från en säkerhetskopia, sätt tillbaka den ursprungliga info.salt i config.php innan du sparar några inställningar."
+msgstr[1] ":count modulinställningar sparades med en annan krypteringsnyckel och läses som tomma (:list). Om databasen återställdes från en säkerhetskopia, sätt tillbaka den ursprungliga info.salt i config.php innan du sparar några inställningar."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count öppet problem"
+msgstr[1] ":count öppna problem"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count beställningsåtgärd misslyckades: en hostingpanel, registrar eller annan tjänst nekade den eller kunde inte slutföra den."
+msgstr[1] ":count beställningsåtgärder misslyckades: en hostingpanel, registrar eller annan tjänst nekade dem eller kunde inte slutföra dem."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Aktiv i panelen men avstängd i faktureringen"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Lägg till dessa poster där domänens DNS hanteras."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Alla poster är korrekta."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "En beställning med statusen :status kan inte avbrytas."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "En annan e-posttjänst tar fortfarande emot e-post för den här domänen. Om du inte längre använder den, ta bort dess MX-poster."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Leder e-posten hit"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Välj beställningen på den här fakturan."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Kopiera namnet"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Kopiera värdet"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Korrekt"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: signerar e-posten du skickar"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: vad som ska göras med e-post som inte klarar kontrollerna"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Annat värde"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "E-postmallen innehåller otillåten Twig-syntax: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Syntaxfel i e-postmallen: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Ange ett tal med högst 2 decimaler: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Ange bot-token."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Ange klienthemligheten för din app."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Ange den hemliga nyckeln."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Ange lagringszonens lösenord."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Ange webhookens URL."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Löpte ut för :count dag sedan"
+msgstr[1] "Löpte ut för :count dagar sedan"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Fältet :field måste vara en giltig URL med toppdomän (t.ex. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Vidarebefordrar till :count adress"
+msgstr[1] "Vidarebefordrar till :count adresser"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "HostFact-tjänst nr :id hoppades över eftersom ClientFence inte fakturerar :count period av typen ”:period”."
+msgstr[1] "HostFact-tjänst nr :id hoppades över eftersom ClientFence inte fakturerar :count perioder av typen ”:period”."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Ha bara en SPF-post: ersätt den du har med den här."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "E-postappar ställer in sig själva"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Mer än en inloggning här använder den här e-postadressen. Logga in med ditt lösenord och koppla sedan Google på sidan för Google-inloggning."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Ny e-post kommer fortfarande fram."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Inget felmeddelande angavs."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Beställning nr :id ändrades medan ändringarna tillämpades. Ingenting har ändrats; förhandsgranska igen."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPals fakturareferens stämmer inte med faktura :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal-betalningens valuta :received stämmer inte med fakturans valuta :expected"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Konfigurationsfel för betalningsgatewayen: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: anger vem som får skicka för domänen"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Avstängd i panelen men aktiv i faktureringen"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "För högt värde: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Det gick inte att läsa SFTP-serverns nyckel: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Säkerhetskopian (:size MB) är större än :max MB och för stor för att mejlas; använd SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Fakturan är i :invoice men kundkontot är i :account. Registrera betalningen manuellt."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Kontots e-postlådor och all e-post i dem raderas från servern."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Panelprenumerationen finns inte längre"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Registraren meddelar att flytten misslyckades."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Tjänsten ändrades efter att den här uppgraderingen eller nedgraderingen prissattes (:reason). Ändra den manuellt och gör upp om beloppet med kunden."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Transaktionens valuta :transaction stämmer inte med fakturans valuta :invoice. Ange beloppet i :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Flytten väntar fortfarande efter :days dagar: kontrollera den hos registraren."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Uppgraderingen misslyckades igen."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Det finns inget konto här för det här Google-kontot. Om du har ett konto, logga in med din e-postadress och ditt lösenord och koppla sedan Google på sidan för Google-inloggning i ditt konto."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Den här fakturan har ingen beställning att använda en kampanj på."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Den här offerten kan inte längre accepteras."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Den här offerten är redan accepterad."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Transaktion :id har redan behandlats."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Den obetalda fakturan nr :id debiterar den här tjänsten till det gamla priset tillsammans med andra objekt. Avbryt eller redigera den och försök sedan igen."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Du kan skicka ett ärende per :hours timmar. :left timmar kvar"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Du har :count obetald faktura."
+msgstr[1] "Du har :count obetalda fakturor."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Din varukorg har :count annat objekt. Om du kontrollerar en kod här töms din varukorg. Fortsätta?"
+msgstr[1] "Din varukorg har :count andra objekt. Om du kontrollerar en kod här töms din varukorg. Fortsätta?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Din varukorg har :count annat objekt. Om du betalar här beställs endast den här planen och din varukorg töms. Fortsätta?"
+msgstr[1] "Din varukorg har :count andra objekt. Om du betalar här beställs endast den här planen och din varukorg töms. Fortsätta?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "belopp att lägga till"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "nuvarande pris"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "dagar kvar vid prissättningen: :priced, nu: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "om :count dag"
+msgstr[1] "om :count dagar"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "den har nu en annan faktureringscykel"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "den har nu en annan produkt"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "den har löpt ut"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "den förnyades eller fick ett nytt utgångsdatum"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "dess alternativ ändrades"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "dess status är nu :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "nytt pris"

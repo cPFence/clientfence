@@ -38116,3 +38116,343 @@ msgstr "一部のシステムがダウンしています"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "現在の状況は下をご覧ください。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count 件の ClientFence データベースの更新が保留中です。管理画面で「アップデートの最終処理」を開くか、php console.php system:run-patcher を実行してください。"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "残り :count 日"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count 件のメールテンプレートに構文エラーがあり、メールを送信できません。確認して修正してください。"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count 件のファイルが変更されているか、見つかりません：:list。ClientFence のリリースをもう一度インストールしてください。"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count 件のファイルにコアパッチが適用されていません：:list。ClientFence のリリースをもう一度インストールしてください。"
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count 件"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "カートに :count 件"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count 種類のスクリプトがブロックされました（過去 7 日間）。例：:list。ブラウザー拡張機能やボットが原因の場合もあります。ポータル自身のページやスクリプト名が含まれるものは確認してください。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] "メッセージ :count 件"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count 件のモジュール設定は別の暗号化キーで保存されているため、空として読み込まれます（:list）。このデータベースをバックアップから復元した場合は、設定を保存する前に、config.php の info.salt を元の値に戻してください。"
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] "対応中の障害 :count 件"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count 件の注文の操作に失敗しました。ホスティングパネル、レジストラなどのサービスが拒否したか、完了できませんでした。"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "パネルでは有効、請求システムでは停止中"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "このドメインの DNS を管理している場所で、次のレコードを追加してください。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "すべてのレコードが正しく設定されています。"
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "ステータスが「:status」の注文はキャンセルできません。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "別のメールサービスがまだこのドメインのメールを受信しています。もう使っていない場合は、そのサービスの MX レコードを削除してください。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "メールをここに届けます"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "この請求書にある注文を選択してください。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "名前をコピー"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "値をコピー"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "正常"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM：送信するメールに署名します"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC：チェックに合格しなかったメールの扱いを決めます"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "値が異なります"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "メールテンプレートに許可されていない Twig 構文があります：:error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "メールテンプレートの構文エラー：:error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr ":fieldは、小数点以下 2 桁までの数値で入力してください。"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "ボットトークンを入力してください。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "アプリのクライアントシークレットを入力してください。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "シークレットキーを入力してください。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "ストレージゾーンのパスワードを入力してください。"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Webhook URL を入力してください。"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ":count 日前に期限切れ"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr ":field には、TLD を含む有効な URL を入力してください（例：https://example.com）"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] ":count 件のアドレスに転送"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "HostFact のサービス #:id は、ClientFence が種類「:period」の期間 :count 回分を請求しないためスキップしました。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "SPF レコードは 1 つだけにしてください。今あるレコードをこのレコードに置き換えてください。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "メールアプリが自動で設定されます"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "このメールアドレスを使うログインが複数あります。パスワードでログインしてから、Google ログインのページで Google を連携してください。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "新着メールは引き続き届きます。"
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "エラーメッセージはありませんでした。"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "適用中に注文 #:id が変更されました。何も変更していません。もう一度プレビューしてください。"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal の請求書参照番号が請求書 :id と一致しません"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal の支払い通貨 :received が請求書の通貨 :expected と一致しません"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "決済ゲートウェイの設定エラー：:error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF：このドメインからメールを送信できるサーバーを示します"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "パネルでは停止中、請求システムでは有効"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":fieldが大きすぎます。"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "SFTP サーバーの鍵を読み取れませんでした：:error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "バックアップ（:size MB）が :max MB を超えているため、メールでは送信できません。SFTP/FTP を使用してください。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "請求書の通貨は :invoice ですが、顧客アカウントの通貨は :account です。この支払いは手動で記録してください。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "このアカウントのメールボックスと、その中のすべてのメールがサーバーから削除されます。"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "パネルのサブスクリプションはもう存在しません"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "レジストラが移管の失敗を報告しました。"
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "このアップグレードまたはダウングレードの価格を計算した後に、サービスが変更されました（:reason）。手動で変更し、金額を顧客と精算してください。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "取引の通貨 :transaction が請求書の通貨 :invoice と一致しません。金額は :invoice で入力してください。"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr ":days 日たっても移管が保留中です。レジストラで確認してください。"
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "アップグレードにもう一度失敗しました。"
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "この Google アカウントに対応するアカウントはここにはありません。アカウントをお持ちの場合は、メールアドレスとパスワードでログインしてから、アカウントの Google ログインのページで Google を連携してください。"
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "この請求書には、プロモーションを適用できる注文がありません。"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "この見積書はもう承認できません。"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "この見積書はすでに承認されています。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "取引 :id はすでに処理済みです。"
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "未払いの請求書 #:id で、このサービスが他の項目と一緒に旧価格で請求されています。請求書をキャンセルするか編集してから、もう一度お試しください。"
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "チケットは :hours 時間に 1 件送信できます。残り :left 時間"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "未払いの請求書が :count 件あります。"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "カートに他の商品が :count 件あります。ここでコードを確認するとカートは空になります。続けますか？"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "カートに他の商品が :count 件あります。ここで支払うとこのプランのみを注文し、カートは空になります。続けますか？"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "追加する金額"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "現在の価格"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "価格計算時の残り日数：:priced、現在：:now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count 日後"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "請求サイクルが変わりました"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "商品が変わりました"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "期限が切れました"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "更新されたか、期限が変更されました"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "オプションが変更されました"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "現在のステータスは「:status」です"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "新価格"

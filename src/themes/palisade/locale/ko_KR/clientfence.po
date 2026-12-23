@@ -41352,3 +41352,343 @@ msgstr "일부 시스템이 작동하지 않습니다"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "현재 상태는 아래에서 확인하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "ClientFence 데이터베이스 업데이트 :count개가 대기 중입니다. 관리자 영역에서 업데이트 완료를 열거나 php console.php system:run-patcher를 실행하세요."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count일 남음"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] "이메일 템플릿 :count개에 구문 오류가 있어 이메일을 보낼 수 없습니다. 검토하여 수정하세요."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] "변경되었거나 없는 파일 :count개: :list. ClientFence 릴리스를 다시 설치하세요."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] "코어 패치가 없는 파일 :count개: :list. ClientFence 릴리스를 다시 설치하세요."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] "항목 :count개"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "장바구니에 항목 :count개"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "최근 7일 동안 스크립트 :count종이 차단되었습니다. 예: :list. 브라우저 확장 프로그램이나 봇 때문일 수도 있습니다. 포털 자체의 페이지나 스크립트가 표시된 항목은 확인하세요."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] "메시지 :count개"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] "모듈 설정 :count개가 다른 암호화 키로 저장되어 빈 값으로 읽힙니다(:list). 이 데이터베이스를 백업에서 복원했다면 설정을 저장하기 전에 원래 info.salt를 config.php에 다시 넣으세요."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] "미해결 문제 :count개"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] "주문 작업 :count건이 실패했습니다. 호스팅 패널, 등록 대행업체 또는 다른 서비스가 작업을 거부했거나 완료하지 못했습니다."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "패널에서는 활성, 청구 시스템에서는 정지됨"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "이 도메인의 DNS를 관리하는 곳에 다음 레코드를 추가하세요."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "모든 레코드가 올바릅니다."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "상태가 :status인 주문은 취소할 수 없습니다."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "아직 다른 메일 서비스가 이 도메인의 메일을 받고 있습니다. 더 이상 사용하지 않는다면 해당 서비스의 MX 레코드를 삭제하세요."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "메일이 이 서버로 오게 합니다"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "이 청구서의 주문을 선택하세요."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "이름 복사"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "값 복사"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "올바름"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: 보내는 메일에 서명합니다"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: 검사를 통과하지 못한 메일의 처리 방법을 정합니다"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "값이 다름"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "이메일 템플릿에 허용되지 않는 Twig 구문이 있습니다: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "이메일 템플릿 구문 오류: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr ":field: 소수점 이하 2자리까지의 숫자로 입력하세요."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "봇 토큰을 입력하세요."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "앱의 클라이언트 시크릿을 입력하세요."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "비밀 키를 입력하세요."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "스토리지 존 비밀번호를 입력하세요."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "웹훅 URL을 입력하세요."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ":count일 전에 만료됨"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr ":field 필드에는 TLD가 포함된 올바른 URL을 입력해야 합니다(예: https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "주소 :count개로 전달"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "ClientFence에는 \":period\" 유형의 기간 :count회 단위 청구가 없어 HostFact 서비스 #:id을(를) 건너뛰었습니다."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "SPF 레코드는 하나만 있어야 합니다. 기존 레코드를 이 레코드로 바꾸세요."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "메일 앱이 자동으로 설정됩니다"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "이 이메일을 사용하는 로그인이 두 개 이상 있습니다. 비밀번호로 로그인한 다음 Google 로그인 페이지에서 Google을 연결하세요."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "새 메일은 계속 받습니다."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "오류 메시지가 없습니다."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "적용하는 동안 주문 #:id이(가) 변경되었습니다. 아무것도 변경되지 않았으니 다시 미리 보세요."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal 청구서 참조가 청구서 :id과(와) 일치하지 않습니다"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal 결제 통화(:received)가 청구서 통화(:expected)와 일치하지 않습니다"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "결제 게이트웨이 설정 오류: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: 이 도메인으로 메일을 보낼 수 있는 서버를 알려 줍니다"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "패널에서는 정지됨, 청구 시스템에서는 활성"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":field: 값이 너무 큽니다."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "SFTP 서버의 키를 읽을 수 없습니다: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "백업(:size MB)이 :max MB보다 커서 이메일로 보낼 수 없습니다. SFTP/FTP를 사용하세요."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "청구서 통화는 :invoice이지만 고객 계정 통화는 :account입니다. 이 결제는 수동으로 기록하세요."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "이 계정의 메일함과 모든 메일이 서버에서 삭제됩니다."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "패널 구독이 더 이상 존재하지 않습니다"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "등록 대행업체에서 도메인 이전이 실패했다고 알려 왔습니다."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "이 업그레이드 또는 다운그레이드의 금액을 계산한 후 서비스가 변경되었습니다(:reason). 직접 변경하고 금액은 고객과 정산하세요."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "거래 통화(:transaction)가 청구서 통화(:invoice)와 일치하지 않습니다. 금액을 :invoice 통화로 입력하세요."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr ":days일이 지났는데도 도메인 이전이 아직 대기 중입니다. 등록 대행업체에서 확인하세요."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "업그레이드가 다시 실패했습니다."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "이 Google 계정과 연결된 계정이 없습니다. 계정이 있다면 이메일과 비밀번호로 로그인한 다음 계정의 Google 로그인 페이지에서 Google을 연결하세요."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "이 청구서에는 프로모션을 적용할 주문이 없습니다."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "이 견적서는 더 이상 수락할 수 없습니다."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "이 견적서는 이미 수락되었습니다."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "거래 :id은(는) 이미 처리되었습니다."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "미결제 청구서 #:id에 이 서비스의 이전 가격이 다른 항목과 함께 청구되어 있습니다. 청구서를 취소하거나 수정한 후 다시 시도하세요."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "티켓은 :hours시간에 한 번만 제출할 수 있습니다. :left시간 남았습니다"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "미결제 청구서가 :count건 있습니다."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "장바구니에 다른 항목이 :count개 있습니다. 여기서 코드를 확인하면 장바구니가 비워집니다. 계속하시겠습니까?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "장바구니에 다른 항목이 :count개 있습니다. 여기서 결제하면 이 요금제만 주문되고 장바구니가 비워집니다. 계속하시겠습니까?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "추가할 금액"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "현재 가격"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "금액 계산 시 남은 일수: :priced, 현재: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count일 후"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "청구 주기가 바뀜"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "상품이 바뀜"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "만료됨"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "갱신되었거나 만료일이 변경됨"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "옵션이 변경됨"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "현재 상태: :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "새 가격"

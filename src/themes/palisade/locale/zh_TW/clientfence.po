@@ -38285,3 +38285,343 @@ msgstr "部分系統發生故障"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "目前狀態如下。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "有 :count 個 ClientFence 資料庫更新待處理：請在管理後台開啟「完成更新」，或執行 php console.php system:run-patcher。"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "剩餘 :count 天"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] "有 :count 個電子郵件範本存在語法錯誤，無法寄送郵件。請檢查並修正。"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] "有 :count 個檔案已變更或遺失：:list。請重新安裝 ClientFence 發行版。"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] "有 :count 個檔案缺少各自的核心修補程式：:list。請重新安裝 ClientFence 發行版。"
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count 件商品"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "您的購物車中有 :count 件商品"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "過去 7 天內攔截了 :count 種指令碼，例如 :list。瀏覽器擴充功能或機器人也可能造成這種情況；請檢查其中提到入口網站自身頁面和指令碼的項目。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count 則訊息"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] "有 :count 項模組設定是用另一組加密金鑰儲存的，讀取結果為空（:list）。如果此資料庫是從備份還原的，請在儲存任何設定之前，把原本的 info.salt 放回 config.php。"
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count 個未解決的問題"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] "有 :count 項訂單操作失敗：主機控制面板、註冊商或其他服務拒絕或未能完成這些操作。"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "控制面板中為啟用，但計費系統中已暫停"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "請在管理此網域 DNS 的地方新增這些記錄。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "所有記錄皆正確。"
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "狀態為「:status」的訂單無法取消。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "仍有其他郵件服務在接收此網域的郵件。如果您已不再使用該服務，請移除它的 MX 記錄。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "將郵件送到這裡"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "請選擇這張發票上的訂單。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "複製名稱"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "複製值"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "正確"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM：為您寄出的郵件簽章"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC：如何處理未通過檢查的郵件"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "值不相符"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "電子郵件範本包含不允許的 Twig 語法：:error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "電子郵件範本語法錯誤：:error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "請輸入:field，須為數字，最多 2 位小數。"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "請輸入機器人權杖。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "請輸入應用程式的用戶端密鑰。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "請輸入密鑰。"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "請輸入儲存區密碼。"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "請輸入 Webhook 網址。"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "已於 :count 天前到期"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "欄位 :field 必須是包含 TLD 的有效網址（例如 https://example.com）"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "轉寄至 :count 個地址"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "已略過 HostFact 服務 #:id，因為 ClientFence 不支援按 :count 個「:period」類型的週期計費。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "只保留一筆 SPF 記錄：請用這筆取代現有的記錄。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "郵件應用程式可自動完成設定"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "這裡有多個登入帳戶使用此電子郵件。請使用密碼登入，然後在 Google 登入頁面中連結 Google。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "仍可收到新郵件。"
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "未提供錯誤訊息。"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "訂單 #:id 在套用過程中發生變動。未進行任何變更；請重新預覽。"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal 發票參考編號與發票 :id 不符"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal 付款貨幣 :received 與發票貨幣 :expected 不符"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "金流設定錯誤：:error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF：聲明誰可以代表此網域寄送郵件"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "控制面板中已暫停，但計費系統中為啟用"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":field過大。"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "無法讀取 SFTP 伺服器的金鑰：:error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "備份（:size MB）超過 :max MB，太大而無法以電子郵件寄送；請使用 SFTP/FTP。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "發票貨幣為 :invoice，但客戶帳戶貨幣為 :account。請手動記錄此付款。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "此帳戶的信箱及其中所有郵件都會從伺服器刪除。"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "控制面板訂閱已不存在"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "註冊商回報轉移失敗。"
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "此次升級或降級計價後，服務發生變動（:reason）。請手動變更，並與客戶結清差額。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "交易貨幣 :transaction 與發票貨幣 :invoice 不符。請以 :invoice 輸入金額。"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "轉移在 :days 天後仍待處理：請至註冊商處查看。"
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "升級再次失敗。"
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "這裡沒有與此 Google 帳號對應的帳戶。如果您已有帳戶，請使用電子郵件與密碼登入，然後在帳戶的 Google 登入頁面中連結 Google。"
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "這張發票沒有可套用促銷的訂單。"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "此報價已無法再接受。"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "此報價已被接受。"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "交易 :id 已處理。"
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "未付發票 #:id 仍以舊價格收取此服務的費用，並包含其他項目。請取消或編輯該發票，然後重試。"
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "每 :hours 小時只能提交一張服務單。還需等待 :left 小時"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "您有 :count 張未付發票。"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "您的購物車中還有 :count 件其他商品。在此檢查代碼會清空購物車。要繼續嗎？"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "您的購物車中還有 :count 件其他商品。在此付款只會訂購此方案，並清空您的購物車。要繼續嗎？"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "增加金額"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "目前價格"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "計價時剩餘天數：:priced，現在：:now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count 天後"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "計費週期已變更"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "產品已變更"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "服務已過期"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "服務已續約或到期日已變更"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "選項已變更"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "目前狀態為 :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "新價格"

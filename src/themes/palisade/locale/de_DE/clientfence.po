@@ -37239,3 +37239,362 @@ msgstr "Einige Systeme funktionieren nicht"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Den aktuellen Stand sehen Sie unten."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ClientFence-Datenbank-Update steht aus: Öffnen Sie „Update abschließen“ im Admin-Bereich oder führen Sie php console.php system:run-patcher aus."
+msgstr[1] ":count ClientFence-Datenbank-Updates stehen aus: Öffnen Sie „Update abschließen“ im Admin-Bereich oder führen Sie php console.php system:run-patcher aus."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "Noch :count Tag"
+msgstr[1] "Noch :count Tage"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count E-Mail-Vorlage hat Syntaxfehler und kann keine E-Mails senden. Bitte prüfen und korrigieren Sie sie."
+msgstr[1] ":count E-Mail-Vorlagen haben Syntaxfehler und können keine E-Mails senden. Bitte prüfen und korrigieren Sie sie."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count Datei geändert oder fehlend: :list. Installieren Sie das ClientFence-Release erneut."
+msgstr[1] ":count Dateien geändert oder fehlend: :list. Installieren Sie das ClientFence-Release erneut."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count Datei ohne ihren Core-Patch: :list. Installieren Sie das ClientFence-Release erneut."
+msgstr[1] ":count Dateien ohne ihren Core-Patch: :list. Installieren Sie das ClientFence-Release erneut."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count Artikel"
+msgstr[1] ":count Artikel"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count Artikel in Ihrem Warenkorb"
+msgstr[1] ":count Artikel in Ihrem Warenkorb"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count Skriptart wurde blockiert (letzte 7 Tage), zum Beispiel :list. Auch eine Browser-Erweiterung oder ein Bot kann das auslösen; prüfen Sie alle, die eigene Seiten und Skripte des Portals nennen."
+msgstr[1] ":count Skriptarten wurden blockiert (letzte 7 Tage), zum Beispiel :list. Auch eine Browser-Erweiterung oder ein Bot kann das auslösen; prüfen Sie alle, die eigene Seiten und Skripte des Portals nennen."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count Nachricht"
+msgstr[1] ":count Nachrichten"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count Modul-Einstellung wurde mit einem anderen Verschlüsselungsschlüssel gespeichert und wird als leer gelesen (:list). Wenn diese Datenbank aus einem Backup wiederhergestellt wurde, setzen Sie das ursprüngliche info.salt in config.php wieder ein, bevor Sie Einstellungen speichern."
+msgstr[1] ":count Modul-Einstellungen wurden mit einem anderen Verschlüsselungsschlüssel gespeichert und werden als leer gelesen (:list). Wenn diese Datenbank aus einem Backup wiederhergestellt wurde, setzen Sie das ursprüngliche info.salt in config.php wieder ein, bevor Sie Einstellungen speichern."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count offenes Problem"
+msgstr[1] ":count offene Probleme"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count Bestellaktion fehlgeschlagen: Ein Hosting-Panel, Registrar oder anderer Dienst hat sie abgelehnt oder konnte sie nicht abschließen."
+msgstr[1] ":count Bestellaktionen fehlgeschlagen: Ein Hosting-Panel, Registrar oder anderer Dienst hat sie abgelehnt oder konnte sie nicht abschließen."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Im Panel aktiv, in der Abrechnung aber gesperrt"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Fügen Sie diese Einträge dort hinzu, wo das DNS dieser Domain verwaltet wird."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Alle Einträge sind korrekt."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Eine Bestellung mit dem Status :status kann nicht storniert werden."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Ein anderer Mail-Dienst empfängt weiterhin E-Mails für diese Domain. Wenn Sie ihn nicht mehr nutzen, entfernen Sie seine MX-Einträge."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Leitet die E-Mails hierher"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Wählen Sie die Bestellung auf dieser Rechnung."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Namen kopieren"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Wert kopieren"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Korrekt"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: signiert die E-Mails, die Sie senden"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: was mit E-Mails geschieht, die die Prüfungen nicht bestehen"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Anderer Wert"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Die E-Mail-Vorlage enthält nicht erlaubte Twig-Syntax: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Syntaxfehler in der E-Mail-Vorlage: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Geben Sie eine Zahl mit höchstens 2 Nachkommastellen ein: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Geben Sie das Bot-Token ein."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Geben Sie das Client Secret Ihrer App ein."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Geben Sie den geheimen Schlüssel ein."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Geben Sie das Passwort der Speicherzone ein."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Geben Sie die Webhook-URL ein."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Vor :count Tag abgelaufen"
+msgstr[1] "Vor :count Tagen abgelaufen"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Das Feld :field muss eine gültige URL mit einer TLD sein (z. B. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Leitet an :count Adresse weiter"
+msgstr[1] "Leitet an :count Adressen weiter"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Der HostFact-Dienst Nr. :id wurde übersprungen, weil ClientFence :count Zeitraum vom Typ „:period“ nicht abrechnet."
+msgstr[1] "Der HostFact-Dienst Nr. :id wurde übersprungen, weil ClientFence :count Zeiträume vom Typ „:period“ nicht abrechnet."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Es darf nur einen SPF-Eintrag geben: Ersetzen Sie den vorhandenen durch diesen."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "E-Mail-Programme richten sich selbst ein"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Mehrere Zugänge verwenden hier diese E-Mail-Adresse. Melden Sie sich mit Ihrem Passwort an und verknüpfen Sie Google dann auf der Google-Anmeldeseite."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Neue E-Mails kommen weiterhin an."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Es wurde keine Fehlermeldung angegeben."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Bestellung Nr. :id hat sich während der Übernahme geändert. Es wurde nichts geändert; rufen Sie die Vorschau erneut auf."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Die PayPal-Rechnungsreferenz stimmt nicht mit der Rechnung :id überein"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Die Währung der PayPal-Zahlung (:received) stimmt nicht mit der Rechnungswährung (:expected) überein"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Konfigurationsfehler des Zahlungsgateways: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: legt fest, wer für die Domain senden darf"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Im Panel gesperrt, in der Abrechnung aber aktiv"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Zu großer Betrag: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Der Schlüssel des SFTP-Servers konnte nicht gelesen werden: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Das Backup (:size MB) ist größer als :max MB und damit zu groß für den E-Mail-Versand; nutzen Sie SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Die Rechnung lautet auf :invoice, das Kundenkonto aber auf :account. Erfassen Sie diese Zahlung von Hand."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Die Postfächer dieses Accounts und alle E-Mails darin werden vom Server gelöscht."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Das Panel-Abonnement existiert nicht mehr"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Der Registrar meldet, dass der Transfer fehlgeschlagen ist."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Der Service wurde geändert, nachdem der Preis für dieses Upgrade oder Downgrade berechnet war (:reason). Ändern Sie ihn von Hand und klären Sie den Betrag mit dem Kunden."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Die Währung der Transaktion (:transaction) stimmt nicht mit der Rechnungswährung (:invoice) überein. Geben Sie den Betrag in :invoice ein."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Der Transfer steht nach :days Tagen noch immer aus: Prüfen Sie ihn beim Registrar."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Das Upgrade ist erneut fehlgeschlagen."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Zu diesem Google-Konto gibt es hier kein Konto. Wenn Sie eines haben, melden Sie sich mit E-Mail-Adresse und Passwort an und verknüpfen Sie Google dann auf der Google-Anmeldeseite Ihres Kontos."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Diese Rechnung enthält keine Bestellung, auf die eine Aktion angewendet werden kann."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Dieses Angebot kann nicht mehr angenommen werden."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Dieses Angebot wurde bereits angenommen."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Transaktion :id wurde bereits verarbeitet."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Die unbezahlte Rechnung Nr. :id berechnet diesen Service zusammen mit anderen Positionen noch zum alten Preis. Stornieren oder bearbeiten Sie sie und versuchen Sie es dann erneut."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Sie können alle :hours Stunden ein Ticket erstellen. Verbleibende Stunden: :left"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Sie haben :count unbezahlte Rechnung."
+msgstr[1] "Sie haben :count unbezahlte Rechnungen."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Ihr Warenkorb enthält :count weiteren Artikel. Wenn Sie hier einen Code prüfen, wird Ihr Warenkorb geleert. Fortfahren?"
+msgstr[1] "Ihr Warenkorb enthält :count weitere Artikel. Wenn Sie hier einen Code prüfen, wird Ihr Warenkorb geleert. Fortfahren?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Ihr Warenkorb enthält :count weiteren Artikel. Wenn Sie hier bezahlen, wird nur dieser Tarif bestellt und Ihr Warenkorb geleert. Fortfahren?"
+msgstr[1] "Ihr Warenkorb enthält :count weitere Artikel. Wenn Sie hier bezahlen, wird nur dieser Tarif bestellt und Ihr Warenkorb geleert. Fortfahren?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "hinzuzufügender Betrag"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "aktueller Preis"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "Resttage bei der Preisberechnung: :priced, jetzt: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "in :count Tag"
+msgstr[1] "in :count Tagen"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "er hat jetzt einen anderen Abrechnungszyklus"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "er hat jetzt ein anderes Produkt"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "er ist abgelaufen"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "er wurde verlängert oder sein Ablaufdatum wurde geändert"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "seine Optionen wurden geändert"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "sein Status ist jetzt :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "neuer Preis"

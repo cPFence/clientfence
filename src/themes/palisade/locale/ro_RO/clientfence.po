@@ -37626,3 +37626,381 @@ msgstr "Unele sisteme nu funcționează"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Starea actuală este mai jos."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count actualizare a bazei de date ClientFence este în așteptare: deschideți Finalizează actualizarea în administrare sau rulați php console.php system:run-patcher."
+msgstr[1] ":count actualizări ale bazei de date ClientFence sunt în așteptare: deschideți Finalizează actualizarea în administrare sau rulați php console.php system:run-patcher."
+msgstr[2] ":count de actualizări ale bazei de date ClientFence sunt în așteptare: deschideți Finalizează actualizarea în administrare sau rulați php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "A mai rămas :count zi"
+msgstr[1] "Au mai rămas :count zile"
+msgstr[2] "Au mai rămas :count de zile"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count șablon de e-mail are erori de sintaxă și nu poate trimite e-mailuri. Verificați-l și remediați-l."
+msgstr[1] ":count șabloane de e-mail au erori de sintaxă și nu pot trimite e-mailuri. Verificați-le și remediați-le."
+msgstr[2] ":count de șabloane de e-mail au erori de sintaxă și nu pot trimite e-mailuri. Verificați-le și remediați-le."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count fișier modificat sau lipsă: :list. Instalați din nou versiunea ClientFence."
+msgstr[1] ":count fișiere modificate sau lipsă: :list. Instalați din nou versiunea ClientFence."
+msgstr[2] ":count de fișiere modificate sau lipsă: :list. Instalați din nou versiunea ClientFence."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count fișier fără corecția lui de nucleu: :list. Instalați din nou versiunea ClientFence."
+msgstr[1] ":count fișiere fără corecția lor de nucleu: :list. Instalați din nou versiunea ClientFence."
+msgstr[2] ":count de fișiere fără corecția lor de nucleu: :list. Instalați din nou versiunea ClientFence."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count articol"
+msgstr[1] ":count articole"
+msgstr[2] ":count de articole"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count articol în coșul dvs."
+msgstr[1] ":count articole în coșul dvs."
+msgstr[2] ":count de articole în coșul dvs."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count tip de script a fost blocat (ultimele 7 zile), de exemplu :list. Cauza poate fi și o extensie de browser sau un bot; verificați-le pe cele care indică pagini și scripturi ale portalului."
+msgstr[1] ":count tipuri de scripturi au fost blocate (ultimele 7 zile), de exemplu :list. Cauza poate fi și o extensie de browser sau un bot; verificați-le pe cele care indică pagini și scripturi ale portalului."
+msgstr[2] ":count de tipuri de scripturi au fost blocate (ultimele 7 zile), de exemplu :list. Cauza poate fi și o extensie de browser sau un bot; verificați-le pe cele care indică pagini și scripturi ale portalului."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count mesaj"
+msgstr[1] ":count mesaje"
+msgstr[2] ":count de mesaje"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count setare de modul a fost salvată cu altă cheie de criptare și este citită ca goală (:list). Dacă această bază de date a fost restaurată dintr-o copie de rezervă, puneți la loc info.salt original în config.php înainte de a salva orice setare."
+msgstr[1] ":count setări de module au fost salvate cu altă cheie de criptare și sunt citite ca goale (:list). Dacă această bază de date a fost restaurată dintr-o copie de rezervă, puneți la loc info.salt original în config.php înainte de a salva orice setare."
+msgstr[2] ":count de setări de module au fost salvate cu altă cheie de criptare și sunt citite ca goale (:list). Dacă această bază de date a fost restaurată dintr-o copie de rezervă, puneți la loc info.salt original în config.php înainte de a salva orice setare."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count problemă deschisă"
+msgstr[1] ":count probleme deschise"
+msgstr[2] ":count de probleme deschise"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count acțiune pentru comenzi a eșuat: un panou de găzduire, un registrar sau alt serviciu a refuzat-o ori nu a putut să o finalizeze."
+msgstr[1] ":count acțiuni pentru comenzi au eșuat: un panou de găzduire, un registrar sau alt serviciu le-a refuzat ori nu a putut să le finalizeze."
+msgstr[2] ":count de acțiuni pentru comenzi au eșuat: un panou de găzduire, un registrar sau alt serviciu le-a refuzat ori nu a putut să le finalizeze."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Activ în panou, dar suspendat în facturare"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Adăugați aceste înregistrări acolo unde este administrat DNS-ul acestui domeniu."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Toate înregistrările sunt corecte."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "O comandă cu starea :status nu poate fi anulată."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Alt serviciu de e-mail primește încă e-mailurile acestui domeniu. Dacă nu îl mai folosiți, ștergeți înregistrările MX ale acestuia."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Aduce e-mailurile aici"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Alegeți comanda din această factură."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Copiază numele"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Copiază valoarea"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Corect"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: semnează e-mailurile pe care le trimiteți"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: ce se întâmplă cu e-mailurile care nu trec verificările"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Valoare diferită"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Șablonul de e-mail conține sintaxă Twig nepermisă: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Eroare de sintaxă în șablonul de e-mail: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Introduceți un număr cu cel mult 2 zecimale pentru: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Introduceți tokenul botului."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Introduceți secretul clientului pentru aplicația dvs."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Introduceți cheia secretă."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Introduceți parola zonei de stocare."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Introduceți URL-ul webhookului."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Expirat de :count zi"
+msgstr[1] "Expirat de :count zile"
+msgstr[2] "Expirat de :count de zile"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Câmpul :field trebuie să fie un URL valid cu un TLD (de ex. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Redirecționează către :count adresă"
+msgstr[1] "Redirecționează către :count adrese"
+msgstr[2] "Redirecționează către :count de adrese"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Serviciul HostFact #:id a fost omis deoarece ClientFence nu facturează la :count perioadă de tipul „:period”."
+msgstr[1] "Serviciul HostFact #:id a fost omis deoarece ClientFence nu facturează la :count perioade de tipul „:period”."
+msgstr[2] "Serviciul HostFact #:id a fost omis deoarece ClientFence nu facturează la :count de perioade de tipul „:period”."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Păstrați o singură înregistrare SPF: înlocuiți-o pe cea existentă cu aceasta."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Aplicațiile de e-mail se configurează singure"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Mai multe conturi de autentificare folosesc aici acest e-mail. Autentificați-vă cu parola, apoi asociați Google din pagina Autentificare cu Google."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "E-mailurile noi sosesc în continuare."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Nu a fost indicat niciun mesaj de eroare."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Comanda #:id s-a modificat în timpul aplicării. Nu s-a schimbat nimic; previzualizați din nou."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "Referința facturii din PayPal nu corespunde cu factura :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Moneda plății PayPal (:received) nu corespunde cu moneda facturii (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Eroare de configurare a gateway-ului de plată: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: arată cine poate trimite e-mailuri în numele domeniului"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Suspendat în panou, dar activ în facturare"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Valoare prea mare pentru: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Cheia serverului SFTP nu a putut fi citită: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Copia de rezervă (:size MB) depășește :max MB și este prea mare pentru a fi trimisă prin e-mail; folosiți SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Factura este în :invoice, dar contul clientului este în :account. Înregistrați manual această plată."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Căsuțele de e-mail ale acestui cont și toate e-mailurile din ele sunt șterse de pe server."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Abonamentul din panou nu mai există"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Registrarul raportează că transferul a eșuat."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Serviciul s-a modificat după calcularea prețului pentru acest upgrade sau downgrade (:reason). Faceți modificarea manual și stabiliți suma cu clientul."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Moneda tranzacției, :transaction, nu corespunde cu moneda facturii, :invoice. Introduceți suma în :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Transferul este încă în așteptare după :days zile: verificați-l la registrar."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Upgrade-ul a eșuat din nou."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Nu există aici niciun cont pentru acest cont Google. Dacă aveți unul, autentificați-vă cu e-mailul și parola, apoi asociați Google din pagina Autentificare cu Google a contului dvs."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Această factură nu are o comandă la care să se aplice o promoție."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Această ofertă nu mai poate fi acceptată."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Această ofertă este deja acceptată."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Tranzacția :id este deja procesată."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Factura neplătită #:id facturează acest serviciu la prețul vechi, împreună cu alte articole. Anulați-o sau editați-o, apoi încercați din nou."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Puteți trimite un singur tichet la fiecare :hours h. Au mai rămas :left h"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Aveți :count factură neplătită."
+msgstr[1] "Aveți :count facturi neplătite."
+msgstr[2] "Aveți :count de facturi neplătite."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "Coșul dvs. mai conține :count articol. Verificarea unui cod aici vă golește coșul. Continuați?"
+msgstr[1] "Coșul dvs. mai conține :count articole. Verificarea unui cod aici vă golește coșul. Continuați?"
+msgstr[2] "Coșul dvs. mai conține :count de articole. Verificarea unui cod aici vă golește coșul. Continuați?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "Coșul dvs. mai conține :count articol. Plata aici comandă doar acest plan și vă golește coșul. Continuați?"
+msgstr[1] "Coșul dvs. mai conține :count articole. Plata aici comandă doar acest plan și vă golește coșul. Continuați?"
+msgstr[2] "Coșul dvs. mai conține :count de articole. Plata aici comandă doar acest plan și vă golește coșul. Continuați?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "suma de adăugat"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "prețul actual"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "zile rămase la calcularea prețului: :priced, acum: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "peste :count zi"
+msgstr[1] "peste :count zile"
+msgstr[2] "peste :count de zile"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "are acum alt ciclu de facturare"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "are acum alt produs"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "a expirat"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "a fost reînnoit sau data expirării a fost modificată"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "opțiunile au fost modificate"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "starea este acum :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "prețul nou"

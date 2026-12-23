@@ -41358,3 +41358,362 @@ msgstr "কিছু সিস্টেম কাজ করছে না"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "বর্তমান অবস্থা নিচে দেওয়া আছে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] "ClientFence-এর :count টি ডেটাবেস আপডেট বাকি: অ্যাডমিনে “আপডেট চূড়ান্ত করুন” খুলুন, অথবা php console.php system:run-patcher চালান।"
+msgstr[1] "ClientFence-এর :count টি ডেটাবেস আপডেট বাকি: অ্যাডমিনে “আপডেট চূড়ান্ত করুন” খুলুন, অথবা php console.php system:run-patcher চালান।"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count দিন বাকি"
+msgstr[1] ":count দিন বাকি"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count টি ইমেইল টেমপ্লেটে সিনট্যাক্স ত্রুটি আছে এবং সেটি ইমেইল পাঠাতে পারে না। অনুগ্রহ করে সেটি দেখে ঠিক করুন।"
+msgstr[1] ":count টি ইমেইল টেমপ্লেটে সিনট্যাক্স ত্রুটি আছে এবং সেগুলো ইমেইল পাঠাতে পারে না। অনুগ্রহ করে সেগুলো দেখে ঠিক করুন।"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count টি ফাইল পরিবর্তিত বা অনুপস্থিত: :list। ClientFence রিলিজটি আবার ইনস্টল করুন।"
+msgstr[1] ":count টি ফাইল পরিবর্তিত বা অনুপস্থিত: :list। ClientFence রিলিজটি আবার ইনস্টল করুন।"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count টি ফাইলে তার কোর প্যাচ নেই: :list। ClientFence রিলিজটি আবার ইনস্টল করুন।"
+msgstr[1] ":count টি ফাইলে তাদের কোর প্যাচ নেই: :list। ClientFence রিলিজটি আবার ইনস্টল করুন।"
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count টি আইটেম"
+msgstr[1] ":count টি আইটেম"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] "আপনার কার্টে :count টি আইটেম"
+msgstr[1] "আপনার কার্টে :count টি আইটেম"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "গত 7 দিনে :count ধরনের স্ক্রিপ্ট ব্লক করা হয়েছে, যেমন :list। ব্রাউজার এক্সটেনশন বা বটও এর কারণ হতে পারে; যেগুলোতে পোর্টালের নিজের পেজ ও স্ক্রিপ্টের নাম আছে সেগুলো দেখুন।"
+msgstr[1] "গত 7 দিনে :count ধরনের স্ক্রিপ্ট ব্লক করা হয়েছে, যেমন :list। ব্রাউজার এক্সটেনশন বা বটও এর কারণ হতে পারে; যেগুলোতে পোর্টালের নিজের পেজ ও স্ক্রিপ্টের নাম আছে সেগুলো দেখুন।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count টি বার্তা"
+msgstr[1] ":count টি বার্তা"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count টি মডিউল সেটিং অন্য এনক্রিপশন কী দিয়ে সংরক্ষিত হয়েছিল এবং খালি দেখাচ্ছে (:list)। এই ডেটাবেস ব্যাকআপ থেকে ফেরানো হয়ে থাকলে, কোনো সেটিং সংরক্ষণের আগে config.php-এ আসল info.salt ফিরিয়ে দিন।"
+msgstr[1] ":count টি মডিউল সেটিং অন্য এনক্রিপশন কী দিয়ে সংরক্ষিত হয়েছিল এবং খালি দেখাচ্ছে (:list)। এই ডেটাবেস ব্যাকআপ থেকে ফেরানো হয়ে থাকলে, কোনো সেটিং সংরক্ষণের আগে config.php-এ আসল info.salt ফিরিয়ে দিন।"
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count টি খোলা সমস্যা"
+msgstr[1] ":count টি খোলা সমস্যা"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count টি অর্ডার কাজ ব্যর্থ হয়েছে: কোনো হোস্টিং প্যানেল, রেজিস্ট্রার বা অন্য সার্ভিস সেটি প্রত্যাখ্যান করেছে বা শেষ করতে পারেনি।"
+msgstr[1] ":count টি অর্ডার কাজ ব্যর্থ হয়েছে: কোনো হোস্টিং প্যানেল, রেজিস্ট্রার বা অন্য সার্ভিস সেগুলো প্রত্যাখ্যান করেছে বা শেষ করতে পারেনি।"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "প্যানেলে সক্রিয়, কিন্তু বিলিংয়ে স্থগিত"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "এই ডোমেইনের DNS যেখানে পরিচালিত হয়, সেখানে এই রেকর্ডগুলো যোগ করুন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "সব রেকর্ড সঠিক।"
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr ":status অবস্থার অর্ডার বাতিল করা যায় না।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "অন্য একটি মেইল সার্ভিস এখনও এই ডোমেইনের মেইল পায়। সেটি আর ব্যবহার না করলে তার MX রেকর্ডগুলো সরিয়ে দিন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "মেইল এখানে নিয়ে আসে"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "এই ইনভয়েসের অর্ডারটি বেছে নিন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "নাম কপি করুন"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "মান কপি করুন"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "সঠিক"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: আপনার পাঠানো মেইলে স্বাক্ষর করে"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: যাচাইয়ে ব্যর্থ মেইল নিয়ে কী করতে হবে তা জানায়"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "ভিন্ন মান"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "ইমেইল টেমপ্লেটে অননুমোদিত Twig সিনট্যাক্স আছে: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "ইমেইল টেমপ্লেটে সিনট্যাক্স ত্রুটি: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr ":field সর্বোচ্চ 2 দশমিক ঘরের সংখ্যা হিসেবে লিখুন।"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "বট টোকেন লিখুন।"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "আপনার অ্যাপের ক্লায়েন্ট সিক্রেট লিখুন।"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "গোপন কী লিখুন।"
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "স্টোরেজ জোনের পাসওয়ার্ড লিখুন।"
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Webhook URL লিখুন।"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ":count দিন আগে মেয়াদ শেষ হয়েছে"
+msgstr[1] ":count দিন আগে মেয়াদ শেষ হয়েছে"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr ":field ফিল্ডে TLD-সহ একটি সঠিক URL দিতে হবে (যেমন, https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] ":count টি ঠিকানায় ফরোয়ার্ড করে"
+msgstr[1] ":count টি ঠিকানায় ফরোয়ার্ড করে"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "HostFact সার্ভিস #:id বাদ দেওয়া হয়েছে, কারণ ClientFence “:period” ধরনের :count টি মেয়াদের জন্য বিল করে না।"
+msgstr[1] "HostFact সার্ভিস #:id বাদ দেওয়া হয়েছে, কারণ ClientFence “:period” ধরনের :count টি মেয়াদের জন্য বিল করে না।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "একটিমাত্র SPF রেকর্ড রাখুন: আপনার বর্তমান রেকর্ডটি সরিয়ে এটি দিন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "মেইল অ্যাপ নিজে থেকেই সেটআপ হয়ে যায়"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "এখানে একাধিক সাইন-ইন এই ইমেইল ব্যবহার করে। আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন, তারপর Google সাইন-ইন পেজে Google লিংক করুন।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "নতুন মেইল এখনও আসে।"
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "কোনো ত্রুটির বার্তা দেওয়া হয়নি।"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "প্রয়োগ করার সময় অর্ডার #:id বদলে গেছে। কিছুই পরিবর্তন করা হয়নি; আবার প্রিভিউ দেখুন।"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal ইনভয়েস রেফারেন্স ইনভয়েস :id-এর সাথে মেলে না"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "PayPal পেমেন্টের মুদ্রা :received ইনভয়েসের মুদ্রা :expected-এর সাথে মেলে না"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "পেমেন্ট গেটওয়ে কনফিগারেশনে ত্রুটি: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: ডোমেইনের হয়ে কে মেইল পাঠাতে পারে তা জানায়"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "প্যানেলে স্থগিত, কিন্তু বিলিংয়ে সক্রিয়"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":field খুব বড়।"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "SFTP সার্ভারের কী পড়া যায়নি: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "ব্যাকআপটি (:size MB) :max MB-এর চেয়ে বড়, তাই ইমেইলে পাঠানো যায় না; SFTP/FTP ব্যবহার করুন।"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "ইনভয়েসটি :invoice মুদ্রায়, কিন্তু ক্লায়েন্টের অ্যাকাউন্ট :account মুদ্রায়। এই পেমেন্টটি হাতে রেকর্ড করুন।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "এই অ্যাকাউন্টের মেইলবক্সগুলো ও সেগুলোর সব মেইল সার্ভার থেকে মুছে ফেলা হয়।"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "প্যানেল সাবস্ক্রিপশনটি আর নেই"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "রেজিস্ট্রার জানিয়েছে যে ট্রান্সফার ব্যর্থ হয়েছে।"
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "এই আপগ্রেড বা ডাউনগ্রেডের মূল্য হিসাব করার পর সার্ভিসটি বদলে গেছে (:reason)। এটি হাতে পরিবর্তন করুন এবং ক্লায়েন্টের সাথে টাকার হিসাব মিটিয়ে নিন।"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "লেনদেনের মুদ্রা :transaction ইনভয়েসের মুদ্রা :invoice-এর সাথে মেলে না। পরিমাণটি :invoice মুদ্রায় লিখুন।"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr ":days দিন পরেও ট্রান্সফারটি অপেক্ষমাণ: রেজিস্ট্রারের কাছে দেখুন।"
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "আপগ্রেডটি আবার ব্যর্থ হয়েছে।"
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "এই Google অ্যাকাউন্টের জন্য এখানে কোনো অ্যাকাউন্ট নেই। আপনার অ্যাকাউন্ট থাকলে ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন, তারপর আপনার অ্যাকাউন্টের Google সাইন-ইন পেজে Google লিংক করুন।"
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "এই ইনভয়েসে প্রোমোশন প্রয়োগ করার মতো কোনো অর্ডার নেই।"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "এই কোটেশন আর গ্রহণ করা যায় না।"
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "এই কোটেশন আগেই গ্রহণ করা হয়েছে।"
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "লেনদেন :id আগেই প্রক্রিয়া করা হয়েছে।"
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "অপরিশোধিত ইনভয়েস #:id-এ অন্যান্য আইটেমের সাথে এই সার্ভিসের বিল পুরোনো মূল্যে করা আছে। সেটি বাতিল বা সম্পাদনা করুন, তারপর আবার চেষ্টা করুন।"
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "আপনি প্রতি :hours ঘণ্টায় একটি টিকিট জমা দিতে পারেন। :left ঘণ্টা বাকি"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "আপনার :count টি অপরিশোধিত ইনভয়েস আছে।"
+msgstr[1] "আপনার :count টি অপরিশোধিত ইনভয়েস আছে।"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "আপনার কার্টে আরও :count টি আইটেম আছে। এখানে কোড যাচাই করলে আপনার কার্ট খালি হয়ে যাবে। চালিয়ে যাবেন?"
+msgstr[1] "আপনার কার্টে আরও :count টি আইটেম আছে। এখানে কোড যাচাই করলে আপনার কার্ট খালি হয়ে যাবে। চালিয়ে যাবেন?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "আপনার কার্টে আরও :count টি আইটেম আছে। এখানে পরিশোধ করলে শুধু এই প্ল্যানটি অর্ডার হবে এবং আপনার কার্ট খালি হয়ে যাবে। চালিয়ে যাবেন?"
+msgstr[1] "আপনার কার্টে আরও :count টি আইটেম আছে। এখানে পরিশোধ করলে শুধু এই প্ল্যানটি অর্ডার হবে এবং আপনার কার্ট খালি হয়ে যাবে। চালিয়ে যাবেন?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "যোগ করার পরিমাণ"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "বর্তমান মূল্য"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "মূল্য হিসাবের সময় বাকি দিন: :priced, এখন: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count দিন পরে"
+msgstr[1] ":count দিন পরে"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "এর বিলিং চক্র এখন আলাদা"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "এর প্রোডাক্ট এখন আলাদা"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "এর মেয়াদ শেষ হয়েছে"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "এটি নবায়ন হয়েছে বা এর মেয়াদ শেষের তারিখ বদলানো হয়েছে"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "এর অপশনগুলো বদলানো হয়েছে"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "এর অবস্থা এখন :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "নতুন মূল্য"

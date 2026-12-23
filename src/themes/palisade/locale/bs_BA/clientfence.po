@@ -41368,3 +41368,381 @@ msgstr "Neki sistemi ne rade"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "Trenutno stanje je prikazano ispod."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count ažuriranje baze podataka ClientFence je na čekanju: otvorite Završi ažuriranje u administraciji ili pokrenite php console.php system:run-patcher."
+msgstr[1] ":count ažuriranja baze podataka ClientFence su na čekanju: otvorite Završi ažuriranje u administraciji ili pokrenite php console.php system:run-patcher."
+msgstr[2] ":count ažuriranja baze podataka ClientFence je na čekanju: otvorite Završi ažuriranje u administraciji ili pokrenite php console.php system:run-patcher."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] "Još :count dan"
+msgstr[1] "Još :count dana"
+msgstr[2] "Još :count dana"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count šablon e-maila ima sintaksne greške i ne može slati e-mailove. Molimo pregledajte ga i ispravite."
+msgstr[1] ":count šablona e-maila imaju sintaksne greške i ne mogu slati e-mailove. Molimo pregledajte ih i ispravite."
+msgstr[2] ":count šablona e-maila ima sintaksne greške i ne može slati e-mailove. Molimo pregledajte ih i ispravite."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count datoteka je izmijenjena ili nedostaje: :list. Ponovo instalirajte izdanje ClientFence."
+msgstr[1] ":count datoteke su izmijenjene ili nedostaju: :list. Ponovo instalirajte izdanje ClientFence."
+msgstr[2] ":count datoteka je izmijenjeno ili nedostaje: :list. Ponovo instalirajte izdanje ClientFence."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count datoteka bez svoje zakrpe jezgra: :list. Ponovo instalirajte izdanje ClientFence."
+msgstr[1] ":count datoteke bez svoje zakrpe jezgra: :list. Ponovo instalirajte izdanje ClientFence."
+msgstr[2] ":count datoteka bez svoje zakrpe jezgra: :list. Ponovo instalirajte izdanje ClientFence."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count stavka"
+msgstr[1] ":count stavke"
+msgstr[2] ":count stavki"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count stavka u vašoj korpi"
+msgstr[1] ":count stavke u vašoj korpi"
+msgstr[2] ":count stavki u vašoj korpi"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] "Blokirana je :count vrsta skripte (posljednjih 7 dana), na primjer :list. Ovo može izazvati i proširenje preglednika ili bot; provjerite one koje navode stranice i skripte samog portala."
+msgstr[1] "Blokirane su :count vrste skripti (posljednjih 7 dana), na primjer :list. Ovo može izazvati i proširenje preglednika ili bot; provjerite one koje navode stranice i skripte samog portala."
+msgstr[2] "Blokirano je :count vrsta skripti (posljednjih 7 dana), na primjer :list. Ovo može izazvati i proširenje preglednika ili bot; provjerite one koje navode stranice i skripte samog portala."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count poruka"
+msgstr[1] ":count poruke"
+msgstr[2] ":count poruka"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count postavka modula sačuvana je drugim ključem za šifriranje i čita se kao prazna (:list). Ako je ova baza podataka vraćena iz sigurnosne kopije, vratite originalni info.salt u config.php prije čuvanja bilo kakvih postavki."
+msgstr[1] ":count postavke modula sačuvane su drugim ključem za šifriranje i čitaju se kao prazne (:list). Ako je ova baza podataka vraćena iz sigurnosne kopije, vratite originalni info.salt u config.php prije čuvanja bilo kakvih postavki."
+msgstr[2] ":count postavki modula sačuvano je drugim ključem za šifriranje i čitaju se kao prazne (:list). Ako je ova baza podataka vraćena iz sigurnosne kopije, vratite originalni info.salt u config.php prije čuvanja bilo kakvih postavki."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count otvoren problem"
+msgstr[1] ":count otvorena problema"
+msgstr[2] ":count otvorenih problema"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count radnja narudžbe nije uspjela: hosting panel, registrar ili druga usluga ju je odbila ili je nije mogla završiti."
+msgstr[1] ":count radnje narudžbi nisu uspjele: hosting panel, registrar ili druga usluga ih je odbila ili ih nije mogla završiti."
+msgstr[2] ":count radnji narudžbi nije uspjelo: hosting panel, registrar ili druga usluga ih je odbila ili ih nije mogla završiti."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "Aktivno na panelu, ali suspendirano u naplati"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "Dodajte ove zapise tamo gdje se upravlja DNS-om ove domene."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "Svi zapisi su ispravni."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "Narudžba sa statusom :status ne može se otkazati."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "Druga mail usluga i dalje prima poštu za ovu domenu. Ako je više ne koristite, uklonite njene MX zapise."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "Usmjerava poštu ovamo"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "Odaberite narudžbu s ove fakture."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "Kopiraj naziv"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "Kopiraj vrijednost"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "Ispravno"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: potpisuje poštu koju šaljete"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: šta uraditi s poštom koja ne prođe provjere"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "Drugačija vrijednost"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "Šablon e-maila sadrži nedozvoljenu Twig sintaksu: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "Sintaksna greška u šablonu e-maila: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr "Unesite broj s najviše 2 decimale: :field."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "Unesite token bota."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "Unesite tajni ključ klijenta (Client secret) vaše aplikacije."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "Unesite tajni ključ."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "Unesite lozinku zone za pohranu."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "Unesite URL webhooka."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] "Istekla prije :count dan"
+msgstr[1] "Istekla prije :count dana"
+msgstr[2] "Istekla prije :count dana"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "Polje :field mora biti ispravan URL s TLD-om (npr. https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "Prosljeđuje na :count adresu"
+msgstr[1] "Prosljeđuje na :count adrese"
+msgstr[2] "Prosljeđuje na :count adresa"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "Usluga br. :id iz HostFacta je preskočena jer ClientFence ne naplaćuje :count period tipa „:period“."
+msgstr[1] "Usluga br. :id iz HostFacta je preskočena jer ClientFence ne naplaćuje :count perioda tipa „:period“."
+msgstr[2] "Usluga br. :id iz HostFacta je preskočena jer ClientFence ne naplaćuje :count perioda tipa „:period“."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "Zadržite samo jedan SPF zapis: postojeći zamijenite ovim."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "Mail aplikacije se same podešavaju"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "Ovdje više od jedne prijave koristi ovaj e-mail. Prijavite se lozinkom, zatim povežite Google na stranici Google prijave."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "Nova pošta i dalje stiže."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "Poruka o grešci nije navedena."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "Narudžba br. :id se promijenila tokom primjene. Ništa nije izmijenjeno; ponovo pogledajte pregled."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "PayPal referenca fakture ne odgovara fakturi :id"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "Valuta PayPal uplate (:received) ne odgovara valuti fakture (:expected)"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "Greška u konfiguraciji platnog prolaza: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: navodi ko smije slati u ime domene"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "Suspendirano na panelu, ali aktivno u naplati"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr "Prevelik iznos: :field."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "Ključ SFTP servera nije bilo moguće pročitati: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "Sigurnosna kopija (:size MB) veća je od :max MB i prevelika za slanje e-mailom; koristite SFTP/FTP."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "Faktura je u valuti :invoice, a račun klijenta u valuti :account. Evidentirajte ovu uplatu ručno."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "Poštanski sandučići ovog računa i sva njihova pošta brišu se sa servera."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "Pretplata na panelu više ne postoji"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "Registrar javlja da prijenos nije uspio."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "Usluga se promijenila nakon što je izračunata cijena ove nadogradnje ili prelaska na niži paket (:reason). Promijenite je ručno i dogovorite iznos s klijentom."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "Valuta transakcije (:transaction) ne odgovara valuti fakture (:invoice). Unesite iznos u valuti :invoice."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "Prijenos je i nakon :days dana na čekanju: provjerite ga kod registrara."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "Nadogradnja ponovo nije uspjela."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "Ovdje nema računa za ovaj Google račun. Ako ga imate, prijavite se e-mailom i lozinkom, zatim povežite Google na stranici Google prijave svog računa."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "Ova faktura nema narudžbu na koju bi se primijenila promocija."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "Ova ponuda se više ne može prihvatiti."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "Ova ponuda je već prihvaćena."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "Transakcija :id je već obrađena."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "Neplaćena faktura br. :id naplaćuje ovu uslugu po staroj cijeni zajedno s drugim stavkama. Otkažite je ili uredite, zatim pokušajte ponovo."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "Možete poslati jedan tiket svakih :hours h. Preostalo: :left h"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "Imate :count neplaćenu fakturu."
+msgstr[1] "Imate :count neplaćene fakture."
+msgstr[2] "Imate :count neplaćenih faktura."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "U vašoj korpi je još :count stavka. Provjera koda ovdje prazni korpu. Nastaviti?"
+msgstr[1] "U vašoj korpi su još :count stavke. Provjera koda ovdje prazni korpu. Nastaviti?"
+msgstr[2] "U vašoj korpi je još :count stavki. Provjera koda ovdje prazni korpu. Nastaviti?"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "U vašoj korpi je još :count stavka. Plaćanje ovdje naručuje samo ovaj paket i prazni korpu. Nastaviti?"
+msgstr[1] "U vašoj korpi su još :count stavke. Plaćanje ovdje naručuje samo ovaj paket i prazni korpu. Nastaviti?"
+msgstr[2] "U vašoj korpi je još :count stavki. Plaćanje ovdje naručuje samo ovaj paket i prazni korpu. Nastaviti?"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "iznos za dodavanje"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "trenutna cijena"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "preostalo dana pri izračunu cijene: :priced, sada: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] "za :count dan"
+msgstr[1] "za :count dana"
+msgstr[2] "za :count dana"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "sada ima drugi obračunski period"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "sada ima drugi proizvod"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "istekla je"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "obnovljena je ili joj je promijenjen datum isteka"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "promijenjene su joj opcije"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "status joj je sada :status"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "nova cijena"

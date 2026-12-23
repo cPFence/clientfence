@@ -463,12 +463,10 @@ msgid ":cache."
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
-msgid ":changed file(s) changed or missing: :list. Install the ClientFence release again."
-msgstr ""
-
-#: src/modules/Clientfence/Health.php
-msgid ":count ClientFence database update(s) pending: open Finalize update in the admin, or run php console.php system:run-patcher."
-msgstr ""
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Clientfence/Hostfact/Snapshot.php
 msgid ":count HostFact domains have no subscription, so HostFact did not bill them: they were imported with automatic renewal off."
@@ -494,33 +492,49 @@ msgstr ""
 msgid ":count core patches applied."
 msgstr ""
 
-#: src/modules/Clientfence/Health.php src/modules/Support/TicketLimit.php
+#: src/modules/Clientfence/Health.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Support/TicketLimit.php
 msgid ":count day"
 msgid_plural ":count days"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
-msgid ":count day(s) left"
-msgstr ""
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count days"
 msgstr ""
 
 #: src/modules/System/Service.php
-msgid ":count email template(s) have syntax errors and cannot send emails. Please review and fix them."
-msgstr ""
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid ":count expiring within 30 days"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Clientfence/Health.php
 msgid ":count files as installed."
 msgstr ""
 
-#: src/modules/Clientfence/Health.php
+#: src/modules/Clientfence/Health.php src/modules/Support/templates/admin/mod_support_helpdesk.html.twig src/modules/Support/templates/admin/partial_support_helpdesks.html.twig
 msgid ":count hour"
 msgid_plural ":count hours"
 msgstr[0] ""
@@ -535,24 +549,36 @@ msgid ":count invoices"
 msgstr ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig
-msgid ":count item(s)"
-msgstr ""
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/palisade/html/layout_default.html.twig
-msgid ":count item(s) in your cart"
-msgstr ""
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count items"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
-msgid ":count kind(s) of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
-msgstr ""
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid ":count lines"
 msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Clientfence/Health.php
 msgid ":count minute"
@@ -561,8 +587,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/modules/Clientfence/Health.php
-msgid ":count module setting(s) were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
-msgstr ""
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count need attention"
@@ -577,12 +605,16 @@ msgid ":count open"
 msgstr ""
 
 #: src/themes/palisade/html/mod_support_network_status.html.twig
-msgid ":count open issue(s)"
-msgstr ""
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/System/Service.php
-msgid ":count order action(s) failed: a hosting panel, registrar or other service refused or could not finish them."
-msgstr ""
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count orders"
@@ -1196,10 +1228,6 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Internetbs.php src/library/Registrar/Adapter/Namecheap.php src/library/Server/Manager/CWP.php …
 msgid ":type: does not support :action:"
-msgstr ""
-
-#: src/modules/Clientfence/Health.php
-msgid ":undone file(s) without their core patch: :list. Install the ClientFence release again."
 msgstr ""
 
 #: src/modules/Security/Checks/webserver.php
@@ -2238,6 +2266,10 @@ msgstr ""
 msgid "Active in the last hour"
 msgstr ""
 
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig src/modules/Invoice/Reports.php src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid "Active services"
 msgstr ""
@@ -2568,6 +2600,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_invoice.html.twig
 msgid "Add the transaction ID of the payment to mark the invoice as paid."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_accounting.html.twig
@@ -3148,6 +3184,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
 msgid "All quotes"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_report.html.twig
@@ -3958,6 +3998,10 @@ msgstr ""
 msgid "An order was held by the fraud check"
 msgstr ""
 
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr ""
+
 #: src/themes/admin_default/html_custom/partial_clientfence_toasts.html.twig src/themes/palisade/html/partials/i18n.html.twig
 msgid "An unexpected error occurred"
 msgstr ""
@@ -4024,6 +4068,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/Service.php
 msgid "Another hosting order is already linked to this subscription."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
 msgstr ""
 
 #: src/modules/Order/ProductMove.php
@@ -5114,6 +5162,10 @@ msgstr ""
 msgid "Bright and minimal"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr ""
+
 #: src/modules/System/Service.php
 msgid "Broken Email Templates"
 msgstr ""
@@ -5564,10 +5616,6 @@ msgstr ""
 
 #: src/modules/Invoice/ServiceTransaction.php
 msgid "Cannot add negative amount to client balance for debit transaction"
-msgstr ""
-
-#: src/modules/Order/Service.php
-msgid "Cannot cancel "
 msgstr ""
 
 #: src/modules/Cart/Service.php
@@ -6496,6 +6544,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_manage.html.twig
 msgid "Choose the option groups clients pick from when they order this product. Their prices are added to the product price."
+msgstr ""
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
@@ -8106,6 +8158,14 @@ msgstr ""
 msgid "Copy license key"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr ""
+
 #: src/modules/Clientfence/Health.php
 msgid "Core checks"
 msgstr ""
@@ -8132,6 +8192,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Centralnicreseller.php
 msgid "Corporation registered in Canada"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Preflight.php
@@ -8978,6 +9042,14 @@ msgstr ""
 msgid "Cyprus"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "DNS Providers"
 msgstr ""
@@ -9740,6 +9812,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "Difference"
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
@@ -10903,7 +10979,7 @@ msgid "Email template code was not passed"
 msgstr ""
 
 #: src/modules/System/Service.php
-msgid "Email template contains disallowed Twig syntax: "
+msgid "Email template contains disallowed Twig syntax: :error"
 msgstr ""
 
 #: src/modules/Email/Api/Admin.php
@@ -10923,7 +10999,7 @@ msgid "Email template subject is required"
 msgstr ""
 
 #: src/modules/System/Service.php
-msgid "Email template syntax error: "
+msgid "Email template syntax error: :error"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -11558,6 +11634,10 @@ msgstr ""
 msgid "Enter the 6-digit code the app shows, and your password."
 msgstr ""
 
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr ""
+
 #: src/modules/Clientfence/Whmcs/Source.php
 msgid "Enter the :name database host, name and username first."
 msgstr ""
@@ -11626,6 +11706,10 @@ msgstr ""
 msgid "Enter the bot token BotFather gave you, such as 123456:ABC-DEF."
 msgstr ""
 
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "Enter the bucket and the keys; a folder is optional."
 msgstr ""
@@ -11648,6 +11732,10 @@ msgstr ""
 
 #: src/modules/Clientfence/CloudBackups.php
 msgid "Enter the client ID of your app."
+msgstr ""
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
 msgstr ""
 
 #: src/modules/Client/Contacts.php
@@ -11738,6 +11826,10 @@ msgstr ""
 msgid "Enter the reason the client will read (up to 255 characters)."
 msgstr ""
 
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr ""
+
 #: src/modules/Clientfence/Backups.php
 msgid "Enter the server host name or IP address, without ftp:// or a path."
 msgstr ""
@@ -11758,6 +11850,10 @@ msgstr ""
 msgid "Enter the storage zone name."
 msgstr ""
 
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr ""
+
 #: src/modules/Invoice/Quotes.php
 msgid "Enter the subject of the quote."
 msgstr ""
@@ -11776,6 +11872,10 @@ msgstr ""
 
 #: src/modules/Currency/templates/admin/mod_currency_settings.html.twig
 msgid "Enter the value of one unit of the default currency in this currency."
+msgstr ""
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
 msgstr ""
 
 #: src/modules/Client/templates/email/mod_client_clientfence_signin_pin.html.twig
@@ -12171,8 +12271,10 @@ msgid "Expired"
 msgstr ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
-msgid "Expired :count day(s) ago"
-msgstr ""
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
 msgid "Expired on %date%"
@@ -12506,10 +12608,6 @@ msgstr ""
 msgid "Female"
 msgstr ""
 
-#: src/modules/Servicecustom/Service.php
-msgid "Field "
-msgstr ""
-
 #: src/modules/Order/Service.php
 msgid "Field \":field\" is required"
 msgstr ""
@@ -12518,8 +12616,12 @@ msgstr ""
 msgid "Field :field cannot be empty"
 msgstr ""
 
-#: src/modules/Clientfence/Service.php
+#: src/modules/Clientfence/Service.php src/modules/Servicecustom/Service.php
 msgid "Field :field is read only. You cannot change its value"
+msgstr ""
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
 msgstr ""
 
 #: src/modules/Formbuilder/templates/admin/mod_formbuilder_field.html.twig
@@ -13030,9 +13132,11 @@ msgstr ""
 msgid "Forwarder only"
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
-msgid "Forwards to :count address(es)"
-msgstr ""
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "Found in the source"
@@ -14131,8 +14235,10 @@ msgid "HostFact server #:id"
 msgstr ""
 
 #: src/modules/Clientfence/Hostfact/Snapshot.php
-msgid "HostFact service #:id was skipped because ClientFence does not bill :count period(s) of type \":period\"."
-msgstr ""
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Clientfence/Hostfact/Snapshot.php
 msgid "HostFact subscription"
@@ -15894,6 +16000,10 @@ msgstr ""
 msgid "Keep my price"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr ""
+
 #: src/modules/Clientfence/SecuritySettings.php
 msgid "Keep the API log for 1 to :max days."
 msgstr ""
@@ -17034,6 +17144,10 @@ msgstr ""
 msgid "Mail app settings are not available for this address."
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Mail apps signed in with the old password need the new one."
 msgstr ""
@@ -17974,7 +18088,7 @@ msgstr ""
 msgid "Minimum registration period must be a positive integer"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Missing"
 msgstr ""
 
@@ -18224,6 +18338,10 @@ msgstr ""
 
 #: src/modules/Client/Google.php
 msgid "More than one account here matches this Google account, so it cannot sign in here. Please contact support."
+msgstr ""
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
@@ -18798,6 +18916,10 @@ msgstr ""
 msgid "New link"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr ""
+
 #: src/modules/Massmailer/templates/admin/mod_massmailer_index.html.twig src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "New message"
 msgstr ""
@@ -19268,6 +19390,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "No end date"
+msgstr ""
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
@@ -20998,6 +21124,10 @@ msgstr ""
 msgid "Order #:id (:domain) is a website of this account too: two services cannot share one account."
 msgstr ""
 
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr ""
+
 #: src/modules/Order/ProductMove.php
 msgid "Order #:id is already a hosting service for this domain."
 msgstr ""
@@ -22199,7 +22329,7 @@ msgid "PayPal email address for payments"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalEmail.php
-msgid "PayPal invoice reference does not match invoice "
+msgid "PayPal invoice reference does not match invoice :id"
 msgstr ""
 
 #: src/modules/Invoice/Controller/Client.php
@@ -22224,6 +22354,10 @@ msgstr ""
 
 #: src/library/Payment/Adapter/PayPalAutoPay.php
 msgid "PayPal payment :id was not found: :error"
+msgstr ""
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalEmail.php
@@ -22451,7 +22585,7 @@ msgid "Payment gateway code is missing"
 msgstr ""
 
 #: src/modules/Invoice/ServicePayGateway.php
-msgid "Payment gateway configuration error: "
+msgid "Payment gateway configuration error: :error"
 msgstr ""
 
 #: src/modules/Invoice/ServicePayGateway.php
@@ -24402,7 +24536,7 @@ msgstr ""
 msgid "Recipients: %count%"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Recommended"
 msgstr ""
 
@@ -25908,6 +26042,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "SMTP with STARTTLS (port 587)."
+msgstr ""
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
 msgstr ""
 
 #: src/themes/palisade/html/partials/ticket_secret_fields.html.twig
@@ -27622,7 +27760,7 @@ msgstr ""
 msgid "Show Support Link"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_index.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Show all"
 msgstr ""
 
@@ -27686,7 +27824,7 @@ msgstr ""
 msgid "Show in the footer"
 msgstr ""
 
-#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Show less"
 msgstr ""
 
@@ -28834,6 +28972,10 @@ msgstr ""
 msgid "Suspended on"
 msgstr ""
 
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Suspended services"
 msgstr ""
@@ -29582,6 +29724,10 @@ msgstr ""
 msgid "The :field field must be text."
 msgstr ""
 
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ""
+
 #: src/modules/Client/Contacts.php
 msgid "The :field is too long (:max characters at most)."
 msgstr ""
@@ -29866,6 +30012,10 @@ msgstr ""
 msgid "The Reject button text can be up to 40 characters."
 msgstr ""
 
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr ""
+
 #: src/modules/Clientfence/Notifications.php
 msgid "The SSL certificate of :name expires on :date"
 msgstr ""
@@ -30039,7 +30189,7 @@ msgid "The available balance an affiliate needs before it can ask for a payout."
 msgstr ""
 
 #: src/modules/Clientfence/Backups.php
-msgid "The backup ("
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
 msgstr ""
 
 #: src/library/ClientFence/Update.php
@@ -30819,6 +30969,10 @@ msgstr ""
 msgid "The invoice is already paid. Enter the amount received to credit it to the client balance."
 msgstr ""
 
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_index.html.twig
 msgid "The invoice is issued to the client (paid from their credit when it covers it) and setup carries on."
 msgstr ""
@@ -30957,6 +31111,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/Api/Client.php
 msgid "The mailbox size is a whole number of MB (empty for no limit)."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
 msgstr ""
 
 #: src/library/ClientFence/Module.php
@@ -31173,6 +31331,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/Panel/Enhance/Panel.php
 msgid "The panel subscription :id: of :domain: has no website."
+msgstr ""
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
 msgstr ""
 
 #: src/modules/Client/Passkeys.php
@@ -31435,6 +31597,10 @@ msgstr ""
 msgid "The registrar of this domain does not support this action. Please contact support."
 msgstr ""
 
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr ""
+
 #: src/modules/Servicedomain/PriceSync.php
 msgid "The registrar returned no prices. Nothing was changed; try again later."
 msgstr ""
@@ -31520,7 +31686,7 @@ msgid "The service can move only to another recurring product of the same type (
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
-msgid "The service changed after this "
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
 msgstr ""
 
 #: src/modules/Order/FraudCheck.php
@@ -31683,6 +31849,10 @@ msgstr ""
 msgid "The total is now :amount. Check the summary, then select the button again."
 msgstr ""
 
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Dynadot.php src/library/Registrar/Adapter/Porkbun.php
 msgid "The transfer authorization code is required."
 msgstr ""
@@ -31693,6 +31863,10 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Centralnicreseller.php
 msgid "The transfer code of :domain is not valid."
+msgstr ""
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
 msgstr ""
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_transfer_completed.html.twig
@@ -31729,6 +31903,10 @@ msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_update.html.twig
 msgid "The update signed you out. Continue to sign in again."
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
 msgstr ""
 
 #: src/modules/Clientfence/CloudBackups.php
@@ -31893,6 +32071,10 @@ msgstr ""
 
 #: src/library/ClientFence/IpSeats.php
 msgid "There is no IP address request waiting."
+msgstr ""
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
 msgstr ""
 
 #: src/modules/Order/templates/client/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig
@@ -32335,6 +32517,10 @@ msgstr ""
 msgid "This invoice has a payment through a payment gateway or an imported payment. Refund it instead."
 msgstr ""
 
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr ""
+
 #: src/modules/Invoice/Service.php
 msgid "This invoice has no payment that can be refunded through the payment gateway."
 msgstr ""
@@ -32660,6 +32846,10 @@ msgid "This protected system group cannot be modified."
 msgstr ""
 
 #: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr ""
+
+#: src/modules/Invoice/Quotes.php
 msgid "This quote can no longer be declined."
 msgstr ""
 
@@ -32669,6 +32859,10 @@ msgstr ""
 
 #: src/modules/Invoice/Quotes.php
 msgid "This quote has expired. Please contact us for a new one."
+msgstr ""
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
 msgstr ""
 
 #: src/modules/Invoice/Quotes.php
@@ -33495,6 +33689,10 @@ msgstr ""
 msgid "Transaction"
 msgstr ""
 
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr ""
+
 #: src/modules/Invoice/ServiceTransaction.php
 msgid "Transaction :id is not associated with an invoice."
 msgstr ""
@@ -34277,6 +34475,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_settings.html.twig
 msgid "Unpaid Orders"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Clientfence/Whmcs/Run.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig …
@@ -36443,6 +36645,10 @@ msgstr ""
 msgid "You can still manage group memberships within your hierarchy, but permission changes are restricted to Super Administrators."
 msgstr ""
 
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_template.html.twig
 msgid "You can view this email template, but you do not have permission to edit or preview it."
 msgstr ""
@@ -36588,8 +36794,10 @@ msgid "You have :count products already."
 msgstr ""
 
 #: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
-msgid "You have :count unpaid invoice(s)."
-msgstr ""
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig
 msgid "You have a backup code."
@@ -36687,11 +36895,7 @@ msgstr ""
 msgid "You must define the client's currency before adding funds."
 msgstr ""
 
-#: src/modules/Servicecustom/Service.php
-msgid "You must fill in all required fields. "
-msgstr ""
-
-#: src/modules/Clientfence/Service.php
+#: src/modules/Clientfence/Service.php src/modules/Servicecustom/Service.php
 msgid "You must fill in all required fields. :field is missing"
 msgstr ""
 
@@ -37096,12 +37300,16 @@ msgid "Your cart"
 msgstr ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
-msgid "Your cart has :count other item(s). Checking a code here empties your cart. Continue?"
-msgstr ""
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/palisade/html/mod_order_product.html.twig
-msgid "Your cart has :count other item(s). Paying here orders only this plan and empties your cart. Continue?"
-msgstr ""
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/themes/palisade/html/mod_cart_index.html.twig
 msgid "Your cart is empty."
@@ -37495,6 +37703,10 @@ msgstr ""
 msgid "ago"
 msgstr ""
 
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr ""
+
 #: src/modules/Client/templates/email/mod_client_user_invite.html.twig
 msgid "an account"
 msgstr ""
@@ -37603,16 +37815,20 @@ msgstr ""
 msgid "credit :amount"
 msgstr ""
 
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr ""
+
 #: src/library/ClientFence/Twig/Extension/ClientFenceExtension.php
 msgid "day"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_manage.html.twig
-msgid "day(s)"
-msgstr ""
-
 #: src/library/ClientFence/Twig/Extension/ClientFenceExtension.php src/modules/Activity/templates/admin/mod_activity_settings.html.twig src/modules/Client/templates/admin/mod_client_settings_affiliates.html.twig …
 msgid "days"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
@@ -37739,17 +37955,15 @@ msgstr ""
 msgid "hour"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_helpdesk.html.twig src/modules/Support/templates/admin/partial_support_helpdesks.html.twig
-msgid "hour(s)"
-msgstr ""
-
 #: src/library/ClientFence/Twig/Extension/ClientFenceExtension.php src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "hours"
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
-msgid "in :days day(s)"
-msgstr ""
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "in this many days"
@@ -37767,16 +37981,36 @@ msgstr ""
 msgid "is available for download."
 msgstr ""
 
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr ""
+
 #: src/themes/admin_default/html_custom/layout_default.html.twig src/themes/palisade/html/layout_default.html.twig
 msgid "just now"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_settings_plans.html.twig
 msgid "left unchanged"
-msgstr ""
-
-#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
-msgid "message(s)"
 msgstr ""
 
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
@@ -37813,6 +38047,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_upgrades.html.twig
 msgid "new expiry"
+msgstr ""
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
 msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig

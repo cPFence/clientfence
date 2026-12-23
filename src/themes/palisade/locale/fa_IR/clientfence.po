@@ -37279,3 +37279,362 @@ msgstr "برخی سامانه‌ها کار نمی‌کنند"
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid "The current state is below."
 msgstr "وضعیت فعلی را در پایین ببینید."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid ":count ClientFence database update pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgid_plural ":count ClientFence database updates pending: open Finalize update in the admin, or run php console.php system:run-patcher."
+msgstr[0] ":count به‌روزرسانی پایگاه داده ClientFence در انتظار است: در بخش مدیریت «نهایی‌سازی به‌روزرسانی» را باز کنید یا php console.php system:run-patcher را اجرا کنید."
+msgstr[1] ":count به‌روزرسانی پایگاه داده ClientFence در انتظار است: در بخش مدیریت «نهایی‌سازی به‌روزرسانی» را باز کنید یا php console.php system:run-patcher را اجرا کنید."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid ":count day left"
+msgid_plural ":count days left"
+msgstr[0] ":count روز باقی مانده"
+msgstr[1] ":count روز باقی مانده"
+
+#: src/modules/System/Service.php
+msgid ":count email template has syntax errors and cannot send emails. Please review and fix it."
+msgid_plural ":count email templates have syntax errors and cannot send emails. Please review and fix them."
+msgstr[0] ":count قالب ایمیل خطای نحوی دارد و نمی‌تواند ایمیل ارسال کند. لطفاً آن را بررسی و اصلاح کنید."
+msgstr[1] ":count قالب ایمیل خطای نحوی دارند و نمی‌توانند ایمیل ارسال کنند. لطفاً آن‌ها را بررسی و اصلاح کنید."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file changed or missing: :list. Install the ClientFence release again."
+msgid_plural ":count files changed or missing: :list. Install the ClientFence release again."
+msgstr[0] ":count فایل تغییر کرده یا وجود ندارد: :list. نسخهٔ ClientFence را دوباره نصب کنید."
+msgstr[1] ":count فایل تغییر کرده‌اند یا وجود ندارند: :list. نسخهٔ ClientFence را دوباره نصب کنید."
+
+#: src/modules/Clientfence/Health.php
+msgid ":count file without its core patch: :list. Install the ClientFence release again."
+msgid_plural ":count files without their core patch: :list. Install the ClientFence release again."
+msgstr[0] ":count فایل بدون وصلهٔ هستهٔ خود: :list. نسخهٔ ClientFence را دوباره نصب کنید."
+msgstr[1] ":count فایل بدون وصلهٔ هستهٔ خود: :list. نسخهٔ ClientFence را دوباره نصب کنید."
+
+#: src/themes/palisade/html/mod_cart_index.html.twig
+msgid ":count item"
+msgid_plural ":count items"
+msgstr[0] ":count مورد"
+msgstr[1] ":count مورد"
+
+#: src/themes/palisade/html/layout_default.html.twig
+msgid ":count item in your cart"
+msgid_plural ":count items in your cart"
+msgstr[0] ":count مورد در سبد خرید شما"
+msgstr[1] ":count مورد در سبد خرید شما"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count kind of script was blocked (last 7 days), for example :list. A browser extension or a bot can also cause this; check any that name the portal's own pages and scripts."
+msgid_plural ":count kinds of script were blocked (last 7 days), for example :list. A browser extension or a bot can also cause these; check any that name the portal's own pages and scripts."
+msgstr[0] ":count نوع اسکریپت مسدود شد (7 روز گذشته)، برای مثال :list. افزونهٔ مرورگر یا یک ربات هم می‌تواند علت باشد؛ مواردی را که نام صفحه‌ها و اسکریپت‌های خود پورتال را دارند بررسی کنید."
+msgstr[1] ":count نوع اسکریپت مسدود شد (7 روز گذشته)، برای مثال :list. افزونهٔ مرورگر یا یک ربات هم می‌تواند علت باشد؛ مواردی را که نام صفحه‌ها و اسکریپت‌های خود پورتال را دارند بررسی کنید."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid ":count message"
+msgid_plural ":count messages"
+msgstr[0] ":count پیام"
+msgstr[1] ":count پیام"
+
+#: src/modules/Clientfence/Health.php
+msgid ":count module setting was saved with another encryption key and reads as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgid_plural ":count module settings were saved with another encryption key and read as empty (:list). If this database was restored from a backup, put the original info.salt back in config.php before saving any settings."
+msgstr[0] ":count تنظیم ماژول با کلید رمزگذاری دیگری ذخیره شده و خالی خوانده می‌شود (:list). اگر این پایگاه داده از یک پشتیبان بازیابی شده، پیش از ذخیرهٔ هر تنظیمی info.salt اصلی را به config.php برگردانید."
+msgstr[1] ":count تنظیم ماژول با کلید رمزگذاری دیگری ذخیره شده‌اند و خالی خوانده می‌شوند (:list). اگر این پایگاه داده از یک پشتیبان بازیابی شده، پیش از ذخیرهٔ هر تنظیمی info.salt اصلی را به config.php برگردانید."
+
+#: src/themes/palisade/html/mod_support_network_status.html.twig
+msgid ":count open issue"
+msgid_plural ":count open issues"
+msgstr[0] ":count مشکل باز"
+msgstr[1] ":count مشکل باز"
+
+#: src/modules/System/Service.php
+msgid ":count order action failed: a hosting panel, registrar or other service refused or could not finish it."
+msgid_plural ":count order actions failed: a hosting panel, registrar or other service refused or could not finish them."
+msgstr[0] ":count اقدام سفارش ناموفق بود: پنل هاستینگ، ثبت‌کننده دامنه یا سرویس دیگری آن را رد کرد یا نتوانست تمام کند."
+msgstr[1] ":count اقدام سفارش ناموفق بود: پنل هاستینگ، ثبت‌کننده دامنه یا سرویس دیگری آن‌ها را رد کرد یا نتوانست تمام کند."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Active on the panel but suspended in billing"
+msgstr "در پنل فعال است اما در صورتحساب تعلیق شده"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Add these records where the DNS of this domain is managed."
+msgstr "این رکوردها را همان جایی اضافه کنید که DNS این دامنه مدیریت می‌شود."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "All records are correct."
+msgstr "همه رکوردها درست هستند."
+
+#: src/modules/Order/Service.php
+msgid "An order with the status :status cannot be canceled."
+msgstr "سفارشی با وضعیت :status قابل لغو نیست."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Another mail service still receives mail for this domain. If you no longer use it, remove its MX records."
+msgstr "سرویس ایمیل دیگری هنوز ایمیل‌های این دامنه را دریافت می‌کند. اگر دیگر از آن استفاده نمی‌کنید، رکوردهای MX آن را حذف کنید."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Brings the mail here"
+msgstr "ایمیل‌ها را به اینجا می‌آورد"
+
+#: src/modules/Invoice/Promotions.php
+msgid "Choose the order on this invoice."
+msgstr "سفارش این فاکتور را انتخاب کنید."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the name"
+msgstr "کپی نام"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Copy the value"
+msgstr "کپی مقدار"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Correct"
+msgstr "درست"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DKIM: signs the mail you send"
+msgstr "DKIM: ایمیل‌هایی را که می‌فرستید امضا می‌کند"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "DMARC: what to do with mail that fails the checks"
+msgstr "DMARC: با ایمیلی که در بررسی‌ها رد می‌شود چه کار شود"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Different value"
+msgstr "مقدار متفاوت"
+
+#: src/modules/System/Service.php
+msgid "Email template contains disallowed Twig syntax: :error"
+msgstr "قالب ایمیل شامل نحو Twig غیرمجاز است: :error"
+
+#: src/modules/System/Service.php
+msgid "Email template syntax error: :error"
+msgstr "خطای نحوی قالب ایمیل: :error"
+
+#: src/modules/Order/BulkPrices.php
+msgid "Enter the :field as a number with up to 2 decimals."
+msgstr ":field را به‌صورت عددی با حداکثر 2 رقم اعشار وارد کنید."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the bot token."
+msgstr "توکن ربات را وارد کنید."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the client secret of your app."
+msgstr "رمز مشتری (Client secret) برنامه خود را وارد کنید."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the secret key."
+msgstr "کلید محرمانه را وارد کنید."
+
+#: src/modules/Clientfence/CloudBackups.php
+msgid "Enter the storage zone password."
+msgstr "گذرواژه ناحیه ذخیره‌سازی را وارد کنید."
+
+#: src/modules/Clientfence/ChatAlerts.php
+msgid "Enter the webhook URL."
+msgstr "نشانی وب‌هوک را وارد کنید."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
+msgid "Expired :count day ago"
+msgid_plural "Expired :count days ago"
+msgstr[0] ":count روز پیش منقضی شد"
+msgstr[1] ":count روز پیش منقضی شد"
+
+#: src/modules/Servicecustom/Service.php
+msgid "Field :field must be a valid URL with a TLD (e.g., https://example.com)"
+msgstr "فیلد :field باید یک نشانی URL معتبر با پسوند دامنه (TLD) باشد (مثلاً https://example.com)"
+
+#: src/modules/Servicehosting/Api/Client.php
+msgid "Forwards to :count address"
+msgid_plural "Forwards to :count addresses"
+msgstr[0] "ارسال به :count نشانی"
+msgstr[1] "ارسال به :count نشانی"
+
+#: src/modules/Clientfence/Hostfact/Snapshot.php
+msgid "HostFact service #:id was skipped because ClientFence does not bill :count period of type \":period\"."
+msgid_plural "HostFact service #:id was skipped because ClientFence does not bill :count periods of type \":period\"."
+msgstr[0] "سرویس شماره :id در HostFact درون‌ریزی نشد، چون ClientFence برای :count دوره از نوع «:period» صورتحساب صادر نمی‌کند."
+msgstr[1] "سرویس شماره :id در HostFact درون‌ریزی نشد، چون ClientFence برای :count دوره از نوع «:period» صورتحساب صادر نمی‌کند."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Keep one SPF record: replace the one you have with this one."
+msgstr "فقط یک رکورد SPF نگه دارید: رکورد فعلی را با این یکی جایگزین کنید."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Mail apps set themselves up"
+msgstr "برنامه‌های ایمیل خودکار تنظیم می‌شوند"
+
+#: src/modules/Client/Google.php
+msgid "More than one sign-in here uses this email. Sign in with your password, then link Google on the Google sign-in page."
+msgstr "بیش از یک حساب ورود در اینجا از این ایمیل استفاده می‌کند. با گذرواژه خود وارد شوید، سپس Google را در صفحه ورود با Google متصل کنید."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
+msgid "New mail still arrives."
+msgstr "ایمیل‌های جدید همچنان می‌رسند."
+
+#: src/modules/Order/ActionFailures.php
+msgid "No error message was given."
+msgstr "پیام خطایی داده نشد."
+
+#: src/modules/Order/BulkPrices.php
+msgid "Order #:id changed while applying. Nothing was changed; preview again."
+msgstr "سفارش شماره :id هنگام اعمال تغییر کرد. چیزی تغییر داده نشد؛ دوباره پیش‌نمایش بگیرید."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal invoice reference does not match invoice :id"
+msgstr "مرجع فاکتور PayPal با فاکتور :id مطابقت ندارد"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal payment currency :received does not match invoice currency :expected"
+msgstr "ارز پرداخت PayPal (:received) با ارز فاکتور (:expected) مطابقت ندارد"
+
+#: src/modules/Invoice/ServicePayGateway.php
+msgid "Payment gateway configuration error: :error"
+msgstr "خطای پیکربندی درگاه پرداخت: :error"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "SPF: says who may send for the domain"
+msgstr "SPF: مشخص می‌کند چه کسی می‌تواند از طرف دامنه ارسال کند"
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "Suspended on the panel but active in billing"
+msgstr "در پنل تعلیق شده اما در صورتحساب فعال است"
+
+#: src/modules/Order/BulkPrices.php
+msgid "The :field is too large."
+msgstr ":field بیش از حد بزرگ است."
+
+#: src/modules/Clientfence/Backups.php
+msgid "The SFTP server's key could not be read: :error"
+msgstr "کلید سرور SFTP خوانده نشد: :error"
+
+#: src/modules/Clientfence/Backups.php
+msgid "The backup (:size MB) is larger than :max MB, too large to email; use SFTP/FTP."
+msgstr "پشتیبان (:size MB) از :max MB بزرگ‌تر است و نمی‌توان آن را با ایمیل فرستاد؛ از SFTP/FTP استفاده کنید."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The invoice is in :invoice but the client account is in :account. Record this payment by hand."
+msgstr "فاکتور به :invoice است اما حساب مشتری به :account. این پرداخت را دستی ثبت کنید."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "The mailboxes of this account and all their mail are deleted from the server."
+msgstr "صندوق‌های ایمیل این حساب و همه ایمیل‌های آن‌ها از سرور حذف می‌شوند."
+
+#: src/modules/Servicehosting/Panel/StatusCheck.php
+msgid "The panel subscription no longer exists"
+msgstr "اشتراک پنل دیگر وجود ندارد"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the transfer failed."
+msgstr "ثبت‌کننده دامنه گزارش می‌دهد که انتقال ناموفق بوده است."
+
+#: src/modules/Order/Upgrades.php
+msgid "The service changed after this upgrade or downgrade was priced (:reason). Change it by hand and settle the amount with the client."
+msgstr "سرویس پس از محاسبه قیمت این ارتقا یا تنزل تغییر کرده است (:reason). آن را دستی تغییر دهید و مبلغ را با مشتری تسویه کنید."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "The transaction currency :transaction does not match the invoice currency :invoice. Enter the amount in :invoice."
+msgstr "ارز تراکنش (:transaction) با ارز فاکتور (:invoice) مطابقت ندارد. مبلغ را به :invoice وارد کنید."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The transfer is still pending after :days days: check it at the registrar."
+msgstr "انتقال پس از :days روز هنوز در انتظار است: آن را نزد ثبت‌کننده دامنه بررسی کنید."
+
+#: src/modules/Order/Upgrades.php
+msgid "The upgrade failed again."
+msgstr "ارتقا دوباره ناموفق بود."
+
+#: src/modules/Client/Google.php
+msgid "There is no account here for this Google account. If you have one, sign in with your email and password, then link Google on the Google sign-in page of your account."
+msgstr "برای این حساب Google در اینجا حسابی وجود ندارد. اگر حساب دارید، با ایمیل و گذرواژه خود وارد شوید، سپس Google را در صفحه ورود با Google حساب خود متصل کنید."
+
+#: src/modules/Invoice/Promotions.php
+msgid "This invoice has no order to apply a promotion to."
+msgstr "این فاکتور سفارشی ندارد که بتوان تخفیف را روی آن اعمال کرد."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote can no longer be accepted."
+msgstr "این پیش‌فاکتور دیگر قابل پذیرش نیست."
+
+#: src/modules/Invoice/Quotes.php
+msgid "This quote is already accepted."
+msgstr "این پیش‌فاکتور قبلاً پذیرفته شده است."
+
+#: src/library/Payment/Adapter/Custom.php
+msgid "Transaction :id is already processed."
+msgstr "تراکنش :id قبلاً پردازش شده است."
+
+#: src/modules/Order/Upgrades.php
+msgid "Unpaid invoice #:id bills this service at its old price together with other items. Cancel or edit it, then retry."
+msgstr "فاکتور پرداخت‌نشده شماره :id این سرویس را با قیمت قبلی همراه با موارد دیگر حساب کرده است. آن را لغو یا ویرایش کنید، سپس دوباره تلاش کنید."
+
+#: src/modules/Support/Service.php
+msgid "You can submit one ticket per :hours hours. :left hours left"
+msgstr "هر :hours ساعت می‌توانید یک تیکت ارسال کنید. :left ساعت باقی مانده"
+
+#: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
+msgid "You have :count unpaid invoice."
+msgid_plural "You have :count unpaid invoices."
+msgstr[0] "شما :count فاکتور پرداخت‌نشده دارید."
+msgstr[1] "شما :count فاکتور پرداخت‌نشده دارید."
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Checking a code here empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Checking a code here empties your cart. Continue?"
+msgstr[0] "سبد خرید شما :count مورد دیگر دارد. بررسی کد در اینجا سبد خرید شما را خالی می‌کند. ادامه می‌دهید؟"
+msgstr[1] "سبد خرید شما :count مورد دیگر دارد. بررسی کد در اینجا سبد خرید شما را خالی می‌کند. ادامه می‌دهید؟"
+
+#: src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your cart has :count other item. Paying here orders only this plan and empties your cart. Continue?"
+msgid_plural "Your cart has :count other items. Paying here orders only this plan and empties your cart. Continue?"
+msgstr[0] "سبد خرید شما :count مورد دیگر دارد. پرداخت در اینجا فقط همین طرح را سفارش می‌دهد و سبد خرید شما را خالی می‌کند. ادامه می‌دهید؟"
+msgstr[1] "سبد خرید شما :count مورد دیگر دارد. پرداخت در اینجا فقط همین طرح را سفارش می‌دهد و سبد خرید شما را خالی می‌کند. ادامه می‌دهید؟"
+
+#: src/modules/Order/BulkPrices.php
+msgid "amount to add"
+msgstr "مبلغ افزایش"
+
+#: src/modules/Order/BulkPrices.php
+msgid "current price"
+msgstr "قیمت فعلی"
+
+#: src/modules/Order/Upgrades.php
+msgid "days left when priced: :priced, now: :now"
+msgstr "روزهای باقی‌مانده هنگام محاسبه قیمت: :priced، اکنون: :now"
+
+#: src/modules/Order/templates/client/mod_order_manage.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
+msgid "in :count day"
+msgid_plural "in :count days"
+msgstr[0] ":count روز دیگر"
+msgstr[1] ":count روز دیگر"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another billing cycle now"
+msgstr "چرخه صورتحساب آن تغییر کرده است"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has another product now"
+msgstr "محصول آن تغییر کرده است"
+
+#: src/modules/Order/Upgrades.php
+msgid "it has expired"
+msgstr "منقضی شده است"
+
+#: src/modules/Order/Upgrades.php
+msgid "it was renewed or its expiry date was changed"
+msgstr "تمدید شده یا تاریخ انقضای آن تغییر کرده است"
+
+#: src/modules/Order/Upgrades.php
+msgid "its options were changed"
+msgstr "گزینه‌های آن تغییر کرده‌اند"
+
+#: src/modules/Order/Upgrades.php
+msgid "its status is now :status"
+msgstr "وضعیت آن اکنون :status است"
+
+#: src/modules/Order/BulkPrices.php
+msgid "new price"
+msgstr "قیمت جدید"
