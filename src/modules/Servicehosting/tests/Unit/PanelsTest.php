@@ -104,7 +104,7 @@ test('the Hosting accounts page is there for the clients of a module\'s panel, w
     'Enhance off' => [[[4, 'active']], true, false, true, false, []],
 ]);
 
-test('a client takes one website order and one on a mail server for a domain', function (int $has, string $status, int $new, bool $refused, ?int $clientId = 1, ?int $signedIn = null): void {
+test('a client takes one website order and one on a mail server for a domain', function (int $has, string $status, int $new, bool $refused, ?int $clientId = 1, ?int $signedIn = null, string $help = 'Manage it from its service, or contact us.'): void {
     $di = modulePanelsDi([[$has, $status]]);
     $di['session']->shouldReceive('get')->with('client_id')->andReturn($signedIn);
     $service = new Service();
@@ -113,7 +113,7 @@ test('a client takes one website order and one on a mail server for a domain', f
     $check = fn () => $service->validateOrderData($data, null, $clientId);
 
     $refused
-        ? expect($check)->toThrow(InformationException::class, 'This domain is already hosted with us. Manage it from its service, or contact us.')
+        ? expect($check)->toThrow(InformationException::class, 'This domain is already hosted with us. ' . $help)
         : expect($check)->not->toThrow(InformationException::class);
 })->with([
     'website, then mail' => [1, 'active', 2, false],
@@ -126,9 +126,27 @@ test('a client takes one website order and one on a mail server for a domain', f
     'another client\'s canceled website, then mail' => [1, 'canceled', 2, false, 2],
     'store, signed in' => [1, 'active', 2, false, null, 1],
     'store, another client signed in' => [1, 'active', 2, true, null, 2],
-    'store, guest' => [1, 'active', 2, true, null],
+    'store, guest: mail for a website' => [1, 'active', 2, true, null, null, 'If it is yours, sign in first, then order.'],
+    'store, guest: a second website' => [1, 'active', 4, true, null, null, 'If it is yours, sign in first, then order.'],
     'staff order while another client is signed in' => [1, 'active', 2, true, 2, 1],
 ]);
+
+test('a guest is not told to sign in where no mail server exists: it would not help', function (): void {
+    $di = modulePanelsDi([[1, 'active']], null);
+    $service = new Service();
+    $service->setDi($di);
+    $data = ['server_id' => 4, 'hosting_plan_id' => 1, 'sld' => 'example', 'tld' => '.com'];
+
+    expect(fn () => $service->validateOrderData($data))->toThrow(InformationException::class, 'Manage it from its service, or contact us.');
+});
+
+test('an email never gives the panel address or the username of a mail server', function (int $serverId, bool $given): void {
+    $service = new Service();
+    $service->setDi(modulePanelsDi([[$serverId, 'active']]));
+    $data = ['username' => 'example', 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => 'https://host.example.net/admin', 'reseller_cpanel_url' => 'https://host.example.net/admin']];
+
+    expect($service->emailData($data, 1))->toBe($given ? $data : ['username' => null, 'domain' => 'example.com', 'server' => ['ip' => '192.0.2.1', 'cpanel_url' => null, 'reseller_cpanel_url' => null], 'panel_login' => false]);
+})->with(['mail server' => [2, false], 'hosting server' => [1, true], 'Enhance' => [4, true]]);
 
 test('activation checks the domain for the order\'s client', function (string $action): void {
     $di = modulePanelsDi([[1, 'active']]);
