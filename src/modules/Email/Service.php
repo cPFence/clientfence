@@ -645,11 +645,12 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     /**
      * @param array{content: string, name: string, mime?: string}|null $attachment a file to attach to the email, e.g. a generated invoice PDF
+     * @param int $priority ClientFence core patch (CF-739): the queue sends the highest first; -1 for a mailing, as other mail has 1 and, once it failed, 0
      */
-    public function sendMail($to, $from, $subject, $content, $to_name = null, $from_name = null, $client_id = null, $admin_id = null, bool $send_now = false, bool $throw_exceptions = false, ?array $attachment = null, ?string $reply_to = null, ?string $unsubscribe = null, bool $sensitive = false, bool $after_response = false): bool
+    public function sendMail($to, $from, $subject, $content, $to_name = null, $from_name = null, $client_id = null, $admin_id = null, bool $send_now = false, bool $throw_exceptions = false, ?array $attachment = null, ?string $reply_to = null, ?string $unsubscribe = null, bool $sensitive = false, bool $after_response = false, int $priority = 1): bool
     {
         // ClientFence core patch: sign-in emails are sent at once and never stored: staff can read the queue.
-        $email = $this->_queue($to, $from, $subject, $content, $to_name, $from_name, $client_id, $admin_id, $attachment, !$sensitive);
+        $email = $this->_queue($to, $from, $subject, $content, $to_name, $from_name, $client_id, $admin_id, $attachment, !$sensitive, $priority);
         if ($reply_to !== null && !$sensitive) {
             ReplyTo::remember($this->di, (int) $email->getId(), $reply_to);
         }
@@ -907,7 +908,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         return [$template->getSubject() ?? '', $template->getContent() ?? ''];
     }
 
-    private function _queue($to, $from, $subject, $content, $to_name = null, $from_name = null, $client_id = null, $admin_id = null, ?array $attachment = null, bool $persist = true): QueuedEmail
+    private function _queue($to, $from, $subject, $content, $to_name = null, $from_name = null, $client_id = null, $admin_id = null, ?array $attachment = null, bool $persist = true, int $priority = 1): QueuedEmail
     {
         $em = $this->di['em'];
 
@@ -923,7 +924,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $queue->setClientId($client_id !== null ? (int) $client_id : null);
         $queue->setAdminId($admin_id !== null ? (int) $admin_id : null);
         $queue->setStatus(QueuedEmail::STATUS_PENDING);
-        $queue->setPriority(1);
+        $queue->setPriority($priority);
         $queue->setTries(0);
 
         if ($attachment !== null && isset($attachment['content'], $attachment['name'])) {
@@ -1819,8 +1820,15 @@ class Service implements \ClientFence\InjectionAwareInterface
                     $activityService = $this->di['mod_service']('activity');
                     $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
                 }
+                $goneId = $queue->getId();
                 $this->di['em']->remove($queue);
                 $this->di['em']->flush();
+                try {
+                    // ClientFence core patch (CF-739): a mailing's report counts an email gone from the queue as sent. No class of that module: it can be uninstalled.
+                    $this->di['em']->getConnection()->update('mod_massmailer_recipient', ['status' => 'failed'], ['queue_id' => $goneId]);
+                } catch (\Doctrine\DBAL\Exception $error) {
+                    $this->di['logger']->setChannel('email')->error($error->getMessage());
+                }
                 // ClientFence core patch: one bell notification a day while emails are given up on.
                 \ClientFence\Mod\Clientfence\Notifications::staff($this->di, 'email_failed', [], 'extension/settings/email#tab-email', 'email', null, 'email_failed:' . date('Y-m-d'));
             }

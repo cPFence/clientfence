@@ -64,6 +64,8 @@ test('sendMessage builds the mail payload from the client entity without a fatal
     // The message goes out in the email layout (Email\Service::renderMessage()).
     $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class);
     $emailService->shouldReceive('renderMessage')->once()->andReturn('');
+    // CF-739: a mailing goes after all other mail.
+    $emailService->shouldReceive('sendMail')->once()->withArgs(fn (mixed ...$args): bool => ($args[15] ?? null) === -1)->andReturnTrue();
 
     $extensionService = Mockery::mock(ClientFence\Mod\Extension\Service::class);
     $extensionService->shouldReceive('isExtensionActive')->with('mod', 'demo')->once()->andReturn(false);
@@ -81,7 +83,7 @@ test('sendMessage builds the mail payload from the client entity without a fatal
     ]));
     $service->setDi($di);
 
-    expect($service->sendMessage($model, 5))->toBeNull();
+    expect(withAppEnv('prod', fn (): int|false|null => $service->sendMessage($model, 5, true)))->toBeNull();
 });
 
 test('normalize filter returns canonical enum values', function (): void {

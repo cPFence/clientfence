@@ -64,6 +64,45 @@ test('mail whose site wait is over still goes after newer due mail', function ()
     expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(2)))->toBe(['open', 'closed']);
 });
 
+test('a mailing goes after all other mail, also mail queued later and mail that failed once', function (): void {
+    $this->email->sendMail('recipient@example.test', 'sender@example.test', 'mailing', 'Message', priority: -1);
+    $this->email->sendMail('recipient@example.test', 'sender@example.test', 'failed', 'Message');
+    $this->email->sendMail('recipient@example.test', 'sender@example.test', 'invoice', 'Message');
+    $this->db->update('email_queue', ['status' => QueuedEmail::STATUS_FAILED, 'priority' => 0], ['subject' => 'failed']);
+
+    expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(3)))->toBe(['invoice', 'failed', 'mailing']);
+});
+
+test('a mailing email that is given up is a failed recipient, one that is tried again is not', function (string $queuedAt, string $status, int $left): void {
+    $this->db->executeStatement('CREATE TABLE mod_massmailer_recipient (message_id INTEGER, client_id INTEGER, status TEXT, queue_id INTEGER)');
+    $this->db->insert('mod_massmailer_recipient', ['message_id' => 1, 'client_id' => 3, 'status' => 'queued', 'queue_id' => 1]);
+    $this->db->insert('mod_massmailer_recipient', ['message_id' => 1, 'client_id' => 4, 'status' => 'queued', 'queue_id' => 2]);
+    $this->email->sendMail('not an address', 'sender@example.test', 'mailing', 'Message', priority: -1);
+    $this->db->update('email_queue', ['tries' => 5, 'created_at' => $queuedAt], ['id' => 1]);
+    $this->em->clear();
+
+    $this->email->batchSend();
+
+    expect($this->db->fetchFirstColumn('SELECT status FROM mod_massmailer_recipient ORDER BY client_id'))->toBe([$status, 'queued'])
+        ->and((int) $this->db->fetchOne('SELECT COUNT(*) FROM email_queue'))->toBe($left);
+})->with([
+    'given up' => ['2020-01-01 00:00:00', 'failed', 0],
+    'tried again' => [date('Y-m-d H:i:s'), 'queued', 1],
+]);
+
+test('giving up an email without the table of the mailing recipients does not stop the run', function (): void {
+    $this->email->sendMail('not an address', 'sender@example.test', 'given up', 'Message');
+    $this->email->sendMail('recipient@example.test', 'sender@example.test', 'next', 'Message');
+    $this->db->update('email_queue', ['tries' => 5, 'created_at' => '2020-01-01 00:00:00'], ['id' => 1]);
+    $this->em->clear();
+
+    // One email per run (queue_once); a send outside production stops at 'sending'.
+    $this->email->batchSend();
+    $this->email->batchSend();
+
+    expect($this->db->fetchAllKeyValue('SELECT subject, status FROM email_queue'))->toBe(['next' => 'sending']);
+});
+
 test('queued ticket mail uses the help desk sender only while mailbox import is on', function (int $enabled, array $expected): void {
     $db = $this->db;
     (new SchemaTool($this->em))->createSchema([$this->em->getClassMetadata(EmailTemplate::class)]);
