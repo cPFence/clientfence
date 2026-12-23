@@ -504,7 +504,7 @@ msgstr[1] ":count ditë"
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
 msgid ":count day(s) left"
-msgstr ":count ditë të mbetura"
+msgstr "Ditë të mbetura: :count"
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count days"
@@ -538,11 +538,11 @@ msgstr ":count fatura"
 
 #: src/themes/palisade/html/mod_cart_index.html.twig
 msgid ":count item(s)"
-msgstr ":count artikuj"
+msgstr "Artikuj: :count"
 
 #: src/themes/palisade/html/layout_default.html.twig
 msgid ":count item(s) in your cart"
-msgstr ":count artikuj në shportë"
+msgstr "Artikuj në shportë: :count"
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count items"
@@ -580,7 +580,7 @@ msgstr ":count të hapura"
 
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid ":count open issue(s)"
-msgstr ":count probleme të hapura"
+msgstr "Probleme të hapura: :count"
 
 #: src/modules/System/Service.php
 msgid ":count order action(s) failed: a hosting panel, registrar or other service refused or could not finish them."
@@ -12154,7 +12154,7 @@ msgstr "Skaduar"
 
 #: src/modules/Servicedomain/templates/client/mod_servicedomain_index.html.twig
 msgid "Expired :count day(s) ago"
-msgstr "Skaduar para :count ditësh"
+msgstr "Ditë që nga skadimi: :count"
 
 #: src/modules/Staff/templates/email/mod_staff_domain_renewals.html.twig
 msgid "Expired on %date%"
@@ -13014,7 +13014,7 @@ msgstr "Vetëm përcjellje"
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Forwards to :count address(es)"
-msgstr "Përcillet te :count adresa"
+msgstr "Adresat e përcjelljes: :count"
 
 #: src/modules/Clientfence/Whmcs/Csv.php
 msgid "Found in the source"
@@ -36528,7 +36528,7 @@ msgstr "Keni tashmë :count produkte."
 
 #: src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_invoice_index.html.twig
 msgid "You have :count unpaid invoice(s)."
-msgstr "Keni :count fatura të papaguara."
+msgstr "Fatura të papaguara: :count."
 
 #: src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig
 msgid "You have a backup code."
@@ -37036,11 +37036,11 @@ msgstr "Shporta juaj"
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "Your cart has :count other item(s). Checking a code here empties your cart. Continue?"
-msgstr "Shporta juaj ka :count artikuj të tjerë. Kontrolli i një kodi këtu e zbraz shportën. Të vazhdohet?"
+msgstr "Artikuj të tjerë në shportën tuaj: :count. Kontrolli i një kodi këtu e zbraz shportën. Të vazhdohet?"
 
 #: src/themes/palisade/html/mod_order_product.html.twig
 msgid "Your cart has :count other item(s). Paying here orders only this plan and empties your cart. Continue?"
-msgstr "Shporta juaj ka :count artikuj të tjerë. Nëse paguani këtu, porositni vetëm këtë plan dhe shporta juaj zbrazet. Të vazhdohet?"
+msgstr "Artikuj të tjerë në shportën tuaj: :count. Nëse paguani këtu, porositni vetëm këtë plan dhe shporta juaj zbrazet. Të vazhdohet?"
 
 #: src/themes/palisade/html/mod_cart_index.html.twig
 msgid "Your cart is empty."
@@ -37688,7 +37688,7 @@ msgstr "orë"
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/themes/palisade/html/mod_order_manage.html.twig
 msgid "in :days day(s)"
-msgstr "pas :days ditësh"
+msgstr "Ditë të mbetura: :days"
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "in this many days"
