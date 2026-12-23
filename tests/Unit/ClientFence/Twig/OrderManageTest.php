@@ -78,7 +78,10 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         ->and(strpos($html, 'id="tab-support"'))->toBeLessThan(strpos($html, 'id="module-pane"'))
         ->and($orders['admin.order.manage.move_client'] ?? null)->toBe(1)
         ->and(preg_match('#id="moveClientId".*</p><p id="module-note"></p>\s*</div>\s*<div class="modal-footer">#s', $html))->toBe(1)
-        ->and(str_replace($slots, '', $html))->toBe($render(static fn (): string => ''));
+        // The module's note replaces the general text about servers; everything else stays the same.
+        ->and($html)->not->toContain('Nothing changes on servers')
+        ->and($plain = $render(static fn (): string => ''))->toContain('Nothing changes on servers')
+        ->and(str_replace($slots, '', $html))->toBe(preg_replace('#\s*<p class="text-muted mb-0">Nothing changes on servers[^<]*</p>#', '', $plain));
 });
 
 // ClientFence: a past billing date does not mean that the domain expired.
