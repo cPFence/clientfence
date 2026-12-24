@@ -141,6 +141,7 @@ function massPayWorld(?callable $setup = null): object
     $di['db'] = Mockery::mock(ClientFence\Database::class);
     $di['db']->allows('getExistingModelById')->andReturnUsing(fn (string $type, int $id): Model_Invoice => $invoice($id) ?? throw new ClientFence\InformationException('Invoice not found'));
     $di['db']->allows('load')->andReturnUsing(fn (string $type, int $id): ?object => $type === 'PayGateway' ? $gateway : $invoice($id));
+    $di['db']->allows('findOne')->with('Invoice', 'hash = ?', Mockery::any())->andReturnUsing(fn (string $type, string $where, array $args): ?Model_Invoice => $invoice((int) $db->fetchOne('SELECT id FROM invoice WHERE hash = ?', $args)));
     // GatewayFees::line(): the invoice's fee line.
     $di['db']->allows('findOne')->andReturnUsing(fn (string $type, string $where, array $args): ?Model_InvoiceItem => ($row = $db->fetchAssociative('SELECT * FROM invoice_item WHERE invoice_id = ? AND type = ? AND task = ?', $args)) ? $model(Model_InvoiceItem::class, $row) : null);
     $world->di = $di;
@@ -448,6 +449,17 @@ test('a part payment of the grouped invoice is not free credit another invoice c
 // CF-365: staff record 40.00 of the grouped invoice by bank transfer, then cancel an invoice it lists, so it can no longer be
 // paid. Once the client starts paying the rest (refused) or the cron runs, it is cancelled as staff cancel it and the 40.00
 // is free credit again; not while a payment of its own clears, which pays the invoices still unpaid.
+test('the payment link of a grouped invoice whose own payment clears leads back to it (code 815), not to "paid or changed since"', function (): void {
+    $world = massPayWorld();
+    $group = MassPay::create($world->di, $world->client, [1, 2]);
+    $world->db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => 150, 'currency' => 'USD', 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]);
+    $service = new ClientFence\Mod\Invoice\Service();
+    $service->setDi($world->di);
+
+    expect(fn (): array => $service->processInvoice(['hash' => 'hash-' . $group->id, 'gateway_id' => 2]))
+        ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getMessage())->toBe('A payment for this invoice is still clearing.')->and($e->getCode())->toBe(815));
+});
+
 test('a grouped invoice that can no longer be paid gives its part payment back as free credit; a payable one keeps it set aside', function (callable $after, bool $ownPaymentClears, string $status, float $free): void {
     $world = massPayWorld();
     $group = MassPay::create($world->di, $world->client, [1, 2]);
