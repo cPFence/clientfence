@@ -51,6 +51,7 @@ function formatTooltipDate(timestamp) {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: document.body.dataset.cfStoreZone, // each point is the store's midnight
   }).format(new Date(timestamp));
 }
 

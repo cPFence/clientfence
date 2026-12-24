@@ -319,7 +319,8 @@ export default function initCheckout(root) {
     const renew = now.renew - (state.promo ? state.promo.renewDiscount * rate : 0);
     if (recurrent && renew > 0) {
       const prorataDue = product.prorata?.[state.cycle]?.due;
-      const renewAt = prorataDue ? new Date(`${prorataDue}T00:00:00`) : new Date();
+      const from = prorataDue || data.today; // the store's day, as the invoice counts it; a host's older copy of the page has no today
+      const renewAt = from ? new Date(`${from}T00:00:00`) : new Date();
       if (!prorataDue) {
         // Calendar units, as Order\Service::periodEnd() adds them.
         const qty = parseInt(state.cycle, 10);

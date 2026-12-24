@@ -101,6 +101,39 @@ test('with no date format chosen, pages and PDFs that printed a fixed date print
         ->and($patterned('2026-12-31'))->toBe('31-12-2026');
 });
 
+// CF-775: a store and its reader on other sides of the world, on pages and in the email sandbox.
+test('a date without an hour is the store\'s day for every reader, a time is the reader\'s own', function (string $store, string $reader, string $saved, string $readerTime, string $pattern, bool $email): void {
+    $previous = date_default_timezone_get();
+    date_default_timezone_set($store);
+    try {
+        $render = static function (string $template) use ($reader, $saved, $pattern, $email): string {
+            $twig = new Environment(new ArrayLoader(['t' => $template]));
+            $twig->getExtension(Twig\Extension\CoreExtension::class)->setTimezone($reader);
+            $twig->addExtension(new IntlExtension(new IntlDateFormatter('en_US', IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT, $reader)));
+            $twig->addExtension(new RtlDateExtension('en_US', !$email, $pattern));
+            if ($email) {
+                $twig->addExtension(new Twig\Extension\SandboxExtension(ClientFence\Twig\EmailPolicy::create(), true));
+            }
+
+            return $twig->render('t', ['d' => $saved]);
+        };
+
+        expect($render('{{ d|format_date }}'))->toBe($pattern === '' ? 'Jan 10, 2027' : '10/01/2027')
+            ->and($render("{{ d|format_datetime('short', 'none') }}"))->toBe($pattern === '' ? '1/10/27' : '10/01/2027')
+            ->and($render("{{ d|format_date(pattern: \"d MMMM y 'at home'\") }}"))->toBe('10 January 2027 at home')
+            ->and($render("{{ d|date('Y-m-d') }}"))->toBe('2027-01-10')
+            // With an hour, the same moment in the reader's time.
+            ->and($render("{{ d|date('Y-m-d H:i') }}"))->toBe($readerTime)
+            ->and($render("{{ d|format_datetime(pattern: 'yyyy-MM-dd HH:mm') }}"))->toBe($readerTime)
+            ->and($render("{{ d|format_date(pattern: 'yyyy-MM-dd HH:mm') }}"))->toBe($readerTime);
+    } finally {
+        date_default_timezone_set($previous);
+    }
+})->with([
+    'New York, read in Dubai' => ['America/New_York', 'Asia/Dubai', '2027-01-10 23:30:00', '2027-01-11 08:30'],
+    'Dubai, read in New York' => ['Asia/Dubai', 'America/New_York', '2027-01-10 00:00:00', '2027-01-09 15:00'],
+])->with(['the language\'s format' => [''], 'the site\'s format' => ['dd/MM/yyyy']])->with(['page' => [false], 'email' => [true]]);
+
 test('a date without a time keeps its day with a date format and a viewer west of UTC', function (): void {
     $previous = date_default_timezone_get();
     $original = ClientFence\Config::getConfig();
@@ -110,8 +143,7 @@ test('a date without a time keeps its day with a date format and a viewer west o
         $twig->getExtension(Twig\Extension\CoreExtension::class)->setTimezone('America/New_York');
         $twig->addExtension(new IntlExtension(new IntlDateFormatter('en_US', IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT, 'America/New_York')));
         $twig->addExtension(new RtlDateExtension('en_US', true, 'dd/MM/yyyy'));
-        // The date-only value keeps its day; a timestamp is still shown in the viewer's timezone.
-        expect($twig->render('t'))->toBe('31/12/2026 30/12/2026');
+        expect($twig->render('t'))->toBe('31/12/2026 31/12/2026');
 
         // The quote email's valid-until date, in the email sandbox, with and without a date format.
         $email = "{{ quote.valid_until|default('')|format_date(timezone=false) }}";

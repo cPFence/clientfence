@@ -174,6 +174,18 @@ test('the PDF of an invoice without a due date has no Due Date row (CF-773)', fu
         ->and($html('2026-10-15 12:00:00'))->toContain('Due Date');
 });
 
+test('the template PDF of an invoice without a due date has no Due Date line (CF-775)', function (): void {
+    preg_match("#<div class='InvoiceInfo'>.*?</div>#s", (string) file_get_contents(PATH_MODS . '/Invoice/templates/pdf/default-invoice.twig'), $facts);
+    $twig = new Twig\Environment(new Twig\Loader\ArrayLoader(['facts' => $facts[0]]));
+    $twig->addExtension(new Twig\Extra\Intl\IntlExtension());
+    $twig->addExtension(new ClientFence\Twig\Extension\RtlDateExtension('en_US', false));
+    $twig->addFilter(new Twig\TwigFilter('trans', static fn (string $text): string => $text));
+    $html = static fn (?string $due): string => $twig->render('facts', ['invoice' => ['serie_nr' => 'CF-1', 'created_at' => '2026-10-01 12:00:00', 'due_at' => $due, 'status' => 'unpaid'], 'locale' => 'en_US']);
+
+    expect($html(null))->not->toContain('Due Date')->toContain('Invoice Date')
+        ->and($html('2026-10-15 12:00:00'))->toContain('Due Date: Oct 15, 2026');
+});
+
 test('the invoice PDF labels the company number and escapes the custom client fields copied onto the invoice', function (): void {
     [$di, $data] = invoicePdfFixture('en_US');
     $data['buyer'] = ['Name' => 'Example Client', 'Company Number' => '12345', 'custom:0' => 'Ref <b>x</b>: <script>alert(1)</script>'];

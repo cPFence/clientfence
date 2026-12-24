@@ -1039,8 +1039,8 @@ if (health) {
 // end date, Custom), e.g. the order's "Override Auto-Suspend": a pick fills the date field
 // (data-bf-until-for) and ticks its box (data-bf-until-check); Custom opens the calendar. A date
 // in the field always goes with a ticked box (also one picked in the calendar or typed: the box is
-// ticked as the form is sent), and unticking the box empties the date. Dates are the browser's
-// day; the server ends the override after that day in its own time.
+// ticked as the form is sent), and unticking the box empties the date. Dates are the store's
+// day; the server ends the override after that day.
 function isoDate(date) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -1076,7 +1076,8 @@ document.querySelectorAll('[data-bf-until]').forEach((button) => {
       return;
     }
     const n = Number(match[1]);
-    let date = new Date();
+    // en-CA writes 2026-12-31.
+    let date = new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: document.body.dataset.cfStoreZone })}T00:00:00`);
     if (match[2] === 'd') date.setDate(date.getDate() + n);
     if (match[2] === 'm') date = addMonths(date, n);
     if (match[2] === 'y') date = addMonths(date, 12 * n);

@@ -60,7 +60,7 @@
                     {% block summary_content %}
                         {# ClientFence core patch: the summary reads first: the amount in its status colour, the status chips, the client, then the facts (CF-135 redesign). #}
                         {% set cur = invoice.currency ?? default_currency %}
-                        {% set overdue = invoice.status == 'unpaid' and invoice.due_at and date(invoice.due_at) < date() %}
+                        {% set overdue = invoice.status == 'unpaid' and invoice.approved and invoice.due_at|daysleft < 0 %}
                         {% set tone = overdue ? 'bad' : (invoice.status == 'unpaid' ? 'warn' : (invoice.status == 'paid' ? 'ok' : 'muted')) %}
                         <div class="cf-inv">
                             <div class="cf-inv-hero">
@@ -98,7 +98,7 @@
                             <dl class="cf-facts">
                                 <div><dt>{{ 'Number'|trans }}</dt><dd>{{ invoice.serie }}{{ "%05s"|format(invoice.nr) }} <span class="text-secondary">#{{ invoice.id }}</span></dd></div>
                                 <div><dt>{{ 'Date Created'|trans }}</dt><dd>{{ invoice.created_at|format_datetime }}</dd></div>
-                                <div><dt>{{ 'Date Due'|trans }}</dt><dd>{% if invoice.due_at %}{{ invoice.due_at|format_datetime }}{% else %}-{% endif %}</dd></div>
+                                <div><dt>{{ 'Date Due'|trans }}</dt><dd>{% if invoice.due_at %}{{ invoice.due_at|format_date }}{% else %}-{% endif %}</dd></div>
                                 {% if invoice.po_number %}<div><dt>{{ 'PO number'|trans }}</dt><dd><bdi dir="ltr">{{ invoice.po_number }}</bdi></dd></div>{% endif %}
                                 {# ClientFence core patch: the custom client fields shown on the invoice (copied when it was made). #}
                                 {% for line in invoice.buyer.custom|default([]) %}<div><dt>{{ line.title }}</dt><dd><bdi>{{ line.value }}</bdi></dd></div>{% endfor %}

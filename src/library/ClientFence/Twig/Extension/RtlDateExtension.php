@@ -7,6 +7,7 @@ namespace ClientFence\Twig\Extension;
 use ClientFence\Config;
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
+use Twig\Extension\CoreExtension;
 use Twig\Extra\Intl\IntlExtension;
 use Twig\TwigFilter;
 
@@ -25,7 +26,11 @@ use Twig\TwigFilter;
  * styles. A template's own pattern, a long or full style (written-out headline dates) or 'none'
  * keep theirs. Empty: the language's own.
  *
- * Registered after IntlExtension, so these filters replace its three (Twig keeps the last one).
+ * CF-775: a date shown without an hour (due, paid, renewal, expiry ...) is the store's day (Settings, i18n.timezone,
+ * PHP's own time zone) for every reader, also with Twig's date filter; one shown with its hour stays in the reader's
+ * time zone. A time zone the template names is kept.
+ *
+ * Registered after IntlExtension, so these filters replace its three and Twig's date (Twig keeps the last one).
  * Emails and PDFs use it without isolates, whose readers may not support them.
  */
 final class RtlDateExtension extends AbstractExtension
@@ -49,10 +54,21 @@ final class RtlDateExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
+            new TwigFilter('date', $this->date(...), ['needs_environment' => true]),
             new TwigFilter('format_datetime', $this->formatDateTime(...), ['needs_environment' => true]),
             new TwigFilter('format_date', $this->formatDate(...), ['needs_environment' => true]),
             new TwigFilter('format_time', $this->formatTime(...), ['needs_environment' => true]),
         ];
+    }
+
+    public function date(Environment $env, mixed $date, ?string $format = null, mixed $timezone = null): string
+    {
+        // PHP's hour and time zone letters, not the escaped ones; no format is Twig's own, which has an hour.
+        if ($timezone === null && $format !== null && !preg_match('/[aABgGhHisuveIOPpTZcrU]/', (string) preg_replace('/\\\\./', '', $format))) {
+            $timezone = date_default_timezone_get();
+        }
+
+        return $env->getExtension(CoreExtension::class)->formatDate($date, $format, $timezone);
     }
 
     public function formatDateTime(Environment $env, mixed $date, ?string $dateFormat = null, ?string $timeFormat = null, string $pattern = '', mixed $timezone = null, ?string $calendar = null, ?string $locale = null): string
@@ -60,6 +76,12 @@ final class RtlDateExtension extends AbstractExtension
         // No date prints nothing: Twig's own filters print today's date (an invoice without a due date).
         if ($date === null || $date === '') {
             return '';
+        }
+        $hasHour = $pattern !== ''
+            ? preg_match('/[abBhHkKmsSAzZOvVXx]/', (string) preg_replace("/'[^']*'/", '', $pattern)) === 1
+            : ($timeFormat ?? strtolower((string) Config::getProperty('i18n.time_format', 'short'))) !== 'none';
+        if (!$hasHour) {
+            $timezone ??= date_default_timezone_get();
         }
         if ($pattern === '' && $this->datePattern !== '' && in_array($dateFormat, [null, 'short', 'medium'], true)) {
             $intl = $env->getExtension(IntlExtension::class);

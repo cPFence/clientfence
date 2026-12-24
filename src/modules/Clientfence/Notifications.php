@@ -385,7 +385,7 @@ final class Notifications
         if ($invoice === null || $invoice['status'] !== 'unpaid' || $invoice['due_at'] === '') {
             return;
         }
-        $overdue = strtotime($invoice['due_at']) < time();
+        $overdue = substr($invoice['due_at'], 0, 10) < date('Y-m-d'); // from the day after, as Invoice\Service::overdueSql()
         $kind = $overdue ? 'invoice_overdue' : 'invoice_due';
         self::client($di, $invoice['client_id'], $kind, ['number' => $invoice['number'], 'date' => self::date($invoice['due_at'])], 'invoice/' . $invoice['hash'], $kind . ':' . $invoiceId, ['invoice', $invoiceId]);
     }

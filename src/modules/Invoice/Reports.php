@@ -211,7 +211,7 @@ final class Reports
         $report = self::withCurrency($db, $report, $params);
         $buckets = [
             'due' => __trans('Not due yet'),
-            '0' => __trans(':from to :to days', [':from' => 0, ':to' => 30]),
+            '1' => __trans(':from to :to days', [':from' => 1, ':to' => 30]),
             '31' => __trans(':from to :to days', [':from' => 31, ':to' => 60]),
             '61' => __trans(':from to :to days', [':from' => 61, ':to' => 90]),
             '91' => __trans(':from to :to days', [':from' => 91, ':to' => 120]),
@@ -225,10 +225,10 @@ final class Reports
             ['unpaid', $report['currency']]
         );
         foreach ($invoices as $invoice) {
-            $days = (int) floor(($today - strtotime(substr((string) $invoice['due'], 0, 10))) / 86400);
+            $days = (int) round(($today - strtotime(substr((string) $invoice['due'], 0, 10))) / 86400);
             $bucket = match (true) {
-                $days < 0 => 'due',
-                $days <= 30 => '0',
+                $days <= 0 => 'due', // ClientFence (CF-775): overdue from the day after the due date
+                $days <= 30 => '1',
                 $days <= 60 => '31',
                 $days <= 90 => '61',
                 $days <= 120 => '91',

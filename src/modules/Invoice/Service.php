@@ -130,9 +130,10 @@ class Service implements InjectionAwareInterface
     }
 
     // ClientFence core patch: the dashboard count and its staff invoice list share the same overdue filter.
+    // ClientFence core patch (CF-775): overdue from the day after the due date, in the store's time (the session's time zone).
     public static function overdueSql(): string
     {
-        return "p.status = 'unpaid' AND p.approved = 1 AND p.due_at < NOW() AND NOT " . MassPay::sql('p.id');
+        return "p.status = 'unpaid' AND p.approved = 1 AND p.due_at < CURDATE() AND NOT " . MassPay::sql('p.id');
     }
 
     public function getSearchQuery($data, bool $clientArea = false): array

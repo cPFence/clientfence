@@ -42,7 +42,7 @@
                 {# ClientFence core patch (CF-182): an unpaid Mass Pay invoice is not counted again: the invoices it lists are. #}
                 {% for invoice in all_unpaid.list|filter(i => not (i.lines|filter(l => l.type == 'deposit' and l.task starts with 'mass_pay:')|length)) %}
                     {% set due = due|merge({ (invoice.currency ?? default_currency): due[invoice.currency ?? default_currency]|default(0) + invoice.balance_due }) %}
-                    {% set late = late or (not invoice.pending_payment|default(null) and invoice.due_at and invoice.due_at|date('U') < 'now'|date('U')) %}
+                    {% set late = late or (not invoice.pending_payment|default(null) and invoice.due_at|daysleft < 0) %}
                 {% endfor %}
                 <section class="card bf-card cf-pay-hero mb-4 {{ late ? 'is-bad' : 'is-warn' }}">
                     <div class="cf-pay-hero-text">
@@ -109,7 +109,7 @@
                                 <tbody>
                                 {% for i, invoice in unpaid_invoices.list %}
                                     {% set pending = invoice.pending_payment|default(null) %}
-                                    {% set row_late = not pending and invoice.due_at and invoice.due_at|date('U') < 'now'|date('U') %}
+                                    {% set row_late = not pending and invoice.due_at|daysleft < 0 %}
                                     <tr>
                                         <td>{% if not pending and 'deposit' not in invoice.lines|map(l => l.type) %}<input class="form-check-input" type="checkbox" name="ids[]" value="{{ invoice.id }}" aria-label="{{ 'Invoice'|trans }} #{{ invoice.serie_nr }}">{% endif %}</td>
                                         <td><a href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Invoice'|trans }} <bdi>#{{ invoice.serie_nr }}</bdi></a></td>

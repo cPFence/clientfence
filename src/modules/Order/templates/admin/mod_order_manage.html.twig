@@ -171,7 +171,7 @@
                                 {# ClientFence core patch: a domain's registrar expiry and billing date lead the facts side by side; only the expiry takes a warning colour, by calendar day. #}
                                 {% if order.service_type == 'domain' %}
                                 {% set domain_expires = order_service.expires_at ?? null %}
-                                {% set expiry_tone = not domain_expires or order.status == 'canceled' ? '' : (domain_expires|slice(0, 10) < 'now'|date('Y-m-d', false) ? 'cf-tone-bad' : (domain_expires|slice(0, 10) <= '+30 days'|date('Y-m-d', false) ? 'cf-tone-warn' : '')) %}
+                                {% set expiry_tone = not domain_expires or order.status == 'canceled' ? '' : (domain_expires|slice(0, 10) < 'now'|date('Y-m-d') ? 'cf-tone-bad' : (domain_expires|slice(0, 10) <= '+30 days'|date('Y-m-d', false) ? 'cf-tone-warn' : '')) %}
                                 <div><dt>{{ 'Domain Expiry'|trans }}</dt><dd{% if expiry_tone %} class="{{ expiry_tone }}"{% endif %}>{{ domain_expires ? domain_expires|format_date : '-' }}</dd></div>
                                 <div><dt>{{ 'Next Due Date'|trans }}</dt><dd>{{ order.expires_at ? order.expires_at|format_date : '-' }}</dd></div>
                                 {% endif %}

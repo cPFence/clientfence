@@ -92,7 +92,7 @@
     {# ClientFence core patch: the unpaid invoice reads first: one invoice shows its amount, due date and Pay (CF-135 redesign). #}
     {% if dashboard.invoices is not null and dashboard.invoices.unpaid > 0 %}
         {% set due_invoice = dashboard.invoices.unpaid == 1 ? client.invoice_get_list({ 'status': 'unpaid', 'per_page': 1 }).list|first : null %}
-        {% set due_late = due_invoice and due_invoice.due_at and due_invoice.due_at|date('U') < 'now'|date('U') %}
+        {% set due_late = due_invoice and not due_invoice.pending_payment|default(null) and due_invoice.due_at|daysleft < 0 %}
         <div class="cf-due{% if due_late %} is-late{% endif %}" role="alert">
             <span class="cf-due-icon"><svg class="icon" aria-hidden="true"><use href="#alert-triangle"/></svg></span>
             {% if due_invoice %}

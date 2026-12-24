@@ -14185,7 +14185,7 @@
     },
     {
         "file": "library/ClientFence/Twig/Extension/ClientFenceExtension.php",
-        "done": "ClientFence core patch: days by the calendar, in the time zone the date is shown in; full 24 hours counted one day short."
+        "done": "ClientFence core patch (CF-775): days by the calendar, in the store's time zone; full 24 hours counted one day short."
     },
     {
         "file": "themes/admin_default/assets/js/datepicker.ts",
@@ -14217,7 +14217,7 @@
     },
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
-        "done": "<dd>{% if invoice.due_at %}{{ invoice.due_at|format_datetime }}{% else %}-{% endif %}</dd>"
+        "done": "<dd>{% if invoice.due_at %}{{ invoice.due_at|format_date }}{% else %}-{% endif %}</dd>"
     },
     {
         "file": "modules/Invoice/templates/client/mod_invoice_index.html.twig",
@@ -14254,5 +14254,37 @@
     {
         "file": "themes/palisade/html/mod_invoice_print.html.twig",
         "done": "<div class=\"cf-print-box\" dir=\"auto\">"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-775): overdue from the day after the due date, in the store's time (the session's time zone)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "{% set overdue = invoice.status == 'unpaid' and invoice.approved and invoice.due_at|daysleft < 0 %}"
+    },
+    {
+        "file": "modules/Invoice/templates/pdf/default-invoice.twig",
+        "done": "{% if invoice.due_at %}<p>{{ 'Due Date'|trans }}: {{ invoice.due_at|format_date(locale=locale) }}</p>{% endif %}"
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "{% set due_late = due_invoice and not due_invoice.pending_payment|default(null) and due_invoice.due_at|daysleft < 0 %}"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_index.html.twig",
+        "done": "{% set row_late = not pending and invoice.due_at|daysleft < 0 %}"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "{% set late = unpaid and not pending and invoice.due_at|daysleft < 0 %}"
+    },
+    {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "today: 'now'|date('Y-m-d'),"
+    },
+    {
+        "file": "themes/admin_default/assets/js/ui/charts.ts",
+        "done": "timeZone: document.body.dataset.cfStoreZone, // each point is the store's midnight"
     }
 ]

@@ -219,6 +219,40 @@ test('a dismissed notification leaves the bell for good and is not sent again', 
         ->and(Notifications::unread($di, Notifications::CLIENT, 10))->toBe(1);
 });
 
+// CF-775
+test('a reminder says overdue from the day after the due date, in the store\'s time', function (string $zone, string $day, string $kind): void {
+    [$di, $db] = notificationsContainer();
+    $di['db'] = new class {
+        public function getExistingModelById(string $type, int $id): object
+        {
+            return (object) ['id' => $id, 'client_id' => 9];
+        }
+    };
+    $previous = date_default_timezone_get();
+    date_default_timezone_set($zone);
+    try {
+        $invoice = new class(date('Y-m-d 00:00:00', (int) strtotime($day))) {
+            public function __construct(private readonly string $due)
+            {
+            }
+
+            public function toApiArray(mixed ...$arguments): array
+            {
+                return ['client' => ['id' => 9], 'serie_nr' => 'CF-1', 'hash' => 'abc', 'status' => 'unpaid', 'due_at' => $this->due, 'total' => 5, 'currency' => 'USD'];
+            }
+        };
+        $di['mod_service'] = $di->protect(static fn (): object => $invoice);
+        Notifications::invoiceReminded($di, 7);
+    } finally {
+        date_default_timezone_set($previous);
+    }
+
+    expect($db->fetchFirstColumn('SELECT kind FROM ' . Notifications::TABLE))->toBe([$kind]);
+})->with(['America/New_York', 'Asia/Dubai'])->with([
+    'the due day' => ['today', 'invoice_due'],
+    'the day after' => ['yesterday', 'invoice_overdue'],
+]);
+
 test('old notifications are pruned', function (): void {
     [$di, $db] = notificationsContainer();
     Notifications::client($di, 9, 'invoice_overdue', ['number' => 'CF-1'], 'invoice/abc');

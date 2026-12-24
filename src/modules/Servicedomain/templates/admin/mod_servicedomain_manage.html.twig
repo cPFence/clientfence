@@ -12,7 +12,7 @@
                     {{ mf.status_badge(order.status, 'order') }}
                     {% if service.expires_at %}
                         {# ClientFence core patch: expired only after its expiry day, amber up to 30 calendar days ahead, as on the client's Domains page. #}
-                        {% if service.expires_at|slice(0, 10) < 'now'|date('Y-m-d', false) %}
+                        {% if service.expires_at|slice(0, 10) < 'now'|date('Y-m-d') %}
                             <span class="badge bg-red-lt">{{ 'Expired'|trans }} · {{ service.expires_at|format_date }}</span>
                         {% else %}
                             {# ClientFence core patch: the badge names the Domain Expiry date only; its day count disagreed with the client list's. #}

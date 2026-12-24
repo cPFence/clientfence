@@ -7639,18 +7639,18 @@ test('a list of statuses finds those invoices of the client only, and only real 
 
 test('the dashboard overdue filter lists and counts only issued overdue invoices once', function (): void {
     $db = new PDO('sqlite::memory:');
-    $db->sqliteCreateFunction('NOW', fn (): string => '2026-12-14 12:00:00', 0);
+    $db->sqliteCreateFunction('CURDATE', fn (): string => '2026-12-14', 0);
     $db->exec('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, approved INTEGER, due_at TEXT)');
     $db->exec('CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, task TEXT)');
     $db->exec('CREATE TABLE client (id INTEGER PRIMARY KEY)');
     $db->exec("INSERT INTO invoice VALUES
-        (1, 1, 'unpaid', 1, '2026-12-13'),
+        (1, 1, 'unpaid', 1, '2026-12-13 23:59:59'),
         (2, 1, 'unpaid', 1, '2026-12-15'),
         (3, 1, 'paid', 1, '2026-12-13'),
         (4, 1, 'unpaid', 0, '2026-12-13'),
         (5, 1, 'unpaid', 1, NULL),
         (6, 1, 'unpaid', 1, '2026-12-13'),
-        (7, 1, 'unpaid', 1, '2026-12-14 12:00:00')");
+        (7, 1, 'unpaid', 1, '2026-12-14 00:00:00')"); // due today: overdue from tomorrow (CF-775)
     $db->exec("INSERT INTO invoice_item VALUES (1, 'order', ''), (1, 'order', ''), (6, 'deposit', 'mass_pay:1')");
     [$sql, , $count] = (new Service())->getSearchQuery(['status' => 'overdue']);
 

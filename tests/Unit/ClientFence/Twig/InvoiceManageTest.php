@@ -66,6 +66,20 @@ test('the staff invoice page shows "-" for no due date', function (): void {
     expect($html)->toContain('<dt>Date Due</dt><dd>-</dd>');
 });
 
+// CF-775
+test('the staff invoice page says Overdue from the day after the due date', function (string $day, bool $approved, bool $overdue): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Invoice/templates/admin/mod_invoice_invoice.html.twig', [
+        'invoice' => new PermissiveStub([
+            'id' => 1, 'nr' => 1, 'status' => 'unpaid', 'approved' => $approved, 'currency' => 'USD', 'created_at' => '2026-12-01 10:00:00', 'due_at' => date('Y-m-d 00:00:00', (int) strtotime($day)),
+            'paid_at' => '', 'reminded_at' => '', 'notes' => '', 'client' => false, 'total' => 5, 'balance_due' => 5, 'tax' => 0, 'amount_paid' => 0, 'credit_applied' => 0,
+            'lines' => [],
+        ]),
+        'admin' => new PermissiveStub(['invoice_card_get' => false, 'invoice_refund_gateway' => false]),
+    ]);
+
+    expect(str_contains($html, '<span class="badge bg-red-lt">Overdue'))->toBe($overdue);
+})->with(['the due day' => ['today', true, false], 'the day after' => ['yesterday', true, true], 'a draft' => ['yesterday', false, false]]);
+
 test('Apply Promotion does not offer a promotion with no uses left', function (): void {
     $promo = static fn (int $id, ?int $max, int $used): array => ['id' => $id, 'code' => 'CODE' . $id, 'description' => '', 'maxuses' => $max, 'used' => $used];
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Invoice/templates/admin/mod_invoice_promo_modal.html.twig', [

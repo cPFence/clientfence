@@ -86,7 +86,8 @@ test('the Reports page lists the reports by group', function (): void {
 test('aging invoices puts unpaid invoices by days overdue, in one currency', function (): void {
     $db = reportsDb();
     reportsInvoice($db, 1, ['status' => 'unpaid', 'due_at' => '2026-10-20 00:00:00'], [10]);   // not due yet
-    reportsInvoice($db, 2, ['status' => 'unpaid', 'due_at' => '2026-10-17 00:00:00'], [20]);   // due today: 0 days
+    reportsInvoice($db, 2, ['status' => 'unpaid', 'due_at' => '2026-10-17 00:00:00'], [20]);   // due today: not overdue yet
+    reportsInvoice($db, 8, ['status' => 'unpaid', 'due_at' => '2026-10-16 23:00:00'], [7]);    // the day after: 1 day
     reportsInvoice($db, 3, ['status' => 'unpaid', 'due_at' => '2026-08-01 00:00:00'], [30, 5]); // 77 days
     reportsInvoice($db, 4, ['status' => 'unpaid', 'due_at' => '2025-01-01 00:00:00'], [40]);   // over 120
     reportsInvoice($db, 5, ['status' => 'unpaid', 'due_at' => '2026-10-01 00:00:00', 'taxrate' => '10'], [100], true); // 16 days, with tax
@@ -95,9 +96,10 @@ test('aging invoices puts unpaid invoices by days overdue, in one currency', fun
 
     $report = Reports::run(reportsContainer($db), 'aging_invoices', [], reportsNow());
 
-    expect(array_column($report['rows'], 1))->toBe([1, 2, 0, 1, 0, 1])
-        ->and(array_column($report['rows'], 2))->toBe([10.0, 130.0, 0.0, 35.0, 0.0, 40.0])
-        ->and($report['total'])->toBe(['Total', 5, 215.0])
+    expect(array_column($report['rows'], 1))->toBe([2, 2, 0, 1, 0, 1])
+        ->and(array_column($report['rows'], 2))->toBe([30.0, 117.0, 0.0, 35.0, 0.0, 40.0])
+        ->and($report['total'])->toBe(['Total', 6, 222.0])
+        ->and(array_column($report['rows'], 0))->toContain('1 to 30 days')
         ->and($report['currency'])->toBe('USD')
         ->and(array_column($report['fields'], 'name'))->toBe(['currency']);
 

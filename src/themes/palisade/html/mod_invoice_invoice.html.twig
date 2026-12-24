@@ -60,7 +60,7 @@
 
     {% if client %}<a class="bf-linkbtn" href="{{ 'invoice'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>{% endif %}
     {# ClientFence core patch: the summary reads first: the balance due (the total once settled) in its status colour, red and "Overdue" past the due date, then the number, status and dates (CF-135 redesign). #}
-    {% set late = unpaid and not pending and invoice.due_at|trim and invoice.due_at|date('U') < 'now'|date('U') %}
+    {% set late = unpaid and not pending and invoice.due_at|daysleft < 0 %}
     {% if late %}{% set status_chip = ['bf-chip-bad', 'Overdue'|trans] %}{% endif %}
     <section class="card bf-card cf-pay-hero{{ late ? ' is-bad' : (unpaid and not pending ? ' is-warn' : (invoice.status == 'paid' ? ' is-ok' : '')) }}">
         <div class="cf-pay-hero-text">

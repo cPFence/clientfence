@@ -15,7 +15,6 @@ use Pimple\Container;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Twig\Environment;
-use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 
 function makeClientFenceTwigExtension(?Container $di = null): ClientFenceExtension
@@ -85,24 +84,25 @@ test('publicAssetUrl returns empty string for null', function (): void {
     expect($extension->publicAssetUrl(null))->toBe('');
 });
 
-test('daysleft counts calendar days in the time zone the date is shown in', function (string $zone, string $day, string $time, int $expected): void {
-    $env = new Environment(new ArrayLoader([]));
-    $env->getExtension(CoreExtension::class)->setTimezone($zone);
-    $date = new DateTimeImmutable($day . ' ' . $time, new DateTimeZone($zone));
-
-    // Written in UTC, so the New York evening is already the next day there.
-    expect(makeClientFenceTwigExtension()->daysleft($env, $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s') . ' UTC'))->toBe($expected);
-})->with([
-    'the start of the fifth day' => ['UTC', '+5 days', '00:00', 5],
-    'the end of today' => ['UTC', 'today', '23:59', 0],
-    'the start of today' => ['UTC', 'today', '00:00', 0],
-    'the end of yesterday' => ['UTC', 'yesterday', '23:59', -1],
-    'an evening in New York' => ['America/New_York', '+2 days', '23:00', 2],
+// CF-775: the store's calendar, also for a reader elsewhere; an invoice is overdue below 0.
+test('daysleft counts calendar days in the store\'s time zone', function (string $zone, string $day, string $time, int $expected): void {
+    $previous = date_default_timezone_get();
+    date_default_timezone_set($zone);
+    try {
+        expect(makeClientFenceTwigExtension()->daysleft(date('Y-m-d ', (int) strtotime($day)) . $time))->toBe($expected);
+    } finally {
+        date_default_timezone_set($previous);
+    }
+})->with(['America/New_York', 'Asia/Dubai'])->with([
+    'the start of the fifth day' => ['+5 days', '00:00:00', 5],
+    'the end of the due day' => ['today', '23:59:59', 0],
+    'the start of the due day' => ['today', '00:00:00', 0],
+    'the day after the due day' => ['yesterday', '23:59:59', -1],
 ]);
 
-test('daysleft returns 0 for null', function (): void {
-    expect(makeClientFenceTwigExtension()->daysleft(new Environment(new ArrayLoader([])), null))->toBe(0);
-});
+test('daysleft returns 0 for no date', function (?string $date): void {
+    expect(makeClientFenceTwigExtension()->daysleft($date))->toBe(0);
+})->with([null, '']);
 
 test('timeago shows 0 seconds for the current second', function (): void {
     $extension = makeClientFenceTwigExtension();
