@@ -201,3 +201,21 @@ test('an unreachable Stop Forum Spam lets the sign-up through', function (): voi
 
     expect($service->isInStopForumSpamDatabase(['ip' => '192.0.2.1', 'email' => 'a@example.com']))->toBeFalse();
 });
+
+test('an unreachable list of disposable domains lets the sign-up through, and is not asked again at once', function (): void {
+    $di = container();
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $asked = 0;
+    $di['http_client'] = new Symfony\Component\HttpClient\MockHttpClient(function () use (&$asked): never {
+        ++$asked;
+
+        throw new Symfony\Component\HttpClient\Exception\TransportException('Could not resolve host');
+    });
+    $service = new ClientFence\Mod\Antispam\Service();
+    $service->setDi($di);
+
+    expect($service->isATempEmail('a@example.com', true))->toBeFalse()
+        ->and($service->isATempEmail('b@example.com', true))->toBeFalse()
+        ->and($asked)->toBe(1);
+});

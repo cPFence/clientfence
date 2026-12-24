@@ -468,11 +468,19 @@ class Service implements InjectionAwareInterface
             $item->expiresAfter(86400); // The list is updated once every 24 hours, so we will cache it for that long
 
             $httpClient = $this->di['http_client'];
-            $response = $httpClient->request('GET', 'https://raw.githubusercontent.com/7c/fakefilter/main/txt/data.txt');
             $dbPath = Path::join(PATH_CACHE, 'tempEmailDB.txt');
 
-            if ($response->getStatusCode() === 200) {
-                $this->filesystem->dumpFile($dbPath, $response->getContent());
+            // ClientFence core patch: a list that cannot be reached lets the sign-up through; asked again in an hour.
+            try {
+                $response = $httpClient->request('GET', 'https://raw.githubusercontent.com/7c/fakefilter/main/txt/data.txt', ['timeout' => 5, 'max_duration' => 15]);
+                $content = $response->getStatusCode() === 200 ? $response->getContent() : null;
+            } catch (TransportExceptionInterface $e) {
+                $this->di['logger']->warning('The list of disposable email domains could not be read: %s', $e->getMessage());
+                $content = null;
+            }
+
+            if ($content !== null) {
+                $this->filesystem->dumpFile($dbPath, $content);
             } else {
                 $item->expiresAfter(3600);
 
