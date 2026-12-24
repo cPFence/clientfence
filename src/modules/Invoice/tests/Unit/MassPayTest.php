@@ -446,9 +446,6 @@ test('a part payment of the grouped invoice is not free credit another invoice c
     'an old debt of 10.00' => [-10.0],
 ]);
 
-// CF-365: staff record 40.00 of the grouped invoice by bank transfer, then cancel an invoice it lists, so it can no longer be
-// paid. Once the client starts paying the rest (refused) or the cron runs, it is cancelled as staff cancel it and the 40.00
-// is free credit again; not while a payment of its own clears, which pays the invoices still unpaid.
 test('the payment link of a grouped invoice whose own payment clears leads back to it (code 815), not to "paid or changed since"', function (): void {
     $world = massPayWorld();
     $group = MassPay::create($world->di, $world->client, [1, 2]);
@@ -460,6 +457,9 @@ test('the payment link of a grouped invoice whose own payment clears leads back 
         ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getMessage())->toBe('A payment for this invoice is still clearing.')->and($e->getCode())->toBe(815));
 });
 
+// CF-365: staff record 40.00 of the grouped invoice by bank transfer, then cancel an invoice it lists, so it can no longer be
+// paid. Once the client starts paying the rest (refused) or the cron runs, it is cancelled as staff cancel it and the 40.00
+// is free credit again; not while a payment of its own clears, which pays the invoices still unpaid.
 test('a grouped invoice that can no longer be paid gives its part payment back as free credit; a payable one keeps it set aside', function (callable $after, bool $ownPaymentClears, string $status, float $free): void {
     $world = massPayWorld();
     $group = MassPay::create($world->di, $world->client, [1, 2]);
