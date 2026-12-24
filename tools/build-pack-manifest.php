@@ -71,6 +71,7 @@ $paths = [
     'library/Server/Manager/Enhance.php',
     'library/ClientFence/Twig/Extension/RtlDateExtension.php',
     'library/ClientFence/Doctrine/RowLock.php',
+    'library/ClientFence/Http/LightAddress.php',
     'library/ClientFence/Http/PaymentReturn.php',
     'library/ClientFence/IpSeats.php',
     'library/ClientFence/SecretConfig.php',

@@ -487,6 +487,12 @@ class App
         return true;
     }
 
+    // ClientFence core patch: the maintenance allowlists, also for a light address (ClientFence\Http\LightAddress).
+    public function maintenanceApplies(): bool
+    {
+        return $this->checkAdminPrefix() && $this->checkAllowedURLs() && $this->checkAllowedIPs();
+    }
+
     protected function processRequest(): Response
     {
         /*
@@ -496,7 +502,7 @@ class App
         if (Config::getProperty('maintenance_mode.enabled', false)) {
             // Check the allowlists
             // ClientFence core patch: maintenance mode as WHMCS (System > Settings > Maintenance): signed-in staff still use the client area, visitors get the message or the redirect.
-            if ($this->checkAdminPrefix() && $this->checkAllowedURLs() && $this->checkAllowedIPs() && !$this->di['auth']->isAdminLoggedIn()) {
+            if ($this->maintenanceApplies() && !$this->di['auth']->isAdminLoggedIn()) {
                 if ($this->mod == 'api') {
                     $exc = new \ClientFence\InformationException('The system is undergoing maintenance. Please try again later', [], 503);
                     $apiController = new \ClientFence\Mod\Api\Controller\Client();

@@ -336,6 +336,10 @@ class Tools
         }
 
         $interface = Config::getProperty('interface_ip', '0');
+        // ClientFence core patch: no name lookup on every request when no address is set.
+        if (empty($interface)) {
+            return 0;
+        }
 
         try {
             $knownInterfaces = gethostbynamel(gethostname());
@@ -343,7 +347,7 @@ class Tools
             $knownInterfaces = [];
         }
 
-        if ($interface !== '0' && in_array($interface, $knownInterfaces)) {
+        if (in_array($interface, $knownInterfaces)) {
             return $interface;
         }
 

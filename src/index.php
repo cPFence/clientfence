@@ -13,6 +13,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'load.php';
 global $di;
 
 use DebugBar\DataCollector\TimeDataCollector;
+use ClientFence\Http\LightAddress;
 use ClientFence\Http\RequestFactory;
 use ClientFence\Http\PaymentReturn;
 
@@ -21,6 +22,11 @@ $debugBar = null;
 $timeCollector = null;
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
+
+// ClientFence core patch: a light address is answered by its module before the session, languages, routes and theme (ClientFence\Http\LightAddress).
+if (LightAddress::matches($request)) {
+    emitResponse(LightAddress::answer($di, $request));
+}
 
 // ClientFence core patch: hand path-based payment notices to ipn.php before starting a session.
 if (preg_match('~^/ipn/([1-9][0-9]*)$~D', RequestFactory::getRoutePath($request), $matches) === 1) {

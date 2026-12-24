@@ -248,3 +248,38 @@ test('a switched-off type module no longer offers product changes, but its lifec
         ->and(ServiceTypes::declared($di, 'example')['changeable'] ?? null)->toBe($on ? true : null)
         ->and(in_array('example', ClientFence\Mod\Order\Upgrades::kinds($di), true))->toBe($on);
 })->with(['switched on' => [true], 'switched off' => [false]]);
+
+test('the switched-on modules are read with one query for all hooks, and again after an extension changes', function (): void {
+    $installed = ['Module1', 'module2', 'module3'];
+    $repository = Mockery::mock(ClientFence\Mod\Extension\Repository\ExtensionRepository::class);
+    $repository->shouldNotReceive('existsActiveByTypeAndName');
+    $repository->shouldReceive('findInstalledNamesByType')->twice()->with('mod')->andReturnUsing(function () use (&$installed): array {
+        return $installed;
+    });
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getRepository')->with(ClientFence\Mod\Extension\Entity\Extension::class)->andReturn($repository);
+    $em->shouldReceive('getRepository')->with(ClientFence\Mod\Extension\Entity\ExtensionMeta::class)->andReturn(Mockery::mock(ClientFence\Mod\Extension\Repository\ExtensionMetaRepository::class));
+    $di = container();
+    $di['em'] = $em;
+    $di['request_cache'] = new ArrayObject(['module_manifests' => array_fill_keys(array_map(static fn (int $i): string => 'module' . $i, range(1, 30)), ['usage' => true])]);
+    $di['mod'] = $di->protect(static fn (string $name): ClientFence\Module => new ClientFence\Module($name));
+    // A new service on every call, as di.php's mod_service.
+    $di['mod_service'] = $di->protect(static function () use ($di): object {
+        $service = new ClientFence\Mod\Extension\Service();
+        $service->setDi($di);
+
+        return $service;
+    });
+
+    expect(ServiceTypes::usage($di))->toBe(['module1', 'module2', 'module3'])
+        ->and(ServiceTypes::pages($di))->toBe([]);
+
+    // Module 2 is switched off.
+    $installed = ['module1', 'module3'];
+    $listener = new ClientFence\Doctrine\SiteStamp($di);
+    $listener->postRemove(new Doctrine\ORM\Event\PostRemoveEventArgs(new ClientFence\Mod\Extension\Entity\Extension(), $em));
+    $listener->postFlush(new Doctrine\ORM\Event\PostFlushEventArgs($em));
+
+    expect(ServiceTypes::usage($di))->toBe(['module1', 'module3'])
+        ->and($di['mod_service']('extension')->isExtensionActive('mod', 'module2'))->toBeFalse();
+});

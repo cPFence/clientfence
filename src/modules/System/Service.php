@@ -818,15 +818,26 @@ class Service
         $geoipReader->setDi($di);
         $geoipReader->updateDefaultDatabases();
 
-        try {
-            // Prune the cache. Only filesystem-backed pools support this; Redis/Memcached
-            // expire entries on their own and don't implement PruneableInterface.
-            $cache = $di['cache'];
-            if ($cache instanceof \Symfony\Component\Cache\PruneableInterface && $cache->prune()) {
-                $di['logger']->setChannel('cron')->info('Pruned the filesystem cache');
+        self::pruneCaches($di);
+    }
+
+    public static function pruneCaches(\Pimple\Container $di): void
+    {
+        // ClientFence core patch: the rate limits' pool too, or the files of ended limits stay for ever.
+        $pruned = false;
+        foreach (['cache', 'rate_limit_cache'] as $pool) {
+            try {
+                // Prune the cache. Only filesystem-backed pools support this; Redis/Memcached
+                // expire entries on their own and don't implement PruneableInterface.
+                $cache = $di[$pool];
+                if ($cache instanceof \Symfony\Component\Cache\PruneableInterface && $cache->prune() && !$pruned) {
+                    // One log line for both.
+                    $pruned = true;
+                    $di['logger']->setChannel('cron')->info('Pruned the filesystem cache');
+                }
+            } catch (\Exception $e) {
+                error_log($e->getMessage());
             }
-        } catch (\Exception $e) {
-            error_log($e->getMessage());
         }
     }
 

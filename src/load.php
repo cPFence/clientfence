@@ -17,6 +17,7 @@ if (is_file(__DIR__ . '/clientfence-security-headers.php')) {
 use ClientFence\Config;
 use ClientFence\Environment;
 use ClientFence\Http\ExceptionResponseFactory;
+use ClientFence\Http\LightAddress;
 use ClientFence\Http\RequestFactory;
 use ClientFence\Tools;
 use Symfony\Component\Filesystem\Filesystem;
@@ -337,6 +338,11 @@ function init(): void
     // Load the DI container.
     global $di;
     $di = require Path::join(PATH_ROOT, 'di.php');
+    // ClientFence core patch: a light address knows nobody as signed in, from before anything can ask (ClientFence\Http\LightAddress).
+    $light = LightAddress::matches($request);
+    if ($light) {
+        LightAddress::close($di);
+    }
 
     // ClientFence core patch: a host whose module cannot serve it now gets a 503 before anything runs on it (ClientFence\Site).
     $unavailable = ClientFence\Site::unavailable($di, $request);
@@ -345,7 +351,7 @@ function init(): void
     }
     // ClientFence core patch: a visitor of a site who has chosen no language gets the site's default (ClientFence\i18n::getActiveLocale()).
     $site = ClientFence\Site::ofRequest($di);
-    if ($site->key !== null) {
+    if ($site->key !== null && !$light) {
         try {
             $request->attributes->set(ClientFence\i18n::SITE_LOCALE, ClientFence\Site::presentation($di, $site)['language'] ?? null);
         } catch (Throwable $e) {

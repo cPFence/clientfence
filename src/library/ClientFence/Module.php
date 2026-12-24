@@ -25,6 +25,7 @@ class Module implements InjectionAwareInterface
     public const SERVICE_CLASS_PREFIX = 'ClientFence\\Mod\\';
     public const CONTROLLER_CLIENT_SUFFIX = '\\Controller\\Client';
     public const CONTROLLER_ADMIN_SUFFIX = '\\Controller\\Admin';
+    public const CONTROLLER_LIGHT_SUFFIX = '\\Controller\\Light';
 
     // ClientFence core patch: only shipped modules are always active.
     public const CORE_MODULES = ['api', 'activity', 'antispam', 'cart', 'client',
@@ -247,6 +248,17 @@ class Module implements InjectionAwareInterface
         }
 
         return $this->createControllerInstance(self::CONTROLLER_ADMIN_SUFFIX);
+    }
+
+    // ClientFence core patch: the class that answers the module's light addresses (ClientFence\Http\LightAddress).
+    public function hasLightController(): bool
+    {
+        return $this->filesystem->exists(Path::join($this->getModulePath(), 'Controller/Light.php'));
+    }
+
+    public function getLightController(): object
+    {
+        return $this->createControllerInstance(self::CONTROLLER_LIGHT_SUFFIX);
     }
 
     public function hasSettingsPage(): bool

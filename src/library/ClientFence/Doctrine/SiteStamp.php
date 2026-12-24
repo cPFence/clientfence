@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ClientFence\Doctrine;
 
 use ClientFence\Mod\Extension\Entity\Extension;
+use ClientFence\RequestCache;
+use ClientFence\ServiceTypes;
 use ClientFence\Site;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Event\PostPersistEventArgs;
@@ -13,7 +15,8 @@ use Doctrine\Persistence\Event\LifecycleEventArgs;
 /**
  * ClientFence: a client, order, ticket or queued email made through Doctrine keeps the site it was made on
  * (Site::stamp()), written once the flush that made it is done. An extension activated, deactivated, removed or
- * upgraded (all saved through Doctrine) makes the site modules' list be read again (Site::forgetProviders()).
+ * upgraded (all saved through Doctrine) makes the lists of switched-on modules, their hooks and the site modules be read
+ * again.
  */
 final class SiteStamp
 {
@@ -49,6 +52,9 @@ final class SiteStamp
         [$made, $this->made, $extensions, $this->extensions] = [$this->made, [], $this->extensions, false];
         if ($extensions) {
             Site::forgetProviders($this->di);
+            // The list of Extension\Service::isExtensionActive(), and what is worked out from it.
+            RequestCache::forget($this->di, 'extension.modules');
+            ServiceTypes::forget($this->di);
         }
         foreach ($made as [$table, $id]) {
             Site::stamp($this->di, $table, $id);

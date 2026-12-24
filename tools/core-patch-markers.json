@@ -14366,5 +14366,33 @@
     {
         "file": "library/ClientFence/Twig/Markdown/ClientFenceMarkdown.php",
         "done": "ClientFence core patch (CF-790): the missing cells CommonMark adds to a table's short rows, 10,000 by default; past the limit the table ends."
+    },
+    {
+        "file": "index.php",
+        "done": "ClientFence core patch: a light address is answered by its module before the session"
+    },
+    {
+        "file": "load.php",
+        "done": "ClientFence core patch: a light address knows nobody as signed in"
+    },
+    {
+        "file": "library/ClientFence/App.php",
+        "done": "ClientFence core patch: the maintenance allowlists, also for a light address"
+    },
+    {
+        "file": "library/ClientFence/Module.php",
+        "done": "ClientFence core patch: the class that answers the module's light addresses"
+    },
+    {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch: the switched-on modules are read once per request"
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch: the rate limits' pool too"
+    },
+    {
+        "file": "library/ClientFence/Tools.php",
+        "done": "ClientFence core patch: no name lookup on every request when no address is set."
     }
 ]

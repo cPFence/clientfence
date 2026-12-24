@@ -803,3 +803,25 @@ test('updateParams refuses the language versions of the company details to staff
     $allowed ? expect($service->updateParams(['company_address_3_sr_cyrl_rs' => 'Београд']))->toBeTrue()
         : expect(fn () => $service->updateParams(['company_address_3_sr_cyrl_rs' => 'Београд']))->toThrow(ClientFence\InformationException::class, 'You do not have permission');
 })->with(['allowed' => [true], 'refused' => [false]]);
+
+test('the cron removes the files of ended entries from the cache and from the rate limits, and keeps the others', function (): void {
+    $dir = Path::join(sys_get_temp_dir(), 'clientfence-prune-' . uniqid());
+    $di = container();
+    foreach (['cache', 'rate_limit_cache'] as $pool) {
+        $di[$pool] = $cache = new Symfony\Component\Cache\Adapter\FilesystemAdapter($pool, 0, $dir);
+        $cache->save($cache->getItem('ended')->set('x')->expiresAfter(1));
+        $cache->save($cache->getItem('running')->set('x')->expiresAfter(3600));
+    }
+    $files = static fn (string $pool): int => iterator_count((new Symfony\Component\Finder\Finder())->files()->in(Path::join($dir, $pool)));
+    try {
+        $before = [$files('cache'), $files('rate_limit_cache')];
+        sleep(2);
+        Service::pruneCaches($di);
+
+        expect([$before, $files('cache'), $files('rate_limit_cache')])->toBe([[2, 2], 1, 1])
+            // One log line for both.
+            ->and(array_count_values(array_column($di['logger']->calls, 'method'))['info'])->toBe(1);
+    } finally {
+        (new Filesystem())->remove($dir);
+    }
+});

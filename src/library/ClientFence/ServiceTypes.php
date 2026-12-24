@@ -255,7 +255,8 @@ final class ServiceTypes
             $core = array_flip(\ClientFence\Module::CORE_MODULES);
             // Also the pages the Page module renders from the theme, and (below) another switched-on module's own name: its
             // routes answer there.
-            $taken = $core + array_flip(['login', 'signup', 'password-reset'])
+            // /light/ is the light addresses' (Http\LightAddress).
+            $taken = $core + array_flip(['login', 'signup', 'password-reset', 'light'])
                 + \ClientFence\AppClient::CORE_PAGES + array_filter(\ClientFence\Mod\Client\Users::PAGES, static fn (string $page): bool => !str_contains($page, '/'), ARRAY_FILTER_USE_KEY);
             foreach (array_intersect_key($all, $core) + $all as $module => $hooks) {
                 foreach (self::lower($hooks['client_pages'] ?? null) as $page => $permission) {
@@ -343,6 +344,13 @@ final class ServiceTypes
         }
 
         return null;
+    }
+
+    /** Called when an extension is activated, deactivated, removed or upgraded (Doctrine\SiteStamp): what depends on it is worked out again. */
+    public static function forget(\Pimple\Container $di): void
+    {
+        RequestCache::forget($di, 'module_hooks');
+        RequestCache::forget($di, 'service_type_');
     }
 
     /** @return array<string, array<string, mixed>> the root hooks of the switched-on modules that declare any, by module id */

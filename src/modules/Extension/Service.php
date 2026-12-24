@@ -17,6 +17,7 @@ use ClientFence\Mod\Extension\Repository\ExtensionMetaRepository;
 use ClientFence\Mod\Extension\Repository\ExtensionRepository;
 use ClientFence\Config;
 use ClientFence\InjectionAwareInterface;
+use ClientFence\RequestCache;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
@@ -90,6 +91,10 @@ class Service implements InjectionAwareInterface
     {
         if ($type == 'mod' && $this->isCoreModule($id)) {
             return true;
+        }
+        // ClientFence core patch: the switched-on modules are read once per request, not one query for each module asked (Doctrine\SiteStamp forgets them).
+        if ($type === Extension::TYPE_MOD && isset($this->di['request_cache'])) {
+            return in_array(strtolower($id), RequestCache::remember($this->di, 'extension.modules', fn (): array => array_map(strtolower(...), $this->getInstalledMods())), true);
         }
 
         return $this->getExtensionRepository()->existsActiveByTypeAndName($type, $id);
