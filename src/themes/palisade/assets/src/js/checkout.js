@@ -68,8 +68,8 @@ export default function initCheckout(root) {
     return null;
   };
 
-  // The plan's free domain (Product\Service::getDomainRelatedDiscount()): a transfer with free_transfer; a registration
-  // with free_domain, of a free TLD (any when none is set), on a billing cycle in free_domain_periods.
+  // The plan's free domain (Product\Service::getDomainRelatedDiscount()): a registration with free_domain, a transfer with
+  // free_transfer, of a free TLD (any when none is set), on a billing cycle in free_domain_periods (CF-760: for a transfer, any when none is set).
   const free = product.freeDomain ?? {};
   const freeTlds = Object.values(free.tlds ?? {});
   const freePeriods = Object.values(free.periods ?? {});
@@ -99,16 +99,15 @@ export default function initCheckout(root) {
     const register = chosen.action === 'register';
     const price = register ? registrationTotal(chosen.prices, chosen.years) : Number(chosen.prices.price_transfer) || 0;
     let off = 0;
-    const freeRegister = register && free.domain && (!freeTlds.length || freeTlds.includes(chosen.tld)) && freePeriods.includes(cycle);
-    if (!register && free.transfer) {
-      off = price;
-    } else if (freeRegister) {
-      off = registrationTotal(chosen.prices, freeYears(cycle, chosen.years));
+    const isFree = (register ? free.domain : free.transfer) && (!freeTlds.length || freeTlds.includes(chosen.tld))
+      && (freePeriods.includes(cycle) || (!register && !freePeriods.length));
+    if (isFree) {
+      off = register ? registrationTotal(chosen.prices, freeYears(cycle, chosen.years)) : price;
     }
     // CF-165: the renewal invoice charges the term's years at the renewal price, free under the plan's free domain
     // renewals (Product\Service::hasFreeDomainRenewal()). The term: a registration's years or a transfer's (the TLD's
     // shortest, validateOrderData()), at most 9 (Servicedomain\Service::capRenewalTerm()).
-    const renewFree = !!free.renewals && (register ? freeRegister : !!free.transfer);
+    const renewFree = !!free.renewals && !!isFree;
     const periods = Array.isArray(chosen.prices.periods) ? chosen.prices.periods.map(Number) : [];
     const term = Math.min(9, register ? chosen.years : Math.max(1, periods[0] ?? (Number(chosen.prices.min_years) || 1)));
     const label = register ? `${chosen.domain} · ${chosen.years} ${chosen.years === 1 ? t.yearOne : t.yearMany}` : `${chosen.domain} · ${t.transfer}`;

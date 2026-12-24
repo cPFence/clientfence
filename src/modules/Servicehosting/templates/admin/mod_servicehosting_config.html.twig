@@ -195,12 +195,17 @@
                     </div>
                 </div>
 
-                <div class="col-xl-6 free-tlds-row{% if not config.free_domain|default(false) %} d-none{% endif %}">
+                {# ClientFence core patch (CF-760): the lists are for free registrations and free transfers; an empty list limits no transfer. #}
+                {% set lists_shown = config.free_domain|default(false) or config.free_transfer|default(false) %}
+                <div class="col-12 free-any-hint{% if config.free_domain|default(false) or not lists_shown %} d-none{% endif %}">
+                    <div class="form-hint">{{ 'None ticked in a group: any.'|trans }}</div>
+                </div>
+                <div class="col-xl-6 free-tlds-row{% if not lists_shown %} d-none{% endif %}">
                     <label class="form-label">{{ 'Select Free TLDs'|trans }}</label>
                     <div class="table-responsive border rounded-2">
                         <table class="table card-table table-vcenter table-striped mb-0">
                             <tbody>
-                                {% set tlds = guest.serviceDomain_tlds({ 'allow_register': 1 }) %}
+                                {% set tlds = guest.serviceDomain_tlds()|filter(tld => tld.allow_register or tld.allow_transfer) %}
                                 {% for id, tld in tlds %}
                                     <tr>
                                         <td class="w-1">
@@ -214,13 +219,12 @@
                     </div>
                 </div>
 
-                <div class="col-xl-6 free-periods-row{% if not config.free_domain|default(false) %} d-none{% endif %}">
+                <div class="col-xl-6 free-periods-row{% if not lists_shown %} d-none{% endif %}">
                     <label class="form-label">{{ 'Select Free Periods'|trans }}</label>
                     <div class="table-responsive border rounded-2">
                         <table class="table card-table table-vcenter table-striped mb-0">
                             <tbody>
                                 <tr><td class="w-1"><input type="checkbox" name="config[free_domain_periods][]" value="1M"{% if '1M' in config.free_domain_periods|default([]) %} checked{% endif %}></td><td>1 {{ 'Month'|trans }}</td></tr>
-                                <tr><td class="w-1"><input type="checkbox" name="config[free_domain_periods][]" value="2M"{% if '2M' in config.free_domain_periods|default([]) %} checked{% endif %}></td><td>2 {{ 'Months'|trans }}</td></tr>
                                 <tr><td class="w-1"><input type="checkbox" name="config[free_domain_periods][]" value="3M"{% if '3M' in config.free_domain_periods|default([]) %} checked{% endif %}></td><td>3 {{ 'Months'|trans }}</td></tr>
                                 <tr><td class="w-1"><input type="checkbox" name="config[free_domain_periods][]" value="6M"{% if '6M' in config.free_domain_periods|default([]) %} checked{% endif %}></td><td>6 {{ 'Months'|trans }}</td></tr>
                                 <tr><td class="w-1"><input type="checkbox" name="config[free_domain_periods][]" value="1Y"{% if '1Y' in config.free_domain_periods|default([]) %} checked{% endif %}></td><td>1 {{ 'Year'|trans }}</td></tr>
@@ -334,7 +338,8 @@
 </div>
 
 <script nonce="{{ csp_nonce }}">
-    const freeDomainRadios = document.querySelectorAll('input[type="radio"][name="config[free_domain]"]');
+    const freeDomainRadios = document.querySelectorAll('input[type="radio"][name="config[free_domain]"], input[type="radio"][name="config[free_transfer]"]');
+    const freeAnyHint = document.querySelector('.free-any-hint');
     const freeTldsRow = document.querySelector('.free-tlds-row');
     const freePerdsRow = document.querySelector('.free-periods-row');
     const freeDomainPeriodInputs = document.querySelectorAll('input[name="config[free_domain_periods][]"]');
@@ -350,17 +355,19 @@
         'input[name="config[allow_subdomain]"]'
     );
 
-    // ClientFence core patch (CF-756): a box is required only while free domain is on and none in its group is ticked (every unticked box was, on load, so Update did nothing).
+    // ClientFence core patch (CF-756): a box is required only while free registration is on and none in its group is ticked (every unticked box was, on load, so Update did nothing).
     function syncFreeDomainFields() {
-        const isFree = document.querySelector('input[name="config[free_domain]"][value="1"]').checked;
+        const freeRegister = document.querySelector('input[name="config[free_domain]"][value="1"]').checked;
+        const isFree = freeRegister || document.querySelector('input[name="config[free_transfer]"][value="1"]').checked;
         freeTldsRow.classList.toggle('d-none', !isFree);
         freePerdsRow.classList.toggle('d-none', !isFree);
+        freeAnyHint.classList.toggle('d-none', freeRegister || !isFree);
 
         [freeDomainPeriodInputs, freeTldsInputs].forEach((group) => {
             if (!isFree) {
                 group.forEach((element) => { element.checked = false; });
             }
-            const required = isFree && !Array.from(group).some((element) => element.checked);
+            const required = freeRegister && !Array.from(group).some((element) => element.checked);
             group.forEach((element) => { element.required = required; });
         });
     }

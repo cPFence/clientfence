@@ -4117,7 +4117,8 @@ class Service implements InjectionAwareInterface
         $invoiceModel = $this->di['db']->findOne('Invoice', 'hash = :hash', [':hash' => $hash]);
 
         if (!$invoiceModel instanceof \Model_Invoice) {
-            throw new InformationException('Invoice not found');
+            // ClientFence core patch (CF-762): 404, as the invoice page (was a server error).
+            throw new InformationException('Invoice was not found', null, 404);
         }
 
         $this->checkInvoiceAuth($invoiceModel, InvoiceOperation::READ);

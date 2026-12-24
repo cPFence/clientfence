@@ -3058,7 +3058,8 @@ class Service implements InjectionAwareInterface
     /**
      * ClientFence: whether a domain order renews free (WHMCS free domain renewal): it was ordered with a hosting
      * order (same order group) whose product gives it free with "Free Domain Renewals" on, by the same rules as
-     * at checkout, and that hosting is still active or suspended.
+     * at checkout, and that hosting is still active or suspended. A transfer follows what its checkout gave
+     * (Servicehosting\Service::getDomainProductFromConfig()), so later changes to the plan's lists do not bill it.
      */
     public function hasFreeDomainRenewal(int $orderId): bool
     {
@@ -3082,7 +3083,8 @@ class Service implements InjectionAwareInterface
                 || strtolower((string) ($domain[$action . '_sld'] ?? '')) !== $sld || strtolower((string) ($domain[$action . '_tld'] ?? '')) !== $tld) {
                 continue;
             }
-            if ($action === 'transfer' ? !empty($settings['free_transfer'])
+            // An order without the mark (made before it, or by staff) keeps its free renewals.
+            if ($action === 'transfer' ? !empty($settings['free_transfer']) && ($config['free_transfer'] ?? true)
                 : !empty($settings['free_domain']) && (empty($settings['free_tlds']) || in_array($tld, (array) $settings['free_tlds'], true))
                     && in_array($hosting['period'], (array) ($settings['free_domain_periods'] ?? []), true)) {
                 return true;
@@ -3184,7 +3186,22 @@ class Service implements InjectionAwareInterface
 
     private function isFreeTransferEnabled(array $item): bool
     {
-        return !empty($item['config']['free_transfer']);
+        return self::isTransferFree($item['config'], $item['config']['domain']['transfer_tld'] ?? null, $item['config']['period'] ?? null);
+    }
+
+    /**
+     * ClientFence core patch (CF-760): a plan's free transfer covers its free TLDs and billing periods only; an empty list limits nothing.
+     *
+     * @param array $settings the hosting product's configuration
+     */
+    public static function isTransferFree(array $settings, ?string $tld, mixed $period): bool
+    {
+        $tlds = array_filter((array) ($settings['free_tlds'] ?? []));
+        $periods = array_filter((array) ($settings['free_domain_periods'] ?? []));
+
+        return !empty($settings['free_transfer'])
+            && ($tlds === [] || in_array($tld, $tlds, true))
+            && ($periods === [] || in_array($period, $periods, true));
     }
 
     /**
@@ -3256,7 +3273,7 @@ class Service implements InjectionAwareInterface
             ->setPeriods($this->encodePromoSelection($data['periods'] ?? $this->decodePromoSelection($promo->getPeriods())))
             ->setClientGroups($this->encodePromoSelection($data['client_groups'] ?? $this->decodePromoSelection($promo->getClientGroups())))
             ->setStartAt($this->normalizePromoDateTimeObject($data['start_at'] ?? $promo->getStartAt()))
-            ->setEndAt($this->normalizePromoDateTimeObject($data['end_at'] ?? $promo->getEndAt()));
+            ->setEndAt($this->normalizePromoEndAt($data['end_at'] ?? $promo->getEndAt()));
     }
 
     /**
@@ -3310,5 +3327,14 @@ class Service implements InjectionAwareInterface
         $normalized = $this->normalizePromoDateTime($value);
 
         return $normalized !== null ? new \DateTime($normalized) : null;
+    }
+
+    /** ClientFence core patch (CF-761): an end date without a time lasts through that day (it stopped when the day began). */
+    private function normalizePromoEndAt(mixed $value): ?\DateTime
+    {
+        $end = $this->normalizePromoDateTimeObject($value);
+        $parts = is_string($value) ? date_parse($value) : [];
+
+        return $end !== null && ($parts['day'] ?? false) !== false && $parts['hour'] === false ? $end->setTime(23, 59, 59) : $end;
     }
 }

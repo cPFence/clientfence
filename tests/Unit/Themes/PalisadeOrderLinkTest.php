@@ -249,6 +249,14 @@ test('the checkout gives one free domain year for a free period in months, as th
         ->toMatch("/const freeYears = \\(cycle, years\\) => \\{\\s+if \\(cycle\\.includes\\('M'\\)\\) \\{\\s+return 1;/");
 });
 
+test('the checkout gives a free transfer by the ticked endings and periods, an empty list limiting none, as the cart does (CF-760)', function (): void {
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toContain('const isFree = (register ? free.domain : free.transfer) && (!freeTlds.length || freeTlds.includes(chosen.tld))')
+        ->toContain('&& (freePeriods.includes(cycle) || (!register && !freePeriods.length));')
+        ->toContain('off = register ? registrationTotal(chosen.prices, freeYears(cycle, chosen.years)) : price;')
+        ->toContain('const renewFree = !!free.renewals && !!isFree;');
+});
+
 test('the checkout counts the next renewal date in calendar units, not average months (CF-703)', function (): void {
     expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
         ->toContain("renewAt.setMonth(renewAt.getMonth() + qty * (unit === 'Y' ? 12 : 1));")

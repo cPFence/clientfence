@@ -32,6 +32,14 @@ function freeRenewalService(array $settings, array $hosting = [], array $domain 
     return $service;
 }
 
+/** The orders of a transferred .com; $given: what the checkout kept on the domain's order (null: nothing). */
+function freeTransferOrders(?bool $given): array
+{
+    $names = ['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.com'];
+
+    return [['config' => json_encode(['domain' => $names])], ['config' => json_encode($names + ($given === null ? [] : ['free_transfer' => $given]))]];
+}
+
 test('a domain renews free only while the hosting it came with gives it free', function (array $settings, array $hosting, array $domain, bool $free): void {
     expect(freeRenewalService($settings, $hosting, $domain)->hasFreeDomainRenewal(20))->toBe($free);
 })->with([
@@ -43,6 +51,10 @@ test('a domain renews free only while the hosting it came with gives it free', f
     'hosting billed monthly, free for yearly only' => [[], ['period' => '1M'], [], false],
     'domain ordered on its own' => [[], [], ['group_id' => 'g2'], false],
     'hosting for another domain' => [[], ['config' => json_encode(['domain' => ['action' => 'register', 'register_sld' => 'other', 'register_tld' => '.com']])], [], false],
-    'free transfer' => [['free_transfer' => true], ['config' => json_encode(['domain' => ['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.com']])],
-        ['config' => json_encode(['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.com'])], true],
+    'free transfer' => [['free_transfer' => true], ...freeTransferOrders(true), true],
+    // CF-760: free transfers follow the plan's lists since; one given free before keeps its free renewals.
+    'transfer given free, its TLD and period not ticked now' => [['free_transfer' => true, 'free_tlds' => ['.net'], 'free_domain_periods' => ['2Y']], ...freeTransferOrders(true), true],
+    'transfer order without the mark' => [['free_transfer' => true, 'free_tlds' => ['.net']], ...freeTransferOrders(null), true],
+    'transfer the client paid for' => [['free_transfer' => true], ...freeTransferOrders(false), false],
+    'free transfers switched off' => [['free_transfer' => false], ...freeTransferOrders(true), false],
 ]);

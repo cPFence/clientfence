@@ -1784,6 +1784,25 @@ test('get free tlds', function (): void {
     expect($result)->not->toBeEmpty();
 });
 
+// CF-760: the domain's order keeps whether the plan gave its transfer free, whatever the client sends (Product\Service::hasFreeDomainRenewal()).
+test('a transferred domain is marked free only when the plan gives it free', function (string $period, bool $free): void {
+    $domains = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class);
+    $domains->shouldReceive('validateOrderData')->once();
+    $products = Mockery::mock(ClientFence\Mod\Product\Service::class);
+    $products->shouldReceive('getMainDomainProduct')->once()->andReturn(new ClientFence\Mod\Product\Entity\Product());
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $name): Mockery\MockInterface => strtolower($name) === 'product' ? $products : $domains);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('validateOrderData')->once();
+    $service->setDi($di);
+    $product = (new ClientFence\Mod\Product\Entity\Product())->setConfig(json_encode(['allow_domain_transfer' => true, 'free_transfer' => '1', 'free_tlds' => ['.com'], 'free_domain_periods' => ['1Y']]));
+    $data = ['period' => $period, 'domain' => ['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.com', 'free_transfer' => !$free]];
+
+    $line = $service->getDomainProductFromConfig($product, $data);
+
+    expect($line['config']['free_transfer'])->toBe($free);
+})->with(['period ticked' => ['1Y', true], 'period not ticked' => ['1M', false]]);
+
 test('get server manager secret fields', function (string $manager, array $expected): void {
     $service = new Service();
     $di = container();

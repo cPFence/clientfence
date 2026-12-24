@@ -32,7 +32,8 @@ All come with ClientFence Pro 1.0.35. See the [Pro plans](https://clientfence.co
 - **Payment links.** The payment link of an invoice that is already paid or canceled leads back to the invoice instead of starting a new payment.
 - **Started payments.** A payment that a client has started is recorded even if staff switch that payment method off in the meantime.
 - **GoCardless.** With two GoCardless gateways, clients see only the one that can take their payment.
-- **Free domains.** The **Configuration** tab of a product with a free domain saves again. A monthly free period counts at checkout, and you can also choose 6 months.
+- **Free domains.** The **Configuration** tab of a product with a free domain saves again. A monthly free period counts at checkout, and you can also choose 6 months. **Free Domain Transfer** follows the endings and billing periods selected on the product.
+- **Promotion codes.** A promotion code now works through the whole of its end date.
 - **Speed with many orders.** The cron job, the staff dashboard and the removal of unpaid orders stay fast with tens of thousands of orders.
 - **Free orders.** The removal of old unpaid orders no longer deletes a free order that still waits for staff to set it up.
 - **Mass mailer.** Invoices and other service emails go out before a large mailing. The report counts emails that could not be sent as failed.

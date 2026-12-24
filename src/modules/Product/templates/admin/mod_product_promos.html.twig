@@ -78,9 +78,10 @@
                         </td>
                         <td>
                             {# ClientFence: translated with placeholders (it was English in every language). #}
-                            {% set promo_start = promo.start_at ? promo.start_at|format_date : 'now'|trans %}
+                            {# ClientFence core patch (CF-761): days of the portal's time zone, as they are saved; the viewer's zone showed the day before or after. #}
+                            {% set promo_start = promo.start_at ? promo.start_at|format_date(timezone=false) : 'now'|trans %}
                             {% if promo.end_at %}
-                                {{ 'From :start until :end'|trans({ ':start': promo_start, ':end': promo.end_at|format_date }) }}
+                                {{ 'From :start until :end'|trans({ ':start': promo_start, ':end': promo.end_at|format_date(timezone=false) }) }}
                             {% else %}
                                 {{ 'From :start until disabled'|trans({ ':start': promo_start }) }}
                             {% endif %}

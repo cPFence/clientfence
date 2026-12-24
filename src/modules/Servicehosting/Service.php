@@ -2025,7 +2025,10 @@ class Service implements InjectionAwareInterface
             $dc['free_domain'] = true;
         }
 
-        if (isset($c['free_transfer']) && $c['free_transfer']) {
+        if ($action === 'transfer') {
+            // ClientFence core patch (CF-760): the order keeps whether the plan gave this transfer free, for its renewals (Product\Service::hasFreeDomainRenewal()).
+            $dc['free_transfer'] = \ClientFence\Mod\Product\Service::isTransferFree($c, $dc['transfer_tld'], $data['period'] ?? null);
+        } elseif (isset($c['free_transfer']) && $c['free_transfer']) {
             $dc['free_transfer'] = true;
         }
 

@@ -6050,6 +6050,18 @@ test('isFundsEnabled returns false when explicitly disabled', function (): void 
     expect($service->isFundsEnabled())->toBeFalse();
 });
 
+// CF-762: the PDF link of an unknown invoice answers 404, as its page does.
+test('the PDF of an unknown invoice is not found', function (): void {
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->shouldReceive('findOne')->once()->andReturn(null);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn () => $service->generatePDF(str_repeat('a', 32), null))
+        ->toThrow(fn (ClientFence\InformationException $e) => expect([$e->getMessage(), $e->getCode()])->toBe(['Invoice was not found', 404]));
+});
+
 test('throws exception when processing invoice not found', function (): void {
     $service = new Service();
     $data = [

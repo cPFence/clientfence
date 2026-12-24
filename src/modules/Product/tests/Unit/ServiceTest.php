@@ -803,6 +803,28 @@ test('get related product discount uses domain pricing implementation', function
     expect($service->getRelatedProductDiscount($product, [['product_id' => 7, 'config' => $forged + ['period' => '2Y']]], $domainConfig))->toBe(0.0);
 });
 
+// CF-760: a free transfer follows the plan's free TLDs and billing periods; an empty list limits nothing.
+test('a transfer is free only for the TLDs and billing periods the plan gives free', function (array $settings, float $discount): void {
+    $tldService = Mockery::mock(ClientFence\Mod\Servicedomain\ServiceTld::class);
+    $tldService->allows('findOneByTld')->with('.com')->andReturn(productTestCreateTldModel(['tld' => '.com', 'price_registration' => 13, 'price_renew' => 20, 'price_transfer' => 15]));
+    $productRepository = Mockery::mock(ProductRepository::class);
+    $productRepository->shouldReceive('find')->with(7)->andReturn(productTestCreateProductEntity(7)->setType(Service::HOSTING)->setConfig(json_encode($settings)));
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $tldService);
+    $di['em'] = productTestCreateEntityManagerWithRepositories($productRepository);
+    $service = new Service();
+    $service->setDi($di);
+    $names = ['action' => 'transfer', 'transfer_sld' => 'example', 'transfer_tld' => '.com'];
+
+    expect($service->getRelatedProductDiscount(productTestCreateProductEntity(1)->setType(Service::DOMAIN), [['product_id' => 7, 'config' => ['domain' => $names, 'period' => '1Y']]], $names + ['period' => '1Y']))->toBe($discount);
+})->with([
+    'both ticked' => [['free_transfer' => '1', 'free_tlds' => ['.com'], 'free_domain_periods' => ['1Y']], 15.0],
+    'TLD not ticked' => [['free_transfer' => '1', 'free_tlds' => ['.net'], 'free_domain_periods' => ['1Y']], 0.0],
+    'period not ticked' => [['free_transfer' => '1', 'free_tlds' => ['.com'], 'free_domain_periods' => ['2Y']], 0.0],
+    'nothing ticked, free registration off' => [['free_domain' => '0', 'free_transfer' => '1'], 15.0],
+    'free transfer off' => [['free_domain' => '1', 'free_transfer' => '0', 'free_tlds' => ['.com'], 'free_domain_periods' => ['1Y']], 0.0],
+]);
+
 test('get domain pricing array returns active tlds', function (): void {
     $service = new Service();
     $connection = productTestCreateDomainPricingDbalConnection();
@@ -2326,7 +2348,7 @@ test('compensateCheckoutPromoFailure deletes orphaned redemptions and decrements
     expect($emMock->removeCalls)->toBe(1);
 });
 
-test('update promo', function (): void {
+test('update promo', function (string $endAt, ?string $stored): void {
     $service = new Service();
     $data = [
         'code' => 'GO',
@@ -2339,7 +2361,6 @@ test('update promo', function (): void {
         'maxuses' => '1',
         'used' => '0',
         'start_at' => '2012-01-01',
-        'end_at' => '2012-01-02',
         'products' => 'domain',
         'periods' => [],
     ];
@@ -2372,10 +2393,18 @@ test('update promo', function (): void {
     $di['em'] = $emMock;
 
     $service->setDi($di);
-    $result = $service->updatePromo($promoEntity, $data);
+    $result = $service->updatePromo($promoEntity, ['end_at' => $endAt] + $data);
     expect($result)->toBeBool();
     expect($result)->toBeTrue();
-});
+    expect($promoEntity->getStartAt()->format('Y-m-d H:i:s'))->toBe('2012-01-01 00:00:00');
+    expect($promoEntity->getEndAt()?->format('Y-m-d H:i:s'))->toBe($stored);
+})->with([
+    // CF-761: an end date lasts through its day; one with a time stays as given.
+    'a date' => ['2012-01-02', '2012-01-02 23:59:59'],
+    'a date and time' => ['2012-01-02 15:30:00', '2012-01-02 15:30:00'],
+    'midnight as given' => ['2012-01-02 00:00:00', '2012-01-02 00:00:00'],
+    'no end' => ['', null],
+]);
 
 test('delete promo', function (): void {
     $service = new Service();
@@ -3368,3 +3397,10 @@ test('renewals skip an automatic promotion when the stored brand excludes it or 
     expect($service->getAutoRenewalPromoAdjustment($order, $client, 50.0, 1.0))->toBeNull()
         ->and($db->fetchOne('SELECT promo_id FROM client_order WHERE id = 9'))->toBeNull();
 })->with(['staff renewal on a brand that excludes the promo' => [true], 'renewal on an unavailable brand' => [false]]);
+
+test('the promotion pages show the saved days, whatever the time zone of the viewer (CF-761)', function (string $page): void {
+    $html = (string) file_get_contents(PATH_MODS . "/Product/templates/admin/$page.html.twig");
+    preg_match_all('/promo\.(?:start|end)_at\|[a-z_]+(?:\([^)]*\))?/', $html, $shown);
+
+    expect($shown[0])->not->toBeEmpty()->each->toMatch("/\\|(?:format_date\\(timezone=false\\)|date\\('Y-m-d', false\\))$/");
+})->with(['mod_product_promos', 'mod_product_promo']);

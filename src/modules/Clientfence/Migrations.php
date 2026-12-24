@@ -67,6 +67,7 @@ final class Migrations
         40 => 'm40IncomeWhenReceived',
         41 => 'm41BalanceReferenceLength',
         42 => 'm42RegistrarMinimumTerm',
+        43 => 'm43PromoEndOfDay',
     ];
 
     public static function latest(): int
@@ -710,5 +711,11 @@ final class Migrations
         if ($schema->tablesExist(['mod_clientfence_state'])) {
             $di['dbal']->executeStatement("DELETE FROM mod_clientfence_state WHERE name LIKE 'tld!_prices!_%' ESCAPE '!' OR (name LIKE 'tld!_sync!_%' ESCAPE '!' AND name NOT LIKE 'tld!_sync!_mail!_%' ESCAPE '!')");
         }
+    }
+
+    /** 43 (CF-761): a promotion's end date saved as the start of its day now lasts through that day. Safe to run again. */
+    private static function m43PromoEndOfDay(\Pimple\Container $di): void
+    {
+        $di['dbal']->executeStatement("UPDATE `promo` SET `end_at` = REPLACE(`end_at`, ' 00:00:00', ' 23:59:59') WHERE `end_at` LIKE '% 00:00:00'");
     }
 }

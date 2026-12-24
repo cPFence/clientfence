@@ -1867,8 +1867,9 @@ test('public find one by hash not found exception', function (): void {
     $di = container();
     $service->setDi($di);
 
-    $this->expectException(ClientFence\Exception::class);
-    $service->findOneByHash(sha1(uniqid()));
+    // CF-762: a 404, so a wrong ticket link shows the "not found" page.
+    expect(fn () => $service->findOneByHash(sha1(uniqid())))
+        ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getCode())->toBe(404));
 });
 
 dataset('closeTicketProvider', fn (): array => [

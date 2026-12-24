@@ -177,7 +177,8 @@ class Guest extends \ClientFence\Api\AbstractApi
     public function pdf($data)
     {
         if (!preg_match('/^[a-f0-9]{30,60}$/', (string) $data['hash'])) {
-            throw new \ClientFence\Exception('Invalid invoice hash', null, 4001);
+            // ClientFence core patch (CF-762): 404, as get() (was a server error on the PDF link).
+            throw new \ClientFence\InformationException('Invalid invoice hash', null, 404);
         }
 
         $this->limitUnlessOwner('invoice_pdf', (string) $data['hash']);

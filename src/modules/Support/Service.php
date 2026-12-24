@@ -1654,7 +1654,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $guestTicket = $this->getSupportTicketRepository()->findOneByAccessHash($hash);
         // ClientFence core patch: and on a site that keeps its records apart, that site's guest tickets only (ClientFence\Site::recordScope()).
         if (!$guestTicket instanceof SupportTicket || !\ClientFence\Site::recordInScope($this->di, 'ticket', (int) $guestTicket->getId())) {
-            throw new \ClientFence\Exception('Guest ticket not found');
+            // ClientFence core patch (CF-762): a 404, so a wrong ticket link shows the "not found" page (was a server error).
+            throw new \ClientFence\InformationException('Guest ticket not found', [], 404);
         }
 
         return $guestTicket;

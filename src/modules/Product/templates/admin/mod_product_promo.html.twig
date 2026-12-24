@@ -26,7 +26,8 @@
 {% block content %}
 {# ClientFence core patch: the promotion reads first: code, discount and status chips, then every usage figure as facts (CF-135 redesign). #}
 {% set stats = promo.usage_stats %}
-{% set promo_start = promo.start_at ? promo.start_at|format_date : 'now'|trans %}
+{# ClientFence core patch (CF-761): days of the portal's time zone, as they are saved; the viewer's zone showed the day before or after. #}
+{% set promo_start = promo.start_at ? promo.start_at|format_date(timezone=false) : 'now'|trans %}
 <div class="card cf-hero-card">
     <div class="cf-inv">
         <div class="cf-inv-client cf-client-hero">
@@ -38,7 +39,7 @@
                     {% if promo.auto_apply|default(false) %}<span class="badge bg-blue-lt">{{ 'Automatic'|trans }}</span>{% endif %}
                     {% if promo.recurring %}<span class="badge bg-azure-lt">{{ 'Recurring'|trans }}</span>{% endif %}
                     {% if promo.freesetup %}<span class="badge bg-azure-lt">{{ 'Free Setup'|trans }}</span>{% endif %}
-                    <span class="badge bg-secondary-lt">{% if promo.end_at %}{{ 'From :start until :end'|trans({ ':start': promo_start, ':end': promo.end_at|format_date }) }}{% else %}{{ 'From :start until disabled'|trans({ ':start': promo_start }) }}{% endif %}</span>
+                    <span class="badge bg-secondary-lt">{% if promo.end_at %}{{ 'From :start until :end'|trans({ ':start': promo_start, ':end': promo.end_at|format_date(timezone=false) }) }}{% else %}{{ 'From :start until disabled'|trans({ ':start': promo_start }) }}{% endif %}</span>
                 </div>
             </div>
             <div class="cf-hero-price">
@@ -266,7 +267,7 @@
                         <div class="input-icon w-100">
                             <input class="form-control datepicker"
                                    id="validity"
-                                   value="{% if promo.start_at %}{{ promo.start_at|date('Y-m-d') }}{% endif %}{% if promo.end_at %} to {{ promo.end_at|date('Y-m-d') }}{% endif %}"
+                                   value="{% if promo.start_at %}{{ promo.start_at|date('Y-m-d', false) }}{% endif %}{% if promo.end_at %} to {{ promo.end_at|date('Y-m-d', false) }}{% endif %}"
                                    data-name-from="start_at"
                                    data-name-to="end_at">
                             <span class="input-icon-addon">

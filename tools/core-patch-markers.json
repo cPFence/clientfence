@@ -13057,7 +13057,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','42'"
+        "done": "(33,'clientfence_patch','43'"
     },
     {
         "file": "install/sql/structure.sql",
@@ -14025,7 +14025,7 @@
     },
     {
         "file": "modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig",
-        "done": "ClientFence core patch (CF-756): a box is required only while free domain is on and none in its group is ticked"
+        "done": "ClientFence core patch (CF-756): a box is required only while free registration is on and none in its group is ticked"
     },
     {
         "file": "modules/Product/Service.php",
@@ -14054,5 +14054,37 @@
     {
         "file": "themes/palisade/html/mod_invoice_print.html.twig",
         "done": "ClientFence (CF-759): how the invoice was paid, as on its page (Invoice/InvoicePayments.php)."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-760): a plan's free transfer covers its free TLDs and billing periods only; an empty list limits nothing."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch (CF-760): the order keeps whether the plan gave this transfer free, for its renewals"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-761): an end date without a time lasts through that day (it stopped when the day began)."
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch (CF-762): 404, as get() (was a server error on the PDF link)."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-762): 404, as the invoice page (was a server error)."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch (CF-762): a 404, so a wrong ticket link shows the \"not found\" page (was a server error)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "ClientFence core patch (CF-761): days of the portal's time zone, as they are saved"
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch (CF-761): days of the portal's time zone, as they are saved"
     }
 ]

@@ -74,12 +74,12 @@ test('throws exception when invoice is not found', function (): void {
 });
 
 // ClientFence: a malformed invoice link answers 404 (was a server error on the invoice page).
-test('a malformed invoice hash is not found', function (): void {
+test('a malformed invoice hash is not found', function (string $method): void {
     $api = apiEndpoint(new Guest());
 
-    expect(fn () => $api->get(['hash' => 'not-a-hash']))
+    expect(fn () => $api->{$method}(['hash' => 'not-a-hash']))
         ->toThrow(fn (ClientFence\InformationException $e) => expect([$e->getMessage(), $e->getCode()])->toBe(['Invalid invoice hash', 404]));
-});
+})->with(['get', 'pdf']);
 
 test('gets active gateways', function (): void {
     $api = apiEndpoint(new Guest());
