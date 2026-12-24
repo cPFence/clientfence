@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use ClientFence\Mod\Clientfence\Branding;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Component\HttpFoundation\Request;
 
 test('theme configuration directories are protected at any nesting depth', function (): void {
     // Only the shipped Apache configuration is asserted here.
@@ -23,6 +25,37 @@ test('files that PHP handlers may run are refused like .php', function (): void 
         expect(preg_match($pattern, $uri))->toBe(1, $uri);
     }
     expect(preg_match($pattern, '/public/uploads/a.png'))->toBe(0);
+});
+
+test('an uploaded SVG is answered by PHP with its headers, whatever the web server does with Header lines', function (): void {
+    $configuration = (string) file_get_contents(Path::join(__DIR__, '..', '..', 'src/.htaccess'));
+    expect(preg_match('~^\s*RewriteRule (\^public/uploads/brand/\S+) index\.php\?_url=/brand-svg/\$1 \[NC,L\]$~m', $configuration, $rule))->toBe(1);
+    foreach (['logo-0123456789abcdef.svg' => 1, 'gateway-3.SVG' => 1, 'logo-0123456789abcdef.png' => 0, 'x/a.svg' => 0] as $name => $matches) {
+        expect(preg_match('#' . $rule[1] . '#i', 'public/uploads/brand/' . $name))->toBe($matches, $name);
+    }
+
+    $name = 'test-' . bin2hex(random_bytes(8)) . '.svg';
+    $file = Path::join(PATH_ROOT, Branding::DIR, $name);
+    is_dir(dirname($file)) || mkdir(dirname($file), 0o755, true);
+    file_put_contents($file, '<svg xmlns="http://www.w3.org/2000/svg"/>');
+    try {
+        $request = Request::create('/index.php?_url=/brand-svg/' . $name);
+        $response = Branding::svgResponse($request);
+        expect($response?->getStatusCode())->toBe(200)
+            ->and($response->headers->get('Content-Type'))->toBe('image/svg+xml')
+            ->and($response->headers->get('Content-Security-Policy'))->toBe("default-src 'none'; img-src data:; style-src 'unsafe-inline'")
+            ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+
+        $request->headers->set('If-Modified-Since', (string) $response->headers->get('Last-Modified'));
+        $again = Branding::svgResponse($request);
+        expect($again?->getStatusCode())->toBe(304)
+            ->and($again->headers->has('Content-Security-Policy'))->toBeTrue();
+    } finally {
+        unlink($file);
+    }
+    foreach (['/brand-svg/' . $name, '/brand-svg/../../../config.php', '/brand-svg/../../branding/logo.svg', '/brand-svg/a.svg/b', '/login'] as $path) {
+        expect(Branding::svgResponse(Request::create('/index.php?_url=' . rawurlencode($path))))->toBeNull($path);
+    }
 });
 
 test('cron entry point refuses non-CLI execution before bootstrapping', function (): void {

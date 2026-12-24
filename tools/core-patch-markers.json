@@ -10160,6 +10160,14 @@
         "done": "ClientFence core patch: restrict what an uploaded SVG can load when opened directly."
     },
     {
+        "file": ".htaccess",
+        "done": "OpenLiteSpeed ignores Header lines, so PHP sends the SVG files (Clientfence/Branding.php)."
+    },
+    {
+        "file": "index.php",
+        "done": "ClientFence core patch: an uploaded SVG logo or icon, sent here by .htaccess (Clientfence/Branding.php)."
+    },
+    {
         "file": "modules/System/Service.php",
         "done": "ClientFence core patch: mail apps that omit SVG use the company name in the email header."
     },

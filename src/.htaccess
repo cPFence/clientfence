@@ -16,6 +16,11 @@ RewriteRule ^enhance/?$ /hosting [R=302,L]
 # END CLIENTFENCE OLD HOSTING PAGE
 # BEGIN CLIENTFENCE BRAND UPLOADS
 # ClientFence core patch: restrict what an uploaded SVG can load when opened directly.
+# OpenLiteSpeed ignores Header lines, so PHP sends the SVG files (Clientfence/Branding.php). No QSA: a query may not change the address.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^public/uploads/brand/([A-Za-z0-9._-]+\.svg)$ index.php?_url=/brand-svg/$1 [NC,L]
+</IfModule>
 <IfModule mod_headers.c>
     RewriteRule ^public/uploads/brand/ - [E=CLIENTFENCE_BRAND_UPLOAD:1]
     Header always set Content-Security-Policy "default-src 'none'; img-src data:; style-src 'unsafe-inline'" env=CLIENTFENCE_BRAND_UPLOAD

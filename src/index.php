@@ -28,6 +28,12 @@ if (LightAddress::matches($request)) {
     emitResponse(LightAddress::answer($di, $request));
 }
 
+// ClientFence core patch: an uploaded SVG logo or icon, sent here by .htaccess (Clientfence/Branding.php).
+$brandSvg = \ClientFence\Mod\Clientfence\Branding::svgResponse($request);
+if ($brandSvg !== null) {
+    emitResponse($brandSvg);
+}
+
 // ClientFence core patch: hand path-based payment notices to ipn.php before starting a session.
 if (preg_match('~^/ipn/([1-9][0-9]*)$~D', RequestFactory::getRoutePath($request), $matches) === 1) {
     $request->query->set('gateway_id', $matches[1]);

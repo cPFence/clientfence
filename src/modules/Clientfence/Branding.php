@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Clientfence;
 
+use ClientFence\Http\RequestFactory;
 use ClientFence\InformationException;
 use enshrined\svgSanitize\Sanitizer;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * ClientFence branding: uploaded logos and icon, a brand color and the sign-in page style (the
@@ -407,6 +410,26 @@ final class Branding
             @unlink(PATH_ROOT . '/' . $previous);
         }
         $di['cache']->clear();
+    }
+
+    /**
+     * An uploaded SVG, for index.php before any session: the headers of .htaccess, on every web server. Null for another
+     * address or a file that is not there.
+     */
+    public static function svgResponse(Request $request): ?BinaryFileResponse
+    {
+        if (preg_match('~^/brand-svg/([a-z0-9._-]+\.svg)$~Di', RequestFactory::getRoutePath($request), $name) !== 1 || !is_file($file = PATH_ROOT . '/' . self::DIR . '/' . $name[1])) {
+            return null;
+        }
+        $response = new BinaryFileResponse($file, headers: [
+            'Content-Type' => 'image/svg+xml',
+            'Content-Security-Policy' => "default-src 'none'; img-src data:; style-src 'unsafe-inline'",
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $response->setMaxAge(604800);
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     private static function sanitizeSvg(string $data): string
