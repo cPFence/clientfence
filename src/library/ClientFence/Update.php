@@ -301,7 +301,8 @@ class Update implements InjectionAwareInterface
         try {
             $httpClient = $this->di['http_client']->withOptions([
                 'timeout' => 30,
-                'max_duration' => 120,
+                // ClientFence core patch: a slow line may take long (68 MB in 120 seconds needs 4.5 Mbit/s); one that stops sending ends after 'timeout'.
+                'max_duration' => 1800,
             ]);
             $response = $httpClient->request('GET', $releaseInfo['download_url'], ['max_redirects' => 0]);
 
