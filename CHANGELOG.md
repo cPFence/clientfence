@@ -1,5 +1,70 @@
 # Changelog
 
+## 1.0.71 (2026-12-24)
+
+Website and server monitoring, email marketing and cloud storage in ClientFence Pro, refunds sent back from the invoice, five new languages, and invoices that show how they were paid. [Refunds guide](https://clientfence.com/docs/clients-and-billing/refunds/)
+
+### Check after updating
+
+- **Openprovider prices.** If you import prices from Openprovider, check your renewal prices of TLDs that must be registered for 2 years or more, for example .com.pa, .pa and .as. Since 1.0.70 the import could set some of them to half of the real cost. This update does not change prices that are already saved, and importing again can show the low price again. Compare with the yearly price in your Openprovider control panel. If yours is too low, enter your own price on the TLD's page and turn on **Keep my price**. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Free domains on monthly plans.** If a hosting product gives a free domain, open its **Configuration** tab and check **Select Free TLDs** and **Select Free Periods**. A ticked monthly period now makes one year of the domain free. Before, it did nothing.
+- **Refunds.** To send refunds back from the invoice, **Refunds Logic** in the invoice settings must be **Credit Note** or **Negative Invoice**.
+- **Stripe subscriptions in currencies such as HUF, IDR, COP, PKR or ALL** set up before this version: cancel them and have the client subscribe again.
+- **Email template changed: "Payment received".** It now shows the payment method and the transaction number. If you customized it, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.35 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Monitoring.** Checks your clients' hosting websites, your own websites and your servers, and tells staff when one stops working and when it works again. You can show your servers on the clients' Network Status page. ClientFence Pro checks up to 50 websites and 5 servers, ClientFence Business has no limit. [Monitoring guide](https://clientfence.com/docs/pro/monitoring/)
+- **Email marketing.** Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. ClientFence Pro runs 3 automations and sends 2,000 newsletter emails a month, ClientFence Business has no limit. [Email marketing guide](https://clientfence.com/docs/pro/email-marketing/)
+- **Cloud storage.** Sell Nextcloud and ownCloud accounts. Clients see their space, set their password and add team users. ClientFence Pro runs up to 25 active services, ClientFence Business has no limit. [Cloud storage guide](https://clientfence.com/docs/pro/cloud-storage/)
+- **Mailcow and SmarterMail.** Email-only hosting now also works with these two mail servers, next to Enhance. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/)
+- **Refunds for 25 gateways.** Staff can send a refund back from the invoice through 25 Pro gateways. [Refund a payment](https://clientfence.com/docs/pro/payment-gateways/#refund-a-payment)
+- **FastSpring.** Take invoice and order payments with FastSpring, which sells in its own name and handles the sales tax. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-fastspring)
+- **VPS order links.** A link to a VPS product can choose the location, system, size and extras.
+
+### Added in the free version
+
+- **Stripe refunds.** Staff can send all or part of a Stripe payment back from the invoice. If a refund fails later, staff get a notice.
+- **How an invoice was paid.** A paid invoice lists its payments, with the date, method, transaction number and amount, on the invoice page and in the PDF. ([#175](https://github.com/cPFence/clientfence/issues/175))
+- **Edit sent invoices.** Staff can change, add and remove the lines of an unpaid invoice. The invoice stays open to the client and is not emailed again. [Invoices guide](https://clientfence.com/docs/clients-and-billing/invoices/)
+- **Five new languages.** Urdu, Japanese, Malay, Filipino and Albanian, in the client area, the admin area, emails and PDFs.
+- **Add-ons on free services.** Clients and staff can add renewing add-ons to a service that is free or charged once. ([#170](https://github.com/cPFence/clientfence/issues/170))
+- **Order links.** A link to a product can also choose the quantity, configurable options and add-ons. A product's **Links** tab builds it. ([#171](https://github.com/cPFence/clientfence/issues/171))
+- **Permission to restore backups.** An account owner can let a user restore hosting backups. Users with full access can do it too. [Client users guide](https://clientfence.com/docs/accounts-and-security/client-users/)
+- **Access to other accounts.** The **Users** tab of a client's page shows which other client accounts that client can sign in to. ([#169](https://github.com/cPFence/clientfence/issues/169))
+- **Quiet cron.** The cron job prints nothing when all goes well. System Health shows the tasks that failed and emails staff if it happens twice in a row. ([#176](https://github.com/cPFence/clientfence/issues/176))
+- **Average per day.** The **Income** chart on the dashboard also shows the average per day.
+- **Find an account.** With more than 10 accounts, a search box under **Switch account** finds one by name.
+
+### Changed
+
+- **Passkey offer.** **Not now** hides the offer for 30 days instead of a year. Everyone who chose it before is asked once more. ([#172](https://github.com/cPFence/clientfence/issues/172))
+- **Openprovider prices.** The scheduled import no longer applies a new price by itself for TLDs that must be registered for 2 years or more. It waits for staff with the note **Needs your review**. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Texts.** More than 600 short texts are corrected in 26 languages, numbers use the right plural form, and the text editor follows the page language in most languages. Romanian is improved with corrections from [Eriohost](https://eriohost.ro).
+
+### Fixed
+
+- **Payments.** A payment that is confirmed later marks its invoice paid, and payment links of paid or canceled invoices lead back to the invoice. With two gateways of one kind, the payment goes to the one the client chose. GoCardless works with one gateway per site, the one you installed first.
+- **Accepted currencies.** Payment links and **Pay now** with a saved method use a gateway only for the currencies you chose for it.
+- **Stripe currencies.** Stripe charges the full invoice amount in currencies such as HUF, IDR, COP, PKR and ALL.
+- **Checkout.** The setup fee with a quantity above 1 and the renewal date are the same as on the invoice.
+- **Free domains.** The **Configuration** tab of a product with a free domain saves again. A monthly free period counts at checkout, and you can also choose 6 months. **Free Domain Transfer** follows the endings and billing periods selected on the product.
+- **Promotions.** A promotion code works through the whole of its end date, and the dates of a promotion can be cleared.
+- **Invoices.** The **Tax** column of a sent invoice in the admin area shows the tax of each line. A long email address or company name stays inside its box on the client's invoice page.
+- **Right-to-left languages.** Addresses, amounts, phone numbers and emails are shown in the right order and place.
+- **Client profile.** Staff can clear a client's date of birth.
+- **Very rare cases.** Improved handling of payments interrupted by a server stop ([#179](https://github.com/cPFence/clientfence/issues/179), [#180](https://github.com/cPFence/clientfence/issues/180)), empty due dates and date filters.
+- **Speed with many orders.** The cron job, the staff dashboard and the removal of unpaid orders stay fast with tens of thousands of orders.
+- **Free orders.** The removal of old unpaid orders no longer deletes a free order that still waits for staff to set it up.
+- **Mass mailer.** Invoices and other service emails go out before a large mailing.
+- **Hosting.** **Update and Test Connection** tests the key you just entered, a service can be suspended without a reason, and the mail check notices an old MX record that still receives the mail.
+- **Tickets.** A link pasted as plain text can be clicked, and the ticket limit message shows the time when the client can open the next ticket.
+- **Per-unit licences.** Clients billed per unit are no longer offered their plan in another billing cycle at the fixed price.
+- **Account menu.** With many accounts, **Sign Out** and the other links stay on the screen. ([#173](https://github.com/cPFence/clientfence/issues/173))
+- **Building from source.** The front-end build works on Windows. ([#177](https://github.com/cPFence/clientfence/issues/177))
+
 ## 1.0.71-beta.7 (2026-12-24)
 
 Email marketing, cloud storage and two more mail servers in ClientFence Pro, and a safer price import for Openprovider in the free version. [Email marketing guide](https://clientfence.com/docs/pro/email-marketing/)
