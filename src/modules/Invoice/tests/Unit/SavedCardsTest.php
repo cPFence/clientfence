@@ -87,7 +87,7 @@ function savedCardsWorld(): object
     $transactions = Mockery::mock();
     $transactions->allows('createAndProcess')->andReturnUsing(function (array $data) use ($world, $db): int {
         $world->recorded[] = $data;
-        if (!str_starts_with((string) current($data['get']), 'pending')) {
+        if (!str_starts_with((string) current($data['get'] ?? ['']), 'pending')) {
             $db->update('invoice', ['status' => 'paid'], ['id' => $data['invoice_id']]);
         }
 
@@ -510,6 +510,8 @@ describe('saved methods on sites with separate gateways', function (): void {
         $cookie = $start->headers->getCookies()[0];
         $di['request']->cookies->set($cookie->getName(), $cookie->getValue());
         $di['request']->query->set('token', 'order-10');
+        // Switched off while the client is at PayPal: still recorded there, not on gateway 2 (CF-748).
+        $db->update('pay_gateway', ['enabled' => 0], ['id' => 1]);
         $controller->get_invoice_paypal_paid($app);
 
         expect($this->world->recorded[0])->toMatchArray(['gateway_id' => 1, 'get' => ['paypal_capture' => 'capture-1', 'invoice_id' => 10]]);
@@ -975,3 +977,72 @@ test('the client\'s own Pay now needs a gateway the invoice\'s site offers; a cr
     expect($refused)->toBe(['paid' => false, 'error' => 'Payment method not found'])
         ->and(array_column($world->charged, 0))->toBe([31]);
 });
+
+test('back from a provider\'s page, the payment is recorded on the gateway it was started with, turned off and taken off the site meanwhile (CF-748)', function (string $kind, string $method, array $answers, array $query): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $di = $world->di;
+    foreach (['invoice ADD COLUMN site TEXT', 'client ADD COLUMN site TEXT', '`transaction` ADD COLUMN type TEXT', '`transaction` ADD COLUMN txn_id TEXT'] as $column) {
+        $db->executeStatement('ALTER TABLE ' . $column);
+    }
+    $db->insert('pay_gateway', ['id' => 3, 'gateway' => $kind, 'enabled' => 0]);
+    $db->insert('pay_gateway', ['id' => 4, 'gateway' => $kind, 'enabled' => 1]);
+    $db->insert('invoice', ['id' => 30, 'client_id' => 8, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d'), 'site' => 'shop/b']);
+    Tests\Helpers\offeringSite($di, ['gateway' => [4]]);
+    $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(function (Model_PayGateway $gateway) use ($answers): object {
+        $adapter = Mockery::mock('Payment_Adapter_' . $gateway->gateway);
+        $adapter->allows(['gatewayId' => (int) $gateway->id, 'savedCard' => null] + $answers);
+
+        return $adapter;
+    });
+    $lookup = $di['db'];
+    $lookup->allows('findOne')->with('Invoice', Mockery::any(), Mockery::any())->andReturnUsing(fn () => $lookup->load('Invoice', 30));
+    $lookup->allows('getExistingModelById')->with('Invoice', 30, Mockery::any())->andReturnUsing(fn () => $lookup->load('Invoice', 30));
+    // What paypalBind() kept when the client left for PayPal.
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $di['cache']->save($di['cache']->getItem('clientfence_paypal_' . hash('sha256', 'T1'))->set(['invoice' => 30, 'gateway' => 3, 'bind' => hash('sha256', 'browser')]));
+    $di['request'] = Symfony\Component\HttpFoundation\Request::create('/', 'GET', $query + ['hash' => 'abc', 'gateway' => '3'], ['paypal_return' => 'browser']);
+    $di['url'] = new class {
+        public function link(string $path): string
+        {
+            return '/' . $path;
+        }
+    };
+    $app = Mockery::mock(ClientFence\App::class);
+    $app->allows('getRequest')->andReturn($di['request']);
+    $controller = new ClientFence\Mod\Invoice\Controller\Client();
+    $controller->setDi($di);
+
+    $controller->{$method}($app, 3);
+
+    expect(array_map(fn (array $data): array => [$data['invoice_id'], $data['gateway_id']], $world->recorded))->toBe([[30, 3]]);
+})->with([
+    'eWAY' => ['Eway', 'get_invoice_eway_paid', [], ['AccessCode' => 'abcdefghij12']],
+    'Mollie' => ['Mollie', 'get_invoice_mollie_paid', ['paymentOf' => 'tr_1'], ['ref' => 'r1']],
+    'PayTabs' => ['PayTabs', 'get_invoice_paytabs_paid', [], ['cart' => 'cf-invoice-30-pay1']],
+    'CCAvenue' => ['CCAvenue', 'get_invoice_ccavenue_paid', ['returnedOrder' => [30, '1']], []],
+    'GoCardless' => ['GoCardless', 'get_invoice_gocardless_paid', ['mandateSaved' => [8, 30], 'chargeSavedCard' => 'PM1'], ['br' => 'BRQ1']],
+    'PayPal Auto-Pay' => ['PayPalAutoPay', 'get_invoice_autopay_paid', ['checkoutPaid' => 'TXN1'], ['token' => 'T1']],
+    'PayPal, saving the account' => ['PayPalEmail', 'get_invoice_paypal_paid', ['canVault' => false, 'vaultCapture' => 'CAP1'], ['token' => 'T1']],
+]);
+
+test('a return takes only the gateway of its kind that it names, and the site\'s first when it names none (CF-748)', function (int $named, ?int $used): void {
+    $world = savedCardsWorld();
+    $world->db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $world->db->insert('pay_gateway', ['id' => 3, 'gateway' => 'Eway', 'enabled' => 0]);
+    $world->db->insert('pay_gateway', ['id' => 4, 'gateway' => 'Eway', 'enabled' => 1]);
+    $world->db->insert('invoice', ['id' => 30, 'client_id' => 8, 'status' => 'unpaid', 'approved' => 1]);
+    $world->di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(function (Model_PayGateway $gateway): object {
+        $adapter = Mockery::mock('Payment_Adapter_' . $gateway->gateway);
+        $adapter->allows('gatewayId')->andReturn((int) $gateway->id);
+
+        return $adapter;
+    });
+
+    expect(SavedCards::started($world->di, Payment_Adapter_Eway::class, $world->di['db']->load('Invoice', 30), $named)?->gatewayId())->toBe($used);
+})->with([
+    'turned off since' => [3, 3],
+    'another kind' => [1, null],
+    'unknown' => [99, null],
+    'none named' => [0, 4],
+]);

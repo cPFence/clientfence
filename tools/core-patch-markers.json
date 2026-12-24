@@ -11204,6 +11204,14 @@
         "done": "ClientFence core patch: only the currencies the site offers (ClientFence\\Site::visible()); get() still formats any."
     },
     {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch: only in a currency the gateway takes, and not a second GoCardless gateway (SavedCards::payable())"
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "// Clients get only those they can pay with; staff see them all."
+    },
+    {
         "file": "modules/Invoice/Api/Client.php",
         "done": "ClientFence core patch: a method the invoice's site offers only (ClientFence\\Site::visible())."
     },

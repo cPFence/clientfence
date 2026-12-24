@@ -145,14 +145,14 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('payment-methods');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::gocardless($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Your Direct Debit was not set up. Please try again.');
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_GoCardless::class, $invoice, $this->chosenGateway($app)) ?? throw new InformationException('Your Direct Debit was not set up. Please try again.');
         [, $invoiceId] = $adapter->mandateSaved((string) $app->getRequest()->query->get('br', ''));
         // The invoice's hash came with the return address: a set-up naming another invoice is never answered with its link.
         if ($invoiceId !== (int) $invoice->id) {
             return $this->movesOn('payment-methods');
         }
         // As the client's "Pay now": no automatic try is counted, and a payment already clearing is not doubled.
-        $paid = \ClientFence\Mod\Invoice\SavedCards::charge($this->di, $invoice, $adapter, true, true)['paid'];
+        $paid = \ClientFence\Mod\Invoice\SavedCards::charge($this->di, $invoice, $adapter, true, true, started: true)['paid'];
 
         return $this->movesOn(($paid ? 'invoice/thank-you/' : 'invoice/') . $invoice->hash);
     }
@@ -218,7 +218,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::mollie($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_Mollie::class, $invoice, $this->chosenGateway($app));
         if ($adapter === null || ($paymentId = $adapter->paymentOf((string) $app->getRequest()->query->get('ref', ''))) === '') {
             return $this->movesOn('invoice');
         }
@@ -298,7 +298,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::eway($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_Eway::class, $invoice, $this->chosenGateway($app));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -402,7 +402,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$invoice instanceof \Model_Invoice) {
             return $this->movesOn('invoice');
         }
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paytabs($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), $this->chosenGateway($app));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_PayTabs::class, $invoice, $this->chosenGateway($app));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -426,7 +426,8 @@ class Client implements \ClientFence\InjectionAwareInterface
     public function get_invoice_ccavenue_paid(\ClientFence\App $app, $id): Response
     {
         $this->keepSessionCookie();
-        $gateway = $this->di['db']->findOne('PayGateway', 'id = ? AND gateway = ? AND enabled = 1', [(int) $id, 'CCAvenue']);
+        // Also one turned off since the payment started, as SavedCards::started().
+        $gateway = $this->di['db']->findOne('PayGateway', 'id = ? AND gateway = ?', [(int) $id, 'CCAvenue']);
         $adapter = $gateway instanceof \Model_PayGateway ? $this->di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
         $encResp = (string) $app->getRequest()->request->get('encResp', '');
         [$invoiceId, $trackingId] = ($adapter instanceof \Payment_Adapter_CCAvenue ? $adapter->returnedOrder($encResp) : null) ?? [0, ''];
@@ -524,7 +525,7 @@ class Client implements \ClientFence\InjectionAwareInterface
             return $this->movesOn('invoice');
         }
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $flow['invoice'], 'Invoice not found');
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::autopay($this->di, false, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id), (int) ($flow['gateway'] ?? 0));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_PayPalAutoPay::class, $invoice, (int) ($flow['gateway'] ?? 0));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }
@@ -632,7 +633,7 @@ class Client implements \ClientFence\InjectionAwareInterface
         // A stale payment page of this method: its fee comes back on the invoice before the payment is set up (GatewayFees.php).
         \ClientFence\Mod\Invoice\GatewayFees::apply($this->di, $invoice, $adapter->gatewayId());
         $order = $adapter->vaultOrder($invoice, (string) $this->di['url']->link('invoice/paypal-paid'), (string) $this->di['url']->link('invoice/' . $invoice->hash));
-        $this->paypalBind($order['id'], ['invoice' => (int) $invoice->id]);
+        $this->paypalBind($order['id'], ['invoice' => (int) $invoice->id, 'gateway' => $adapter->gatewayId()]);
 
         return $app->redirectUrl($order['url']);
     }
@@ -647,7 +648,7 @@ class Client implements \ClientFence\InjectionAwareInterface
             return $this->movesOn('invoice');
         }
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $flow['invoice'], 'Invoice not found');
-        $adapter = \ClientFence\Mod\Invoice\SavedCards::paypal($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id));
+        $adapter = \ClientFence\Mod\Invoice\SavedCards::started($this->di, \Payment_Adapter_PayPalEmail::class, $invoice, (int) ($flow['gateway'] ?? 0));
         if ($adapter === null) {
             return $this->movesOn('invoice');
         }

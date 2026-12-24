@@ -145,7 +145,7 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
     public function checkout(Model_Invoice $invoice): string
     {
         return $this->startFlow((int) $invoice->client_id, (string) $invoice->currency, 'cf-client-' . (int) $invoice->client_id . '-invoice-' . (int) $invoice->id,
-            (string) $this->di['url']->link('invoice/gocardless-paid', ['hash' => $invoice->hash]), (string) $this->di['url']->link('invoice/' . $invoice->hash));
+            (string) $this->di['url']->link('invoice/gocardless-paid', ['hash' => $invoice->hash, 'gateway' => $this->gatewayId()]), (string) $this->di['url']->link('invoice/' . $invoice->hash));
     }
 
     /**

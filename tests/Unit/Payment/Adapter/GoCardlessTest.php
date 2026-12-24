@@ -170,7 +170,7 @@ test('sets up a Direct Debit on GoCardless\' page and keeps its mandate for the 
     // Paying an invoice: the set-up names it and comes back to it.
     $world->adapter->checkout(gcInvoice());
     expect($world->calls[count($world->calls) - 2][1]['billing_requests'])->toBe(['mandate_request' => ['currency' => 'GBP'], 'metadata' => ['clientfence' => 'cf-client-7-invoice-5', 'site' => INSTANCE_ID]])
-        ->and($world->calls[count($world->calls) - 1][1]['billing_request_flows']['redirect_uri'])->toBe('https://portal.example/invoice/gocardless-paid?hash=abc&br=BRQ1');
+        ->and($world->calls[count($world->calls) - 1][1]['billing_request_flows']['redirect_uri'])->toBe('https://portal.example/invoice/gocardless-paid?hash=abc&gateway=3&br=BRQ1');
 
     foreach (['an old set-up sent again' => $request('fulfilled', 7200), 'not completed' => $request('pending', 60), 'another shop\'s' => $request('fulfilled', 60, 'shop-7'), 'another portal\'s on the same account' => $request('fulfilled', 60, 'cf-client-7', 'other-install')] as $reply) {
         $refused = gcWorld(['GET /billing_requests/BRQ1' => $reply]);

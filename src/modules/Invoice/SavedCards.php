@@ -168,6 +168,29 @@ final class SavedCards
         return $gateway instanceof \Model_PayGateway ? $gateway : null;
     }
 
+    /**
+     * The gateway a payment was started with, for its return: the one of this kind that the return names, also when staff
+     * turned it off or took it off the site meanwhile (only a start checks that). The payment is read back with this
+     * gateway's own keys, so a return changed to name another account finds none. A return that names no gateway: the
+     * site's first.
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $class the kind's adapter
+     *
+     * @return T|null
+     */
+    public static function started(\Pimple\Container $di, string $class, \Model_Invoice $invoice, int $gatewayId): ?object
+    {
+        $code = substr($class, strlen('Payment_Adapter_'));
+        $gateway = $gatewayId > 0
+            ? $di['db']->findOne('PayGateway', 'gateway = ? AND id = ?', [$code, $gatewayId])
+            : self::gateway($di, $code, Site::forRecord($di, 'invoice', (int) $invoice->id));
+        $adapter = $gateway instanceof \Model_PayGateway ? $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($gateway) : null;
+
+        return $adapter instanceof $class ? $adapter : null;
+    }
+
     /** @return list<\Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless> the gateways that charge saved methods */
     public static function adapters(\Pimple\Container $di, ?Site $site = null): array
     {
@@ -461,10 +484,11 @@ final class SavedCards
      * counts towards the retries and a failure emails the client; staff tries do neither. $others (methods()' adapters)
      * are charged in turn after a clear refusal, in the same try: one attempt counted, one email when all are refused.
      * With card_try_other_methods on, a cron try also charges a refused Stripe method's other cards at Stripe (cards()) next.
+     * $started: the client is back from the provider's page (started()), so whether the gateway is offered was checked before.
      */
-    public static function charge(\Pimple\Container $di, \Model_Invoice $invoice, \Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless $adapter, bool $byStaff, bool $byClient = false, array $others = []): array
+    public static function charge(\Pimple\Container $di, \Model_Invoice $invoice, \Payment_Adapter_Stripe|\Payment_Adapter_PayPalEmail|\Payment_Adapter_PayPalAutoPay|\Payment_Adapter_PayTabs|\Payment_Adapter_Eway|\Payment_Adapter_Mollie|\Payment_Adapter_GoCardless $adapter, bool $byStaff, bool $byClient = false, array $others = [], bool $started = false): array
     {
-        return \ClientFence\Tools::withLock($di, 'cf:card-charge:' . (int) $invoice->id, static function () use ($di, $invoice, $adapter, $byStaff, $byClient, $others): array {
+        return \ClientFence\Tools::withLock($di, 'cf:card-charge:' . (int) $invoice->id, static function () use ($di, $invoice, $adapter, $byStaff, $byClient, $others, $started): array {
             $db = $di['dbal'];
             $row = $db->fetchAssociative('SELECT status, approved, gateway_id FROM invoice WHERE id = ?', [(int) $invoice->id]) ?: [];
             if (($row['status'] ?? null) !== \Model_Invoice::STATUS_UNPAID) {
@@ -477,7 +501,7 @@ final class SavedCards
                 return ['paid' => false, 'error' => __trans('A payment for this invoice is still clearing.')];
             }
             // The client's own Pay now is a new payment: only with a gateway the invoice page offers (Receipts::paymentMethods()).
-            if ($byClient && (!\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))
+            if ($byClient && !$started && (!\ClientFence\Site::shows($di, 'gateway', $adapter->gatewayId(), \ClientFence\Site::forRecord($di, 'invoice', (int) $invoice->id))
                 || $di['mod_service']('Invoice', 'PayGateway')->enabledFor($adapter->gatewayId(), (string) $invoice->currency) === null)) {
                 return ['paid' => false, 'error' => __trans('Payment method not found')];
             }
@@ -486,7 +510,7 @@ final class SavedCards
             if (!$byStaff && (int) $row['gateway_id'] !== (int) $invoice->gateway_id) {
                 return ['paid' => false, 'error' => null];
             }
-            $allowed = ServicePayGateway::invoiceCategoryGateways($di, $invoice);
+            $allowed = $started ? null : ServicePayGateway::invoiceCategoryGateways($di, $invoice);
             if ($allowed !== null && !in_array($adapter->gatewayId(), $allowed, true)) {
                 $di['logger']->info(sprintf('Invoice #%s: skipped saved payment method #%s excluded by product categories.', $invoice->id, $adapter->gatewayId()));
 
