@@ -14182,5 +14182,77 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig",
         "done": "ClientFence core patch (CF-778): bank debits charged on their own day."
+    },
+    {
+        "file": "library/ClientFence/Twig/Extension/ClientFenceExtension.php",
+        "done": "ClientFence core patch: days by the calendar, in the time zone the date is shown in; full 24 hours counted one day short."
+    },
+    {
+        "file": "themes/admin_default/assets/js/datepicker.ts",
+        "done": "ClientFence core patch (CF-776): Tab leaves the field, so the calendar closes too and does not cover the button below it."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-776): why staff cannot use this promotion for this client, once one of the checks refused it."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-776): staff read the real reason."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "ClientFence core patch (CF-776): a promotion with no uses left is not offered."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-776): a promotion with no uses left is not offered, except the order's own."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "{{ ':count recorded application'|trans_plural(':count recorded applications', promo.redemption_count) }}"
+    },
+    {
+        "file": "modules/Support/templates/client/mod_support_kb_article.html.twig",
+        "done": "{{ ':count view'|trans_plural(':count views', article.views) }}"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "<dd>{% if invoice.due_at %}{{ invoice.due_at|format_datetime }}{% else %}-{% endif %}</dd>"
+    },
+    {
+        "file": "modules/Invoice/templates/client/mod_invoice_index.html.twig",
+        "done": "<td>{{ invoice.due_at ? invoice.due_at|format_date : '-' }}</td>"
+    },
+    {
+        "file": "modules/Invoice/templates/client/mod_invoice_invoice.html.twig",
+        "done": "<bdi>#{{ nr }}</bdi></li>"
+    },
+    {
+        "file": "modules/Invoice/templates/client/mod_invoice_print.html.twig",
+        "done": "<div class=\"card-body\" dir=\"auto\">"
+    },
+    {
+        "file": "modules/Invoice/templates/email/mod_invoice_created.html.twig",
+        "done": "{% if invoice.due_at|default('') %}<tr>"
+    },
+    {
+        "file": "modules/Invoice/templates/email/mod_invoice_card_failed.html.twig",
+        "done": "{% if invoice.due_at|default('') %}<tr>"
+    },
+    {
+        "file": "modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig",
+        "done": "This is a friendly reminder that invoice %number% is unpaid."
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_index.html.twig",
+        "done": "<td>{{ invoice.due_at ? invoice.due_at|format_date : '-' }}</td>"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "<div class=\"bf-note\" dir=\"auto\">"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_print.html.twig",
+        "done": "<div class=\"cf-print-box\" dir=\"auto\">"
     }
 ]

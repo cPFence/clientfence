@@ -52,3 +52,27 @@ test('the lines of a sent invoice show their share of its tax', function (float 
     'no tax' => [0.00, [[80, true], [80, false]], ['$0.00', '$0.00']],
     'no tax with a discount line' => [0.00, [[80, true], [-8, true]], ['$0.00', '$0.00']],
 ]);
+
+test('the staff invoice page shows "-" for no due date', function (): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Invoice/templates/admin/mod_invoice_invoice.html.twig', [
+        'invoice' => new PermissiveStub([
+            'id' => 1, 'nr' => 1, 'status' => 'unpaid', 'approved' => true, 'currency' => 'USD', 'created_at' => '2026-12-01 10:00:00', 'due_at' => '',
+            'paid_at' => '', 'reminded_at' => '', 'notes' => '', 'client' => false, 'total' => 5, 'balance_due' => 5, 'tax' => 0, 'amount_paid' => 0, 'credit_applied' => 0,
+            'lines' => [],
+        ]),
+        'admin' => new PermissiveStub(['invoice_card_get' => false, 'invoice_refund_gateway' => false]),
+    ]);
+
+    expect($html)->toContain('<dt>Date Due</dt><dd>-</dd>');
+});
+
+test('Apply Promotion does not offer a promotion with no uses left', function (): void {
+    $promo = static fn (int $id, ?int $max, int $used): array => ['id' => $id, 'code' => 'CODE' . $id, 'description' => '', 'maxuses' => $max, 'used' => $used];
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Invoice/templates/admin/mod_invoice_promo_modal.html.twig', [
+        'promo_invoice_id' => 1, 'promo_orders' => [['rel_id' => 9, 'title' => 'Hosting']],
+        'admin' => new PermissiveStub(['product_promo_get_list' => ['list' => [$promo(1, null, 7), $promo(2, 0, 7), $promo(3, 2, 1), $promo(4, 2, 2)]]]),
+    ], hasPermission: static fn (): bool => true);
+
+    preg_match_all('/<option value="(\d+)">CODE/', $html, $offered);
+    expect($offered[1])->toBe(['1', '2', '3']);
+});

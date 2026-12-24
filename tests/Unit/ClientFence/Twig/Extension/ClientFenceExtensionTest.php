@@ -15,6 +15,7 @@ use Pimple\Container;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Loader\ArrayLoader;
 
 function makeClientFenceTwigExtension(?Container $di = null): ClientFenceExtension
@@ -84,21 +85,23 @@ test('publicAssetUrl returns empty string for null', function (): void {
     expect($extension->publicAssetUrl(null))->toBe('');
 });
 
-test('daysleft returns integer days for a future date', function (): void {
-    $extension = makeClientFenceTwigExtension();
-    $future = date('Y-m-d H:i:s', time() + 86400 * 5 + 43200);
-    expect($extension->daysleft($future))->toBe(5);
-});
+test('daysleft counts calendar days in the time zone the date is shown in', function (string $zone, string $day, string $time, int $expected): void {
+    $env = new Environment(new ArrayLoader([]));
+    $env->getExtension(CoreExtension::class)->setTimezone($zone);
+    $date = new DateTimeImmutable($day . ' ' . $time, new DateTimeZone($zone));
 
-test('daysleft returns negative integer for a past date', function (): void {
-    $extension = makeClientFenceTwigExtension();
-    $past = date('Y-m-d H:i:s', time() - 86400 * 3 - 43200);
-    expect($extension->daysleft($past))->toBe(-3);
-});
+    // Written in UTC, so the New York evening is already the next day there.
+    expect(makeClientFenceTwigExtension()->daysleft($env, $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s') . ' UTC'))->toBe($expected);
+})->with([
+    'the start of the fifth day' => ['UTC', '+5 days', '00:00', 5],
+    'the end of today' => ['UTC', 'today', '23:59', 0],
+    'the start of today' => ['UTC', 'today', '00:00', 0],
+    'the end of yesterday' => ['UTC', 'yesterday', '23:59', -1],
+    'an evening in New York' => ['America/New_York', '+2 days', '23:00', 2],
+]);
 
 test('daysleft returns 0 for null', function (): void {
-    $extension = makeClientFenceTwigExtension();
-    expect($extension->daysleft(null))->toBe(0);
+    expect(makeClientFenceTwigExtension()->daysleft(new Environment(new ArrayLoader([])), null))->toBe(0);
 });
 
 test('timeago shows 0 seconds for the current second', function (): void {

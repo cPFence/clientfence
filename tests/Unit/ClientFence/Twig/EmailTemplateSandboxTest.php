@@ -109,6 +109,17 @@ test('shipped emails show no empty box when the optional values are missing', fu
     }
 })->with('shipped email templates');
 
+test('an invoice email without a due date has no Due date row and names no date', function (string $code, string $sentence): void {
+    $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . "/src/modules/Invoice/templates/email/{$code}.html.twig"), $code);
+
+    expect($template->render(['invoice' => ['due_at' => null]]))->toContain($sentence)->not->toContain('Due date')->not->toContain('%date%')
+        ->and($template->render(['invoice' => ['due_at' => '2099-01-05 00:00:00']]))->toContain('Due date');
+})->with([
+    ['mod_invoice_created', 'A new invoice has been issued'],
+    ['mod_invoice_payment_reminder', 'This is a friendly reminder that invoice %number% is unpaid.'],
+    ['mod_invoice_card_failed', 'We could not charge your saved payment method'],
+]);
+
 test('ticket emails translate the ticket status', function (string $file): void {
     $twig = emailSandboxEnvironment(static fn (mixed $value, mixed ...$options): string => '[' . $value . ']');
     $template = $twig->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/' . $file), basename($file));

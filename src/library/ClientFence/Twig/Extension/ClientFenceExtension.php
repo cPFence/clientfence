@@ -22,6 +22,7 @@ use Twig\Attribute\AsTwigFilter;
 use Twig\Attribute\AsTwigFunction;
 use Twig\Attribute\AsTwigTest;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 
 class ClientFenceExtension
 {
@@ -239,16 +240,18 @@ class ClientFenceExtension
         return \ClientFence\Site::current($this->di)->url . 'public/assets/' . ltrim($asset, '/');
     }
 
-    #[AsTwigFilter('daysleft')]
-    public function daysleft(?string $dateTime): int
+    /** ClientFence core patch: days by the calendar, in the time zone the date is shown in; full 24 hours counted one day short. */
+    #[AsTwigFilter('daysleft', needsEnvironment: true)]
+    public function daysleft(Environment $env, ?string $dateTime): int
     {
         if ($dateTime === null) {
             return 0;
         }
 
-        $timeLeft = strtotime($dateTime) - time();
+        $core = $env->getExtension(CoreExtension::class);
+        $day = static fn (string $date): int => (int) strtotime($core->convertDate($date)->format('Y-m-d') . ' UTC');
 
-        return intval($timeLeft / 86400);
+        return intdiv($day($dateTime) - $day('now'), 86400);
     }
 
     #[AsTwigFilter('file_size')]

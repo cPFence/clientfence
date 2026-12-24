@@ -1878,6 +1878,21 @@ class Service implements InjectionAwareInterface
         return !$this->clientHasActivePromoApplication($client, $promo);
     }
 
+    /** ClientFence core patch (CF-776): why staff cannot use this promotion for this client, once one of the checks refused it. */
+    public function promoRefusal(Client|\Model_Client $client, Promo $promo): string
+    {
+        $promoData = $this->getPromoSourceArray($promo);
+        $maxUses = (int) ($promoData['maxuses'] ?? 0);
+
+        return match (true) {
+            $maxUses > 0 && $maxUses <= (int) ($promoData['used'] ?? 0) => __trans('This promo code has reached its maximum number of uses.'),
+            !$this->promoCanBeApplied($promo) => __trans('The promo code has expired or does not exist'),
+            !$this->isPromoAvailableForClientGroup($promo, $client) => __trans('This promotion is not for the client group of this client.'),
+            $promo->isNewClientsOnly() && !$this->isNewClient($client) => __trans('This promotion is for new clients only.'),
+            default => __trans('This client has already used this promotion.'),
+        };
+    }
+
     /**
      * ClientFence core patch: a client is new for a "New clients only" promotion until they have paid an invoice or had an
      * order activated (a free order too; one cancelled later still counts). Unpaid, never-activated orders do not count, and

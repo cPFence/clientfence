@@ -35,7 +35,8 @@
 {% for t in guest.serviceDomain_tlds %}
     {% set tlds = tlds|merge([{ 'tld': t.tld, 'min_years': t.min_years, 'periods': t.periods, 'domain_fields': t.domain_fields, 'transfer_fields': t.transfer_fields }]) %}
 {% endfor %}
-{% set promos = admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list %}
+{# ClientFence core patch (CF-776): a promotion with no uses left is not offered. #}
+{% set promos = admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list|filter(p => not p.maxuses or p.used < p.maxuses) %}
 
 {% block breadcrumbs %}
     <ol class="breadcrumb">

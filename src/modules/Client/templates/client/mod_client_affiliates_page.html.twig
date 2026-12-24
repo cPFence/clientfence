@@ -182,7 +182,7 @@
                             <div class="small text-body-secondary">
                                 {{ entry.created_at|format_date }}{% if entry.status == 'pending' and entry.clears_at %} · {{ 'clears on :date'|trans({ ':date': entry.clears_at|format_date }) }}{% endif %}
                             </div>
-                            {% if entry.note %}<div class="small text-body-secondary text-break">{{ entry.note }}</div>{% endif %}
+                            {% if entry.note %}<div class="small text-body-secondary text-break" dir="auto">{{ entry.note }}</div>{% endif %}
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <span class="bf-chip bf-chip-{{ { pending: 'warn', cleared: 'ok' }[entry.status] ?? 'muted' }}">{{ entry_statuses[entry.status] ?? entry.status }}</span>

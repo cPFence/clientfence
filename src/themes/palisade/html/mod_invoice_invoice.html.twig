@@ -23,7 +23,7 @@
 
 {% block breadcrumb %}
     <li class="breadcrumb-item"><a href="{{ 'invoice'|url }}">{{ 'Invoices'|trans }}</a></li>
-    <li class="breadcrumb-item active" aria-current="page">#{{ nr }}</li>
+    <li class="breadcrumb-item active" aria-current="page"><bdi>#{{ nr }}</bdi></li>
 {% endblock %}
 
 {% block content %}
@@ -233,8 +233,8 @@
                         </dd>
                     </dl>
                 </div>
-                {% if invoice.text_1 %}<div class="bf-note">{{ (invoice.text_1 ?? '')|markdown_to_html }}</div>{% endif %}
-                {% if invoice.text_2 %}<div class="bf-note">{{ (invoice.text_2 ?? '')|markdown_to_html }}</div>{% endif %}
+                {% if invoice.text_1 %}<div class="bf-note" dir="auto">{{ (invoice.text_1 ?? '')|markdown_to_html }}</div>{% endif %}
+                {% if invoice.text_2 %}<div class="bf-note" dir="auto">{{ (invoice.text_2 ?? '')|markdown_to_html }}</div>{% endif %}
                 {% if invoice.reverse_charge|default(false) %}<div class="bf-note">{{ 'VAT reverse charge: the buyer accounts for the VAT (Article 196, Directive 2006/112/EC).'|trans }}</div>{% endif %}
             </section>
         </div>
@@ -275,7 +275,7 @@
                     <dt>{{ 'Billed to'|trans }}</dt><dd><bdi>{{ buyer.first_name }} {{ buyer.last_name }}</bdi></dd>
                     {# The theme's Show Client Balance setting, as the sidebar (ClientFence). #}
                     {% set show_balance = settings.sidebar_balance_enabled|default('1') %}
-                    {% if profile and show_balance and (show_balance != 'nonzero' or profile.balance|default(0) != 0) %}<dt>{{ 'Account balance'|trans }}</dt><dd>{{ sm.money(profile.balance|default(0), profile.currency ?: currency) }}</dd>{% endif %}
+                    {% if profile and show_balance and (show_balance != 'nonzero' or profile.balance|default(0) != 0) %}<dt>{{ 'Account balance'|trans }}</dt><dd>{{ (profile.balance|default(0))|format_currency(profile.currency ?: currency) }}</dd>{% endif %}
                 </dl>
                 <div class="bf-done-actions">
                     <a class="btn bf-btn-ghost" href="{{ ('invoice/pdf/' ~ invoice.hash)|url }}" target="_blank" rel="noopener">{{ 'Download PDF'|trans }}</a>

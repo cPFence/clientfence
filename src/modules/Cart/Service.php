@@ -1676,7 +1676,8 @@ class Service implements InjectionAwareInterface
                 $promo = $this->findActivePromoByCode($promoCode);
                 if (!$promo instanceof Promo || !$this->promoCanBeApplied($promo) || !$this->isClientAbleToUsePromo($client, $promo)
                     || !$this->getProductService()->isPromoAvailableForClientGroup($promo, $client)) {
-                    throw new \ClientFence\InformationException('This promotion code cannot be used for this client.');
+                    // ClientFence core patch (CF-776): staff read the real reason.
+                    throw new \ClientFence\InformationException($promo instanceof Promo ? $this->getProductService()->promoRefusal($client, $promo) : __trans('The promo code has expired or does not exist'));
                 }
                 $this->applyPromo($cart, $promo);
             }

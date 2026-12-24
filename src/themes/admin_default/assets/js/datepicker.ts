@@ -62,6 +62,12 @@ export default function initDatepickers() {
             picker.clearSelection();
           }
         });
+        // ClientFence core patch (CF-776): Tab leaves the field, so the calendar closes too and does not cover the button below it.
+        element.addEventListener('keydown', event => {
+          if (event.key === 'Tab') {
+            picker.hide();
+          }
+        });
         // Reached with the keyboard: the calendar never opened, so it never closes.
         element.addEventListener('change', () => {
           if (emptied && !open) {

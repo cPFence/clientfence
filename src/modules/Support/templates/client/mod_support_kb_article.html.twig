@@ -30,7 +30,7 @@
                 <span>{{ 'Updated'|trans }} {{ '%time% ago'|trans({ '%time%': article.updated_at|timeago }) }}</span>
             {% endif %}
             {% if guest.support_kb_article_views_enabled %}
-                <span><svg class="icon" aria-hidden="true"><use href="#eye"/></svg>{{ article.views }} {{ 'views'|trans }}</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#eye"/></svg>{{ ':count view'|trans_plural(':count views', article.views) }}</span>
             {% endif %}
         </p>
     {% endif %}

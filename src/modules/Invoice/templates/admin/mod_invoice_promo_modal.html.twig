@@ -20,7 +20,8 @@
         <input type="hidden" name="id" value="{{ promo_invoice_id }}">
         <label class="form-label" for="promo-id">{{ 'Promotion'|trans }}</label>
         <select class="form-select" name="promo_id" id="promo-id" required>
-            {% for promo in admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list %}
+            {# ClientFence core patch (CF-776): a promotion with no uses left is not offered. #}
+            {% for promo in admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list|filter(p => not p.maxuses or p.used < p.maxuses) %}
             <option value="{{ promo.id }}">{{ promo.code }}{% if promo.description %} - {{ promo.description }}{% endif %}</option>
             {% endfor %}
         </select>

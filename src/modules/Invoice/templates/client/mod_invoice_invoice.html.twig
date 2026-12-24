@@ -11,7 +11,7 @@
 
 {% block breadcrumb %}
     <li class="breadcrumb-item"><a href="{{ 'invoice'|url }}">{{ 'Invoices'|trans }}</a></li>
-    <li class="breadcrumb-item active" aria-current="page">#{{ nr }}</li>
+    <li class="breadcrumb-item active" aria-current="page"><bdi>#{{ nr }}</bdi></li>
 {% endblock %}
 
 {% block content %}
@@ -184,7 +184,7 @@
                         </div>
 
                         {% if invoice.text_1 %}
-                            <div class="well mt-3">
+                            <div class="well mt-3" dir="auto">
                                 {{ (invoice.text_1 ?? '')|markdown_to_html }}
                             </div>
                         {% endif %}
@@ -243,7 +243,7 @@
                         </div>
 
                         {% if invoice.text_2 %}
-                            <div class="well mt-3">
+                            <div class="well mt-3" dir="auto">
                                 {{ (invoice.text_2 ?? '')|markdown_to_html }}
                             </div>
                         {% endif %}

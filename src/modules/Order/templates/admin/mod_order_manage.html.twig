@@ -438,7 +438,8 @@
                                 <input type="hidden" name="id" value="{{ order.id }}">
                                 <label class="form-label" for="orderPromoId">{{ 'Promotion'|trans }}</label>
                                 <select class="form-select" id="orderPromoId" name="promo_id" required>
-                                    {% for promo in admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list|filter(p => p.recurring) %}
+                                    {# ClientFence core patch (CF-776): a promotion with no uses left is not offered, except the order's own. #}
+                                    {% for promo in admin.product_promo_get_list({ 'per_page': 500, 'status': 'active' }).list|filter(p => p.recurring and (p.id == order.promo_id or not p.maxuses or p.used < p.maxuses)) %}
                                     <option value="{{ promo.id }}" {{ promo.id == order.promo_id ? 'selected' }}>{{ promo.code }}{% if promo.description %} - {{ promo.description }}{% endif %}</option>
                                     {% endfor %}
                                 </select>

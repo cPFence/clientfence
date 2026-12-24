@@ -90,7 +90,7 @@
                         <td>
                             {{ promo.used }} / {% if promo.maxuses %}{{ promo.maxuses }}{% else %}&#8734;{% endif %}
                             {% if promo.maxuses %}<progress class="cf-meter d-block" value="{{ min(promo.used, promo.maxuses) }}" max="{{ promo.maxuses }}" aria-hidden="true"></progress>{% endif %}
-                            <div class="text-secondary small">{{ promo.redemption_count }} {{ 'recorded applications'|trans }}</div>
+                            <div class="text-secondary small">{{ ':count recorded application'|trans_plural(':count recorded applications', promo.redemption_count) }}</div>
                         </td>
                         <td class="text-nowrap">
                             <a class="btn btn-icon" href='{{ "product/promo/#{promo.id}"|url }}'>

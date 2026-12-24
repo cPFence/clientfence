@@ -114,7 +114,7 @@
                                         <td>{% if not pending and 'deposit' not in invoice.lines|map(l => l.type) %}<input class="form-check-input" type="checkbox" name="ids[]" value="{{ invoice.id }}" aria-label="{{ 'Invoice'|trans }} #{{ invoice.serie_nr }}">{% endif %}</td>
                                         <td><a href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Invoice'|trans }} <bdi>#{{ invoice.serie_nr }}</bdi></a></td>
                                         <td>{{ invoice.created_at|format_date }}</td>
-                                        <td>{{ invoice.due_at|format_date }}</td>
+                                        <td>{{ invoice.due_at ? invoice.due_at|format_date : '-' }}</td>
                                         <td><span class="bf-chip {{ pending ? 'bf-chip-muted' : (row_late ? 'bf-chip-bad' : 'bf-chip-warn') }}">{{ pending ? 'Payment pending'|trans : (row_late ? 'Overdue'|trans : 'Unpaid'|trans) }}</span></td>
                                         <td><strong>{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</strong></td>
                                         <td>{% if invoice.pending_payment|default(null) %}<a class="btn btn-sm btn-outline-secondary" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Payment pending'|trans }}</a>{% else %}<a class="btn btn-sm btn-success" href='{{ "invoice/#{invoice.hash}"|url }}'>{{ 'Pay'|trans }}</a>{% endif %}

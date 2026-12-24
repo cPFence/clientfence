@@ -53,7 +53,7 @@ final class Promotions
             if (!$productService->promoCanBeApplied($promo) || !$productService->isPromoAvailableForClientGroup($promo, $client)
                 || $productService->clientHasActivePromoApplicationForUpdate($client, $promo)
                 || ($promo->isNewClientsOnly() && !$productService->isNewClient($client))) {
-                throw new InformationException('This promotion code cannot be used for this client.');
+                throw new InformationException($productService->promoRefusal($client, $promo));
             }
             $product = $productService->findProductById((int) $order->product_id);
             $config = json_decode((string) $order->config, true) ?: [];
@@ -154,7 +154,7 @@ final class Promotions
                 throw new InformationException('Only a recurring promotion comes off renewals.');
             }
             if (!$productService->isPromoAvailableForClientGroup($promo, $client) || !$productService->canClientUsePromo($client, $promo)) {
-                throw new InformationException('This promotion code cannot be used for this client.');
+                throw new InformationException($productService->promoRefusal($client, $promo));
             }
             $product = $productService->findProductById((int) $order->product_id);
             $config = json_decode((string) $order->config, true) ?: [];

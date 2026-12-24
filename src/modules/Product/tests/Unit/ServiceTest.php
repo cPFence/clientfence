@@ -1621,6 +1621,19 @@ test('promo can be applied', function (Promo $promo, bool $expectedResult): void
     'within window' => [fn (): Promo => productTestCreatePromoEntity(5)->setActive(true)->setMaxUses(10)->setUsed(5)->setStartAt(new DateTime('yesterday'))->setEndAt(new DateTime('tomorrow')), true],
 ]);
 
+test('the refusal of a promotion names its reason', function (Promo $promo, bool $group, bool $new, string $reason): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows(['isPromoAvailableForClientGroup' => $group, 'isNewClient' => $new]);
+
+    expect($service->promoRefusal(createEntity(Client::class), $promo))->toBe($reason);
+})->with([
+    'no uses left' => [fn (): Promo => productTestCreatePromoEntity(1)->setActive(true)->setMaxUses(2)->setUsed(2), true, true, 'This promo code has reached its maximum number of uses.'],
+    'ended' => [fn (): Promo => productTestCreatePromoEntity(2)->setActive(true)->setEndAt(new DateTime('yesterday')), true, true, 'The promo code has expired or does not exist'],
+    'another client group' => [fn (): Promo => productTestCreatePromoEntity(3)->setActive(true), false, true, 'This promotion is not for the client group of this client.'],
+    'new clients only' => [fn (): Promo => productTestCreatePromoEntity(4)->setActive(true)->setNewClientsOnly(true), true, false, 'This promotion is for new clients only.'],
+    'used once already' => [fn (): Promo => productTestCreatePromoEntity(5)->setActive(true)->setOncePerClient(true), true, true, 'This client has already used this promotion.'],
+]);
+
 test('can client use promo returns false when promo cannot be applied', function (): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('promoCanBeApplied')->once()->andReturn(false);
