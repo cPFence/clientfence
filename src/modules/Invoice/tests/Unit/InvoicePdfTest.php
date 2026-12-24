@@ -166,6 +166,14 @@ test('a PDF labelled in English writes its dates in English too', function (stri
     expect($html)->toContain('Oct 1, 2026')->toContain('Oct 15, 2026');
 })->with(['Bengali' => ['bn_BD'], 'Kannada' => ['kn_IN'], 'Hindi' => ['hi_IN']]);
 
+test('the PDF of an invoice without a due date has no Due Date row (CF-773)', function (): void {
+    [$di, $data] = invoicePdfFixture('en_US');
+    $html = static fn (?string $due): string => (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, ['invoice' => ['due_at' => $due] + $data['invoice']] + $data, static fn (mixed $amount): string => (string) $amount, 'en_US');
+
+    expect($html(null))->not->toContain('Due Date')->toContain('Invoice Date')
+        ->and($html('2026-10-15 12:00:00'))->toContain('Due Date');
+});
+
 test('the invoice PDF labels the company number and escapes the custom client fields copied onto the invoice', function (): void {
     [$di, $data] = invoicePdfFixture('en_US');
     $data['buyer'] = ['Name' => 'Example Client', 'Company Number' => '12345', 'custom:0' => 'Ref <b>x</b>: <script>alert(1)</script>'];

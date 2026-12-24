@@ -38,6 +38,11 @@ test('dates in other languages are as IntlExtension writes them', function (): v
         ->and(rtlDateRender('en_US', '{{ d|format_date(locale="ar_SA") }}'))->toStartWith("\u{2067}");
 });
 
+test('an empty date prints nothing, not today (CF-773)', function (string $template): void {
+    expect(rtlDateRender('en_US', $template))->toBe('')
+        ->and(rtlDateRender('ar_SA', $template, 'dd-MM-yyyy'))->toBe('');
+})->with(['{{ null|format_date }}', '{{ ""|format_date }}', '{{ null|format_datetime }}', '{{ ""|format_date(locale="de_DE") }}']);
+
 // CF-403: the site's date format (Localization tab).
 test('the site date format writes the date part of format_date and format_datetime', function (): void {
     $time = rtlDateRender('en_US', '{{ d|format_time }}');

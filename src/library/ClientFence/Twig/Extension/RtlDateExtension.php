@@ -57,6 +57,10 @@ final class RtlDateExtension extends AbstractExtension
 
     public function formatDateTime(Environment $env, mixed $date, ?string $dateFormat = null, ?string $timeFormat = null, string $pattern = '', mixed $timezone = null, ?string $calendar = null, ?string $locale = null): string
     {
+        // No date prints nothing: Twig's own filters print today's date (an invoice without a due date).
+        if ($date === null || $date === '') {
+            return '';
+        }
         if ($pattern === '' && $this->datePattern !== '' && in_array($dateFormat, [null, 'short', 'medium'], true)) {
             $intl = $env->getExtension(IntlExtension::class);
             $text = $intl->formatDate($env, $date, null, $this->datePattern, $timezone, $calendar, $locale);

@@ -382,10 +382,10 @@ final class Notifications
     public static function invoiceReminded(\Pimple\Container $di, int $invoiceId): void
     {
         $invoice = self::invoice($di, $invoiceId);
-        if ($invoice === null || $invoice['status'] !== 'unpaid') {
+        if ($invoice === null || $invoice['status'] !== 'unpaid' || $invoice['due_at'] === '') {
             return;
         }
-        $overdue = $invoice['due_at'] !== '' && strtotime($invoice['due_at']) < time();
+        $overdue = strtotime($invoice['due_at']) < time();
         $kind = $overdue ? 'invoice_overdue' : 'invoice_due';
         self::client($di, $invoice['client_id'], $kind, ['number' => $invoice['number'], 'date' => self::date($invoice['due_at'])], 'invoice/' . $invoice['hash'], $kind . ':' . $invoiceId, ['invoice', $invoiceId]);
     }

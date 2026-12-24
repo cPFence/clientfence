@@ -83,7 +83,7 @@ final class InvoicePdf
             . '</tr></table><br><br>'
             . '<table cellpadding="4" width="60%">'
             . $fact($text(__trans('Invoice Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['created_at']))))
-            . $fact($text(__trans('Due Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['due_at']))))
+            . (empty($invoice['due_at']) ? '' : $fact($text(__trans('Due Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['due_at'])))))
             . $fact($text(__trans('Invoice Status')), $text(__trans(ucfirst($invoice['status']))), 'background-color:' . $statusBg . ';color:' . $statusInk . ';border:0.5px solid ' . $statusInk . ';')
             // ClientFence (GitHub #31): the purchase order number, when the invoice has one.
             . (($invoice['po_number'] ?? '') !== '' ? $fact($text(__trans('PO number')), $text((string) $invoice['po_number'])) : '')

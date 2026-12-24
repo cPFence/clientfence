@@ -3,7 +3,7 @@
 {% block subject %}[{{ guest.system_company.name }}] {{ 'Invoice #%number% is ready'|trans({'%number%': invoice.serie_nr|default('')}) }}{% endblock %}
 {% block content %}
 {% set email_title %}{{ 'Invoice #%number%'|trans({'%number%': invoice.serie_nr|default('')}) }}{% endset %}
-{% set email_preheader %}{{ 'Invoice #%number% for %balance_due% is due on %due_at%.'|trans({'%number%': invoice.serie_nr|default(''), '%balance_due%': (invoice.balance_due ?? invoice.total)|default(0)|format_currency(invoice.currency|default(default_currency)), '%due_at%': invoice.due_at|default('')|format_date}) }}{% endset %}
+{% set email_preheader %}{% if invoice.due_at|default('') %}{{ 'Invoice #%number% for %balance_due% is due on %due_at%.'|trans({'%number%': invoice.serie_nr|default(''), '%balance_due%': (invoice.balance_due ?? invoice.total)|default(0)|format_currency(invoice.currency|default(default_currency)), '%due_at%': invoice.due_at|default('')|format_date}) }}{% else %}{{ 'Invoice #%number% is ready'|trans({'%number%': invoice.serie_nr|default('')}) }}{% endif %}{% endset %}
 		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'Your invoice is ready'|trans }}</h1>
 		<p style="margin:0 0 16px;">{{ 'Dear %first_name% %last_name%,'|trans({'%first_name%': c.first_name|default(''), '%last_name%': c.last_name|default('')}) }}</p>
 		<p style="margin:0 0 16px;">{{ 'Thank you for your business. A new invoice has been issued for your account on %created_at%. Please find the details below.'|trans({'%created_at%': invoice.created_at|default('')|format_date}) }}</p>

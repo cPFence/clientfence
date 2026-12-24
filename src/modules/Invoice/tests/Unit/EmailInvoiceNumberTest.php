@@ -13,3 +13,9 @@ test('an invoice email sentence shows the invoice number left to right', functio
         ->toContain('<strong dir="ltr">#\' ~ (invoice.serie_nr')
         ->not->toContain('<strong>#\' ~ (invoice.serie_nr');
 })->with(['mod_invoice_card_failed', 'mod_invoice_due_after', 'mod_invoice_paid', 'mod_invoice_payment_reminder']);
+
+test('the reminder of an invoice without a due date does not name one (CF-773)', function (): void {
+    expect(file_get_contents(PATH_MODS . '/Invoice/templates/email/mod_invoice_payment_reminder.html.twig'))
+        ->toContain('{% if invoice.due_at|default(\'\') %}<p style="margin:0 0 16px;">{% set days_left')
+        ->toContain('{% set email_preheader %}{% if invoice.due_at|default(\'\') %}');
+});
