@@ -73,6 +73,7 @@ class Guest extends \ClientFence\Api\AbstractApi
      * @optional string $custom_18 - Custom field 18
      * @optional string $custom_19 - Custom field 19
      * @optional string $custom_20 - Custom field 20
+     * @optional bool $extra[marketing_optout] - The new client wants no marketing email. Used only while the client settings ask for it at sign-up.
      */
     #[RequiredParams(['email' => 'Email required', 'first_name' => 'First name required', 'password' => 'Password required', 'password_confirm' => 'Password confirmation required'])]
     public function create($data = []): bool
@@ -632,6 +633,12 @@ class Guest extends \ClientFence\Api\AbstractApi
     public function google_on(): bool
     {
         return Google::signinOn($this->getDi());
+    }
+
+    /** ClientFence core patch: whether the sign-up forms ask if the new client wants no marketing email (Client/Privacy.php). */
+    public function asks_marketing(): bool
+    {
+        return \ClientFence\Mod\Client\Privacy::asksAtSignup($this->getDi());
     }
 
     /** ClientFence core patch: whether the affiliate program is on (the client area menu; Client/Affiliates). */

@@ -86,6 +86,23 @@ test('the sign-up shows the custom fields on the order form as their type, and n
         ->not->toContain('name="custom_2"');
 });
 
+test('the box that refuses marketing email is there while the settings ask, and is never ticked', function (bool $asks): void {
+    $twig = new Environment(new FilesystemLoader(PATH_MODS . '/Client/templates/client/widgets'), ['strict_variables' => true, 'autoescape' => 'html']);
+    $twig->addFilter(new TwigFilter('trans', static fn (string $text): string => $text));
+    $html = $twig->render('mod_client_signup_marketing.html.twig', ['csp_nonce' => 'n', 'guest' => new class($asks) {
+        public function __construct(public readonly bool $client_asks_marketing)
+        {
+        }
+    }]);
+
+    if ($asks) {
+        expect($html)->toContain('<input type="hidden" name="extra[marketing_optout]" value="0">', 'name="extra[marketing_optout]" value="1">', 'Do not email me news and offers')
+            ->not->toContain(' checked>')->not->toContain(' required');
+    } else {
+        expect(trim($html))->toBe('');
+    }
+})->with([true, false]);
+
 test('each sign-up form gives a module a slot for its own fields', function (): void {
     expect(renderPalisadeSignup('/'))->toMatch('#<form.*\[client\.page\.signup\.form\.fields signup\].*<button type="submit".*</form>#s');
 

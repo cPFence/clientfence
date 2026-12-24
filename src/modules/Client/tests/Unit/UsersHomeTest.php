@@ -40,7 +40,7 @@ test('authorized users reach their own calls in the client module', function ():
         ->and(Users::CALLS['client'])->not->toHaveKey('users_get_list');
 });
 
-test('the client module shows the staff Users, Contacts, Affiliate and ID documents tabs, the ID banners and the Google buttons', function (): void {
+test('the client module shows the staff Users, Contacts, Affiliate and ID documents tabs, the ID banners, the marketing box and the Google buttons', function (): void {
     expect((new Service())->getWidgets())->toBe([
         ['slot' => 'admin.client.manage.tabs', 'template' => 'mod_client_users_tab'],
         ['slot' => 'admin.client.manage.panes', 'template' => 'mod_client_users_pane'],
@@ -52,6 +52,7 @@ test('the client module shows the staff Users, Contacts, Affiliate and ID docume
         ['slot' => 'admin.client.manage.panes', 'template' => 'mod_client_id_documents_pane'],
         ['slot' => 'client.index.dashboard.content.before', 'template' => 'mod_client_id_document_banner'],
         ['slot' => 'client.order.manage.content.start', 'template' => 'mod_client_id_document_banner'],
+        ['slot' => 'client.page.signup.form.fields', 'template' => 'mod_client_signup_marketing'],
         ['slot' => 'client.page.login.form.after', 'template' => 'mod_client_google_button'],
         ['slot' => 'client.page.signup.form.after', 'template' => 'mod_client_google_signup_button'],
     ]);
@@ -153,6 +154,79 @@ test('Google session recovery uses an opaque callback token bound to state and b
         ->and(Google::consumeRestoreToken($di, $query, 'another-cookie'))->toBeNull()
         ->and(Google::consumeRestoreToken($di, $query, 'browser-cookie'))->toBe('original-browser-session')
         ->and(Google::consumeRestoreToken($di, $query, 'browser-cookie'))->toBeNull();
+});
+
+/** Google sign-up on this site, with the marketing question on or off: [$di, the database, the session's values]. */
+function googleSignupWorld(string $ask): array
+{
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, pass TEXT, email_approved INTEGER)');
+    $db->executeStatement('CREATE TABLE client_google (id INTEGER PRIMARY KEY, kind TEXT, subject_id INTEGER, google_sub TEXT, email TEXT, created_at TEXT, last_used_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_google_signup (client_id INTEGER PRIMARY KEY, terms_url TEXT, privacy_url TEXT, ip TEXT, accepted_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_google_password (client_id INTEGER PRIMARY KEY, pass_check TEXT, created_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_marketing_optout (client_id INTEGER PRIMARY KEY, source TEXT, opted_out_at TEXT)');
+    $db->insert('client', ['id' => 7, 'pass' => 'random']);
+    $client = Tests\Helpers\createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7]);
+    $values = new ArrayObject();
+    $session = Mockery::mock(ClientFence\Session::class)->shouldIgnoreMissing();
+    $session->allows('getId')->andReturn('session');
+    $session->allows('get')->andReturnUsing(static fn (string $key): mixed => $values[$key] ?? null);
+    $session->allows('set')->andReturnUsing(static function (string $key, mixed $value) use ($values): void {
+        $values[$key] = $value;
+    });
+    $session->allows('delete')->andReturnUsing(static function (string $key) use ($values): void {
+        unset($values[$key]);
+    });
+    $url = Mockery::mock(ClientFence\Url::class);
+    $url->allows('link')->andReturnUsing(static fn (string $path): string => 'https://shop.example/' . $path);
+    $service = Mockery::mock(Service::class);
+    $service->allows('guestCreateClient')->andReturnUsing(static function (array $data, array $extra) use ($client, $values): object {
+        $values['answers'] = $extra;
+
+        return $client;
+    });
+    $di = container();
+    $di['em']->shouldReceive('getConnection')->andReturn($db);
+    $di['session'] = $session;
+    $di['url'] = $url;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $di['cookie_queue'] = Mockery::mock()->shouldIgnoreMissing();
+    $di['rate_limiter'] = Mockery::mock()->shouldIgnoreMissing();
+    $di['events_manager'] = Mockery::mock()->shouldIgnoreMissing();
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['client' => $service]));
+    $di['mod_config'] = $di->protect(static fn (string $name): array => $name === 'client' ? ['google_signin' => '1', 'google_client_id' => 'id', 'google_client_secret' => 'secret',
+        'google_terms_url' => 'https://shop.example/tos', 'google_privacy_url' => 'https://shop.example/privacy', 'marketing_optout' => '1', 'marketing_optout_signup' => $ask] : []);
+
+    return [$di, $db, $values];
+}
+
+test('Google sign-up takes the answer of the sign-up form along; without one the profile page asks, once', function (string $ask, array $query, array $answers, array $asked): void {
+    [$di, $db, $values] = googleSignupWorld($ask);
+    Google::startSignIn($di, $query);
+    expect($values[Google::SESSION]['extra'])->toBe($answers);
+
+    $claims = ['sub' => 's', 'email' => 'new@example.com', 'given_name' => 'New', 'family_name' => 'Client', 'name' => 'New Client'];
+    (new ReflectionMethod(Google::class, 'createAccount'))->invoke(null, $di, $claims, '192.0.2.1', $values[Google::SESSION]['extra']);
+    expect($values['answers'])->toBe($answers)->and(array_column(Google::missingFields($di, 7), 'name'))->toBe($asked);
+    if ($asked !== []) {
+        Google::saveProfile($di, 7, ['marketing_optout' => '1']);
+        expect(Google::missingFields($di, 7))->toBe([])->and($db->fetchAllKeyValue('SELECT client_id, source FROM client_marketing_optout'))->toBe([7 => 'signup']);
+    }
+})->with([
+    'ticked on the form' => ['1', ['from' => 'signup', 'marketing_optout' => '1'], ['marketing_optout' => '1'], []],
+    'not ticked on the form' => ['1', ['from' => 'signup', 'marketing_optout' => '0'], ['marketing_optout' => '0'], []],
+    'from the sign-in page' => ['1', [], [], ['marketing_optout']],
+    'the settings do not ask' => ['0', [], [], []],
+]);
+
+test('a new Google client who leaves the box alone gets marketing email and is not asked again', function (): void {
+    [$di, $db, $values] = googleSignupWorld('1');
+    $db->insert('client_google_signup', ['client_id' => 7]);
+    $values['clientfence_google_ask_marketing'] = 7;
+    Google::saveProfile($di, 7, []);
+
+    expect(Google::missingFields($di, 7))->toBe([])->and($db->fetchOne('SELECT COUNT(*) FROM client_marketing_optout'))->toEqual(0);
 });
 
 test('authorized-user password and token consumption roll back together on a storage failure', function (): void {

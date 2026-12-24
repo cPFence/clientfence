@@ -96,6 +96,8 @@ final class Google
     public const MODES = ['both', 'signin', 'signup'];
     /** Where the browser goes once the profile page is filled. */
     private const NEXT = 'clientfence_google_next';
+    /** The new client who was not asked about marketing email yet: the profile page does. */
+    private const ASK_MARKETING = 'clientfence_google_ask_marketing';
     /** While Google sign-up makes an account (its welcome email is sent then; welcome()). */
     private static bool $creating = false;
 
@@ -272,7 +274,8 @@ final class Google
 
     /**
      * /google-sign-in/start: the Google address that signs in, from the sign-in page, or with
-     * `from=signup` from a registration page (`return`: the page to come back to, on this site).
+     * `from=signup` from a registration page (`return`: the page to come back to, on this site;
+     * `marketing_optout`: 0 or 1, the answer of its box, mod_client_signup_marketing).
      */
     public static function startSignIn(\Pimple\Container $di, array $query = []): string
     {
@@ -282,7 +285,9 @@ final class Google
         }
         $return = is_string($query['return'] ?? null) && $query['return'] !== '' ? self::localPath($query['return']) : '';
 
-        return self::start($di, ['mode' => 'signin', 'from' => $from, 'return' => $return]);
+        $extra = isset($query['marketing_optout']) ? ['marketing_optout' => $query['marketing_optout'] === '1' ? '1' : '0'] : [];
+
+        return self::start($di, ['mode' => 'signin', 'from' => $from, 'return' => $return, 'extra' => $extra]);
     }
 
     /**
@@ -544,7 +549,7 @@ final class Google
         } else {
             $match = self::matchEmail($di, $claims);
             if ($match === null) {
-                [$kind, $id] = ['client', self::createAccount($di, $claims, $ip)];
+                [$kind, $id] = ['client', self::createAccount($di, $claims, $ip, $flow['extra'] ?? [])];
             } elseif ($signupOnly) {
                 throw new InformationException($have);
             } else {
@@ -617,9 +622,10 @@ final class Google
     /**
      * Google sign-up: the client account, made through FOSSBilling's sign-up (its events and
      * anti-spam checks, the welcome email), with the email confirmed, the Google account linked
-     * and the acceptance of the Terms and the Privacy Policy recorded. Returns the client id.
+     * and the acceptance of the Terms and the Privacy Policy recorded. `$extra`: the answers of the
+     * sign-up form, as its own sign-up has them. Returns the client id.
      */
-    private static function createAccount(\Pimple\Container $di, array $claims, string $ip): int
+    private static function createAccount(\Pimple\Container $di, array $claims, string $ip, array $extra): int
     {
         // FOSSBilling's sign-up limits, by address and by email (as its own sign-up form).
         $di['rate_limiter']->consumeOrThrow('client_signup', $ip);
@@ -633,7 +639,7 @@ final class Google
                 'email' => $claims['email'],
                 'first_name' => $first,
                 'last_name' => $claims['family_name'],
-            ]);
+            ], $extra);
         } catch (InformationException $e) {
             // The anti-spam checks' own message.
             throw $e;
@@ -666,14 +672,17 @@ final class Google
         self::store($di, 'client', $clientId, $claims);
         Users::activity($di, [$clientId], sprintf('Account made with Google sign-in (%s): accepted the Terms and Conditions (%s) and the Privacy Policy (%s) by continuing with Google, from %s', $claims['email'], $terms, $privacy, $ip));
         $di['logger']->setChannel('security')->info('Google sign-up made client #%s', $clientId);
+        if (!isset($extra['marketing_optout']) && Privacy::asksAtSignup($di)) {
+            $di['session']->set(self::ASK_MARKETING, $clientId);
+        }
 
         return $clientId;
     }
 
     /**
      * The profile fields a client made by Google sign-up still has to fill: the ones the portal
-     * requires at sign-up (Clients settings) and its required custom fields, when empty. Empty
-     * for any other client.
+     * requires at sign-up (Clients settings) and its required custom fields, when empty, and once
+     * the box that refuses marketing email when no sign-up form showed it. Empty for any other client.
      *
      * Custom fields also bring their settings (`field`: type, options, description) for the form.
      *
@@ -710,6 +719,9 @@ final class Google
         // "Sign-up only": the sign-in page has no Google, so the account chooses a password.
         if (self::mode($di) === 'signup' && !self::ownPassword($di, $clientId)) {
             $missing[] = ['name' => 'password', 'label' => 'Password', 'custom' => false];
+        }
+        if ((int) $di['session']->get(self::ASK_MARKETING) === $clientId) {
+            $missing[] = ['name' => 'marketing_optout', 'label' => 'Do not email me news and offers', 'custom' => false];
         }
 
         return $missing;
@@ -810,8 +822,13 @@ final class Google
             throw new InformationException('Client not found.', null, 404);
         }
         $update = empty($di['mod_config']('client')['disable_change_email']) ? [] : ['email' => $client->getEmail()];
-        $password = false;
+        $password = $marketing = false;
         foreach ($missing as $field) {
+            if ($field['name'] === 'marketing_optout') {
+                $marketing = true;
+
+                continue;
+            }
             if ($field['name'] === 'password') {
                 $password = true;
                 $di['validator']->isPasswordStrong($data['password'] ?? null);
@@ -834,6 +851,12 @@ final class Google
         }
         if ($password) {
             self::choosePassword($di, $clientId, $data);
+        }
+        if ($marketing) {
+            if (\ClientFence\Tools::normalizeBoolean($data['marketing_optout'] ?? false)) {
+                Privacy::setOptOut($di, $clientId, true, 'signup');
+            }
+            $di['session']->delete(self::ASK_MARKETING);
         }
         if (self::missingFields($di, $clientId) !== []) {
             throw new InformationException('Please fill in every field.');

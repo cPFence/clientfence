@@ -20,6 +20,9 @@ use Doctrine\DBAL\Connection;
  *   List-Unsubscribe headers, RFC 8058). Staff set it on the client's profile (Marketing Emails Opt-in) in any case,
  *   and Mass Mailer always skips opted-out clients for a marketing message. Service email
  *   (invoices, tickets, sign-in) is not marketing and always goes.
+ * - marketing_optout_signup: while the opt-out is on, a new client can refuse marketing email when the account is
+ *   made: a box, never ticked, in the sign-up forms (mod_client_signup_marketing). "Continue with Google" takes the
+ *   answer along; an account it makes from the sign-in page is asked right after (Google::missingFields()).
  *
  * Anonymizing keeps the money records (orders, invoices, payments, balance, quotes, affiliate ledger) and erases
  * the person: names, email, address, phone, IP addresses and notes become placeholders or empty,
@@ -47,6 +50,12 @@ final class Privacy
     public static function optOutOn(\Pimple\Container $di): bool
     {
         return self::setting($di, 'marketing_optout');
+    }
+
+    /** Whether a new client is asked at sign-up. */
+    public static function asksAtSignup(\Pimple\Container $di): bool
+    {
+        return self::optOutOn($di) && self::setting($di, 'marketing_optout_signup');
     }
 
     /**
@@ -259,7 +268,7 @@ final class Privacy
         }
     }
 
-    /** $source: profile, link (the unsubscribe link) or staff. A changed choice fires onAfterClientMarketingChange. */
+    /** $source: profile, link (the unsubscribe link), staff or signup. A changed choice fires onAfterClientMarketingChange. */
     public static function setOptOut(\Pimple\Container $di, int $clientId, bool $optOut, string $source): void
     {
         $db = self::db($di);

@@ -1018,6 +1018,10 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         ];
         $this->di['events_manager']->fire(['event' => 'onAfterClientSignUp', 'params' => $event_params]);
         $this->di['logger']->info('Client #%s signed up', $client->getId());
+        // ClientFence core patch: a new client refused marketing email (Privacy.php). After the event, so that modules know the client by then.
+        if (Privacy::asksAtSignup($this->di) && Tools::normalizeBoolean($extra['marketing_optout'] ?? false)) {
+            Privacy::setOptOut($this->di, (int) $client->getId(), true, 'signup');
+        }
 
         return $client;
     }
@@ -1476,6 +1480,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             ['slot' => 'admin.client.manage.panes', 'template' => 'mod_client_id_documents_pane'],
             ['slot' => 'client.index.dashboard.content.before', 'template' => 'mod_client_id_document_banner'],
             ['slot' => 'client.order.manage.content.start', 'template' => 'mod_client_id_document_banner'],
+            // ClientFence core patch: the box that refuses marketing email at sign-up (Privacy.php).
+            ['slot' => 'client.page.signup.form.fields', 'template' => 'mod_client_signup_marketing'],
             ['slot' => 'client.page.login.form.after', 'template' => 'mod_client_google_button'],
             ['slot' => 'client.page.signup.form.after', 'template' => 'mod_client_google_signup_button'],
         ];

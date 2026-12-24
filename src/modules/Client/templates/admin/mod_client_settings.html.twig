@@ -297,6 +297,12 @@
                                                 <input class="form-check-input" name="marketing_optout" value="1" type="checkbox" {% if params.marketing_optout|default('0') == '1' %}checked="checked"{% endif %}>
                                                 <span class="form-check-label">{{ 'Turn on the marketing email opt-out'|trans }}</span>
                                             </label>
+                                            <input type="hidden" name="marketing_optout_signup" value="0">
+                                            <label class="form-check form-switch form-switch-2 mt-3">
+                                                <input class="form-check-input" name="marketing_optout_signup" value="1" type="checkbox" {% if params.marketing_optout_signup|default('0') == '1' %}checked="checked"{% endif %}>
+                                                <span class="form-check-label">{{ 'Ask at sign-up'|trans }}</span>
+                                            </label>
+                                            <small class="form-hint">{{ 'New clients see a box, not ticked: "Do not email me news and offers". Works only while the opt-out above is on.'|trans }}</small>
                                         </div>
                                     </section>
                                 </div>

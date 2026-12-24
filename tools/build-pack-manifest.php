@@ -194,6 +194,7 @@ $paths = [
     'modules/Client/templates/client/mod_client_google_link.html.twig',
     'modules/Client/templates/client/mod_client_google_profile.html.twig',
     'modules/Client/templates/client/widgets/mod_client_google_button.html.twig',
+    'modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig',
     'modules/Client/templates/client/widgets/mod_client_google_signup_button.html.twig',
     'modules/Client/templates/admin/mod_client_settings_google.html.twig',
     'modules/Client/templates/admin/widgets/mod_client_users_tab.html.twig',

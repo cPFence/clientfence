@@ -1,0 +1,19 @@
+{# ClientFence: a new client refuses marketing email (Client/Privacy.php) in the sign-up page and in the sign-up inside an
+   order (slot client.page.signup.form.fields). Never ticked for the client; Service::guestCreateClient() saves a ticked one. #}
+{% if guest.client_asks_marketing %}
+<div class="form-check mt-3">
+    <input type="hidden" name="extra[marketing_optout]" value="0">
+    <input class="form-check-input" type="checkbox" id="cf-marketing-optout" name="extra[marketing_optout]" value="1">
+    <label class="form-check-label" for="cf-marketing-optout">{{ 'Do not email me news and offers'|trans }}</label>
+</div>
+<script nonce="{{ csp_nonce }}">
+    // "Continue with Google" takes the answer along (Google::startSignIn()).
+    document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-clientfence-google-sign-up]');
+        if (!link) return;
+        const url = new URL(link.href);
+        url.searchParams.set('marketing_optout', document.getElementById('cf-marketing-optout').checked ? '1' : '0');
+        link.href = url.href;
+    });
+</script>
+{% endif %}

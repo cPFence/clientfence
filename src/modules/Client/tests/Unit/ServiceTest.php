@@ -1027,6 +1027,37 @@ test('the answers to the sign-up fields of a module reach its listener', functio
     expect($fired['onAfterClientSignUp'])->toMatchArray(['id' => 7, 'email' => 'new@example.com', 'extra' => ['shop_news' => '1']]);
 });
 
+test('a new client who ticks the box refuses marketing email, only while the settings ask', function (array $config, array $extra, bool $refused): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client_marketing_optout (client_id INTEGER PRIMARY KEY, source TEXT, opted_out_at TEXT)');
+    $fired = [];
+    $eventManager = Mockery::mock('ClientFence\EventManager');
+    $eventManager->shouldReceive('fire')->andReturnUsing(function (array $event) use (&$fired): void {
+        $fired[$event['event']] = $event['params'];
+    });
+    $di = container();
+    $di['events_manager'] = $eventManager;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_config'] = $di->protect(fn (): array => $config);
+    $di['em']->shouldReceive('persist');
+    $di['em']->shouldReceive('flush');
+    $di['em']->shouldReceive('getConnection')->andReturn($db);
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+    $service->guestCreateClient(createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7, 'email' => 'new@example.com']), $extra);
+
+    expect($db->fetchAllKeyValue('SELECT client_id, source FROM client_marketing_optout'))->toBe($refused ? [7 => 'signup'] : [])
+        ->and(array_keys($fired))->toBe($refused ? ['onAfterClientSignUp', 'onAfterClientMarketingChange'] : ['onAfterClientSignUp'])
+        ->and($fired['onAfterClientMarketingChange'] ?? null)->toBe($refused ? ['id' => 7, 'marketing' => false, 'source' => 'signup'] : null);
+})->with([
+    'ticked' => [['marketing_optout' => '1', 'marketing_optout_signup' => '1'], ['marketing_optout' => '1'], true],
+    'ticked, by the API' => [['marketing_optout' => '1', 'marketing_optout_signup' => '1'], ['marketing_optout' => true], true],
+    'not ticked' => [['marketing_optout' => '1', 'marketing_optout_signup' => '1'], ['marketing_optout' => '0'], false],
+    'a form without the box' => [['marketing_optout' => '1', 'marketing_optout_signup' => '1'], [], false],
+    'not asked' => [['marketing_optout' => '1'], ['marketing_optout' => '1'], false],
+    'the opt-out is off' => [['marketing_optout' => '0', 'marketing_optout_signup' => '1'], ['marketing_optout' => '1'], false],
+]);
+
 /** The client a sign-up with these answers makes, on a German page. */
 function signupClient(array $posted): ClientFence\Mod\Client\Entity\Client
 {

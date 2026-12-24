@@ -1,6 +1,7 @@
 {# ClientFence, the profile fields an account made by Google sign-up still has to fill
    (/google-sign-in/profile, Google.php): the ones the portal requires at sign-up and its
-   required custom fields, and in "Sign-up only" a password (the sign-in page has no Google then).
+   required custom fields, in "Sign-up only" a password (the sign-in page has no Google then), and
+   the box that refuses marketing email when no sign-up form showed it (mod_client_signup_marketing).
    The client area waits for them (core patch "Google sign-up: the required profile fields
    first"). fields: Google::missingFields(); next: the page the sign-in was for. #}
 {% extends "layout_default.html.twig" %}
@@ -33,6 +34,13 @@
                     <div class="col-md-6">
                         <label class="form-label" for="gp_password_confirm">{{ 'Confirm password'|trans }}</label>
                         <input type="password" class="form-control" id="gp_password_confirm" name="password_confirm" autocomplete="new-password" required>
+                    </div>
+                    {% elseif field.name == 'marketing_optout' %}
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="gp_marketing_optout" name="marketing_optout" value="1">
+                            <label class="form-check-label" for="gp_marketing_optout">{{ 'Do not email me news and offers'|trans }}</label>
+                        </div>
                     </div>
                     {% elseif field.custom and field.field is defined %}
                     {# A custom field as its type (Client/CustomFields.php). #}
