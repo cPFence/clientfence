@@ -137,6 +137,15 @@ final class SavedCards
         return (int) self::gateway($di, $code, Site::forRecord($di, 'invoice', (int) $invoice->id))?->id === $gatewayId;
     }
 
+    /**
+     * Whether a client can pay with this gateway on $site (default the current one): every GoCardless payment sets up a
+     * Direct Debit, which only the first GoCardless gateway of the site can keep (saves()).
+     */
+    public static function payable(\Pimple\Container $di, \Model_PayGateway $gateway, ?Site $site): bool
+    {
+        return $gateway->gateway !== 'GoCardless' || (int) self::gateway($di, 'GoCardless', $site)?->id === (int) $gateway->id;
+    }
+
     private static function adapter(\Pimple\Container $di, string $code, ?Site $site = null, int $gatewayId = 0): ?object
     {
         $gateway = self::gateway($di, $code, $site, $gatewayId);

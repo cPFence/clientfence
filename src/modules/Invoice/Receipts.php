@@ -72,7 +72,8 @@ class Receipts
         foreach ($di['db']->find('PayGateway', 'enabled = 1 ORDER BY position, id') as $gateway) {
             if (($categoryGateways !== null && !in_array((int) $gateway->id, $categoryGateways, true))
                 || !in_array($currency, $gatewayService->getAcceptedCurrencies($gateway), true)
-                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent)) || !\ClientFence\Site::shows($di, 'gateway', (int) $gateway->id, $site)) {
+                || !($gateway->allow_single || ($subscribable && $gateway->allow_recurrent)) || !\ClientFence\Site::shows($di, 'gateway', (int) $gateway->id, $site)
+                || !SavedCards::payable($di, $gateway, $site)) {
                 continue;
             }
             $class = $gatewayService->getAdapterClassName($gateway);

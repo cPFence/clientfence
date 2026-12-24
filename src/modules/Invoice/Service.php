@@ -3503,7 +3503,8 @@ class Service implements InjectionAwareInterface
         }
         $allowed = ServicePayGateway::orderCategoryGateways($this->di, [(int) $order->id]);
 
-        return $allowed === null || in_array($id, $allowed, true) ? $id : null;
+        return ($allowed === null || in_array($id, $allowed, true))
+            && SavedCards::payable($this->di, $this->di['db']->load('PayGateway', $id), \ClientFence\Site::forRecord($this->di, 'order', (int) $order->id)) ? $id : null;
     }
 
     protected function finishRenewalInvoice(\Model_Invoice $proforma, \Model_ClientOrder $order, $due_days = null): void
@@ -4043,8 +4044,8 @@ class Service implements InjectionAwareInterface
         if (!$subscribe && !$payGatewayService->canPerformSinglePayment($gtw)) {
             throw new \ClientFence\Exception('One-time payments are not enabled for the selected payment gateway', null, 815);
         }
-        // ClientFence core patch: only in a currency the gateway takes, as the invoice page lists it; 815 leads back there (get_banklink()).
-        if (!$payGatewayService->acceptsCurrency($gtw, (string) $invoice->currency)) {
+        // ClientFence core patch: only in a currency the gateway takes and with a gateway that can take it, as the invoice page lists them; 815 leads back there (get_banklink()).
+        if (!$payGatewayService->acceptsCurrency($gtw, (string) $invoice->currency) || !SavedCards::payable($this->di, $gtw, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id))) {
             throw new \ClientFence\Exception('Payment method not found', null, 815);
         }
         // ClientFence core patch: paying with a gateway makes it the invoice's, with its fee (GatewayFees.php).

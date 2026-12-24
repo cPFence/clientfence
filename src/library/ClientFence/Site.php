@@ -923,7 +923,7 @@ final readonly class Site
     }
 
     /** Whether this is a staff request (the admin area or the admin API): what a site offers clients never limits staff. */
-    private static function staffArea(\Pimple\Container $di): bool
+    public static function staffArea(\Pimple\Container $di): bool
     {
         $request = isset($di['request']) ? $di['request'] : null;
         if (!$request instanceof Request) {

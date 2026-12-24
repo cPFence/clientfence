@@ -275,3 +275,60 @@ test('the one-page checkout offers only the payment methods of its product categ
     expect(array_column($api->payment_methods(['amount' => 10, 'currency' => 'USD', 'product_id' => 2]), 'id'))->toBe([7, 8])
         ->and(array_column($api->payment_methods(['amount' => 10, 'currency' => 'USD', 'product_id' => 1]), 'id'))->toBe([7, 8, 9]);
 });
+
+test('only the site\'s first GoCardless gateway is offered, listed, paid with and preselected', function (?array $offered, int $first, int $other): void {
+    [$di, $invoice] = categoryGatewayFixture();
+    $di['dbal']->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+    $di['dbal']->executeStatement('ALTER TABLE invoice ADD COLUMN client_id INTEGER');
+    $di['dbal']->executeStatement('ALTER TABLE client_order ADD COLUMN site TEXT');
+    $di['dbal']->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+    $di['dbal']->insert('client_order', ['id' => 11, 'product_id' => 1]);
+    $gateways = [];
+    foreach ([6 => 'Custom', 7 => 'GoCardless', 8 => 'GoCardless', 9 => 'GoCardless'] as $id => $code) {
+        $gateways[$id] = Tests\Helpers\model(Model_PayGateway::class, ['id' => $id, 'name' => $code, 'gateway' => $code, 'enabled' => 1, 'allow_single' => 1, 'allow_recurrent' => 0, 'accepted_currencies' => '["USD"]']);
+    }
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    // Listed in the order set on Payment Gateways, the last one first: "first" is still the lowest id.
+    $di['db']->allows('find')->andReturn(array_reverse($gateways));
+    $di['db']->allows('load')->andReturnUsing(fn (string $type, int $id): ?object => $gateways[$id] ?? null);
+    $di['db']->allows('findOne')->andReturnUsing(fn (string $type, string $where): ?object => match ($type) {
+        // The lowest id of the kind among those the site offers ("id IN (...)").
+        'PayGateway' => $gateways[preg_match('/id IN \(([\d,]+)\)/', $where, $ids) === 1 ? min(array_diff(explode(',', $ids[1]), ['6'])) : 7],
+        'Invoice' => $invoice,
+        default => null,
+    });
+    $gatewayService = new ServicePayGateway();
+    $gatewayService->setDi($di);
+    $subscription = Mockery::mock();
+    $subscription->allows(['isSubscribable' => false, 'hasGatewaySubscriptionForOrder' => false]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows(['getBalanceDue' => 10.0, 'isInvoiceTypeDeposit' => false, 'checkInvoiceAuth' => null]);
+    $service->setDi($di);
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => match ($sub) {
+        'PayGateway' => $gatewayService,
+        'Subscription' => $subscription,
+        default => $service,
+    });
+    if ($offered !== null) {
+        Tests\Helpers\offeringSite($di, ['gateway' => $offered]);
+    }
+    $renewal = fn (int $gatewayId): ?int => $service->renewalGatewayId(Tests\Helpers\model(Model_ClientOrder::class, ['id' => 11, 'gateway_id' => $gatewayId, 'currency' => 'USD']));
+
+    expect(array_column(Receipts::paymentMethods($di, 10.0, 'USD', invoice: $invoice), 'id'))->toBe([$first, 6])
+        ->and(array_column(Receipts::paymentMethods($di, 10.0, 'USD'), 'id'))->toBe([$first, 6])
+        ->and(array_keys($gatewayService->getActive(['format' => 'pairs'])))->toBe([$first, 6])
+        ->and(fn () => GatewayFees::choose($di, $invoice, $other))->toThrow(ClientFence\InformationException::class, 'Payment method not found')
+        // Back to the invoice page, before the gateway and its fee are put on the invoice.
+        ->and(fn () => $service->processInvoice(['hash' => 'abc', 'gateway_id' => $other]))->toThrow(ClientFence\Exception::class, 'Payment method not found', 815)
+        ->and($di['dbal']->fetchOne('SELECT gateway_id FROM invoice WHERE id = 5'))->toBeNull()
+        ->and($renewal($first))->toBe($first)
+        ->and($renewal($other))->toBeNull();
+
+    // Staff still see every gateway.
+    unset($di['request']);
+    $di['request'] = Symfony\Component\HttpFoundation\Request::create('/api/admin/order/update');
+    expect(array_keys($gatewayService->getActive(['format' => 'pairs'])))->toBe([9, 8, 7, 6]);
+})->with([
+    'no site module' => [null, 7, 8],
+    'site that offers the second and third' => [[6, 8, 9], 8, 9],
+]);

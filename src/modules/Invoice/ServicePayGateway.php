@@ -522,7 +522,9 @@ class ServicePayGateway implements InjectionAwareInterface
                     continue;
                 }
                 // ClientFence core patch: only the gateways the site offers for a new payment (ClientFence\Site::visible()).
-                if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id, $site)) {
+                // Clients get only those they can pay with; staff see them all.
+                if (!\ClientFence\Site::shows($this->di, 'gateway', (int) $gtw->id, $site)
+                    || (!\ClientFence\Site::staffArea($this->di) && !SavedCards::payable($this->di, $gtw, $site))) {
                     continue;
                 }
                 if ($format == 'pairs') {
