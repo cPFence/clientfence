@@ -674,8 +674,8 @@ final class MailImport
             $desk = self::db($di)->fetchAssociative(
                 'SELECT h.email, h.name, m.enabled, m.host FROM support_ticket t
                  JOIN support_helpdesk h ON h.id = t.support_helpdesk_id
-                 JOIN ' . self::MAILBOX_TABLE . " m ON m.helpdesk_id = h.id OR (m.enabled = 1 AND m.host <> ''
-                     AND EXISTS (SELECT 1 FROM support_helpdesk o WHERE o.id = m.helpdesk_id AND o.email = h.email))
+                 JOIN ' . self::MAILBOX_TABLE . " m ON m.host <> '' AND (m.helpdesk_id = h.id OR (m.enabled = 1
+                     AND EXISTS (SELECT 1 FROM support_helpdesk o WHERE o.id = m.helpdesk_id AND o.email = h.email)))
                  WHERE t.id = ? ORDER BY CASE WHEN m.helpdesk_id = h.id THEN 0 ELSE 1 END, m.helpdesk_id LIMIT 1",
                 [$ticketId]
             );

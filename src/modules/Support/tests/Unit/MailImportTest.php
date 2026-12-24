@@ -419,6 +419,11 @@ test('a help desk without a mailbox sends from the same address that another one
     // A mailbox of its own decides, also one that is off.
     $db->insert(MailImport::MAILBOX_TABLE, ['helpdesk_id' => 3, 'enabled' => 0, 'host' => 'mail.clientfence.test', 'username' => 'own@clientfence.test', 'folder' => 'INBOX']);
     expect(MailImport::sender($di, 15))->toBeNull();
+
+    // A saved form without a server is no mailbox.
+    $db->update('support_helpdesk', ['email' => 'support@clientfence.test'], ['id' => 3]);
+    $db->update(MailImport::MAILBOX_TABLE, ['host' => ''], ['helpdesk_id' => 3]);
+    expect(MailImport::sender($di, 15))->toBe(['email' => 'support@clientfence.test', 'name' => 'Presales']);
 });
 
 test('a sender without a valid DKIM signature is still matched, with the reason for staff', function (): void {

@@ -219,12 +219,13 @@
                     {% endif %}
                     <div class="d-flex flex-wrap gap-2">
                         {% if canInstallUpdate %}
+                            {# ClientFence core patch: 35 minutes, as the download alone may take 30 on a slow line. #}
                             <a class="btn {{ updateButtonClass }} disabled" href="#" aria-disabled="true" data-update-requires-backup data-update-href="{{ 'system/update_core'|api_url }}"
                                 {{ fb_api_link({
                                     method: 'POST',
                                     modal: {type: updateModalType, title: updateConfirmTitle, content: updateModalContent, button: updateModalButton},
                                     callback: 'clientfenceUpdateDone',
-                                    timeoutMs: 300000,
+                                    timeoutMs: 2100000,
                                     timeoutMessage: 'The update request took longer than expected. The server may still be finishing the update. Wait a minute before refreshing or trying again.'|trans,
                                     preventNavigation: true,
                                     loading: {
