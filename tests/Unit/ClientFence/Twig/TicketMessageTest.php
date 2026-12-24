@@ -58,6 +58,17 @@ test('a ticket message with too many Markdown delimiters renders as escaped plai
         ->toBe("<p><strong>bold</strong> <a href=\"https://example.com\">link</a></p>\n");
 });
 
+test('a small message of table bars does not grow into a huge table; a normal uneven table is complete (CF-790)', function (): void {
+    $template = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}');
+    // 40 tables of 100 columns with 100 empty rows each, about 20,000 characters.
+    $bars = str_repeat(str_repeat('|', 101) . "\n" . str_repeat('|-', 100) . "|\n" . str_repeat("|\n", 100) . "\n", 40);
+    $uneven = $template->render(['text' => "| Domain | Plan | Note |\n|---|---|---|\n| one.com | Basic |\n| two.com |\n| three.com | Pro | Paid |"]);
+
+    expect(substr_count($template->render(['text' => $bars]), '<td'))->toBeLessThanOrEqual(20_000)
+        ->and(substr_count($uneven, '<td'))->toBe(9)
+        ->and($uneven)->toContain('<td>one.com</td>')->toContain('<td>two.com</td>')->toContain('<td>three.com</td>')->toContain('<td>Paid</td>');
+});
+
 test('a ticket message with 12,000 fenced asterisks renders as a code block', function (): void {
     $text = "```\n" . str_repeat('*', 12_000) . "\n```";
 

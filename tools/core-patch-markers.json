@@ -14362,5 +14362,9 @@
     {
         "file": "modules/Support/Api/Client.php",
         "done": "ClientFence core patch: client replies have their own limit, for the account; a reply refused or held above costs nothing."
+    },
+    {
+        "file": "library/ClientFence/Twig/Markdown/ClientFenceMarkdown.php",
+        "done": "ClientFence core patch (CF-790): the missing cells CommonMark adds to a table's short rows, 10,000 by default; past the limit the table ends."
     }
 ]

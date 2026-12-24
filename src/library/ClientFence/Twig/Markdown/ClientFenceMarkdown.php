@@ -38,6 +38,8 @@ class ClientFenceMarkdown implements MarkdownInterface
             'html_input' => 'escape',
             'allow_unsafe_links' => false,
             'max_nesting_level' => 50,
+            // ClientFence core patch (CF-790): the missing cells CommonMark adds to a table's short rows, 10,000 by default; past the limit the table ends.
+            'table' => ['max_autocompleted_cells' => 500],
         ];
         if ($hardBreaks) {
             $config['renderer'] = ['soft_break' => "<br />\n"];
