@@ -163,6 +163,24 @@ final class InvoicePdf
                 . '<td width="20%" align="' . $end . '" style="' . $edge . 'border-' . $end . ':0.5px solid ' . $ink . ';">' . $text($money($amount)) . '</td></tr>';
         }
         $html .= '</table>';
+        // ClientFence (CF-759): how the invoice was paid (InvoicePayments.php), in the lines table's look.
+        if (($invoice['payments'] ?? []) !== []) {
+            $html .= '<br><br><b style="color:' . $ink . ';">' . $text(__trans('Payments')) . '</b><br><table cellpadding="4"><tr>'
+                . '<td width="17%" align="' . $start . '" ' . $th . '>' . $text(__trans('Date')) . '</td>'
+                . '<td width="27%" align="' . $start . '" ' . $th . '>' . $text(__trans('Payment method')) . '</td>'
+                . '<td width="38%" align="' . $start . '" ' . $th . '>' . $text(__trans('Transaction ID')) . '</td>'
+                . '<td width="18%" align="' . $end . '" ' . $th . '>' . $text(__trans('Amount')) . '</td></tr>';
+            foreach ($invoice['payments'] as $nr => $payment) {
+                // A long number has no spaces to wrap at, and TCPDF cannot wrap it in a right-to-left document.
+                $number = implode('<br>', array_map($text, mb_str_split($payment['transaction'] ?? '-', 28)));
+                $html .= '<tr nobr="true" style="background-color:' . ($nr % 2 ? $soft : '#ffffff') . ';">'
+                    . '<td align="' . $start . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($date->format(new \DateTimeImmutable($payment['date']))) . '</td>'
+                    . '<td align="' . $start . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($payment['method'] === null ? '-' : __trans($payment['method'])) . '</td>'
+                    . '<td align="' . $start . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $number . '</td>'
+                    . '<td align="' . $end . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($money($payment['amount'])) . '</td></tr>';
+            }
+            $html .= '</table>';
+        }
         if ($invoice['reverse_charge'] ?? false) {
             $html .= '<br>' . $box($text(__trans('VAT reverse charge: the buyer accounts for the VAT (Article 196, Directive 2006/112/EC).')));
         }

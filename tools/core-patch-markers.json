@@ -14030,5 +14030,29 @@
     {
         "file": "modules/Product/Service.php",
         "done": "ClientFence core patch (CF-757): a free period in months covers one year of the registration"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-759): the receipt names how the invoice was paid."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-759): the PDF lists how the invoice was paid; a custom layout can read invoice.payments too."
+    },
+    {
+        "file": "modules/Invoice/Api/Guest.php",
+        "done": "ClientFence core patch (CF-759): how the invoice was paid, for its page"
+    },
+    {
+        "file": "modules/Invoice/templates/email/mod_invoice_paid.html.twig",
+        "done": "ClientFence core patch (CF-759): the payment method and transaction number of each payment"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "ClientFence (CF-759): how the invoice was paid (Invoice/InvoicePayments.php)."
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_print.html.twig",
+        "done": "ClientFence (CF-759): how the invoice was paid, as on its page (Invoice/InvoicePayments.php)."
     }
 ]

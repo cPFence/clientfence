@@ -1,5 +1,6 @@
 {# ClientFence core patch: the message only; the email layout (Email Settings > Email Layout) adds the page, header and footer (CF-234). #}
 {# ClientFence core patch (forum #229): a hosting or domain order is named as on its invoice line, so it shows its domain and a renewal stays a renewal; other orders keep the product name. #}
+{# ClientFence core patch (CF-759): the payment method and transaction number of each payment, with its amount when there are more than one (Invoice/InvoicePayments.php). #}
 {% block subject %}[{{ guest.system_company.name }}] {{ 'Payment received: invoice #%number%'|trans({'%number%': invoice.serie_nr|default('')}) }}{% endblock %}
 {% block content %}
 {% set email_title %}{{ 'Payment received'|trans }}{% endset %}
@@ -15,6 +16,11 @@
 					{% if invoice.po_number|default('') %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'PO number'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ invoice.po_number }}</td></tr>{% endif %}
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Amount paid'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top; font-weight:bold;">{{ invoice.total|default(0)|format_currency(invoice.currency|default(default_currency)) }}</td></tr>
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Date paid'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ invoice.paid_at|default('')|format_date }}</td></tr>
+					{% set payments = invoice.payments|default([]) %}
+					{% for payment in payments %}
+					{% if payment.method or payments|length > 1 %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Payment method'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ payment.method ? payment.method|trans : '-' }}{% if payments|length > 1 %} &middot; {{ payment.amount|format_currency(invoice.currency|default(default_currency)) }}{% endif %}</td></tr>{% endif %}
+					{% if payment.transaction %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Transaction ID'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;"><span dir="ltr" style="word-break:break-all;">{{ payment.transaction }}</span></td></tr>{% endif %}
+					{% endfor %}
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Invoice date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ invoice.created_at|default('')|format_date }}</td></tr>
 					{% for order in invoice.orders|default([]) %}
 					<tr><td colspan="2" style="padding:8px 0 0; border-top:1px solid #e4eaee;"></td></tr>

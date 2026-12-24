@@ -224,6 +224,35 @@
         </table>
     </div>
 
+    {# ClientFence (CF-759): how the invoice was paid, as on its page (Invoice/InvoicePayments.php). #}
+    {% if invoice.payments|default([]) %}
+        <section class="card bf-card bf-section" aria-labelledby="payments-title">
+            <h2 id="payments-title">{{ 'Payments'|trans }}</h2>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                    <tr>
+                        <th>{{ 'Date'|trans }}</th>
+                        <th>{{ 'Payment method'|trans }}</th>
+                        <th>{{ 'Transaction ID'|trans }}</th>
+                        <th class="text-end">{{ 'Amount'|trans }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for payment in invoice.payments %}
+                        <tr>
+                            <td class="text-nowrap">{{ payment.date|format_date }}</td>
+                            <td><bdi>{{ payment.method ? payment.method|trans : '-' }}</bdi></td>
+                            <td><bdi dir="ltr" class="text-break"{% if payment.transaction %} title="{{ payment.transaction }}"{% endif %}>{{ payment.transaction ?? '-' }}</bdi></td>
+                            <td class="text-end text-nowrap">{{ payment.amount|format_currency(invoice.currency ?? default_currency) }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
     {% if invoice.reverse_charge|default(false) %}
         <p class="cf-print-box">{{ 'VAT reverse charge: the buyer accounts for the VAT (Article 196, Directive 2006/112/EC).'|trans }}</p>
     {% endif %}

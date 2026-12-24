@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Invoice\Api;
 
 use ClientFence\Mod\Invoice\InvoiceOperation;
+use ClientFence\Mod\Invoice\InvoicePayments;
 use ClientFence\Site;
 use ClientFence\Validation\Api\RequiredParams;
 
@@ -45,7 +46,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         $service = $this->getService();
         $service->checkInvoiceAuth($model, InvoiceOperation::READ);
 
-        return $service->toApiArray($model, true, $this->getIdentity());
+        // ClientFence core patch (CF-759): how the invoice was paid, for its page; not in toApiArray(), which lists use too.
+        return $service->toApiArray($model, true, $this->getIdentity()) + ['payments' => InvoicePayments::rows($this->getDi(), $model)];
     }
 
     /**

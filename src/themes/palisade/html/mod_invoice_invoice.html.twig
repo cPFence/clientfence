@@ -169,6 +169,35 @@
                 </section>
             {% endif %}
 
+            {# ClientFence (CF-759): how the invoice was paid (Invoice/InvoicePayments.php). #}
+            {% if invoice.payments|default([]) %}
+                <section class="card bf-card bf-section" aria-labelledby="bf-h-payments">
+                    <h2 id="bf-h-payments">{{ 'Payments'|trans }}</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle table-stack mb-0">
+                            <thead>
+                                <tr>
+                                    <th>{{ 'Date'|trans }}</th>
+                                    <th>{{ 'Payment method'|trans }}</th>
+                                    <th>{{ 'Transaction ID'|trans }}</th>
+                                    <th class="text-end">{{ 'Amount'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in invoice.payments %}
+                                    <tr>
+                                        <td class="text-nowrap">{{ payment.date|format_date }}</td>
+                                        <td><bdi>{{ payment.method ? payment.method|trans : '-' }}</bdi></td>
+                                        <td><bdi dir="ltr" class="text-break"{% if payment.transaction %} title="{{ payment.transaction }}"{% endif %}>{{ payment.transaction ?? '-' }}</bdi></td>
+                                        <td class="text-end text-nowrap">{{ sm.money(payment.amount, currency) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            {% endif %}
+
             <section class="card bf-card bf-section" aria-labelledby="bf-h-parties">
                 <h2 id="bf-h-parties">{{ 'Details'|trans }}</h2>
                 <div class="bf-grid-2">

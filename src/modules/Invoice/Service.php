@@ -558,6 +558,8 @@ class Service implements InjectionAwareInterface
             $invoiceModel = $di['db']->load('Invoice', $params['id'] ?? 0);
             $invoice = $service->toApiArray($invoiceModel, true, null, true);
             if (($invoice['total'] ?? 0) > 0) {
+                // ClientFence core patch (CF-759): the receipt names how the invoice was paid.
+                $invoice['payments'] = InvoicePayments::rows($di, $invoiceModel);
                 $service->sendInvoiceEmail($invoiceModel, $invoice, 'mod_invoice_paid');
             }
         } catch (\Exception $exc) {
@@ -1474,8 +1476,11 @@ class Service implements InjectionAwareInterface
     public const CREDIT_SQL = "((SELECT COALESCE(-SUM(b.amount), 0) FROM client_balance b WHERE b.client_id = m.client_id AND b.type = 'invoice' AND b.rel_id = m.id AND b.amount < 0
             AND NOT EXISTS (SELECT 1 FROM mod_clientfence_import_map im WHERE im.entity = 'credit' AND im.target_id = b.id))
         - (SELECT COALESCE(SUM(b.amount), 0) FROM client_balance b WHERE b.client_id = m.client_id AND b.type NOT IN ('invoice', 'credit', 'affiliate', 'default')
-            AND EXISTS (SELECT 1 FROM `transaction` t WHERE t.invoice_id = m.id AND ((b.type = 'transaction' AND b.rel_id = t.id) OR (b.type NOT IN ('transaction', 'gift') AND b.rel_id = t.txn_id)
-                OR (b.type = 'gift' AND b.rel_id IS NULL AND t.txn_id <> '' AND SUBSTR(b.description, -LENGTH(t.txn_id)) = t.txn_id AND SUBSTR(b.description, -(LENGTH(t.txn_id) + 17), 17) = ' transaction No: ')))))";
+            AND EXISTS (SELECT 1 FROM `transaction` t WHERE t.invoice_id = m.id AND " . self::PAYMENT_CREDIT_SQL . ')))';
+
+    /** ClientFence core patch (CF-759): the balance row (alias b, of a type CREDIT_SQL reads) that transaction t put there, shared with the invoice's payments list (InvoicePayments.php). */
+    public const PAYMENT_CREDIT_SQL = "((b.type = 'transaction' AND b.rel_id = t.id) OR (b.type NOT IN ('transaction', 'gift') AND b.rel_id = t.txn_id)
+                OR (b.type = 'gift' AND b.rel_id IS NULL AND t.txn_id <> '' AND SUBSTR(b.description, -LENGTH(t.txn_id)) = t.txn_id AND SUBSTR(b.description, -(LENGTH(t.txn_id) + 17), 17) = ' transaction No: '))";
 
     /** ClientFence core patch (CF-476): the account credit, from before its payment, that paid the invoice. */
     private function creditUsed(\Model_Invoice $invoice): float
@@ -4192,6 +4197,8 @@ class Service implements InjectionAwareInterface
 
         // ClientFence core patch (forum #172): the tax rule's name in the PDF's language (staff download it in the client's).
         $invoice['taxname'] = $this->di['mod_service']('Invoice', 'Tax')->displayName($invoiceModel, $locale);
+        // ClientFence core patch (CF-759): the PDF lists how the invoice was paid; a custom layout can read invoice.payments too.
+        $invoice['payments'] = InvoicePayments::rows($this->di, $invoiceModel);
         $vars = [
             'currency_code' => $currencyCode,
             'logo_source' => $logoSource,
