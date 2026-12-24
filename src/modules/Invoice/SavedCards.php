@@ -10,7 +10,7 @@ declare(strict_types=1);
  * (default_payment_method); the one the client saved or chose last (auto_pay_at, the primary one) pays. The cron charges it
  * for unpaid invoices, whatever their payment method, except one the client pays by transfer (a manual method); when it is
  * refused, the client's other saved methods are tried at once (card_try_other_methods, on by default; CF-470): the
- * invoice's own gateway's first. Both the set number of days before the due date, then
+ * invoice's own gateway's first. Both the set number of days before the due date (bank debits can have their own number, CF-778), then
  * every set number of days up to the set number of retries (invoice_card_charge counts the tries). A failed try
  * emails the client (mod_invoice_card_failed). Invoices of orders that a gateway subscription pays are left to it.
  * Staff can charge the saved method from the invoice page. A client with Disable CC Processing on (client.auto_charge 0,
@@ -27,15 +27,20 @@ final class SavedCards
     /** invoice_card_charge.attempts of an invoice that is never charged automatically again (hold()). */
     private const HELD = 99;
 
-    /** {days_before, every, retries, try_others} from the Invoices settings page. */
+    /** {days_before, debit_days_before, every, retries, try_others} from the Invoices settings page. */
     public static function settings(\Pimple\Container $di): array
     {
         $config = $di['mod_service']('extension')->getConfig('mod_invoice');
         // Before the retry count, card_retries switched the two retries on or off.
         $retries = $config['card_retry_count'] ?? ((string) ($config['card_retries'] ?? '1') === '0' ? 0 : 2);
 
+        $days = max(0, min(30, (int) ($config['card_days_before'] ?? 0)));
+        $debitDays = (string) ($config['card_debit_days_before'] ?? '');
+
         return [
-            'days_before' => max(0, min(30, (int) ($config['card_days_before'] ?? 0))),
+            'days_before' => $days,
+            // ClientFence core patch (CF-778): a bank debit's own number; empty = as cards.
+            'debit_days_before' => $debitDays === '' ? $days : max(0, min(30, (int) $debitDays)),
             'every' => max(1, min(30, (int) ($config['card_retry_every'] ?? 7))),
             'retries' => max(0, min(5, (int) $retries)),
             'try_others' => (string) ($config['card_try_other_methods'] ?? '1') !== '0',
@@ -47,6 +52,10 @@ final class SavedCards
         $days = filter_var($data['card_days_before'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 30]]);
         if ($days === false) {
             throw new InformationException('Days before the due date must be a whole number from 0 to 30.');
+        }
+        $debitDays = $data['card_debit_days_before'] ?? '';
+        if ($debitDays !== '' && ($debitDays = filter_var($debitDays, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 30]])) === false) {
+            throw new InformationException('Days before the due date for bank debits must be empty or a whole number from 0 to 30.');
         }
         $every = filter_var($data['card_retry_every'] ?? 7, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 30]]);
         if ($every === false) {
@@ -62,7 +71,8 @@ final class SavedCards
             'card_retry_every' => (string) $every,
             'card_retry_count' => (string) $retries,
             'ext' => 'mod_invoice',
-        ], isset($data['card_try_other_methods']) ? ['card_try_other_methods' => (string) $data['card_try_other_methods'] === '0' ? '0' : '1'] : []));
+        ], isset($data['card_try_other_methods']) ? ['card_try_other_methods' => (string) $data['card_try_other_methods'] === '0' ? '0' : '1'] : [],
+            isset($data['card_debit_days_before']) ? ['card_debit_days_before' => (string) $debitDays] : []));
         $di['logger']->info('Invoice: saved payment methods are charged %s days before the due date, retried %s times every %s days', $days, $retries, $every);
     }
 
@@ -352,7 +362,7 @@ final class SavedCards
             return null;
         }
 
-        $chargeOn = max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di)));
+        $chargeOn = max(date('Y-m-d'), self::tryDate((string) $invoice->due_at, 0, self::settings($di), self::isBankDebit($adapter, (string) $method['card'])));
         $card = $method['card'];
         $expired = self::expiredBy($card, $chargeOn);
         // A bank renews a Stripe card at Stripe, not in our label: read it again; when Stripe fails, no warning.
@@ -422,7 +432,7 @@ final class SavedCards
         $settings = self::settings($di);
         foreach ($adapters as $adapter) {
             $rows = $di['dbal']->fetchAllAssociative(
-                'SELECT i.id, i.client_id, i.due_at, i.gateway_id, COALESCE(c.attempts, 0) AS attempts ' . self::chargeableInvoicesSql() . '
+                'SELECT i.id, i.client_id, i.due_at, i.gateway_id, g.default_card, COALESCE(c.attempts, 0) AS attempts ' . self::chargeableInvoicesSql() . '
                     AND COALESCE(c.attempts, 0) < ?
                     AND (c.last_attempt_at IS NULL OR c.last_attempt_at < ?)
                   ORDER BY i.id',
@@ -431,7 +441,7 @@ final class SavedCards
             );
             $today = date('Y-m-d');
             foreach ($rows as $row) {
-                if (self::tryDate((string) $row['due_at'], (int) $row['attempts'], $settings) > $today) {
+                if (self::tryDate((string) $row['due_at'], (int) $row['attempts'], $settings, self::isBankDebit($adapter, (string) $row['default_card'])) > $today) {
                     continue;
                 }
                 $invoice = $di['db']->load('Invoice', (int) $row['id']);
@@ -473,10 +483,19 @@ final class SavedCards
         }
     }
 
-    /** The day of a try (0 = the first) for an invoice due on $dueAt. */
-    public static function tryDate(string $dueAt, int $try, array $settings): string
+    /**
+     * ClientFence core patch (CF-778): whether a saved method is a bank debit: every GoCardless one; at Stripe and Mollie by
+     * the start of the label their adapters save ("BECS Direct Debit ...", "SEPA NL…1234"; cards and PayPal start otherwise).
+     */
+    private static function isBankDebit(object $adapter, string $label): bool
     {
-        return date('Y-m-d', strtotime(substr($dueAt, 0, 10) . ' ' . ($try * $settings['every'] - $settings['days_before']) . ' days'));
+        return $adapter instanceof \Payment_Adapter_GoCardless || preg_match('/^(BECS|SEPA|Bacs) /', $label) === 1;
+    }
+
+    /** The day of a try (0 = the first) for an invoice due on $dueAt; $debit: with a bank debit's own days before. */
+    public static function tryDate(string $dueAt, int $try, array $settings, bool $debit = false): string
+    {
+        return date('Y-m-d', strtotime(substr($dueAt, 0, 10) . ' ' . ($try * $settings['every'] - $settings[$debit ? 'debit_days_before' : 'days_before']) . ' days'));
     }
 
     /**
@@ -649,7 +668,8 @@ final class SavedCards
     public static function debitFailedTry(\Pimple\Container $di, \Model_Invoice $invoice, string $method, string $reason, string $reference): void
     {
         $tries = preg_match('/^attempt_(\d+)$/', $reference, $match) === 1 ? (int) $match[1] : 1 + self::settings($di)['retries'];
-        $di['dbal']->update('invoice_card_charge', ['attempts' => $tries, 'last_error' => mb_substr($reason, 0, 255)], ['invoice_id' => (int) $invoice->id]);
+        // ClientFence core patch (CF-778): the days between retries count from the refusal, as the email's retry date does.
+        $di['dbal']->update('invoice_card_charge', ['attempts' => $tries, 'last_attempt_at' => date('Y-m-d H:i:s'), 'last_error' => mb_substr($reason, 0, 255)], ['invoice_id' => (int) $invoice->id]);
         if ($match !== []) {
             self::emailFailure($di, $invoice, $method, $reason, $tries);
         }
@@ -658,10 +678,14 @@ final class SavedCards
     private static function emailFailure(\Pimple\Container $di, \Model_Invoice $invoice, string $card, string $reason, int $tries): void
     {
         $settings = self::settings($di);
-        $retryAt = $tries <= $settings['retries']
-            ? max(self::tryDate((string) $invoice->due_at, $tries, $settings), date('Y-m-d', strtotime('+' . $settings['every'] . ' days')))
-            : '';
         try {
+            $retryAt = '';
+            if ($tries <= $settings['retries']) {
+                // The retry charges the primary method again, which may not be the one that failed.
+                $next = $settings['debit_days_before'] === $settings['days_before'] ? null : self::methods($di, $invoice, Site::forRecord($di, 'invoice', (int) $invoice->id))[0] ?? null;
+                $debit = $next !== null && self::isBankDebit($next['adapter'], (string) $next['card']);
+                $retryAt = max(self::tryDate((string) $invoice->due_at, $tries, $settings, $debit), date('Y-m-d', strtotime('+' . $settings['every'] . ' days')));
+            }
             $service = $di['mod_service']('Invoice');
             $data = $service->toApiArray($invoice, true, null, true);
             $email = $service->withBillingRecipient([

@@ -14166,5 +14166,17 @@
     {
         "file": "themes/admin_default/assets/js/datepicker.ts",
         "done": "ClientFence core patch (CF-774): a list filtered by dates keeps them when another filter is applied."
+    },
+    {
+        "file": "modules/Invoice/SavedCards.php",
+        "done": "ClientFence core patch (CF-778): a bank debit's own number; empty = as cards."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "@optional string $card_debit_days_before - Days before the due date for saved bank debits"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig",
+        "done": "ClientFence core patch (CF-778): bank debits charged on their own day."
     }
 ]

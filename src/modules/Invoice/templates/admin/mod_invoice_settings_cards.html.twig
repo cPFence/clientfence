@@ -18,6 +18,16 @@
 				<input class="form-control" type="number" min="0" max="30" id="card_days_before" name="card_days_before" value="{{ cards.card_days_before|default(0) }}">
 			</div>
 		</div>
+		{# ClientFence core patch (CF-778): bank debits charged on their own day. #}
+		<div class="clientfence-setting clientfence-setting-row">
+			<div class="clientfence-setting-label">
+				<label class="form-label" for="card_debit_days_before">{{ 'Charge bank debits days before the due date'|trans }}</label>
+				<div class="clientfence-setting-hint">{{ 'Bank debits take days to arrive. Leave empty to use the number above.'|trans }}</div>
+			</div>
+			<div class="clientfence-setting-control">
+				<input class="form-control" type="number" min="0" max="30" id="card_debit_days_before" name="card_debit_days_before" value="{{ cards.card_debit_days_before|default('') }}">
+			</div>
+		</div>
 		{% set retry_count = cards.card_retry_count is defined ? cards.card_retry_count : (cards.card_retries|default('1') == '0' ? 0 : 2) %}
 		<div class="clientfence-setting clientfence-setting-row">
 			<div class="clientfence-setting-label">

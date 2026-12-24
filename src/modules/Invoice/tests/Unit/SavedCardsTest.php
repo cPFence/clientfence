@@ -140,10 +140,12 @@ test('the retry settings default to two retries a week apart, and the old on/off
 
     expect(SavedCards::settings($di))->toBe($settings);
 })->with([
-    'nothing set' => [null, ['days_before' => 0, 'every' => 7, 'retries' => 2, 'try_others' => true]],
-    'retries switched off before the count' => [['card_retries' => '0'], ['days_before' => 0, 'every' => 7, 'retries' => 0, 'try_others' => true]],
-    'the new fields' => [['card_days_before' => '2', 'card_retry_every' => '3', 'card_retry_count' => '4', 'card_retries' => '0', 'card_try_other_methods' => '0'], ['days_before' => 2, 'every' => 3, 'retries' => 4, 'try_others' => false]],
-    'out of range' => [['card_retry_every' => '0', 'card_retry_count' => '9'], ['days_before' => 0, 'every' => 1, 'retries' => 5, 'try_others' => true]],
+    'nothing set' => [null, ['days_before' => 0, 'debit_days_before' => 0, 'every' => 7, 'retries' => 2, 'try_others' => true]],
+    'retries switched off before the count' => [['card_retries' => '0'], ['days_before' => 0, 'debit_days_before' => 0, 'every' => 7, 'retries' => 0, 'try_others' => true]],
+    'the new fields' => [['card_days_before' => '2', 'card_retry_every' => '3', 'card_retry_count' => '4', 'card_retries' => '0', 'card_try_other_methods' => '0'], ['days_before' => 2, 'debit_days_before' => 2, 'every' => 3, 'retries' => 4, 'try_others' => false]],
+    'bank debits emptied: as cards' => [['card_days_before' => '2', 'card_debit_days_before' => ''], ['days_before' => 2, 'debit_days_before' => 2, 'every' => 7, 'retries' => 2, 'try_others' => true]],
+    'bank debits on the due date, cards before it' => [['card_days_before' => '2', 'card_debit_days_before' => '0'], ['days_before' => 2, 'debit_days_before' => 0, 'every' => 7, 'retries' => 2, 'try_others' => true]],
+    'out of range' => [['card_retry_every' => '0', 'card_retry_count' => '9'], ['days_before' => 0, 'debit_days_before' => 0, 'every' => 1, 'retries' => 5, 'try_others' => true]],
 ]);
 
 test('the retry settings refuse values out of range', function (array $data, string $error): void {
@@ -152,6 +154,8 @@ test('the retry settings refuse values out of range', function (array $data, str
 })->with([
     [['card_days_before' => 0, 'card_retry_every' => 0, 'card_retry_count' => 2], 'Days between retries'],
     [['card_days_before' => 0, 'card_retry_every' => 7, 'card_retry_count' => 6], 'Retries must be'],
+    [['card_days_before' => 0, 'card_debit_days_before' => '31'], 'for bank debits must be'],
+    [['card_days_before' => 0, 'card_debit_days_before' => 'five'], 'for bank debits must be'],
 ]);
 
 test('saving the retry settings keeps the stored "Try other saved methods" when the request has none', function (array $stored, array $data, ?string $saved): void {
@@ -173,6 +177,126 @@ test('saving the retry settings keeps the stored "Try other saved methods" when 
 })->with([
     'an API call with the retry fields only keeps it off' => [['card_try_other_methods' => '0'], [], '0'],
     'the admin form switches it on' => [['card_try_other_methods' => '0'], ['card_try_other_methods' => '1'], '1'],
+]);
+
+test('the days before for bank debits are saved, emptied, and kept when the request has none (CF-778)', function (array $data, string $saved): void {
+    $extension = Mockery::mock();
+    $extension->allows('getConfig')->andReturn(['card_debit_days_before' => '5']);
+    $config = [];
+    $extension->allows('setConfig')->andReturnUsing(function (array $values) use (&$config): bool {
+        $config = $values;
+
+        return true;
+    });
+    $di = Tests\Helpers\container();
+    $di['mod_service'] = $di->protect(fn () => $extension);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+
+    SavedCards::saveSettings($di, ['card_days_before' => 2] + $data);
+
+    expect($config['card_debit_days_before'])->toBe($saved)
+        ->and($config['card_days_before'])->toBe('2');
+})->with([
+    'a number' => [['card_debit_days_before' => '7'], '7'],
+    'zero' => [['card_debit_days_before' => '0'], '0'],
+    'emptied' => [['card_debit_days_before' => ''], ''],
+    'not sent' => [[], '5'],
+]);
+
+/** Client 7 has a Stripe card, client 8 the method $label on $kind; their invoices 1 and 2 are due in $due days. */
+function savedDebitWorld(string $kind, string $label, array $config, int $due, bool $refused = false): object
+{
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $di = $world->di;
+    $id = ['Stripe' => 1, 'GoCardless' => 3, 'Mollie' => 4][$kind];
+    if ($id !== 1) {
+        $db->insert('pay_gateway', ['id' => $id, 'gateway' => $kind, 'enabled' => 1]);
+    }
+    $db->delete('pay_gateway_customer', ['client_id' => 8]);
+    $db->insert('pay_gateway_customer', ['pay_gateway_id' => $id, 'client_id' => 8, 'test_mode' => 0, 'saved_cards' => 1, 'default_payment_method' => 'pm_8', 'default_card' => $label]);
+    foreach ([1 => 7, 2 => 8] as $invoice => $client) {
+        $db->insert('invoice', ['id' => $invoice, 'client_id' => $client, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00', strtotime("{$due} days"))]);
+    }
+    $adapters = [];
+    foreach ([1 => Payment_Adapter_Stripe::class, $id => 'Payment_Adapter_' . $kind] as $gateway => $class) {
+        $adapters[$gateway] = Mockery::mock($class);
+        $adapters[$gateway]->allows(['gatewayId' => $gateway, 'testMode' => false] + match ($class) {
+            Payment_Adapter_Stripe::class => ['cards' => []],
+            Payment_Adapter_Mollie::class => ['option' => true],
+            default => [],
+        });
+        $adapters[$gateway]->allows('savedCard')->andReturnUsing(fn (int $clientId): ?array => SavedCards::saved($di, $gateway, false, $clientId));
+        $adapters[$gateway]->allows('chargeSavedCard')->andReturnUsing(function (Model_Invoice $invoice) use ($world, $refused): string {
+            $world->charged[] = (int) $invoice->id;
+
+            return $refused ? throw new InformationException('Refused') : 'paid-' . $invoice->id;
+        });
+    }
+    $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturnUsing(fn (Model_PayGateway $gateway): object => $adapters[(int) $gateway->id]);
+    $di['mod_service']('extension')->allows('getConfig')->with('mod_invoice')->andReturn($config);
+
+    return $world;
+}
+
+test('a bank debit and a card due the same day are charged on their own days, and the invoice email says so (CF-778)', function (string $kind, string $label, string $debitDays, int $days): void {
+    $world = savedDebitWorld($kind, $label, ['card_days_before' => '2', 'card_debit_days_before' => $debitDays], 5);
+    $di = $world->di;
+    $day = fn (int $days): string => date('Y-m-d', strtotime("{$days} days"));
+
+    expect(SavedCards::nextCharge($di, $di['db']->load('Invoice', 1))['charge_on'])->toBe($day(3))
+        ->and(SavedCards::nextCharge($di, $di['db']->load('Invoice', 2)))->toBe(['method' => $label, 'charge_on' => $day(5 - $days), 'expired' => false]);
+
+    SavedCards::runDue($di);
+    expect($world->charged)->toBe($days === 5 ? [2] : []);
+
+    // Three days later: the card's day.
+    $world->db->executeStatement('UPDATE invoice SET due_at = ?', [$day(2)]);
+    SavedCards::runDue($di);
+    expect($world->charged)->toEqualCanonicalizing([1, 2]);
+})->with([
+    'GoCardless, whatever its label' => ['GoCardless', 'ACH Debit ••12', '5', 5],
+    'Stripe BECS' => ['Stripe', 'BECS Direct Debit •••• 3456 (000-000)', '5', 5],
+    'Stripe SEPA' => ['Stripe', 'SEPA Direct Debit •••• 3000 (DE)', '5', 5],
+    'Stripe Bacs' => ['Stripe', 'Bacs Direct Debit •••• 2345 (10-88-00)', '5', 5],
+    'Mollie bank account' => ['Mollie', 'SEPA NL…1234', '5', 5],
+    'Mollie card' => ['Mollie', 'Visa •••• 1234', '5', 2],
+    'empty: as cards' => ['GoCardless', 'Bacs Direct Debit ••12', '', 2],
+]);
+
+test('the retry date in the failed payment email is counted with the days of the method charged next (CF-778)', function (): void {
+    $world = savedDebitWorld('GoCardless', 'Bacs Direct Debit ••12', ['card_debit_days_before' => '5'], 5, true);
+    $day = fn (int $days): string => date('Y-m-d', strtotime("{$days} days"));
+
+    SavedCards::runDue($world->di);
+    expect($world->charged)->toBe([2])
+        ->and($world->emails[0])->toMatchArray(['to_client' => 8, 'retry_at' => $day(7)]);
+
+    // A debit failed after the primary card was refused: the card is charged again next, on the card's day.
+    SavedCards::debitFailedTry($world->di, $world->di['db']->load('Invoice', 1), 'Bacs Direct Debit ••12', 'Failed', 'attempt_1');
+    expect($world->emails[1])->toMatchArray(['to_client' => 7, 'retry_at' => $day(12)]);
+});
+
+test('a debit refused days after its charge is charged again on the emailed retry date, not before; a staff one never (CF-778)', function (string $reference, bool $retried): void {
+    $world = savedDebitWorld('GoCardless', 'Bacs Direct Debit ••12', ['card_debit_days_before' => '5'], 2);
+    $world->db->insert('invoice_card_charge', ['invoice_id' => 2, 'attempts' => 99, 'last_attempt_at' => date('Y-m-d H:i:s', strtotime('-3 days'))]);
+    SavedCards::debitFailedTry($world->di, $world->di['db']->load('Invoice', 2), 'Bacs Direct Debit ••12', 'Failed', $reference);
+    expect(array_column($world->emails, 'retry_at'))->toBe($retried ? [date('Y-m-d', strtotime('7 days'))] : []);
+    $refusedAt = (string) $world->db->fetchOne('SELECT last_attempt_at FROM invoice_card_charge WHERE invoice_id = 2');
+
+    // The cron $days days later: the invoice's dates moved back instead of the clock.
+    $cron = function (int $days) use ($world, $refusedAt): array {
+        $world->db->update('invoice', ['due_at' => date('Y-m-d 00:00:00', strtotime((2 - $days) . ' days'))], ['id' => 2]);
+        $world->db->update('invoice_card_charge', ['last_attempt_at' => date('Y-m-d H:i:s', strtotime("{$refusedAt} -{$days} days"))], ['invoice_id' => 2]);
+        SavedCards::runDue($world->di);
+
+        return $world->charged;
+    };
+    expect($cron(6))->toBe([])
+        ->and($cron(7))->toBe($retried ? [2] : []);
+})->with([
+    'a cron charge' => ['attempt_1', true],
+    'a staff charge' => ['staff_1', false],
 ]);
 
 test('the invoice email gives the saved method and first charge date only for invoices the cron can charge', function (): void {

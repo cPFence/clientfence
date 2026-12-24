@@ -1670,6 +1670,8 @@ class Admin extends \ClientFence\Api\AbstractApi
      * ClientFence: saves when saved cards and PayPal accounts are charged (SavedCards.php): `card_days_before` (0-30
      * days before the due date), `card_retry_every` (1-30 days between tries), `card_retry_count` (0-5 retries) and
      * `card_try_other_methods` ('0' or '1', default '1': a refused charge tries the client's other saved methods at once).
+     *
+     * @optional string $card_debit_days_before - Days before the due date for saved bank debits, 0-30; empty = as `card_days_before`. Left out, the stored value stays (CF-778).
      */
     public function card_settings_update($data): bool
     {
