@@ -16,7 +16,7 @@ type DateRangeInput = HTMLInputElement & {
 export default function initDatepickers() {
   document.querySelectorAll<HTMLInputElement>('.datepicker').forEach(element => {
     element.autocomplete = 'off';
-    new Litepicker({
+    const datepicker = new Litepicker({
       element: element,
       resetButton: true,
       autoRefresh: true,
@@ -72,6 +72,12 @@ export default function initDatepickers() {
       }
     });
 
+    // ClientFence core patch (CF-774): a list filtered by dates keeps them when another filter is applied.
+    const [start, end] = [datepicker.getStartDate(), datepicker.getEndDate()];
+    if (isRanger(element) && element.form?.method === 'get' && start && end) {
+      setDateToEl(element.dataset.nameFrom, start.format('YYYY-MM-DD'), element);
+      setDateToEl(element.dataset.nameTo, end.format('YYYY-MM-DD'), element);
+    }
   });
 }
 
