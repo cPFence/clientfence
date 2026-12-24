@@ -30,8 +30,9 @@ final class InvoicePayments
         // Money received before an import lowers the total as a line of its own (Clientfence/Whmcs/Money.php).
         $sums = $db->fetchAssociative(
             'SELECT (SELECT COALESCE(-SUM(ii.price * ii.quantity), 0) FROM invoice_item ii WHERE ii.invoice_id = m.id AND ii.unit = ?) AS received,
-                CASE WHEN EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?) THEN 0 ELSE ' . Service::CREDIT_SQL . ' END AS credit
-             FROM invoice m WHERE m.id = ?',
+                CASE WHEN EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?) THEN 0 ELSE ' . Service::CREDIT_SQL . " END AS credit,
+                (SELECT MAX(d.created_at) FROM client_balance d WHERE d.client_id = m.client_id AND d.type = 'invoice' AND d.rel_id = m.id AND d.amount < 0) AS debited_at
+             FROM invoice m WHERE m.id = ?",
             [\ClientFence\Mod\Clientfence\Whmcs\Money::RECEIVED_UNIT, \Model_InvoiceItem::TYPE_DEPOSIT, $id],
         );
         $left = round($di['mod_service']('Invoice')->getTotalWithTax($invoice) + (float) ($sums['received'] ?? 0), 2);
@@ -63,22 +64,28 @@ final class InvoicePayments
         // transaction processed last: on a paid invoice an unfinished one counts with what it credited. A processed one without
         // an amount counts with its credit only when that credit is its own row (a duplicate shares its payment's ID).
         $transactions = $db->fetchAllAssociative(
-            "SELECT t.created_at, t.txn_id, t.gateway_id, t.status, g.name,
-                COALESCE(CASE WHEN t.status = ? THEN t.amount END, (SELECT SUM(b.amount) FROM client_balance b WHERE b.client_id = ? AND b.type NOT IN ('invoice', 'credit', 'affiliate', 'default')
-                    AND (t.status <> ? OR b.type IN ('transaction', 'gift')) AND " . Service::PAYMENT_CREDIT_SQL . ')) AS amount
+            "SELECT t.id, t.created_at, t.txn_id, t.gateway_id, t.status, g.name, SUM(b.amount) AS credited, MAX(CASE WHEN b.amount > 0 THEN b.created_at END) AS credited_at,
+                COALESCE(CASE WHEN t.status = ? THEN t.amount END, SUM(CASE WHEN t.status <> ? OR b.type IN ('transaction', 'gift') THEN b.amount END)) AS amount
              FROM `transaction` t LEFT JOIN pay_gateway g ON g.id = t.gateway_id
-             WHERE t.invoice_id = ? AND t.status <> ? AND COALESCE(t.type, \'\') <> ? ORDER BY t.id',
-            [\Model_Transaction::STATUS_PROCESSED, (int) $invoice->client_id, \Model_Transaction::STATUS_PROCESSED, $id, \Model_Transaction::STATUS_REVERSED, \Payment_Transaction::TXTYPE_REFUND],
+                LEFT JOIN client_balance b ON b.client_id = ? AND b.type NOT IN ('invoice', 'credit', 'affiliate', 'default') AND " . Service::PAYMENT_CREDIT_SQL . "
+             WHERE t.invoice_id = ? AND t.status <> ? AND COALESCE(t.type, '') <> ?
+             GROUP BY t.id, t.created_at, t.txn_id, t.gateway_id, t.status, t.amount, g.name ORDER BY t.id",
+            [\Model_Transaction::STATUS_PROCESSED, \Model_Transaction::STATUS_PROCESSED, (int) $invoice->client_id, $id, \Model_Transaction::STATUS_REVERSED, \Payment_Transaction::TXTYPE_REFUND],
         );
-        $recorded = [];
+        $recorded = $late = [];
         foreach ($transactions as $row) {
             if ((float) $row['amount'] <= 0) {
                 continue;
             }
-            $number = trim((string) $row['txn_id']);
-            $payment = ['date' => (string) $row['created_at'], 'method' => (string) $row['name'] === '' ? null : (string) $row['name'], 'transaction' => $number === '' ? null : $number, 'amount' => (float) $row['amount']];
-            $key = $row['gateway_id'] . '|' . $number;
-            if ($row['status'] === \Model_Transaction::STATUS_PROCESSED) {
+            // An importer numbers a payment without one after the old system's record ("blesta-55"): not a number the client knows.
+            $number = (string) preg_replace('/^(blesta|clientexec|fossbilling|paymenter)-\d+$/', '', trim((string) $row['txn_id']));
+            // The day the money came: a bank debit is recorded days after it was started.
+            $payment = ['date' => (string) ($row['credited_at'] ?? $row['created_at']), 'method' => (string) $row['name'] === '' ? null : (string) $row['name'], 'transaction' => $number === '' ? null : $number, 'amount' => (float) $row['amount']];
+            $key = $row['gateway_id'] . '|' . ($number === '' ? '#' . $row['id'] : $number);
+            if ($invoice->status !== \Model_Invoice::STATUS_UNPAID && $row['credited_at'] !== null && $sums['debited_at'] !== null && $row['credited_at'] > $sums['debited_at']) {
+                // Came after the balance had paid the invoice: it stayed account credit, and CREDIT_SQL took it off what paid.
+                $late[$key] = (float) $row['credited'];
+            } elseif ($row['status'] === \Model_Transaction::STATUS_PROCESSED) {
                 $payments[] = $payment;
                 $recorded[$key] = true;
             } elseif ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
@@ -90,7 +97,7 @@ final class InvoicePayments
         usort($payments, $byDate);
         array_push($payments, ...array_values(array_diff_key($unfinished, $recorded)));
         if ($invoice->status !== \Model_Invoice::STATUS_UNPAID) {
-            $payments[] = ['date' => (string) $invoice->paid_at, 'method' => self::CREDIT, 'transaction' => null, 'amount' => $credit];
+            $payments[] = ['date' => (string) $invoice->paid_at, 'method' => self::CREDIT, 'transaction' => null, 'amount' => $credit + array_sum($late)];
         }
         $rows = [];
         foreach ($payments as $payment) {

@@ -165,7 +165,7 @@ final class InvoicePdf
         $html .= '</table>';
         // ClientFence (CF-759): how the invoice was paid (InvoicePayments.php), in the lines table's look.
         if (($invoice['payments'] ?? []) !== []) {
-            $html .= '<br><br><b style="color:' . $ink . ';">' . $text(__trans('Payments')) . '</b><br><table cellpadding="4"><tr>'
+            $html .= '<br><br><table cellpadding="4" nobr="true"><tr><td width="100%" colspan="4" align="' . $start . '"><b style="color:' . $ink . ';">' . $text(__trans('Payments')) . '</b></td></tr><tr>'
                 . '<td width="17%" align="' . $start . '" ' . $th . '>' . $text(__trans('Date')) . '</td>'
                 . '<td width="27%" align="' . $start . '" ' . $th . '>' . $text(__trans('Payment method')) . '</td>'
                 . '<td width="38%" align="' . $start . '" ' . $th . '>' . $text(__trans('Transaction ID')) . '</td>'

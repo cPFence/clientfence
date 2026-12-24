@@ -23,7 +23,7 @@ function paymentsDi(string $status, array $rows, float $total = 25.0): Pimple\Co
     foreach ([
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, gateway_id INTEGER, paid_at TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, task TEXT, unit TEXT, price REAL, quantity REAL)',
-        'CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT)',
+        'CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT, created_at TEXT)',
         'CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, txn_status TEXT, amount TEXT, currency TEXT, type TEXT, status TEXT, error TEXT, ipn TEXT, note TEXT, created_at TEXT)',
         'CREATE TABLE invoice_credit (id INTEGER PRIMARY KEY, invoice_id INTEGER, client_id INTEGER, amount REAL, created_at TEXT)',
         'CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)',
@@ -68,9 +68,9 @@ function paymentsTx(array $changes = []): array
     return ['`transaction`', $changes + ['id' => 1, 'invoice_id' => 30, 'gateway_id' => 1, 'txn_id' => 'pi_3Qx81', 'txn_status' => 'succeeded', 'amount' => '25.00', 'currency' => 'USD', 'type' => 'payment', 'status' => 'processed', 'note' => 'PRIVATE', 'error' => 'PRIVATE', 'ipn' => 'PRIVATE', 'created_at' => '2026-12-24 10:00:00']];
 }
 
-function paymentsBalance(string $type, string $rel, float $amount, int $client = 7, string $description = ''): array
+function paymentsBalance(string $type, string $rel, float $amount, string $at = '2026-12-24 10:00:05'): array
 {
-    return ['client_balance', ['client_id' => $client, 'type' => $type, 'rel_id' => $rel, 'amount' => $amount, 'description' => $description]];
+    return ['client_balance', ['client_id' => 7, 'type' => $type, 'rel_id' => $rel, 'amount' => $amount, 'created_at' => $at]];
 }
 
 /** The rows as "day method number amount". */
@@ -87,17 +87,24 @@ test('the payments an invoice received are listed once each, in time order', fun
     'credit applied, then a gateway payment' => ['paid', [paymentsTx(['amount' => '15.00']), paymentsBalance('transaction', '1', 15), ['invoice_credit', ['invoice_id' => 30, 'client_id' => 7, 'amount' => 10, 'created_at' => '2026-12-20 09:00:00']], paymentsBalance('invoice', '30', -25)], ['20 Account credit - 10.00', '24 Stripe pi_3Qx81 15.00']],
     'credit taken by itself with a gateway payment' => ['paid', [paymentsTx(['amount' => '15.00']), paymentsBalance('transaction', '1', 15), paymentsBalance('invoice', '30', -25)], ['24 Stripe pi_3Qx81 15.00', '24 Account credit - 10.00']],
     'account credit only' => ['paid', [paymentsBalance('invoice', '30', -25)], ['24 Account credit - 25.00']],
-    'two part payments' => ['paid', [paymentsTx(['id' => 2, 'gateway_id' => 2, 'txn_id' => 'TR-2', 'amount' => '15.00']), paymentsTx(['amount' => '10.00', 'created_at' => '2026-12-21 08:00:00']), paymentsBalance('transaction', '1', 10), paymentsBalance('transaction', '2', 15), paymentsBalance('invoice', '30', -25)], ['21 Stripe pi_3Qx81 10.00', '24 Bank transfer TR-2 15.00']],
+    'two part payments' => ['paid', [paymentsTx(['id' => 2, 'gateway_id' => 2, 'txn_id' => 'TR-2', 'amount' => '15.00']), paymentsTx(['amount' => '10.00', 'created_at' => '2026-12-21 08:00:00']), paymentsBalance('transaction', '1', 10, '2026-12-21 08:00:00'), paymentsBalance('transaction', '2', 15), paymentsBalance('invoice', '30', -25)], ['21 Stripe pi_3Qx81 10.00', '24 Bank transfer TR-2 15.00']],
     'a part paid, unpaid invoice' => ['unpaid', [paymentsTx(['amount' => '10.00']), paymentsBalance('transaction', '1', 10), ['invoice_credit', ['invoice_id' => 30, 'client_id' => 7, 'amount' => 5, 'created_at' => '2026-12-25 09:00:00']]], ['24 Stripe pi_3Qx81 10.00', '25 Account credit - 5.00']],
     'Mark as Paid with a number' => ['paid', [paymentsTx(['gateway_id' => 2, 'txn_id' => 'TR-9', 'txn_status' => null, 'type' => null])], ['24 Bank transfer TR-9 25.00']],
     'Mark as Paid without a number' => ['paid', [paymentsTx(['gateway_id' => 2, 'txn_id' => '', 'txn_status' => null, 'type' => null])], ['24 Bank transfer - 25.00']],
-    'a part payment, credit, and the rest marked paid' => ['paid', [paymentsTx(['amount' => '10.00', 'created_at' => '2026-12-20 08:00:00']), paymentsBalance('transaction', '1', 10), ['invoice_credit', ['invoice_id' => 30, 'client_id' => 7, 'amount' => 5, 'created_at' => '2026-12-21 09:00:00']], paymentsBalance('invoice', '30', -15), paymentsTx(['id' => 2, 'gateway_id' => 2, 'txn_id' => null, 'amount' => '10.00'])], ['20 Stripe pi_3Qx81 10.00', '21 Account credit - 5.00', '24 Bank transfer - 10.00']],
+    'a part payment, credit, and the rest marked paid' => ['paid', [paymentsTx(['amount' => '10.00', 'created_at' => '2026-12-20 08:00:00']), paymentsBalance('transaction', '1', 10, '2026-12-20 08:00:00'), ['invoice_credit', ['invoice_id' => 30, 'client_id' => 7, 'amount' => 5, 'created_at' => '2026-12-21 09:00:00']], paymentsBalance('invoice', '30', -15), paymentsTx(['id' => 2, 'gateway_id' => 2, 'txn_id' => null, 'amount' => '10.00'])], ['20 Stripe pi_3Qx81 10.00', '21 Account credit - 5.00', '24 Bank transfer - 10.00']],
     'a method that is gone' => ['paid', [paymentsTx(['gateway_id' => 9])], ['24 - pi_3Qx81 25.00']],
     'a refunded invoice' => ['refunded', [paymentsTx(), paymentsTx(['id' => 2, 'type' => 'refund', 'txn_id' => 're_1'])], ['24 Stripe pi_3Qx81 25.00']],
     'more than the invoice, then paid again' => ['paid', [paymentsTx(['amount' => '40.00']), paymentsBalance('transaction', '1', 40), paymentsBalance('invoice', '30', -25), paymentsTx(['id' => 2, 'txn_id' => 'pi_again', 'created_at' => '2026-12-26 10:00:00']), paymentsBalance('transaction', '2', 25)], ['24 Stripe pi_3Qx81 25.00']],
     'paid in another currency: the amount the invoice counts' => ['paid', [paymentsTx(['note' => 'PayPal: 1250.00 EGP.']), paymentsBalance('PayPal', 'pi_3Qx81', 25), paymentsBalance('invoice', '30', -25)], ['24 Stripe pi_3Qx81 25.00']],
     'an old bank transfer without an amount' => ['paid', [paymentsTx(['gateway_id' => 2, 'txn_id' => 'TR-1', 'amount' => null, 'txn_status' => null]), ['client_balance', ['client_id' => 7, 'type' => 'gift', 'amount' => 25, 'description' => 'Bank transfer transaction No: TR-1']], paymentsBalance('invoice', '30', -25)], ['24 Bank transfer TR-1 25.00']],
     'imported, part paid before' => ['unpaid', [paymentsTx(['amount' => '10.00', 'txn_status' => 'imported']), ['invoice_item', ['invoice_id' => 30, 'type' => 'custom', 'unit' => 'received', 'price' => -10, 'quantity' => 1]]], ['24 Stripe pi_3Qx81 10.00']],
+    'paid from credit, then the same amount again from an open tab' => ['paid', [paymentsBalance('invoice', '30', -25), paymentsTx(['created_at' => '2026-12-24 09:00:00']), paymentsBalance('Stripe', 'pi_3Qx81', 25, '2026-12-26 10:00:00')], ['24 Account credit - 25.00']],
+    'paid from credit, then a smaller payment' => ['paid', [paymentsBalance('invoice', '30', -25), paymentsTx(['amount' => '10.00']), paymentsBalance('transaction', '1', 10, '2026-12-26 10:00:00')], ['24 Account credit - 25.00']],
+    'a payment, credit for the rest, then a late payment' => ['paid', [paymentsTx(['amount' => '15.00']), paymentsBalance('transaction', '1', 15), paymentsBalance('invoice', '30', -25), paymentsTx(['id' => 2, 'txn_id' => 'pi_late', 'amount' => '10.00']), paymentsBalance('transaction', '2', 10, '2026-12-26 10:00:00')], ['24 Stripe pi_3Qx81 15.00', '24 Account credit - 10.00']],
+    // The paid date is staff's to change: what the balance did decides, not that date.
+    'a payment whose paid date staff moved back' => ['paid', [paymentsTx(['created_at' => '2026-12-27 10:00:00']), paymentsBalance('transaction', '1', 25, '2026-12-27 10:00:00'), paymentsBalance('invoice', '30', -25, '2026-12-27 10:00:00')], ['27 Stripe pi_3Qx81 25.00']],
+    'a bank debit started days before the money came' => ['paid', [paymentsTx(['created_at' => '2026-12-19 08:00:00']), paymentsBalance('Stripe', 'pi_3Qx81', 25), paymentsBalance('invoice', '30', -25)], ['24 Stripe pi_3Qx81 25.00']],
+    'imported, with a number the importer made up' => ['paid', [paymentsTx(['amount' => '10.00', 'txn_id' => 'blesta-55', 'txn_status' => 'imported']), paymentsTx(['id' => 2, 'amount' => '15.00', 'txn_id' => 'blesta-55-A', 'txn_status' => 'imported'])], ['24 Stripe - 10.00', '24 Stripe blesta-55-A 15.00']],
     'nothing recorded' => ['paid', [], []],
     'cancelled: its payment is free credit' => ['canceled', [paymentsTx(['amount' => '10.00']), paymentsBalance('transaction', '1', 10)], []],
     'a credit note' => ['refunded', [paymentsBalance('invoice', '30', -25)], [], -25.0],
@@ -123,6 +130,7 @@ test('the payment that is paying the invoice is on its paid email', function (ar
     'a gateway' => [[paymentsTx(['status' => 'received']), paymentsBalance('Stripe', 'pi_3Qx81', 25)], ['24 Stripe pi_3Qx81 25.00']],
     'a gateway payment processed again after an error' => [[paymentsTx(['status' => 'error']), paymentsBalance('Stripe', 'pi_3Qx81', 25)], ['24 Stripe pi_3Qx81 25.00']],
     'a bank transfer staff process, no amount entered' => [[paymentsTx(['gateway_id' => 2, 'txn_id' => 'TR-3', 'status' => 'received', 'amount' => null]), paymentsBalance('transaction', '1', 25)], ['24 Bank transfer TR-3 25.00']],
+    'a second payment without a number' => [[paymentsTx(['gateway_id' => 2, 'txn_id' => '', 'amount' => '10.00']), paymentsBalance('transaction', '1', 10, '2026-12-20 08:00:00'), paymentsTx(['id' => 2, 'gateway_id' => 2, 'txn_id' => '', 'status' => 'received', 'amount' => '15.00']), paymentsBalance('transaction', '2', 15)], ['20 Bank transfer - 10.00', '24 Bank transfer - 15.00']],
     'the return and the notice of one payment' => [[paymentsTx(['status' => 'received']), paymentsTx(['id' => 2, 'status' => 'processing']), paymentsBalance('Stripe', 'pi_3Qx81', 25)], ['24 Stripe pi_3Qx81 25.00']],
 ]);
 
