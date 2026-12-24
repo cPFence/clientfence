@@ -203,9 +203,9 @@ function expectPaymentIntentLock(Mockery\MockInterface $dbalMock, string $paymen
         ->andReturn(1);
 }
 
-function signStripeWebhookPayload(string $payload, string $secret = TEST_WEBHOOK_SECRET): string
+function signStripeWebhookPayload(string $payload, string $secret = TEST_WEBHOOK_SECRET, int $age = 0): string
 {
-    $timestamp = time();
+    $timestamp = time() - $age;
     $signature = hash_hmac('sha256', "{$timestamp}.{$payload}", $secret);
 
     return "t={$timestamp},v1={$signature}";
@@ -992,14 +992,15 @@ describe('handleInvoicePaymentSucceeded invoice linking', function (): void {
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldNotReceive('client_balance_add_funds');
 
-        invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [
+        // A refused claim is an error: false removed the row with its payment (CF-771).
+        expect(fn (): mixed => invokePrivateMethod($this->adapter, 'handleInvoicePaymentSucceeded', [
             $apiAdmin,
             $tx,
             $event,
             1,
-        ]);
+        ]))->toThrow(ClientFence\InformationException::class, 'Another request is being processed. Please try again.');
 
-        // Even though claimForProcessing returned false (causing early return),
+        // Even though claimForProcessing returned false (causing the error),
         // the invoice_id should have been persisted.
         expect($storeCalled)->toBeTrue()
             ->and($tx->invoice_id)->toBe(99);
@@ -1348,7 +1349,7 @@ describe('handlePaymentIntentSucceededWebhook', function (): void {
         $dbMock->shouldReceive('findOne')
             ->with(
                 'Transaction',
-                'txn_id = :txn_id AND gateway_id = :gateway_id AND id != :id AND status IN (:s1, :s2)',
+                'txn_id = :txn_id AND gateway_id = :gateway_id AND id != :id AND (status = :s2 OR (status = :s1 AND updated_at > :stale))',
                 Mockery::on(fn (array $params): bool => $params[':txn_id'] === 'pi_existing'
                     && $params[':gateway_id'] === 1
                     && $params[':id'] === 200)
@@ -2965,6 +2966,128 @@ test('a transaction retried after paying its invoice reuses its balance credit',
         ->and($tx->status)->toBe(Model_Transaction::STATUS_PROCESSED);
 })->with(['processPaymentIntentUnderLock', 'applyOneTimePayment'])
     ->with([Model_Transaction::STATUS_ERROR, Model_Transaction::STATUS_PROCESSING]);
+
+/**
+ * CF-771: a 50 USD payment of invoice 42 whose run stopped: row 600 is `processing`, credited or not. Returns the database
+ * and a closure that processes the notice of a row, signed $signedAgo seconds ago, as "Process Again" or a delivery does.
+ */
+function stoppedStripePayment(Payment_Adapter_Stripe $adapter, int $stoppedAgo, bool $credited): array
+{
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $db->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, txn_id TEXT, txn_status TEXT, gateway_id INTEGER, invoice_id INTEGER, status TEXT, amount TEXT, currency TEXT, type TEXT, error TEXT, error_code INTEGER, created_at TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, type TEXT, rel_id INTEGER, amount REAL)');
+    $at = date('Y-m-d H:i:s', time() - $stoppedAgo);
+    $db->insert('`transaction`', ['id' => 600, 'txn_id' => 'pi_stopped', 'gateway_id' => 1, 'status' => Model_Transaction::STATUS_PROCESSING, 'created_at' => $at, 'updated_at' => $at]);
+    if ($credited) {
+        $db->insert('client_balance', ['type' => 'transaction', 'rel_id' => 600, 'amount' => 50]);
+    }
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new DummyBean());
+    $invoice->id = 42;
+    $invoice->client_id = 7;
+    $invoice->approved = 1;
+    $invoice->status = Model_Invoice::STATUS_UNPAID;
+    $client = new Model_Client();
+    $client->loadBean(new DummyBean());
+    $load = function (array|false $row): ?Model_Transaction {
+        $tx = $row === false ? null : buildTransaction();
+        foreach ($row ?: [] as $key => $value) {
+            $tx->{$key} = $value;
+        }
+
+        return $tx;
+    };
+
+    $di = container();
+    $di['dbal'] = $db;
+    $di['db']->shouldReceive('findOne')->with('Invoice', Mockery::any(), Mockery::any())->andReturn($invoice);
+    $di['db']->shouldReceive('findOne')->with('Transaction', Mockery::any(), Mockery::any())->andReturnUsing(fn (string $type, string $where, array $bindings): ?Model_Transaction => $load(
+        $db->fetchAssociative('SELECT * FROM `transaction` WHERE ' . $where, array_combine(array_map(static fn (string $key): string => ltrim($key, ':'), array_keys($bindings)), $bindings))
+    ));
+    $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 42)->andReturn($invoice);
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 7)->andReturn($client);
+    $di['db']->shouldReceive('exec')->andReturnUsing(fn (string $sql, array $values): int => $db->executeStatement(str_replace('UPDATE transaction', 'UPDATE `transaction`', $sql), $values));
+    $di['db']->shouldReceive('store')->andReturnUsing(function (Model_Transaction $tx) use ($db): int {
+        $db->update('`transaction`', ['txn_id' => $tx->txn_id, 'txn_status' => $tx->txn_status, 'invoice_id' => $tx->invoice_id, 'status' => $tx->status, 'error' => $tx->error, 'error_code' => $tx->error_code, 'updated_at' => $tx->updated_at], ['id' => $tx->id]);
+
+        return (int) $tx->id;
+    });
+    $di['db']->shouldReceive('trash')->andReturnUsing(fn (Model_Transaction $tx) => $db->delete('`transaction`', ['id' => $tx->id]));
+    $transactions = new ClientFence\Mod\Invoice\ServiceTransaction();
+    $transactions->setDi($di);
+    $clients = Mockery::mock();
+    $clients->shouldReceive('addFunds')->andReturnUsing(fn ($client, $amount, $description, array $data) => $db->insert('client_balance', ['type' => $data['type'], 'rel_id' => $data['rel_id'], 'amount' => $amount]));
+    $invoices = Mockery::mock();
+    $invoices->allows(['getBalanceDue' => 50.0, 'validatePaymentAmount' => null, 'isInvoiceTypeDeposit' => false]);
+    $invoices->shouldReceive('payInvoiceWithCredits')->andReturnUsing(function (Model_Invoice $invoice): void {
+        $invoice->status = Model_Invoice::STATUS_PAID;
+    });
+    $di['mod_service'] = $di->protect(fn (string $module, ?string $service = null): object => match (true) {
+        $service === 'Transaction' => $transactions,
+        $module === 'client' => $clients,
+        default => $invoices,
+    });
+    $adapter->setDi($di);
+
+    $process = function (int $id, int $signedAgo) use ($adapter, $db, $load): void {
+        $rawBody = json_encode(['id' => 'evt_paid', 'type' => 'payment_intent.succeeded', 'data' => ['object' => [
+            'id' => 'pi_stopped', 'object' => 'payment_intent', 'status' => 'succeeded', 'amount' => 5000, 'currency' => 'usd',
+            'metadata' => ['invoice_id' => '42', 'client_id' => '7', 'gateway_id' => '1'],
+        ]]]);
+        invokePrivateMethod($adapter, 'processWebhookEvent', [Mockery::mock(), $load($db->fetchAssociative('SELECT * FROM `transaction` WHERE id = ?', [$id])), [
+            'http_raw_post_data' => $rawBody,
+            'server' => ['HTTP_STRIPE_SIGNATURE' => signStripeWebhookPayload($rawBody, age: $signedAgo)],
+        ], 1]);
+    };
+
+    return [$db, $process, $invoice];
+}
+
+test('a stopped Stripe payment is finished from its stored notice days later, with one credit (CF-771)', function (bool $credited): void {
+    [$db, $process, $invoice] = stoppedStripePayment($this->adapter, 3 * 86400, $credited);
+    $db->update('`transaction`', ['error' => 'Failed before', 'error_code' => 9999], ['id' => 600]);
+
+    $process(600, 3 * 86400);
+
+    expect($db->fetchAssociative('SELECT status, error, error_code FROM `transaction` WHERE id = 600'))->toBe(['status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'error_code' => null])
+        ->and((int) $db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(1)
+        ->and($invoice->status)->toBe(Model_Invoice::STATUS_PAID);
+})->with(['stopped before the credit' => false, 'stopped after the credit' => true]);
+
+test('a stopped Stripe payment whose claim is still recent is refused, not closed without the credit (CF-771)', function (): void {
+    [$db, $process, $invoice] = stoppedStripePayment($this->adapter, 60, false);
+
+    expect(fn () => $process(600, 60))->toThrow(ClientFence\InformationException::class, 'Another request is being processed. Please try again.')
+        ->and($db->fetchOne('SELECT status FROM `transaction` WHERE id = 600'))->toBe(Model_Transaction::STATUS_PROCESSING)
+        ->and($invoice->status)->toBe(Model_Invoice::STATUS_UNPAID);
+});
+
+test('a new delivery records the payment of a stopped run; a recent claim still drops it as a duplicate (CF-771)', function (int $stoppedAgo, bool $credited, bool $recorded): void {
+    [$db, $process, $invoice] = stoppedStripePayment($this->adapter, $stoppedAgo, $credited);
+    $now = date('Y-m-d H:i:s');
+    $db->insert('`transaction`', ['id' => 601, 'gateway_id' => 1, 'status' => Model_Transaction::STATUS_RECEIVED, 'created_at' => $now, 'updated_at' => $now]);
+
+    $process(601, 0);
+
+    expect($db->fetchOne('SELECT status FROM `transaction` WHERE id = 601'))->toBe($recorded ? Model_Transaction::STATUS_PROCESSED : false)
+        ->and((int) $db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe($recorded ? 1 : 0)
+        ->and($invoice->status)->toBe($recorded ? Model_Invoice::STATUS_PAID : Model_Invoice::STATUS_UNPAID);
+})->with([
+    'stopped before the credit' => [600, false, true],
+    'stopped after the credit' => [600, true, true],
+    'still running' => [60, false, false],
+]);
+
+test('an old notice sent again as a new delivery is refused (CF-771)', function (): void {
+    [$db, $process] = stoppedStripePayment($this->adapter, 600, false);
+    $now = date('Y-m-d H:i:s');
+    $db->insert('`transaction`', ['id' => 601, 'gateway_id' => 1, 'status' => Model_Transaction::STATUS_RECEIVED, 'created_at' => $now, 'updated_at' => $now]);
+
+    expect(fn () => $process(601, 600))->toThrow(ClientFence\Exception::class, 'Invalid Stripe webhook signature')
+        ->and((int) $db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0);
+});
 
 test('a payment credited by a transaction that failed later is not credited again by a retry of its notice', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

@@ -550,6 +550,10 @@ final class SavedCards
                 // The saved method's gateway takes the payment, with its fee (GatewayFees.php).
                 GatewayFees::apply($di, $invoice, $adapter->gatewayId());
                 $card ??= (string) ($adapter->savedCard((int) $invoice->client_id)['card'] ?? '');
+                // Held while it is charged: a process that stops before the answer leaves it held, never charged again automatically (CF-770).
+                $before = $db->fetchAssociative('SELECT attempts, last_attempt_at FROM invoice_card_charge WHERE invoice_id = ?', [(int) $invoice->id]);
+                $held = ['invoice_id' => (int) $invoice->id, 'last_error' => 'The charge was started and has no result yet.'];
+                self::hold($di, (int) $invoice->id, $held['last_error']);
 
                 try {
                     $reference = $byStaff ? 'staff_' . time() : 'attempt_' . ($attempt + 1);
@@ -559,8 +563,10 @@ final class SavedCards
                     break;
                 } catch (\Throwable $e) {
                     $error = $e instanceof InformationException ? $e->getMessage() : __trans('The payment service did not answer. Please try again later.');
-                    $db->executeStatement('UPDATE invoice_card_charge SET last_error = ? WHERE invoice_id = ?', [mb_substr($error, 0, 255), (int) $invoice->id]);
-                    if (!$e instanceof InformationException) {
+                    if ($e instanceof InformationException) {
+                        // Nothing was taken: as it was before this charge, unless a payment made meanwhile holds it (hold()).
+                        $before === false ? $db->delete('invoice_card_charge', $held) : $db->update('invoice_card_charge', ['last_error' => mb_substr($error, 0, 255)] + $before, $held);
+                    } else {
                         // Maybe taken without an answer (a timeout): a new try could charge twice (owner decision 2026-11-07).
                         self::hold($di, (int) $invoice->id, 'No answer: ' . $e->getMessage());
                     }

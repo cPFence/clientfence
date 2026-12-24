@@ -14142,5 +14142,25 @@
     {
         "file": "modules/Client/templates/admin/mod_client_index.html.twig",
         "done": "<bdi>{{ client.company|default('-')|truncate(30) }}</bdi>"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "as old as when its notice arrived, so a stopped or failed run can be"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "false removed the row of a run that stopped, with its payment."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "a stopped run's old claim does not block a new delivery, as for subscription invoices"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "its claim was refused, so nothing was credited: the row must not become processed."
+    },
+    {
+        "file": "modules/Invoice/SavedCards.php",
+        "done": "The charge was started and has no result yet."
     }
 ]

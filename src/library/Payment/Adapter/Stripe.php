@@ -765,8 +765,14 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             throw new ClientFence\Exception('Missing Stripe-Signature header');
         }
 
+        // ClientFence core patch (CF-771): a payment's signature is as old as when its notice arrived, so a stopped or failed run can be
+        // finished later. Only for the events that credit once however often they run (credited()).
+        $age = in_array(json_decode((string) $rawBody, true)['type'] ?? '', ['payment_intent.succeeded', 'invoice.payment_succeeded', 'invoice.paid', 'invoice_payment.paid'], true)
+            ? max(0, time() - (strtotime((string) $tx->created_at) ?: time()))
+            : 0;
+
         try {
-            $event = Stripe\Webhook::constructEvent($rawBody, $sigHeader, $webhookSecret);
+            $event = Stripe\Webhook::constructEvent($rawBody, $sigHeader, $webhookSecret, Stripe\Webhook::DEFAULT_TOLERANCE + $age);
         } catch (UnexpectedValueException) {
             throw new ClientFence\Exception('Invalid Stripe webhook payload');
         } catch (Stripe\Exception\SignatureVerificationException) {
@@ -1052,6 +1058,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 // ClientFence core patch (CF-291): processed before the lock is released, so a second event for this Stripe
                 // invoice finds the payment done (it was written after, by processWebhookEvent()).
                 $tx->status = Model_Transaction::STATUS_PROCESSED;
+                $tx->error = $tx->error_code = null;
                 $tx->updated_at = date('Y-m-d H:i:s');
                 $this->di['db']->store($tx);
 
@@ -1129,7 +1136,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
         $transactionService = $this->di['mod_service']('Invoice', 'Transaction');
         if (!$transactionService->claimForProcessing($tx->id)) {
-            return false;
+            // ClientFence core patch (CF-771): false removed the row of a run that stopped, with its payment.
+            throw new ClientFence\InformationException('Another request is being processed. Please try again.');
         }
 
         // ClientFence core patch (CF-291): the bean keeps the claim and its time; stored with its old status, it undid it.
@@ -1256,15 +1264,17 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         // the redirect flow. The redirect transaction stores txn_id = PaymentIntent ID.
         // We check both PROCESSING and PROCESSED to catch the race where the
         // redirect flow is mid-processing when the webhook arrives.
+        // ClientFence core patch (CF-771): a stopped run's old claim does not block a new delivery, as for subscription invoices (CF-291).
         $existing = $this->di['db']->findOne(
             'Transaction',
-            'txn_id = :txn_id AND gateway_id = :gateway_id AND id != :id AND status IN (:s1, :s2)',
+            'txn_id = :txn_id AND gateway_id = :gateway_id AND id != :id AND (status = :s2 OR (status = :s1 AND updated_at > :stale))',
             [
                 ':txn_id' => $paymentIntent->id,
                 ':gateway_id' => $gateway_id,
                 ':id' => $tx->id,
                 ':s1' => Model_Transaction::STATUS_PROCESSING,
                 ':s2' => Model_Transaction::STATUS_PROCESSED,
+                ':stale' => date('Y-m-d H:i:s', time() - ClientFence\Mod\Invoice\ServiceTransaction::PROCESSING_RECOVERY_TIMEOUT),
             ]
         );
         if ($existing instanceof Model_Transaction) {
@@ -1304,6 +1314,10 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
         // Delegate to the shared payment processing logic
         $this->applyOneTimePayment($tx, $invoice, $paymentIntent);
+        // ClientFence core patch (CF-771): its claim was refused, so nothing was credited: the row must not become processed.
+        if ($tx->status !== Model_Transaction::STATUS_PROCESSED) {
+            throw new ClientFence\InformationException('Another request is being processed. Please try again.');
+        }
 
         return true;
     }
@@ -1607,6 +1621,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         }
 
         $tx->status = Model_Transaction::STATUS_PROCESSED;
+        $tx->error = $tx->error_code = null;
         $tx->updated_at = date('Y-m-d H:i:s');
         $this->di['db']->store($tx);
     }

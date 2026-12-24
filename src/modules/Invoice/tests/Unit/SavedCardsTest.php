@@ -869,6 +869,69 @@ test('a payment taken but not completed, or maybe taken without an answer, is ne
     'no answer, cron try' => [false, fn (): string => throw new RuntimeException('Operation timed out')],
 ]);
 
+test('a charge whose process stops before the answer leaves the invoice held: no second charge by the cron (CF-770)', function (bool $byStaff, bool $byClient, bool $refusedFirst): void {
+    $world = savedCardsWorld();
+    $db = $world->db;
+    $db->insert('invoice', ['id' => 12, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);
+    $kept = null;
+    $stripe = SavedCards::stripe($world->di);
+    $charge = function (Model_Invoice $invoice, string $attempt, ?string $method = null) use ($world, $db, $refusedFirst, &$kept): string {
+        $world->charged[] = $attempt;
+        if ($refusedFirst && $method === null) {
+            throw new InformationException('Refused');
+        }
+        // What the database holds while the provider is called: all that is left when the process stops here.
+        $kept = $db->fetchAssociative('SELECT * FROM invoice_card_charge WHERE invoice_id = 12');
+
+        return 'pi_12';
+    };
+    $stripe->allows('chargeSavedCard')->andReturnUsing($charge);
+    $stripe->allows('cards')->andReturn([['id' => 'pm_other', 'card' => 'Mastercard 4444', 'default' => false]]);
+    SavedCards::charge($world->di, $world->di['db']->load('Invoice', 12), $stripe, $byStaff, $byClient);
+
+    expect($kept)->toMatchArray(['attempts' => 99]);
+    $db->delete('invoice_card_charge', ['invoice_id' => 12]);
+    $db->insert('invoice_card_charge', ['last_attempt_at' => date('Y-m-d H:i:s', strtotime('-8 days'))] + $kept);
+    $db->update('invoice', ['status' => 'unpaid', 'due_at' => date('Y-m-d', strtotime('-8 days'))], ['id' => 12]);
+    $world->charged = [];
+    SavedCards::runDue($world->di);
+
+    expect($world->charged)->toBe([])
+        ->and(SavedCards::charge($world->di, $world->di['db']->load('Invoice', 12), $stripe, true, true)['error'])->toBe('A payment for this invoice is still clearing.');
+})->with([
+    'cron' => [false, false, false],
+    'staff' => [true, false, false],
+    'client, Pay now' => [true, true, false],
+    'cron, the second method after a refusal' => [false, false, true],
+]);
+
+test('a refused charge leaves the tries, their dates and the email as they were (CF-770)', function (bool $byStaff, ?array $before, ?array $after, int $emails): void {
+    $world = savedCardsWorld();
+    // Invoice 7's card is always declined.
+    $world->db->insert('invoice', ['id' => 7, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);
+    if ($before !== null) {
+        $world->db->insert('invoice_card_charge', ['invoice_id' => 7] + $before);
+    }
+    $stripe = SavedCards::stripe($world->di);
+    $stripe->allows('cards')->andReturn([]);
+
+    SavedCards::charge($world->di, $world->di['db']->load('Invoice', 7), $stripe, $byStaff);
+
+    $row = $world->db->fetchAssociative('SELECT attempts, last_attempt_at, last_error FROM invoice_card_charge WHERE invoice_id = 7');
+    if ($after === null) {
+        expect($row)->toBeFalse();
+    } else {
+        expect($row)->toMatchArray($after + ['last_error' => 'The card was declined. Stripe’s reply: “insufficient funds”']);
+    }
+    expect($world->emails)->toHaveCount($emails);
+})->with([
+    'cron, first try' => [false, null, ['attempts' => 1], 1],
+    'cron, second try' => [false, ['attempts' => 1, 'last_attempt_at' => '2026-01-01 00:00:00'], ['attempts' => 2], 1],
+    'staff, never tried' => [true, null, null, 0],
+    'staff, tried before' => [true, ['attempts' => 1, 'last_attempt_at' => '2026-01-01 00:00:00'], ['attempts' => 1, 'last_attempt_at' => '2026-01-01 00:00:00'], 0],
+    'staff, on an invoice held before' => [true, ['attempts' => 99, 'last_attempt_at' => '2026-01-01 00:00:00'], ['attempts' => 99, 'last_attempt_at' => '2026-01-01 00:00:00'], 0],
+]);
+
 test('a bank debit still clearing is neither charged again nor tried by the cron; a debit that starts says so', function (): void {
     $world = savedCardsWorld();
     $world->db->insert('invoice', ['id' => 1, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'due_at' => date('Y-m-d 00:00:00'), 'gateway_id' => null]);
