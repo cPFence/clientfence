@@ -228,6 +228,7 @@ test('signup renders country options with one default-country lookup', function 
     $twig->addFilter(new TwigFilter('api_url', static fn (string $action, ?array $query = null, ?string $role = null): string => '/'));
     $twig->addFunction(new TwigFunction('antispam_honeypot', static fn (): array => ['enabled' => false]));
     $twig->addFunction(new TwigFunction('fb_api_form', static fn (array $config = []): string => ''));
+    $twig->addFunction(new TwigFunction('render_widgets', static fn (): string => ''));
 
     $html = $twig->render('@Page_client/mod_page_signup.html.twig', [
         'CSRFToken' => 'test-token',

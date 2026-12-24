@@ -46,6 +46,7 @@ function renderPalisadeNews(string $template, PalisadeNewsStub $guest, array $se
         $twig->addFilter(new TwigFilter($filter, static fn (?string $value): string => (string) $value));
     }
     $twig->addFilter(new TwigFilter('format_currency', static fn (mixed $amount, ?string $currency = null): string => (string) $amount));
+    $twig->addFilter(new TwigFilter('daysleft', static fn (?string $date): int => 0));
     $twig->addFilter(new TwigFilter('truncate', static fn (?string $text, int $length): string => mb_substr((string) $text, 0, $length)));
     $twig->addFilter(new TwigFilter('api_url', static fn (string $path): string => '/api/client/' . $path));
     $twig->addFunction(new TwigFunction('render_widgets', static fn (): string => ''));
