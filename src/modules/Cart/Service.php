@@ -1045,7 +1045,7 @@ class Service implements InjectionAwareInterface
             }),
             // ClientFence core patch: and every order of a client without an active order, when Order Review is on (Order/Holds.php, forum #188).
             \ClientFence\Mod\Order\Holds::newClient($this->di, $this->clientId($client)),
-            \ClientFence\Mod\Client\IdDocuments::hold($this->di, $this->clientId($client)),
+            \ClientFence\Mod\Client\IdDocuments::hold($this->di, $this->clientId($client), (int) $this->cartId($cart)),
         );
 
         // ClientFence core patch: the client's credit lock is held until the orders are committed and the

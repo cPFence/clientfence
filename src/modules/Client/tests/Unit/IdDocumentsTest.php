@@ -23,7 +23,7 @@ function idDocumentPng(): string
     return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
 }
 
-/** Client 9 signed up on 2026-11-10, client 8 long before; client 9 is in group 3. */
+/** Client 9 signed up on 2026-11-10, client 8 long before; client 9 is in group 3 and has order 5, not set up yet. */
 function idDocumentsDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -32,6 +32,8 @@ function idDocumentsDb(): Connection
     $db->executeStatement('CREATE TABLE client_order_hold (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER, client_id INTEGER, invoice_id INTEGER, reason TEXT, note TEXT, status TEXT, admin_id INTEGER, created_at TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE client_id_document (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER NOT NULL, name TEXT NOT NULL, stored_name TEXT, mime TEXT NOT NULL, size INTEGER NOT NULL, status TEXT NOT NULL, reason TEXT, admin_id INTEGER, created_at TEXT NOT NULL, decided_at TEXT)');
     $db->executeStatement('CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT)');
+    $db->insert('client_order', ['id' => 5, 'client_id' => 9, 'status' => 'pending_setup']);
     $db->insert('client', ['id' => 9, 'first_name' => 'Ann', 'last_name' => 'Buyer', 'created_at' => '2026-11-10 09:00:00']);
     $db->insert('client', ['id' => 8, 'first_name' => 'Old', 'last_name' => 'Client', 'created_at' => '2020-01-01 00:00:00']);
     $db->insert('client_group_members', ['client_id' => 9, 'client_group_id' => 3]);
@@ -47,8 +49,35 @@ function idDocumentsDi(Connection $db, array $config): Pimple\Container
     $di['filesystem'] = new Filesystem();
     $di['crypt'] = new ClientFence\Crypt();
     $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['events_manager'] = idDocumentsEvents();
 
     return $di;
+}
+
+/** The real event manager with this listener of the checkout's event, as an active module has one (none: no module). */
+function idDocumentsEvents(?callable $listener = null): ClientFence\EventManager
+{
+    return new class($listener) extends ClientFence\EventManager {
+        public array $asked = [];
+
+        public function __construct(private readonly mixed $listener)
+        {
+        }
+
+        #[Override]
+        public function fire($data)
+        {
+            $this->asked[] = $data;
+            $event = new ClientFence\Event(null, $data['event'], $data['params']);
+            $dispatcher = new ClientFence\EventDispatcher();
+            if ($this->listener !== null) {
+                $dispatcher->connect($data['event'], $this->listener);
+            }
+            $dispatcher->notify($event, empty($data['isolated']) ? null : static fn () => null);
+
+            return $event->getReturnValue();
+        }
+    };
 }
 
 /** Runs $test with the ID document folder in a temporary place; removes it after. */
@@ -90,23 +119,57 @@ test('the three rules: clients who signed up after the rule, clients in the grou
     expect(IdDocuments::status($held, 9))->toMatchArray(['needed' => true, 'held' => [5]]);
 });
 
-test('off: nothing is asked and no table is read', function (): void {
-    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $di = idDocumentsDi($db, []);
-
-    expect(IdDocuments::hold($di, 9))->toBeNull()
-        ->and(IdDocuments::status($di, 9)['on'])->toBeFalse();
+test('off: nothing is asked, and the checkout reads no table', function (): void {
+    expect(IdDocuments::hold(idDocumentsDi(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), []), 9, 5))->toBeNull()
+        ->and(IdDocuments::status(idDocumentsDi(idDocumentsDb(), []), 9))->toMatchArray(['on' => false, 'needed' => false, 'required' => false, 'held' => []]);
 });
+
+test('a module can ask for the ID of a checkout while the rule is off; one that fails holds nothing', function (): void {
+    $db = idDocumentsDb();
+    $di = idDocumentsDi($db, []);
+    unset($di['events_manager']);
+    $di['events_manager'] = $events = idDocumentsEvents(static fn (ClientFence\Event $event) => $event->setReturnValue($event->getParameters()['cart_id'] === 5));
+
+    expect(IdDocuments::hold($di, 9, 5))->toBe(['reason' => Holds::REASON_ID_DOCUMENT, 'note' => ''])
+        ->and(IdDocuments::hold($di, 9, 6))->toBeNull()
+        ->and($events->asked[0])->toBe(['event' => 'onClientCheckoutIdDocument', 'params' => ['client_id' => 9, 'cart_id' => 5], 'isolated' => true]);
+
+    $db->insert('client_id_document', ['client_id' => 9, 'name' => 'id.png', 'mime' => 'image/png', 'size' => 1, 'status' => 'approved', 'created_at' => '2026-11-11 10:00:00']);
+    expect(IdDocuments::hold($di, 9, 5))->toBeNull();
+
+    $failing = idDocumentsDi(idDocumentsDb(), []);
+    unset($failing['events_manager']);
+    $failing['events_manager'] = idDocumentsEvents(static fn () => throw new RuntimeException('broken'));
+    expect(IdDocuments::hold($failing, 9, 5))->toBeNull();
+});
+
+test('a client whose order is held for the ID uploads it and is decided while the rule is off', function (string $reason, string $note): void {
+    withIdDocumentDir(function () use ($reason, $note): void {
+        $db = idDocumentsDb();
+        $di = idDocumentsDi($db, []);
+        expect(fn () => IdDocuments::send($di, 9, [idDocumentUpload(idDocumentPng(), 'front.png')]))->toThrow(InformationException::class, 'No ID document is needed');
+
+        Holds::add($db, [5], 9, null, $reason, $note);
+        expect(IdDocuments::status($di, 9))->toMatchArray(['on' => true, 'needed' => true, 'required' => true, 'held' => [5]])
+            // The next checkout is not held for it.
+            ->and(IdDocuments::hold($di, 9, 5))->toBeNull();
+
+        IdDocuments::send($di, 9, [idDocumentUpload(idDocumentPng(), 'front.png')]);
+        expect(IdDocuments::status($di, 9))->toMatchArray(['on' => true, 'needed' => false, 'required' => true]);
+        IdDocuments::refuse($di, 9, 1, 'Blurred.');
+        expect(IdDocuments::status($di, 9)['needed'])->toBeTrue();
+    });
+})->with([[Holds::REASON_ID_DOCUMENT, ''], [Holds::REASON_NETWORK, 'HETZNER-AS (AS24940) [id_document]']]);
 
 test('a checkout of an asked client waits for the ID document until one is approved; the held-orders rule adds no hold', function (): void {
     $db = idDocumentsDb();
     $di = idDocumentsDi($db, ['id_documents' => 'new', 'id_documents_since' => '2026-11-01 00:00:00']);
 
-    expect(IdDocuments::hold($di, 9))->toBe(['reason' => Holds::REASON_ID_DOCUMENT, 'note' => ''])
-        ->and(IdDocuments::hold($di, 8))->toBeNull()
-        ->and(IdDocuments::hold(idDocumentsDi($db, ['id_documents' => 'held']), 9))->toBeNull();
+    expect(IdDocuments::hold($di, 9, 5))->toBe(['reason' => Holds::REASON_ID_DOCUMENT, 'note' => ''])
+        ->and(IdDocuments::hold($di, 8, 5))->toBeNull()
+        ->and(IdDocuments::hold(idDocumentsDi($db, ['id_documents' => 'held']), 9, 5))->toBeNull();
     $db->insert('client_id_document', ['client_id' => 9, 'name' => 'id.png', 'mime' => 'image/png', 'size' => 1, 'status' => 'approved', 'created_at' => '2026-11-11 10:00:00']);
-    expect(IdDocuments::hold($di, 9))->toBeNull();
+    expect(IdDocuments::hold($di, 9, 5))->toBeNull();
 });
 
 test('a sent file is stored encrypted in the private folder and staff get the same bytes back', function (): void {
@@ -220,4 +283,81 @@ test('refusing needs a reason the client reads; nothing waiting is an error', fu
         ->and($calls)->toBe([['mod_client_id_document_refused', 9, 'The photo is blurred.']])
         ->and(IdDocuments::status($di, 9)['needed'])->toBeTrue()
         ->and(fn () => IdDocuments::refuse($di, 9, 1, 'Again'))->toThrow(InformationException::class, 'waiting');
+});
+
+test('the identity check of a module is a record without a file: staff decide an unclear one, a failed one has its reason, an approved client stays approved', function (): void {
+    $db = idDocumentsDb();
+    $di = idDocumentsDi($db, ['id_documents' => 'groups', 'id_documents_groups' => [3]]);
+    $emails = [];
+    $email = new class($emails) {
+        public function __construct(private array &$emails)
+        {
+        }
+
+        public function sendTemplate(array $email): bool
+        {
+            $this->emails[] = [$email['code'], $email['reason']];
+
+            return true;
+        }
+    };
+    $di['mod_service'] = $di->protect(fn () => $email);
+    $rows = fn (): array => $db->fetchAllAssociative('SELECT name, status, reason FROM client_id_document ORDER BY id');
+
+    IdDocuments::record($di, 9, IdDocuments::WAITING, 'Bank ID check');
+    IdDocuments::record($di, 9, IdDocuments::WAITING, 'Bank ID check');
+    expect($rows())->toBe([['name' => 'Bank ID check', 'status' => 'waiting', 'reason' => null]])
+        ->and(IdDocuments::status($di, 9))->toMatchArray(['needed' => false, 'required' => true])
+        ->and(IdDocuments::listFor($di, 9)[0])->toMatchArray(['has_file' => 0, 'size' => 0])
+        ->and($emails)->toBe([]);
+
+    // The final answer decides the one that waits.
+    IdDocuments::record($di, 9, IdDocuments::REFUSED, 'Bank ID check', 'The check was not passed.');
+    expect($rows())->toBe([['name' => 'Bank ID check', 'status' => 'refused', 'reason' => 'The check was not passed.']])
+        ->and($emails)->toBe([['mod_client_id_document_refused', 'The check was not passed.']])
+        ->and(IdDocuments::status($di, 9)['needed'])->toBeTrue();
+
+    IdDocuments::record($di, 9, IdDocuments::APPROVED, 'Bank ID check');
+    IdDocuments::record($di, 9, IdDocuments::REFUSED, 'Bank ID check', 'Too late.');
+    expect(array_column($rows(), 'status'))->toBe(['refused', 'approved'])
+        ->and(count($emails))->toBe(2)
+        ->and(IdDocuments::hold($di, 9, 5))->toBeNull();
+});
+
+test('a hold whose order staff deleted or activated asks for nothing', function (string $change, array $config, string $reason): void {
+    $db = idDocumentsDb();
+    $di = idDocumentsDi($db, $config);
+    Holds::add($db, [5], 9, null, $reason, '');
+    expect(IdDocuments::status($di, 9))->toMatchArray(['needed' => true, 'held' => [5]]);
+
+    $db->executeStatement($change);
+    expect(IdDocuments::status($di, 9))->toMatchArray(['needed' => false, 'required' => false, 'held' => []]);
+})->with(['deleted' => 'DELETE FROM client_order', 'activated' => "UPDATE client_order SET status = 'active'"])
+    ->with(['an old hold, the rule off' => [[], Holds::REASON_ID_DOCUMENT], 'the held-orders rule' => [['id_documents' => 'held'], Holds::REASON_NETWORK]]);
+
+test('a client who is asked by the rule sees only the orders that still wait', function (): void {
+    $db = idDocumentsDb();
+    $di = idDocumentsDi($db, ['id_documents' => 'groups', 'id_documents_groups' => [3]]);
+    Holds::add($db, [4, 5], 9, null, Holds::REASON_ID_DOCUMENT, '');
+
+    expect(IdDocuments::status($di, 9))->toMatchArray(['needed' => true, 'held' => [5]]);
+});
+
+test('a file that waits is left to staff when the identity check of a module fails, and approved when it passes; such checks do not use up the files of the hour', function (): void {
+    withIdDocumentDir(function (): void {
+        $db = idDocumentsDb();
+        $di = idDocumentsDi($db, ['id_documents' => 'groups', 'id_documents_groups' => [3]]);
+        for ($i = 0; $i < 30; ++$i) {
+            $db->insert('client_id_document', ['client_id' => 9, 'name' => 'Bank ID check', 'mime' => '', 'size' => 0, 'status' => 'refused', 'created_at' => date('Y-m-d H:i:s')]);
+        }
+        IdDocuments::send($di, 9, [idDocumentUpload(idDocumentPng(), 'front.png')]);
+        $file = fn (): array => $db->fetchAllAssociative('SELECT name, status FROM client_id_document WHERE id > 30');
+
+        IdDocuments::record($di, 9, IdDocuments::REFUSED, 'Bank ID check', 'The check was not passed.');
+        IdDocuments::record($di, 9, IdDocuments::WAITING, 'Bank ID check');
+        expect($file())->toBe([['name' => 'front.png', 'status' => 'waiting']]);
+
+        IdDocuments::record($di, 9, IdDocuments::APPROVED, 'Bank ID check');
+        expect($file())->toBe([['name' => 'front.png', 'status' => 'approved']]);
+    });
 });

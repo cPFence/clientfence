@@ -1,17 +1,20 @@
 {# ClientFence: the ID document banner (slots client.index.dashboard.content.before and client.order.manage.content.start,
    Client/IdDocuments.php): while the account is asked for an ID document and has none waiting or approved. On an
-   order page only for an order that waits for review. #}
+   order page only for an order that waits for review. When a module's own identity check takes the place of the upload
+   (slot client.client.identity.upload, only asked for here), nothing says to upload. #}
 {% if client is defined and client %}
     {% set identity = client.client_id_document_status %}
     {% if identity.needed and (order is not defined or order.id in identity.held) %}
+        {% set own_check %}{{ render_widgets('client.client.identity.upload', { identity: identity }) }}{% endset %}
+        {% set own_check = own_check|trim %}
         {# ClientFence core patch: the banner in the dashboard's due-invoice style, an amber panel with its icon tile (CF-135 redesign). #}
         <div class="cf-due" role="alert">
             <span class="cf-due-icon" aria-hidden="true"><svg class="icon"><use href="#user-circle"/></svg></span>
             <div class="cf-due-text">
-                {% if identity.held %}{{ 'Upload an ID document to complete your order.'|trans }}{% else %}{{ 'Please upload an ID document to verify your account.'|trans }}{% endif %}
-                {% if identity.latest and identity.latest.status == 'refused' %}<div class="small">{{ 'Your last ID document was refused: :reason'|trans({ ':reason': identity.latest.reason }) }}</div>{% endif %}
+                {% if own_check %}{{ 'Your ID check is not complete yet.'|trans }}{% elseif identity.held %}{{ 'Upload an ID document to complete your order.'|trans }}{% else %}{{ 'Please upload an ID document to verify your account.'|trans }}{% endif %}
+                {% if identity.latest and identity.latest.status == 'refused' %}<div class="small">{{ identity.latest.size ? 'Your last ID document was refused: :reason'|trans({ ':reason': identity.latest.reason }) : 'Your ID check was not passed: :reason'|trans({ ':reason': identity.latest.reason }) }}</div>{% endif %}
             </div>
-            <a class="btn btn-warning" href="{{ 'identity'|url }}">{{ 'Upload an ID document'|trans }}</a>
+            <a class="btn btn-warning" href="{{ 'identity'|url }}">{{ own_check ? 'ID document'|trans : 'Upload an ID document'|trans }}</a>
         </div>
     {% endif %}
 {% endif %}

@@ -14442,5 +14442,21 @@
     {
         "file": "modules/Support/MailImport.php",
         "done": "ClientFence core patch: a help desk without a mailbox of its own, whose email is also the email of a help desk that imports its mailbox, sends from it too: the ticket number brings the reply to its ticket."
+    },
+    {
+        "file": "modules/Client/templates/client/mod_client_identity_page.html.twig",
+        "done": "render_widgets('client.client.identity.upload'"
+    },
+    {
+        "file": "modules/Client/templates/admin/widgets/mod_client_id_documents_pane.html.twig",
+        "done": "render_widgets('admin.client.id_documents.after'"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "IdDocuments::hold($this->di, $this->clientId($client), (int) $this->cartId($cart))"
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch: the draft of an order that waits for review is issued by the review only (Order/Holds.php)."
     }
 ]

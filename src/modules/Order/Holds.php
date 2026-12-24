@@ -37,6 +37,9 @@ final class Holds
     public const STATUS_APPROVED = 'approved';
     public const STATUS_REFUSED = 'refused';
 
+    /** SQL: a hold counts while its order still waits. Staff may have deleted the order or activated it themselves, and its hold stays. */
+    public const ORDER_WAITS = ' AND EXISTS (SELECT 1 FROM client_order o WHERE o.id = ' . self::TABLE . ".client_order_id AND o.status = '" . Order::STATUS_PENDING_SETUP . "')";
+
     /** Holds a checkout's orders (Cart\Service::createFromCart(), in its transaction). */
     public static function add(Connection $db, array $orderIds, int $clientId, ?int $invoiceId, string $reason, string $note): void
     {
@@ -89,6 +92,12 @@ final class Holds
         $hold = self::db($di)->fetchAssociative('SELECT id, reason, note, created_at FROM ' . self::TABLE . ' WHERE client_order_id = ? AND status = ?', [$orderId, self::STATUS_HELD]);
 
         return $hold === false ? null : $hold;
+    }
+
+    /** Whether an order of this invoice waits for review: approve() issues the invoice then, nothing else. */
+    public static function holdsInvoice(\Pimple\Container $di, int $invoiceId): bool
+    {
+        return (bool) $di['dbal']->fetchOne('SELECT 1 FROM ' . self::TABLE . ' WHERE invoice_id = ? AND status = ?' . self::ORDER_WAITS . ' LIMIT 1', [$invoiceId, self::STATUS_HELD]);
     }
 
     /** After the checkout: staff hear of it in the bell (and chat alerts). */

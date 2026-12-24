@@ -1,7 +1,8 @@
 {# ClientFence, the ID document page (/identity, Client/IdDocuments.php; the account owner and owner links): what
    staff ask, the status of the last document sent (waiting, approved, refused with the reason) and, while one is
    needed, the upload of its front and back (palisade.js sends both in one request). `identity` comes from
-   client_id_document_status. #}
+   client_id_document_status. A module that checks identities its own way fills the slot client.client.identity.upload,
+   which then takes the place of the upload; empty, the upload stays. #}
 {% extends "layout_default.html.twig" %}
 {% set active_menu = 'profile' %}
 
@@ -27,8 +28,13 @@
                 <p class="text-secondary mb-0">{{ 'No ID document is needed for your account.'|trans }}</p>
             {% else %}
                 {% if latest and latest.status == 'refused' %}
-                    <div class="alert alert-danger" role="alert">{{ 'Your last ID document was refused: :reason'|trans({ ':reason': latest.reason }) }} {{ 'Please send a new one.'|trans }}</div>
+                    <div class="alert alert-danger" role="alert">{% if latest.size %}{{ 'Your last ID document was refused: :reason'|trans({ ':reason': latest.reason }) }} {{ 'Please send a new one.'|trans }}{% else %}{{ 'Your ID check was not passed: :reason'|trans({ ':reason': latest.reason }) }}{% endif %}</div>
                 {% endif %}
+                {# ClientFence core patch: a module's own identity check in place of the upload (IdDocuments::record()). #}
+                {% set own_check %}{{ render_widgets('client.client.identity.upload', { identity: identity }) }}{% endset %}
+                {% if own_check|trim %}
+                    {{ own_check }}
+                {% else %}
                 <p>{{ 'Upload a photo or scan of your ID document: its front and, if it has one, its back. JPG, PNG, WebP or PDF, up to :size MB each. Only our staff can see it, and we delete it after our decision.'|trans({ ':size': identity.max_mb }) }}</p>
                 <form method="post" data-cf-identity enctype="multipart/form-data">
                     <div class="row g-3">
@@ -47,6 +53,7 @@
                     </div>
                     <button class="btn btn-primary mt-3" type="submit">{{ 'Send the ID document'|trans }}</button>
                 </form>
+                {% endif %}
             {% endif %}
         </div>
     </div>

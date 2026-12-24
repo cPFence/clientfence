@@ -89,7 +89,7 @@ function holdsContainer(Connection $db, array &$calls): Pimple\Container
 
         public function sendTemplate(array $email): bool
         {
-            $this->calls['email'][] = [$email['code'], $email['to_client'], array_column($email['orders'], 'id')];
+            $this->calls['email'][] = [$email['code'], $email['to_client'], array_column($email['orders'] ?? [], 'id')];
 
             return true;
         }
@@ -199,6 +199,43 @@ test('an approved ID document releases only the checkouts that wait for nothing 
 
     expect($db->fetchAllKeyValue('SELECT client_order_id, status FROM client_order_hold ORDER BY client_order_id'))->toBe([1 => 'held', 2 => 'held', 3 => 'approved', 4 => 'held'])
         ->and($calls['activateOrder'])->toBe([3]);
+});
+
+test('an invoice waits while an order of it is held and not set up', function (): void {
+    $db = holdsDb();
+    $calls = [];
+    $di = holdsContainer($db, $calls);
+    expect(Holds::holdsInvoice($di, 5))->toBeTrue()->and(Holds::holdsInvoice($di, 6))->toBeFalse();
+
+    $db->executeStatement("UPDATE client_order SET status = 'active' WHERE id = 1");
+    expect(Holds::holdsInvoice($di, 5))->toBeTrue();
+    $db->executeStatement('DELETE FROM client_order WHERE id = 2');
+    expect(Holds::holdsInvoice($di, 5))->toBeFalse();
+
+    // The review itself still issues it.
+    $db = holdsDb();
+    $di = holdsContainer($db, $calls);
+    Holds::approve($di, 1, 3);
+    expect(array_column($calls['approveInvoice'], 0))->toBe([5])->and(Holds::holdsInvoice($di, 5))->toBeFalse();
+});
+
+test("a passed identity check of a module starts the orders that waited for it, as staff approving does", function (): void {
+    // ClientFence: Client/IdDocuments.php record(); no file and no staff member.
+    $db = holdsDb();
+    $calls = [];
+    $di = holdsContainer($db, $calls);
+    $db->executeStatement('CREATE TABLE client_id_document (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, name TEXT, stored_name TEXT, mime TEXT, size INTEGER, status TEXT, reason TEXT, admin_id INTEGER, created_at TEXT, decided_at TEXT)');
+    $db->insert('client_order', ['id' => 3, 'client_id' => 9, 'product_id' => 1, 'title' => 'Order 3', 'status' => 'pending_setup']);
+    $db->insert('invoice', ['id' => 6, 'status' => 'unpaid', 'approved' => 0, 'due_at' => '2026-11-02 10:00:00', 'created_at' => '2026-11-01 10:00:00']);
+    Holds::add($db, [3], 9, 6, Holds::REASON_ID_DOCUMENT, '');
+
+    ClientFence\Mod\Client\IdDocuments::record($di, 9, 'approved', 'Bank ID check');
+
+    expect($db->fetchAssociative('SELECT name, status, admin_id, decided_at IS NOT NULL AS decided FROM client_id_document'))->toBe(['name' => 'Bank ID check', 'status' => 'approved', 'admin_id' => null, 'decided' => 1])
+        ->and($db->fetchAllKeyValue('SELECT client_order_id, status FROM client_order_hold ORDER BY client_order_id'))->toBe([1 => 'held', 2 => 'held', 3 => 'approved'])
+        ->and(array_column($calls['approveInvoice'], 0))->toBe([6])
+        ->and($calls['activateOrder'])->toBe([3])
+        ->and(array_column($calls['email'], 0))->toBe(['mod_order_hold_approved', 'mod_client_id_document_approved']);
 });
 
 test('Order Review holds every checkout of a client without an active order, only when it is on', function (): void {

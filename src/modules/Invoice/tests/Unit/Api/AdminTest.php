@@ -477,6 +477,49 @@ test('updates an invoice before approving it', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('the draft invoice of an order that waits for review is not issued from the invoice page', function (array $data): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE client_order_hold (id INTEGER PRIMARY KEY, client_order_id INTEGER, invoice_id INTEGER, status TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT)');
+    $db->insert('client_order', ['id' => 3, 'status' => 'pending_setup']);
+    $db->insert('client_order_hold', ['client_order_id' => 3, 'invoice_id' => 1, 'status' => 'held']);
+    $model = new Model_Invoice();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->id = 1;
+    $model->approved = 0;
+    $saved = [];
+    $service = Mockery::mock(Service::class);
+    $service->shouldReceive('updateInvoice')->andReturnUsing(function () use (&$saved): bool {
+        $saved[] = 'updated';
+
+        return true;
+    });
+    $service->shouldReceive('approveInvoice')->andReturnUsing(function () use (&$saved): bool {
+        $saved[] = 'issued';
+
+        return true;
+    });
+    $di = container();
+    unset($di['dbal']);
+    $di['dbal'] = $db;
+    $di['db'] = Mockery::mock('ClientFence\Database', ['getExistingModelById' => $model]);
+    $api = apiEndpoint(new Admin());
+    $api->setDi($di);
+    $api->setService($service);
+    $call = static fn (): bool => $data === [] ? $api->approve(['id' => 1]) : $api->update(['id' => 1] + $data);
+
+    expect($call)->toThrow(ClientFence\InformationException::class, 'Orders > Waiting for review')
+        ->and($saved)->toBe([]);
+
+    // Its other fields are still saved.
+    $api->update(['id' => 1, 'approved' => '0', 'notes' => 'x']);
+    expect($saved)->toBe(['updated']);
+
+    // Staff activated the order themselves: nothing waits any more.
+    $db->executeStatement("UPDATE client_order SET status = 'active'");
+    expect($call())->toBeTrue();
+})->with(['approve' => [[]], 'the lines form, Approve' => [['approve' => '1']], 'the manage form, Approved: Yes' => [['approved' => '1']], 'the manage form, Status: Paid' => [['approved' => '0', 'status' => 'paid']]]);
+
 test('deletes an invoice item', function (): void {
     $api = apiEndpoint(new Admin());
     $data = [

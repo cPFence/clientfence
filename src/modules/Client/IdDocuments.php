@@ -20,7 +20,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * clients whose order another check holds (hosting network, fraud check). Such a client uploads the front and back
  * of an ID on /identity; a checkout of a client asked by the first two rules waits for it (Order\Holds, reason
  * `id_document`). Staff approve or refuse it on the client's ID documents tab; approving releases the client's
- * checkouts that wait for nothing else, and the client gets an email either way.
+ * checkouts that wait for nothing else, and the client gets an email either way. A module that checks identities its own
+ * way takes the place of the upload on that page (the slot client.client.identity.upload) and gives its result to record().
+ * A module can also ask for the ID of one checkout (the event of hold()); a client whose order is held for it is asked
+ * until it is decided, whatever the rule.
  *
  * The files are encrypted with the site key, in a private folder outside the web root
  * (../.clientfence-id-documents/<client>/<random>, 0700/0600), staff download only. They are deleted a number of
@@ -113,19 +116,19 @@ final class IdDocuments
 
     /**
      * Checkout: a client asked for an ID by the new-clients or groups rule, without an approved one, waits for it
-     * (Order\Holds). The held-orders rule asks only once another check holds the order.
+     * (Order\Holds). The held-orders rule asks only once another check holds the order. When the rule does not ask, a module
+     * may: `onClientCheckoutIdDocument` (client_id, cart_id), yes with $event->setReturnValue(true). A listener that fails is
+     * logged and does not hold the order.
      *
      * @return array{reason: string, note: string}|null
      */
-    public static function hold(\Pimple\Container $di, int $clientId): ?array
+    public static function hold(\Pimple\Container $di, int $clientId, int $cartId): ?array
     {
         $settings = self::settings($di);
-        if (!in_array($settings['rule'], [self::NEW, self::GROUPS], true)
-            || (self::latest($di['dbal'], $clientId)['status'] ?? null) === self::APPROVED || !self::required($di, $clientId, $settings)) {
-            return null;
-        }
+        $asked = (in_array($settings['rule'], [self::NEW, self::GROUPS], true) && self::ruleAsks($di, $clientId, $settings))
+            || $di['events_manager']->fire(['event' => 'onClientCheckoutIdDocument', 'params' => ['client_id' => $clientId, 'cart_id' => $cartId], 'isolated' => true]) === true;
 
-        return ['reason' => Holds::REASON_ID_DOCUMENT, 'note' => ''];
+        return $asked && (self::latest($di['dbal'], $clientId)['status'] ?? null) !== self::APPROVED ? ['reason' => Holds::REASON_ID_DOCUMENT, 'note' => ''] : null;
     }
 
     /** Whether the client should upload an ID now: asked, none approved and none waiting. */
@@ -141,20 +144,17 @@ final class IdDocuments
     public static function status(\Pimple\Container $di, int $clientId): array
     {
         $settings = self::settings($di);
-        if ($settings['rule'] === self::OFF) {
-            return ['on' => false, 'needed' => false, 'required' => false, 'latest' => null, 'text' => '', 'held' => []];
-        }
         $db = $di['dbal'];
         $latest = self::latest($db, $clientId);
         $required = ($latest['status'] ?? null) !== self::APPROVED && self::required($di, $clientId, $settings);
 
         return [
-            'on' => true,
+            'on' => $settings['rule'] !== self::OFF || $required,
             'needed' => $required && ($latest['status'] ?? null) !== self::WAITING,
             'required' => $required,
             'latest' => $latest,
             'text' => $settings['text'],
-            'held' => $required ? array_map(intval(...), $db->fetchFirstColumn('SELECT client_order_id FROM ' . Holds::TABLE . ' WHERE client_id = ? AND status = ?', [$clientId, Holds::STATUS_HELD])) : [],
+            'held' => $required ? array_map(intval(...), $db->fetchFirstColumn('SELECT client_order_id FROM ' . Holds::TABLE . ' WHERE client_id = ? AND status = ?' . Holds::ORDER_WAITS, [$clientId, Holds::STATUS_HELD])) : [],
             'max_mb' => self::MAX_BYTES / 1024 / 1024,
         ];
     }
@@ -170,7 +170,7 @@ final class IdDocuments
         $db = $di['dbal'];
         $settings = self::settings($di);
         $status = self::latest($db, $clientId)['status'] ?? null;
-        if ($settings['rule'] === self::OFF || $status === self::APPROVED || !self::required($di, $clientId, $settings)) {
+        if ($status === self::APPROVED || !self::required($di, $clientId, $settings)) {
             throw new InformationException('No ID document is needed for your account.');
         }
         if ($status === self::WAITING) {
@@ -180,7 +180,7 @@ final class IdDocuments
         if ($files === [] || count($files) > self::MAX_FILES) {
             throw new InformationException('Choose the front of your ID document, and its back if it has one.');
         }
-        $recent = (int) $db->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE client_id = ? AND created_at > ?', [$clientId, date('Y-m-d H:i:s', time() - 3600)]);
+        $recent = (int) $db->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE client_id = ? AND size > 0 AND created_at > ?', [$clientId, date('Y-m-d H:i:s', time() - 3600)]);
         if ($recent + count($files) > self::PER_HOUR) {
             throw new InformationException('You sent several files in the last hour. Please try again later.');
         }
@@ -218,9 +218,37 @@ final class IdDocuments
 
             throw $e;
         }
-        $name = $db->fetchAssociative('SELECT first_name, last_name FROM client WHERE id = ?', [$clientId]) ?: [];
-        Notifications::staff($di, 'id_document_sent', ['id' => $clientId, 'name' => trim(($name['first_name'] ?? '') . ' ' . ($name['last_name'] ?? ''))], 'client/manage/' . $clientId . '#tab-clientfence-id-documents', 'client');
+        self::notifyStaff($di, $clientId);
         $di['logger']->info('ClientFence: client #%s sent an ID document (%d files)', $clientId, count($rows));
+    }
+
+    /**
+     * The result of an identity check a module made its own way, kept as a record without a file. APPROVED and REFUSED do
+     * what the same decision by staff does (the email, the held orders); WAITING leaves it to staff. A record that waits
+     * already is the one decided, but a file the client sent is never REFUSED here, and an approved client stays approved.
+     *
+     * @param string $name   what staff read in place of a file name
+     * @param string $reason what the client reads, for REFUSED
+     */
+    public static function record(\Pimple\Container $di, int $clientId, string $status, string $name, string $reason = ''): void
+    {
+        $db = $di['dbal'];
+        $latest = self::latest($db, $clientId)['status'] ?? null;
+        if ($latest === self::APPROVED
+            || ($status === self::REFUSED && $db->fetchOne('SELECT 1 FROM ' . self::TABLE . ' WHERE client_id = ? AND status = ? AND size > 0 LIMIT 1', [$clientId, self::WAITING]) !== false)) {
+            return;
+        }
+        if ($latest !== self::WAITING) {
+            $db->insert(self::TABLE, ['client_id' => $clientId, 'name' => mb_substr($name, 0, 128), 'mime' => '', 'size' => 0, 'status' => self::WAITING, 'created_at' => date('Y-m-d H:i:s')]);
+            if ($status === self::WAITING) {
+                self::notifyStaff($di, $clientId);
+            }
+        }
+        if ($status === self::APPROVED) {
+            self::approve($di, $clientId, null);
+        } elseif ($status === self::REFUSED) {
+            self::refuse($di, $clientId, null, $reason);
+        }
     }
 
     /** The client's ID documents for staff (newest first), without their stored names. */
@@ -233,7 +261,7 @@ final class IdDocuments
         );
     }
 
-    /** Staff approve the waiting send: the client's checkouts that wait only for it go on, and the client gets an email. */
+    /** Staff approve the waiting send: the client's checkouts that wait only for it go on, and the client gets an email. $adminId is null for record(). */
     public static function approve(\Pimple\Container $di, int $clientId, ?int $adminId): void
     {
         self::decide($di, $clientId, $adminId, self::APPROVED, null);
@@ -364,23 +392,29 @@ final class IdDocuments
         return self::dir() . '/' . (int) $row['client_id'] . '/' . $row['stored_name'];
     }
 
-    /** @return array{status: string, reason: ?string, created_at: string, decided_at: ?string}|null the newest send */
+    /** @return array{status: string, reason: ?string, size: int, created_at: string, decided_at: ?string}|null the newest send; size 0: no file, a record() */
     private static function latest(Connection $db, int $clientId): ?array
     {
-        $row = $db->fetchAssociative('SELECT status, reason, created_at, decided_at FROM ' . self::TABLE . ' WHERE client_id = ? ORDER BY id DESC LIMIT 1', [$clientId]);
+        $row = $db->fetchAssociative('SELECT status, reason, size, created_at, decided_at FROM ' . self::TABLE . ' WHERE client_id = ? ORDER BY id DESC LIMIT 1', [$clientId]);
 
         return $row === false ? null : $row;
     }
 
-    /** Whether the rule asks this client (an approved document is checked by the callers). */
+    /** Whether this client is asked: by the rule, or because an order is held for the ID, also next to another reason (Holds::combine()). An approved document is checked by the callers. */
     private static function required(\Pimple\Container $di, int $clientId, array $settings): bool
+    {
+        return self::ruleAsks($di, $clientId, $settings)
+            || $di['dbal']->fetchOne('SELECT 1 FROM ' . Holds::TABLE . ' WHERE client_id = ? AND status = ? AND (reason = ? OR note LIKE ?)' . Holds::ORDER_WAITS . ' LIMIT 1', [$clientId, Holds::STATUS_HELD, Holds::REASON_ID_DOCUMENT, '%[' . Holds::REASON_ID_DOCUMENT . ']%']) !== false;
+    }
+
+    private static function ruleAsks(\Pimple\Container $di, int $clientId, array $settings): bool
     {
         $db = $di['dbal'];
 
         return match ($settings['rule']) {
             self::NEW => $settings['since'] !== '' && (string) $db->fetchOne('SELECT created_at FROM client WHERE id = ?', [$clientId]) >= $settings['since'],
             self::GROUPS => array_intersect(Groups::ids($di, $clientId), $settings['groups']) !== [],
-            self::HELD => $db->fetchOne('SELECT 1 FROM ' . Holds::TABLE . ' WHERE client_id = ? AND status = ? AND reason <> ? LIMIT 1', [$clientId, Holds::STATUS_HELD, Holds::REASON_ID_DOCUMENT]) !== false,
+            self::HELD => $db->fetchOne('SELECT 1 FROM ' . Holds::TABLE . ' WHERE client_id = ? AND status = ? AND reason <> ?' . Holds::ORDER_WAITS . ' LIMIT 1', [$clientId, Holds::STATUS_HELD, Holds::REASON_ID_DOCUMENT]) !== false,
             default => false,
         };
     }
@@ -392,7 +426,14 @@ final class IdDocuments
         if ($decided === 0) {
             throw new InformationException('No ID document of this client is waiting for a decision.');
         }
-        $di['logger']->info('ClientFence: ID document of client #%s %s by staff #%s', $clientId, $status, $adminId);
+        $di['logger']->info('ClientFence: ID document of client #%s %s by %s', $clientId, $status, $adminId === null ? 'an identity check' : 'staff #' . $adminId);
+    }
+
+    /** The bell: a document or an identity check of the client waits for staff. */
+    private static function notifyStaff(\Pimple\Container $di, int $clientId): void
+    {
+        $name = $di['dbal']->fetchAssociative('SELECT first_name, last_name FROM client WHERE id = ?', [$clientId]) ?: [];
+        Notifications::staff($di, 'id_document_sent', ['id' => $clientId, 'name' => trim(($name['first_name'] ?? '') . ' ' . ($name['last_name'] ?? ''))], 'client/manage/' . $clientId . '#tab-clientfence-id-documents', 'client');
     }
 
     private static function email(\Pimple\Container $di, int $clientId, string $code, string $reason): void

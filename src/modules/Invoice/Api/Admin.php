@@ -176,6 +176,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_invoices');
 
         $model = $this->_getInvoice($data);
+        $this->refuseHeld($model);
 
         return $this->getService()->approveInvoice($model, $data);
     }
@@ -304,6 +305,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_invoices');
 
         $model = $this->_getInvoice($data);
+        if (!empty($data['approve']) || !empty($data['approved']) || ($data['status'] ?? null) === \Model_Invoice::STATUS_PAID) {
+            $this->refuseHeld($model);
+        }
         $result = $this->getService()->updateInvoice($model, $data);
 
         if ($result && !empty($data['approve'])) {
@@ -311,6 +315,14 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
 
         return $result;
+    }
+
+    /** ClientFence core patch: the draft of an order that waits for review is issued by the review only (Order/Holds.php). */
+    private function refuseHeld(\Model_Invoice $invoice): void
+    {
+        if (!$invoice->approved && \ClientFence\Mod\Order\Holds::holdsInvoice($this->getDi(), (int) $invoice->id)) {
+            throw new InformationException('An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review.');
+        }
     }
 
     /**

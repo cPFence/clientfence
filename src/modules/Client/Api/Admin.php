@@ -861,12 +861,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('client', 'view');
         $di = $this->getDi();
 
-        // Off reads no table; the tab and its pane share one read per page.
-        if (IdDocuments::settings($di)['rule'] === IdDocuments::OFF) {
-            return ['on' => false, 'documents' => []];
-        }
-
-        return \ClientFence\RequestCache::remember($di, 'id_documents.' . (int) $data['client_id'], static fn (): array => ['on' => true, 'documents' => IdDocuments::listFor($di, (int) $data['client_id'])]);
+        // The tab and its pane share one read per page. On also for a client whose order is held for the ID while the rule is off.
+        return \ClientFence\RequestCache::remember($di, 'id_documents.' . (int) $data['client_id'], static fn (): array => ['on' => IdDocuments::status($di, (int) $data['client_id'])['on'], 'documents' => IdDocuments::listFor($di, (int) $data['client_id'])]);
     }
 
     /** Approves the client's waiting ID document: its checkouts that wait only for it go on, and the client gets an email. */
