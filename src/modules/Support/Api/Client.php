@@ -138,6 +138,10 @@ class Client extends \ClientFence\Api\AbstractApi
         // ClientFence core patch (CF-579): held when a message came in after the newest one the client's ticket page showed.
         $this->getService()->holdReplyIfNewerMessage($ticket, $data, false);
 
+        // ClientFence core patch: client replies have their own limit, for the account; a reply refused or held above costs nothing.
+        \ClientFence\Mod\Support\SupportTicketValidator::validateContent($data['content']);
+        $this->getDi()['rate_limiter']->consumeOrThrow('client_ticket_reply', 'client:' . $client->id);
+
         $result = $this->getService()->ticketReply($ticket, $client, $data['content']);
 
         return $result > 0;

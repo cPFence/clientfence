@@ -14354,5 +14354,13 @@
     {
         "file": "modules/Support/SupportTicketValidator.php",
         "done": "Guest messages through the site: anyone with the ticket link can write them"
+    },
+    {
+        "file": "library/ClientFence/Security/RateLimiter.php",
+        "done": "ClientFence core patch: a client's ticket replies, counted for the account (its authorized users count with it)."
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: client replies have their own limit, for the account; a reply refused or held above costs nothing."
     }
 ]

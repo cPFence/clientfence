@@ -169,6 +169,32 @@ test('ticket reply', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('a client reply counts for the account; one refused for its length costs nothing', function (): void {
+    $ticket = new ClientFence\Mod\Support\Entity\SupportTicket();
+    Tests\Helpers\setEntityId($ticket, 1);
+    $tickets = Mockery::mock(ClientFence\Mod\Support\Repository\SupportTicketRepository::class);
+    $tickets->shouldReceive('findOneByClient')->andReturn($ticket);
+    $service = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
+    $service->shouldReceive('getSupportTicketRepository')->andReturn($tickets);
+    $service->shouldReceive('canBeReopened')->andReturn(true);
+    $service->shouldReceive('ticketReply')->once()->andReturn(1);
+    $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consumeOrThrow')->once()->with('client_ticket_reply', 'client:5');
+    $di = container();
+    $di['rate_limiter'] = $limiter;
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $client->id = 5;
+    $clientApi = apiEndpoint(new ClientFence\Mod\Support\Api\Client());
+    $clientApi->setDi($di);
+    $clientApi->setService($service);
+    $clientApi->setIdentity($client);
+
+    expect(fn (): bool => $clientApi->ticket_reply(['id' => 1, 'content' => str_repeat('x', 100001)]))
+        ->toThrow(ClientFence\InformationException::class, 'The message is too long')
+        ->and($clientApi->ticket_reply(['id' => 1, 'content' => str_repeat('x', 100000)]))->toBeTrue();
+});
+
 test('ticket reply can not be reopened exception', function (): void {
     $clientApi = apiEndpoint(new ClientFence\Mod\Support\Api\Client());
     $serviceMock = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();

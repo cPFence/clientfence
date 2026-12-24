@@ -65,6 +65,8 @@ class RateLimiter implements InjectionAwareInterface
                 'guest_ticket_create' => ['policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 hour'],
                 // ClientFence core patch: guest ticket replies, counted for the address and for the ticket.
                 'guest_ticket_reply' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '10 minutes'],
+                // ClientFence core patch: a client's ticket replies, counted for the account (its authorized users count with it).
+                'client_ticket_reply' => ['policy' => 'fixed_window', 'limit' => 30, 'interval' => '10 minutes'],
                 'order_generation_ip' => ['policy' => 'fixed_window', 'limit' => 15, 'interval' => '1 hour'],
                 'invoice_payment_ip' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 hour'],
                 'invoice_payment_hash' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 hour'],
