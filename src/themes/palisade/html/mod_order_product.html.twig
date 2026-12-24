@@ -412,7 +412,8 @@
                 <span class="bf-hint" data-bf-then></span>
                 {# ClientFence core patch: the domain's own renewal amount under the plan's (checkout.js, CF-165). #}
                 <span class="bf-hint" data-bf-domain-renew hidden></span>
-                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
+                {# ClientFence core patch: a visitor reads that prices include tax where they do, not that the invoice adds it. #}
+                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ guest.clientfence_prices_include_tax ? 'Prices include tax'|trans : 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
                 <div class="bf-promo" data-bf-promo>
                     <label class="bf-label" for="bf-promo">{{ 'Promo code'|trans }}</label>
                     <div class="bf-promo-row">

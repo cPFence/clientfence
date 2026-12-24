@@ -40,8 +40,9 @@ final class PalisadeOrderLinkGuestStub
  * @param list<array<string, mixed>> $methods the cart's available payment methods
  * @param list<array<string, mixed>> $addons  the product's add-ons
  * @param list<array<string, mixed>> $options the product's configurable options
+ * @param array<string, mixed> $guest other guest API answers
  */
-function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = [], array $addons = [], array $options = []): string
+function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = [], array $addons = [], array $options = [], array $guest = []): string
 {
     $loader = new ChainLoader([
         new ArrayLoader([
@@ -73,7 +74,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
             'allow_quantity_select' => $quantity, 'addons' => $addons, 'config' => $config,
             'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => ['enabled' => true, 'price' => 0, 'setup' => 0], '1Y' => ['enabled' => true, 'price' => 0, 'setup' => 0]]],
         ],
-        'guest' => new PalisadeOrderLinkGuestStub([
+        'guest' => new PalisadeOrderLinkGuestStub($guest + [
             'clientfence_store_open' => true,
             'clientfence_store_info' => ['signup' => true],
             'clientfence_signup_info' => ['open' => true],
@@ -362,6 +363,87 @@ test('the domain cart restores the chosen payment method after a country changes
     expect($html)->toContain('name="gateway_id" value="23" checked')
         ->not->toContain('name="gateway_id" value="12" checked');
 });
+
+/** A store whose prices include tax, on SQLite, with the real Invoice service; the client's country has `$rate` percent tax. */
+function palisadeInclusiveTaxStore(float $rate = 0.0): Pimple\Container
+{
+    $di = new Pimple\Container();
+    $di['dbal'] = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['dbal']->executeStatement('CREATE TABLE setting (param TEXT PRIMARY KEY, value TEXT)');
+    $di['dbal']->executeStatement("INSERT INTO setting VALUES ('tax_enabled', '1'), ('tax_inclusive', '1')");
+    $di['dbal']->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, tax_adjust REAL DEFAULT 0)');
+    $di['dbal']->executeStatement("CREATE TABLE invoice_item (invoice_id INTEGER DEFAULT 1, type TEXT DEFAULT 'order', price REAL, quantity INTEGER, taxed INTEGER DEFAULT 0)");
+    $client = new Model_Client();
+    $client->loadBean(new Tests\Helpers\DummyBean());
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('load')->andReturn($client);
+    $tax = Mockery::mock(ClientFence\Mod\Invoice\ServiceTax::class);
+    $tax->allows('getLocationTaxRate')->andReturn($rate);
+    $invoices = new ClientFence\Mod\Invoice\Service();
+    $invoices->setDi($di);
+    $di['mod_service'] = $di->protect(fn (string $module, string $sub = ''): object => $sub === 'Tax' ? $tax : $invoices);
+
+    return $di;
+}
+
+test('the cart shows a client exempt from tax the total of the invoice, whose lines lose the tax one by one (GitHub #190)', function (float $rate, array $items, float $expected): void {
+    $di = palisadeInclusiveTaxStore($rate);
+    $cart = ['promocode' => null, 'subtotal' => 0, 'discount' => 0, 'total' => 0, 'items' => []];
+    foreach ($items as $i => [$price, $quantity, $discount, $setup]) {
+        $cart['items'][] = ['id' => $i, 'title' => 'Item', 'type' => 'hosting', 'period' => '1Y', 'quantity' => $quantity, 'price' => $price, 'total' => $price * $quantity, 'discount_price' => $discount, 'setup_price' => $setup, 'discount_setup' => 0];
+        $cart['total'] += $price * $quantity - $discount + $setup;
+        // The invoice's lines, as Cart\Service::createFromCart() makes them.
+        foreach ([[$price, $quantity], [-$discount, 1], [$setup, 1]] as [$line, $count]) {
+            $di['dbal']->insert('invoice_item', ['price' => $line, 'quantity' => $count]);
+        }
+    }
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new Tests\Helpers\DummyBean());
+    [$invoice->id, $invoice->client_id, $invoice->taxrate] = [1, 5, '0'];
+    // A cart with nothing to pay gets no invoice.
+    if ($cart['total'] > 0) {
+        $di['mod_service']('invoice')->applyInclusiveTax($invoice);
+    }
+
+    $html = renderPalisadeOrderLink('mod_cart_index.html.twig', [], cart: $cart, client: [
+        'profile_get' => ['first_name' => 'Ann', 'last_name' => 'Lee', 'country' => 'PL', 'currency' => 'USD'],
+        'clientfence_tax' => ['name' => '', 'rate' => 0.0, 'inclusive' => true, 'deduct' => $rate],
+        'client_balance_get_total' => 0,
+        'cart_registrant_missing' => [],
+    ]);
+    preg_match('#data-bf-cart-due[^>]*>\D*([\d.]+)</strong>#', $html, $due);
+
+    expect(round((float) $di['dbal']->fetchOne('SELECT SUM(price * quantity) FROM invoice_item'), 2))->toBe($expected)
+        ->and((float) ($due[1] ?? 0))->toBe($expected);
+})->with([
+    'two lines' => [23.0, [[4.99, 1, 0, 0], [190.99, 1, 0, 0]], 159.34],
+    'a quantity' => [23.0, [[4.99, 2, 0, 0]], 8.12],
+    'a discount and a setup fee' => [23.0, [[4.99, 2, 0.99, 9.99]], 15.44],
+    'half a cent' => [20.0, [[9.99, 1, 0, 0]], 8.32],
+    'a free order' => [20.0, [[3.33, 3, 9.99, 0]], 0.0],
+]);
+
+test('the order page takes the tax off the invoice lines too, with and without a promo code (GitHub #190)', function (): void {
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toContain('halfEven(halfEven(price * rate * 100) / 100 * 100 / (100 + deduct) * 100) * qty')
+        ->toContain('charges.push([unit * part, qty], [setup, 1]);')
+        ->toContain('charges.push([price.price * addonPart, q], [Number(price.setup || 0), 1]);')
+        ->toContain('charges.push([line.price, 1], [line.off, -1]);')
+        ->toContain('[[item.price, item.quantity], [item.discount_price, -1], [item.setup_price - item.discount_setup, 1]]');
+});
+
+test('a visitor reads that prices include tax where they do, else that the invoice adds it (GitHub #190)', function (string $template): void {
+    $added = 'Tax for your country, if any, is added on the invoice.';
+    $di = palisadeInclusiveTaxStore();
+    $api = new ClientFence\Mod\Clientfence\Api\Guest();
+    $api->setDi($di);
+    $page = fn (): string => renderPalisadeOrderLink($template, [], guest: ['clientfence_tax_enabled' => true, 'clientfence_prices_include_tax' => $api->prices_include_tax()]);
+
+    expect($page())->toContain('>Prices include tax</span>')->not->toContain($added);
+    $di['dbal']->update('setting', ['value' => '0'], ['param' => 'tax_inclusive']);
+    expect($page())->toContain($added)->not->toContain('Prices include tax')
+        ->and(renderPalisadeOrderLink($template, []))->not->toContain($added);
+})->with(['mod_cart_index.html.twig', 'mod_order_product.html.twig']);
 
 // CF-700: a link's quantity, options and add-ons, on the checkout (custom) and the configure step (domain).
 /** @param array<string, mixed> $query */

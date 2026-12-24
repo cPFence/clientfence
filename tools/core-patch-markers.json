@@ -4104,6 +4104,18 @@
         "done": "ClientFence core patch: prices that include tax are what the invoice asks for (less the tax for an exempt client)."
     },
     {
+        "file": "themes/palisade/html/mod_cart_index.html.twig",
+        "done": "ClientFence core patch: for an exempt client each invoice line loses its tax and is rounded as the database does, a half cent to the even one (Invoice\\Service::applyInclusiveTax(), checkout.js)."
+    },
+    {
+        "file": "themes/palisade/html/mod_cart_index.html.twig",
+        "done": "ClientFence core patch: a visitor reads that prices include tax where they do, not that the invoice adds it."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_product.html.twig",
+        "done": "ClientFence core patch: a visitor reads that prices include tax where they do, not that the invoice adds it."
+    },
+    {
         "file": "modules/Order/templates/client/mod_order_manage.html.twig",
         "done": "ClientFence core patch: cancellation requests in their own list, as WHMCS (Order\\CancelRequests)."
     },

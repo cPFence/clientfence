@@ -43,7 +43,8 @@ export default function initCheckout(root) {
 
   const recurrent = product.type === 'recurrent';
   // The tax the invoice adds for a signed-in client (rounded once, as the invoice does). With prices that include
-  // tax, the invoice asks for the price, less the tax for an exempt client (deduct).
+  // tax, the invoice asks for the price; for an exempt client (deduct) each of its lines loses the tax and is rounded
+  // (Invoice\Service::applyInclusiveTax()), so those lines are needed: `charges`, [unit price, quantity] in the default currency.
   let inclusive = false;
   let taxRate = 0;
   let deduct = 0;
@@ -54,7 +55,14 @@ export default function initCheckout(root) {
     deduct = inclusive ? Number(tax?.deduct) || 0 : 0;
   };
   setTax(data.tax);
-  const withTax = (amount) => (deduct > 0 ? Math.round(amount * 10000 / (100 + deduct)) / 100 : amount + (taxRate > 0 ? Math.round(amount * taxRate) / 100 : 0));
+  // As the database rounds: a half cent goes to the even one (9.99 less 20% tax is 8.32).
+  const halfEven = (cents) => (Math.round(cents) - cents === 0.5 && Math.round(cents) % 2 ? Math.round(cents) - 1 : Math.round(cents));
+  const withTax = (amount, charges) => {
+    if (deduct > 0) {
+      return amount > 0 ? charges.reduce((sum, [price, qty]) => sum + halfEven(halfEven(price * rate * 100) / 100 * 100 / (100 + deduct) * 100) * qty, 0) / 100 : 0;
+    }
+    return amount + (taxRate > 0 ? Math.round(amount * taxRate) / 100 : 0);
+  };
   const addonPrice = (addon, cycle) => {
     if (addon.type === 'recurrent') {
       return addon.prices?.[cycle] ?? null;
@@ -125,6 +133,8 @@ export default function initCheckout(root) {
   /** Lines, today's total and the renewal amount for a cycle (without a promo code). */
   const compute = (cycle) => {
     const lines = [];
+    const charges = []; // the invoice's lines, for withTax()
+    const renewals = []; // the renewal invoice's
     let due = 0;
     let renew = 0;
     const qty = product.quantity ? state.qty : 1;
@@ -139,14 +149,21 @@ export default function initCheckout(root) {
       if (Number(base.setup) > 0) {
         lines.push([t.setup, Number(base.setup)]);
       }
+      // The options are in the plan's invoice line.
+      let unit = Number(base.price);
+      let setup = Number(base.setup || 0);
       optionLines(options, readChoice(root, options), recurrent ? cycle : 'once').forEach((line) => {
         lines.push([line.title, line.price * qty * part]);
         due += line.price * part * qty + line.setup;
         renew += recurrent ? line.price * qty : 0;
+        unit += line.price;
+        setup += line.setup;
         if (line.setup > 0) {
           lines.push([`${line.title}: ${t.setup}`, line.setup]);
         }
       });
+      charges.push([unit * part, qty], [setup, 1]);
+      renewals.push([recurrent ? unit : 0, qty]);
     }
     (data.addons ?? []).forEach((addon) => {
       const choice = state.addons[addon.id];
@@ -159,6 +176,8 @@ export default function initCheckout(root) {
       lines.push([q > 1 ? `${addon.title} × ${q}` : addon.title, price.price * q * addonPart]);
       due += price.price * addonPart * q + Number(price.setup || 0);
       renew += addon.type === 'recurrent' ? price.price * q : 0;
+      charges.push([price.price * addonPart, q], [Number(price.setup || 0), 1]);
+      renewals.push([addon.type === 'recurrent' ? price.price : 0, q]);
       if (Number(price.setup) > 0) {
         lines.push([`${addon.title}: ${t.setup}`, Number(price.setup)]);
       }
@@ -168,9 +187,12 @@ export default function initCheckout(root) {
     if (line) {
       lines.push([line.label, line.price - line.off, line.price]);
       due += line.price - line.off;
+      charges.push([line.price, 1], [line.off, -1]);
     }
-    return { lines, due: due * rate, renew: renew * rate, domain: line };
+    return { lines, charges, renewals, due: due * rate, renew: renew * rate, domain: line };
   };
+  /** What the invoice asks for: the choices on the page, or the cart's totals with a promo code. */
+  const dueToday = (promo = state.promo, now = compute(state.cycle)) => (promo ? withTax(promo.total * rate, promo.charges) : withTax(now.due, now.charges));
 
   const fieldsMissing = () => {
     for (const field of $$('[data-bf-field]')) {
@@ -294,7 +316,7 @@ export default function initCheckout(root) {
       $('[data-bf-promo-label]').textContent = state.promo.code ? fill(t.promo, { code: state.promo.code }) : t.discount;
       $('[data-bf-promo-amount]').textContent = `−${money(state.promo.discount * rate)}`;
     }
-    const total = withTax(due);
+    const total = dueToday(state.promo, now);
     const taxLine = $('[data-bf-tax-line]');
     if (taxLine) {
       taxLine.hidden = !(taxRate > 0 && due > 0);
@@ -339,7 +361,7 @@ export default function initCheckout(root) {
         }
       }
       then.textContent = fill(t.then, {
-        amount: money(withTax(renew)),
+        amount: money(withTax(renew, [...now.renewals, ...(state.promo?.renewDiscounts ?? [])])),
         per: cycles[state.cycle]?.per ?? '',
         date: renewAt.toLocaleDateString(document.documentElement.lang || undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
       });
@@ -355,7 +377,7 @@ export default function initCheckout(root) {
       // As the invoice line: the yearly price in the currency (two decimals) times the years, less a recurring promotion.
       const amount = Math.max(0, Math.round(yearly * rate * 100) / 100 * years - (state.promo ? state.promo.domainRenewDiscount * rate : 0));
       domainRenew.textContent = renewFree ? t.domainRenewFree
-        : fill(years > 1 ? t.domainRenewYears : t.domainRenew, { amount: money(withTax(amount)), years });
+        : fill(years > 1 ? t.domainRenewYears : t.domainRenew, { amount: money(withTax(amount, [[yearly, years], [state.promo?.domainRenewDiscount ?? 0, -1]])), years });
     }
     // An automatic promotion cannot be removed; a typed code takes its place (Cart\Service::autoPromo()).
     $('[data-bf-promo]').hidden = !!state.promo && !state.promo.auto;
@@ -551,10 +573,13 @@ export default function initCheckout(root) {
     const kept = (cart.items ?? []).filter((item) => item.promo_line === false).reduce((sum, item) => sum + Number(item.discount ?? 0), 0);
     // A recurring promo also comes off each renewal: the order keeps the price part of the discount (the full
     // period's, not a prorated first charge's). CF-146: not a domain's discount (the domain renews on its own).
-    const renewDiscount = cart.promo_recurring ? (cart.items ?? []).filter((item) => item.type !== 'domain').reduce((sum, item) => sum + Number(item.recurring_discount ?? item.discount_price ?? 0), 0) : 0;
+    const renewDiscounts = cart.promo_recurring ? (cart.items ?? []).filter((item) => item.type !== 'domain').map((item) => [Number(item.recurring_discount ?? item.discount_price ?? 0), -1]) : [];
+    const renewDiscount = renewDiscounts.reduce((sum, [off]) => sum + off, 0);
     // CF-165: the domain's own renewal discount (Cart\Service: renewal_discount, set only under a recurring promotion).
     const domainRenewDiscount = (cart.items ?? []).filter((item) => item.type === 'domain').reduce((sum, item) => sum + Number(item.renewal_discount ?? 0), 0);
-    return { code, auto, discount: Number(cart.discount) - kept, total: Number(cart.total), renewDiscount, domainRenewDiscount, keepFree: kept > 0 };
+    // The invoice's lines (Cart\Service::createFromCart()), for withTax().
+    const charges = (cart.items ?? []).flatMap((item) => [[item.price, item.quantity], [item.discount_price, -1], [item.setup_price - item.discount_setup, 1]]);
+    return { code, auto, discount: Number(cart.discount) - kept, total: Number(cart.total), charges, renewDiscount, renewDiscounts, domainRenewDiscount, keepFree: kept > 0 };
   };
 
   /** `link`: a store link's code, which a hosting plan shows before its domain is chosen (CF-440). */
@@ -798,7 +823,7 @@ export default function initCheckout(root) {
           if (before[0] !== taxRate || before[1] !== deduct) {
             setBusy(false);
             render();
-            ClientFence.message(fill(t.totalChanged, { amount: money(withTax(state.promo ? state.promo.total * rate : compute(state.cycle).due)) }), 'info');
+            ClientFence.message(fill(t.totalChanged, { amount: money(dueToday()) }), 'info');
             return;
           }
         }
@@ -816,11 +841,10 @@ export default function initCheckout(root) {
       if (Math.abs(Number(cart.total) - (promo ? promo.total : compute(state.cycle).due / rate)) > 0.004) {
         state.promo = promoFromCart(cart, cart.promocode ?? cart.auto_promo ?? '', !cart.promocode);
         setBusy(false);
-        ClientFence.message(fill(t.totalChanged, { amount: money(withTax(state.promo.total * rate)) }), 'info');
+        ClientFence.message(fill(t.totalChanged, { amount: money(dueToday()) }), 'info');
         return;
       }
-      const now = compute(state.cycle);
-      const due = withTax(promo ? promo.total * rate : now.due);
+      const due = dueToday(promo);
       const fromBalance = due > 0 && Number(data.balance) >= due;
       const method = selectedMethod();
       const checkout = {};

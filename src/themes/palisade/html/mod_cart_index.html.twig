@@ -34,7 +34,19 @@
     {# ClientFence core patch: prices that include tax are what the invoice asks for (less the tax for an exempt client). #}
     {% set inclusive = tax.inclusive|default(false) %}
     {% set tax_amount = not inclusive and tax.rate > 0 ? ((total * tax.rate)|round) / 100 : 0 %}
-    {% set due = inclusive ? (tax.deduct > 0 ? (total * 100 / (100 + tax.deduct))|round(2) : total) : total + tax_amount %}
+    {% set due = inclusive ? total : total + tax_amount %}
+    {# ClientFence core patch: for an exempt client each invoice line loses its tax and is rounded as the database does, a half cent to the even one (Invoice\Service::applyInclusiveTax(), checkout.js). #}
+    {% if tax.deduct|default(0) > 0 and cart.total > 0 %}
+        {% set due_cents = 0 %}
+        {% for item in cart.items %}
+            {% for line in [[item.price, item.quantity], [item.discount_price, -1], [item.setup_price - item.discount_setup, 1]] %}
+                {% set exact = (line[0] * rate)|round(2) * 100 / (100 + tax.deduct) * 100 %}
+                {% set cents = exact|round(0, 'floor') %}
+                {% set due_cents = due_cents + line[1] * (exact - cents > 0.5 or (exact - cents == 0.5 and cents % 2 == 1) ? cents + 1 : cents) %}
+            {% endfor %}
+        {% endfor %}
+        {% set due = due_cents / 100 %}
+    {% endif %}
     {% set from_balance = client and due > 0 and client.profile_get.currency|default(cur.code) == cur.code and client.client_balance_get_total >= due %}
     {# The invoice's taxed lines before tax, for the tax of a taxed payment fee (checkout.js does the same). #}
     {% set taxed = inclusive ? (tax.rate > 0 ? (total * 100 / (100 + tax.rate))|round(2) : 0) : total %}
@@ -134,7 +146,8 @@
                 {% set dues = {} %}
                 {% for m in methods %}{% set dues = dues|merge({ ('m' ~ m.id): (m.total ?? due)|format_currency(cur.code) }) %}{% endfor %}
                 <div class="bf-total"><span>{{ 'Due today'|trans }}</span><strong data-bf-cart-due data-dues="{{ dues|json_encode }}">{{ methods ? dues|first : due|format_currency(cur.code) }}</strong></div>
-                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
+                {# ClientFence core patch: a visitor reads that prices include tax where they do, not that the invoice adds it. #}
+                {% if not client and guest.clientfence_tax_enabled %}<span class="bf-hint bf-small">{{ guest.clientfence_prices_include_tax ? 'Prices include tax'|trans : 'Tax for your country, if any, is added on the invoice.'|trans }}</span>{% endif %}
 
                 {% if cart.promocode %}
                     <div class="bf-row-between bf-small">
