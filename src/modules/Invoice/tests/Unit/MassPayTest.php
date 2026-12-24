@@ -446,16 +446,23 @@ test('a part payment of the grouped invoice is not free credit another invoice c
     'an old debt of 10.00' => [-10.0],
 ]);
 
-test('the payment link of a grouped invoice whose own payment clears leads back to it (code 815), not to "paid or changed since"', function (): void {
+test('the payment link of a grouped invoice that is canceled or whose own payment clears leads back to it (code 815), not to "paid or changed since"', function (bool $canceled, string $message): void {
     $world = massPayWorld();
     $group = MassPay::create($world->di, $world->client, [1, 2]);
-    $world->db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => 150, 'currency' => 'USD', 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]);
+    if ($canceled) {
+        $world->db->update('invoice', ['status' => 'canceled'], ['id' => $group->id]);
+    } else {
+        $world->db->insert('"transaction"', ['invoice_id' => $group->id, 'amount' => 150, 'currency' => 'USD', 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]);
+    }
     $service = new ClientFence\Mod\Invoice\Service();
     $service->setDi($world->di);
 
     expect(fn (): array => $service->processInvoice(['hash' => 'hash-' . $group->id, 'gateway_id' => 2]))
-        ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getMessage())->toBe('A payment for this invoice is still clearing.')->and($e->getCode())->toBe(815));
-});
+        ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getMessage())->toBe($message)->and($e->getCode())->toBe(815));
+})->with([
+    'canceled' => [true, 'This invoice is not waiting for payment.'],
+    'its own payment clears' => [false, 'A payment for this invoice is still clearing.'],
+]);
 
 // CF-365: staff record 40.00 of the grouped invoice by bank transfer, then cancel an invoice it lists, so it can no longer be
 // paid. Once the client starts paying the rest (refused) or the cron runs, it is cancelled as staff cancel it and the 40.00
