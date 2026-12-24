@@ -6080,6 +6080,7 @@ test('throws exception when processing invoice with gateway not found', function
 
     $invoiceModel = new Model_Invoice();
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
+    $invoiceModel->status = Model_Invoice::STATUS_UNPAID;
 
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('findOne')
@@ -6107,6 +6108,7 @@ test('throws exception when processing invoice with gateway not enabled', functi
 
     $invoiceModel = new Model_Invoice();
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
+    $invoiceModel->status = Model_Invoice::STATUS_UNPAID;
 
     $payGatewayModel = new Model_PayGateway();
     $payGatewayModel->loadBean(new Tests\Helpers\DummyBean());
@@ -6128,6 +6130,27 @@ test('throws exception when processing invoice with gateway not enabled', functi
         ->toThrow(ClientFence\Exception::class, 'Payment method not enabled');
 });
 
+test('no payment starts for an invoice that is not waiting for one: back to the invoice page (code 815)', function (string $status, ?int $approved, bool $clearing, string $message): void {
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 1, 'status' => $status, 'approved' => $approved]);
+    $di = container();
+    $di['db']->shouldReceive('findOne')->with('Invoice', 'hash = ?', ['hashString'])->andReturn($invoice);
+    // Refused before the gateway is read, so before its fee goes on the invoice.
+    $di['db']->shouldNotReceive('load');
+    $di['dbal']->allows('fetchOne')->andReturn(false);
+    $di['dbal']->allows('fetchAssociative')->andReturn($clearing ? ['amount' => '10.00', 'currency' => 'USD', 'created_at' => date('Y-m-d H:i:s')] : false);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect(fn (): array => $service->processInvoice(['hash' => 'hashString', 'gateway_id' => 2]))
+        ->toThrow(fn (ClientFence\InformationException $e) => expect($e->getMessage())->toBe($message)->and($e->getCode())->toBe(815));
+})->with([
+    'paid' => [Model_Invoice::STATUS_PAID, 1, false, 'This invoice is not waiting for payment.'],
+    'canceled' => [Model_Invoice::STATUS_CANCELED, 1, false, 'This invoice is not waiting for payment.'],
+    'refunded' => [Model_Invoice::STATUS_REFUNDED, 1, false, 'This invoice is not waiting for payment.'],
+    'a draft' => [Model_Invoice::STATUS_UNPAID, 0, false, 'This invoice is not waiting for payment.'],
+    'a payment clearing' => [Model_Invoice::STATUS_UNPAID, 1, true, 'A payment for this invoice is still clearing.'],
+]);
+
 test('processes an invoice', function (): void {
     $service = new Service();
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
@@ -6142,6 +6165,7 @@ test('processes an invoice', function (): void {
 
     $invoiceModel = new Model_Invoice();
     $invoiceModel->loadBean(new Tests\Helpers\DummyBean());
+    $invoiceModel->status = Model_Invoice::STATUS_UNPAID;
 
     $payGatewayModel = new Model_PayGateway();
     $payGatewayModel->loadBean(new Tests\Helpers\DummyBean());

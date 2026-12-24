@@ -2438,8 +2438,9 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
         $pubKey = ($this->config['test_mode']) ? $this->config['test_pub_key'] : $this->config['pub_key'];
 
+        // ClientFence core patch (CF-753): this form is not a Twig template: its Twig tag was shown as text.
         $form = '<form id="payment-form" data-secret=":intent_secret">
-                <div class="loading" style="display:none;"><span>{% trans \'Loading ...\' %}</span></div>
+                <div class="loading" style="display:none;"><span>' . htmlspecialchars(__trans('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</span></div>
                 <script nonce="' . \ClientFence\Csp::nonce() . '" src="https://js.stripe.com/v3/"></script>
 
                     <div id="error-message">
@@ -2611,7 +2612,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         $pubKey = ($this->config['test_mode']) ? $this->config['test_pub_key'] : $this->config['pub_key'];
 
         $form = '<form id="subscription-form" data-secret=":setup_intent_secret">
-                <div class="loading" style="display:none;"><span>{% trans \'Loading ...\' %}</span></div>
+                <div class="loading" style="display:none;"><span>' . htmlspecialchars(__trans('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</span></div>
                 <script nonce="' . \ClientFence\Csp::nonce() . '" src="https://js.stripe.com/v3/"></script>
 
                     <div id="error-message">

@@ -517,6 +517,35 @@ describe('saved methods on sites with separate gateways', function (): void {
         expect($this->world->recorded[0])->toMatchArray(['gateway_id' => 1, 'get' => ['paypal_capture' => 'capture-1', 'invoice_id' => 10]]);
     });
 
+    test('PayPal starts no payment while one of the invoice is clearing', function (string $gateway, string $start): void {
+        $di = $this->world->di;
+        $db = $this->world->db;
+        $db->update('pay_gateway', ['gateway' => $gateway], ['id' => 1]);
+        $db->executeStatement('ALTER TABLE invoice ADD COLUMN site TEXT');
+        $db->insert('invoice', ['id' => 10, 'client_id' => 7, 'status' => 'unpaid', 'approved' => 1, 'gateway_id' => 1, 'site' => '']);
+        $db->insert('`transaction`', ['invoice_id' => 10, 'status' => 'received', 'txn_status' => 'processing', 'created_at' => date('Y-m-d H:i:s')]);
+        $invoice = $di['db']->load('Invoice', 10);
+        $invoice->hash = 'clearinginvoice';
+        $di['db']->allows('findOne')->with('Invoice', Mockery::any(), Mockery::any())->andReturn($invoice);
+        $adapter = Mockery::mock('Payment_Adapter_' . $gateway);
+        $adapter->allows(['gatewayId' => 1, 'canVault' => true, 'option' => true]);
+        $adapter->shouldNotReceive('vaultOrder', 'checkout');
+        $di['mod_service']('Invoice', 'PayGateway')->allows('getPaymentAdapter')->andReturn($adapter);
+        $di['request'] = Symfony\Component\HttpFoundation\Request::create($di['site']->url);
+        $di['is_client_logged'] = true;
+        $di['session']->allows('get')->with('client_id')->andReturn(7);
+        $controller = new ClientFence\Mod\Invoice\Controller\Client();
+        $controller->setDi($di);
+        $app = Mockery::mock(ClientFence\App::class);
+        $app->allows('getRequest')->andReturn($di['request']);
+        $app->shouldReceive('redirect')->once()->with('invoice/clearinginvoice')->andReturn(new Symfony\Component\HttpFoundation\RedirectResponse('/invoice/clearinginvoice'));
+
+        expect($controller->{$start}($app, $invoice->hash)->headers->get('Location'))->toBe('/invoice/clearinginvoice');
+    })->with([
+        'saving the PayPal account' => ['PayPalEmail', 'get_invoice_paypal_save'],
+        'PayPal Auto-Pay' => ['PayPalAutoPay', 'get_invoice_autopay'],
+    ]);
+
     test('finding cards on the brand links a shared email only to the client on that site', function (bool $linkedOnMain, array $saved): void {
         $di = $this->world->di;
         $db = $this->world->db;

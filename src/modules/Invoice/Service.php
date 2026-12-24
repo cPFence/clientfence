@@ -4020,6 +4020,13 @@ class Service implements InjectionAwareInterface
         $this->checkInvoiceAuth($invoice, InvoiceOperation::PAYMENT);
         // ClientFence core patch (CF-182): a Mass Pay invoice whose invoices were paid or changed since is not paid.
         MassPay::check($this->di, $invoice);
+        // ClientFence core patch (CF-751): only what the invoice page offers to pay: an issued, unpaid invoice with no payment clearing (a new one would pay twice); 815 leads back there (get_banklink()).
+        if ($invoice->status !== \Model_Invoice::STATUS_UNPAID || ($invoice->approved !== null && (int) $invoice->approved === 0)) {
+            throw new InformationException('This invoice is not waiting for payment.', null, 815);
+        }
+        if (PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
+            throw new InformationException('A payment for this invoice is still clearing.', null, 815);
+        }
 
         $gtw = $this->di['db']->load('PayGateway', $data['gateway_id']);
         if (!$gtw instanceof \Model_PayGateway) {

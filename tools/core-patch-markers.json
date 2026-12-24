@@ -14010,5 +14010,17 @@
     {
         "file": "modules/Cron/Commands/Run.php",
         "done": "ClientFence core patch: a successful run prints only with -v."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-751): only what the invoice page offers to pay: an issued, unpaid invoice with no payment clearing (a new one would pay twice)"
+    },
+    {
+        "file": "modules/Invoice/Controller/Client.php",
+        "done": "ClientFence core patch (CF-752): so for an unknown or switched-off method (813, 814) and an invoice not waiting for payment (815)."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-753): this form is not a Twig template: its Twig tag was shown as text."
     }
 ]

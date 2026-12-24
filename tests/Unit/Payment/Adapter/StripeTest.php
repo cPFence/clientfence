@@ -2238,6 +2238,26 @@ describe('getOrCreateCustomer', function (): void {
     });
 });
 
+test('the subscription form prints its texts, not Twig tags', function (): void {
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 60, 'client_id' => 11, 'currency' => 'USD', 'hash' => 'invoice-hash']);
+    $customers = Mockery::mock(PayGatewayCustomerRepository::class);
+    $customers->allows('findOneByGatewayAndClient')->andReturn(createEntity(PayGatewayCustomer::class, ['external_customer_id' => 'cus_cached']));
+    $products = Mockery::mock(PayGatewayProductRepository::class);
+    $products->allows('findOneByGatewayAndCacheKey')->andReturn(createEntity(PayGatewayProduct::class, ['external_price_id' => 'price_cached']));
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->setupIntents = Mockery::mock();
+    $stripe->setupIntents->allows('create')->andReturn((object) ['id' => 'seti_1', 'client_secret' => 'seti_secret']);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    $di['db']->shouldReceive('getAll')->andReturn([['title' => 'Test Product']]);
+    $di['em']->shouldReceive('getRepository')->with(PayGatewayCustomer::class)->andReturn($customers);
+    $di['em']->shouldReceive('getRepository')->with(PayGatewayProduct::class)->andReturn($products);
+    $this->adapter->setDi($di);
+
+    expect(invokePrivateMethod($this->adapter, 'generateSubscriptionFormUnderLock', [$invoice]))
+        ->toContain('seti_secret')->toContain('<span>Loading...</span>')->not->toContain('{%');
+});
+
 describe('getOrCreatePriceId', function (): void {
     test('returns the cached price ID without touching Stripe', function (): void {
         $invoiceModel = new Model_Invoice();
@@ -2708,7 +2728,8 @@ describe('Stripe webhook gateway ownership', function (): void {
 
         $form = invokePrivateMethod($adapter, '_generateForm', [$invoice]);
 
-        expect($form)->toContain('https://billing.example/ipn.php?gateway_id=3&invoice_id=15');
+        expect($form)->toContain('https://billing.example/ipn.php?gateway_id=3&invoice_id=15')
+            ->toContain('<span>Loading...</span>')->not->toContain('{%');
     });
 
     test('ignores an event created by another ClientFence Stripe gateway', function (): void {

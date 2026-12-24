@@ -28,6 +28,7 @@ test('paying an invoice with an enabled gateway its site does not offer is refus
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
     $invoice->id = 5;
+    $invoice->status = Model_Invoice::STATUS_UNPAID;
     $db = Mockery::mock(ClientFence\Database::class);
     $db->allows('findOne')->andReturn($invoice);
     $db->allows('load')->andReturn(siteGateway(2, 'Stripe'));

@@ -503,6 +503,10 @@ class Client implements \ClientFence\InjectionAwareInterface
         if (!$once && (int) $invoice->client_id !== $this->ownerSignedIn()) {
             return $app->redirect('invoice');
         }
+        // A payment still clearing: a new one would pay twice.
+        if (\ClientFence\Mod\Invoice\PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
+            return $app->redirect('invoice/' . $invoice->hash);
+        }
         // ClientFence core patch: a method the invoice's site offers only (offered()).
         if (!$this->offered($invoice, $adapter->gatewayId())) {
             return $app->redirect('invoice/' . $invoice->hash);
@@ -626,6 +630,10 @@ class Client implements \ClientFence\InjectionAwareInterface
             return $app->redirect('invoice');
         }
         $adapter = \ClientFence\Mod\Invoice\SavedCards::paypal($this->di, \ClientFence\Site::forRecord($this->di, 'invoice', (int) $invoice->id)) ?? throw new InformationException('Saved PayPal accounts are not available.');
+        // A payment still clearing: a new one would pay twice.
+        if (\ClientFence\Mod\Invoice\PendingPayments::forInvoice($this->di, (int) $invoice->id) !== null) {
+            return $app->redirect('invoice/' . $invoice->hash);
+        }
         // ClientFence core patch: a method the invoice's site offers only (offered()).
         if (!$this->offered($invoice, $adapter->gatewayId())) {
             return $app->redirect('invoice/' . $invoice->hash);
@@ -818,15 +826,13 @@ class Client implements \ClientFence\InjectionAwareInterface
 
         try {
             $payment = $api->invoice_payment($data);
-        } catch (InformationException $e) {
-            if ($this->isInvoiceAccessDenied($e)) {
+        } catch (\ClientFence\Exception $e) {
+            if ($e instanceof InformationException && $this->isInvoiceAccessDenied($e)) {
                 return $this->invoiceDenied($app);
             }
-
-            throw $e;
-        } catch (\ClientFence\Exception $e) {
             // ClientFence core patch: a recurring-only gateway chosen at checkout for an invoice that cannot be a subscription: its page offers the methods that can pay it.
-            if ($e->getCode() === 815) {
+            // ClientFence core patch (CF-752): so for an unknown or switched-off method (813, 814) and an invoice not waiting for payment (815).
+            if (in_array($e->getCode(), [813, 814, 815], true)) {
                 return $app->redirect('invoice/' . $invoice['hash']);
             }
 

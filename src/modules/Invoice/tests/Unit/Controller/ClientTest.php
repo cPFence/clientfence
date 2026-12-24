@@ -86,8 +86,12 @@ test('an authorized user who is not the owner gets a 403 page when saving a paym
     }
 });
 
-test('a recurring-only gateway that cannot pay the invoice once sends the client to the invoice page to pick another method', function (): void {
-    $api = new class {
+test('a payment link that cannot start a payment sends the client to the invoice page', function (ClientFence\Exception $refusal): void {
+    $api = new class($refusal) {
+        public function __construct(private readonly ClientFence\Exception $refusal)
+        {
+        }
+
         public function invoice_get(array $data): array
         {
             return ['id' => 7, 'hash' => $data['hash']];
@@ -95,7 +99,7 @@ test('a recurring-only gateway that cannot pay the invoice once sends the client
 
         public function invoice_payment(array $data): never
         {
-            throw new ClientFence\Exception('One-time payments are not enabled for the selected payment gateway', null, 815);
+            throw $this->refusal;
         }
     };
     $hash = str_repeat('b', 32);
@@ -110,7 +114,12 @@ test('a recurring-only gateway that cannot pay the invoice once sends the client
     $controller->setDi($di);
 
     expect($controller->get_banklink($app, $hash, 2)->headers->get('Location'))->toBe('/invoice/' . $hash);
-});
+})->with([
+    'a recurring-only gateway that cannot pay it once' => [fn () => new ClientFence\Exception('One-time payments are not enabled for the selected payment gateway', null, 815)],
+    'an invoice not waiting for payment' => [fn () => new ClientFence\InformationException('This invoice is not waiting for payment.', null, 815)],
+    'an unknown payment method' => [fn () => new ClientFence\InformationException('Payment method not found', null, 813)],
+    'a switched-off payment method' => [fn () => new ClientFence\Exception('Payment method not enabled', null, 814)],
+]);
 
 /*
  * CF-468: every return from saving a method on a provider's page (/payment-methods/<gateway>/saved) is found from the
