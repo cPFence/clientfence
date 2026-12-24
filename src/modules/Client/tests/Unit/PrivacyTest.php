@@ -277,10 +277,26 @@ test('the unsubscribe link is signed per client and opting out is kept', functio
         ClientFence\Config::setProperty('info.salt', $previousSalt, false);
     }
 
+    $events = new class {
+        public array $events = [];
+
+        public function fire(array $event): void
+        {
+            $this->events[] = $event;
+        }
+    };
+    $di['events_manager'] = $events;
+    // Each choice comes twice (a mail provider repeats its request): only a change is told to the modules.
+    Privacy::setOptOut($di, 7, true, 'link');
     Privacy::setOptOut($di, 7, true, 'link');
     expect(Privacy::optedOut($db, 7))->toBeTrue()->and(Privacy::optedOut($db, 8))->toBeFalse();
     Privacy::setOptOut($di, 7, false, 'profile');
-    expect(Privacy::optedOut($db, 7))->toBeFalse();
+    Privacy::setOptOut($di, 7, false, 'profile');
+    expect(Privacy::optedOut($db, 7))->toBeFalse()
+        ->and($events->events)->toBe([
+            ['event' => 'onAfterClientMarketingChange', 'params' => ['id' => 7, 'marketing' => false, 'source' => 'link'], 'isolated' => true],
+            ['event' => 'onAfterClientMarketingChange', 'params' => ['id' => 7, 'marketing' => true, 'source' => 'profile'], 'isolated' => true],
+        ]);
 });
 
 test('the footer escapes its link and the queue keeps the unsubscribe link until the email is sent', function (): void {

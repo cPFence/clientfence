@@ -565,12 +565,6 @@ class Admin extends \ClientFence\Api\AbstractApi
                 $switched[] = $option . ' ' . ($on ? 'on' : 'off');
             }
         }
-        // The form also sends marketing_shown: a switch left as shown keeps a newer client unsubscribe.
-        if (array_key_exists('marketing', $data) && \ClientFence\Mod\Client\Privacy::optedOut($this->getDi()['dbal'], (int) $client->getId()) === ($on = Tools::normalizeBoolean($data['marketing']))
-            && (!array_key_exists('marketing_shown', $data) || Tools::normalizeBoolean($data['marketing_shown']) !== $on)) {
-            \ClientFence\Mod\Client\Privacy::setOptOut($this->getDi(), (int) $client->getId(), !$on, 'staff');
-            $switched[] = 'marketing ' . ($on ? 'on' : 'off');
-        }
         // ClientFence core patch: staff can let one client order from hosting networks (CF-119, Antispam/Networks.php).
         if (array_key_exists('hosting_network_allowed', $data)) {
             \ClientFence\Mod\Antispam\Networks::allow($this->getDi(), (int) $client->getId(), (bool) $data['hosting_network_allowed']);
@@ -601,6 +595,12 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $this->getDi()['em']->persist($client);
         $this->getDi()['em']->flush();
+        // After the checks above: extensions hear of the change. The form also sends marketing_shown: a switch left as shown keeps a newer client unsubscribe.
+        if (array_key_exists('marketing', $data) && \ClientFence\Mod\Client\Privacy::optedOut($this->getDi()['dbal'], (int) $client->getId()) === ($on = Tools::normalizeBoolean($data['marketing']))
+            && (!array_key_exists('marketing_shown', $data) || Tools::normalizeBoolean($data['marketing_shown']) !== $on)) {
+            \ClientFence\Mod\Client\Privacy::setOptOut($this->getDi(), (int) $client->getId(), !$on, 'staff');
+            $switched[] = 'marketing ' . ($on ? 'on' : 'off');
+        }
 
         if (!in_array($client->getStatus(), Client::OPEN, true) && in_array($previousStatus, Client::OPEN, true)) {
             $profileService = $this->getDi()['mod_service']('profile');

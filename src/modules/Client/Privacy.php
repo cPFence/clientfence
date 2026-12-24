@@ -259,14 +259,19 @@ final class Privacy
         }
     }
 
-    /** $source: profile, link (the unsubscribe link) or staff. */
+    /** $source: profile, link (the unsubscribe link) or staff. A changed choice fires onAfterClientMarketingChange. */
     public static function setOptOut(\Pimple\Container $di, int $clientId, bool $optOut, string $source): void
     {
         $db = self::db($di);
+        $changed = self::optedOut($db, $clientId) !== $optOut;
         if ($optOut) {
             $db->executeStatement('REPLACE INTO ' . self::OPTOUT_TABLE . ' (client_id, source, opted_out_at) VALUES (?, ?, ?)', [$clientId, mb_substr($source, 0, 20), date('Y-m-d H:i:s')]);
         } else {
             $db->delete(self::OPTOUT_TABLE, ['client_id' => $clientId]);
+        }
+        if ($changed) {
+            // Isolated: the choice is saved, so a failing extension must not show the client an error.
+            $di['events_manager']->fire(['event' => 'onAfterClientMarketingChange', 'params' => ['id' => $clientId, 'marketing' => !$optOut, 'source' => $source], 'isolated' => true]);
         }
     }
 
