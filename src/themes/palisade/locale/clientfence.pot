@@ -4010,6 +4010,10 @@ msgstr ""
 msgid "An option needs at least one value."
 msgstr ""
 
+#: src/modules/Invoice/Api/Admin.php
+msgid "An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "An order was held by the fraud check"
 msgstr ""
@@ -4416,6 +4420,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_category.html.twig
 msgid "As the store (Store opens on)"
+msgstr ""
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Ask at sign-up"
 msgstr ""
 
 #: src/themes/palisade/html/mod_page_password-reset.html.twig
@@ -10050,6 +10058,10 @@ msgstr ""
 msgid "Do Not Show Form Title"
 msgstr ""
 
+#: src/modules/Client/templates/client/mod_client_google_profile.html.twig src/modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig
+msgid "Do not email me news and offers"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Do not import"
 msgstr ""
@@ -14640,7 +14652,7 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
-#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Order/templates/admin/mod_order_hold_notice.html.twig src/modules/Order/templates/admin/mod_order_index.html.twig
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/modules/Order/templates/admin/mod_order_hold_notice.html.twig …
 msgid "ID document"
 msgstr ""
 
@@ -18950,6 +18962,10 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "New clients only"
+msgstr ""
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "New clients see a box, not ticked: \"Do not email me news and offers\". Works only while the opt-out above is on."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_chat_alerts_panel.html.twig
@@ -23588,7 +23604,7 @@ msgstr ""
 msgid "Prices include :tax"
 msgstr ""
 
-#: src/modules/Invoice/templates/admin/mod_invoice_tax.html.twig
+#: src/modules/Invoice/templates/admin/mod_invoice_tax.html.twig src/themes/palisade/html/mod_cart_index.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "Prices include tax"
 msgstr ""
 
@@ -26901,7 +26917,7 @@ msgid "Sell dedicated servers that you rent at Hetzner, OVHcloud or Leaseweb, or
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail, Stalwart or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -37209,6 +37225,14 @@ msgstr ""
 
 #: src/library/Registrar/Adapter/Enom.php
 msgid "Your Enom account ID (login name)."
+msgstr ""
+
+#: src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your ID check is not complete yet."
+msgstr ""
+
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
+msgid "Your ID check was not passed: :reason"
 msgstr ""
 
 #: src/modules/Client/IdDocuments.php

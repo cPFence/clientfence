@@ -36135,3 +36135,56 @@ msgstr "До %count% активных лицензий"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Up to %count% services"
 msgstr "До %count% услуг"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Api/Admin.php
+msgid "An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review."
+msgstr "Один из заказов в этом счёте ожидает проверки. Одобрите или отклоните его в разделе «Заказы» > «Ожидает проверки»."
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Ask at sign-up"
+msgstr "Спрашивать при регистрации"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic KYC"
+msgstr "Автоматическая проверка личности (KYC)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Chat with visitors and clients on your portal and your website. Every chat is a normal ticket."
+msgstr "Общайтесь с посетителями и клиентами на портале и сайте. Каждый чат сохраняется как обычная заявка."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Clients confirm their identity at a provider such as Didit, Veriff or Stripe Identity. Orders that waited for it start by themselves."
+msgstr "Клиенты подтверждают личность через сервис, например Didit, Veriff или Stripe Identity. После успешной проверки ожидающие заказы автоматически переходят в обработку."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Dedicated Server Manager"
+msgstr "Управление выделенными серверами"
+
+#: src/modules/Client/templates/client/mod_client_google_profile.html.twig src/modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig
+msgid "Do not email me news and offers"
+msgstr "Не присылайте мне новости и предложения по электронной почте"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Live Chat"
+msgstr "Онлайн-чат"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "New clients see a box, not ticked: \"Do not email me news and offers\". Works only while the opt-out above is on."
+msgstr "Новые клиенты увидят пункт «Не присылайте мне новости и предложения по электронной почте». По умолчанию флажок снят. Пункт отображается, только если выше включена возможность отказа от рассылки."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell dedicated servers that you rent at Hetzner, OVHcloud or Leaseweb, or your own hardware. Your staff assign the server, and clients manage it from their client area."
+msgstr "Продавайте выделенные серверы, которые арендуете у Hetzner, OVHcloud или Leaseweb, либо собственное оборудование. Сотрудники назначают сервер, а клиенты управляют им из личного кабинета."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail, Stalwart or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Продавайте тарифы почты на Enhance, Mailcow, SmarterMail, Stalwart или MXroute, например на 1, 5 или 10 ящиков. Клиенты управляют ящиками, паролями и пересылкой в личном кабинете и читают письма в веб-почте без панели управления хостингом."
+
+#: src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your ID check is not complete yet."
+msgstr "Проверка вашей личности ещё не завершена."
+
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
+msgid "Your ID check was not passed: :reason"
+msgstr "Не удалось подтвердить вашу личность. Причина: :reason"

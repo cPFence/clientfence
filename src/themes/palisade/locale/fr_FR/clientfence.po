@@ -37662,3 +37662,56 @@ msgstr "Jusqu’à %count% licences actives"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Up to %count% services"
 msgstr "Jusqu’à %count% services"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Api/Admin.php
+msgid "An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review."
+msgstr "Une commande de cette facture est en attente de vérification. Approuvez-la ou refusez-la dans « Commandes » > « En attente de vérification »."
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Ask at sign-up"
+msgstr "Demander à l’inscription"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic KYC"
+msgstr "Vérification d’identité automatique (KYC)"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Chat with visitors and clients on your portal and your website. Every chat is a normal ticket."
+msgstr "Discutez avec les visiteurs et les clients sur votre portail et votre site. Chaque conversation est enregistrée comme un ticket."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Clients confirm their identity at a provider such as Didit, Veriff or Stripe Identity. Orders that waited for it start by themselves."
+msgstr "Les clients confirment leur identité auprès d’un prestataire comme Didit, Veriff ou Stripe Identity. Les commandes en attente de cette vérification se poursuivent automatiquement une fois l’identité confirmée."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Dedicated Server Manager"
+msgstr "Gestion des serveurs dédiés"
+
+#: src/modules/Client/templates/client/mod_client_google_profile.html.twig src/modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig
+msgid "Do not email me news and offers"
+msgstr "Je ne souhaite pas recevoir de nouvelles ni d’offres par e-mail"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Live Chat"
+msgstr "Chat en direct"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "New clients see a box, not ticked: \"Do not email me news and offers\". Works only while the opt-out above is on."
+msgstr "Les nouveaux clients voient la case « Je ne souhaite pas recevoir de nouvelles ni d’offres par e-mail », décochée par défaut. Elle s’affiche uniquement si l’option de refus des e-mails marketing ci-dessus est activée."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell dedicated servers that you rent at Hetzner, OVHcloud or Leaseweb, or your own hardware. Your staff assign the server, and clients manage it from their client area."
+msgstr "Vendez des serveurs dédiés que vous louez chez Hetzner, OVHcloud ou Leaseweb, ou votre propre matériel. Votre équipe attribue les serveurs et les clients les gèrent depuis leur espace client."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail, Stalwart or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Vendez des forfaits de messagerie sur Enhance, Mailcow, SmarterMail, Stalwart ou MXroute, par exemple pour 1, 5 ou 10 boîtes. Les clients gèrent leurs boîtes, leurs mots de passe et leurs redirections depuis leur espace client et consultent leurs e-mails dans le webmail, sans panneau d’hébergement."
+
+#: src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your ID check is not complete yet."
+msgstr "La vérification de votre identité n’est pas encore terminée."
+
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
+msgid "Your ID check was not passed: :reason"
+msgstr "Votre identité n’a pas pu être confirmée. Motif : :reason"

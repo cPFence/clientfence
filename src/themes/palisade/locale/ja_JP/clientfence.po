@@ -38597,3 +38597,56 @@ msgstr "有効なライセンスは最大 %count% 件"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Up to %count% services"
 msgstr "サービスは最大 %count% 件"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Api/Admin.php
+msgid "An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review."
+msgstr "この請求書には審査待ちの注文があります。「注文 > 審査待ち」で承認または却下してください。"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Ask at sign-up"
+msgstr "登録時に確認"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic KYC"
+msgstr "自動本人確認"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Chat with visitors and clients on your portal and your website. Every chat is a normal ticket."
+msgstr "ポータルやウェブサイトで訪問者や顧客とチャットできます。チャットごとに通常のチケットが作成されます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Clients confirm their identity at a provider such as Didit, Veriff or Stripe Identity. Orders that waited for it start by themselves."
+msgstr "顧客は Didit、Veriff、Stripe Identity などのサービスで本人確認を行います。確認が済むと、保留中の注文の処理が自動で再開されます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Dedicated Server Manager"
+msgstr "専用サーバー管理"
+
+#: src/modules/Client/templates/client/mod_client_google_profile.html.twig src/modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig
+msgid "Do not email me news and offers"
+msgstr "お知らせやキャンペーンのメールを受け取らない"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Live Chat"
+msgstr "ライブチャット"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "New clients see a box, not ticked: \"Do not email me news and offers\". Works only while the opt-out above is on."
+msgstr "新規顧客に「お知らせやキャンペーンのメールを受け取らない」チェックボックスが未選択の状態で表示されます。上の配信停止設定が有効な場合にのみ機能します。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell dedicated servers that you rent at Hetzner, OVHcloud or Leaseweb, or your own hardware. Your staff assign the server, and clients manage it from their client area."
+msgstr "Hetzner、OVHcloud、Leaseweb で借りた専用サーバーや自社の機器を販売できます。スタッフがサーバーを割り当て、顧客はマイページで管理します。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail, Stalwart or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Enhance、Mailcow、SmarterMail、Stalwart、MXroute を使い、メールボックスが 1 個、5 個、10 個などのメールプランを販売できます。顧客はホスティングの管理パネルを使わずに、マイページでメールボックス、パスワード、転送先を管理し、ウェブメールでメールを読めます。"
+
+#: src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your ID check is not complete yet."
+msgstr "本人確認はまだ完了していません。"
+
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
+msgid "Your ID check was not passed: :reason"
+msgstr "本人確認を完了できませんでした：:reason"

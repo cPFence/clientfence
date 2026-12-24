@@ -41833,3 +41833,56 @@ msgstr "最多 %count% 個有效授權"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Up to %count% services"
 msgstr "最多 %count% 項服務"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/Api/Admin.php
+msgid "An order of this invoice waits for review. Approve or refuse it under Orders > Waiting for review."
+msgstr "這張發票有一張訂單等待審核。請在「訂單 > 等待審核」批准或拒絕該訂單。"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "Ask at sign-up"
+msgstr "註冊時詢問"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic KYC"
+msgstr "自動身份驗證"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Chat with visitors and clients on your portal and your website. Every chat is a normal ticket."
+msgstr "在客戶平台和網站與訪客及客戶即時對話。每段對話都會建立一張普通工單。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Clients confirm their identity at a provider such as Didit, Veriff or Stripe Identity. Orders that waited for it start by themselves."
+msgstr "客戶透過 Didit、Veriff 或 Stripe Identity 等供應商驗證身份。驗證透過後，等待驗證的訂單會自動繼續處理。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Dedicated Server Manager"
+msgstr "專用伺服器管理"
+
+#: src/modules/Client/templates/client/mod_client_google_profile.html.twig src/modules/Client/templates/client/widgets/mod_client_signup_marketing.html.twig
+msgid "Do not email me news and offers"
+msgstr "請勿以電郵向我發送最新消息及優惠"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Live Chat"
+msgstr "即時對話"
+
+#: src/modules/Client/templates/admin/mod_client_settings.html.twig
+msgid "New clients see a box, not ticked: \"Do not email me news and offers\". Works only while the opt-out above is on."
+msgstr "新客戶會看到預設未勾選的選項「請勿以電郵向我發送最新消息及優惠」。只有啟用上方的拒收設定才會顯示。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell dedicated servers that you rent at Hetzner, OVHcloud or Leaseweb, or your own hardware. Your staff assign the server, and clients manage it from their client area."
+msgstr "銷售從 Hetzner、OVHcloud、Leaseweb 租用的專用伺服器，或銷售自有硬件。職員分配伺服器，客戶在客戶區管理伺服器。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail, Stalwart or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "在 Enhance、Mailcow、SmarterMail、Stalwart 或 MXroute 上銷售郵箱計劃，例如 1、5 或 10 個郵箱。客戶在客戶區管理郵箱、密碼和轉寄規則，並透過網頁郵件收發郵件，無需寄存控制台。"
+
+#: src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig src/themes/palisade/html/mod_order_product.html.twig
+msgid "Your ID check is not complete yet."
+msgstr "您的身份驗證尚未完成。"
+
+#: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
+msgid "Your ID check was not passed: :reason"
+msgstr "您的身份驗證未通過：:reason"
