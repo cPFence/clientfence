@@ -779,6 +779,22 @@ test('get related product discount uses domain pricing implementation', function
 
     expect($service->getRelatedProductDiscount($product, [$hostingItem], $domainConfig))->toBe(33.0);
 
+    // CF-757: a ticked period in months makes one year free, whatever the domain's term; periods in years as before, an unticked one none.
+    $hosting->setConfig(json_encode(['free_domain' => true, 'free_domain_periods' => ['1M', '3M', '1Y', '2Y']]));
+    $discounts = [];
+    foreach (['1M', '2M', '3M', '1Y', '2Y'] as $period) {
+        foreach (['1Y', '2Y'] as $term) {
+            $discounts[$period][$term] = $service->getRelatedProductDiscount($product, [array_replace_recursive($hostingItem, ['config' => ['period' => $period]])], ['period' => $term] + $domainConfig);
+        }
+    }
+    expect($discounts)->toBe([
+        '1M' => ['1Y' => 13.0, '2Y' => 13.0],
+        '2M' => ['1Y' => 0.0, '2Y' => 0.0],
+        '3M' => ['1Y' => 13.0, '2Y' => 13.0],
+        '1Y' => ['1Y' => 13.0, '2Y' => 13.0],
+        '2Y' => ['1Y' => 13.0, '2Y' => 33.0],
+    ]);
+
     // What the client sends never makes a domain free: free_* keys on the domain item itself, or on
     // a hosting item whose product gives no free domain.
     $forged = ['free_domain' => true, 'free_transfer' => true, 'free_domain_periods' => ['2Y'], 'domain' => ['action' => 'register', 'register_sld' => 'example', 'register_tld' => '.com']];

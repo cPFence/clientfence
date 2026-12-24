@@ -349,22 +349,18 @@
         'input[name="config[allow_subdomain]"]'
     );
 
-    function syncFreeDomainFields(isFree) {
+    // ClientFence core patch (CF-756): a box is required only while free domain is on and none in its group is ticked (every unticked box was, on load, so Update did nothing).
+    function syncFreeDomainFields() {
+        const isFree = document.querySelector('input[name="config[free_domain]"][value="1"]').checked;
         freeTldsRow.classList.toggle('d-none', !isFree);
         freePerdsRow.classList.toggle('d-none', !isFree);
 
-        freeDomainPeriodInputs.forEach((element) => {
-            element.required = isFree;
+        [freeDomainPeriodInputs, freeTldsInputs].forEach((group) => {
             if (!isFree) {
-                element.checked = false;
+                group.forEach((element) => { element.checked = false; });
             }
-        });
-
-        freeTldsInputs.forEach((element) => {
-            element.required = isFree;
-            if (!isFree) {
-                element.checked = false;
-            }
+            const required = isFree && !Array.from(group).some((element) => element.checked);
+            group.forEach((element) => { element.required = required; });
         });
     }
 
@@ -382,28 +378,8 @@
         return !allDisabled;
     }
 
-    freeDomainRadios.forEach((radio) => {
-        radio.addEventListener('change', function() {
-            syncFreeDomainFields(this.value === '1');
-        });
-    });
-
-    freeTldsInputs.forEach((checkbox) => {
-        checkbox.addEventListener('change', function() {
-            const anyChecked = Array.from(freeTldsInputs).some((element) => element.checked);
-            freeTldsInputs.forEach((element) => {
-                element.required = !anyChecked;
-            });
-        });
-    });
-
-    freeDomainPeriodInputs.forEach((checkbox) => {
-        checkbox.addEventListener('change', function() {
-            const anyChecked = Array.from(freeDomainPeriodInputs).some((element) => element.checked);
-            freeDomainPeriodInputs.forEach((element) => {
-                element.required = !anyChecked;
-            });
-        });
+    [...freeDomainRadios, ...freeTldsInputs, ...freeDomainPeriodInputs].forEach((input) => {
+        input.addEventListener('change', syncFreeDomainFields);
     });
 
     domainOptionRadios.forEach((radio) => {
@@ -418,6 +394,6 @@
         }
     });
 
-    syncFreeDomainFields(document.querySelector('input[name="config[free_domain]"][value="1"]:checked') !== null);
+    syncFreeDomainFields();
     checkDomainOptions();
 </script>

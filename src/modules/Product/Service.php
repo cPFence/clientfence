@@ -3108,6 +3108,11 @@ class Service implements InjectionAwareInterface
         $addonPeriod = $addon['config']['period'];
         $addonQty = $this->di['period']($addonPeriod)->getQty();
 
+        // ClientFence core patch (CF-757): a free period in months covers one year of the registration (it covered none); checkout.js follows this.
+        if (str_contains((string) $addonPeriod, 'M')) {
+            return 1;
+        }
+
         $freeDomainPeriods = $addon['config']['free_domain_periods'] ?? [];
         if (\ClientFence\Tools::safeCount($freeDomainPeriods) > 0) {
             if ($addonPeriod === $period && in_array($addonPeriod, $freeDomainPeriods, true)) {

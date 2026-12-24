@@ -75,6 +75,9 @@ export default function initCheckout(root) {
   const freePeriods = Object.values(free.periods ?? {});
   /** The registration years a free domain covers for the plan's cycle, as Product\Service::getFreeDomainDiscountYears(). */
   const freeYears = (cycle, years) => {
+    if (cycle.includes('M')) {
+      return 1;
+    }
     if (cycle === `${years}Y`) {
       return years;
     }

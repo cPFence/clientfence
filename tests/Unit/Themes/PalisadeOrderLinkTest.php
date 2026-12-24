@@ -244,6 +244,11 @@ test('the checkout charges each setup fee once whatever the quantity, as the car
         ->not->toMatch('/setup\)* \* q/');
 });
 
+test('the checkout gives one free domain year for a free period in months, as the cart does (CF-757)', function (): void {
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toMatch("/const freeYears = \\(cycle, years\\) => \\{\\s+if \\(cycle\\.includes\\('M'\\)\\) \\{\\s+return 1;/");
+});
+
 test('the checkout counts the next renewal date in calendar units, not average months (CF-703)', function (): void {
     expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
         ->toContain("renewAt.setMonth(renewAt.getMonth() + qty * (unit === 'Y' ? 12 : 1));")
