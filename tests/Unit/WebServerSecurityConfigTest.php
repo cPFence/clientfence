@@ -27,6 +27,14 @@ test('files that PHP handlers may run are refused like .php', function (): void 
     expect(preg_match($pattern, '/public/uploads/a.png'))->toBe(0);
 });
 
+test('hidden files are refused, but not the folder certificates need', function (): void {
+    $configuration = (string) file_get_contents(Path::join(__DIR__, '..', '..', 'src/.htaccess'));
+    expect(preg_match('~RewriteCond %\{REQUEST_URI\} !(\S+)\s+RewriteRule (\S+) index\.php\?_url=/\$1&_errcode=404 \[L\]~', $configuration, $rule))->toBe(1);
+    foreach (['.env' => true, '.git/HEAD' => true, 'public/.hidden' => true, 'a/.git/config' => true, '.well-known/acme-challenge/x' => false, 'login' => false, 'public/a.b.png' => false, 'custom/v1.2/page' => false] as $path => $refused) {
+        expect(preg_match('#' . $rule[1] . '#', '/' . $path) === 0 && preg_match('#' . $rule[2] . '#', $path) === 1)->toBe($refused, $path);
+    }
+});
+
 test('an uploaded SVG is answered by PHP with its headers, whatever the web server does with Header lines', function (): void {
     $configuration = (string) file_get_contents(Path::join(__DIR__, '..', '..', 'src/.htaccess'));
     expect(preg_match('~^\s*RewriteRule (\^public/uploads/brand/\S+) index\.php\?_url=/brand-svg/\$1 \[NC,L\]$~m', $configuration, $rule))->toBe(1);

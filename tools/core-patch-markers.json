@@ -10164,6 +10164,10 @@
         "done": "OpenLiteSpeed ignores Header lines, so PHP sends the SVG files (Clientfence/Branding.php)."
     },
     {
+        "file": ".htaccess",
+        "done": "ClientFence core patch: hidden files (.env, .git) are refused, as in the Nginx guide. Certificates need /.well-known/."
+    },
+    {
         "file": "index.php",
         "done": "ClientFence core patch: an uploaded SVG logo or icon, sent here by .htaccess (Clientfence/Branding.php)."
     },
