@@ -216,6 +216,8 @@ body { font-family: var(--bf-font); }
 [dir="rtl"] :is(td, dd, div.small, .cf-inv-figure)[dir="ltr"] { text-align: end; }
 /* A dir="auto" cell too, whichever way its text runs. */
 [dir="rtl"] td[dir="auto"] { text-align: right; }
+/* Tabler's right-to-left build has no rule for text-break, so a long text made its table wider than the page. */
+[dir="rtl"] .text-break { overflow-wrap: anywhere !important; }
 /* A translated placeholder in a left-to-right box (domain names) reads and starts on its own side, so it is not cut. */
 [dir="rtl"] :is(input, textarea)[dir="ltr"]::placeholder { unicode-bidi: plaintext; text-align: start; }
 /* Tabler's right-to-left build mirrors the breadcrumb "/" into "\" and its padding with it: a plain "/" reads right. */
