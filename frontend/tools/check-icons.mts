@@ -38,7 +38,8 @@ function walkFiles(dir) {
   const files = [];
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
+    // Windows paths use \, the comparisons below /.
+    const path = join(dir, entry.name).replaceAll('\\', '/');
 
     if (path.includes('/assets/build/') || path.includes('/vendor/')) {
       continue;

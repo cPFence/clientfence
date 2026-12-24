@@ -157,14 +157,16 @@ export async function purgeCssFile(cssFilePath: string, options: PurgeOptions) {
 
   try {
     const css = await readFile(cssFilePath, 'utf8');
-    const modulesPath = resolve(themePath, '../../modules');
+    // Windows paths use \, which a glob pattern reads as an escape: no file would match and the CSS would lose its rules.
+    const themeGlob = themePath.replaceAll('\\', '/');
+    const modulesGlob = resolve(themePath, '../../modules').replaceAll('\\', '/');
     const moduleArea = area === 'client' ? 'client' : 'admin';
 
     const purgeCSSResult = await new PurgeCSS().purge({
       content: [
-        `${themePath}/html/**/*.twig`,
-        `${themePath}/assets/**/*.{js,ts}`,
-        `${modulesPath}/*/templates/${moduleArea}/**/*.twig`,
+        `${themeGlob}/html/**/*.twig`,
+        `${themeGlob}/assets/**/*.{js,ts}`,
+        `${modulesGlob}/*/templates/${moduleArea}/**/*.twig`,
       ],
       css: [{ raw: css, extension: 'css' } as unknown as { raw: string }],
       safelist: {
