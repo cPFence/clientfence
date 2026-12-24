@@ -38474,3 +38474,126 @@ msgstr "前回の実行で失敗したタスク: :list。詳細はシステム�
 #: src/modules/Clientfence/Health.php
 msgid "Scheduled task results"
 msgstr "定期タスクの結果"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%automations% automations and %emails% newsletter emails a month"
+msgstr "自動配信 %automations% 件、ニュースレター月 %emails% 通"
+
+#: src/modules/Product/templates/admin/mod_product_promos.html.twig
+msgid ":count recorded application"
+msgid_plural ":count recorded applications"
+msgstr[0] "利用記録 :count 件"
+
+#: src/modules/Support/templates/client/mod_support_kb_article.html.twig
+msgid ":count view"
+msgid_plural ":count views"
+msgstr[0] "閲覧 :count 回"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought."
+msgstr "未払いの注文、購入途中のカート、新規顧客の初回サービス、キャンセル、過去に利用した顧客に合わせてメールを自動送信できます。対象を選んでニュースレターも配信でき、各配信から入った注文を確認できます。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Bank debits take days to arrive. Leave empty to use the number above."
+msgstr "口座振替の入金には数日かかります。空欄にすると上の設定値が適用されます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above the limits you set on an Enhance hosting product."
+msgstr "利用量に応じて課金できます。従量料金は更新時の請求書に加算するか、アカウント残高から差し引けます。Enhance のホスティング商品では、設定したディスク容量や転送量の上限を超えた分も請求できます。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Charge bank debits days before the due date"
+msgstr "口座振替を支払期限の何日前に行うか"
+
+#: src/modules/Invoice/SavedCards.php
+msgid "Days before the due date for bank debits must be empty or a whole number from 0 to 30."
+msgstr "口座振替を支払期限の何日前に行うか、0 から 30 までの整数で入力してください。空欄にもできます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email marketing"
+msgstr "メールマーケティング"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included, without bulk messages"
+msgstr "利用可（一斉送信を除く）"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress and Joomla sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "顧客はマイページから数クリックで WordPress、Joomla、n8n、OpenClaw をインストールし、WordPress と Joomla のサイトを管理できます。WordPress 公式ディレクトリのプラグインやテーマの追加、ユーザーやパスワードの管理、メンテナンスモードへの切り替え、全サイトの WordPress 一括更新、管理画面へのワンクリックログインが可能です。Enhance に対応しています。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "License Reseller"
+msgstr "ライセンス再販"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox, vCenter and VirtFusion VPS"
+msgstr "Proxmox、vCenter、VirtFusion VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "SMS and WhatsApp"
+msgstr "SMS と WhatsApp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgstr "Bunny DNS と Amazon Route 53 の DNS ホスティングを販売できます。顧客はゾーンを注文し、そのレコードを管理できます。Bunny DNS では DNSSEC の有効化と無効化もできます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell Softaculous and CloudLinux licenses from your own reseller account at the vendor. Each license is bought when the client pays, renewed with the order and ended with it."
+msgstr "提供元のリセラーアカウントから Softaculous と CloudLinux のライセンスを仕入れて販売できます。顧客の支払い後にライセンスを購入し、注文に合わせて更新・終了します。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE, VMware vCenter or VirtFusion servers. Clients manage them from their client area."
+msgstr "自社の Proxmox VE、VMware vCenter、VirtFusion サーバー上の仮想マシンを販売できます。顧客はマイページから仮想マシンを管理できます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Enhance、Mailcow、SmarterMail、MXroute で、メールボックスが 1 個、5 個、10 個などのプランを販売できます。顧客はホスティング管理パネルを使わずに、マイページでメールボックス、パスワード、転送設定を管理し、ウェブメールでメールを確認できます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell storage space on your own Nextcloud or ownCloud servers. The account is made after payment, and clients see their space, set their password and add team users in their client area."
+msgstr "自社の Nextcloud または ownCloud サーバーのストレージを販売できます。支払い後にアカウントが作成され、顧客はマイページで容量の確認、パスワードの設定、チームのユーザー追加ができます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains and more registrars the free ClientFence does not have."
+msgstr "GoDaddy、Name.com、Gandi、TransIP、Crazy Domains、Amazon Route 53 Domains など、無料版の ClientFence にはないレジストラでドメインの販売、更新、移管ができます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Send your clients notifications by SMS and WhatsApp, for example about invoices, payments and services. Only clients who agreed to it get them."
+msgstr "請求書、支払い、サービスなどの通知を SMS や WhatsApp で送信できます。通知を受け取るのは同意した顧客だけです。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Shows that the domain is yours; the other records follow when it is found"
+msgstr "ドメインの所有権を確認するレコードです。このレコードが確認されると、ほかのレコードが表示されます。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Take payments with gateways the free ClientFence does not have, such as Razorpay, Paymob, Kashier, Square, Paystack and Adyen."
+msgstr "Razorpay、Paymob、Kashier、Square、Paystack、Adyen など、無料版の ClientFence にはない決済サービスを利用できます。"
+
+#: src/modules/Product/Service.php
+msgid "This client has already used this promotion."
+msgstr "この顧客はすでにこのプロモーションを利用しています。"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is due tomorrow, on %date%."
+msgstr "請求書 %number% の支払期限は明日（%date%）です。"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is unpaid. Please arrange payment as soon as possible."
+msgstr "請求書 %number% のお支払いをまだ確認できていません。お早めにお支払いをお願いします。"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is for new clients only."
+msgstr "このプロモーションは新規顧客限定です。"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is not for the client group of this client."
+msgstr "この顧客の所属グループはプロモーションの対象外です。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% active licenses"
+msgstr "有効なライセンスは最大 %count% 件"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% services"
+msgstr "サービスは最大 %count% 件"

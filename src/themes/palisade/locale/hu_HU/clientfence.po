@@ -38152,3 +38152,128 @@ msgstr "A legutóbbi futás során sikertelen volt: :list. A részletek a Rendsz
 #: src/modules/Clientfence/Health.php
 msgid "Scheduled task results"
 msgstr "Az ütemezett feladatok eredményei"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%automations% automations and %emails% newsletter emails a month"
+msgstr "Havonta %automations% automatizmus és %emails% hírlevél"
+
+#: src/modules/Product/templates/admin/mod_product_promos.html.twig
+msgid ":count recorded application"
+msgid_plural ":count recorded applications"
+msgstr[0] ":count rögzített felhasználás"
+msgstr[1] ":count rögzített felhasználás"
+
+#: src/modules/Support/templates/client/mod_support_kb_article.html.twig
+msgid ":count view"
+msgid_plural ":count views"
+msgstr[0] ":count megtekintés"
+msgstr[1] ":count megtekintés"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought."
+msgstr "Küldjön automatikus e-maileket a kifizetetlen megrendelésekről, az elhagyott kosarakról, az új ügyfelek első szolgáltatásáról és a lemondásokról, valamint a korábbi ügyfeleknek. A kiválasztott ügyfeleknek hírlevelet is küldhet. Láthatja, melyik küldés milyen megrendeléseket hozott."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Bank debits take days to arrive. Leave empty to use the number above."
+msgstr "A beszedett összeg jóváírása több napot vesz igénybe. A fenti érték használatához hagyja üresen a mezőt."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above the limits you set on an Enhance hosting product."
+msgstr "Számlázzon a tényleges használat alapján. A mért fogyasztást számítsa fel a megújítási számlán, vagy vonja le az ügyfél egyenlegéből. Az Enhance-tárhelyterméknél a beállított lemezterület- és adatforgalmi határ feletti használatot is kiszámlázhatja."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Charge bank debits days before the due date"
+msgstr "Banki beszedés ennyi nappal az esedékesség előtt"
+
+#: src/modules/Invoice/SavedCards.php
+msgid "Days before the due date for bank debits must be empty or a whole number from 0 to 30."
+msgstr "A banki beszedéshez adjon meg 0 és 30 közötti egész számot, vagy hagyja üresen a mezőt."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email marketing"
+msgstr "E-mail-marketing"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included, without bulk messages"
+msgstr "Tartalmazza, tömeges üzenetek nélkül"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress and Joomla sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "Az ügyfelek néhány kattintással telepíthetik a WordPress, Joomla, n8n és OpenClaw alkalmazásokat az ügyfélfelületen. Ugyanitt kezelhetik WordPress- és Joomla-webhelyeiket, a WordPress-könyvtárból származó bővítményeket és sablonokat, a felhasználókat és jelszavakat, valamint a karbantartási módot. Egyszerre frissíthetik az összes webhely WordPress-verzióját, és egy kattintással beléphetnek a WordPress adminisztrációs felületére. Enhance rendszeren működik."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "License Reseller"
+msgstr "Licenszek viszonteladása"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox, vCenter and VirtFusion VPS"
+msgstr "Proxmox, vCenter és VirtFusion VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "SMS and WhatsApp"
+msgstr "SMS és WhatsApp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgstr "Értékesítsen DNS-tárhelyet a Bunny DNS és az Amazon Route 53 szolgáltatásával. Az ügyfelek zónát rendelhetnek, kezelhetik a rekordjait, a Bunny DNS felületén pedig be- és kikapcsolhatják a DNSSEC-et."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell Softaculous and CloudLinux licenses from your own reseller account at the vendor. Each license is bought when the client pays, renewed with the order and ended with it."
+msgstr "Értékesítsen Softaculous- és CloudLinux-licenszeket a szolgáltatónál vezetett saját viszonteladói fiókjából. A licenszt a rendszer az ügyfél fizetésekor vásárolja meg, és a megrendeléssel együtt újítja meg vagy szünteti meg."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE, VMware vCenter or VirtFusion servers. Clients manage them from their client area."
+msgstr "Értékesítsen virtuális gépeket saját Proxmox VE-, VMware vCenter- vagy VirtFusion-szervereiről. Az ügyfelek az ügyfélfelületen kezelhetik a gépeiket."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Értékesítsen például 1, 5 vagy 10 postafiókot tartalmazó e-mail-csomagokat az Enhance, Mailcow, SmarterMail vagy MXroute rendszerén. Az ügyfelek az ügyfélfelületen kezelhetik a postafiókokat, jelszavakat és továbbításokat, a leveleiket pedig webmailen olvashatják, tárhelykezelő panel nélkül."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell storage space on your own Nextcloud or ownCloud servers. The account is made after payment, and clients see their space, set their password and add team users in their client area."
+msgstr "Értékesítsen tárhelyet saját Nextcloud- vagy ownCloud-szerverein. A fiók a fizetés után jön létre. Az ügyfelek az ügyfélfelületen láthatják a tárhelyüket, beállíthatják jelszavukat és hozzáadhatják csapatuk tagjait."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains and more registrars the free ClientFence does not have."
+msgstr "Értékesítsen, újítson meg és vigyen át domaineket a GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains és más, az ingyenes ClientFence-ben nem elérhető regisztrátorok segítségével."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Send your clients notifications by SMS and WhatsApp, for example about invoices, payments and services. Only clients who agreed to it get them."
+msgstr "Küldjön SMS- és WhatsApp-értesítéseket például a számlákról, fizetésekről és szolgáltatásokról. Csak az ehhez hozzájáruló ügyfelek kapnak értesítést."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Shows that the domain is yours; the other records follow when it is found"
+msgstr "Igazolja a domain tulajdonjogát. Ha a rendszer megtalálta ezt a rekordot, megjelenik a többi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Take payments with gateways the free ClientFence does not have, such as Razorpay, Paymob, Kashier, Square, Paystack and Adyen."
+msgstr "Fogadjon fizetéseket az ingyenes ClientFence-ben nem elérhető fizetési átjárókkal, például a Razorpay, Paymob, Kashier, Square, Paystack és Adyen segítségével."
+
+#: src/modules/Product/Service.php
+msgid "This client has already used this promotion."
+msgstr "Az ügyfél már felhasználta ezt a kedvezményt."
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is due tomorrow, on %date%."
+msgstr "Emlékeztetjük, hogy a(z) %number% számú számla holnap, %date% napján esedékes."
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is unpaid. Please arrange payment as soon as possible."
+msgstr "A(z) %number% számú számla még nincs kifizetve. Kérjük, mielőbb fizesse ki."
+
+#: src/modules/Product/Service.php
+msgid "This promotion is for new clients only."
+msgstr "Ez a kedvezmény csak új ügyfeleknek szól."
+
+#: src/modules/Product/Service.php
+msgid "This promotion is not for the client group of this client."
+msgstr "Ez a kedvezmény nem érvényes az ügyfél csoportjára."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% active licenses"
+msgstr "Legfeljebb %count% aktív licensz"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% services"
+msgstr "Legfeljebb %count% szolgáltatás"

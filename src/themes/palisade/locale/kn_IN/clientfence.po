@@ -41737,3 +41737,128 @@ msgstr "ಕೊನೆಯ ಚಾಲನೆಯಲ್ಲಿ ವಿಫಲವಾದವ�
 #: src/modules/Clientfence/Health.php
 msgid "Scheduled task results"
 msgstr "ನಿಗದಿತ ಕಾರ್ಯಗಳ ಫಲಿತಾಂಶಗಳು"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%automations% automations and %emails% newsletter emails a month"
+msgstr "ತಿಂಗಳಿಗೆ %automations% ಸ್ವಯಂಚಾಲಿತ ಕಾರ್ಯಗಳು ಮತ್ತು %emails% ಸುದ್ದಿಪತ್ರ ಇಮೇಲ್‌ಗಳು"
+
+#: src/modules/Product/templates/admin/mod_product_promos.html.twig
+msgid ":count recorded application"
+msgid_plural ":count recorded applications"
+msgstr[0] ":count ಬಳಕೆ ದಾಖಲಾಗಿದೆ"
+msgstr[1] ":count ಬಳಕೆಗಳು ದಾಖಲಾಗಿವೆ"
+
+#: src/modules/Support/templates/client/mod_support_kb_article.html.twig
+msgid ":count view"
+msgid_plural ":count views"
+msgstr[0] ":count ವೀಕ್ಷಣೆ"
+msgstr[1] ":count ವೀಕ್ಷಣೆಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought."
+msgstr "ಪಾವತಿಸದ ಆರ್ಡರ್‌ಗಳು, ಅರ್ಧಕ್ಕೆ ಬಿಟ್ಟ ಕಾರ್ಟ್‌ಗಳು, ಹೊಸ ಕ್ಲೈಂಟ್‌ನ ಮೊದಲ ಸೇವೆ, ರದ್ದತಿಗಳು ಮತ್ತು ಹಿಂದಿನ ಕ್ಲೈಂಟ್‌ಗಳಿಗಾಗಿ ಸ್ವಯಂಚಾಲಿತ ಇಮೇಲ್ ಕಳುಹಿಸಿ. ಆಯ್ದ ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಸುದ್ದಿಪತ್ರ ಕಳುಹಿಸಿ. ಪ್ರತಿ ಇಮೇಲ್‌ನಿಂದ ಬಂದ ಆರ್ಡರ್‌ಗಳನ್ನು ನೋಡಬಹುದು."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Bank debits take days to arrive. Leave empty to use the number above."
+msgstr "ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ನೇರವಾಗಿ ಕಡಿತ ಮಾಡಿದ ಹಣ ತಲುಪಲು ಕೆಲವು ದಿನ ಬೇಕು. ಮೇಲೆ ಕೊಟ್ಟ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಲು ಇದನ್ನು ಖಾಲಿ ಬಿಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above the limits you set on an Enhance hosting product."
+msgstr "ಕ್ಲೈಂಟ್‌ಗಳ ಬಳಕೆಗೆ ಅನುಗುಣವಾಗಿ ಶುಲ್ಕ ವಿಧಿಸಿ. ಅಳೆಯಲಾದ ಬಳಕೆಯನ್ನು ನವೀಕರಣದ ಇನ್‌ವಾಯ್ಸ್‌ಗೆ ಸೇರಿಸಿ ಅಥವಾ ಖಾತೆಯ ಕ್ರೆಡಿಟ್‌ನಿಂದ ಕಡಿತ ಮಾಡಿ. Enhance ಹೋಸ್ಟಿಂಗ್ ಉತ್ಪನ್ನಕ್ಕೆ ನಿಗದಿಪಡಿಸಿದ ಡಿಸ್ಕ್ ಮತ್ತು ಬ್ಯಾಂಡ್‌ವಿಡ್ತ್ ಮಿತಿಯನ್ನು ಮೀರಿದ ಬಳಕೆಗೂ ಶುಲ್ಕ ವಿಧಿಸಿ."
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Charge bank debits days before the due date"
+msgstr "ಪಾವತಿ ಗಡುವಿಗೆ ಎಷ್ಟು ದಿನ ಮುನ್ನ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ಹಣ ಕಡಿತ ಮಾಡಬೇಕು?"
+
+#: src/modules/Invoice/SavedCards.php
+msgid "Days before the due date for bank debits must be empty or a whole number from 0 to 30."
+msgstr "ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ನೇರವಾಗಿ ಹಣ ಕಡಿತ ಮಾಡಲು ಪಾವತಿ ಗಡುವಿಗೆ ಉಳಿದ ದಿನಗಳನ್ನು 0 ರಿಂದ 30 ರವರೆಗಿನ ಪೂರ್ಣ ಸಂಖ್ಯೆಯಾಗಿ ನಮೂದಿಸಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email marketing"
+msgstr "ಇಮೇಲ್ ಮಾರ್ಕೆಟಿಂಗ್"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included, without bulk messages"
+msgstr "ಸೇರಿದೆ, ಸಾಮೂಹಿಕ ಸಂದೇಶಗಳನ್ನು ಹೊರತುಪಡಿಸಿ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress and Joomla sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "ಕ್ಲೈಂಟ್‌ಗಳು ತಮ್ಮ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಕೆಲವೇ ಕ್ಲಿಕ್‌ಗಳಲ್ಲಿ WordPress, Joomla, n8n ಮತ್ತು OpenClaw ಸ್ಥಾಪಿಸಬಹುದು. ಅಲ್ಲೇ WordPress ಮತ್ತು Joomla ಸೈಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು. WordPress ಡೈರೆಕ್ಟರಿಯ ಪ್ಲಗಿನ್ ಮತ್ತು ಥೀಮ್‌ಗಳು, ಬಳಕೆದಾರರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳ ನಿರ್ವಹಣೆ, ನಿರ್ವಹಣಾ ಮೋಡ್, ಎಲ್ಲ ಸೈಟ್‌ಗಳ WordPress ಅಪ್‌ಡೇಟ್ ಮತ್ತು ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ WordPress ನಿರ್ವಾಹಕ ಪುಟಕ್ಕೆ ಪ್ರವೇಶ ಲಭ್ಯ. Enhance ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "License Reseller"
+msgstr "ಲೈಸೆನ್ಸ್ ಮರುಮಾರಾಟ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox, vCenter and VirtFusion VPS"
+msgstr "Proxmox, vCenter ಮತ್ತು VirtFusion VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "SMS and WhatsApp"
+msgstr "SMS ಮತ್ತು WhatsApp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgstr "Bunny DNS ಮತ್ತು Amazon Route 53 ಮೂಲಕ DNS ಹೋಸ್ಟಿಂಗ್ ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು DNS ಝೋನ್ ಆರ್ಡರ್ ಮಾಡಿ ಅದರ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು. Bunny DNS ನಲ್ಲಿ DNSSEC ಅನ್ನು ಆನ್ ಅಥವಾ ಆಫ್ ಮಾಡಬಹುದು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell Softaculous and CloudLinux licenses from your own reseller account at the vendor. Each license is bought when the client pays, renewed with the order and ended with it."
+msgstr "ಪೂರೈಕೆದಾರರಲ್ಲಿರುವ ನಿಮ್ಮ ಮರುಮಾರಾಟ ಖಾತೆಯಿಂದ Softaculous ಮತ್ತು CloudLinux ಲೈಸೆನ್ಸ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್ ಪಾವತಿಸಿದಾಗ ಲೈಸೆನ್ಸ್ ಖರೀದಿಯಾಗುತ್ತದೆ. ಆರ್ಡರ್ ಜೊತೆಗೆ ಅದನ್ನು ನವೀಕರಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಕೊನೆಗೊಳಿಸಲಾಗುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE, VMware vCenter or VirtFusion servers. Clients manage them from their client area."
+msgstr "ನಿಮ್ಮ Proxmox VE, VMware vCenter ಅಥವಾ VirtFusion ಸರ್ವರ್‌ಗಳಿಂದ ವರ್ಚುವಲ್ ಸರ್ವರ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು ತಮ್ಮ ಪೋರ್ಟಲ್‌ನಲ್ಲೇ ಅವುಗಳನ್ನು ನಿರ್ವಹಿಸುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "Enhance, Mailcow, SmarterMail ಅಥವಾ MXroute ನಲ್ಲಿ 1, 5 ಅಥವಾ 10 ಮೇಲ್‌ಬಾಕ್ಸ್‌ಗಳಂತಹ ಪ್ಲಾನ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಕ್ಲೈಂಟ್‌ಗಳು ತಮ್ಮ ಪೋರ್ಟಲ್‌ನಲ್ಲೇ ಮೇಲ್‌ಬಾಕ್ಸ್, ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತು ಮೇಲ್ ಫಾರ್ವರ್ಡಿಂಗ್ ಅನ್ನು ನಿರ್ವಹಿಸುತ್ತಾರೆ. ಹೋಸ್ಟಿಂಗ್ ಕಂಟ್ರೋಲ್ ಪ್ಯಾನೆಲ್ ಇಲ್ಲದೆಯೇ ವೆಬ್‌ಮೇಲ್‌ನಲ್ಲಿ ಇಮೇಲ್ ಓದುತ್ತಾರೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell storage space on your own Nextcloud or ownCloud servers. The account is made after payment, and clients see their space, set their password and add team users in their client area."
+msgstr "ನಿಮ್ಮ Nextcloud ಅಥವಾ ownCloud ಸರ್ವರ್‌ಗಳಲ್ಲಿ ಸಂಗ್ರಹ ಜಾಗವನ್ನು ಮಾರಾಟ ಮಾಡಿ. ಪಾವತಿಯ ನಂತರ ಖಾತೆ ತೆರೆಯಲಾಗುತ್ತದೆ. ಕ್ಲೈಂಟ್‌ಗಳು ತಮ್ಮ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಸಂಗ್ರಹ ಜಾಗವನ್ನು ನೋಡಬಹುದು, ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಸಬಹುದು ಮತ್ತು ತಂಡದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಬಹುದು."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains and more registrars the free ClientFence does not have."
+msgstr "ಉಚಿತ ClientFence ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲದ GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains ಮತ್ತು ಇತರ ರಿಜಿಸ್ಟ್ರಾರ್‌ಗಳ ಮೂಲಕ ಡೊಮೇನ್‌ಗಳನ್ನು ಮಾರಾಟ ಮಾಡಿ, ನವೀಕರಿಸಿ ಮತ್ತು ವರ್ಗಾಯಿಸಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Send your clients notifications by SMS and WhatsApp, for example about invoices, payments and services. Only clients who agreed to it get them."
+msgstr "ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಇನ್‌ವಾಯ್ಸ್, ಪಾವತಿ ಮತ್ತು ಸೇವೆಗಳ ಕುರಿತು SMS ಮತ್ತು WhatsApp ಮೂಲಕ ಮಾಹಿತಿ ನೀಡಿ. ಒಪ್ಪಿಗೆ ನೀಡಿದ ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಮಾತ್ರ ಸಂದೇಶ ತಲುಪುತ್ತದೆ."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Shows that the domain is yours; the other records follow when it is found"
+msgstr "ಡೊಮೇನ್ ನಿಮ್ಮದು ಎಂದು ಈ ದಾಖಲೆ ದೃಢಪಡಿಸುತ್ತದೆ. ಇದು ಪತ್ತೆಯಾದ ನಂತರ ಉಳಿದ ದಾಖಲೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Take payments with gateways the free ClientFence does not have, such as Razorpay, Paymob, Kashier, Square, Paystack and Adyen."
+msgstr "ಉಚಿತ ClientFence ನಲ್ಲಿ ಇಲ್ಲದ Razorpay, Paymob, Kashier, Square, Paystack ಮತ್ತು Adyen ನಂತಹ ಗೇಟ್‌ವೇಗಳ ಮೂಲಕ ಪಾವತಿ ಸ್ವೀಕರಿಸಿ."
+
+#: src/modules/Product/Service.php
+msgid "This client has already used this promotion."
+msgstr "ಈ ಕ್ಲೈಂಟ್ ಈಗಾಗಲೇ ಈ ಆಫರ್ ಬಳಸಿದ್ದಾರೆ."
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is due tomorrow, on %date%."
+msgstr "ನೆನಪಿರಲಿ, ಇನ್‌ವಾಯ್ಸ್ %number% ಪಾವತಿಸಲು ನಾಳೆ, %date%, ಕೊನೆಯ ದಿನ."
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is unpaid. Please arrange payment as soon as possible."
+msgstr "ಇನ್‌ವಾಯ್ಸ್ %number% ಪಾವತಿ ಇನ್ನೂ ಬಾಕಿ ಇದೆ. ದಯವಿಟ್ಟು ಆದಷ್ಟು ಬೇಗ ಪಾವತಿಸಿ."
+
+#: src/modules/Product/Service.php
+msgid "This promotion is for new clients only."
+msgstr "ಈ ಆಫರ್ ಹೊಸ ಕ್ಲೈಂಟ್‌ಗಳಿಗೆ ಮಾತ್ರ."
+
+#: src/modules/Product/Service.php
+msgid "This promotion is not for the client group of this client."
+msgstr "ಈ ಆಫರ್ ಈ ಕ್ಲೈಂಟ್‌ಗೆ ಸೇರಿದ ಗುಂಪಿಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% active licenses"
+msgstr "ಗರಿಷ್ಠ %count% ಸಕ್ರಿಯ ಲೈಸೆನ್ಸ್‌ಗಳು"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% services"
+msgstr "ಗರಿಷ್ಠ %count% ಸೇವೆಗಳು"

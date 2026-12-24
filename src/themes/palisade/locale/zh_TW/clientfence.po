@@ -38643,3 +38643,126 @@ msgstr "上次執行中失敗的工作：:list。詳情請參閱「系統活動�
 #: src/modules/Clientfence/Health.php
 msgid "Scheduled task results"
 msgstr "排程工作結果"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%automations% automations and %emails% newsletter emails a month"
+msgstr "每月 %automations% 次自動化作業及 %emails% 封電子報"
+
+#: src/modules/Product/templates/admin/mod_product_promos.html.twig
+msgid ":count recorded application"
+msgid_plural ":count recorded applications"
+msgstr[0] "已記錄 :count 次使用"
+
+#: src/modules/Support/templates/client/mod_support_kb_article.html.twig
+msgid ":count view"
+msgid_plural ":count views"
+msgstr[0] ":count 次瀏覽"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought."
+msgstr "自動寄信提醒未付款訂單與未結帳購物車、歡迎首度開通服務的新客戶、通知取消服務，或聯絡曾經購買的客戶。也可以寄電子報給指定客戶，並查看每次寄信帶來的訂單。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Bank debits take days to arrive. Leave empty to use the number above."
+msgstr "銀行直接扣款需要數天才會入帳。留空則採用上方的天數。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above the limits you set on an Enhance hosting product."
+msgstr "依客戶的實際用量收費，可列入續約發票或從帳戶餘額扣除。Enhance 主機產品的磁碟空間及流量超出設定上限時，也可以另外計費。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Charge bank debits days before the due date"
+msgstr "在到期日前幾天扣款"
+
+#: src/modules/Invoice/SavedCards.php
+msgid "Days before the due date for bank debits must be empty or a whole number from 0 to 30."
+msgstr "銀行直接扣款的提前天數必須是 0 到 30 之間的整數，也可以留空。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email marketing"
+msgstr "電子郵件行銷"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included, without bulk messages"
+msgstr "已包含，群發訊息除外"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress and Joomla sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "客戶只要在客戶區點幾下，就能安裝 WordPress、Joomla、n8n 和 OpenClaw，也能直接管理 WordPress 和 Joomla 網站。客戶可從 WordPress 目錄安裝外掛及佈景主題、管理使用者和密碼、開啟維護模式、一次更新所有網站的 WordPress，並一鍵登入 WordPress 管理後台。適用於 Enhance。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "License Reseller"
+msgstr "授權轉售"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox, vCenter and VirtFusion VPS"
+msgstr "Proxmox、vCenter 和 VirtFusion VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "SMS and WhatsApp"
+msgstr "SMS 簡訊和 WhatsApp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgstr "透過 Bunny DNS 或 Amazon Route 53 銷售 DNS 代管服務。客戶可訂購 DNS 區域並管理其記錄。在 Bunny DNS 也可啟用或停用 DNSSEC。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell Softaculous and CloudLinux licenses from your own reseller account at the vendor. Each license is bought when the client pays, renewed with the order and ended with it."
+msgstr "使用您在供應商的經銷商帳戶銷售 Softaculous 和 CloudLinux 授權。客戶付款後即購買授權，之後授權會隨訂單續約與終止。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE, VMware vCenter or VirtFusion servers. Clients manage them from their client area."
+msgstr "在自有的 Proxmox VE、VMware vCenter 或 VirtFusion 伺服器上銷售虛擬機。客戶可在客戶區管理虛擬機。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "透過 Enhance、Mailcow、SmarterMail 或 MXroute 銷售電子郵件信箱方案，例如 1、5 或 10 個信箱。客戶可在客戶區管理信箱、密碼與郵件轉寄，並透過網頁郵件收信，無須使用主機控制台。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell storage space on your own Nextcloud or ownCloud servers. The account is made after payment, and clients see their space, set their password and add team users in their client area."
+msgstr "在自有的 Nextcloud 或 ownCloud 伺服器上銷售儲存空間。付款後即建立帳戶。客戶可在客戶區查看空間、設定密碼和新增團隊成員。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains and more registrars the free ClientFence does not have."
+msgstr "透過 GoDaddy、Name.com、Gandi、TransIP、Crazy Domains、Amazon Route 53 Domains 等免費版 ClientFence 未提供的註冊商銷售、續約及移轉網域。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Send your clients notifications by SMS and WhatsApp, for example about invoices, payments and services. Only clients who agreed to it get them."
+msgstr "透過 SMS 簡訊與 WhatsApp 通知客戶發票、付款和服務資訊。只有同意接收的客戶才會收到。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Shows that the domain is yours; the other records follow when it is found"
+msgstr "用來驗證網域屬於您。偵測到這筆記錄後，才會顯示其他記錄"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Take payments with gateways the free ClientFence does not have, such as Razorpay, Paymob, Kashier, Square, Paystack and Adyen."
+msgstr "透過免費版 ClientFence 未提供的金流服務收款，例如 Razorpay、Paymob、Kashier、Square、Paystack 和 Adyen。"
+
+#: src/modules/Product/Service.php
+msgid "This client has already used this promotion."
+msgstr "這位客戶已使用過這項優惠。"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is due tomorrow, on %date%."
+msgstr "提醒您，發票 %number% 將於明天（%date%）到期。"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is unpaid. Please arrange payment as soon as possible."
+msgstr "提醒您，發票 %number% 尚未付款，請儘快支付。"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is for new clients only."
+msgstr "這項優惠僅限新客戶。"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is not for the client group of this client."
+msgstr "這項優惠不適用於這位客戶所屬的群組。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% active licenses"
+msgstr "最多 %count% 個有效授權"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% services"
+msgstr "最多 %count% 項服務"

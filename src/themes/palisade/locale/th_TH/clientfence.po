@@ -35857,3 +35857,126 @@ msgstr "ล้มเหลวในการรันล่าสุด: :list �
 #: src/modules/Clientfence/Health.php
 msgid "Scheduled task results"
 msgstr "ผลลัพธ์ของงานที่ตั้งเวลาไว้"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "%automations% automations and %emails% newsletter emails a month"
+msgstr "ระบบอัตโนมัติ %automations% รายการ และอีเมลจดหมายข่าว %emails% ฉบับต่อเดือน"
+
+#: src/modules/Product/templates/admin/mod_product_promos.html.twig
+msgid ":count recorded application"
+msgid_plural ":count recorded applications"
+msgstr[0] "บันทึกการใช้โปรโมชัน :count ครั้ง"
+
+#: src/modules/Support/templates/client/mod_support_kb_article.html.twig
+msgid ":count view"
+msgid_plural ":count views"
+msgstr[0] "เข้าชม :count ครั้ง"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Automatic emails for unpaid orders, abandoned carts, a new client's first service, cancellations and former clients, and newsletters to the clients you choose. You see the orders each one brought."
+msgstr "ส่งอีเมลอัตโนมัติเมื่อคำสั่งซื้อยังไม่ได้ชำระ ลูกค้าออกจากตะกร้า ลูกค้าใหม่เริ่มใช้บริการแรก หรือมีการยกเลิกบริการ ติดต่ออดีตลูกค้าและส่งจดหมายข่าวให้ลูกค้าที่เลือกได้ พร้อมดูว่าอีเมลแต่ละรายการทำให้เกิดคำสั่งซื้อใดบ้าง"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Bank debits take days to arrive. Leave empty to use the number above."
+msgstr "เงินที่หักจากบัญชีธนาคารใช้เวลาหลายวันกว่าจะเข้าบัญชี เว้นว่างไว้เพื่อใช้จำนวนวันด้านบน"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bill what clients use: metered usage on the renewal invoice or from account credit, and disk and bandwidth used above the limits you set on an Enhance hosting product."
+msgstr "คิดค่าบริการตามการใช้งานจริง โดยเพิ่มในใบแจ้งหนี้ต่ออายุหรือหักจากเครดิตในบัญชี สำหรับสินค้าโฮสติ้ง Enhance คุณยังคิดค่าพื้นที่ดิสก์และปริมาณรับส่งข้อมูลที่ใช้เกินขีดจำกัดที่ตั้งไว้ได้"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig
+msgid "Charge bank debits days before the due date"
+msgstr "หักเงินจากบัญชีธนาคารก่อนวันครบกำหนดกี่วัน"
+
+#: src/modules/Invoice/SavedCards.php
+msgid "Days before the due date for bank debits must be empty or a whole number from 0 to 30."
+msgstr "จำนวนวันสำหรับหักเงินจากบัญชีธนาคารก่อนวันครบกำหนดต้องเว้นว่างหรือเป็นจำนวนเต็มตั้งแต่ 0 ถึง 30"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Email marketing"
+msgstr "การตลาดผ่านอีเมล"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Included, without bulk messages"
+msgstr "รวมอยู่ในแพ็กเกจ ยกเว้นการส่งข้อความจำนวนมาก"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Let clients install WordPress, Joomla, n8n and OpenClaw in a few clicks from the client area, then run their WordPress and Joomla sites there: plugins and themes from the WordPress directory, users and passwords, maintenance mode, WordPress updates for every site at once, and one-click sign-in to WordPress admin. Works on Enhance."
+msgstr "ลูกค้าติดตั้ง WordPress, Joomla, n8n และ OpenClaw ได้ในไม่กี่คลิกจากพื้นที่ลูกค้า และจัดการเว็บ WordPress และ Joomla ได้จากที่เดียว ทั้งติดตั้งปลั๊กอินและธีมจากไดเรกทอรี WordPress จัดการผู้ใช้และรหัสผ่าน เปิดโหมดบำรุงรักษา อัปเดต WordPress ทุกเว็บพร้อมกัน และเข้าหน้าผู้ดูแล WordPress ในคลิกเดียว ใช้งานกับ Enhance ได้"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "License Reseller"
+msgstr "ขายต่อใบอนุญาต"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "Proxmox, vCenter and VirtFusion VPS"
+msgstr "Proxmox, vCenter และ VirtFusion VPS"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "SMS and WhatsApp"
+msgstr "SMS และ WhatsApp"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgstr "ขายโฮสติ้ง DNS บน Bunny DNS และ Amazon Route 53 ลูกค้าสั่งซื้อโซนและจัดการระเบียนได้ สำหรับ Bunny DNS ลูกค้าเปิดหรือปิด DNSSEC ได้ด้วย"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell Softaculous and CloudLinux licenses from your own reseller account at the vendor. Each license is bought when the client pays, renewed with the order and ended with it."
+msgstr "ขายใบอนุญาต Softaculous และ CloudLinux ผ่านบัญชีตัวแทนจำหน่ายของคุณกับผู้ผลิตซอฟต์แวร์ ระบบจะซื้อใบอนุญาตเมื่อลูกค้าชำระเงิน ต่ออายุพร้อมคำสั่งซื้อ และสิ้นสุดใบอนุญาตเมื่อคำสั่งซื้อสิ้นสุด"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell VMs from your own Proxmox VE, VMware vCenter or VirtFusion servers. Clients manage them from their client area."
+msgstr "ขายเครื่องเสมือนจากเซิร์ฟเวอร์ Proxmox VE, VMware vCenter หรือ VirtFusion ของคุณ ลูกค้าจัดการเครื่องเสมือนได้ในพื้นที่ลูกค้า"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell mailbox plans on Enhance, Mailcow, SmarterMail or MXroute, for example 1, 5 or 10 mailboxes. Clients manage their mailboxes, passwords and forwarders from the client area and read their email in webmail, with no hosting control panel."
+msgstr "ขายแพ็กเกจกล่องจดหมายบน Enhance, Mailcow, SmarterMail หรือ MXroute เช่น แพ็กเกจ 1, 5 หรือ 10 กล่อง ลูกค้าจัดการกล่องจดหมาย รหัสผ่าน และที่อยู่ส่งต่ออีเมลได้จากพื้นที่ลูกค้า และอ่านอีเมลผ่านเว็บเมลได้โดยไม่ต้องใช้แผงควบคุมโฮสติ้ง"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell storage space on your own Nextcloud or ownCloud servers. The account is made after payment, and clients see their space, set their password and add team users in their client area."
+msgstr "ขายพื้นที่จัดเก็บบนเซิร์ฟเวอร์ Nextcloud หรือ ownCloud ของคุณ ระบบจะสร้างบัญชีหลังชำระเงิน ลูกค้าดูพื้นที่ ตั้งรหัสผ่าน และเพิ่มผู้ใช้ในทีมได้ในพื้นที่ลูกค้า"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell, renew and transfer domains with GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains and more registrars the free ClientFence does not have."
+msgstr "ขาย ต่ออายุ และย้ายโดเมนผ่าน GoDaddy, Name.com, Gandi, TransIP, Crazy Domains, Amazon Route 53 Domains และผู้รับจดทะเบียนรายอื่นที่ไม่มีใน ClientFence รุ่นฟรี"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Send your clients notifications by SMS and WhatsApp, for example about invoices, payments and services. Only clients who agreed to it get them."
+msgstr "ส่งการแจ้งเตือนให้ลูกค้าทาง SMS และ WhatsApp เช่น เรื่องใบแจ้งหนี้ การชำระเงิน และบริการ เฉพาะลูกค้าที่ให้ความยินยอมเท่านั้นที่จะได้รับข้อความ"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
+msgid "Shows that the domain is yours; the other records follow when it is found"
+msgstr "ระเบียนนี้ใช้ยืนยันว่าคุณเป็นเจ้าของโดเมน เมื่อพบระเบียนนี้แล้ว ระบบจะแสดงระเบียนอื่นตามมา"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Take payments with gateways the free ClientFence does not have, such as Razorpay, Paymob, Kashier, Square, Paystack and Adyen."
+msgstr "รับชำระเงินผ่านเกตเวย์ที่ไม่มีใน ClientFence รุ่นฟรี เช่น Razorpay, Paymob, Kashier, Square, Paystack และ Adyen"
+
+#: src/modules/Product/Service.php
+msgid "This client has already used this promotion."
+msgstr "ลูกค้ารายนี้ใช้โปรโมชันนี้แล้ว"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is due tomorrow, on %date%."
+msgstr "ขอแจ้งให้ทราบว่าใบแจ้งหนี้ %number% ครบกำหนดชำระพรุ่งนี้ วันที่ %date%"
+
+#: src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig
+msgid "This is a friendly reminder that invoice %number% is unpaid. Please arrange payment as soon as possible."
+msgstr "ใบแจ้งหนี้ %number% ยังไม่ได้ชำระ กรุณาชำระโดยเร็วที่สุด"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is for new clients only."
+msgstr "โปรโมชันนี้สำหรับลูกค้าใหม่เท่านั้น"
+
+#: src/modules/Product/Service.php
+msgid "This promotion is not for the client group of this client."
+msgstr "โปรโมชันนี้ใช้กับกลุ่มของลูกค้ารายนี้ไม่ได้"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% active licenses"
+msgstr "ใบอนุญาตที่ใช้งานได้สูงสุด %count% รายการ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Up to %count% services"
+msgstr "สูงสุด %count% บริการ"
