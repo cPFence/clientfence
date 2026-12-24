@@ -3,12 +3,14 @@
    client API (servicehosting/email*), which checks that the order is the client's and, for
    changes, that it is active. Search and paging run in the browser: the panel answers the whole
    list at once. The forms are <template>s, shown in one modal. An account with several websites (one
-   Enhance subscription) gets a picker; every call names the website shown. #}
+   Enhance subscription) gets a picker; every call names the website shown. A mail server that takes no mail for a
+   suspended account may not answer for it either: then only the notice shows. #}
 {% set read_only = account.status != 'active' %}
+{% if read_only %}
+    <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}{% if account.suspended_mail %} {{ 'New mail still arrives.'|trans }}{% endif %}</div>
+{% endif %}
+{% if not read_only or account.suspended_mail or not account.mail_server %}
 <div class="clientfence-email" data-clientfence-email="{{ account.order_id }}"{% if read_only %} data-read-only{% endif %}>
-    {% if read_only %}
-        <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}{% if account.suspended_mail %} {{ 'New mail still arrives.'|trans }}{% endif %}</div>
-    {% endif %}
     <div class="card">
         <div class="card-header clientfence-email-head">
             <div class="me-auto">
@@ -634,3 +636,4 @@
         }
     });
 </script>
+{% endif %}

@@ -37,14 +37,20 @@ test('the Mail DNS tab lists the records of a mail server with their status', fu
         ['Add these records', '>Different value<', 'Keep one SPF record', 'v=spf1 -all', '>Missing<', '>Recommended<'], ['>Correct<']];
 });
 
-test('the note of a suspended account says that mail still arrives only on a mail server', function (bool $mailServer): void {
+test('the Email tab of a suspended account shows the list where the mail server still answers, else only the notice', function (bool $mailServer, bool $suspendedMail, bool $list): void {
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig', [
-        'account' => ['order_id' => 7, 'status' => 'suspended', 'mail_server' => true, 'suspended_mail' => $mailServer],
+        'account' => ['order_id' => 7, 'status' => 'suspended', 'mail_server' => $mailServer, 'suspended_mail' => $suspendedMail],
     ]);
 
     expect($html)->toContain('so its email accounts cannot be changed.')
-        ->and(str_contains($html, 'New mail still arrives.'))->toBe($mailServer);
-})->with([true, false]);
+        ->and(str_contains($html, 'New mail still arrives.'))->toBe($suspendedMail)
+        ->and(str_contains($html, 'data-email-list'))->toBe($list)
+        ->and(str_contains($html, '<script'))->toBe($list);
+})->with([
+    'hosting' => [false, false, true],
+    'a mail server that still takes mail' => [true, true, true],
+    'a mail server that may refuse it' => [true, false, false],
+]);
 
 test('staff are offered only the changes a mail server can make', function (bool $mailServer, bool $hasPassword): void {
     $context = ['order' => new PermissiveStub(['id' => 7]), 'service' => new PermissiveStub(['reseller' => false, 'mail_server' => $mailServer, 'has_password' => $hasPassword, 'server' => ['manager' => 'Post'] + array_fill_keys(['id', 'name', 'ip', 'ns1', 'ns2', 'ns3', 'ns4', 'ns5'], '')])];
