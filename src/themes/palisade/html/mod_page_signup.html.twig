@@ -129,6 +129,8 @@
                 {% endif %}
                 {% import "macro_functions.html.twig" as mf %}
                 <div class="mt-3">{{ mf.recaptcha }}</div>
+                {# ClientFence core patch: widget slot, a module's own fields; each is named extra[name] and reaches its onAfterClientSignUp. #}
+                {{ render_widgets('client.page.signup.form.fields', { form: 'signup' }) }}
                 {% set tos_mode = settings.signup_tos|default('none') %}
                 {# ClientFence core patch: else the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
                 {% set terms_href = signup.terms_url ?: guest.system_company.terms_url|default('tos'|url) %}

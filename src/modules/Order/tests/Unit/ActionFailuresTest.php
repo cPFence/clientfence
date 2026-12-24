@@ -132,6 +132,25 @@ test('failed() emails staff once per new entry and succeeded() closes it', funct
     expect(ActionFailures::openCount($di))->toBe(0);
 });
 
+test('modules hear of a new failed action once, not of each new attempt', function (): void {
+    $di = actionFailuresContainer(actionFailuresDb());
+    $di['events_manager'] = new class {
+        public array $events = [];
+
+        public function fire(array $event): void
+        {
+            $this->events[] = $event;
+        }
+    };
+
+    ActionFailures::failed($di, 7, 'suspend', new RuntimeException('Panel refused'));
+    ActionFailures::failed($di, 7, 'suspend', new RuntimeException('Panel refused again'));
+
+    expect($di['events_manager']->events)->toBe([
+        ['event' => 'onAfterOrderActionFailed', 'params' => ['id' => 7, 'action' => 'suspend', 'error' => 'Panel refused', 'failure_id' => 1], 'isolated' => true],
+    ]);
+});
+
 test('recording never breaks the order action', function (): void {
     // No table: the failure is only logged and the dashboard shows nothing.
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

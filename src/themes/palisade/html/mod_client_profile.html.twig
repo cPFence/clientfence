@@ -44,6 +44,8 @@
                         <a class="nav-link" id="privacy-tab" data-bs-toggle="tab"
                            data-bs-target="#privacy-tab-pane" href="#privacy-tab-pane">{{ 'Privacy'|trans }}</a>
                         {% endif %}
+                        {# ClientFence core patch: profile page widget slots (a module's tab button, and its pane below). #}
+                        {{ render_widgets('client.client.profile.tabs', { profile: profile }) }}
                     </nav>
                 </div>
                 <div class="tab-content">
@@ -276,6 +278,7 @@
                         {% endif %}
                     </div>
                     {% endif %}
+                    {{ render_widgets('client.client.profile.panes', { profile: profile }) }}
                 </div>
             </div>
         </div>

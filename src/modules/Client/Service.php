@@ -1001,7 +1001,8 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
         return $this->createClient($safeData);
     }
 
-    public function guestCreateClient(array|Client $data)
+    /** ClientFence core patch: `$extra` are the answers to a module's own sign-up fields (slot client.page.signup.form.fields), for its onAfterClientSignUp. */
+    public function guestCreateClient(array|Client $data, array $extra = [])
     {
         $client = $data instanceof Client ? $data : $this->prepareGuestClient($data);
         $this->di['em']->persist($client);
@@ -1013,6 +1014,7 @@ class Service implements InjectionAwareInterface, \ClientFence\Interfaces\Widget
             'first_name' => $client->getFirstName(),
             'last_name' => $client->getLastName(),
             'ip' => $client->getIp(),
+            'extra' => $extra,
         ];
         $this->di['events_manager']->fire(['event' => 'onAfterClientSignUp', 'params' => $event_params]);
         $this->di['logger']->info('Client #%s signed up', $client->getId());

@@ -211,6 +211,8 @@ export default function initCheckout(root) {
   const render = () => {
     if (registrantBox) {
       registrantBox.hidden = state.accountReady || !['register', 'transfer'].includes(registrantAction?.value);
+      // ClientFence: a module's own phone field makes way for the registrant's.
+      $$('[data-cf-signup-phone]').forEach((field) => { field.hidden = registrantShown(); });
     }
     const now = compute(state.cycle);
     const due = state.promo ? state.promo.total * rate : now.due;
@@ -744,12 +746,21 @@ export default function initCheckout(root) {
             account[name] = value;
           }
         }
+        // ClientFence: a module's own sign-up fields, extra[name]; an unticked box sends the hidden 0 before it.
+        for (const [name, value] of Object.entries(fields)) {
+          const extra = /^extra\[(\w+)\]$/.exec(name);
+          if (extra) {
+            account.extra = { ...account.extra, [extra[1]]: value };
+          }
+        }
         // ClientFence: each CAPTCHA provider posts its own answer field.
         for (const name of ['g-recaptcha-response', 'cf-turnstile-response', 'h-captcha-response']) {
           if (fields[name] !== undefined) {
             account[name] = fields[name];
           }
         }
+        // ClientFence: a module's own phone field (phone_cc, phone); the registrant's, when shown, replace it.
+        $$('[data-cf-signup-phone] [name]').forEach((input) => { account[input.name] = input.value.trim(); });
         // ClientFence (CF-239): the registrant details of a domain registration or transfer.
         if (registrantShown()) {
           Object.assign(account, registrant());

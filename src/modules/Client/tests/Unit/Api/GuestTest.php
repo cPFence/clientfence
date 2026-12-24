@@ -46,6 +46,8 @@ test('create returns true and creates the account for a new email', function ():
         'first_name' => 'John',
         'password' => 'testpassword',
         'password_confirm' => 'testpassword',
+        // ClientFence: a module's own sign-up fields; only plain values are handed on.
+        'extra' => ['shop_news' => '1', 'shop_list' => ['x']],
     ];
 
     $serviceMock = Mockery::mock(ClientFence\Mod\Client\Service::class);
@@ -64,6 +66,7 @@ test('create returns true and creates the account for a new email', function ():
     $serviceMock
     ->shouldReceive('guestCreateClient')
     ->once()
+    ->with(Mockery::type(ClientFence\Mod\Client\Entity\Client::class), ['shop_news' => '1'])
     ->andReturn($model);
     $serviceMock->shouldReceive('checkExtraRequiredFields')->atLeast()->once();
     $serviceMock->shouldReceive('checkCustomFields')->atLeast()->once();

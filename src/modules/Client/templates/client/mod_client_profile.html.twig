@@ -31,6 +31,8 @@
                            data-bs-target="#apikey-tab-pane" href="#apikey-tab-pane">{{ 'API Key'|trans }}</a>
                         <a class="nav-link" id="currency-tab" data-bs-toggle="tab"
                            data-bs-target="#currency-tab-pane" href="#currency-tab-pane">{{ 'Currency'|trans }}</a>
+                        {# ClientFence core patch: profile page widget slots (a module's tab button, and its pane below). #}
+                        {{ render_widgets('client.client.profile.tabs', { profile: profile }) }}
                     </nav>
                 </div>
                 <div class="tab-content">
@@ -231,6 +233,7 @@
                             </div>
                         {% endif %}
                     </div>
+                    {{ render_widgets('client.client.profile.panes', { profile: profile }) }}
                 </div>
             </div>
         </div>

@@ -90,3 +90,21 @@ test('Apply Promotion does not offer a promotion with no uses left', function ()
     preg_match_all('/<option value="(\d+)">CODE/', $html, $offered);
     expect($offered[1])->toBe(['1', '2', '3']);
 });
+
+test('the invoice page gives a module a slot at the end of its actions', function (): void {
+    $seen = [];
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Invoice/templates/admin/mod_invoice_invoice.html.twig', [
+        'invoice' => new PermissiveStub([
+            'id' => 1, 'nr' => 1, 'status' => 'unpaid', 'approved' => true, 'currency' => 'USD', 'created_at' => '2026-12-01 10:00:00', 'due_at' => '2099-01-01 10:00:00',
+            'paid_at' => '', 'reminded_at' => '', 'notes' => '', 'client' => false, 'total' => 5, 'balance_due' => 5, 'tax' => 0, 'amount_paid' => 0, 'credit_applied' => 0, 'lines' => [],
+        ]),
+        'admin' => new PermissiveStub(['invoice_card_get' => false, 'invoice_refund_gateway' => false]),
+    ], widgets: static function (string $slot, array $context = []) use (&$seen): string {
+        $seen[$slot] = $context['invoice']['id'] ?? null;
+
+        return '<i data-slot="' . $slot . '"></i>';
+    });
+
+    expect($seen['admin.invoice.manage.actions'] ?? null)->toBe(1)
+        ->and($html)->toMatch('#cf-summary-actions">.*<i data-slot="admin\.invoice\.manage\.actions"></i>\s*</div>#s');
+});

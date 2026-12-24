@@ -190,6 +190,9 @@
 
                             {{ mf.recaptcha }}
 
+                            {# ClientFence core patch: widget slot, a module's own fields; each is named extra[name] and reaches its onAfterClientSignUp. #}
+                            {{ render_widgets('client.page.signup.form.fields', { form: 'signup' }) }}
+
                             {# ClientFence core patch: the Terms and Privacy Policy addresses of the site the page is on (ClientFence\Site::presentation()), else these pages. #}
                             {% set terms_href = guest.system_company.terms_url|default('tos'|url) %}{% set privacy_href = guest.system_company.privacy_url|default('privacy-policy'|url) %}
                             {% if settings.signup_tos|default('0') == 'explicit' %}

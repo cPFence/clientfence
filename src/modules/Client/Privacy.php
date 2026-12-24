@@ -128,8 +128,11 @@ final class Privacy
                 }
             }
         }
+        // ClientFence core patch: a module adds what it keeps about the client: a listener returns ['its key' => rows] with
+        // what an earlier listener returned.
+        $added = $di['events_manager']->fire(['event' => 'onClientDataExport', 'params' => ['id' => $clientId, 'staff' => $includeStaffData], 'isolated' => true]);
 
-        return $data;
+        return is_array($added) ? $data + $added : $data;
     }
 
     /**
@@ -216,6 +219,8 @@ final class Privacy
         });
         // Authorized-user links, two-factor and Google sign-in, ticket files (as a deleted client).
         Users::clientDeleted($di, $clientId);
+        // ClientFence core patch: modules erase what they keep about the person.
+        $di['events_manager']->fire(['event' => 'onAfterClientAnonymize', 'params' => ['id' => $clientId], 'isolated' => true]);
         $di['logger']->setChannel('privacy')->info(sprintf('Client #%d anonymized by staff #%d', $clientId, (int) $adminId));
         Users::activity($di, [$clientId], 'The client was anonymized (privacy)', $adminId);
     }

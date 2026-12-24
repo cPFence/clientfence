@@ -377,6 +377,9 @@
                     {% if product.type == 'hosting' %}{{ include('partials/registrant_fields.html.twig', { fields: ['address_1', 'city', 'state', 'postcode', 'phone'], country: guest.system_default_country, hidden: true }) }}{% endif %}
                     {% import "macro_functions.html.twig" as mf %}
                     <div class="bf-captcha" data-bf-signup-part>{{ mf.recaptcha }}</div>
+                    {# ClientFence: the slot of the sign-up page for a module's own fields (checkout.js sends them with the sign-up). #}
+                    {% set module_fields %}{{ render_widgets('client.page.signup.form.fields', { form: 'order' }) }}{% endset %}
+                    {% if module_fields|trim %}<div data-bf-signup-part>{{ module_fields }}</div>{% endif %}
                     <span class="bf-hint" data-bf-signup-part>{{ 'Already a client?'|trans }} <a href="{{ 'login'|url({back: '/' ~ back}) }}">{{ 'Sign in'|trans }}</a> {{ 'and your details fill in.'|trans }}</span>
                     {# ClientFence: "Continue with Google" (Google sign-up), back to this checkout and its period. #}
                     <div data-bf-signup-part>{{ render_widgets('client.page.signup.form.after', {google_return: back}) }}</div>

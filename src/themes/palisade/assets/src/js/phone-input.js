@@ -21,7 +21,9 @@ export default async function initPhoneInput() {
 
   inputs.forEach((input) => {
     const form = input.closest('form') || document;
-    const countryCodeInput = form.querySelector('input[name="phone_cc"], input[name$="[phone_cc]"]');
+    // The dial code beside the field first: a form can hold two phone fields (the checkout).
+    const codeField = 'input[name="phone_cc"], input[name$="[phone_cc]"]';
+    const countryCodeInput = input.parentElement.querySelector(codeField) || form.querySelector(codeField);
     if (!countryCodeInput) {
       return;
     }

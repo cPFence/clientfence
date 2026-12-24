@@ -299,7 +299,13 @@ test('a new client ordering a hosting plan gives the registrant details with the
         ->toContain('Object.assign(account, registrant());')
         ->toContain("await api('client', 'profile/update', saved);")
         // A saved country that changes the tax shows the new total before the order (the client selects Pay again).
-        ->toContain("setTax(await api('client', 'clientfence/tax'));");
+        ->toContain("setTax(await api('client', 'clientfence/tax'));")
+        // A module's own phone field (data-cf-signup-phone) is hidden meanwhile, and the registrant's number is the one sent.
+        ->toContain('field.hidden = registrantShown();')
+        ->toMatch("#'\\[data-cf-signup-phone\\] \\[name\\]'\\)\\.forEach\\(\\(input\\) => \\{ account\\[input\\.name\\] = .*Object\\.assign\\(account, registrant\\(\\)\\);#s");
+    // Each of the two fields keeps its own dial code.
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/phone-input.js'))
+        ->toContain('input.parentElement.querySelector(codeField) || form.querySelector(codeField)');
 });
 
 test('a signed-in client is asked only the registrant details the profile lacks, on the checkout and the cart page', function (): void {

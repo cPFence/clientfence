@@ -227,6 +227,28 @@ test('anonymizing erases the person and keeps the money records', function (): v
         ->and(fn () => Privacy::anonymize(privacyDi($db), 7, 1))->toThrow(ClientFence\InformationException::class, 'anonymized already');
 });
 
+test('modules add their data to the export and hear when the person is erased', function (): void {
+    $events = new class {
+        public array $events = [];
+
+        public function fire(array $event): ?array
+        {
+            $this->events[] = [$event['event'], $event['params'], $event['isolated']];
+
+            return $event['event'] === 'onClientDataExport' ? ['module_rows' => [['id' => 1]], 'client' => 'never replaced'] : null;
+        }
+    };
+    $di = privacyDi(privacyDb());
+    $di['events_manager'] = $events;
+
+    $data = Privacy::export($di, 7);
+    Privacy::anonymize($di, 7, 1);
+
+    expect($data['module_rows'])->toBe([['id' => 1]])
+        ->and($data['client']['email'])->toBe('alice@client.test')
+        ->and($events->events)->toBe([['onClientDataExport', ['id' => 7, 'staff' => false], true], ['onAfterClientAnonymize', ['id' => 7], true]]);
+});
+
 test('anonymizing waits for live services and unpaid invoices', function (): void {
     $db = privacyDb();
     $db->update('client_order', ['status' => 'suspended'], ['id' => 1]);

@@ -43,7 +43,7 @@ function renderPalisadeSignup(string $back, ?object $guest = null): string
     $twig->addFilter(new TwigFilter('api_url', static fn (string $path, array $query = [], string $role = 'client'): string => "/api/{$role}/{$path}"));
     $twig->addFunction(new TwigFunction('fb_api_form', static fn (): string => ''));
     $twig->addFunction(new TwigFunction('antispam_honeypot', static fn (): array => ['enabled' => false]));
-    $twig->addFunction(new TwigFunction('render_widgets', static fn (): string => ''));
+    $twig->addFunction(new TwigFunction('render_widgets', static fn (string $slot, array $context = []): string => '[' . $slot . ' ' . ($context['form'] ?? '') . ']'));
 
     return $twig->render('mod_page_signup.html.twig', [
         'client' => null,
@@ -84,4 +84,14 @@ test('the sign-up shows the custom fields on the order form as their type, and n
         ->toContain('<option value="Exento">Exempt</option>')
         ->toContain('As on your tax record')
         ->not->toContain('name="custom_2"');
+});
+
+test('each sign-up form gives a module a slot for its own fields', function (): void {
+    expect(renderPalisadeSignup('/'))->toMatch('#<form.*\[client\.page\.signup\.form\.fields signup\].*<button type="submit".*</form>#s');
+
+    // The order page hides it with the rest of the sign-up; without a module there is no box around it.
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/html/mod_order_product.html.twig'))
+        ->toContain("render_widgets('client.page.signup.form.fields', { form: 'order' })", '{% if module_fields|trim %}<div data-bf-signup-part>{{ module_fields }}</div>{% endif %}')
+        ->and((string) file_get_contents(PATH_MODS . '/Page/templates/client/mod_page_signup.html.twig'))
+        ->toMatch("#<form.*render_widgets\('client\.page\.signup\.form\.fields', \{ form: 'signup' \}\).*</form>#s");
 });

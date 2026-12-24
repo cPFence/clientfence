@@ -134,7 +134,8 @@ class Guest extends \ClientFence\Api\AbstractApi
             }
 
             try {
-                $client = $service->guestCreateClient($preparedClient);
+                // ClientFence core patch: a module's own sign-up fields, extra[name], go to the listeners of onAfterClientSignUp.
+                $client = $service->guestCreateClient($preparedClient, is_array($data['extra'] ?? null) ? array_filter($data['extra'], is_scalar(...)) : []);
             } catch (UniqueConstraintViolationException $exception) {
                 $this->resetEntityManagerAfterViolation($service);
 

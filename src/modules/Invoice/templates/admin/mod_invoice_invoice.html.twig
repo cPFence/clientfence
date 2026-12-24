@@ -398,6 +398,8 @@
                                 {% endfor %}
                             </div>
                         </div>
+                        {# ClientFence core patch: widget slot, the buttons a module adds to the invoice's actions. #}
+                        {{ render_widgets('admin.invoice.manage.actions', { invoice: invoice }) }}
                 {% endblock %}
             {% endembed %}
 

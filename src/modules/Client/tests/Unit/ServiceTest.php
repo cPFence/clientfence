@@ -1008,7 +1008,28 @@ test('adminCreateClient returns int', function (): void {
     expect($result)->toBeInt();
 });
 
-test('a sign-up keeps the language of the page the client signed up on', function (array $posted, string $expected): void {
+test('the answers to the sign-up fields of a module reach its listener', function (): void {
+    $fired = [];
+    $eventManager = Mockery::mock('ClientFence\EventManager');
+    $eventManager->shouldReceive('fire')->andReturnUsing(function (array $event) use (&$fired): void {
+        $fired[$event['event']] = $event['params'];
+    });
+    $di = container();
+    $di['events_manager'] = $eventManager;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['em']->shouldReceive('persist');
+    $di['em']->shouldReceive('flush');
+    $service = new ClientFence\Mod\Client\Service();
+    $service->setDi($di);
+    $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7, 'email' => 'new@example.com']);
+    $service->guestCreateClient($client, ['shop_news' => '1']);
+
+    expect($fired['onAfterClientSignUp'])->toMatchArray(['id' => 7, 'email' => 'new@example.com', 'extra' => ['shop_news' => '1']]);
+});
+
+/** The client a sign-up with these answers makes, on a German page. */
+function signupClient(array $posted): ClientFence\Mod\Client\Entity\Client
+{
     $eventManager = Mockery::mock('ClientFence\EventManager');
     $eventManager->shouldReceive('fire');
     $password = Mockery::mock(ClientFence\PasswordManager::class);
@@ -1023,11 +1044,26 @@ test('a sign-up keeps the language of the page the client signed up on', functio
     $service = new ClientFence\Mod\Client\Service();
     $service->setDi($di);
 
-    expect($service->prepareGuestClient(['email' => 'new@example.com', 'first_name' => 'New', 'password' => 'x'] + $posted)->getLang())->toBe($expected);
+    return $service->prepareGuestClient(['email' => 'new@example.com', 'first_name' => 'New', 'password' => 'x'] + $posted);
+}
+
+test('a sign-up keeps the language of the page the client signed up on', function (array $posted, string $expected): void {
+    expect(signupClient($posted)->getLang())->toBe($expected);
 })->with([
     'the page language' => [[], 'de_DE'],
     'a language the form sent' => [['lang' => 'fr_FR'], 'fr_FR'],
 ]);
+
+test('a sign-up form can ask for a phone number that is not required', function (): void {
+    $empty = signupClient(['phone_cc' => '', 'phone' => '']);
+    $given = signupClient(['phone_cc' => '44', 'phone' => '07700 900123']);
+
+    expect([$empty->getPhoneCc(), $empty->getPhone()])->toBe([null, null])
+        ->and([$given->getPhoneCc(), $given->getPhone()])->toBe(['44', '07700900123'])
+        // Refused before the client is made: the form stays as it was filled in.
+        ->and(fn (): ClientFence\Mod\Client\Entity\Client => signupClient(['phone_cc' => '44', 'phone' => 'none']))
+        ->toThrow(ClientFence\InformationException::class, 'The provided phone number does not appear to be valid.');
+});
 
 test('deleteGroup returns true', function (): void {
     $service = new ClientFence\Mod\Client\Service();

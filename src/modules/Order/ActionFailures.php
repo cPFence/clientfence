@@ -63,6 +63,8 @@ final class ActionFailures
                 self::notify($di, $id);
                 $title = (string) self::db($di)->fetchOne('SELECT title FROM client_order WHERE id = ?', [$orderId]);
                 \ClientFence\Mod\Clientfence\Notifications::staff($di, 'action_failed', ['id' => $orderId, 'title' => $title], 'order/failed-actions', 'order', null, 'action_failed:' . $id);
+                // ClientFence core patch: modules hear of a new failed action, once per entry like the staff notification.
+                $di['events_manager']->fire(['event' => 'onAfterOrderActionFailed', 'params' => ['id' => $orderId, 'action' => $action, 'error' => self::clip($error->getMessage()), 'failure_id' => $id], 'isolated' => true]);
             }
         } catch (\Throwable $e) {
             self::log($di, 'could not record a failed order action: ' . $e->getMessage());
