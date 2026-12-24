@@ -7,6 +7,7 @@ Email marketing, cloud storage and two more mail servers in ClientFence Pro, and
 ### Check after updating
 
 - **Openprovider prices.** If you import prices from Openprovider, check your renewal prices of TLDs that must be registered for 2 years or more, for example .com.pa, .pa and .as. Since 1.0.70 the import could set some of them to half of the real cost. This update does not change prices that are already saved, and importing again can show the low price again. Compare with the yearly price in your Openprovider control panel. If yours is too low, enter your own price on the TLD's page and turn on **Keep my price**. ([#163](https://github.com/cPFence/clientfence/issues/163))
+- **Free domains on monthly plans.** If a hosting product gives a free domain, open its **Configuration** tab and check **Select Free TLDs** and **Select Free Periods**. A ticked monthly period now makes one year of the domain free. Before, it did nothing.
 
 ### New in ClientFence Pro
 
@@ -18,11 +19,20 @@ Email marketing, cloud storage and two more mail servers in ClientFence Pro, and
 
 All come with ClientFence Pro 1.0.35. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
 
+### Added in the free version
+
+- **How an invoice was paid.** A paid invoice now lists its payments, with the date, method, transaction number and amount, on the invoice page and in the PDF. The **Payment received** email shows the method and the transaction number. If you customized this email template, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version. ([#175](https://github.com/cPFence/clientfence/issues/175))
+- **Quiet cron.** The cron job prints nothing when all goes well, so your server sends no email for every run. System Health shows the tasks that failed and emails staff if it happens twice in a row. ([#176](https://github.com/cPFence/clientfence/issues/176))
+
 ### Fixed
 
 - **Openprovider prices.** The scheduled import no longer applies a new price by itself for TLDs that must be registered for 2 years or more. It waits for staff with the note **Needs your review**. ([#163](https://github.com/cPFence/clientfence/issues/163))
 - **Two payment gateways of one kind.** With two PayTabs, eWAY, Mollie or PayPal Auto-Pay gateways on one site, a single payment goes to the gateway the client chose. It always went to the first one. GoCardless works with one gateway per site, the one you installed first.
 - **Accepted currencies.** Payment links and **Pay now** with a saved method use a gateway only for the currencies you chose for it.
+- **Payment links.** The payment link of an invoice that is already paid or canceled leads back to the invoice instead of starting a new payment.
+- **Started payments.** A payment that a client has started is recorded even if staff switch that payment method off in the meantime.
+- **GoCardless.** With two GoCardless gateways, clients see only the one that can take their payment.
+- **Free domains.** The **Configuration** tab of a product with a free domain saves again. A monthly free period counts at checkout, and you can also choose 6 months.
 - **Speed with many orders.** The cron job, the staff dashboard and the removal of unpaid orders stay fast with tens of thousands of orders.
 - **Free orders.** The removal of old unpaid orders no longer deletes a free order that still waits for staff to set it up.
 - **Mass mailer.** Invoices and other service emails go out before a large mailing. The report counts emails that could not be sent as failed.
@@ -31,6 +41,7 @@ All come with ClientFence Pro 1.0.35. See the [Pro plans](https://clientfence.co
 - **Hosting servers.** **Update and Test Connection** tests the key you just entered.
 - **Suspend without a reason.** An empty reason no longer stops the suspension.
 - **Texts.** More texts with a number use the right plural form, and some staff messages that were always in English are translated.
+- **Building from source.** The front-end build works on Windows. ([#177](https://github.com/cPFence/clientfence/issues/177))
 
 ## 1.0.71-beta.6 (2026-12-23)
 
