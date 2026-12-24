@@ -14422,5 +14422,9 @@
     {
         "file": "modules/Antispam/Service.php",
         "done": "ClientFence core patch: nor is it asked for a ticket a module opens without it (Support\\Service::ticketCreateForGuest() sets `captcha`)."
+    },
+    {
+        "file": "modules/Support/MailImport.php",
+        "done": "ClientFence core patch: a help desk without a mailbox of its own, whose email is the address of a mailbox another help desk imports, sends from it too: the ticket number brings the reply to its ticket."
     }
 ]

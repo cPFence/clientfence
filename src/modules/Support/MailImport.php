@@ -665,6 +665,7 @@ final class MailImport
 
     /**
      * WHMCS sends ticket mail from the department address.
+     * ClientFence core patch: a help desk without a mailbox of its own, whose email is the address of a mailbox another help desk imports, sends from it too: the ticket number brings the reply to its ticket.
      * @return array{email: string, name: string}|null
      */
     public static function sender(\Pimple\Container $di, int $ticketId): ?array
@@ -673,7 +674,9 @@ final class MailImport
             $desk = self::db($di)->fetchAssociative(
                 'SELECT h.email, h.name, m.enabled, m.host FROM support_ticket t
                  JOIN support_helpdesk h ON h.id = t.support_helpdesk_id
-                 JOIN ' . self::MAILBOX_TABLE . ' m ON m.helpdesk_id = h.id WHERE t.id = ?',
+                 JOIN ' . self::MAILBOX_TABLE . " m ON m.helpdesk_id = h.id OR (m.enabled = 1 AND m.host <> ''
+                     AND (m.username = h.email OR EXISTS (SELECT 1 FROM support_helpdesk o WHERE o.id = m.helpdesk_id AND o.email = h.email)))
+                 WHERE t.id = ? ORDER BY CASE WHEN m.helpdesk_id = h.id THEN 0 ELSE 1 END, m.helpdesk_id LIMIT 1",
                 [$ticketId]
             );
             if ($desk === false || !self::flag($desk['enabled']) || trim((string) $desk['host']) === '' || !filter_var($desk['email'], FILTER_VALIDATE_EMAIL)) {

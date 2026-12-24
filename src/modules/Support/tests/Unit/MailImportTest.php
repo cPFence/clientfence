@@ -395,6 +395,32 @@ test('ticket emails use the public address and name of the help desk importing t
         ->and(MailImport::isImportedAddress($broken, 'support@clientfence.test'))->toBeFalse();
 });
 
+test('a help desk without a mailbox sends from the same address that another one imports, and the reply finds its ticket', function (): void {
+    $db = mailImportDb();
+    $di = mailImportContainer($db);
+    $db->insert('support_helpdesk', ['id' => 3, 'name' => 'Presales', 'email' => 'support@clientfence.test', 'can_reopen' => 1]);
+    $db->insert('support_ticket', ['id' => 15, 'support_helpdesk_id' => 3, 'client_id' => null, 'author_email' => 'guest@else.test', 'status' => 'open']);
+
+    // Nothing is imported: no host.
+    expect(MailImport::sender($di, 15))->toBeNull();
+
+    $db->update(MailImport::MAILBOX_TABLE, ['host' => 'mail.clientfence.test'], ['helpdesk_id' => 1]);
+    expect(MailImport::sender($di, 15))->toBe(['email' => 'support@clientfence.test', 'name' => 'Presales'])
+        ->and(MailImport::sender($di, 12))->toBe(['email' => 'support@clientfence.test', 'name' => 'Support'])
+        // Another address: as before.
+        ->and(MailImport::sender($di, 14))->toBeNull()
+        ->and(mailImportDecide($db, mailImportEmail('guest@else.test', 'Re: [Ticket #15] Hi', 'Yes')))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 15, 'helpdesk_id' => 3])
+        ->and(mailImportDecide($db, mailImportEmail('other@else.test', 'Re: [Ticket #15] Hi', 'Yes'))['status'])->toBe(MailImport::BLOCKED_SENDER);
+
+    // The address the mailbox signs in with.
+    $db->update('support_helpdesk', ['email' => 'tickets@clientfence.test'], ['id' => 3]);
+    expect(MailImport::sender($di, 15)['email'])->toBe('tickets@clientfence.test');
+
+    // A mailbox of its own decides, also one that is off.
+    $db->insert(MailImport::MAILBOX_TABLE, ['helpdesk_id' => 3, 'enabled' => 0, 'host' => 'mail.clientfence.test', 'username' => 'own@clientfence.test', 'folder' => 'INBOX']);
+    expect(MailImport::sender($di, 15))->toBeNull();
+});
+
 test('a sender without a valid DKIM signature is still matched, with the reason for staff', function (): void {
     $db = mailImportDb();
     // A forged Authentication-Results header counts for nothing.
