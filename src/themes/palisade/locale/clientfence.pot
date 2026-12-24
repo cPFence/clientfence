@@ -1614,7 +1614,7 @@ msgstr ""
 msgid "A payment fee of :fee is added to the invoice."
 msgstr ""
 
-#: src/modules/Invoice/GatewayFees.php src/modules/Invoice/SavedCards.php
+#: src/modules/Invoice/GatewayFees.php src/modules/Invoice/SavedCards.php src/modules/Invoice/Service.php
 msgid "A payment for this invoice is still clearing."
 msgstr ""
 
@@ -16892,7 +16892,7 @@ msgstr ""
 msgid "Loading usage…"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/layout_default.html.twig
+#: src/library/Payment/Adapter/Stripe.php src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/layout_default.html.twig
 msgid "Loading..."
 msgstr ""
 
@@ -32549,7 +32549,7 @@ msgstr ""
 msgid "This invoice is already paid or cancelled."
 msgstr ""
 
-#: src/modules/Invoice/Receipts.php
+#: src/modules/Invoice/Receipts.php src/modules/Invoice/Service.php
 msgid "This invoice is not waiting for payment."
 msgstr ""
 
