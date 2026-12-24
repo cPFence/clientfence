@@ -230,7 +230,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             // ClientFence core patch: the ticket's own client, not whoever is signed in (a ticket
             // opened by email, MailImport, has no signed-in client or a different one).
             $identity = $isGuestTicket ? null : $di['db']->getExistingModelById('Client', (int) $ticketObj->getClientId(), 'Client not found');
-            $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
+            $ticketArr = self::emailTicket($supportService, $ticketObj, $identity);
 
             $email = [];
             if ($isGuestTicket) {
@@ -256,6 +256,17 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $ticket->isGuestTicket() ? null : $di['db']->getExistingModelById('Client', (int) $ticket->getClientId(), 'Client not found');
     }
 
+    /** ClientFence core patch: a guest's ticket email says whether the guest can open the ticket page: only while guest tickets are on. */
+    private static function emailTicket(self $service, SupportTicket $ticket, ?\Model_Client $identity): array
+    {
+        $data = $service->toApiArray($ticket, true, $identity);
+        if ($ticket->isGuestTicket()) {
+            $data['viewable'] = $service->guestTicketsEnabled();
+        }
+
+        return $data;
+    }
+
     public static function onAfterAdminOpenTicket(\ClientFence\Event $event): void
     {
         $di = $event->getDi();
@@ -268,7 +279,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
             $identity = self::emailIdentity($di, $ticketObj);
-            $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
+            $ticketArr = self::emailTicket($supportService, $ticketObj, $identity);
 
             $email = [];
             if ($ticketObj->isGuestTicket()) {
@@ -295,7 +306,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
             $identity = self::emailIdentity($di, $ticketObj);
-            $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
+            $ticketArr = self::emailTicket($supportService, $ticketObj, $identity);
 
             $email = [];
             if ($ticketObj->isGuestTicket()) {
@@ -324,7 +335,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         try {
             $ticketObj = $supportService->getTicketById((int) $params['id']);
             $identity = self::emailIdentity($di, $ticketObj);
-            $ticketArr = $supportService->toApiArray($ticketObj, true, $identity);
+            $ticketArr = self::emailTicket($supportService, $ticketObj, $identity);
 
             $email = [];
             if ($ticketObj->isGuestTicket()) {
@@ -1319,9 +1330,11 @@ class Service implements \ClientFence\InjectionAwareInterface
     }
 
     // ClientFence core patch: $withdrawal (EU withdrawal function, withdrawalTicket()) opens the ticket even while guest tickets are off.
-    public function ticketCreateForGuest(array $data, bool $withdrawal = false): string
+    // ClientFence core patch: a module that takes a guest's message its own way may open the ticket without the CAPTCHA ($captcha false)
+    // and while only guest tickets are off ($whileGuestsOff); arguments, never keys of $data, which a request fills.
+    public function ticketCreateForGuest(array $data, bool $withdrawal = false, bool $captcha = true, bool $whileGuestsOff = false): string
     {
-        if (!$withdrawal && !$this->guestTicketsEnabled()) {
+        if (!$withdrawal && !($whileGuestsOff ? $this->ticketsEnabled() : $this->guestTicketsEnabled())) {
             throw new InformationException("We currently aren't accepting support tickets from unregistered users. Please use another contact method.");
         }
 
@@ -1332,6 +1345,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         $event_params = $data;
         $event_params['author_role'] = 'guest';
+        $event_params['captcha'] = $captcha;
         $event_params['ip'] = $this->di['request']->getClientIp();
         $altered = $this->di['events_manager']->fire(['event' => 'onBeforeClientOpenTicket', 'params' => $event_params]);
 

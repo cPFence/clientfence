@@ -403,8 +403,7 @@ test('handles after admin reply ticket event', function (): void {
     expect($result)->toBeNull();
 });
 
-test('handles guest ticket with regular client open event', function (): void {
-    $service = new Service();
+test('a guest\'s ticket emails say whether the guest can open the ticket page', function (string $handler, string $code, bool $guestTickets): void {
     $toApiArrayReturn = [
         'author_email' => 'email@example.com',
         'author_name' => 'Name',
@@ -422,11 +421,12 @@ test('handles guest ticket with regular client open event', function (): void {
     $serviceMock->shouldReceive('toApiArray')
         ->atLeast()->once()
         ->andReturn($toApiArrayReturn);
+    $serviceMock->shouldReceive('guestTicketsEnabled')->andReturn($guestTickets);
 
     $emailServiceMock = Mockery::mock(EmailService::class);
     $emailServiceMock->shouldReceive('sendTemplate')
         ->atLeast()->once()
-        ->with(Mockery::on(fn ($email): bool => $email['code'] === 'mod_support_ticket_open' && $email['to'] === 'email@example.com'))
+        ->with(Mockery::on(fn ($email): bool => $email['code'] === $code && $email['to'] === 'email@example.com' && $email['ticket']['viewable'] === $guestTickets))
         ->andReturn(true);
 
     $di = container();
@@ -451,9 +451,14 @@ test('handles guest ticket with regular client open event', function (): void {
         ->atLeast()->once()
         ->andReturn(['id' => random_int(1, 100)]);
 
-    $result = $serviceMock->onAfterClientOpenTicket($eventMock);
+    $result = $serviceMock->{$handler}($eventMock);
     expect($result)->toBeNull();
-});
+})->with([
+    'opened' => ['onAfterClientOpenTicket', 'mod_support_ticket_open'],
+    'opened by staff' => ['onAfterAdminOpenTicket', 'mod_support_ticket_staff_open'],
+    'staff reply' => ['onAfterAdminReplyTicket', 'mod_support_ticket_staff_reply'],
+    'closed' => ['onAfterAdminCloseTicket', 'mod_support_ticket_staff_close'],
+])->with(['guest tickets on' => true, 'guest tickets off' => false]);
 
 /*
  * Ticket Tests
@@ -780,6 +785,37 @@ test('imported guest tickets skip only CAPTCHA and subsequent guest submissions 
             'name' => 'Guest', 'email' => 'guest@example.test', 'subject' => 'Help', 'content' => 'Please help',
             'support_helpdesk_id' => 1, 'creatingGuestTicket' => true,
         ]))->toThrow(ClientFence\InformationException::class, 'You have to complete the CAPTCHA to continue');
+});
+
+test('a module may open a guest ticket without the CAPTCHA and while only guest tickets are off', function (): void {
+    $config = ['disable_guest_tickets' => true];
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('getConfig')->with('mod_support')->andReturnUsing(function () use (&$config): array {
+        return $config;
+    });
+    $events = Mockery::mock(ClientFence\EventManager::class);
+    $asked = [];
+    $events->shouldReceive('fire')->andReturnUsing(function (array $data) use (&$asked): never {
+        $asked[] = $data['params']['captcha'];
+
+        throw new RuntimeException('the ticket is opened from here on');
+    });
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): object => $extension);
+    $di['events_manager'] = $events;
+    $service = new Service();
+    $service->setDi($di);
+    // What a request sends under the same names decides nothing.
+    $data = ['name' => 'Guest', 'email' => 'guest@example.test', 'subject' => 'Help', 'content' => 'Please help', 'support_helpdesk_id' => 1, 'captcha' => false, 'whileGuestsOff' => true];
+
+    expect(fn () => $service->ticketCreateForGuest($data))->toThrow(ClientFence\InformationException::class, 'unregistered users')
+        ->and(fn () => $service->ticketCreateForGuest($data, whileGuestsOff: true))->toThrow(RuntimeException::class, 'from here on')
+        ->and(fn () => $service->ticketCreateForGuest($data, captcha: false, whileGuestsOff: true))->toThrow(RuntimeException::class, 'from here on')
+        ->and($asked)->toBe([true, false]);
+
+    $config = ['tickets_enable' => 'false'];
+    expect(fn () => $service->ticketCreateForGuest($data, whileGuestsOff: true))->toThrow(ClientFence\InformationException::class, 'unregistered users')
+        ->and($asked)->toHaveCount(2);
 });
 
 test('auto closes a ticket', function (): void {

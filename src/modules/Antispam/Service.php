@@ -87,7 +87,8 @@ class Service implements InjectionAwareInterface
         $antispamService = $di['mod_service']('Antispam');
         $antispamService->isBlockedIp($event);
         // ClientFence core patch: imported email cannot answer a browser CAPTCHA.
-        if (!\ClientFence\Mod\Support\MailImport::isCreatingGuestTicket()) {
+        // ClientFence core patch: nor is it asked for a ticket a module opens without it (Support\Service::ticketCreateForGuest() sets `captcha`).
+        if (($event->getParameters()['captcha'] ?? true) && !\ClientFence\Mod\Support\MailImport::isCreatingGuestTicket()) {
             $antispamService->checkCaptcha($event->getParameters());
         }
         $antispamService->isSpam($event);

@@ -133,6 +133,16 @@ test('ticket emails translate the ticket status', function (string $file): void 
     'Staff/templates/email/mod_staff_ticket_reply.html.twig',
 ]);
 
+test('ticket emails carry no link to a ticket page that is closed to the guest', function (string $code): void {
+    $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Support/templates/email/' . $code . '.html.twig'), $code);
+    $ticket = ['id' => 7, 'hash' => 'a1b2c3', 'author' => ['name' => 'Guest', 'role' => 'guest']];
+
+    // An email sent before `viewable` existed (the preview's stored example) keeps its link.
+    expect($template->render(['ticket' => $ticket]))->toContain('support/ticket/a1b2c3')
+        ->and($template->render(['ticket' => $ticket + ['viewable' => true]]))->toContain('support/ticket/a1b2c3')
+        ->and($template->render(['ticket' => $ticket + ['viewable' => false]]))->not->toContain('a1b2c3')->not->toContain('href')->not->toContain('link below')->not->toContain('view the ticket');
+})->with(['mod_support_ticket_open', 'mod_support_ticket_staff_open', 'mod_support_ticket_staff_reply', 'mod_support_ticket_staff_close']);
+
 test('the staff reply email shows the reply just posted', function (): void {
     $file = dirname(__DIR__, 4) . '/src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig';
     $html = emailSandboxEnvironment()->createTemplate((string) file_get_contents($file), 'reply')

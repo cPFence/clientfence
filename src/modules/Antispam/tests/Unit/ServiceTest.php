@@ -46,13 +46,13 @@ test('on before client sign up', function (): void {
     $service->onBeforeClientSignUp($boxEventMock);
 });
 
-test('on before client open ticket checks guest submissions', function (): void {
+test('on before client open ticket checks guest submissions, without the CAPTCHA only when the server says so', function (array $captcha, int $asked): void {
     $service = new ClientFence\Mod\Antispam\Service();
     $spamCheckerService = Mockery::mock(ClientFence\Mod\Antispam\Service::class);
     $spamCheckerService->shouldReceive('isBlockedIp')
         ->atLeast()->once();
     $spamCheckerService->shouldReceive('checkCaptcha')
-        ->once();
+        ->times($asked);
     $spamCheckerService->shouldReceive('isSpam')
         ->atLeast()->once();
     $spamCheckerService->shouldReceive('isTemp')
@@ -66,10 +66,10 @@ test('on before client open ticket checks guest submissions', function (): void 
         ->andReturn($di);
     $boxEventMock->shouldReceive('getParameters')
         ->atLeast()->once()
-        ->andReturn(['author_role' => 'guest', 'email' => 'guest@example.com']);
+        ->andReturn(['author_role' => 'guest', 'email' => 'guest@example.com'] + $captcha);
 
     $service->onBeforeClientOpenTicket($boxEventMock);
-});
+})->with(['not said' => [[], 1], 'asked' => [['captcha' => true], 1], 'not asked' => [['captcha' => false], 0]]);
 
 test('on before client open ticket skips client submissions', function (): void {
     $service = new ClientFence\Mod\Antispam\Service();
