@@ -1087,7 +1087,9 @@ class Service implements InjectionAwareInterface
             \ClientFence\Mod\Order\Holds::notify($this->di, (int) $order->getId(), (string) $order->getTitle());
 
             // ClientFence core patch: the checkout page then asks for the ID document (Client/IdDocuments.php).
-            return $result + ['held' => true, 'id_document' => \ClientFence\Mod\Client\IdDocuments::needed($this->di, $this->clientId($client))];
+            $asked = \ClientFence\Mod\Client\IdDocuments::needed($this->di, $this->clientId($client));
+
+            return $result + ['held' => true, 'id_document' => $asked, 'own_id_check' => $asked && \ClientFence\Mod\Client\IdDocuments::ownCheck($this->di)];
         }
 
         // invoice may not be created if total is 0

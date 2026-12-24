@@ -14456,6 +14456,10 @@
         "done": "IdDocuments::hold($this->di, $this->clientId($client), (int) $this->cartId($cart))"
     },
     {
+        "file": "modules/Cart/Service.php",
+        "done": "IdDocuments::ownCheck($this->di)"
+    },
+    {
         "file": "modules/Invoice/Api/Admin.php",
         "done": "ClientFence core patch: the draft of an order that waits for review is issued by the review only (Order/Holds.php)."
     }

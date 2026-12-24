@@ -137,6 +137,12 @@ final class IdDocuments
         return self::status($di, $clientId)['needed'];
     }
 
+    /** Whether a module has its own check for the ID document page. The page itself decides whether it shows now, or the upload. */
+    public static function ownCheck(\Pimple\Container $di): bool
+    {
+        return $di['mod_service']('Widgets')->getSlotWidgets('client.client.identity.upload') !== [];
+    }
+
     /**
      * The client's ID status (client API id_document_status, /identity, the dashboard and order banners): on, needed
      * (upload now), required, the latest send, the text staff wrote and the orders that wait.

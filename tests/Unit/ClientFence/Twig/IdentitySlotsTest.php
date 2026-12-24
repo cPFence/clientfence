@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ClientFence\Mod\Client\IdDocuments;
 use Tests\Support\StrictTemplateRenderer;
 
 // ClientFence: a module that checks identities its own way (Client\IdDocuments::record()) takes the place of the upload.
@@ -32,6 +33,27 @@ test('the banner asks for an upload only when the page has one', function (): vo
         ->and($banner(''))->toContain('Upload an ID document to complete your order.', '>Upload an ID document</a>')
         ->and($banner('', ['status' => 'refused', 'reason' => 'Blurred.', 'size' => 9]))->toContain('Your last ID document was refused: Blurred.')
         ->and($banner('<i></i>', ['status' => 'refused', 'reason' => 'Not readable.', 'size' => 0]))->toContain('Your ID check was not passed: Not readable.');
+});
+
+test('the checkout says to upload only when no module has its own check', function (): void {
+    $di = new Pimple\Container();
+    $di['mod_service'] = $di->protect(static fn (): object => new class($di) {
+        public function __construct(private readonly Pimple\Container $di)
+        {
+        }
+
+        public function getSlotWidgets(string $slot): array
+        {
+            return $slot === 'client.client.identity.upload' ? $this->di['widgets'] : [];
+        }
+    });
+    $di['widgets'] = [];
+    expect(IdDocuments::ownCheck($di))->toBeFalse();
+    $di['widgets'] = [['module' => 'example', 'template' => 'mod_example_check', 'priority' => 10]];
+    expect(IdDocuments::ownCheck($di))->toBeTrue()
+        // The checkout page picks its text by that answer.
+        ->and(file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))->toContain('own ? t.doneOwnCheck : t.doneIdDocument, own ? t.doneOwnCheckButton : t.doneIdButton')
+        ->and(file_get_contents(PATH_THEMES . '/palisade/html/mod_order_product.html.twig'))->toContain("doneOwnCheck: 'Your ID check is not complete yet.'|trans", "doneOwnCheckButton: 'ID document'|trans");
 });
 
 test('the ID documents tab of staff lists a check without a file and gives a module its place', function (): void {
