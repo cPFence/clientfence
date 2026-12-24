@@ -412,9 +412,9 @@ test('a help desk without a mailbox sends from the same address that another one
         ->and(mailImportDecide($db, mailImportEmail('guest@else.test', 'Re: [Ticket #15] Hi', 'Yes')))->toMatchArray(['status' => MailImport::REPLIED, 'ticket_id' => 15, 'helpdesk_id' => 3])
         ->and(mailImportDecide($db, mailImportEmail('other@else.test', 'Re: [Ticket #15] Hi', 'Yes'))['status'])->toBe(MailImport::BLOCKED_SENDER);
 
-    // The address the mailbox signs in with.
+    // The address the mailbox signs in with is no help desk's email: as before.
     $db->update('support_helpdesk', ['email' => 'tickets@clientfence.test'], ['id' => 3]);
-    expect(MailImport::sender($di, 15)['email'])->toBe('tickets@clientfence.test');
+    expect(MailImport::sender($di, 15))->toBeNull();
 
     // A mailbox of its own decides, also one that is off.
     $db->insert(MailImport::MAILBOX_TABLE, ['helpdesk_id' => 3, 'enabled' => 0, 'host' => 'mail.clientfence.test', 'username' => 'own@clientfence.test', 'folder' => 'INBOX']);
