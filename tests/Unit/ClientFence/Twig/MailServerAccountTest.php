@@ -39,7 +39,7 @@ test('the Mail DNS tab lists the records of a mail server with their status', fu
 
 test('the note of a suspended account says that mail still arrives only on a mail server', function (bool $mailServer): void {
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig', [
-        'account' => ['order_id' => 7, 'status' => 'suspended', 'mail_server' => $mailServer],
+        'account' => ['order_id' => 7, 'status' => 'suspended', 'mail_server' => true, 'suspended_mail' => $mailServer],
     ]);
 
     expect($html)->toContain('so its email accounts cannot be changed.')

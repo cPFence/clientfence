@@ -55,8 +55,9 @@ final class Dns
      * The records a mail server's domain needs (PanelManager::clientfenceDomains()), each compared with public DNS:
      * `ok` (one found matches `match`, a pattern read without spaces; `value` is then that one), `missing` or
      * `different`, and the values `found`. An MX is not right while another host has the same or a lower priority
-     * number. A domain has one SPF record only, so when it has another one `value` is that record with ours merged
-     * into it.
+     * number; the other MX records of the list are ours too, so one that is not there while the mail comes to another of
+     * them is `missing`. A domain has one SPF record only, so when it has another one `value` is that record with ours
+     * merged into it.
      *
      * @param list<array{type: string, name: string, value: string, priority: ?int, purpose: string, required: bool, match: string}> $records
      *
@@ -65,6 +66,7 @@ final class Dns
     public static function records(array $records): array
     {
         $types = ['MX' => [DNS_MX, 'target'], 'CNAME' => [DNS_CNAME, 'target'], 'TXT' => [DNS_TXT, 'txt']];
+        $mx = array_column(array_filter($records, static fn (array $r): bool => $r['type'] === 'MX'), 'match');
         foreach ($records as &$record) {
             [$type, $field] = $types[$record['type']];
             $rows = self::lookup($record['name'], $type);
@@ -77,8 +79,11 @@ final class Dns
             }
             $matching = preg_grep($record['match'], preg_replace('/\s+/', '', $found));
             $right = array_key_first($matching);
-            if ($record['type'] === 'MX' && $right !== null && !self::mxWins(array_column($rows, 'pri'), $matching)) {
-                $right = null;
+            $elsewhere = true;
+            if ($record['type'] === 'MX') {
+                $ours = array_replace(...array_map(static fn (string $match): array => preg_grep($match, $found), $mx));
+                $elsewhere = $ours === [] || !self::mxWins(array_column($rows, 'pri'), $ours);
+                $right = $elsewhere ? null : $right;
             }
             if ($record['purpose'] === 'spf' && $found !== []) {
                 $record['value'] = self::mergeSpf($record['value'], $found);
@@ -88,7 +93,7 @@ final class Dns
             if ($right !== null) {
                 $record['value'] = $found[$right];
             }
-            $record['status'] = $right !== null ? 'ok' : ($found === [] ? 'missing' : 'different');
+            $record['status'] = $right !== null ? 'ok' : ($found === [] || !$elsewhere ? 'missing' : 'different');
             $record['found'] = $found;
             unset($record['match']);
         }

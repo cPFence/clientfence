@@ -7,7 +7,7 @@
 {% set read_only = account.status != 'active' %}
 <div class="clientfence-email" data-clientfence-email="{{ account.order_id }}"{% if read_only %} data-read-only{% endif %}>
     {% if read_only %}
-        <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}{% if account.mail_server %} {{ 'New mail still arrives.'|trans }}{% endif %}</div>
+        <div class="alert alert-warning">{{ 'This hosting account is suspended, so its email accounts cannot be changed.'|trans }}{% if account.suspended_mail %} {{ 'New mail still arrives.'|trans }}{% endif %}</div>
     {% endif %}
     <div class="card">
         <div class="card-header clientfence-email-head">
@@ -118,7 +118,7 @@
                 <input type="number" class="form-control" id="clientfence-email-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'Up to the account\'s limit'|trans }}">
             </div>
         </div>
-        <div class="mb-3">
+        <div class="mb-3" data-forwarding>
             <label class="form-label" for="clientfence-email-forwarders">{{ 'Forward to'|trans }} <span class="text-secondary small" data-kind="mailbox">{{ '(optional)'|trans }}</span></label>
             <textarea class="form-control" id="clientfence-email-forwarders" name="forwarders" rows="2" dir="ltr" spellcheck="false" placeholder="someone@example.com"></textarea>
             <div class="form-text">{{ 'One address per line. Mail to this account is also sent there.'|trans }}</div>
@@ -143,9 +143,11 @@
             <input type="number" class="form-control" id="clientfence-email-edit-quota" name="quota_mb" min="1" max="1000000" step="1" placeholder="{{ 'Up to the account\'s limit'|trans }}">
             <div class="form-text" data-used></div>
         </div>
-        <label class="form-label" for="clientfence-email-edit-forwarders">{{ 'Forward to'|trans }}</label>
-        <textarea class="form-control" id="clientfence-email-edit-forwarders" name="forwarders" rows="3" dir="ltr" spellcheck="false" placeholder="someone@example.com"></textarea>
-        <div class="form-text">{{ 'One address per line. Mail to this account is also sent there.'|trans }}</div>
+        <div data-forwarding>
+            <label class="form-label" for="clientfence-email-edit-forwarders">{{ 'Forward to'|trans }}</label>
+            <textarea class="form-control" id="clientfence-email-edit-forwarders" name="forwarders" rows="3" dir="ltr" spellcheck="false" placeholder="someone@example.com"></textarea>
+            <div class="form-text">{{ 'One address per line. Mail to this account is also sent there.'|trans }}</div>
+        </div>
     </template>
 
     <template data-email-template="autoresponder" data-title="{{ 'Automatic reply'|trans }}" data-submit="{{ 'Save'|trans }}">
@@ -321,6 +323,9 @@
             root.querySelector('[data-email-page="1"]').disabled = page >= pages - 1;
         };
 
+        // What the mailboxes of this panel cannot do is not shown.
+        const without = (feature) => data.domains.some((domain) => domain.without?.includes(feature));
+
         const row = (account) => {
             const element = root.querySelector('[data-email-template="row"]').content.firstElementChild.cloneNode(true);
             element.dataset.address = account.address;
@@ -354,6 +359,9 @@
             element.querySelectorAll('[data-mailbox-only]').forEach((item) => {
                 item.closest('li').hidden = !account.mailbox;
             });
+            if (without('autoresponder')) {
+                element.querySelector('[data-email-action="autoresponder"]').closest('li').hidden = true;
+            }
             if (readOnly) {
                 element.querySelectorAll('[data-change]').forEach((item) => item.remove());
                 // Only the mail app settings are left, which a forwarder does not have.
@@ -418,6 +426,8 @@
                         item.hidden = !isMailbox;
                     });
                     body.querySelector('[name="password"]').required = isMailbox;
+                    body.querySelector('[data-forwarding]').hidden = isMailbox && without('forwarding');
+                    body.querySelector('[name="forwarders"]').disabled = isMailbox && without('forwarding');
                 };
                 if (full) {
                     mailbox.disabled = true;
@@ -436,6 +446,10 @@
                 body.querySelector('[data-used]').textContent = fill(texts.in_use, { used: size(account.used_mb) });
                 const forwarders = body.querySelector('[name="forwarders"]');
                 forwarders.disabled = true;
+                if (account.mailbox && without('forwarding')) {
+                    body.querySelector('[data-forwarding]').hidden = true;
+                    return;
+                }
                 submit.disabled = true;
                 try {
                     const detail = await call('email_get', { address: account.address }, false);

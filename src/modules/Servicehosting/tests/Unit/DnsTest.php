@@ -39,6 +39,21 @@ test('a record is right, missing or different, and shows what to publish', funct
     }
 });
 
+// ClientFence: a mail server with two MX hosts is not "another mail service" to itself.
+test('two MX records of one mail server are both right, and each is missed by itself', function (array $found, array $statuses): void {
+    Dns::$resolver = static fn (): array => array_map(static fn (string $host, int $priority): array => ['target' => $host, 'pri' => $priority], array_keys($found), $found);
+    $record = static fn (string $host, int $priority): array => ['type' => 'MX', 'name' => 'shop.example', 'value' => $host, 'priority' => $priority, 'purpose' => 'mx', 'required' => true, 'match' => '/^' . preg_quote($host, '/') . '$/'];
+
+    expect(array_column(Dns::records([$record('mail.example.net', 10), $record('relay.example.net', 20)]), 'status', 'value'))->toBe($statuses);
+})->with([
+    'both' => [['relay.example.net' => 20, 'mail.example.net' => 10], ['mail.example.net' => 'ok', 'relay.example.net' => 'ok']],
+    'the first only' => [['mail.example.net' => 10], ['mail.example.net' => 'ok', 'relay.example.net' => 'missing']],
+    'the first, and another that does not win' => [['mail.example.net' => 10, 'old.example.org' => 20], ['mail.example.net' => 'ok', 'relay.example.net' => 'missing']],
+    'the first, and another that wins' => [['old.example.org' => 5, 'mail.example.net' => 10], ['mail.example.net' => 'different', 'relay.example.net' => 'different']],
+    'another only' => [['old.example.org' => 10], ['mail.example.net' => 'different', 'relay.example.net' => 'different']],
+    'both, and another that wins' => [['old.example.org' => 5, 'mail.example.net' => 10, 'relay.example.net' => 20], ['mail.example.net' => 'different', 'relay.example.net' => 'different']],
+]);
+
 // ClientFence: whether a hosting account's mail comes to its server (Dns::check()): not while another provider's MX wins.
 test('the mail comes here only while no other host has the same or a lower MX priority number', function (array $mx, string $status, array $hosts): void {
     Dns::$resolver = static fn (string $name, int $type): array => match (true) {

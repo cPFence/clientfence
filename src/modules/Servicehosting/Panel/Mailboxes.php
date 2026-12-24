@@ -23,9 +23,10 @@ interface Mailboxes
     public function list(): array;
 
     /**
-     * The domains of the website an email account can be made on.
+     * The domains of the website an email account can be made on. `without`: what the page leaves out for the mailboxes
+     * of a panel that cannot do it.
      *
-     * @return list<array{id: string, domain: string}>
+     * @return list<array{id: string, domain: string, without?: list<'autoresponder'|'forwarding'>}>
      */
     public function domains(): array;
 

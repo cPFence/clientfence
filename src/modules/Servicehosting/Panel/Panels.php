@@ -39,9 +39,10 @@ final class Panels
      * Every panel: the built-in ones and those of modules. An onServicehostingPanels listener adds its own to the
      * others' ($event->setReturnValue(($event->getReturnValue() ?? []) + ['id' => [...]])); it cannot replace a
      * built-in one. Such a panel has no `setting`: it is on while its module is. Its class implements PanelManager;
-     * without the `usage` feature it is a mail server (mailServer()).
+     * without the `usage` feature it is a mail server (mailServer()), which says `suspended_mail` false when it may refuse
+     * the mail of a suspended account.
      *
-     * @return array<string, array{label: string, manager: string, class: string, features: list<string>, setting?: string, options?: list<string>}>
+     * @return array<string, array{label: string, manager: string, class: string, features: list<string>, setting?: string, options?: list<string>, suspended_mail?: bool}>
      */
     public static function all(\Pimple\Container $di): array
     {
@@ -242,9 +243,9 @@ final class Panels
      * The client's active and suspended hosting orders (no panel calls): the order title, the
      * domain, the hosting plan's name, when the order renews (null: never), whether the plan allows
      * email accounts (its email accounts limit is not 0), the order's features (orderFeatures()) and whether it is on a
-     * mail server. Which orders: orders().
+     * mail server, and on one that takes new mail while the account is suspended (`suspended_mail`). Which orders: orders().
      *
-     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, mail_server: bool, features: list<string>}>
+     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, mail_server: bool, suspended_mail: bool, features: list<string>}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
@@ -252,10 +253,11 @@ final class Panels
 
         return array_map(static function (array $r) use ($di): array {
             $panel = self::panelNamed($di, (string) $r['manager']);
+            $mailServer = self::mailServer($di, $panel);
 
             return ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
                 'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
-                'email' => (string) $r['max_pop'] !== '0', 'mail_server' => self::mailServer($di, $panel), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
+                'email' => (string) $r['max_pop'] !== '0', 'mail_server' => $mailServer, 'suspended_mail' => $mailServer && (self::get($di, (string) $panel)['suspended_mail'] ?? true), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
         }, $rows);
     }
 

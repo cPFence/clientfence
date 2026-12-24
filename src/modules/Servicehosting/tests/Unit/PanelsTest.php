@@ -87,6 +87,18 @@ test('a module adds a panel, which is on without a switch and cannot replace a b
         ->and(Panels::mailServer($di, 'enhance'))->toBeFalse();
 });
 
+test('a suspended account is told that new mail still arrives on a mail server only, unless that one says it may not', function (int $server, array $says, bool $arrives): void {
+    $post = ['label' => 'Post', 'manager' => 'Post', 'class' => 'Server_Manager_Post', 'features' => ['email', 'dns']];
+    $di = modulePanelsDi([[$server, 'suspended']], ['post' => $post + $says], enhance: true);
+
+    expect(array_column(Panels::clientAccounts($di, 1), 'suspended_mail'))->toBe([$arrives]);
+})->with([
+    'a mail server' => [2, [], true],
+    'a mail server that may refuse it' => [2, ['suspended_mail' => false], false],
+    'a hosting panel' => [4, [], false],
+    'no panel' => [1, [], false],
+]);
+
 test('the order form asks for our nameservers, except for a product on a mail server', function (?string $config, bool $mail): void {
     $di = modulePanelsDi();
     $di['dbal'] = $di['em']->getConnection();

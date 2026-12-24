@@ -48,7 +48,7 @@ interface PanelManager
      * server also lists the `records` its domain needs: Dns::records() looks them up and the page shows them to copy.
      * A manager with clientfenceRecordsFound(\Server_Account) is told when every required one is right.
      *
-     * @return array{domains: list<array{domain: string, kind: string}>, web_ips: list<string>, mail_ips: list<string>, mail_host: string, records?: list<array{type: 'MX'|'TXT'|'CNAME', name: string, value: string, priority: ?int, purpose: 'mx'|'spf'|'dkim'|'dmarc'|'autoconfig', required: bool, match: string}>}
+     * @return array{domains: list<array{domain: string, kind: string}>, web_ips: list<string>, mail_ips: list<string>, mail_host: string, records?: list<array{type: 'MX'|'TXT'|'CNAME', name: string, value: string, priority: ?int, purpose: 'mx'|'spf'|'dkim'|'dmarc'|'autoconfig'|'verify', required: bool, match: string}>}
      */
     public function clientfenceDomains(\Server_Account $account, string $website = ''): array;
 
