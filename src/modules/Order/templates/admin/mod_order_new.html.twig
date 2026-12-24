@@ -227,7 +227,7 @@
             const control = f.options
                 ? `<select class="form-select" id="${esc(id)}" data-field="${esc(name)}"><option value=""></option>${Object.entries(f.options).map(([o, l]) => `<option value="${esc(o)}"${o == v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`
                 : `<input class="form-control" type="text" id="${esc(id)}" data-field="${esc(name)}" value="${esc(v)}" maxlength="255">`;
-            return `<div class="col-md-6"><label class="form-label" for="${esc(id)}">${esc(f.label)}${f.required ? '' : ' ' + esc(text.optional)}</label>${control}</div>`;
+            return `<div class="col-md-6"><label class="form-label" for="${esc(id)}">${esc(f.label)}${f.required || f.required_for ? '' : ' ' + esc(text.optional)}</label>${control}</div>`;
         }).join('');
     }
 

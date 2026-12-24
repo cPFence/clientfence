@@ -8,7 +8,7 @@
                 {% set id = 'df-' ~ prefix|replace({'[': '-', ']': ''}) ~ '-' ~ tld.tld|replace({'.': ''}) ~ '-' ~ name %}
                 {% set value = values[name]|default('') %}
                 <div class="col-lg-6">
-                    <label class="form-label" for="{{ id }}">{{ field.label }}{% if not field.required|default(false) %} {{ '(optional)'|trans }}{% endif %}</label>
+                    <label class="form-label" for="{{ id }}">{{ field.label }}{% if not field.required|default(false) and field.required_for is not defined %} {{ '(optional)'|trans }}{% endif %}</label>
                     {% if field.options is defined %}
                         <select class="form-select" id="{{ id }}" name="{{ prefix }}[{{ name }}]"{% if tld_select|default('') %} disabled{% endif %}>
                             <option value=""></option>

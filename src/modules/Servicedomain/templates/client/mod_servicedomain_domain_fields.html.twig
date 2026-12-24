@@ -9,7 +9,7 @@
             {% for name, field in fields %}
                 {% set id = 'df-' ~ prefix|replace({'[': '-', ']': ''}) ~ '-' ~ tld.tld|replace({'.': ''}) ~ '-' ~ name %}
                 <div class="mb-2" style="max-width: 500px;">
-                    <label class="form-label fs-7 mb-1" for="{{ id }}">{{ field.label }}{% if not field.required|default(false) %} {{ '(optional)'|trans }}{% endif %}</label>
+                    <label class="form-label fs-7 mb-1" for="{{ id }}">{{ field.label }}{% if not field.required|default(false) and field.required_for is not defined %} {{ '(optional)'|trans }}{% endif %}</label>
                     {% if field.options is defined %}
                         <select class="form-select form-select-sm" id="{{ id }}" name="{{ prefix }}[{{ name }}]" disabled>
                             <option value=""></option>

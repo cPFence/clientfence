@@ -258,7 +258,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         foreach ($this->tldDomainFields($tld, $action) as $name => $field) {
             $value = is_scalar($values[$name] ?? null) ? trim((string) $values[$name]) : '';
             if ($value === '') {
-                if ($requireAnswers && ($field['required'] ?? false)) {
+                // ClientFence core patch (CF-777): an answer can make a later field required, such as a company type its number.
+                $required = $field['required'] ?? false;
+                foreach ($field['required_for'] ?? [] as $other => $answers) {
+                    $required = $required || in_array($checked[$other] ?? null, $answers, true);
+                }
+                if ($requireAnswers && $required) {
                     if ($action === 'transfer') {
                         throw new \ClientFence\InformationException(':field is required to transfer a :tld domain.', [':field' => $field['label'], ':tld' => $tld->tld]);
                     }

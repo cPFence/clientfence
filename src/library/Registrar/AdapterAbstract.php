@@ -57,10 +57,10 @@ abstract class Registrar_AdapterAbstract
     /**
      * ClientFence core patch: the details a TLD's registry needs at registration (WHMCS "additional domain fields"),
      * asked for on the order forms and passed on with Registrar_Domain::getFields(); $action is register or transfer.
-     * Field name => ['label' => text, 'required' => bool, optional 'options' => [value sent to the registrar => label]];
-     * empty for none.
+     * Field name => ['label' => text, 'required' => bool, optional 'options' => [value sent to the registrar => label],
+     * optional 'required_for' => [a field listed before it => the answers that make this one required]]; empty for none.
      *
-     * @return array<string, array{label: string, required?: bool, options?: array<string, string>}>
+     * @return array<string, array{label: string, required?: bool, options?: array<string, string>, required_for?: array<string, list<string>>}>
      */
     public static function getDomainFields(string $tld, string $action = 'register'): array
     {

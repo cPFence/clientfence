@@ -3360,6 +3360,23 @@ test('blank .us registration answers are allowed when answers are optional', fun
         ->and($service->checkDomainFields($tld, $answers, requireAnswers: false))->toBe([]);
 });
 
+test('an answer that makes another domain field required refuses the order without it', function (string $action, string $message): void {
+    $tld = model(Model_Tld::class, ['tld' => '.uk']);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('tldDomainFields')->with($tld, $action)->andReturn([
+        'registrant_type' => ['label' => 'Registrant type', 'required' => true, 'options' => ['IND' => 'Individual', 'LTD' => 'Company']],
+        'company_number' => ['label' => 'Company number', 'required_for' => ['registrant_type' => ['LTD']]],
+    ]);
+
+    expect(fn () => $service->checkDomainFields($tld, ['registrant_type' => 'LTD', 'company_number' => ' '], $action))->toThrow(ClientFence\InformationException::class, $message)
+        ->and($service->checkDomainFields($tld, ['registrant_type' => 'LTD', 'company_number' => '01234567'], $action))->toBe(['registrant_type' => 'LTD', 'company_number' => '01234567'])
+        ->and($service->checkDomainFields($tld, ['registrant_type' => 'IND'], $action))->toBe(['registrant_type' => 'IND'])
+        ->and($service->checkDomainFields($tld, ['registrant_type' => 'LTD'], $action, requireAnswers: false))->toBe(['registrant_type' => 'LTD']);
+})->with([
+    ['register', 'Company number is required to register a .uk domain.'],
+    ['transfer', 'Company number is required to transfer a .uk domain.'],
+]);
+
 test('staff saving a transferred domain are checked against the transfer fields, not the registration ones', function (): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
