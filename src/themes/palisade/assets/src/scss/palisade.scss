@@ -3649,10 +3649,11 @@ a.list-group-item {
 
 .bf-kv {
   display: grid;
-  grid-template-columns: minmax(110px, auto) 1fr;
+  grid-template-columns: minmax(110px, auto) minmax(40%, 1fr); // CF-766: a long label leaves the value room
   gap: .5rem 1rem;
   margin: 0;
   font-size: .9375rem;
+  overflow-wrap: anywhere; // CF-766: a long email or company name stays in its box
 
   dt {
     font-weight: 400;

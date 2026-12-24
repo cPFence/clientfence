@@ -66,7 +66,7 @@
         <span class="cf-avatar cf-avatar-lg" aria-hidden="true">{{ (client.first_name|first ~ client.last_name|first)|upper }}</span>
         <div class="cf-inv-who">
             <h2 class="cf-client-name m-0">{{ client.first_name }} {{ client.last_name }} <span class="text-secondary fw-normal">#{{ client.id }}</span></h2>
-            <div class="text-secondary text-break">{% if client.company %}{{ client.company }} · {% endif %}<span dir="ltr">{{ client.email }}</span></div>
+            <div class="text-secondary text-break">{% if client.company %}<bdi>{{ client.company }}</bdi> · {% endif %}<span dir="ltr">{{ client.email }}</span></div>
             <div class="cf-inv-chips mt-2">
                 {{ mf.status_badge(client.status, 'client') }}
                 <span class="badge {{ client.email_approved ? 'bg-green-lt' : 'bg-yellow-lt' }}">{{ client.email_approved ? 'Verified'|trans : 'Not verified'|trans }}</span>

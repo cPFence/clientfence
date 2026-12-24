@@ -55,7 +55,7 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (contact.first_name|first ~ contact.last_name|first)|upper }}</span>
                                         <div>
-                                            <div class="fw-medium">{{ contact.first_name }} {{ contact.last_name }}{% if contact.company %} <span class="text-secondary fw-normal">· {{ contact.company }}</span>{% endif %}</div>
+                                            <div class="fw-medium">{{ contact.first_name }} {{ contact.last_name }}{% if contact.company %} <span class="text-secondary fw-normal">· <bdi>{{ contact.company }}</bdi></span>{% endif %}</div>
                                             <div class="text-secondary small" dir="ltr">{{ contact.email }}</div>
                                         </div>
                                     </div>

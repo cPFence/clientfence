@@ -65,12 +65,13 @@
             <div><dt>{{ 'Orders Using Promo'|trans }}</dt><dd class="cf-fact-num">{{ stats.orders_using_promo }}</dd></div>
             <div class="cf-facts-wide"><dt>{{ 'Operational Counter'|trans }}</dt>
                 <dd>
-                    <span class="cf-fact-num">{{ stats.operational_use_count }} {% if stats.max_uses is not null %}/ {{ stats.max_uses }}{% else %}/ &#8734;{% endif %}</span>
+                    <span class="cf-fact-num">{{ stats.operational_use_count }} {% if stats.max_uses %}/ {{ stats.max_uses }}{% else %}/ &#8734;{% endif %}</span>
                     {% if stats.max_uses %}<progress class="cf-meter d-block" value="{{ min(stats.operational_use_count, stats.max_uses) }}" max="{{ stats.max_uses }}" aria-hidden="true"></progress>{% endif %}
                     <div class="text-secondary small">{{ 'Used only for max-use enforcement, not historical reporting.'|trans }}</div>
                     <div class="text-secondary small">{{ 'Active checkout applications'|trans }}: {{ stats.active_checkout_applications }}</div>
                     <div class="text-secondary small">
-                        {% if stats.remaining_operational_uses is null %}
+                        {# ClientFence core patch (CF-767): no limit is stored as nothing or 0, as in the list. #}
+                        {% if not stats.max_uses %}
                             {{ 'Remaining operational uses'|trans }}: {{ 'Unlimited'|trans }}
                         {% else %}
                             {{ 'Remaining operational uses'|trans }}: {{ stats.remaining_operational_uses }}
@@ -242,7 +243,8 @@
                 <hr class="my-4">
                 <h6 class="card-title text-secondary mb-3">{{ 'Promotion Limitations'|trans }}</h6>
                 <div class="row g-3">
-                    <div class="col-lg-3">
+                    {# ClientFence core patch (CF-767): two fields a row, as in New Promotion, so the validity period shows both dates. #}
+                    <div class="col-lg-6">
                         <label class="form-label d-block">{{ 'Once per Client'|trans }}</label>
                         <div class="d-flex flex-wrap gap-3">
                             <label class="form-check"><input class="form-check-input" id="radioOncePerClientYes" type="radio" name="once_per_client" value="1"{% if promo.once_per_client %} checked{% endif %}><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
@@ -250,7 +252,7 @@
                         </div>
                     </div>
                     {# ClientFence core patch: a promotion for new clients only (Product\Service::isNewClient()). #}
-                    <div class="col-lg-3">
+                    <div class="col-lg-6">
                         <label class="form-label d-block">{{ 'New clients only'|trans }}</label>
                         <div class="d-flex flex-wrap gap-3">
                             <label class="form-check"><input class="form-check-input" type="radio" name="new_clients_only" value="1"{% if promo.new_clients_only|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
@@ -258,11 +260,11 @@
                         </div>
                         <small class="form-hint">{{ 'Refused for a client who has paid an invoice or had an order activated. A visitor who signs up at checkout is new.'|trans }}</small>
                     </div>
-                    <div class="col-lg-3">
+                    <div class="col-lg-6">
                         <label class="form-label">{{ 'Max Uses (Zero for Unlimited)'|trans }}</label>
                         <input class="form-control" type="text" name="maxuses" value="{{ promo.maxuses }}" title="{{ 'Leave blank for unlimited uses'|trans }}" placeholder="0">
                     </div>
-                    <div class="col-lg-3">
+                    <div class="col-lg-6">
                         <label class="form-label" for="validity">{{ 'Validity Period (Blank for Indefinite)'|trans }}</label>
                         <div class="input-icon w-100">
                             <input class="form-control datepicker"

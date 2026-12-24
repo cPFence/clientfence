@@ -41,6 +41,34 @@ export default function initDatepickers() {
             setDateToEl(element.dataset.nameTo, dateTo.format('YYYY-MM-DD'), element);
           }
         });
+        // ClientFence core patch (CF-765): an emptied range sends empty dates, so the old ones are cleared.
+        picker.on('clear:selection', () => {
+          if (isRanger(element)) {
+            setDateToEl(element.dataset.nameFrom, '', element);
+            setDateToEl(element.dataset.nameTo, '', element);
+          }
+        });
+        // Emptied by hand: the picker puts the old date back when it closes, so the clearing waits for that. A click on a day
+        // still counts, and a date typed in a form the picker cannot read does not lose the old one.
+        let emptied = false;
+        let open = false;
+        picker.on('show', () => { open = true; });
+        element.addEventListener('input', () => { emptied = element.value.trim() === ''; });
+        picker.on('selected', () => { emptied = false; });
+        picker.on('hide', () => {
+          open = false;
+          if (emptied) {
+            emptied = false;
+            picker.clearSelection();
+          }
+        });
+        // Reached with the keyboard: the calendar never opened, so it never closes.
+        element.addEventListener('change', () => {
+          if (emptied && !open) {
+            emptied = false;
+            picker.clearSelection();
+          }
+        });
       }
     });
 

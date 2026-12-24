@@ -438,12 +438,9 @@ class Admin extends \ClientFence\Api\AbstractApi
                 : $this->getDi()['tools']->validateAndSanitizeEmail($data['billing_email']);
         }
 
+        // ClientFence core patch (CF-768): an emptied birthday is kept as empty, so it is cleared below.
         if (!empty($data['birthday'])) {
             $this->getDi()['validator']->isBirthdayValid($data['birthday']);
-        }
-
-        if (($data['birthday'] ?? null) === '') {
-            unset($data['birthday']);
         }
 
         $currency = $data['currency'] ?? null;

@@ -3,7 +3,8 @@
  * the plan allows (register, transfer, own domain, free subdomain), the availability or transfer check through
  * ClientFenceDomainCaptcha (the CAPTCHA and rate limit of every domain search), the TLD's prices from
  * servicedomain/pricing (default-currency equivalents, as the plan's prices), the years and the transfer code.
- * checkout.js reads it: fields() for the cart item, priced() for the summary, missing() for the Pay button.
+ * checkout.js reads it: fields() for the cart item, priced() for the summary, missing() for the Pay button, and writes
+ * the summary's prices back with showPrices().
  */
 import { api, errorText } from './store-utils.js';
 
@@ -17,7 +18,7 @@ export function registrationTotal(prices, years) {
   return (Number(prices.price_registration) || 0) + (years - 1) * (Number(prices.price_renew) || 0);
 }
 
-export default function initHostingDomain(root, money, rate, texts, onChange) {
+export default function initHostingDomain(root, texts, onChange) {
   const form = root.closest('form');
   const action = root.querySelector('[name="domain[action]"]');
   const field = (name) => root.querySelector(`[name="domain[${name}]"]`);
@@ -60,7 +61,7 @@ export default function initHostingDomain(root, money, rate, texts, onChange) {
     }
   };
 
-  // The TLD's allowed years (as the domain order form's search offers them), each with its total.
+  // The TLD's allowed years (as the domain order form's search offers them); showPrices() writes each one's total.
   const fillYears = (prices) => {
     let years = Array.isArray(prices.periods) && prices.periods.length ? prices.periods.map(Number) : null;
     if (!years) {
@@ -70,7 +71,7 @@ export default function initHostingDomain(root, money, rate, texts, onChange) {
     }
     // A registration holds at most 10 years (Servicedomain\Service::validateOrderData()).
     field('register_years').replaceChildren(...years.filter((y) => y >= 1 && y <= 10)
-      .map((y) => new Option(`${y}${y === 1 ? texts.year : texts.years}${money(registrationTotal(prices, y) * rate)}`, y)));
+      .map((y) => new Option(y, y)));
   };
 
   const search = (name) => {
@@ -83,8 +84,6 @@ export default function initHostingDomain(root, money, rate, texts, onChange) {
         }
         if (name === 'register') {
           fillYears(prices);
-        } else {
-          root.querySelector('#transfer-price').textContent = money((Number(prices.price_transfer) || 0) * rate);
         }
         checks[name].prices = prices;
         changed();
@@ -158,6 +157,17 @@ export default function initHostingDomain(root, money, rate, texts, onChange) {
         years: name === 'register' ? Number(field('register_years').value) || 1 : 1,
         prices,
       };
+    },
+    /** CF-767: the panel's prices as the summary has them. `text(years)` is the domain line's amount for those years. */
+    showPrices(text) {
+      if (action.value === 'transfer') {
+        root.querySelector('#transfer-price').textContent = text(1);
+      } else {
+        [...field('register_years').options].forEach((option) => {
+          const years = Number(option.value);
+          option.textContent = `${option.value}${years === 1 ? texts.year : texts.years}${text(years)}`;
+        });
+      }
     },
     /** What the order still needs: 'check', 'code' (transfer code), 'own' or 'subdomain'; null when complete. */
     missing() {

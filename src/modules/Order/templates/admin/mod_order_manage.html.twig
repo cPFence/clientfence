@@ -155,7 +155,7 @@
                                 <span class="cf-avatar" aria-hidden="true">{{ (order.client.first_name|default('')|first ~ order.client.last_name|default('')|first)|upper }}</span>
                                 <div class="cf-inv-who">
                                     <a href='{{ "client/manage/#{order.client.id}"|url }}'>{{ order.client.first_name }} {{ order.client.last_name }}</a>
-                                    {% if order.client.company|default('') %}<span class="text-secondary">{{ order.client.company }}</span>{% endif %}
+                                    {% if order.client.company|default('') %}<span class="text-secondary"><bdi>{{ order.client.company }}</bdi></span>{% endif %}
                                     {% if order.client.email|default('') %}<span class="text-secondary small">{{ order.client.email }}</span>{% endif %}
                                 </div>
                                 {# ClientFence core patch: the client's Products & Services tab (client page, #tab-orders), as WHMCS. #}

@@ -70,7 +70,7 @@
                     {% else %}
                         <span class="fw-semibold">{{ quote.recipient.name }} <span class="badge bg-purple-lt">{{ 'Prospect'|trans }}</span></span>
                     {% endif %}
-                    {% if quote.recipient.company %}<span class="text-secondary">{{ quote.recipient.company }}</span>{% endif %}
+                    {% if quote.recipient.company %}<span class="text-secondary"><bdi>{{ quote.recipient.company }}</bdi></span>{% endif %}
                     <span class="text-secondary small">{{ quote.recipient.email }}</span>
                 </div>
             </div>

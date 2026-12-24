@@ -72,7 +72,7 @@
         <div class="card-body py-2 border-bottom d-flex align-items-center gap-2">
             <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (report.client.company ?: report.client.name)|first|upper }}</span>
             <div>
-                <a href="{{ ('client/manage/' ~ report.client.id)|url }}" class="fw-medium">{{ report.client.company ?: report.client.name }}</a>
+                <a href="{{ ('client/manage/' ~ report.client.id)|url }}" class="fw-medium"><bdi>{{ report.client.company ?: report.client.name }}</bdi></a>
                 {% if report.client.company and report.client.name %}<span class="text-secondary"> · {{ report.client.name }}</span>{% endif %}
                 <span class="text-secondary"> · {{ report.client.email }} · <bdi>#{{ report.client.id }}</bdi></span>
             </div>

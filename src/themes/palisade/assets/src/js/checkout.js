@@ -26,7 +26,7 @@ export default function initCheckout(root) {
   // CF-146: a hosting plan's domain. A change of its price acts as a change of choice (and may apply a link's promo code).
   let afterDomain = () => {};
   const domainRoot = root.querySelector('[data-cf-hosting-domain]');
-  const domain = domainRoot ? initHostingDomain(domainRoot, money, rate, t, () => { choiceChanged(); afterDomain(); }) : null;
+  const domain = domainRoot ? initHostingDomain(domainRoot, t, () => { choiceChanged(); afterDomain(); }) : null;
 
   const state = {
     cycle: data.period || '',
@@ -91,8 +91,7 @@ export default function initCheckout(root) {
     return covered.length ? Math.min(years, ...covered) : 0;
   };
   /** The domain line as the cart prices it (Product\Service::getDomainOrderLineConfig()), less the plan's free domain. */
-  const domainLine = (cycle) => {
-    const chosen = domain?.priced();
+  const domainLine = (cycle, chosen = domain?.priced()) => {
     if (!chosen) {
       return null;
     }
@@ -112,6 +111,15 @@ export default function initCheckout(root) {
     const term = Math.min(9, register ? chosen.years : Math.max(1, periods[0] ?? (Number(chosen.prices.min_years) || 1)));
     const label = register ? `${chosen.domain} · ${chosen.years} ${chosen.years === 1 ? t.yearOne : t.yearMany}` : `${chosen.domain} · ${t.transfer}`;
     return { label, price, off, years: term, renew: Number(chosen.prices.price_renew) || 0, renewFree };
+  };
+
+  /**
+   * The domain's amount as text: "Free" when nothing is left to pay. A promo code that beats the free domain takes its place
+   * (Cart\Service::getProductDiscount()), so the line shows its price and the promo line the cart's discount.
+   */
+  const domainAmount = (net, price, promo = state.promo) => {
+    const shown = promo && !promo.keepFree ? price : net;
+    return shown === 0 ? t.free : money(shown * rate);
   };
 
   /** Lines, today's total and the renewal amount for a cycle (without a promo code). */
@@ -265,13 +273,18 @@ export default function initCheckout(root) {
       const name = document.createElement('span');
       name.textContent = label;
       const value = document.createElement('span');
-      // The domain line: a promo code that beats the free domain takes its place (Cart\Service::getProductDiscount()),
-      // so the line shows its price and the promo line the cart's discount.
-      const shown = state.promo && gross !== undefined && !state.promo.keepFree ? gross : amount;
-      value.textContent = gross !== undefined && shown === 0 ? t.free : money(shown * rate);
+      value.textContent = gross !== undefined ? domainAmount(amount, gross) : money(amount * rate); // gross: the domain line
       line.append(name, value);
       return line;
     }));
+    // CF-767: the domain box shows the summary's price, for each number of years. Choosing other years clears the promo code.
+    const chosen = domain?.priced();
+    if (chosen) {
+      domain.showPrices((years) => {
+        const line = domainLine(state.cycle, { ...chosen, years });
+        return domainAmount(line.price - line.off, line.price, years === chosen.years ? state.promo : null);
+      });
+    }
     const promoLine = $('[data-bf-promo-line]');
     // The cart's totals stay after an automatic promotion ended (state.promo with no discount): no "−0" line then.
     promoLine.hidden = !(state.promo?.discount > 0);

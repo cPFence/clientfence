@@ -30,7 +30,7 @@
             {% if company.logo_url %}
                 <img src="{{ company.logo_url }}" alt="{{ 'Logo'|trans }}" class="cf-print-logo">
             {% else %}
-                <strong class="cf-print-company">{{ company.name|default('') }}</strong>
+                <strong class="cf-print-company"><bdi>{{ company.name|default('') }}</bdi></strong>
             {% endif %}
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <h1 id="invoice-title" class="bf-page-title">{{ company.invoice_title|default('') ?: 'Invoice'|trans }} <bdi>{{ nr }}</bdi></h1>
@@ -59,21 +59,21 @@
             <dl class="bf-kv">
                 {% if seller.company %}
                     <dt>{{ 'Name'|trans }}</dt>
-                    <dd>{{ seller.company }}</dd>
+                    <dd><bdi>{{ seller.company }}</bdi></dd>
                 {% endif %}
                 {% if seller.company_vat %}
                     <dt>{{ company.tax_label|default('') ?: 'VAT'|trans }}</dt>
-                    <dd>{{ seller.company_vat }}</dd>
+                    <dd><bdi>{{ seller.company_vat }}</bdi></dd>
                 {% endif %}
                 {# ClientFence core patch (GitHub #53): the seller's company number. #}
                 {% if seller.company_number %}
                     <dt>{{ 'Company Number'|trans }}</dt>
-                    <dd>{{ seller.company_number }}</dd>
+                    <dd><bdi>{{ seller.company_number }}</bdi></dd>
                 {% endif %}
                 {% if seller.address %}
                     <dt>{{ 'Address'|trans }}</dt>
-                    {# ClientFence core patch (GitHub #53): the seller address keeps its lines. #}
-                    <dd>{{ seller.address|nl2br }}</dd>
+                    {# ClientFence core patch (GitHub #53): the seller address keeps its lines. CF-767: each typed line keeps its own direction on a right-to-left page. #}
+                    <dd>{% for line in seller.address|trim|split("\n") %}<bdi>{{ line }}</bdi>{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>
                 {% endif %}
                 {% if seller.phone %}
                     <dt>{{ 'Phone'|trans }}</dt>
@@ -85,7 +85,7 @@
                 {% endif %}
                 {% if seller.note|default('') %}
                     <dt>{{ 'Note'|trans }}</dt>
-                    <dd>{{ seller.note }}</dd>
+                    <dd><bdi>{{ seller.note }}</bdi></dd>
                 {% endif %}
             </dl>
             {# ClientFence core patch (GitHub #53): bank details only with "Display Bank Account Information on Documents", as on the PDF. #}
@@ -93,7 +93,7 @@
                 <dl class="bf-kv cf-print-box">
                     {% if seller.bank_name %}
                         <dt>{{ 'Bank Name'|trans }}</dt>
-                        <dd>{{ seller.bank_name }}</dd>
+                        <dd><bdi>{{ seller.bank_name }}</bdi></dd>
                     {% endif %}
                     {% if seller.bic %}
                         <dt>{{ 'BIC / SWIFT Code'|trans }}</dt>
@@ -111,15 +111,15 @@
             <dl class="bf-kv">
                 {% if buyer.first_name or buyer.last_name %}
                     <dt>{{ 'Name'|trans }}</dt>
-                    <dd>{{ buyer.first_name }} {{ buyer.last_name }}</dd>
+                    <dd><bdi>{{ buyer.first_name }} {{ buyer.last_name }}</bdi></dd>
                 {% endif %}
                 {% if buyer.company %}
                     <dt>{{ 'Company'|trans }}</dt>
-                    <dd>{{ buyer.company }}</dd>
+                    <dd><bdi>{{ buyer.company }}</bdi></dd>
                 {% endif %}
                 {% if buyer.company_number %}
                     <dt>{{ 'Company Number'|trans }}</dt>
-                    <dd>{{ buyer.company_number }}</dd>
+                    <dd><bdi>{{ buyer.company_number }}</bdi></dd>
                 {% endif %}
                 {# ClientFence core patch (GitHub #31): the purchase order number. #}
                 {% if invoice.po_number|default('') %}
@@ -128,28 +128,24 @@
                 {% endif %}
                 {% if buyer.company_vat %}
                     <dt>{{ company.tax_label|default('') ?: 'Company VAT'|trans }}</dt>
-                    <dd>{{ buyer.company_vat }}</dd>
+                    <dd><bdi>{{ buyer.company_vat }}</bdi></dd>
                 {% endif %}
                 {# ClientFence: the custom client fields shown on invoices, as copied when the invoice was made. #}
                 {% for line in buyer.custom|default([]) %}
                     <dt>{{ line.title }}</dt>
-                    <dd>{{ line.value }}</dd>
+                    <dd><bdi>{{ line.value }}</bdi></dd>
                 {% endfor %}
                 {% if buyer.address %}
                     <dt>{{ 'Address'|trans }}</dt>
                     <dd>
-                        {{ buyer.address }}
+                        <bdi>{{ buyer.address }}</bdi>
                         {% if buyer.city or buyer.state %}
                             <br>
-                            {% if buyer.city %}{{ buyer.city }}{% endif %}
-                            {% if buyer.city and buyer.state %}, {% endif %}
-                            {% if buyer.state %}{{ buyer.state }}{% endif %}
+                            <bdi>{{ buyer.city }}{% if buyer.city and buyer.state %}, {% endif %}{{ buyer.state }}</bdi>
                         {% endif %}
                         {% if buyer.zip or buyer.country %}
                             <br>
-                            {% if buyer.zip %}{{ buyer.zip }}{% endif %}
-                            {% if buyer.zip and buyer.country %}, {% endif %}
-                            {% if buyer.country %}{{ buyer.country|country_name }}{% endif %}
+                            {% if buyer.zip %}<bdi>{{ buyer.zip }}</bdi>{% endif %}{% if buyer.zip and buyer.country %}, {% endif %}{% if buyer.country %}{{ buyer.country|country_name }}{% endif %}
                         {% endif %}
                     </dd>
                 {% endif %}

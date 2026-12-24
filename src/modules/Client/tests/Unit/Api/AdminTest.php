@@ -423,6 +423,27 @@ test('update puts a client in several groups, or one through the old group_id, o
     'old empty group_id clears them' => [['group_id' => ''], [], null],
 ]);
 
+test('update clears an emptied birthday and keeps one that is not sent', function (array $data, ?string $birthday): void {
+    $adminClient = apiEndpoint(new ClientFence\Mod\Client\Api\Admin());
+    $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 1]);
+    $client->setBirthday(new DateTime('1990-05-01'));
+    $clientRepository = Mockery::mock(ClientFence\Mod\Client\Repository\ClientRepository::class);
+    $clientRepository->shouldReceive('find')->andReturn($client);
+    $di = container();
+    $di['dbal'] = adminTestGroupsDb();
+    $di['em']->shouldReceive('getRepository')->with(ClientFence\Mod\Client\Entity\Client::class)->andReturn($clientRepository);
+    $di['em']->shouldReceive('persist', 'flush');
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['mod_service'] = $di->protect(moduleService(['client' => Mockery::mock(ClientFence\Mod\Client\Service::class)]));
+    $adminClient->setDi($di);
+
+    expect($adminClient->update(['id' => 1] + $data))->toBeTrue()
+        ->and($client->getBirthday()?->format('Y-m-d'))->toBe($birthday);
+})->with([
+    'emptied' => [['birthday' => ''], null],
+    'not sent' => [['first_name' => 'John'], '1990-05-01'],
+]);
+
 test('update changes only the profile switches it is sent, writes the marketing opt-out and logs each change', function (): void {
     $adminClient = apiEndpoint(new ClientFence\Mod\Client\Api\Admin());
     $client = createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 1]);

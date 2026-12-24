@@ -56,9 +56,9 @@
                             {% if quote.recipient.deleted %}
                                 {{ quote.recipient.name }}
                             {% elseif quote.client_id %}
-                                <a href="{{ ('client/manage/' ~ quote.client_id)|url }}">{{ quote.recipient.company ?: quote.recipient.name }}</a>
+                                <a href="{{ ('client/manage/' ~ quote.client_id)|url }}"><bdi>{{ quote.recipient.company ?: quote.recipient.name }}</bdi></a>
                             {% else %}
-                                {{ quote.recipient.company ?: quote.recipient.name }} <span class="badge bg-purple-lt">{{ 'Prospect'|trans }}</span>
+                                <bdi>{{ quote.recipient.company ?: quote.recipient.name }}</bdi> <span class="badge bg-purple-lt">{{ 'Prospect'|trans }}</span>
                             {% endif %}
                         </td>
                         <td class="text-end">{{ quote.total|format_currency(quote.currency) }}</td>

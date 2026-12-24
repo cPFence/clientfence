@@ -228,7 +228,8 @@
                             </div>
                         </div>
                         {% endif %}
-                        <div class="col-md-6 col-xl-3">
+                        {# ClientFence core patch (CF-767): wide enough for both dates. #}
+                        <div class="col-md-6 col-xl-4">
                             <div>
                                 <label class="form-label text-muted small mb-1" for="created_at">{{ 'Created At'|trans }}</label>
                                 <div class="input-group">

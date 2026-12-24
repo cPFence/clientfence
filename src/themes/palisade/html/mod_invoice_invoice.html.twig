@@ -204,31 +204,31 @@
                     <dl class="bf-kv">
                         <dt>{{ 'From'|trans }}</dt>
                         <dd>
-                            {% if seller.company|trim %}<strong>{{ seller.company }}</strong><br>{% endif %}
-                            {# ClientFence core patch (GitHub #53): the seller address keeps its lines. #}
-                            {% if seller.address|trim %}{{ seller.address|nl2br }}<br>{% endif %}
-                            {% if seller.company_vat|trim %}{{ company.tax_label|default('') ?: 'VAT'|trans }} {{ seller.company_vat }}<br>{% endif %}
+                            {% if seller.company|trim %}<strong><bdi>{{ seller.company }}</bdi></strong><br>{% endif %}
+                            {# ClientFence core patch (GitHub #53): the seller address keeps its lines. CF-767: each typed line keeps its own direction on a right-to-left page ("1 Main St" read "Main St 1"). #}
+                            {% if seller.address|trim %}{% for line in seller.address|trim|split("\n") %}<bdi>{{ line }}</bdi><br>{% endfor %}{% endif %}
+                            {% if seller.company_vat|trim %}{{ company.tax_label|default('') ?: 'VAT'|trans }} <bdi>{{ seller.company_vat }}</bdi><br>{% endif %}
                             {# ClientFence core patch (GitHub #53): the seller's company number. #}
-                            {% if seller.company_number|trim %}{{ 'Company Number'|trans }} {{ seller.company_number }}<br>{% endif %}
+                            {% if seller.company_number|trim %}{{ 'Company Number'|trans }} <bdi>{{ seller.company_number }}</bdi><br>{% endif %}
                             {% if seller.phone|trim %}<bdi dir="ltr">{{ seller.phone }}</bdi><br>{% endif %}
-                            {% if seller.email|trim %}{{ seller.email }}<br>{% endif %}
+                            {% if seller.email|trim %}<bdi>{{ seller.email }}</bdi><br>{% endif %}
                             {# ClientFence core patch (GitHub #53): bank details only with "Display Bank Account Information on Documents", as on the PDF. #}
-                            {% if company.display_bank_info|default(0) == 1 and seller.account_number|trim %}{{ 'Account'|trans }} {{ seller.account_number }}<br>{% endif %}
-                            {% if seller.note|default('')|trim %}{{ seller.note }}{% endif %}
+                            {% if company.display_bank_info|default(0) == 1 and seller.account_number|trim %}{{ 'Account'|trans }} <bdi>{{ seller.account_number }}</bdi><br>{% endif %}
+                            {% if seller.note|default('')|trim %}<bdi>{{ seller.note }}</bdi>{% endif %}
                         </dd>
                     </dl>
                     <dl class="bf-kv">
                         <dt>{{ 'Billed to'|trans }}</dt>
                         <dd>
-                            {% if buyer.first_name|trim or buyer.last_name|trim %}<strong>{{ buyer.first_name }} {{ buyer.last_name }}</strong><br>{% endif %}
-                            {% if buyer.company|trim %}{{ buyer.company }}<br>{% endif %}
-                            {% if buyer.company_number|trim %}{{ 'Company Number'|trans }} {{ buyer.company_number }}<br>{% endif %}
+                            {% if buyer.first_name|trim or buyer.last_name|trim %}<strong><bdi>{{ buyer.first_name }} {{ buyer.last_name }}</bdi></strong><br>{% endif %}
+                            {% if buyer.company|trim %}<bdi>{{ buyer.company }}</bdi><br>{% endif %}
+                            {% if buyer.company_number|trim %}{{ 'Company Number'|trans }} <bdi>{{ buyer.company_number }}</bdi><br>{% endif %}
                             {# ClientFence core patch (GitHub #31): the purchase order number. #}
                             {% if invoice.po_number|default('')|trim %}{{ 'PO number'|trans }} <bdi dir="ltr">{{ invoice.po_number }}</bdi><br>{% endif %}
-                            {% if buyer.company_vat|trim %}{{ company.tax_label|default('') ?: 'Company VAT'|trans }} {{ buyer.company_vat }}<br>{% endif %}
+                            {% if buyer.company_vat|trim %}{{ company.tax_label|default('') ?: 'Company VAT'|trans }} <bdi>{{ buyer.company_vat }}</bdi><br>{% endif %}
                             {# ClientFence: the custom client fields shown on invoices, as copied when the invoice was made. #}
-                            {% for line in buyer.custom|default([]) %}{{ line.title }}: {{ line.value }}<br>{% endfor %}
-                            {% if buyer.address|trim %}{{ buyer.address }}<br>{{ buyer.city }}{% if buyer.state|trim %}, {{ buyer.state }}{% endif %}<br>{{ buyer.zip }}{% if buyer.country|trim %}, {{ buyer.country|country_name }}{% endif %}<br>{% endif %}
+                            {% for line in buyer.custom|default([]) %}<bdi>{{ line.title }}</bdi>: <bdi>{{ line.value }}</bdi><br>{% endfor %}
+                            {% if buyer.address|trim %}<bdi>{{ buyer.address }}</bdi><br><bdi>{{ buyer.city }}{% if buyer.state|trim %}, {{ buyer.state }}{% endif %}</bdi><br><bdi>{{ buyer.zip }}</bdi>{% if buyer.country|trim %}, {{ buyer.country|country_name }}{% endif %}<br>{% endif %}
                             {% if buyer.phone|trim %}<bdi dir="ltr">{{ buyer.phone }}</bdi>{% endif %}
                         </dd>
                     </dl>
@@ -272,7 +272,7 @@
                 {% endif %}
                 <span class="bf-hint" data-bf-egp-line hidden></span>
                 <dl class="bf-kv bf-kv-row">
-                    <dt>{{ 'Billed to'|trans }}</dt><dd>{{ buyer.first_name }} {{ buyer.last_name }}</dd>
+                    <dt>{{ 'Billed to'|trans }}</dt><dd><bdi>{{ buyer.first_name }} {{ buyer.last_name }}</bdi></dd>
                     {# The theme's Show Client Balance setting, as the sidebar (ClientFence). #}
                     {% set show_balance = settings.sidebar_balance_enabled|default('1') %}
                     {% if profile and show_balance and (show_balance != 'nonzero' or profile.balance|default(0) != 0) %}<dt>{{ 'Account balance'|trans }}</dt><dd>{{ sm.money(profile.balance|default(0), profile.currency ?: currency) }}</dd>{% endif %}

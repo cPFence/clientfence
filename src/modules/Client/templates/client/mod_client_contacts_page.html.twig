@@ -143,7 +143,7 @@
                         <div class="cf-acct-who">
                             {{ avatar(contact.email, 40, 'rounded-circle', null, 'div') }}
                             <div class="min-w-0">
-                                <div class="fw-semibold">{{ contact.first_name }} {{ contact.last_name }}{% if contact.company %} <span class="text-body-secondary fw-normal">· {{ contact.company }}</span>{% endif %}</div>
+                                <div class="fw-semibold">{{ contact.first_name }} {{ contact.last_name }}{% if contact.company %} <span class="text-body-secondary fw-normal">· <bdi>{{ contact.company }}</bdi></span>{% endif %}</div>
                                 <div class="small text-body-secondary text-truncate" dir="ltr">{{ contact.email }}</div>
                                 <div class="small mt-1">
                                     {% if contact.emails is empty %}

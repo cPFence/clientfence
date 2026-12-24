@@ -292,7 +292,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <a href='{{ "client/manage/#{client.id}"|url }}' title="{{ client.company }}">{{ client.company|default('-')|truncate(30) }}</a>
+                                    <a href='{{ "client/manage/#{client.id}"|url }}' title="{{ client.company }}"><bdi>{{ client.company|default('-')|truncate(30) }}</bdi></a>
                                 </td>
                                 <td>
                                     {{ mf.status_badge(client.status, 'client') }}

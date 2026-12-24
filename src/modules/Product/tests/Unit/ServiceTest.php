@@ -2367,6 +2367,7 @@ test('update promo', function (string $endAt, ?string $stored): void {
 
     $promoEntity = new Promo();
     $promoEntity->setCode('OLD');
+    $promoEntity->setStartAt(new DateTime('2011-01-01'))->setEndAt(new DateTime('2011-01-31'));
     $reflection = new ReflectionProperty($promoEntity, 'id');
     $reflection->setValue($promoEntity, 1);
 
@@ -2397,6 +2398,11 @@ test('update promo', function (string $endAt, ?string $stored): void {
     expect($result)->toBeBool();
     expect($result)->toBeTrue();
     expect($promoEntity->getStartAt()->format('Y-m-d H:i:s'))->toBe('2012-01-01 00:00:00');
+    expect($promoEntity->getEndAt()?->format('Y-m-d H:i:s'))->toBe($stored);
+
+    // CF-765: an empty date clears the stored one, a date that is not sent stays.
+    $service->updatePromo($promoEntity, ['start_at' => '']);
+    expect($promoEntity->getStartAt())->toBeNull();
     expect($promoEntity->getEndAt()?->format('Y-m-d H:i:s'))->toBe($stored);
 })->with([
     // CF-761: an end date lasts through its day; one with a time stays as given.

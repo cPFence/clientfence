@@ -9725,7 +9725,7 @@
     },
     {
         "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
-        "done": "{% if seller.company_number|trim %}{{ 'Company Number'|trans }} {{ seller.company_number }}<br>{% endif %}"
+        "done": "{% if seller.company_number|trim %}{{ 'Company Number'|trans }} <bdi>{{ seller.company_number }}</bdi><br>{% endif %}"
     },
     {
         "file": "themes/palisade/html/mod_invoice_print.html.twig",
@@ -9745,11 +9745,11 @@
     },
     {
         "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
-        "done": "{{ seller.address|nl2br }}"
+        "done": "{% for line in seller.address|trim|split(\"\\n\") %}<bdi>{{ line }}</bdi>"
     },
     {
         "file": "themes/palisade/html/mod_invoice_print.html.twig",
-        "done": "{{ seller.address|nl2br }}"
+        "done": "{% for line in seller.address|trim|split(\"\\n\") %}<bdi>{{ line }}</bdi>"
     },
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
@@ -14086,5 +14086,61 @@
     {
         "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
         "done": "ClientFence core patch (CF-761): days of the portal's time zone, as they are saved"
+    },
+    {
+        "file": "themes/admin_default/assets/js/datepicker.ts",
+        "done": "ClientFence core patch (CF-765): an emptied range sends empty dates, so the old ones are cleared."
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "ClientFence core patch (CF-768): an emptied birthday is kept as empty, so it is cleared below."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch (CF-767): no limit is stored as nothing or 0, as in the list."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch (CF-767): two fields a row, as in New Promotion, so the validity period shows both dates."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets.html.twig",
+        "done": "ClientFence core patch (CF-767): wide enough for both dates."
+    },
+    {
+        "file": "modules/Activity/templates/admin/mod_activity_index.html.twig",
+        "done": "ClientFence core patch (CF-767): three fields a row, so the date range shows both dates."
+    },
+    {
+        "file": "modules/Support/templates/client/mod_support_contact_us.html.twig",
+        "done": "<li><bdi>{{ line }}</bdi></li>"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "<bdi>{{ order.client.company }}</bdi>"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "<bdi>{{ invoice.client.company }}</bdi>"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "CF-767: each typed line keeps its own direction on a right-to-left page (\"1 Main St\" read \"Main St 1\")."
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_print.html.twig",
+        "done": "CF-767: each typed line keeps its own direction on a right-to-left page."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_summary_cards.html.twig",
+        "done": "<bdi>{{ client.state }} {{ client.address_1 }}"
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_manage.html.twig",
+        "done": "<bdi>{{ client.company }}</bdi>"
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_index.html.twig",
+        "done": "<bdi>{{ client.company|default('-')|truncate(30) }}</bdi>"
     }
 ]

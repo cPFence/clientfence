@@ -78,11 +78,11 @@
             <div class="card bf-card bf-section cf-contact-card">
                 <div class="cf-kb-cat-head">
                     <span class="bf-cart-item-icon" aria-hidden="true"><svg class="icon"><use href="#address-book"/></svg></span>
-                    <h2>{{ company.name }}</h2>
+                    <h2><bdi>{{ company.name }}</bdi></h2>
                 </div>
                 <ul class="cf-contact-list">
                     {% for line in [company.address_1|default(''), company.address_2|default(''), company.address_3|default('')]|filter(l => l) %}
-                        <li>{{ line }}</li>
+                        <li><bdi>{{ line }}</bdi></li>
                     {% endfor %}
                     {% if company.tel|default('') %}<li><svg class="icon" aria-hidden="true"><use href="#device-mobile"/></svg><bdi>{{ company.tel }}</bdi></li>{% endif %}
                     {% if company.www|default('') %}<li><svg class="icon" aria-hidden="true"><use href="#world"/></svg><bdi>{{ company.www }}</bdi></li>{% endif %}
