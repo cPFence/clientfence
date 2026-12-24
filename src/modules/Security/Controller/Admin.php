@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Security\Controller;
 
 use ClientFence\PaginationOptions;
+use ClientFence\Security\RateLimiter;
 
 class Admin implements \ClientFence\InjectionAwareInterface
 {
@@ -109,7 +110,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
         $request = $app->getRequest();
         $ip = $request->query->get('ip');
         $invalidIp = false;
-        if (is_string($ip) && $ip !== '' && !filter_var($ip, FILTER_VALIDATE_IP)) {
+        if (is_string($ip) && $ip !== '' && !RateLimiter::isIpAddress($ip)) { // ClientFence core patch: also an IPv6 /64, as the list shows it
             $invalidIp = true;
             $ip = null;
         }

@@ -13,6 +13,7 @@ namespace ClientFence\Mod\Support\Api;
 
 use ClientFence\Mod\Support\Entity\KbArticle;
 use ClientFence\Mod\Support\Entity\KbArticleCategory;
+use ClientFence\Mod\Support\SupportTicketValidator;
 use ClientFence\PaginationOptions;
 use ClientFence\Validation\Api\RequiredParams;
 
@@ -35,6 +36,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         if (!is_string($content) || strlen($content) < 4) {
             throw new \ClientFence\InformationException('Please enter your message');
         }
+        SupportTicketValidator::validateContent($content, SupportTicketValidator::MAX_GUEST_CONTENT);
 
         $this->getDi()['rate_limiter']->consumeOrThrow('guest_ticket_create', (string) $this->getIp());
         $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
@@ -131,11 +133,16 @@ class Guest extends \ClientFence\Api\AbstractApi
         if (!is_string($message)) {
             throw new \ClientFence\InformationException('Message cannot be empty');
         }
+        SupportTicketValidator::validateContent($message, SupportTicketValidator::MAX_GUEST_CONTENT);
 
         $message = \ClientFence\Tools::sanitizeMarkdownContent($message);
 
         // ClientFence core patch (CF-579): held when a message came in after the newest one the guest's ticket page showed.
         $this->getService()->holdReplyIfNewerMessage($guestTicket, $data, false);
+
+        // ClientFence core patch: guest replies have their own limit, for the address and for the ticket (from any address).
+        $this->getDi()['rate_limiter']->consumeOrThrow('guest_ticket_reply', (string) $this->getIp());
+        $this->getDi()['rate_limiter']->consumeOrThrow('guest_ticket_reply', 'ticket:' . $guestTicket->getId());
 
         return $this->getService()->ticketReply($guestTicket, new \ClientFence\Identity\Guest(), $message);
     }
@@ -181,6 +188,7 @@ class Guest extends \ClientFence\Api\AbstractApi
         $this->getDi()['rate_limiter']->consumeOrThrow('guest_ticket_create', (string) $this->getIp());
         $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
         $ticket = $this->getService()->withdrawalTicket((string) $data['name'], $data['email'], (string) $data['service'], is_string($data['message'] ?? null) ? $data['message'] : '');
+        SupportTicketValidator::validateContent($ticket['content'], SupportTicketValidator::MAX_GUEST_CONTENT);
 
         // The default help desk and urgency, whatever the request says.
         return $this->getService()->ticketCreateForGuest($ticket + ['support_helpdesk_id' => null, 'priority' => null] + $data, true);

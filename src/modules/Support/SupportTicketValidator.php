@@ -11,10 +11,13 @@ class SupportTicketValidator
     // ClientFence core patch: ticket message length, far below the column (MEDIUMTEXT) so long pasted logs fit.
     public const MAX_CONTENT = 100000;
 
-    public static function validateContent(?string $content): void
+    /** Guest messages through the site: anyone with the ticket link can write them, and the page converts each on every view. */
+    public const MAX_GUEST_CONTENT = 20000;
+
+    public static function validateContent(?string $content, int $max = self::MAX_CONTENT): void
     {
-        if ($content !== null && mb_strlen($content) > self::MAX_CONTENT) {
-            throw new \ClientFence\InformationException('The message is too long: it can have at most :max characters.', [':max' => number_format(self::MAX_CONTENT)]);
+        if ($content !== null && mb_strlen($content) > $max) {
+            throw new \ClientFence\InformationException('The message is too long: it can have at most :max characters.', [':max' => number_format($max)]);
         }
     }
 

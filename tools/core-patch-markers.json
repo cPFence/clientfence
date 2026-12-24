@@ -14330,5 +14330,29 @@
     {
         "file": "themes/palisade/html/mod_order_product.html.twig",
         "done": "render_widgets('client.page.signup.form.fields'"
+    },
+    {
+        "file": "library/ClientFence/Security/RateLimiter.php",
+        "done": "ClientFence core patch: an IPv6 address counts as its /64, which one home line or server has whole"
+    },
+    {
+        "file": "library/ClientFence/Security/RateLimiter.php",
+        "done": "ClientFence core patch: guest ticket replies, counted for the address and for the ticket."
+    },
+    {
+        "file": "modules/Security/Controller/Admin.php",
+        "done": "ClientFence core patch: also an IPv6 /64, as the list shows it"
+    },
+    {
+        "file": "modules/Security/Service.php",
+        "done": "ClientFence core patch: a whole IPv6 address finds its /64, which the list shows."
+    },
+    {
+        "file": "modules/Support/Api/Guest.php",
+        "done": "ClientFence core patch: guest replies have their own limit, for the address and for the ticket (from any address)."
+    },
+    {
+        "file": "modules/Support/SupportTicketValidator.php",
+        "done": "Guest messages through the site: anyone with the ticket link can write them"
     }
 ]

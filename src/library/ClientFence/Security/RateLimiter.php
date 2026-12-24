@@ -63,6 +63,8 @@ class RateLimiter implements InjectionAwareInterface
                 'client_signup' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '1 hour'],
                 'client_signup_email' => ['policy' => 'fixed_window', 'limit' => 5, 'interval' => '1 hour'],
                 'guest_ticket_create' => ['policy' => 'fixed_window', 'limit' => 3, 'interval' => '1 hour'],
+                // ClientFence core patch: guest ticket replies, counted for the address and for the ticket.
+                'guest_ticket_reply' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '10 minutes'],
                 'order_generation_ip' => ['policy' => 'fixed_window', 'limit' => 15, 'interval' => '1 hour'],
                 'invoice_payment_ip' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 hour'],
                 'invoice_payment_hash' => ['policy' => 'fixed_window', 'limit' => 10, 'interval' => '1 hour'],
@@ -117,7 +119,7 @@ class RateLimiter implements InjectionAwareInterface
         );
 
         // ClientFence core patch: a refused peek is tracked too, so a sign-in lockout (checked with 0 tokens) shows on Rate limits.
-        if ($result->isLimited() && $this->isIpAddress($subject)) {
+        if ($result->isLimited() && self::isIpAddress($subject)) {
             $this->trackIpSubject($policyName, $subject);
         }
 
@@ -157,9 +159,11 @@ class RateLimiter implements InjectionAwareInterface
 
     public function listIpCounters(?string $ip = null): array
     {
-        if ($ip !== null && !$this->isIpAddress($ip)) {
+        if ($ip !== null && !self::isIpAddress($ip)) {
             throw new \InvalidArgumentException('The provided input was not a valid IP address.');
         }
+
+        $ip = $ip === null ? null : self::ipGroup($ip);
 
         return $this->withIpIndexLock(function () use ($ip): array {
             $index = $this->getIpIndex();
@@ -215,10 +219,11 @@ class RateLimiter implements InjectionAwareInterface
 
     public function resetIp(string $ip, ?string $policyName = null): int
     {
-        if (!$this->isIpAddress($ip)) {
+        if (!self::isIpAddress($ip)) {
             throw new \InvalidArgumentException('The provided input was not a valid IP address.');
         }
 
+        $ip = self::ipGroup($ip);
         $policies = $policyName === null ? array_keys($this->getConfig()['policies'] ?? []) : [$policyName];
         foreach ($policies as $policy) {
             $this->resetPolicySubject((string) $policy, $ip);
@@ -322,6 +327,7 @@ class RateLimiter implements InjectionAwareInterface
 
     private function trackIpSubject(string $policyName, string $ip): void
     {
+        $ip = self::ipGroup($ip);
         $this->withIpIndexLock(function () use ($policyName, $ip): void {
             $index = $this->getIpIndex();
             $key = $this->getIpIndexKey($policyName, $ip);
@@ -395,7 +401,7 @@ class RateLimiter implements InjectionAwareInterface
 
     private function hashSubject(string $subject): string
     {
-        return hash_hmac('sha256', strtolower(trim($subject)), $this->getHashKey());
+        return hash_hmac('sha256', self::ipGroup(strtolower(trim($subject))), $this->getHashKey());
     }
 
     private function getHashKey(): string
@@ -410,8 +416,27 @@ class RateLimiter implements InjectionAwareInterface
         return \Symfony\Component\HttpFoundation\IpUtils::checkIp($subject, $whitelist);
     }
 
-    private function isIpAddress(string $subject): bool
+    /** An IP address, or an IPv6 /64 as ipGroup() writes it. */
+    public static function isIpAddress(string $subject): bool
     {
-        return filter_var($subject, FILTER_VALIDATE_IP) !== false;
+        return filter_var($subject, FILTER_VALIDATE_IP) !== false
+            || (str_ends_with($subject, '/64') && filter_var(substr($subject, 0, -3), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false);
+    }
+
+    /**
+     * ClientFence core patch: an IPv6 address counts as its /64, which one home line or server has whole ("2001:db8:1:2::/64").
+     * IPv4 stays, IPv4 written as IPv6 becomes IPv4, and any other text is returned as it is.
+     */
+    public static function ipGroup(string $subject): string
+    {
+        if (!self::isIpAddress($subject) || !str_contains($subject, ':')) {
+            return $subject;
+        }
+        $packed = (string) inet_pton(explode('/', $subject)[0]);
+        if (str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+            return (string) inet_ntop(substr($packed, 12));
+        }
+
+        return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
     }
 }

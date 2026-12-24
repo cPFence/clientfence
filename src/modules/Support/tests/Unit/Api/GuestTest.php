@@ -182,6 +182,38 @@ test('ticket reply', function (): void {
     expect($result)->toBeInt();
 });
 
+test('a guest reply counts for the address and for the ticket', function (): void {
+    $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
+    $ticket = new ClientFence\Mod\Support\Entity\SupportTicket();
+    Tests\Helpers\setEntityId($ticket, 7);
+    $service = guestSupportServiceMock();
+    $service->shouldReceive('findOneByHash')->andReturn($ticket);
+    $service->shouldReceive('ticketReply')->once()->andReturn(1);
+    $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consumeOrThrow')->once()->with('guest_ticket_reply', '192.0.2.7');
+    $limiter->shouldReceive('consumeOrThrow')->once()->with('guest_ticket_reply', 'ticket:7');
+    $di = container();
+    $di['rate_limiter'] = $limiter;
+    $guestApi->setDi($di);
+    $guestApi->setIp('192.0.2.7');
+    $guestApi->setService($service);
+
+    expect($guestApi->ticket_reply(['hash' => 'abc', 'content' => str_repeat('é', 20000)]))->toBe(1);
+});
+
+test('a guest message is at most 20,000 characters', function (string $call): void {
+    $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
+    $service = guestSupportServiceMock();
+    $service->shouldReceive('findOneByHash')->andReturn(new ClientFence\Mod\Support\Entity\SupportTicket());
+    $service->shouldNotReceive('ticketReply');
+    $service->shouldNotReceive('ticketCreateForGuest');
+    $guestApi->setDi(container());
+    $guestApi->setService($service);
+
+    expect(fn () => $guestApi->{$call}(['hash' => 'abc', 'name' => 'Name', 'email' => 'email@example.com', 'subject' => 'Subject', 'content' => str_repeat('x', 20001)]))
+        ->toThrow(ClientFence\InformationException::class, 'The message is too long: it can have at most 20,000 characters.');
+})->with(['ticket_create', 'ticket_reply']);
+
 test('ticket reply refuses a closed ticket whose help desk forbids reopening', function (): void {
     $guestApi = apiEndpoint(new ClientFence\Mod\Support\Api\Guest());
     $ticket = (new ClientFence\Mod\Support\Entity\SupportTicket())

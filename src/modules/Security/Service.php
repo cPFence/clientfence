@@ -189,7 +189,8 @@ class Service
             return $counters;
         }
 
-        $search = strtolower($search);
+        // ClientFence core patch: a whole IPv6 address finds its /64, which the list shows.
+        $search = \ClientFence\Security\RateLimiter::ipGroup(strtolower($search));
 
         return array_values(array_filter(
             $counters,

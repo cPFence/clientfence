@@ -201,6 +201,40 @@ test('reset all clears tracked counters and limiter state', function (): void {
     expect($limiter->consume('client_password_reset_ip', '1.1.1.1')->isLimited())->toBeFalse();
 });
 
+test('an IPv6 address counts as its /64, IPv4 as itself', function (string $subject, string $group): void {
+    expect(ClientFence\Security\RateLimiter::ipGroup($subject))->toBe($group)
+        ->and(ClientFence\Security\RateLimiter::ipGroup($group))->toBe($group);
+})->with([
+    ['2001:DB8:1:2:aaaa:bbbb:cccc:dddd', '2001:db8:1:2::/64'],
+    ['2001:db8:1:2::1/64', '2001:db8:1:2::/64'],
+    ['::ffff:192.0.2.7', '192.0.2.7'],
+    ['192.0.2.7', '192.0.2.7'],
+    ['client:123', 'client:123'],
+    ['192.0.2.7/64', '192.0.2.7/64'],
+    ['', ''],
+]);
+
+test('addresses of one IPv6 /64 share a limit, listed and reset by any of them or by the /64', function (string $given): void {
+    $limiter = createRateLimiter(requestIp: '2001:db8:1:2::1');
+
+    $limiter->consume('client_password_reset_ip', '2001:db8:1:2::1', 10);
+
+    expect($limiter->consume('client_password_reset_ip', '2001:db8:1:2:ffff::9')->isLimited())->toBeTrue()
+        ->and($limiter->consume('client_password_reset_ip', '2001:db8:1:3::1')->isLimited())->toBeFalse()
+        ->and($limiter->getStatus('client_password_reset_ip', $given)->isLimited())->toBeTrue()
+        ->and(array_column($limiter->listIpCounters($given), 'ip'))->toBe(['2001:db8:1:2::/64']);
+
+    $di = new Pimple\Container();
+    $di['rate_limiter'] = $limiter;
+    $security = new ClientFence\Mod\Security\Service();
+    $security->setDi($di);
+    expect($security->getRateLimitList(null, $given))->toHaveCount(1);
+
+    expect($limiter->resetIp($given))->toBe(1)
+        ->and($limiter->listIpCounters())->toBe([])
+        ->and($limiter->consume('client_password_reset_ip', '2001:db8:1:2::1')->isLimited())->toBeFalse();
+})->with(['2001:db8:1:2::1', '2001:DB8:1:2:0:0:0:5', '2001:db8:1:2::/64']);
+
 test('disabled limiter does not track IP counters', function (): void {
     $limiter = createRateLimiter(requestIp: '1.1.1.1', enabled: false);
 
