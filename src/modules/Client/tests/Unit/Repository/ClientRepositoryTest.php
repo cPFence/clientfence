@@ -66,7 +66,7 @@ test('builds a Doctrine client search with the legacy filters', function (): voi
         ->and($parameters['created_from'])->toBeInstanceOf(DateTimeImmutable::class);
 });
 
-test('finds client accounts by linked owner or separate user email and name', function (): void {
+test('a user without an account of their own is found by their client accounts, a client only by their own account', function (): void {
     $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $connection->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, company TEXT, created_at TEXT)');
     $connection->executeStatement('CREATE TABLE client_user (id INTEGER PRIMARY KEY, email TEXT, first_name TEXT, last_name TEXT, own_client_id INTEGER)');
@@ -79,8 +79,8 @@ test('finds client accounts by linked owner or separate user email and name', fu
     $repository = $entityManager->getRepository(Client::class);
 
     foreach ([
-        ['ann@example.com', [12, 13], [1, 12, 13]],
-        ['Ann Wright', [12, 13], [1, 12, 13]],
+        ['ann@example.com', [], [1]],
+        ['Ann Wright', [], [1]],
         ['jane@example.com', [12], [12]],
         ['Jane Smith', [12], [12]],
         ['owner-1@clientfence.invalid', [], []],
@@ -89,10 +89,6 @@ test('finds client accounts by linked owner or separate user email and name', fu
         expect($queryBuilder->getParameter('user_clients')?->getValue() ?? [])->toEqualCanonicalizing($linkedIds)
             ->and($queryBuilder->select('c.id')->getQuery()->getSingleColumnResult())->toEqualCanonicalizing($resultIds);
     }
-
-    $connection->update('client', ['last_name' => null], ['id' => 1]);
-    $queryBuilder = $repository->getSearchQueryBuilder(['search' => 'Ann']);
-    expect($queryBuilder->getParameter('user_clients')?->getValue())->toEqualCanonicalizing([12, 13]);
 });
 
 test('uses exact id matching for a numeric smart search', function (): void {

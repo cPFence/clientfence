@@ -150,19 +150,17 @@ class ClientRepository extends EntityRepository
                     ->setParameter('search_id', $search);
             } else {
                 $search = '%' . $search . '%';
-                // ClientFence core patch (CF-478): linked owners match by their current client details.
+                // ClientFence core patch (CF-478): a user without a client account of their own is found by the accounts they belong to.
+                // Another client is found by their own account only: the Users tab lists the others.
                 $connection = $this->getEntityManager()->getConnection();
                 $platform = $connection->getDatabasePlatform();
                 $userName = $platform->getConcatExpression('u.first_name', "' '", 'u.last_name');
-                $ownerName = $platform->getConcatExpression("COALESCE(o.first_name, '')", "' '", "COALESCE(o.last_name, '')");
                 $userClients = $connection->fetchFirstColumn(
                     "SELECT DISTINCT a.client_id
                      FROM client_user_account a
                      JOIN client_user u ON u.id = a.user_id
-                     LEFT JOIN client o ON o.id = u.own_client_id
-                     WHERE (u.own_client_id IS NULL AND (u.email LIKE ? OR $userName LIKE ?))
-                        OR (o.id IS NOT NULL AND (o.email LIKE ? OR $ownerName LIKE ?))",
-                    [$search, $search, $search, $search],
+                     WHERE u.own_client_id IS NULL AND (u.email LIKE ? OR $userName LIKE ?)",
+                    [$search, $search],
                 );
                 $condition = "c.company LIKE :search OR c.firstName LIKE :search OR c.lastName LIKE :search OR c.email LIKE :search OR CONCAT(CONCAT(c.firstName, ' '), c.lastName) LIKE :search";
                 if ($userClients !== []) {
