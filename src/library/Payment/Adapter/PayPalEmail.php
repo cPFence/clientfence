@@ -619,7 +619,24 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
         return 'https://www.paypal.com/cgi-bin/webscr';
     }
 
+    /** ClientFence core patch (CF-807): whether PayPal sent a notice, about a payment to this account (Invoice/NoticeCheck.php); null when PayPal does not say. */
+    public function noticeGenuine(array $ipn): ?bool
+    {
+        // The payment of a saved account (processRestCapture()) is no notice.
+        if (Environment::isTesting() || isset($ipn['get']['paypal_capture'])) {
+            return null;
+        }
+
+        return ClientFence\Mod\Invoice\NoticeCheck::ask((string) ($ipn['http_raw_post_data'] ?? ''), fn (): ?bool => $this->ipnGenuine($ipn));
+    }
+
     private function _isIpnValid($data): bool
+    {
+        return ClientFence\Mod\Invoice\NoticeCheck::confirmed((string) $data['http_raw_post_data'], fn (): ?bool => $this->ipnGenuine($data));
+    }
+
+    // ClientFence core patch (CF-807): false only when PayPal says INVALID or the payment is another account's, null when it names no account. No answer throws.
+    private function ipnGenuine(array $data): ?bool
     {
         // use http_raw_post_data instead of post due to encoding
         parse_str((string) $data['http_raw_post_data'], $post);
@@ -636,8 +653,12 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
             $req .= "&$key=$value";
         }
 
-        if ($this->download($this->serviceUrl(), $req) !== 'VERIFIED') {
+        $answer = $this->download($this->serviceUrl(), $req);
+        if ($answer === 'INVALID') {
             return false;
+        }
+        if ($answer !== 'VERIFIED') {
+            throw new Payment_Exception('PayPal did not answer :method', [':method' => '_notify-validate']);
         }
 
         // VERIFIED only proves PayPal originated the notification; verify the
@@ -654,7 +675,8 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
             }
         }
 
-        return false;
+        // A notice without a payee (a case opened at PayPal) is not known to be another account's.
+        return $payees === ['', ''] ? null : false;
     }
 
     /**
@@ -674,7 +696,8 @@ class Payment_Adapter_PayPalEmail extends Payment_AdapterAbstract implements Cli
         }
 
         $httpClient = $this->di['http_client']->withOptions([
-            'timeout' => 600,
+            // ClientFence core patch (CF-807): not 600, as the notice is recorded only after this wait. Without an answer ipn.php returns 503, so PayPal sends the notice again.
+            'timeout' => 60,
         ]);
         $response = $httpClient->request('POST', $url, [
             'body' => $post_contents,

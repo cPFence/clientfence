@@ -201,7 +201,12 @@ test('a registrar or scheduled task failure emails only after two consecutive fa
         return 1;
     });
     $connection->shouldReceive('fetchAssociative')->andReturn(['waiting' => 0, 'failed' => 0, 'oldest' => null]);
-    $connection->shouldReceive('fetchAllAssociative')->andReturnUsing(static fn (string $sql): array => str_contains($sql, 'tld_registrar') ? [['id' => 1, 'name' => 'Main']] : []);
+    $connection->shouldReceive('fetchAllAssociative')->andReturnUsing(static fn (string $sql): array => match (true) {
+        str_contains($sql, 'tld_registrar') => [['id' => 1, 'name' => 'Main']],
+        str_contains($sql, 'mod_clientfence_state') => [['name' => 'payment_notices_3']],
+        default => [],
+    });
+    $connection->shouldReceive('fetchOne')->with('SELECT name FROM pay_gateway WHERE id = ?', [3])->andReturn('Stripe');
     $connection->shouldReceive('fetchFirstColumn')->andReturn([1]);
     $schema = Mockery::mock(Doctrine\DBAL\Schema\AbstractSchemaManager::class);
     $schema->shouldReceive('listTableNames')->andReturn(array_keys(ClientFence\Mod\Clientfence\Service::tables()));
@@ -245,7 +250,10 @@ test('a registrar or scheduled task failure emails only after two consecutive fa
         // Saved for staff runs, which clear the script reports read after this time (Api\Admin::health_run).
         ->and($saved['started_at'] <= $saved['ran_at'])->toBeTrue()
         // No cron run has saved its results yet.
-        ->and(array_column($saved['checks'], 'id'))->not->toContain('svc_cron_tasks');
+        ->and(array_column($saved['checks'], 'id'))->not->toContain('svc_cron_tasks')
+        // Refused payment notices (CF-807) are shown, never emailed.
+        ->and(array_column($emails[0]['checks'], 'title'))->not->toContain('Payment notices: Stripe')
+        ->and(array_intersect_key(array_column($saved['checks'], null, 'id')['svc_notices_3'], ['state' => 1, 'url' => 1, 'params' => 1]))->toBe(['state' => 'warn', 'url' => 'invoice/gateway/3', 'params' => [':name' => 'Stripe']]);
     $emails = [];
 
     $failedTasks = '';

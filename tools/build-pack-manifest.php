@@ -233,6 +233,7 @@ $paths = [
     'modules/Staff/templates/email/mod_staff_affiliate_payout_request.html.twig',
     'modules/Invoice/PendingPayments.php',
     'modules/Invoice/RefundChecks.php',
+    'modules/Invoice/NoticeCheck.php',
     'modules/Invoice/PaymentReversal.php',
     'modules/Invoice/templates/email/mod_invoice_refunded.html.twig',
     'modules/Order/CancelRequests.php',

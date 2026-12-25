@@ -188,7 +188,7 @@ final class ChatAlerts
 
     private static function takers(array $destinations, string $kind): array
     {
-        $kind = $kind === 'services_down' ? 'service_down' : $kind;
+        $kind = ['services_down' => 'service_down', 'notice_refused' => 'payment_failed'][$kind] ?? $kind;
 
         return array_filter($destinations, static fn (array $d): bool => $d['enabled'] && in_array($kind, $d['kinds'], true));
     }

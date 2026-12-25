@@ -749,37 +749,12 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             return;
         }
 
-        $rawBody = $data['http_raw_post_data'] ?? '';
-        $sigHeader = $data['server']['HTTP_STRIPE_SIGNATURE'] ?? '';
-        $webhookSecret = $this->config['test_mode']
-            ? ($this->config['test_webhook_secret'] ?? '')
-            : ($this->config['webhook_secret'] ?? '');
-
-        // Webhook events credit funds and mark invoices paid based on their
-        // contents, so a verified signature is mandatory. Without a signing
-        // secret configured there is no way to distinguish a genuine Stripe
-        // event from a forged one, so refuse to process the event at all
-        // rather than trusting an unsigned payload.
-        if (empty($webhookSecret)) {
-            throw new ClientFence\Exception('Stripe webhook signing secret is not configured');
-        }
-        if (empty($sigHeader)) {
-            throw new ClientFence\Exception('Missing Stripe-Signature header');
-        }
-
         // ClientFence core patch (CF-771): a payment's signature is as old as when its notice arrived, so a stopped or failed run can be
         // finished later. Only for the events that credit once however often they run (credited()).
-        $age = in_array(json_decode((string) $rawBody, true)['type'] ?? '', ['payment_intent.succeeded', 'invoice.payment_succeeded', 'invoice.paid', 'invoice_payment.paid'], true)
+        $age = in_array(json_decode((string) ($data['http_raw_post_data'] ?? ''), true)['type'] ?? '', ['payment_intent.succeeded', 'invoice.payment_succeeded', 'invoice.paid', 'invoice_payment.paid'], true)
             ? max(0, time() - (strtotime((string) $tx->created_at) ?: time()))
             : 0;
-
-        try {
-            $event = Stripe\Webhook::constructEvent($rawBody, $sigHeader, $webhookSecret, Stripe\Webhook::DEFAULT_TOLERANCE + $age);
-        } catch (UnexpectedValueException) {
-            throw new ClientFence\Exception('Invalid Stripe webhook payload');
-        } catch (Stripe\Exception\SignatureVerificationException) {
-            throw new ClientFence\Exception('Invalid Stripe webhook signature');
-        }
+        $event = $this->signedEvent($data, $age);
 
         $tx->txn_id = $event->id;
         $tx->txn_status = $event->type;
@@ -843,6 +818,51 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
         $tx->updated_at = date('Y-m-d H:i:s');
         $this->di['db']->store($tx);
+    }
+
+    /** ClientFence core patch (CF-807): whether Stripe signed a notice (Invoice/NoticeCheck.php); null for the client's return, which posts nothing. */
+    public function noticeGenuine(array $ipn): ?bool
+    {
+        if ((string) ($ipn['http_raw_post_data'] ?? '') === '') {
+            return null;
+        }
+        try {
+            $this->signedEvent($ipn);
+        } catch (ClientFence\Exception) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /** The event of a webhook signed with the webhook secret at most $age seconds before Stripe's tolerance; throws when it is not. */
+    private function signedEvent(array $data, int $age = 0): Stripe\Event
+    {
+        $rawBody = $data['http_raw_post_data'] ?? '';
+        $sigHeader = $data['server']['HTTP_STRIPE_SIGNATURE'] ?? '';
+        $webhookSecret = $this->config['test_mode']
+            ? ($this->config['test_webhook_secret'] ?? '')
+            : ($this->config['webhook_secret'] ?? '');
+
+        // Webhook events credit funds and mark invoices paid based on their
+        // contents, so a verified signature is mandatory. Without a signing
+        // secret configured there is no way to distinguish a genuine Stripe
+        // event from a forged one, so refuse to process the event at all
+        // rather than trusting an unsigned payload.
+        if (empty($webhookSecret)) {
+            throw new ClientFence\Exception('Stripe webhook signing secret is not configured');
+        }
+        if (empty($sigHeader)) {
+            throw new ClientFence\Exception('Missing Stripe-Signature header');
+        }
+
+        try {
+            return Stripe\Webhook::constructEvent($rawBody, $sigHeader, $webhookSecret, Stripe\Webhook::DEFAULT_TOLERANCE + $age);
+        } catch (UnexpectedValueException) {
+            throw new ClientFence\Exception('Invalid Stripe webhook payload');
+        } catch (Stripe\Exception\SignatureVerificationException) {
+            throw new ClientFence\Exception('Invalid Stripe webhook signature');
+        }
     }
 
     /** A duplicate row is removed, unless it added the account credit (a retried payment keeps the credit on its first row). */

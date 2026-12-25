@@ -145,20 +145,31 @@ class Payment_Adapter_PayU implements ClientFence\InjectionAwareInterface
      */
     public function processTransaction($api_admin, $id, $data, $gateway_id): void
     {
-        $post = array_map(static fn ($value): string => is_string($value) ? $value : '', (array) ($data['post'] ?? []));
+        if (!$this->noticeGenuine($data)) {
+            throw new Payment_Exception('PayU notice is not signed with this merchant key and salt');
+        }
+        $txnid = (string) ($data['post']['txnid'] ?? '');
+        if (preg_match('/^cf(\d+)-[0-9a-f]{8}$/', $txnid, $match) !== 1) {
+            throw new Payment_Exception('PayU payment :id is not for a ClientFence invoice', [':id' => $txnid]);
+        }
+        $this->recordPayment($api_admin, (int) $id, $txnid, (int) $match[1]);
+    }
+
+    /** Whether PayU signed a notice with its reverse hash (Invoice/NoticeCheck.php); null when nothing was posted. */
+    public function noticeGenuine(array $ipn): ?bool
+    {
+        if (empty($ipn['post'])) {
+            return null;
+        }
+        $post = array_map(static fn ($value): string => is_string($value) ? $value : '', (array) $ipn['post']);
         [$key, $salt] = $this->keys();
         $fields = [$salt, $post['status'] ?? '', '', '', '', '', '', $post['udf5'] ?? '', $post['udf4'] ?? '', $post['udf3'] ?? '', $post['udf2'] ?? '', $post['udf1'] ?? '', $post['email'] ?? '', $post['firstname'] ?? '', $post['productinfo'] ?? '', $post['amount'] ?? '', $post['txnid'] ?? '', $key];
         // PayU puts the convenience fee it charged first, when there is one.
         if ((float) ($post['additionalCharges'] ?? 0) > 0) {
             array_unshift($fields, $post['additionalCharges']);
         }
-        if (($post['hash'] ?? '') === '' || !hash_equals(hash('sha512', implode('|', $fields)), strtolower($post['hash']))) {
-            throw new Payment_Exception('PayU notice is not signed with this merchant key and salt');
-        }
-        if (preg_match('/^cf(\d+)-[0-9a-f]{8}$/', $post['txnid'] ?? '', $match) !== 1) {
-            throw new Payment_Exception('PayU payment :id is not for a ClientFence invoice', [':id' => $post['txnid'] ?? '']);
-        }
-        $this->recordPayment($api_admin, (int) $id, $post['txnid'], (int) $match[1]);
+
+        return ($post['hash'] ?? '') !== '' && hash_equals(hash('sha512', implode('|', $fields)), strtolower($post['hash']));
     }
 
     /** A payment as PayU's verify_payment reports it: recorded on transaction $id and applied to its invoice once. */

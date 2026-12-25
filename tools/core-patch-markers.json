@@ -365,6 +365,22 @@
     },
     {
         "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-807): whether Stripe signed a notice (Invoice/NoticeCheck.php)"
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch (CF-807): whether PayPal sent a notice, about a payment to this account (Invoice/NoticeCheck.php)"
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch (CF-807): not 600, as the notice is recorded only after this wait"
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "ClientFence core patch (CF-807): false only when PayPal says INVALID or the payment is another account's"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
         "done": "ClientFence core patch (security S-3): the initial payment was credited before its invoice was refunded."
     },
     {
@@ -6337,7 +6353,7 @@
     },
     {
         "file": "ipn.php",
-        "done": "ClientFence core patch: a GoCardless webhook it did not sign gets 498, as GoCardless asks, and is never recorded."
+        "done": "ClientFence core patch (CF-807): a notice the gateway did not send is never recorded (Invoice/NoticeCheck.php)"
     },
     {
         "file": "install/sql/content.sql",

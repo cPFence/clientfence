@@ -79,7 +79,7 @@ $adapter = null;
 if ($gatewayID !== null) {
     try {
         $adapter = $di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($di['db']->getExistingModelById('PayGateway', $gatewayID));
-    } catch (Throwable) {
+    } catch (Throwable $adapterError) {
     }
 }
 $hasNoticeReply = $adapter !== null && is_callable([$adapter, 'noticeReply']);
@@ -93,11 +93,16 @@ if ($isJsonWebhook) {
     $ipn['skip_validation'] = true;
 }
 
+// ClientFence core patch (CF-807): a notice the gateway did not send is never recorded (Invoice/NoticeCheck.php); a browser still goes back to its invoice.
+$refused = $adapter !== null && ClientFence\Mod\Invoice\NoticeCheck::refused($di, $gatewayID, $adapter, $ipn);
+
 try {
-    // ClientFence core patch: a GoCardless webhook it did not sign gets 498, as GoCardless asks, and is never recorded.
-    if ($gatewayID !== null && $di['dbal']->fetchOne('SELECT gateway FROM pay_gateway WHERE id = ?', [$gatewayID]) === 'GoCardless'
-        && !$di['mod_service']('Invoice', 'PayGateway')->getPaymentAdapter($di['db']->getExistingModelById('PayGateway', $gatewayID))->webhookSigned($rawBody, (string) $request->headers->get('Webhook-Signature', ''))) {
-        emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Invalid webhook signature']], 498));
+    if ($refused) {
+        throw new Exception('The payment notice is not genuine');
+    }
+    // GoCardless without its token or secret yet: the error is answered and nothing is recorded.
+    if (isset($adapterError) && $di['dbal']->fetchOne('SELECT gateway FROM pay_gateway WHERE id = ?', [$gatewayID]) === 'GoCardless') {
+        throw $adapterError;
     }
     $service = $di['mod_service']('invoice', 'transaction');
 
@@ -125,6 +130,13 @@ try {
 } catch (Exception $e) {
     ClientFence\Mod\Activity\ApiLog::$webhookError = $e->getMessage();
     $response = $apiResponseFactory->create(null, $e);
+    if ($refused) {
+        // The provider sends it again, so a corrected secret still gets it; GoCardless asks for 498.
+        $response->setStatusCode($adapter instanceof Payment_Adapter_GoCardless ? 498 : 400);
+    } elseif (ClientFence\Mod\Invoice\NoticeCheck::$unanswered) {
+        // PayPal did not confirm its notice now: it sends the notice again.
+        $response->setStatusCode(503);
+    }
 }
 
 // redirect to invoice if gateways requires

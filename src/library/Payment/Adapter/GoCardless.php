@@ -109,6 +109,12 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
         return hash_equals(hash_hmac('sha256', $body, trim((string) $this->config['webhook_secret'])), $signature);
     }
 
+    /** Whether GoCardless sent a notice (Invoice/NoticeCheck.php). */
+    public function noticeGenuine(array $ipn): bool
+    {
+        return $this->webhookSigned((string) ($ipn['http_raw_post_data'] ?? ''), (string) ($ipn['server']['HTTP_WEBHOOK_SIGNATURE'] ?? ''));
+    }
+
     /** The payment choices for an invoice, as eWAY: the account owner pays with their Direct Debit, or sets one up and pays. */
     public function getHtml($api_admin, $invoice_id, $subscription): string
     {
@@ -270,12 +276,11 @@ class Payment_Adapter_GoCardless implements ClientFence\InjectionAwareInterface
 
             return;
         }
-        $body = (string) ($data['http_raw_post_data'] ?? '');
-        if (!$this->webhookSigned($body, (string) ($data['server']['HTTP_WEBHOOK_SIGNATURE'] ?? ''))) {
+        if (!$this->noticeGenuine($data)) {
             throw new Payment_Exception('GoCardless webhook signature does not match');
         }
         $notes = [];
-        foreach ((json_decode($body, true)['events'] ?? []) as $event) {
+        foreach ((json_decode((string) $data['http_raw_post_data'], true)['events'] ?? []) as $event) {
             $notes[] = match ($event['resource_type'] ?? '') {
                 'payments' => $this->paymentEvent($api_admin, (string) ($event['links']['payment'] ?? '')),
                 'mandates' => $this->mandateEvent((string) ($event['links']['mandate'] ?? '')),

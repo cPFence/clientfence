@@ -329,7 +329,7 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             return;
         }
         $post = is_array($data['post'] ?? null) ? $data['post'] : [];
-        if (!ClientFence\Environment::isTesting() && !$this->ipnVerified((string) ($data['http_raw_post_data'] ?? ''))) {
+        if (!ClientFence\Environment::isTesting() && !ClientFence\Mod\Invoice\NoticeCheck::confirmed($raw = (string) ($data['http_raw_post_data'] ?? ''), fn (): bool => $this->ipnVerified($raw))) {
             throw new Payment_Exception('PayPal notice is not genuine');
         }
         $txnId = (string) ($post['txn_id'] ?? '');
@@ -583,7 +583,15 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         return trim(($reply['L_LONGMESSAGE0'] ?? $reply['L_SHORTMESSAGE0'] ?? 'unknown error') . ' (' . ($reply['L_ERRORCODE0'] ?? '-') . ')');
     }
 
-    /** PayPal confirms it sent this notice (cmd=_notify-validate on the exact body). */
+    /** Whether PayPal sent a notice (Invoice/NoticeCheck.php); null when it does not answer. */
+    public function noticeGenuine(array $ipn): ?bool
+    {
+        $raw = (string) ($ipn['http_raw_post_data'] ?? '');
+
+        return ClientFence\Environment::isTesting() ? null : ClientFence\Mod\Invoice\NoticeCheck::ask($raw, fn (): bool => $this->ipnVerified($raw));
+    }
+
+    /** PayPal confirms it sent this notice (cmd=_notify-validate on the exact body). No answer throws. */
     private function ipnVerified(string $raw): bool
     {
         if ($raw === '') {
@@ -595,7 +603,11 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
             'body' => 'cmd=_notify-validate&' . $raw,
         ]);
 
-        return trim($response->getContent()) === 'VERIFIED';
+        return match (trim($response->getContent())) {
+            'VERIFIED' => true,
+            'INVALID' => false,
+            default => throw new Payment_Exception('PayPal did not answer :method', [':method' => '_notify-validate']),
+        };
     }
 
     /** WHMCS's "Convert To For Processing": the currency PayPal charges in, empty for each invoice's own. */

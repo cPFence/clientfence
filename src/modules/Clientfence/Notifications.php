@@ -246,6 +246,7 @@ final class Notifications
             'usage_held' => __trans('A big drop in the reported units of order #:id waits for approval: :title', $v),
             'usage_missing' => __trans('No usage report for order #:id: :title', $v),
             'payment_failed' => __trans('A payment could not be processed (transaction #:id)', $v),
+            'notice_refused' => __trans(':gateway refuses payment notices as not genuine: check its settings', $v),
             'refund_failed' => __trans('Refund :number failed at the payment gateway: check it with the provider', $v),
             'email_failed' => __trans('Emails could not be sent: check the email settings', $v),
             'mail_import_failed' => __trans('Email import cannot read the mailbox of :helpdesk', $v),
@@ -288,7 +289,7 @@ final class Notifications
     /**
      * The kinds staff get (every kind passed to staff() but ticket_assigned, whose text says "to you"), by
      * group, with their names: what a chat destination can forward (ChatAlerts). Add a new staff kind here and in text().
-     * The website and server checks are listed only while the extension that sends them is on; services_down goes with service_down.
+     * The website and server checks are listed only while the extension that sends them is on; services_down goes with service_down, notice_refused with payment_failed.
      *
      * @return array<string, array<string, string>>
      */
