@@ -7650,12 +7650,19 @@ test('the dashboard overdue filter lists and counts only issued overdue invoices
         (4, 1, 'unpaid', 0, '2026-12-13'),
         (5, 1, 'unpaid', 1, NULL),
         (6, 1, 'unpaid', 1, '2026-12-13'),
-        (7, 1, 'unpaid', 1, '2026-12-14 00:00:00')"); // due today: overdue from tomorrow (CF-775)
-    $db->exec("INSERT INTO invoice_item VALUES (1, 'order', ''), (1, 'order', ''), (6, 'deposit', 'mass_pay:1')");
+        (7, 1, 'unpaid', 1, '2026-12-14 00:00:00'),
+        (8, 1, 'unpaid', 1, '2026-12-13'),
+        (9, 1, 'unpaid', 1, '2026-12-13'),
+        (10, 1, 'unpaid', 1, '2026-12-13'),
+        (11, 1, 'unpaid', 1, '2026-12-13')"); // 7 is due today: overdue from tomorrow (CF-775)
+    $db->exec("INSERT INTO invoice_item VALUES (1, 'order', ''), (1, 'order', ''), (6, 'deposit', 'mass_pay:1'), (10, 'deposit', 'mass_pay:9')");
+    // CF-810: a payment still clearing on #8, and on the Mass Pay invoice (#10) that lists #9; the one on #11 failed.
+    $db->exec('CREATE TABLE "transaction" (invoice_id INTEGER, status TEXT, txn_status TEXT, created_at TEXT)');
+    $db->exec("INSERT INTO \"transaction\" VALUES (8, 'received', 'processing', datetime('now')), (10, 'received', 'processing', datetime('now')), (11, 'error', 'failed', datetime('now'))");
     [$sql, , $count] = (new Service())->getSearchQuery(['status' => 'overdue']);
 
-    expect($db->query($sql)->fetchAll(PDO::FETCH_COLUMN))->toBe([1])
-        ->and($db->query($count)->fetchColumn())->toBe(1);
+    expect($db->query($sql)->fetchAll(PDO::FETCH_COLUMN))->toEqualCanonicalizing([1, 11])
+        ->and($db->query($count)->fetchColumn())->toBe(2);
 });
 
 test('keeps a purchase order number short and empty as none (GitHub #31)', function (): void {

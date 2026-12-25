@@ -491,7 +491,7 @@
                 <a class="bf-link" href="{{ 'invoice'|url }}">{{ 'View all'|trans }}</a>
             </div>
             {% for invoice in latest_invoices %}
-            {% set late = invoice.status == 'unpaid' and invoice.approved and invoice.due_at|daysleft < 0 %}
+            {% set late = invoice.status == 'unpaid' and invoice.approved and not invoice.pending_payment|default(null) and invoice.due_at|daysleft < 0 %}
             <a class="bf-row" href="{{ ('invoice/manage/' ~ invoice.id)|url }}">
                 <span class="bf-row-main">
                     <span class="bf-strong" dir="ltr">{{ invoice.serie_nr|default('#' ~ invoice.id) }}</span>

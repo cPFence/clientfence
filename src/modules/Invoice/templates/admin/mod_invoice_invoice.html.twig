@@ -60,7 +60,7 @@
                     {% block summary_content %}
                         {# ClientFence core patch: the summary reads first: the amount in its status colour, the status chips, the client, then the facts (CF-135 redesign). #}
                         {% set cur = invoice.currency ?? default_currency %}
-                        {% set overdue = invoice.status == 'unpaid' and invoice.approved and invoice.due_at|daysleft < 0 %}
+                        {% set overdue = invoice.status == 'unpaid' and invoice.approved and not invoice.pending_payment|default(null) and invoice.due_at|daysleft < 0 %}
                         {% set tone = overdue ? 'bad' : (invoice.status == 'unpaid' ? 'warn' : (invoice.status == 'paid' ? 'ok' : 'muted')) %}
                         <div class="cf-inv">
                             <div class="cf-inv-hero">

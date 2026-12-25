@@ -53,6 +53,7 @@ test('get_settings renders the settings page for modules the staff member may ma
     $serviceMock->shouldReceive('hasManagePermission')
         ->with('sample')
         ->once();
+    $serviceMock->shouldReceive('isExtensionActive')->with('mod', 'sample')->andReturn(true);
 
     $di = container();
     $di['is_admin_logged'] = true;
@@ -69,4 +70,26 @@ test('get_settings renders the settings page for modules the staff member may ma
     $result = $controller->get_settings($app, 'sample');
 
     expect($result)->toBe('settings-html');
+});
+
+// CF-810: its settings page asks for its own API, which refuses a switched-off module.
+test('get_settings of a switched-off module is a clean 404 page that says so', function (): void {
+    $serviceMock = Mockery::mock(Service::class);
+    $serviceMock->shouldReceive('hasManagePermission')->with('sample')->once();
+    $serviceMock->shouldReceive('isExtensionActive')->with('mod', 'sample')->andReturn(false);
+
+    $di = container();
+    $di['is_admin_logged'] = true;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $serviceMock);
+    $controller = new Admin();
+    $controller->setDi($di);
+
+    $app = Mockery::mock(\ClientFence\App::class);
+    $app->shouldNotReceive('render');
+    $app->shouldReceive('errorResponse')
+        ->once()
+        ->with(Mockery::on(fn (Exception $e): bool => $e->getMessage() === 'ClientFence module sample is not installed/activated' && $e->getCode() === 404), 404)
+        ->andReturn(new Response('off', 404));
+
+    expect($controller->get_settings($app, 'sample')->getStatusCode())->toBe(404);
 });

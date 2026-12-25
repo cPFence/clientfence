@@ -60,10 +60,10 @@ final class PendingPayments
         return "pp.status = 'received' AND pp.txn_status = 'processing' AND pp.created_at > '" . self::since() . "'";
     }
 
-    /** SQL: ids of the invoices listed on an unpaid Mass Pay invoice whose payment is clearing; that payment pays them (MassPay.php). */
+    /** SQL: ids of the invoices listed on an unpaid Mass Pay invoice whose payment is clearing; that payment pays them (MassPay.php). A number, as invoice.id: MariaDB then reads the list once, not once per invoice. */
     private static function listed(): string
     {
-        return 'SELECT SUBSTR(mp.task, ' . (strlen(MassPay::TASK) + 1) . ") FROM invoice_item mp JOIN invoice g ON g.id = mp.invoice_id AND g.status = 'unpaid'
+        return 'SELECT CAST(SUBSTR(mp.task, ' . (strlen(MassPay::TASK) + 1) . ") AS SIGNED) FROM invoice_item mp JOIN invoice g ON g.id = mp.invoice_id AND g.status = 'unpaid'
             JOIN `transaction` pp ON pp.invoice_id = g.id AND " . self::clearing() . " WHERE mp.type = 'deposit' AND mp.task LIKE '" . MassPay::TASK . "%'";
     }
 

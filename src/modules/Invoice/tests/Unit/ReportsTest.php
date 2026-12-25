@@ -23,7 +23,7 @@ function reportsDb(): Connection
     foreach ([
         'CREATE TABLE currency (code TEXT PRIMARY KEY, is_default INTEGER, conversion_rate REAL)',
         'CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT, company TEXT, country TEXT, currency TEXT, status TEXT)',
-        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, serie TEXT, nr TEXT, currency TEXT, status TEXT, taxname TEXT, taxrate TEXT, tax_adjust REAL DEFAULT 0, buyer_first_name TEXT, buyer_last_name TEXT, buyer_company TEXT, due_at TEXT, paid_at TEXT, created_at TEXT, notes TEXT)',
+        'CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, serie TEXT, nr TEXT, currency TEXT, status TEXT, approved INTEGER DEFAULT 1, taxname TEXT, taxrate TEXT, tax_adjust REAL DEFAULT 0, buyer_first_name TEXT, buyer_last_name TEXT, buyer_company TEXT, due_at TEXT, paid_at TEXT, created_at TEXT, notes TEXT)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, type TEXT, task TEXT, rel_id TEXT, price REAL, quantity INTEGER, taxed INTEGER)',
         'CREATE TABLE "transaction" (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, gateway_id INTEGER, amount TEXT, currency TEXT, type TEXT, status TEXT, created_at TEXT, txn_id TEXT, txn_status TEXT, ipn TEXT, error TEXT)',
         'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT, created_at TEXT)',
@@ -93,6 +93,7 @@ test('aging invoices puts unpaid invoices by days overdue, in one currency', fun
     reportsInvoice($db, 5, ['status' => 'unpaid', 'due_at' => '2026-10-01 00:00:00', 'taxrate' => '10'], [100], true); // 16 days, with tax
     reportsInvoice($db, 6, ['status' => 'paid', 'due_at' => '2025-01-01 00:00:00'], [999]);
     reportsInvoice($db, 7, ['status' => 'unpaid', 'currency' => 'EGP', 'due_at' => '2025-01-01 00:00:00'], [500]);
+    reportsInvoice($db, 9, ['status' => 'unpaid', 'approved' => 0, 'due_at' => '2025-01-01 00:00:00'], [60]); // a draft is not owed (CF-810)
 
     $report = Reports::run(reportsContainer($db), 'aging_invoices', [], reportsNow());
 

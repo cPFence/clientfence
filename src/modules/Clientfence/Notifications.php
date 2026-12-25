@@ -386,7 +386,7 @@ final class Notifications
         if ($invoice === null || $invoice['status'] !== 'unpaid' || $invoice['due_at'] === '') {
             return;
         }
-        $overdue = substr($invoice['due_at'], 0, 10) < date('Y-m-d'); // from the day after, as Invoice\Service::overdueSql()
+        $overdue = substr($invoice['due_at'], 0, 10) < date('Y-m-d') && !$invoice['pending']; // from the day after, not while a payment clears, as Invoice\Service::overdueSql()
         $kind = $overdue ? 'invoice_overdue' : 'invoice_due';
         self::client($di, $invoice['client_id'], $kind, ['number' => $invoice['number'], 'date' => self::date($invoice['due_at'])], 'invoice/' . $invoice['hash'], $kind . ':' . $invoiceId, ['invoice', $invoiceId]);
     }
@@ -488,7 +488,7 @@ final class Notifications
         return $row === false ? null : ['client_id' => (int) $row['client_id'], 'title' => (string) $row['title']];
     }
 
-    /** @return array{client_id: int, number: string, hash: string, status: string, due_at: string, total: float, amount: string}|null */
+    /** @return array{client_id: int, number: string, hash: string, status: string, due_at: string, pending: bool, total: float, amount: string}|null */
     private static function invoice(\Pimple\Container $di, int $invoiceId): ?array
     {
         try {
@@ -505,6 +505,7 @@ final class Notifications
             'hash' => (string) ($api['hash'] ?? ''),
             'status' => (string) ($api['status'] ?? ''),
             'due_at' => (string) ($api['due_at'] ?? ''),
+            'pending' => ($api['pending_payment'] ?? null) !== null,
             'total' => $total,
             'amount' => number_format($total, 2) . ' ' . ($api['currency'] ?? ''),
         ];

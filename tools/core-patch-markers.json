@@ -14325,7 +14325,7 @@
     },
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
-        "done": "{% set overdue = invoice.status == 'unpaid' and invoice.approved and invoice.due_at|daysleft < 0 %}"
+        "done": "{% set overdue = invoice.status == 'unpaid' and invoice.approved and not invoice.pending_payment|default(null) and invoice.due_at|daysleft < 0 %}"
     },
     {
         "file": "modules/Invoice/templates/pdf/default-invoice.twig",
@@ -14574,5 +14574,13 @@
     {
         "file": "modules/Servicehosting/Service.php",
         "done": "ClientFence core patch: a listener may refuse (throw) a new account before the server is asked"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-810): not while a bank debit of the invoice is clearing, as the client's pages."
+    },
+    {
+        "file": "modules/Extension/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-810): a switched-off module's settings page asks for its own API"
     }
 ]

@@ -95,6 +95,10 @@ class Admin implements \ClientFence\InjectionAwareInterface
         } catch (InformationException $e) {
             return $app->errorResponse($e, 403);
         }
+        // ClientFence core patch (CF-810): a switched-off module's settings page asks for its own API, which refuses it: say so (it crashed).
+        if (!$extensionService->isExtensionActive('mod', $mod)) {
+            return $app->errorResponse(new InformationException('ClientFence module :mod is not installed/activated', [':mod' => $mod], 404), 404);
+        }
 
         $file = 'mod_' . $mod . '_settings';
 
