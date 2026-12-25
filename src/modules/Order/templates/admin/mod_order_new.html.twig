@@ -326,7 +326,7 @@
             : { action: 'register', register_sld: s.sld, register_tld: s.tld, register_years: d.years, domain_fields: d.fields, _start_date: d.start, import: d.action === 'existing' ? 1 : 0 };
     }
 
-    function payload() {
+    function payload(domains = state.domains) {
         const items = state.products.map((it) => {
             const p = product(it.productId);
             const item = { product_id: p.id, period: it.period || null, quantity: Math.max(1, parseInt(it.qty, 10) || 1), price: it.price.trim(), config: { _start_date: it.start, import: it.import ? 1 : 0 } };
@@ -335,7 +335,7 @@
             // As the client order form sends them: trimmed, and only when filled in.
             if (!it.import) p.order_fields.forEach((f) => { const v = Object.hasOwn(it.orderFields, f.key) ? it.orderFields[f.key].trim() : ''; if (v) item.config[f.key] = v; });
             if (p.type === 'hosting') {
-                const linked = state.domains.find((d) => d.linkedTo === it.key);
+                const linked = domains.find((d) => d.linkedTo === it.key);
                 // A subdomain is an own domain too: split at the TLD (shop.example + .com), not at the first dot.
                 const name = it.domain.trim().toLowerCase(), own = split(name), dot = name.lastIndexOf('.');
                 item.config.domain = linked ? domainConfig(linked)
@@ -346,7 +346,7 @@
             if (p.type === 'dnshosting') item.config.domain_name = it.domain.trim();
             return item;
         });
-        state.domains.filter((d) => !state.products.some((p) => p.key === d.linkedTo))
+        domains.filter((d) => !state.products.some((p) => p.key === d.linkedTo))
             .forEach((d) => items.push({ config: domainConfig(d), price: d.price.trim() }));
         return { client_id: form.elements.client_id.value, items, promocode: $('promocode').value.trim(), gateway_id: form.elements.gateway_id?.value || '', site: $('site')?.value || '' };
     }
@@ -377,7 +377,8 @@
     }
 
     function quote() {
-        const data = payload();
+        {# ClientFence core patch (CF-813): a domain line has a price once it holds a domain; its own field says what is missing. #}
+        const data = payload(state.domains.filter((d) => split(d.name)));
         if (!data.client_id || !data.items.length) {
             seq++;
             $('cf-quote-error').hidden = true;

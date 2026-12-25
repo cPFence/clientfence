@@ -52,6 +52,9 @@ test('Add New Order marks the products whose type links an existing service on "
         ->and($html)->toContain("item.config._import_fields = Object.fromEntries(p.import_fields.map((f) => [f.key, Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '']))")
         // Another product on the card clears them.
         ->and($html)->toContain('it.fields = {};')
+        // An empty domain line is left out of the price only; the order itself still refuses it.
+        ->and($html)->toContain('const data = payload(state.domains.filter((d) => split(d.name)));')
+        ->and($html)->toContain('const data = Object.assign(payload(), {')
         ->and($html)->toContain("p.type === 'hosting' ? text.import : (p.imports ? text.link : text.setUp)")
         ->and($html)->toContain('Already set up (link the existing service, do not create it)');
 });
