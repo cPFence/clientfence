@@ -41915,3 +41915,16 @@ msgstr "Identitetskontrollen din er ikke ferdig ennå."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Vi kunne ikke bekrefte identiteten din. Årsak: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway avviser betalingsvarsler som uekte. Sjekk innstillingene."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Betalingsvarsler: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Denne betalingsmåten avviste betalingsvarsler fordi de ikke ble ansett som ekte, og har ikke godtatt noen siden. Sjekk webhook-hemmeligheten eller -nøkkelen her og hos leverandøren (for PayPal, sjekk e-postadressen og testmodus). Hvis noe var feil, rett det og send varslene som mislyktes, på nytt fra leverandørens dashbord. Hvis alt var riktig, sendte ikke leverandøren disse varslene, og ingen betalinger mangler."

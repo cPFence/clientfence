@@ -41944,3 +41944,16 @@ msgstr "Overenie vašej totožnosti ešte prebieha."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Vašu totožnosť sa nepodarilo overiť: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway odmieta upozornenia o platbách ako nepravé. Skontrolujte nastavenia tejto platobnej metódy."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Upozornenia o platbách: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Táto platobná metóda odmietla upozornenia o platbách ako nepravé a odvtedy neprijala žiadne. Skontrolujte tajný údaj alebo kľúč webhooku tu aj u poskytovateľa (pri PayPal skontrolujte e-mailovú adresu a testovací režim). Ak niečo nebolo v poriadku, opravte to a z nástenky poskytovateľa znova odošlite upozornenia, ktoré sa nepodarilo spracovať. Ak bolo všetko v poriadku, poskytovateľ tieto upozornenia neodoslal a nechýba žiadna platba."

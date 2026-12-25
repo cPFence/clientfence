@@ -38738,3 +38738,16 @@ msgstr "Henkilöllisyytesi vahvistus on vielä kesken."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Henkilöllisyyttäsi ei voitu vahvistaa: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway hylkää maksuilmoituksia, koska se ei pidä niitä aitoina. Tarkista sen asetukset"
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Maksuilmoitukset: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Tämä maksutapa hylkäsi maksuilmoituksia, koska se ei pitänyt niitä aitoina, eikä ole sen jälkeen hyväksynyt yhtäkään. Tarkista webhookin salaisuus tai avain sekä täällä että maksupalveluntarjoajan puolella (PayPal: sähköpostiosoite ja testitila). Jos jokin oli väärin, korjaa se ja lähetä epäonnistuneet ilmoitukset uudelleen palveluntarjoajan hallintapaneelista. Jos kaikki oli kunnossa, palveluntarjoaja ei lähettänyt kyseisiä ilmoituksia eikä yhtään maksua puutu."

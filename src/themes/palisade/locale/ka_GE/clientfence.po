@@ -41915,3 +41915,16 @@ msgstr "თქვენი პირადობის დადასტურ�
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "თქვენი პირადობის დადასტურება ვერ მოხერხდა: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway გადახდის შეტყობინებებს ნამდვილ შეტყობინებებად არ მიიჩნევს და უარყოფს. შეამოწმეთ მისი პარამეტრები."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "გადახდის შეტყობინებები: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "გადახდის ამ მეთოდმა გადახდის შეტყობინებები ნამდვილ შეტყობინებებად არ მიიჩნია და უარყო, მას შემდეგ კი არცერთი არ მიუღია. შეამოწმეთ Webhook-ის საიდუმლო ან გასაღები აქ და მომწოდებელთან (PayPal-ის შემთხვევაში შეამოწმეთ ელფოსტის მისამართი და სატესტო რეჟიმი). თუ რამე არასწორი იყო, გამოასწორეთ და წარუმატებელი შეტყობინებები მომწოდებლის პანელიდან ხელახლა გაგზავნეთ. თუ ყველაფერი სწორად იყო, მომწოდებელს ეს შეტყობინებები არ გამოუგზავნია და არცერთი გადახდა არ დაკარგულა."

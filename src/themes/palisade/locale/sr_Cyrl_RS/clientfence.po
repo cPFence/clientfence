@@ -41944,3 +41944,16 @@ msgstr "Провера твог идентитета још није заврш�
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Нисмо могли да потврдимо твој идентитет. Разлог: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway одбија обавештења о плаћању јер их сматра неаутентичним. Проверите подешавања тог начина плаћања."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Обавештења о плаћању: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Овај начин плаћања одбио је обавештења о плаћању јер их је сматрао неаутентичним и од тада није прихватио ниједно. Проверите тајну или кључ webhook-а овде и код добављача (за PayPal проверите адресу е-поште и тестни режим). Ако нешто није било у реду, исправите то и са контролне табле добављача поново пошаљите обавештења чија обрада није успела. Ако је све било у реду, добављач није послао та обавештења и ниједна уплата не недостаје."

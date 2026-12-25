@@ -41915,3 +41915,16 @@ msgstr "ನಿಮ್ಮ ಗುರುತು ಪರಿಶೀಲನೆ ಇನ್ನ
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "ನಿಮ್ಮ ಗುರುತನ್ನು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಕಾರಣ: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway ಪಾವತಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಅಸಲಿ ಅಲ್ಲವೆಂದು ತಿರಸ್ಕರಿಸುತ್ತಿದೆ. ಅದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "ಪಾವತಿ ಅಧಿಸೂಚನೆಗಳು: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "ಈ ಪಾವತಿ ವಿಧಾನವು ಪಾವತಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಅಸಲಿ ಅಲ್ಲವೆಂದು ತಿರಸ್ಕರಿಸಿದೆ ಮತ್ತು ಅಂದಿನಿಂದ ಒಂದನ್ನೂ ಸ್ವೀಕರಿಸಿಲ್ಲ. ಅದರ Webhook ರಹಸ್ಯ ಅಥವಾ ಕೀಯನ್ನು ಇಲ್ಲಿಯೂ ಪೂರೈಕೆದಾರರಲ್ಲಿಯೂ ಪರಿಶೀಲಿಸಿ (PayPal ಗೆ ಇಮೇಲ್ ವಿಳಾಸ ಮತ್ತು ಪರೀಕ್ಷಾ ಮೋಡ್ ಪರಿಶೀಲಿಸಿ). ಏನಾದರೂ ತಪ್ಪಿದ್ದರೆ ಅದನ್ನು ಸರಿಪಡಿಸಿ ಮತ್ತು ವಿಫಲವಾದ ಅಧಿಸೂಚನೆಗಳನ್ನು ಪೂರೈಕೆದಾರರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಿಂದ ಮತ್ತೆ ಕಳುಹಿಸಿ. ಎಲ್ಲವೂ ಸರಿಯಾಗಿದ್ದರೆ, ಪೂರೈಕೆದಾರರು ಆ ಅಧಿಸೂಚನೆಗಳನ್ನು ಕಳುಹಿಸಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಪಾವತಿ ಕಾಣೆಯಾಗಿಲ್ಲ."

@@ -38402,3 +38402,16 @@ msgstr "Перевірку вашої особи ще не завершено."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Підтвердити вашу особу не вдалося. Причина: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway відхиляє сповіщення про оплату як несправжні. Перевірте налаштування."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Сповіщення про оплату: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Цей спосіб оплати відхилив сповіщення про оплату як несправжні й відтоді не прийняв жодного. Перевірте секрет або ключ вебхука тут і в постачальника платіжних послуг (для PayPal перевірте адресу електронної пошти й тестовий режим). Якщо щось було не так, виправте це й повторно надішліть відхилені сповіщення з панелі управління постачальника. Якщо все було правильно, постачальник не надсилав цих сповіщень і жоден платіж не пропущено."

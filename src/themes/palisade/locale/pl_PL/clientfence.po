@@ -38516,3 +38516,16 @@ msgstr "Weryfikacja Twojej tożsamości jeszcze się nie zakończyła."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Nie udało się potwierdzić Twojej tożsamości: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway odrzuca powiadomienia o płatnościach jako nieautentyczne. Proszę sprawdzić ustawienia tej metody płatności."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Powiadomienia o płatnościach: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Ta metoda płatności odrzuciła powiadomienia o płatnościach jako nieautentyczne i od tamtej pory nie przyjęła żadnego. Proszę sprawdzić sekret lub klucz webhooka tutaj i u dostawcy (w przypadku PayPal proszę sprawdzić adres e-mail i tryb testowy). Jeśli coś było nie tak, proszę to poprawić i ponownie wysłać z panelu dostawcy powiadomienia, których nie udało się przetworzyć. Jeśli wszystko było poprawne, dostawca nie wysłał tych powiadomień i nie brakuje żadnej płatności."

@@ -37834,3 +37834,16 @@ msgstr "احراز هویت شما هنوز کامل نشده است."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "احراز هویت شما انجام نشد. دلیل: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway اعلان‌های پرداخت را به دلیل تأیید نشدن اصالتشان رد می‌کند؛ تنظیمات آن را بررسی کنید"
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "اعلان‌های پرداخت: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "این روش پرداخت اعلان‌های پرداخت را به دلیل تأیید نشدن اصالتشان رد کرد و از آن زمان هیچ اعلانی را نپذیرفته است. رمز یا کلید وبهوک را هم اینجا و هم نزد ارائه‌دهندهٔ خدمات پرداخت بررسی کنید (برای PayPal، نشانی ایمیل و حالت آزمایشی را بررسی کنید). اگر چیزی اشتباه بود، آن را اصلاح کنید و اعلان‌های ناموفق را از پیشخوان ارائه‌دهنده دوباره بفرستید. اگر همه‌چیز درست بود، ارائه‌دهنده آن اعلان‌ها را نفرستاده است و هیچ پرداختی از قلم نیفتاده است."

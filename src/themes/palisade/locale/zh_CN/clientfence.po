@@ -37730,3 +37730,16 @@ msgstr "您的身份验证尚未完成。"
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "您的身份验证未通过：:reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway 将付款通知视为不真实并予以拒绝，请检查其设置。"
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "付款通知：:name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "此付款方式因认定付款通知不真实而拒绝了这些通知，此后未再接受任何付款通知。请在此处和服务提供商处检查 Webhook 的签名密钥或其他密钥（PayPal 请检查电子邮件地址和测试模式）。如果发现有误，请更正，并在服务提供商的控制面板中重新发送失败的通知。如果设置都正确，则这些通知并非由服务提供商发出，也没有遗漏任何付款。"

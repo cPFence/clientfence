@@ -41886,3 +41886,16 @@ msgstr "아직 본인 확인이 완료되지 않았습니다."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "본인 확인을 완료할 수 없었습니다. 사유: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway에서 결제 알림을 정상적인 알림으로 인정하지 않아 거부하고 있습니다. 설정을 확인하세요."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "결제 알림: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "이 결제 수단은 결제 알림을 정상적인 알림으로 인정하지 않아 거부했으며, 이후로 알림을 한 건도 수락하지 않았습니다. 여기와 제공업체 양쪽에서 웹훅 시크릿 또는 키를 확인하세요(PayPal의 경우 이메일 주소와 테스트 모드를 확인하세요). 잘못된 설정이 있었다면 수정하고, 실패한 알림을 제공업체의 대시보드에서 다시 보내세요. 설정이 모두 올바랐다면 제공업체가 해당 알림을 보내지 않은 것이며, 누락된 결제는 없습니다."

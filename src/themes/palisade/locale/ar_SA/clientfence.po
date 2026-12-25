@@ -37241,3 +37241,16 @@ msgstr "لم يكتمل التحقق من هويتك بعد."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "لم ينجح التحقق من هويتك: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway يرفض إشعارات الدفع لعدم التحقق من صحتها: تحقق من إعداداته"
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "إشعارات الدفع: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "رفضت طريقة الدفع هذه إشعارات الدفع لعدم التحقق من صحتها، ولم تقبل أي إشعار منذ ذلك الحين. تحقق من سر Webhook أو مفتاحه هنا ولدى مزود الدفع (في حالة PayPal، تحقق من عنوان البريد الإلكتروني ووضع الاختبار). إذا وجدت خطأ، فصححه وأعد إرسال الإشعارات التي فشلت من لوحة تحكم المزود. إذا كان كل شيء صحيحًا، فالمزود لم يرسل تلك الإشعارات ولا توجد أي دفعة مفقودة."

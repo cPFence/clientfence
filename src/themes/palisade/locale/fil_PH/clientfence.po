@@ -38679,3 +38679,16 @@ msgstr "Hindi pa tapos ang pagberipika ng pagkakakilanlan ninyo."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Hindi nakumpirma ang pagkakakilanlan ninyo: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr "Tinatanggihan ng :gateway ang mga abiso sa pagbabayad dahil itinuturing nitong hindi totoo ang mga ito. Suriin ang mga setting nito."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Mga abiso sa pagbabayad: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Tinanggihan ng paraang ito ng pagbabayad ang mga abiso sa pagbabayad dahil itinuring nitong hindi totoo ang mga ito, at wala pa itong tinatanggap na abiso mula noon. Suriin ang webhook secret o key dito at sa provider (para sa PayPal, ang email address at test mode). Kung may mali, itama ito at ipadala ulit mula sa dashboard ng provider ang mga abisong hindi tinanggap. Kung tama ang lahat, hindi ipinadala ng provider ang mga abisong iyon at walang nawawalang bayad."

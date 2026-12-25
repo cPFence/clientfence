@@ -814,6 +814,10 @@ msgstr ""
 msgid ":gateway fee"
 msgstr ""
 
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ""
+
 #: src/modules/Clientfence/CloudBackups.php
 msgid ":host refused the request (HTTP :status): :error"
 msgstr ""
@@ -22360,7 +22364,7 @@ msgstr ""
 msgid "PayPal did not accept the REST API keys: :error"
 msgstr ""
 
-#: src/library/Payment/Adapter/PayPalAutoPay.php
+#: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
 msgid "PayPal did not answer :method"
 msgstr ""
 
@@ -22730,6 +22734,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_invoice.html.twig src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig src/modules/Product/templates/admin/mod_product_category.html.twig …
 msgid "Payment methods"
+msgstr ""
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
 msgstr ""
 
 #: src/modules/Invoice/templates/email/mod_invoice_due_after.html.twig
@@ -32895,6 +32903,10 @@ msgstr ""
 
 #: src/modules/Invoice/Receipts.php
 msgid "This payment method does not take receipt uploads."
+msgstr ""
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr ""
 
 #: src/modules/Invoice/PaymentReversal.php

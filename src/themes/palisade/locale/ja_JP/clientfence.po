@@ -38650,3 +38650,16 @@ msgstr "本人確認はまだ完了していません。"
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "本人確認を完了できませんでした：:reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway が決済通知を正規のものではないと判断し、拒否しています。設定を確認してください。"
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "決済通知：:name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "この支払い方法は、決済通知を正規のものではないと判断して拒否し、それ以降は一件も受け付けていません。Webhook のシークレットまたはキーを、ここでの設定とプロバイダー側の設定の両方で確認してください（PayPal の場合はメールアドレスとテストモードを確認してください）。誤りがあった場合は修正し、プロバイダーのダッシュボードから失敗した通知を再送してください。すべて正しかった場合は、プロバイダーがその通知を送っておらず、未反映の支払いはありません。"

@@ -38202,3 +38202,16 @@ msgstr "Verificarea identității dvs. nu s-a încheiat încă."
 #: src/modules/Client/templates/client/mod_client_identity_page.html.twig src/modules/Client/templates/client/widgets/mod_client_id_document_banner.html.twig
 msgid "Your ID check was not passed: :reason"
 msgstr "Identitatea dvs. nu a putut fi confirmată: :reason"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Notifications.php
+msgid ":gateway refuses payment notices as not genuine: check its settings"
+msgstr ":gateway respinge notificările de plată deoarece le consideră neautentice. Verificați setările metodei de plată."
+
+#: src/modules/Clientfence/Health.php
+msgid "Payment notices: :name"
+msgstr "Notificări de plată: :name"
+
+#: src/modules/Clientfence/Health.php
+msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
+msgstr "Această metodă de plată a respins notificările de plată deoarece le-a considerat neautentice și nu a mai acceptat niciuna de atunci. Verificați secretul sau cheia webhook-ului aici și la furnizor (pentru PayPal, verificați adresa de e-mail și modul de test). Dacă ceva era greșit, corectați și retrimiteți din panoul de control al furnizorului notificările care au eșuat. Dacă totul era corect, furnizorul nu a trimis acele notificări și nu lipsește nicio plată."
