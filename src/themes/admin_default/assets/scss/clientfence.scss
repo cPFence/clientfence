@@ -95,6 +95,12 @@ body {
     width: 100%;
 }
 
+// An empty picker without a search field shows its placeholder (js/tomselect.ts), and keeps its height.
+.canned_response_select:not(.has-items) .ts-control::before {
+    content: attr(data-placeholder);
+    color: var(--tblr-tertiary);
+}
+
 .navbar-brand-image {
     height: 1.6rem
 }

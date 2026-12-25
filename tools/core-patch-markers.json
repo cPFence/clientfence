@@ -3556,6 +3556,10 @@
         "done": "ClientFence: form-select, so the canned responses look like the other fields."
     },
     {
+        "file": "modules/Support/templates/admin/mod_support_canned_selector.html.twig",
+        "done": "ClientFence core patch: nothing is chosen at first, so picking the first response inserts it too."
+    },
+    {
         "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
         "done": "ClientFence: the canned responses fit the reply card on phones."
     },
@@ -13586,6 +13590,10 @@
     {
         "file": "themes/admin_default/assets/js/tomselect.ts",
         "done": "ClientFence core patch (CF-553): the response goes into the reply of the picker's own form, never another editor."
+    },
+    {
+        "file": "themes/admin_default/assets/js/tomselect.ts",
+        "done": "ClientFence core patch: Tom Select shows the placeholder in its search field, which this one has not; the CSS shows it."
     },
     {
         "file": "modules/Extension/Api/Admin.php",

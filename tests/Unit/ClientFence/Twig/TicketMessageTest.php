@@ -216,6 +216,14 @@ test('the staff reply box gives the canned responses the line and the signatures
         ->and($own->textContent)->toEndWith("\u{a0}\n\n______________\nKind regards,\nJane");
 });
 
+test('no canned response is chosen at first, so picking the first one inserts it too', function (): void {
+    $document = new DOMDocument();
+    @$document->loadHTML(renderAdminTicket(['admin' => new Tests\Support\PermissiveStub(['support_canned_pairs' => ['General' => [1 => 'Greeting']]])], static fn (string $module, ?string $permission = null): bool => true), LIBXML_NONET);
+    $options = [...(new DOMXPath($document))->query('//select[@name="canned_response"]//option')];
+
+    expect(array_map(static fn (DOMElement $option): string => $option->getAttribute('value'), $options))->toBe(['', '1']);
+});
+
 test('a reply\'s line above the signature shows as a line to the client and in the email (CF-437)', function (): void {
     $html = ticketMarkdownTwig()->createTemplate('{{ text|ticket_to_html }}')->render(['text' => "Thanks, fixed.\n\n\u{a0}\n\n---\n\nKind regards,\nJane"]);
 

@@ -117,7 +117,7 @@ export default function initTomSelectControls() {
   });
 
   document.querySelectorAll('.canned_response_select').forEach((selectEl) => {
-    new TomSelect(selectEl, {
+    const picker = new TomSelect(selectEl, {
       controlInput: false,
       maxItems: 1,
       render: {
@@ -125,6 +125,8 @@ export default function initTomSelectControls() {
         option: (data, escape) => createTomSelectTemplate(data, escape),
       },
     });
+    // ClientFence core patch: Tom Select shows the placeholder in its search field, which this one has not; the CSS shows it.
+    picker.control.dataset.placeholder = picker.settings.placeholder || '';
   });
 
   const cannedResponseSelectorEl = document.querySelector('.canned_ticket_response');
