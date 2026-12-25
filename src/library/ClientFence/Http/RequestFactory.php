@@ -29,6 +29,12 @@ final class RequestFactory
                 $request->query->remove($name);
             }
         }
+        // ClientFence core patch: a rewrite names the route of an old .php address or a logo only. Nginx rules like FOSSBilling's (?_url=/$1) do it for every page, decoded and with a "&_url=" typed in the path: there the address itself counts.
+        if ($request->query->has('_url') && preg_match('#^_url=(/licence/verify|/[\w./-]+\.(?:php|svg))(?:&|$)#i', (string) $request->server->get('QUERY_STRING'), $own) === 1) {
+            $request->query->set('_url', $own[1]);
+        } else {
+            $request->query->remove('_url');
+        }
 
         return self::configure($request, $proxyConfig);
     }

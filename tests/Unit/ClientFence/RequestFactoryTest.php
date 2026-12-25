@@ -265,8 +265,21 @@ test('a route named in the visitor\'s own address is ignored', function (string 
 test('a route or error set by the web server\'s rewrite counts', function (): void {
     expect(routeOf('/modules/servers/licensing/verify.php', '_url=/licence/verify'))->toBe(['/licence/verify', null])
         ->and(routeOf('/viewinvoice.php?id=5', '_url=/viewinvoice.php&id=5'))->toBe(['/viewinvoice.php', null])
-        ->and(routeOf('/x.log', '_errcode=404'))->toBe(['/x.log', 404]);
+        ->and(routeOf('/x.log', '_errcode=404'))->toBe(['/x.log', 404])
+        ->and(routeOf('/public/uploads/brand/logo.svg', '_url=/brand-svg/logo.svg'))->toBe(['/brand-svg/logo.svg', null]);
 });
+
+test('under an Nginx rule like FOSSBilling\'s the address itself is the route', function (string $address, string $query, string $path): void {
+    expect(routeOf($address, $query)[0])->toBe($path);
+})->with([
+    ['/order?a=1', '_url=/order&a=1', '/order'],
+    ['/x&_url=/admin/staff/login', '_url=/x&_url=/admin/staff/login', '/x&_url=/admin/staff/login'],
+    ['/x&_url=/admin/staff/login&.php', '_url=/x&_url=/admin/staff/login&.php', '/x&_url=/admin/staff/login&.php'],
+    ['//admin/staff/login&.svg', '_url=/admin/staff/login&.svg', '//admin/staff/login&.svg'],
+    ['/%61dmin/staff/login%3F.svg', '_url=/admin/staff/login%3F.svg', '/%61dmin/staff/login%3F.svg'],
+    ['/%61dmin/staff/login', '_url=/admin/staff/login', '/%61dmin/staff/login'],
+    ['/x/../admin/staff/login', '_url=/admin/staff/login', '/x/../admin/staff/login'],
+]);
 
 test('an address behind /index.php is not the page\'s own address', function (string $address, string $path): void {
     expect(routeOf($address, '')[0])->toBe($path);

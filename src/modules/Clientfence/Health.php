@@ -586,7 +586,7 @@ final class Health
         yield self::check('services', 'svc_mail', self::msg('Email delivery'), $state, $detail, 'extension/settings/email', [':port' => $port, ':mailer' => [['custom' => 'Custom', 'sendmail' => 'SendMail'][$mailer] ?? $mailer]]); // the email settings page's names, translated when read
 
         foreach (\ClientFence\Mod\Invoice\NoticeCheck::refusing($di) as $id => $name) {
-            yield self::check('services', 'svc_notices_' . $id, self::msg('Payment notices: :name'), 'warn', self::msg('This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If they are right, the provider did not send those notices and no payment is missing.'), 'invoice/gateway/' . $id, [':name' => $name]);
+            yield self::check('services', 'svc_notices_' . $id, self::msg('Payment notices: :name'), 'warn', self::msg('This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider\'s dashboard. If all was right, the provider did not send those notices and no payment is missing.'), 'invoice/gateway/' . $id, [':name' => $name]);
         }
 
         foreach ($db->fetchAllAssociative("SELECT id, name FROM tld_registrar WHERE registrar = 'Dynadot'") as $row) {
