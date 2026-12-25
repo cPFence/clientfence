@@ -246,6 +246,10 @@ dd {
     display: none;
   }
 
+  // An empty choice has no text to give the field its height: it stays as high as the text fields.
+  .form-select { min-height: $input-height; }
+  .form-select-sm { min-height: $input-height-sm; }
+
   select::picker(select) {
     margin-block: 4px;
     padding: 4px;
