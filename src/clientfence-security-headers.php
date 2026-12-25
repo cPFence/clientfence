@@ -4,8 +4,8 @@
  * Security headers for every PHP response of the portal.
  *
  * OpenLiteSpeed ignores Header directives in .htaccess and some PHP setups ignore .user.ini,
- * so load.php requires this file (a core change; the .htaccess answers 404 to any direct
- * request for it).
+ * so load.php requires this file (a core change; the .htaccess refuses any direct request
+ * for it).
  *
  * Scripts: every script tag carries this request's nonce (\ClientFence\Csp). The script policy is
  * enforced: blocked scripts are reported to /csp-report and System Health counts them.

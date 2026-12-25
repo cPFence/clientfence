@@ -10184,6 +10184,10 @@
         "done": "ClientFence core patch: hidden files (.env, .git) are refused, as in the Nginx guide. Certificates need /.well-known/."
     },
     {
+        "file": ".htaccess",
+        "done": "ClientFence core patch: refused here (403), as in the Nginx guide; before, PHP built a whole \"not found\" page for each."
+    },
+    {
         "file": "index.php",
         "done": "ClientFence core patch: an uploaded SVG logo or icon, sent here by .htaccess (Clientfence/Branding.php)."
     },
