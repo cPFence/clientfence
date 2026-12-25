@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.0.72-beta.1 (2026-12-25)
+
+Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages and License Reseller in ClientFence Pro, bank debits charged earlier than cards, and dates that show the same day to everyone.
+
+### Check after updating
+
+- **Overdue starts one day later.** An invoice is overdue from the day after its due date, not on the due date. The Overdue list, the badges, the dashboard and the aging report follow this. The days of your reminders, suspensions and cancellations do not change.
+- **Dates follow your store's time zone.** Due, paid, renewal and expiry dates show the same day to staff and clients in every country. Check **Timezone** on the **Localization** tab of **System → Settings → System**.
+- **Email templates changed: "Invoice #%number% is ready", "Payment reminder: invoice #%number%" and "Automatic payment failed: invoice #%number%".** They leave out the due date when an invoice has none. If you customized one, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+- **Four ticket emails changed.** They leave out the ticket link for a guest while **Guest Tickets** are off, because the page is closed to them then. In the list they are called "[Ticket #]"; search by action code: `mod_support_ticket_open`, `mod_support_ticket_staff_open`, `mod_support_ticket_staff_reply` and `mod_support_ticket_staff_close`. If you customized one, click **Reset** to use the new version.
+- **ClientFence Pro 1.0.36 needs ClientFence 1.0.72.** Update ClientFence first, then the Pro modules.
+- **Prepaid usage: one invoice a month.** With Usage billing in ClientFence Pro, clients no longer get an invoice and an email for every day or hour. Credit is still taken daily or hourly, and one invoice for the month comes on the 1st. Unpaid daily invoices from before the update stay open. Clients with little credit get an email from the first day: change or turn it off in the Usage billing settings.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Live Chat.** Put a chat window on your portal and your own website. Every chat is a support ticket, staff answer on one page, and an answer the visitor did not see goes out by email. You choose who can chat. [Live Chat guide](https://clientfence.com/docs/pro/live-chat/)
+- **Automatic KYC.** A client who orders shows an ID at a verification provider before paying. Works with Didit, Stripe Identity, Sumsub, Veriff, iDenfy, ComplyCube, Persona, Onfido and Shufti, for all products or the ones you choose. ([#144](https://github.com/cPFence/clientfence/issues/144)) [Automatic KYC guide](https://clientfence.com/docs/pro/automatic-kyc/)
+- **Dedicated Server Manager.** Sell dedicated servers from Hetzner, OVHcloud, Leaseweb or your own rack, with ClientFence Business. Your staff assign a server to the paid order, and the client restarts, reinstalls and manages it from the client area. ([#114](https://github.com/cPFence/clientfence/issues/114)) [Dedicated servers guide](https://clientfence.com/docs/pro/dedicated-servers/)
+- **SMS and WhatsApp.** Send clients messages about invoices, services, domains and tickets by SMS and WhatsApp, and tell your staff about new orders, tickets and failed actions. Works with WhatsApp Business and eight SMS providers, such as Twilio, Vonage and Unifonic. Clients agree with a box at sign-up or on their profile. Bulk messages come with ClientFence Business. [SMS and WhatsApp guide](https://clientfence.com/docs/pro/sms-whatsapp/)
+- **License Reseller.** Sell Softaculous, Webuzo, Virtualizor, SitePad, Backuply, CloudLinux, Imunify360 and KernelCare licenses. ClientFence buys each license from your own reseller account when the client pays. ClientFence Pro runs up to 10 active licenses, ClientFence Business has no limit. [License Reseller guide](https://clientfence.com/docs/pro/license-reseller/)
+- **VirtFusion.** Sell VPS from your own VirtFusion panel, with ClientFence Business. ([#102](https://github.com/cPFence/clientfence/issues/102)) [VPS guide](https://clientfence.com/docs/pro/vps/#virtfusion)
+- **Usage billing.** Prepaid clients get one invoice a month for all their services, see how long their credit lasts, get an email before it runs out, and bring a stopped service back with **Pay now**. When a client changes plan, usage before the change keeps the price of the old plan. [Usage billing guide](https://clientfence.com/docs/pro/usage-billing/)
+- **Netistrar.** Register, transfer and renew domains with Netistrar. [Domain Registrars guide](https://clientfence.com/docs/pro/domain-registrars/#netistrar)
+- **Kashier.** Take invoice and order payments with Kashier, and send refunds back from the invoice. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-kashier)
+- **Stalwart.** Email-only hosting now also works with Stalwart mail servers, the free edition included. ([#183](https://github.com/cPFence/clientfence/issues/183)) [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/)
+- **MXroute.** Email-only hosting now also works with MXroute. ([#178](https://github.com/cPFence/clientfence/issues/178)) [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/)
+
+### Added in the free version
+
+- **Bank debits earlier than cards.** Bank debits take days to arrive. You can now charge them a different number of days before the due date than cards. [Invoice settings guide](https://clientfence.com/docs/clients-and-billing/invoice-settings/)
+- **An event for marketing email.** Extensions hear when a client turns marketing email off or on, for example to tell your newsletter tool. ([#186](https://github.com/cPFence/clientfence/issues/186))
+- **Marketing email at sign-up.** New clients can refuse news and offers when they make their account, also with Google. Off by default: turn on **Ask at sign-up** in the client settings. ([#184](https://github.com/cPFence/clientfence/issues/184))
+- **More for extension developers.** Modules can add their own fields to sign-up and checkout, and a tab to the client's profile, and hear when an order action fails. [Events guide](https://clientfence.com/docs/developers/events/)
+
+### Fixed
+
+- **Updates on a slow connection.** An update no longer stops after two minutes when the server downloads slowly. ([#181](https://github.com/cPFence/clientfence/issues/181))
+- **Client search.** Searching for a client no longer lists every other account they can sign in to. You find those on the client's **Users** tab. ([#188](https://github.com/cPFence/clientfence/issues/188))
+- **Uploaded SVG logos on OpenLiteSpeed.** They now get the same security headers as on Apache. ([#189](https://github.com/cPFence/clientfence/issues/189))
+- **Sign-ups without GitHub.** New clients can sign up also while the list of disposable email domains cannot be reached. Before, every sign-up failed until it answered again.
+- **Prices that include tax.** The cart and the order page show a tax-exempt client exactly the invoice's total, and visitors read that prices include tax ([#190](https://github.com/cPFence/clientfence/issues/190)).
+- **Hidden files.** On Apache, LiteSpeed and OpenLiteSpeed, hidden files such as `.env` or `.git` in the site folder can no longer be opened by their address. Private files such as `config.php` are now refused by the web server itself, so requests from scanning bots no longer start PHP.
+- **Limits for ticket replies.** Replies of guests and of signed-in clients have a limit of their own, and a limit counts a whole IPv6 network as one visitor.
+- **Big tables in tickets.** A short message can no longer turn into a huge table that slows down the ticket page.
+- **Staff who may only view a brand.** In ClientFence Pro they can open its VPS orders, and its tickets with AI reply drafts on.
+- **Mail DNS.** A mail server with two MX records is recognized, and a missing record reads **Missing**.
+- **Suspended email accounts.** The page of a suspended account shows only the notice.
+- **Promotions.** **Apply Promotion** no longer offers used-up promotions, and a refusal says why.
+- **Days left.** Days until a due or renewal date are counted by calendar day.
+- **Right-to-left languages.** Long texts in admin tables stay inside the page.
+
 ## 1.0.71 (2026-12-24)
 
 Website and server monitoring, email marketing and cloud storage in ClientFence Pro, refunds sent back from the invoice, five new languages, and invoices that show how they were paid. [Refunds guide](https://clientfence.com/docs/clients-and-billing/refunds/)
