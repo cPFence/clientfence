@@ -1803,6 +1803,34 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
     });
 });
 
+test('the return page and the webhook ask Stripe for the same subscription, whatever the language of each (CF-817)', function (): void {
+    $setupIntent = Stripe\SetupIntent::constructFrom(['id' => 'seti_lang', 'payment_method' => 'pm_lang', 'description' => 'Pago de la factura 00026 [Hosting]']);
+    $sent = [];
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('create')->twice()->andReturnUsing(function (array $params, array $options) use (&$sent): Stripe\Subscription {
+        $sent[] = [$params, $options];
+
+        return Stripe\Subscription::constructFrom(['id' => 'sub_lang']);
+    });
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+    $di = container();
+    // The title differs as a translated one does.
+    $di['db']->allows('getAll')->andReturn([['title' => 'Hosting']], [['title' => 'Alojamiento']]);
+    $this->adapter->setDi($di);
+    $invoice = new Model_Invoice();
+    $invoice->loadBean(new DummyBean());
+    $invoice->id = 26;
+    $invoice->client_id = 5;
+
+    foreach (['return page', 'webhook'] as $path) {
+        invokePrivateMethod($this->adapter, 'createStripeSubscription', ['cus_lang', 'price_lang', $setupIntent, $invoice]);
+    }
+
+    expect($sent[0])->toBe($sent[1])
+        ->and($sent[0][0]['description'])->toBe('Pago de la factura 00026 [Hosting]');
+});
+
 describe('processSetupIntent', function (): void {
     test('does not create a subscription when the invoice was paid during checkout', function (bool $webhook): void {
         $invoice = new Model_Invoice();
@@ -2247,7 +2275,8 @@ test('the subscription form prints its texts, not Twig tags', function (): void 
     $products->allows('findOneByGatewayAndCacheKey')->andReturn(createEntity(PayGatewayProduct::class, ['external_price_id' => 'price_cached']));
     $stripe = Mockery::mock(StripeClient::class);
     $stripe->setupIntents = Mockery::mock();
-    $stripe->setupIntents->allows('create')->andReturn((object) ['id' => 'seti_1', 'client_secret' => 'seti_secret']);
+    // The text of the later subscription goes along (CF-817).
+    $stripe->setupIntents->expects('create')->withArgs(fn (array $params): bool => str_contains($params['description'] ?? '', 'Test Product'))->andReturn((object) ['id' => 'seti_1', 'client_secret' => 'seti_secret']);
     setPrivateProperty($this->adapter, 'stripe', $stripe);
     $di = container();
     $di['db']->shouldReceive('getAll')->andReturn([['title' => 'Test Product']]);

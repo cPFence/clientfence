@@ -1827,7 +1827,10 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 'price' => $priceId,
             ]],
             'default_payment_method' => $setupIntent->payment_method,
-            'description' => $this->getInvoiceTitle($invoice),
+            // ClientFence core patch (CF-817): the text saved on the setup intent. Translated here again, the client's return and the
+            // webhook could send two languages, so two idempotency keys, and Stripe would start and charge two subscriptions. A
+            // setup intent made before this has none: both send none.
+            'description' => $setupIntent->description ?? null,
             'metadata' => [
                 'invoice_id' => $invoice->id,
                 'client_id' => $invoice->client_id,
@@ -2627,6 +2630,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             'customer' => $customerId,
             'payment_method_types' => ['card'],
             'usage' => 'off_session',
+            'description' => $this->getInvoiceTitle($invoice),
             'metadata' => [
                 'invoice_id' => $invoice->id,
                 'price_id' => $priceId,
