@@ -9,7 +9,7 @@ declare(strict_types=1);
  * POST /v1/auth/login gives a bearer token for the other calls; the registrar's test mode uses the sandbox
  * (https://api.sandbox.openprovider.nl; the old http port 8480 no longer answers) with a sandbox account. Each registration and transfer
  * creates an Openprovider customer (contact handle) for each role's details; a contact change updates the owner's handle in place and
- * makes new admin, tech and billing handles. .us names ask the nexus questions on the
+ * makes a new handle only for a default contact whose details changed. .us names ask the nexus questions on the
  * order form (getDomainFields()), sent as the customer's extension data.
  */
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
@@ -20,6 +20,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     private const SANDBOX_URL = 'https://api.sandbox.openprovider.nl/v1';
     private const PRICE_SLICE = 75;
     private const NO_REPLY = 3002;
+    private const DUPLICATE = 346;
 
     public $config = [
         'username' => null,
@@ -65,7 +66,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     public static function getDomainFields(string $tld, string $action = 'register'): array
     {
         // Openprovider keeps the .us answers on the owner's handle, which registrations and transfers both create.
-        return strtolower($tld) === '.us' ? self::usNexusFields() : [];
+        return strtolower($tld) === '.us' ? array_diff_key(self::usNexusFields(), ['nexus_country' => true]) : [];
     }
 
     public function isDomainAvailable(Registrar_Domain $domain): bool
@@ -100,7 +101,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     {
         $id = $this->domainId($domain);
         // A new owner handle is an owner change (a trade, possibly with a fee) for many extensions: the owner is edited in place (GitHub #121).
-        $owner = (string) ($this->request('GET', '/domains/' . $id)['owner_handle'] ?? '');
+        $info = $this->request('GET', '/domains/' . $id);
+        $owner = (string) ($info['owner_handle'] ?? '');
         if ($owner === '') {
             throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'domains/' . $id]);
         }
@@ -113,13 +115,9 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         }
         $this->customer($domain, $c, $owner);
 
-        $handles = [];
-        $made = [];
-        foreach (['admin', 'tech', 'billing'] as $role) {
-            $contact = $this->roleContact($domain, $role);
-            $handles[$role . '_handle'] = $made[spl_object_id($contact)] ??= $this->customer($domain, $contact);
-        }
-        $this->request('PUT', '/domains/' . $id, $handles);
+        // A role that is the registrant has the owner's handle; a default contact keeps its handle while its details stay the same.
+        $h = $this->roleHandles($domain, fn (Registrar_Domain_Contact $c): string => $this->customer($domain, $c, '', (string) ($info['admin_handle'] ?? '')), [spl_object_id($c) => $owner]);
+        $this->request('PUT', '/domains/' . $id, ['admin_handle' => $h['admin'], 'tech_handle' => $h['tech'], 'billing_handle' => $h['billing']]);
 
         return true;
     }
@@ -197,6 +195,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function registerDomain(Registrar_Domain $domain): bool
     {
+        // Openprovider keeps the comment with the domain: it tells this order's registration from any other domain in the account.
+        $comment = 'ClientFence order ' . ($this->_order->id ?? '');
         $body = [
             'domain' => $this->name($domain),
             'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
@@ -204,23 +204,23 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             'autorenew' => 'off',
             'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
             'name_servers' => $this->nameservers($domain),
+            'comments' => $comment,
         ] + $this->handles($domain);
 
         try {
             $this->request('POST', '/domains', $body);
         } catch (Registrar_Exception $e) {
-            // A lost reply (not a refusal) can hide a registration that went through: the account says (GitHub #119).
-            if ($e->getCode() !== self::NO_REPLY) {
+            // A lost reply can hide a registration that went through, now or on an earlier try (then "duplicate"): the account says (GitHub #119).
+            if (!in_array($e->getCode(), [self::NO_REPLY, self::DUPLICATE], true)) {
                 throw $e;
             }
 
             try {
-                // A failed (FAI) or deleted (DEL) request stays in the account: only another row means it went through.
-                $this->domainId($domain, ['FAI', 'DEL']);
+                $this->domainId($domain, $comment);
             } catch (Registrar_Exception) {
                 throw $e;
             }
-            $this->getLog()->warn(sprintf('The Openprovider reply to the registration of %s was lost; the domain is in the account, so it is registered.', $domain->getName()));
+            $this->getLog()->warn(sprintf('The Openprovider reply to the registration of %s was lost; the account has the domain for this order, so it is registered.', $domain->getName()));
         }
 
         return true;
@@ -295,7 +295,9 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         foreach ((array) ($reply['results'] ?? []) as $row) {
             $p = is_array($row['prices'] ?? null) ? $row['prices'] : [];
             $minYears = max(1, (int) ($row['min_period'] ?? 1));
-            $register = $price($p['create_price'] ?? null);
+            // reseller_price is the account's own price (membership, discounts), create_price the list price (CF-822). A promotion ends, so it does not count.
+            $own = $p['reseller_price'] ?? null;
+            $register = $price($own['promotion_details']['non_promo_price'] ?? $own) ?? $price($p['create_price'] ?? null);
             $renew = $price($p['renew_price'] ?? null, $minYears);
             $costs = [
                 'register' => $register === null ? null : $register - ($minYears - 1) * ($renew ?? $register / $minYears),
@@ -308,7 +310,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             }
             $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs + ['min_years' => $minYears];
             // A slice may have only renewal or transfer prices: any of them names the currency.
-            $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
+            $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $own['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
         }
 
         return ['currency' => $currency !== '' ? $currency : 'EUR', 'prices' => $prices, 'remaining' => array_slice($tlds, self::PRICE_SLICE)];
@@ -338,7 +340,10 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         if ((int) $reply['code'] !== 0) {
             $this->getLog()->err(sprintf('Openprovider %s %s refused: %s %s', $method, $path, $reply['code'], $reply['desc'] ?? ''));
 
-            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Openprovider', ':error' => (string) ($reply['desc'] ?? $reply['code'])]);
+            // 399 is a registry's refusal: its reason is in data, desc only points to a help page.
+            $reason = (int) $reply['code'] === 399 && is_string($reply['data'] ?? null) && trim($reply['data']) !== '' ? $reply['data'] : ($reply['desc'] ?? $reply['code']);
+
+            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Openprovider', ':error' => (string) $reason], (int) $reply['code'] === self::DUPLICATE ? self::DUPLICATE : 0);
         }
         if ($login && empty($reply['data']['token'])) {
             throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'auth/login']);
@@ -347,9 +352,10 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         return is_array($reply['data'] ?? null) ? $reply['data'] : [];
     }
 
+    /** An accented name in its A-label form, the only one the account lists; Openprovider itself turns ß into ss, another domain. */
     private function name(Registrar_Domain $domain): array
     {
-        return ['name' => $domain->getSld(), 'extension' => ltrim((string) $domain->getTld(), '.')];
+        return ['name' => idn_to_ascii((string) $domain->getSld(), IDNA_NONTRANSITIONAL_TO_ASCII, INTL_IDNA_VARIANT_UTS46) ?: $domain->getSld(), 'extension' => ltrim((string) $domain->getTld(), '.')];
     }
 
     private function check(Registrar_Domain $domain): array
@@ -358,15 +364,23 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         if (!is_array($result) || !isset($result['status'])) {
             throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'domains/check']);
         }
+        // "Registry is busy" comes with the status "active", as if the name were taken.
+        if (stripos((string) ($result['reason'] ?? ''), 'busy') !== false) {
+            throw new Registrar_Exception('The registry is busy, so :domain could not be checked. Please try again shortly.', [':domain' => $domain->getName()]);
+        }
+        // is_premium comes only with with_price; without it a premium name has its price in "premium".
+        $result['is_premium'] = !empty($result['is_premium']) || !empty($result['premium']);
 
         return $result;
     }
 
-    private function domainId(Registrar_Domain $domain, array $skip = []): int
+    /** The domain's id in the account; with $comment only of a registration with that comment that did not fail (FAI) and is not deleted (DEL). */
+    private function domainId(Registrar_Domain $domain, ?string $comment = null): int
     {
-        foreach ($this->request('GET', '/domains', ['full_name' => $domain->getName(), 'limit' => 10])['results'] ?? [] as $found) {
-            if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $domain->getName()) === 0
-                && !in_array($found['status'] ?? '', $skip, true)) {
+        $name = implode('.', $this->name($domain));
+        foreach ($this->request('GET', '/domains', ['full_name' => $name, 'limit' => 10])['results'] ?? [] as $found) {
+            if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $name) === 0
+                && ($comment === null || (($found['comments'] ?? '') === $comment && !in_array($found['status'] ?? '', ['FAI', 'DEL'], true)))) {
                 return (int) $found['id'];
             }
         }
@@ -376,7 +390,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     private function nameservers(Registrar_Domain $domain): array
     {
-        $hosts = array_values(array_filter(array_map(fn ($ns) => trim((string) $ns), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
+        $hosts = array_values(array_filter(array_map(fn ($ns) => rtrim(trim((string) $ns), '.'), [$domain->getNs1(), $domain->getNs2(), $domain->getNs3(), $domain->getNs4(), $domain->getNs5()])));
         if (count($hosts) < 2) {
             throw new Registrar_Exception('At least two name servers are required.');
         }
@@ -392,8 +406,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         return ['owner_handle' => $h['registrant'], 'admin_handle' => $h['admin'], 'tech_handle' => $h['tech'], 'billing_handle' => $h['billing']];
     }
 
-    /** A new customer handle for the contact, or with $update the details of that existing handle. */
-    private function customer(Registrar_Domain $domain, Registrar_Domain_Contact $c, string $update = ''): string
+    /** A new customer handle for the contact, or with $update the details of that existing handle; $reuse is kept when it already has these details. */
+    private function customer(Registrar_Domain $domain, Registrar_Domain_Contact $c, string $update = '', string $reuse = ''): string
     {
         $cc = (string) preg_replace('/\D+/', '', (string) $c->getTelCc());
         $tel = (string) preg_replace('/\D+/', '', (string) $c->getTel());
@@ -427,12 +441,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         $f = $domain->getFields();
         // The nexus answers are the registrant's: never on another role's contact (CF-240).
         if ($domain->getTld() === '.us' && $c === $domain->getContactRegistrar()) {
-            // Openprovider writes C31 and C32 with the organisation's country: C31/DE.
-            $category = (string) ($f['nexus_category'] ?? '');
-            if (in_array($category, ['C31', 'C32'], true) && !empty($f['nexus_country'])) {
-                $category .= '/' . strtoupper((string) $f['nexus_country']);
-            }
-            $customer['extension_additional_data'] = [['name' => 'us', 'data' => ['nexus_category' => $category, 'applicant_purpose' => (string) ($f['app_purpose'] ?? '')]]];
+            // C31 and C32 go without the organisation's country: Openprovider refuses C31/DE.
+            $customer['extension_additional_data'] = [['name' => 'us', 'data' => ['nexus_category' => (string) ($f['nexus_category'] ?? ''), 'applicant_purpose' => (string) ($f['app_purpose'] ?? '')]]];
         }
 
         if ($update !== '') {
@@ -441,6 +451,13 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             $this->request('PUT', '/customers/' . rawurlencode($update), $customer);
 
             return $update;
+        }
+        if ($reuse !== '') {
+            // Openprovider leaves an empty state out.
+            $has = array_replace_recursive(['company_name' => '', 'address' => ['state' => '']], $this->request('GET', '/customers/' . rawurlencode($reuse)));
+            if (array_replace_recursive($has, $customer) === $has) {
+                return $reuse;
+            }
         }
 
         $handle = (string) ($this->request('POST', '/customers', $customer)['handle'] ?? '');

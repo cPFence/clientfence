@@ -74,6 +74,11 @@ test('availability and transfers are checked with bulkCheckDomain', function ():
     expect($adapter->isDomainAvailable(synergyDomain('.com')))->toBeTrue()
         ->and($adapter->isDomaincanBeTransferred(synergyDomain('.com')))->toBeTrue()
         ->and(array_map(fn ($call) => $call[1]['command'], $adapter->calls))->toBe(['create', 'transfer']);
+
+    // A premium name is not sold at the TLD's price (CF-824).
+    $premium = synergyAdapter(['bulkCheckDomain' => (object) ['status' => 'OK', 'domainList' => [(object) ['domain' => 'example.com', 'available' => true, 'premium' => true, 'costPrice' => 900]]]]);
+    expect(fn () => $premium->isDomainAvailable(synergyDomain('.com')))->toThrow(Registrar_Exception::class, 'Premium domains cannot be registered')
+        ->and(fn () => $premium->isDomaincanBeTransferred(synergyDomain('.com')))->toThrow(Registrar_Exception::class, 'Premium domains cannot be transferred');
 });
 
 test('a .au transfer does not renew and never asks whether it must', function (): void {

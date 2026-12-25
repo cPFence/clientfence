@@ -55,6 +55,9 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Staff who may only view a brand.** In ClientFence Pro they can open its VPS orders, and its tickets with AI reply drafts on.
 - **Mail DNS.** A mail server with two MX records is recognized, a missing record reads **Missing**, and a long value no longer makes the page too wide.
 - **Declined payments.** The list of transactions shows each declined payment once, not twice. With **Convert to for processing** on PayTabs or PayPal, it shows the amount in the invoice's currency.
+- **Openprovider prices.** The import takes your account's own registration price, such as the one of a membership, not the list price. ([#196](https://github.com/cPFence/clientfence/issues/196))
+- **Openprovider domains.** Names with accents can be managed and renewed, premium names are no longer offered at the normal price, a slow registration no longer stays failed when you try it again, and you read the registry's own reason when it refuses an order. Orders of `.us` names by foreign organizations work.
+- **Synergy Wholesale premium names.** They are no longer offered at the normal price.
 - **Refused GoCardless payments.** The next automatic try is on the day named in the client's email. Before, it could come earlier.
 - **Bank debits on the way.** Staff no longer see an invoice as overdue while its bank debit is clearing.
 - **Canned responses.** The first one in the list can be picked in a ticket reply.

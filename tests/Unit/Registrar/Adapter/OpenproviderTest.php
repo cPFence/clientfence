@@ -78,10 +78,10 @@ test('a registration logs in, makes the contact handle and registers with the cl
         ]);
 });
 
-test('.us answers go on the handle, with the country for C31; the transfer sends the code only when there is one', function (): void {
+test('.us answers go on the handle, without a country for C31 (CF-824); the transfer sends the code only when there is one', function (): void {
     $adapter = openproviderAdapter();
     $adapter->transferDomain(openproviderDomain('.us')->setEpp('abc')->setFields(['nexus_category' => 'C31', 'nexus_country' => 'de', 'app_purpose' => 'P1']));
-    expect(openproviderCall('POST /customers')[1]['extension_additional_data'])->toBe([['name' => 'us', 'data' => ['nexus_category' => 'C31/DE', 'applicant_purpose' => 'P1']]])
+    expect(openproviderCall('POST /customers')[1]['extension_additional_data'])->toBe([['name' => 'us', 'data' => ['nexus_category' => 'C31', 'applicant_purpose' => 'P1']]])
         ->and(openproviderCall('POST /domains/transfer')[1])->toMatchArray(['auth_code' => 'abc', 'domain' => ['name' => 'example', 'extension' => 'us']]);
 
     $GLOBALS['openprovider_calls'] = [];
@@ -95,6 +95,30 @@ test('a refused request is a registrar error with Openprovider\'s reason', funct
 
     expect(fn () => $adapter->renewDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Insufficient balance');
     expect(openproviderCall('GET /domains')[1])->toMatchArray(['full_name' => 'example.com']);
+});
+
+test('a registry refusal (399) shows its reason, not the pointer to a help page, and logs no more than before (CF-824)', function (): void {
+    $adapter = openproviderAdapter(['POST /domains' => ['code' => 399, 'desc' => 'An error has occurred; please check https://openprovider.help/', 'data' => 'Invalid organization.']]);
+
+    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Openprovider refused the request: Invalid organization.')
+        ->and(json_encode($adapter->getLog()->calls))->toContain('An error has occurred')->not->toContain('Invalid organization');
+});
+
+test('an accented name is sent and looked up in its xn-- form (CF-824)', function (string $sld, string $ascii): void {
+    $adapter = openproviderAdapter(['GET /domains' => ['results' => [['id' => 7, 'domain' => ['name' => $ascii, 'extension' => 'com']]]]]);
+    $adapter->registerDomain(openproviderDomain()->setSld($sld));
+    $adapter->renewDomain(openproviderDomain()->setSld($sld));
+
+    // Openprovider reads a plain ß as ss: another domain.
+    expect(openproviderCall('POST /domains')[1])->toMatchArray(['domain' => ['name' => $ascii, 'extension' => 'com']])
+        ->and(openproviderCall('GET /domains')[1])->toMatchArray(['full_name' => $ascii . '.com'])
+        ->and(openproviderCall('POST /domains/7/renew')[1])->toBe(['period' => 2]);
+})->with([['bücher', 'xn--bcher-kva'], ['straße', 'xn--strae-oqa']]);
+
+test('a final dot of a name server is not sent (CF-824)', function (): void {
+    openproviderAdapter()->modifyNs(openproviderDomain()->setNs1('ns1.example.net. '));
+
+    expect(openproviderCall('PUT /domains/42')[1])->toBe(['name_servers' => [['name' => 'ns1.example.net', 'seq_nr' => 1], ['name' => 'ns2.example.net', 'seq_nr' => 2]]]);
 });
 
 test('a failed login stops before any other call', function (): void {
@@ -112,6 +136,17 @@ test('availability: free, taken and premium names', function (): void {
         ->toThrow(Registrar_Exception::class, 'Premium')
         ->and(fn () => openproviderAdapter(['POST /domains/check' => ['results' => [['domain' => 'example.com', 'status' => 'active', 'is_premium' => true]]]])->isDomaincanBeTransferred(openproviderDomain()))
         ->toThrow(Registrar_Exception::class, 'Premium domains cannot be transferred');
+});
+
+test('a premium name without is_premium is refused, and a busy registry is no answer (CF-824)', function (): void {
+    $check = fn (array $row) => openproviderAdapter(['POST /domains/check' => ['results' => [['domain' => 'example.com'] + $row]]]);
+    $premium = ['premium' => ['price' => ['create' => 2441]]];
+    $busy = $check(['status' => 'active', 'reason' => 'Registry is busy']);
+
+    expect(fn () => $check(['status' => 'free'] + $premium)->isDomainAvailable(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Premium domains cannot be registered')
+        ->and(fn () => $check(['status' => 'active', 'reason' => 'in use'] + $premium)->isDomaincanBeTransferred(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Premium domains cannot be transferred')
+        ->and(fn () => $busy->isDomainAvailable(openproviderDomain()))->toThrow(Registrar_Exception::class, 'could not be checked')
+        ->and(fn () => $busy->isDomaincanBeTransferred(openproviderDomain()))->toThrow(Registrar_Exception::class, 'could not be checked');
 });
 
 test('the house number comes from either address line; an address without one is refused', function (): void {
@@ -151,19 +186,25 @@ test('a house number with a slash or hyphen part is the house number (CF-381, Gi
     'letter' => ['12A Main St', 'Main St', '12A'],
 ]);
 
-test('a lost registration reply checks the account: found is registered, missing stays an error (CF-382, GitHub #119)', function (): void {
-    $lost = new MockResponse('', ['error' => 'Idle timeout reached']);
-    $adapter = openproviderAdapter(['POST /domains' => $lost]);
-    expect($adapter->registerDomain(openproviderDomain()))->toBeTrue()
-        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'POST /customers', 'POST /domains', 'GET /domains']);
+test('a lost registration reply or a duplicate checks the account: only a domain of this order is registered (CF-382, CF-824, GitHub #119)', function (MockResponse|array $reply, string $error): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 15;
+    $row = ['id' => 42, 'status' => 'REQ', 'comments' => 'ClientFence order 15', 'domain' => ['name' => 'example', 'extension' => 'com']];
+    $adapter = fn (array $rows) => openproviderAdapter(['POST /domains' => $reply, 'GET /domains' => ['results' => $rows]])->setOrder($order);
 
-    $adapter = openproviderAdapter(['POST /domains' => $lost, 'GET /domains' => ['results' => []]]);
-    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Could not reach Openprovider');
+    expect($adapter([$row])->registerDomain(openproviderDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'POST /customers', 'POST /domains', 'GET /domains'])
+        ->and(openproviderCall('POST /domains')[1])->toMatchArray(['comments' => 'ClientFence order 15']);
 
-    // Openprovider keeps a failed request with status FAI: that is not a registration.
-    $adapter = openproviderAdapter(['POST /domains' => $lost, 'GET /domains' => ['results' => [['id' => 43, 'status' => 'FAI', 'domain' => ['name' => 'example', 'extension' => 'com']]]]]);
-    expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Could not reach Openprovider');
-});
+    // Not there, another order's or an older one, a failed (FAI) or deleted (DEL) request, a longer name: not this registration.
+    foreach ([null, ['comments' => 'ClientFence order 1'], ['comments' => ''], ['status' => 'FAI'], ['status' => 'DEL'], ['domain' => ['name' => 'my-example', 'extension' => 'com']]] as $other) {
+        expect(fn () => $adapter($other === null ? [] : [array_replace($row, $other)])->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, $error);
+    }
+})->with([
+    'lost' => [new MockResponse('', ['error' => 'Idle timeout reached']), 'Could not reach Openprovider'],
+    'duplicate' => [['code' => 346, 'desc' => 'Reseller cannot add duplicate domain'], 'duplicate domain'],
+]);
 
 test('a refused registration is an error without an account lookup (CF-382)', function (): void {
     $adapter = openproviderAdapter(['POST /domains' => ['code' => 399, 'desc' => 'Insufficient balance']]);
@@ -203,17 +244,29 @@ function openproviderOwner(string $company = ''): Registrar_Adapter_Openprovider
         'GET /customers/AL000001-GB' => ['handle' => 'AL000001-GB', 'name' => ['first_name' => 'Ann', 'last_name' => 'Lee'], 'company_name' => $company]]);
 }
 
-test('a contact change keeps the owner handle and updates its details; admin, tech and billing get a new handle (CF-384, GitHub #121)', function (): void {
+test('a contact change keeps the owner handle and updates its details; admin, tech and billing that are the owner get the same handle (CF-384, CF-824, GitHub #121)', function (): void {
     $domain = openproviderDomain();
     $domain->getContactRegistrar()->setFirstName(' ann ')->setEmail('new@example.com')->setAddress1('7 New Road');
     openproviderOwner()->modifyContact($domain);
 
-    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42', 'GET /customers/AL000001-GB', 'PUT /customers/AL000001-GB', 'POST /customers', 'PUT /domains/42'])
+    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42', 'GET /customers/AL000001-GB', 'PUT /customers/AL000001-GB', 'PUT /domains/42'])
         ->and(openproviderCall('PUT /customers/AL000001-GB')[1])->toMatchArray(['email' => 'new@example.com'])
         ->and(openproviderCall('PUT /customers/AL000001-GB')[1]['address'])->toMatchArray(['street' => 'New Road', 'number' => '7'])
         ->and(openproviderCall('PUT /customers/AL000001-GB')[1])->not->toHaveKeys(['name', 'company_name'])
-        ->and(openproviderCall('PUT /domains/42')[1])->toBe(['admin_handle' => 'AL000099-GB', 'tech_handle' => 'AL000099-GB', 'billing_handle' => 'AL000099-GB']);
+        ->and(openproviderCall('PUT /domains/42')[1])->toBe(['admin_handle' => 'AL000001-GB', 'tech_handle' => 'AL000001-GB', 'billing_handle' => 'AL000001-GB']);
 });
+
+test('a default contact keeps its handle until its details change (CF-824)', function (string $city, string $handle): void {
+    $adapter = openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB'], 'GET /domains/42' => ['id' => 42, 'owner_handle' => 'AL000001-GB', 'admin_handle' => 'DH000002-GB'],
+        'GET /customers/AL000001-GB' => ['name' => ['first_name' => 'Ann', 'last_name' => 'Lee']],
+        'GET /customers/DH000002-GB' => ['handle' => 'DH000002-GB', 'company_name' => 'Host Ltd', 'email' => 'domains@host.example', 'name' => ['first_name' => 'Sam', 'last_name' => 'Host', 'full_name' => 'Sam Host'],
+            'phone' => ['country_code' => '+44', 'area_code' => '113', 'subscriber_number' => '4960000'],
+            'address' => ['street' => 'Port Road', 'number' => '5', 'zipcode' => 'LS1 4AP', 'city' => $city, 'country' => 'GB']]]);
+    $adapter->modifyContact(Tests\Helpers\withDefaultContact(openproviderDomain()));
+
+    expect(openproviderCall('PUT /domains/42')[1])->toBe(['admin_handle' => $handle, 'tech_handle' => $handle, 'billing_handle' => $handle])
+        ->and(in_array('POST /customers', array_column($GLOBALS['openprovider_calls'], 0), true))->toBe($handle === 'AL000099-GB');
+})->with(['same' => ['Leeds', 'DH000002-GB'], 'changed' => ['York', 'AL000099-GB']]);
 
 test('a new owner name or company is refused before anything changes (CF-384)', function (string $first, string $company): void {
     $domain = openproviderDomain();
@@ -282,8 +335,8 @@ test('test mode uses the sandbox; a cancel sends nothing', function (): void {
 });
 
 test('the order form asks the .us questions only, for registrations and transfers', function (): void {
-    expect(array_keys(Registrar_Adapter_Openprovider::getDomainFields('.us')))->toBe(['nexus_category', 'nexus_country', 'app_purpose'])
-        ->and(array_keys(Registrar_Adapter_Openprovider::getDomainFields('.us', 'transfer')))->toBe(['nexus_category', 'nexus_country', 'app_purpose'])
+    expect(array_keys(Registrar_Adapter_Openprovider::getDomainFields('.us')))->toBe(['nexus_category', 'app_purpose'])
+        ->and(array_keys(Registrar_Adapter_Openprovider::getDomainFields('.us', 'transfer')))->toBe(['nexus_category', 'app_purpose'])
         ->and(Registrar_Adapter_Openprovider::getDomainFields('.com'))->toBe([]);
 });
 
@@ -313,6 +366,20 @@ test('the price list discovers active names and fetches reseller prices one slic
 
     expect($adapter->getTldPrices($result['remaining']))->toBe(['currency' => 'GBP', 'prices' => ['.ch' => ['register' => null, 'renew' => 10.15, 'transfer' => null, 'min_years' => 1]], 'remaining' => []])
         ->and($GLOBALS['openprovider_calls'])->toHaveCount(5);
+});
+
+test('the registration cost is the account\'s own price, without a promotion (CF-822)', function (): void {
+    $price = fn (float $amount): array => ['reseller' => ['currency' => 'USD', 'price' => $amount]];
+    $tld = fn (string $name, array $prices, int $years = 1): array => ['name' => $name, 'min_period' => $years, 'prices' => $prices + ['renew_price' => $price(1.45)]];
+    $adapter = openproviderAdapter(['GET /tlds' => ['results' => [
+        $tld('com.es', ['create_price' => $price(2.23), 'reseller_price' => $price(1.45)]),
+        $tld('org.es', ['create_price' => $price(4.43), 'reseller_price' => $price(0.99) + ['promotion_details' => ['non_promo_price' => $price(1.45)]]]),
+        $tld('es', ['create_price' => $price(4.43)]),
+        $tld('ai', ['create_price' => $price(218), 'reseller_price' => $price(200), 'renew_price' => $price(180)], 2),
+    ]]]);
+
+    expect(array_map(fn (array $costs): ?float => $costs['register'], $adapter->getTldPrices(['.com.es', '.org.es', '.es', '.ai'])['prices']))
+        ->toBe(['.com.es' => 1.45, '.org.es' => 1.45, '.es' => 4.43, '.ai' => 110.0]);
 });
 
 test('the price list preserves the registration quote at a multi-year minimum', function (): void {

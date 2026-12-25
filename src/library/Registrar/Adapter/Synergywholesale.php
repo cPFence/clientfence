@@ -392,8 +392,13 @@ class Registrar_Adapter_Synergywholesale extends Registrar_AdapterAbstract imple
     private function check(Registrar_Domain $domain, string $command): bool
     {
         $result = $this->request('bulkCheckDomain', ['domainList' => [$domain->getName()], 'command' => $command]);
+        $found = ((array) ($result->domainList ?? []))[0] ?? null;
+        // A premium name costs more than the TLD's price (their WHMCS module reads the same flag).
+        if (!empty($found->available) && !empty($found->premium)) {
+            throw new Registrar_Exception($command === 'create' ? 'Premium domains cannot be registered.' : 'Premium domains cannot be transferred.');
+        }
 
-        return (bool) (((array) ($result->domainList ?? []))[0]->available ?? false);
+        return !empty($found->available);
     }
 
     private function lockCommand(Registrar_Domain $domain, string $command): string
