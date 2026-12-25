@@ -775,7 +775,7 @@ test('the payments, subscriptions and sent emails staff list keep to their sites
     $world = staffSites();
     $world->di['em'] = $em = staffSitesEm($world->db);
     $world->db->insert('invoice', ['id' => 2, 'client_id' => 6]);
-    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, currency TEXT, amount REAL, type TEXT, status TEXT, client_id INTEGER)');
+    $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, ipn TEXT, txn_status TEXT, error TEXT, currency TEXT, amount REAL, type TEXT, status TEXT, client_id INTEGER)');
     $world->db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
     $world->db->executeStatement('CREATE TABLE subscription (id INTEGER PRIMARY KEY, client_id INTEGER, rel_type TEXT, rel_id INTEGER)');
     $world->db->executeStatement('CREATE TABLE activity_client_email (id INTEGER PRIMARY KEY, client_id INTEGER, site TEXT)');

@@ -311,6 +311,15 @@ test('converts invoices to the processing currency as WHMCS: charge, payment and
     expect($world->db->fetchAssociative('SELECT amount, currency, note, status FROM `transaction` WHERE id = 60'))
         ->toBe(['amount' => '12.5', 'currency' => 'USD', 'note' => 'PayTabs: 625.00 EGP.', 'status' => 'processed']);
 
+    // Declined or held, it shows the invoice's money too.
+    foreach (['D' => 'error', 'H' => 'received'] as $result => $status) {
+        $unpaid = paytabsWorld(['/payment/query' => ['payment_result' => ['response_status' => $result, 'response_message' => 'No']] + $payment], ['convert_to' => 'egp']);
+        $unpaid->db->insert('`transaction`', ['id' => 61, 'gateway_id' => 3, 'status' => 'received']);
+        $unpaid->adapter->processTransaction(Mockery::mock(), 61, ['source' => 'ipn', 'post' => ['tranRef' => 'TST9']], 3);
+        expect($unpaid->db->fetchAssociative('SELECT amount, currency, note, status FROM `transaction` WHERE id = 61'))
+            ->toBe(['amount' => '12.5', 'currency' => 'USD', 'note' => 'PayTabs: 625.00 EGP.', 'status' => $status]);
+    }
+
     // Refunding 5 of the 12.50 USD sends back the same share of the 625 EGP.
     expect($world->adapter->refundPayment('TST9', 5, 'USD'))->toBe('TSTR')
         ->and(end($world->calls)[1])->toMatchArray(['tran_type' => 'refund', 'tran_ref' => 'TST9', 'cart_currency' => 'EGP', 'cart_amount' => 250.0, 'cart_id' => 'cf-invoice-5-attempt_1']);

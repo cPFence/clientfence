@@ -251,7 +251,7 @@ test('gets search query with various parameters', function (array $data, array $
 // CF-414: an imported payment whose invoice is gone keeps its client in transaction.client_id.
 test('staff see a client\'s payments without an invoice, with the client\'s name, in the list and the totals; the client area does not', function (): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, client_id INTEGER, currency TEXT DEFAULT \'USD\', amount REAL, type TEXT, status TEXT DEFAULT \'processed\')');
+    $db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, client_id INTEGER, txn_id TEXT, ipn TEXT, txn_status TEXT, error TEXT, currency TEXT DEFAULT \'USD\', amount REAL, type TEXT, status TEXT DEFAULT \'processed\')');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, hash TEXT, currency TEXT)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT)');
@@ -283,6 +283,40 @@ test('staff see a client\'s payments without an invoice, with the client\'s name
         ->and($who($rows(4, false)))->toEqual([[3, 4, 'Bo Kim']])
         ->and(array_column($service->getClientTotals(3), 'in'))->toBe([110.0])
         ->and(array_column($service->getClientTotals(4), 'in'))->toBe([40.0]);
+});
+
+test('a declined payment that came with the return and with the notice is listed and counted once', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, client_id INTEGER, txn_id TEXT, ipn TEXT, status TEXT, error TEXT, type TEXT, txn_status TEXT)');
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, hash TEXT)');
+    $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, name TEXT)');
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT)');
+    [$return, $notice] = [json_encode(['source' => 'paytabs_return', 'get' => []]), json_encode(['source' => 'ipn', 'get' => [], 'http_raw_post_data' => '{"redirect":1}'])];
+    $hop = json_encode(['source' => 'ipn', 'get' => ['redirect' => '1']]);
+    foreach ([
+        [1, 9, 4, 'A', $return, 'error'], [2, 9, 4, 'A', $notice, 'error'], // one decline, both ways
+        [3, 9, 4, 'B', $notice, 'error'], [4, 9, 4, 'B', $return, 'error'], // the notice came first
+        [5, 9, 4, 'C', $notice, 'error'], [6, 9, 4, 'C', $notice, 'error'], // two tries with one reference
+        [7, 9, 4, 'D', $return, 'error'], [8, 9, 4, 'D', $notice, 'processed'], // paid after all
+        [9, 9, 5, 'A', $notice, 'error'], [10, 9, 4, null, $return, 'error'], [11, 9, 4, null, $notice, 'error'], [12, 9, 4, 'A', null, 'error'],
+        [13, 9, 6, 'E', $hop, 'error'], [14, 9, 6, 'E', $notice, 'error'], // the return came to ipn.php
+        [15, 9, 6, 'F', $hop, 'error', 'Declined'], [16, 9, 6, 'F', $notice, 'error', 'Expired card'], // another reason: another try
+        [17, 9, 6, 'G', $hop, 'error', 'Abgelehnt', 'paymob', 'failed'], [18, 9, 6, 'G', $notice, 'error', 'Declined', 'paymob', 'failed'], // the client's language
+        [19, 9, 6, 'H', $hop, 'error', 'No'], [20, 9, 6, 'H', $notice, 'error', 'No'], [21, 9, 6, 'H', $hop, 'error', 'No'], [22, 9, 6, 'H', $notice, 'error', 'No'], // two whole tries
+        [23, 9, 6, 'I', $notice, 'error', null, 'pagbank', 'DECLINED'], [24, 9, 6, 'I', $hop, 'error', null, 'pagbank', 'DECLINED'], [25, 9, 6, 'I', $notice, 'error', 'Declined', 'pagbank', 'DECLINED'], // waited first
+    ] as $row) {
+        $db->insert('"transaction"', array_combine(['id', 'invoice_id', 'gateway_id', 'txn_id', 'ipn', 'status', 'error', 'type', 'txn_status'], $row + [6 => null, null, null]));
+    }
+    $all = fn (string $sql, array $params = []): array => $db->fetchAllAssociative(str_replace(['FROM transaction as m', 'FROM transaction m'], 'FROM "transaction" as m', $sql), $params);
+    $di = container();
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('getAll')->andReturnUsing($all);
+    $service = new ServiceTransaction();
+    $service->setDi($di);
+
+    expect(array_column($all(...$service->getSearchQuery([])), 'id'))->toBe([24, 21, 19, 17, 16, 15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 1])
+        ->and(array_column($all(...$service->getSearchQuery(['id' => 2])), 'id'))->toBe([2])
+        ->and($service->counter())->toMatchArray(['total' => 17, 'error' => 16, 'processed' => 1]);
 });
 
 test('counts transactions', function (): void {

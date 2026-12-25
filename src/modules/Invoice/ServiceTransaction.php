@@ -23,6 +23,18 @@ class ServiceTransaction implements InjectionAwareInterface
     // ClientFence core patch (CF-291): public, so a gateway's duplicate check lets a claim this old be taken again too.
     public const int PROCESSING_RECOVERY_TIMEOUT = 300;
 
+    // ClientFence core patch (CF-821): a declined payment reaches us twice, with the client's return and with the gateway's own
+    // notice, and each leaves a row. Each return hides one notice of the same payment and reason (the text may be translated, the
+    // gateway's status is not), so a second try is still listed; an earlier notice without a reason only waited. A return has a
+    // source of its own, or came to ipn.php with "redirect" (ServicePayGateway::getCallbackRedirect()).
+    private const string FAILED_AGAIN = <<<'SQL'
+        (COALESCE(m.status, '') = 'error' AND COALESCE(m.ipn, '') LIKE '{"source":"ipn"%' AND m.ipn NOT LIKE '%"redirect":%'
+            AND COALESCE((SELECT SUM(CASE WHEN t.ipn LIKE '{"source":"ipn"%' AND t.ipn NOT LIKE '%"redirect":%' THEN (CASE WHEN t.id = m.id OR (t.id < m.id AND COALESCE(t.error, '') <> '') THEN -1 ELSE 0 END)
+                WHEN t.ipn LIKE '{"source":%' THEN 1 ELSE 0 END) FROM `transaction` t
+                WHERE t.invoice_id = m.invoice_id AND t.gateway_id = m.gateway_id AND t.txn_id = m.txn_id AND t.status = 'error'
+                AND (COALESCE(t.error, '') = COALESCE(m.error, '') OR (t.type = m.type AND t.txn_status = m.txn_status))), -1) >= 0)
+        SQL;
+
     protected ?\Pimple\Container $di = null;
     private ?bool $transactionIpnHashColumnExists = null;
 
@@ -359,6 +371,8 @@ class ServiceTransaction implements InjectionAwareInterface
         if ($id) {
             $sql .= ' AND m.id = :id';
             $params['id'] = $id;
+        } else {
+            $sql .= ' AND NOT ' . self::FAILED_AGAIN;
         }
 
         if ($status) {
@@ -474,7 +488,7 @@ class ServiceTransaction implements InjectionAwareInterface
         // ClientFence core patch: the counts keep to the payments of the staff member's sites' invoices (ClientFence\Site::staffSql()).
         $site = $this->staffSiteSql();
         $sql = 'SELECT m.status, count(m.id) as counter
-            FROM transaction m' . ($site === null ? '' : ' LEFT JOIN invoice i ON i.id = m.invoice_id WHERE ' . $site) . '
+            FROM transaction m' . ($site === null ? ' WHERE ' : ' LEFT JOIN invoice i ON i.id = m.invoice_id WHERE ' . $site . ' AND ') . 'NOT ' . self::FAILED_AGAIN . '
             GROUP BY m.status';
         $rows = $this->di['db']->getAll($sql);
         $data = [];

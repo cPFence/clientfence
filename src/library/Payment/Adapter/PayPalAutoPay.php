@@ -381,14 +381,17 @@ class Payment_Adapter_PayPalAutoPay implements ClientFence\InjectionAwareInterfa
         $asked = isset($match[2]) && hash_equals($this->askedSignature((int) $match[1], $match[2], $this->moneyFormat($amount, $currency), $currency), $match[3]) ? $match[2] : '';
         $db = $this->di['dbal'];
         $row = ['invoice_id' => $invoice->id, 'txn_id' => $txnId, 'type' => 'paypal_nvp', 'amount' => $amount, 'currency' => $currency, 'updated_at' => date('Y-m-d H:i:s')];
+        // A converted payment that waits or was declined shows the invoice's money too, as a paid one (applyPayment()).
+        $unpaid = $asked !== '' && strtoupper($currency) === $this->convertTo() && strtoupper($currency) !== strtoupper((string) $invoice->currency)
+            ? ['amount' => (float) $asked, 'currency' => (string) $invoice->currency, 'note' => 'PayPal: ' . $this->moneyFormat($amount, $currency) . ' ' . $currency . '.'] + $row : $row;
         if (in_array($status, ['Pending', 'In-Progress'], true)) {
             // As WHMCS's "Payment Pending": no other charge or reminder until PayPal's notice settles it.
-            $db->update('`transaction`', $row + ['txn_status' => 'processing', 'status' => Model_Transaction::STATUS_RECEIVED, 'error' => 'PayPal is holding the payment: ' . ($payment['PENDINGREASON'] ?? 'pending')], ['id' => $id]);
+            $db->update('`transaction`', $unpaid + ['txn_status' => 'processing', 'status' => Model_Transaction::STATUS_RECEIVED, 'error' => 'PayPal is holding the payment: ' . ($payment['PENDINGREASON'] ?? 'pending')], ['id' => $id]);
 
             return;
         }
         if (!in_array($status, ['Completed', 'Completed-Funds-Held', 'Processed'], true)) {
-            $db->update('`transaction`', $row + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'PayPal payment not completed: ' . $status], ['id' => $id]);
+            $db->update('`transaction`', $unpaid + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'PayPal payment not completed: ' . $status], ['id' => $id]);
 
             return;
         }

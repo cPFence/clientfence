@@ -319,6 +319,10 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         $status = (string) ($payment['payment_result']['response_status'] ?? '');
         $db = $this->di['dbal'];
         $row = ['invoice_id' => $invoice->id, 'txn_id' => $tranRef, 'type' => 'paytabs', 'amount' => $amount, 'currency' => $currency, 'updated_at' => date('Y-m-d H:i:s')];
+        $asked = (string) ($payment['user_defined']['udf1'] ?? '');
+        // A converted payment that waits or was declined shows the invoice's money too, as a paid one (applyPayment()).
+        $unpaid = is_numeric($asked) && strtoupper($currency) === $this->convertTo() && strtoupper($currency) !== strtoupper((string) $invoice->currency)
+            ? ['amount' => (float) $asked, 'currency' => (string) $invoice->currency, 'note' => 'PayTabs: ' . $this->moneyFormat($amount, $currency) . ' ' . $currency . '.'] + $row : $row;
         // A payment PayTabs held is settled on the row that waited for it (as PayPal Auto-Pay), so it counts once.
         $pending = $db->fetchOne("SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND status = ? AND txn_status = 'processing' AND id <> ? ORDER BY id LIMIT 1", [$tranRef, $this->gatewayId(), Model_Transaction::STATUS_RECEIVED, $id]);
         if ($pending !== false && !in_array($status, ['H', 'P'], true)) {
@@ -328,18 +332,18 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         }
         if (in_array($status, ['H', 'P'], true)) {
             // As WHMCS's "Payment Pending": no other charge or reminder until PayTabs settles it ("Process again" reads it back).
-            $db->update('`transaction`', $row + ['txn_status' => 'processing', 'status' => Model_Transaction::STATUS_RECEIVED, 'error' => 'PayTabs is holding the payment: ' . ($payment['payment_result']['response_message'] ?? $status)], ['id' => $id]);
+            $db->update('`transaction`', $unpaid + ['txn_status' => 'processing', 'status' => Model_Transaction::STATUS_RECEIVED, 'error' => 'PayTabs is holding the payment: ' . ($payment['payment_result']['response_message'] ?? $status)], ['id' => $id]);
 
             return;
         }
         if ($status !== 'A') {
-            $db->update('`transaction`', $row + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'PayTabs payment not completed: ' . ($payment['payment_result']['response_message'] ?? $status)], ['id' => $id]);
+            $db->update('`transaction`', $unpaid + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'PayTabs payment not completed: ' . ($payment['payment_result']['response_message'] ?? $status)], ['id' => $id]);
 
             return;
         }
         // The return and PayTabs' callback may record the same payment at once.
-        ClientFence\Tools::withLock($this->di, 'cf:paytabs-payment:' . $tranRef, function () use ($api_admin, $id, $tranRef, $invoice, $amount, $currency, $row, $payment, $match): void {
-            if ($this->applyPayment($api_admin, $id, $tranRef, $invoice, $amount, $currency, $row, (string) ($payment['user_defined']['udf1'] ?? '')) && !empty($match[2]) && !empty($payment['token'])) {
+        ClientFence\Tools::withLock($this->di, 'cf:paytabs-payment:' . $tranRef, function () use ($api_admin, $id, $tranRef, $invoice, $amount, $currency, $row, $payment, $match, $asked): void {
+            if ($this->applyPayment($api_admin, $id, $tranRef, $invoice, $amount, $currency, $row, $asked) && !empty($match[2]) && !empty($payment['token'])) {
                 // Kept when the payment is recorded, so a notice sent again never brings back a card the client removed.
                 $this->remember((int) $invoice->client_id, $payment['token'] . ' ' . $tranRef, $this->label($payment['payment_info'] ?? []));
             }

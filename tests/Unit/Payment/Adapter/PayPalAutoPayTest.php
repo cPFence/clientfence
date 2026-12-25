@@ -361,6 +361,16 @@ test('converts invoices to the processing currency as WHMCS: charge, payment, re
     expect($world->db->fetchAssociative('SELECT amount, currency, note, status FROM `transaction` WHERE id = 60'))
         ->toBe(['amount' => '12.5', 'currency' => 'EUR', 'note' => 'PayPal: 15.63 USD.', 'status' => 'processed']);
 
+    // Declined or held, it shows the invoice's money too.
+    foreach (['Denied' => 'error', 'Pending' => 'received'] as $result => $status) {
+        $paypal['PAYMENTSTATUS'] = $result;
+        $world->db->insert('`transaction`', ['id' => 61, 'gateway_id' => 3, 'status' => 'received']);
+        $world->adapter->processTransaction($api, 61, ['get' => ['paypal_txn' => '8AC']], 3);
+        expect($world->db->fetchAssociative('SELECT amount, currency, note, status FROM `transaction` WHERE id = 61'))
+            ->toBe(['amount' => '12.5', 'currency' => 'EUR', 'note' => 'PayPal: 15.63 USD.', 'status' => $status]);
+        $world->db->delete('`transaction`', ['id' => 61]);
+    }
+
     // A payment of the payer's own making that claims more in its CUSTOM counts only for what PayPal took.
     $paypal = ['ACK' => 'Success', 'PAYMENTSTATUS' => 'Completed', 'AMT' => '0.01', 'CURRENCYCODE' => 'USD', 'CUSTOM' => 'cf-invoice-5-99999.00-0123456789abcdef'];
     $world->db->insert('`transaction`', ['id' => 62, 'gateway_id' => 3, 'status' => 'received']);
