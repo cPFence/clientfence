@@ -62,6 +62,8 @@ class Service implements InjectionAwareInterface
     public const string META_AUTO_SUSPEND_OVERRIDE = 'auto_suspend_override';
     public const string META_AUTO_SUSPEND_UNTIL = 'auto_suspend_until';
     public const string META_DOMAIN_RENEWAL_PRICE = 'domain_renewal_price';
+    /** ClientFence core patch (CF-827): when a renewal the registrar refused as too early is sent again (renewalWaitsUntil()). */
+    final public const string META_RENEWAL_FROM = 'domain_renewal_from';
     public const array STAFF_ONLY_META = [self::META_AUTO_SUSPEND_OVERRIDE, self::META_AUTO_SUSPEND_UNTIL, self::META_DOMAIN_RENEWAL_PRICE];
 
     private const array BUILT_IN_SERVICE_TYPES = [
@@ -1285,7 +1287,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-239): the single staff order (order/create) checks the registrant details as the
         // order form does (Cart\Service::assertRegistrantDetails()); it activated a domain the registrar then refused.
         if ($this->getProductType($product) === \ClientFence\Mod\Product\Service::DOMAIN && in_array($config['action'] ?? null, ['register', 'transfer'], true)) {
-            $cartService->assertRegistrantDetails([['type' => 'domain', 'action' => $config['action'], 'import' => $config['import'] ?? null]], $client, true);
+            $cartService->assertRegistrantDetails([['type' => 'domain'] + $config], $client, true);
         }
 
         // ClientFence core patch: staff domain orders take their billing period from the validated domain config.
@@ -1754,7 +1756,9 @@ class Service implements InjectionAwareInterface
         try {
             $result = $this->callOnServiceAction($order, $action);
         } catch (\Throwable $e) {
-            ActionFailures::failed($this->di, $orderId, (string) $action, $e);
+            if (!self::renewalTooEarly($e)) {
+                ActionFailures::failed($this->di, $orderId, (string) $action, $e);
+            }
 
             throw $e;
         }
@@ -2106,6 +2110,8 @@ class Service implements InjectionAwareInterface
         $item->attempts = 0;
         $this->di['mod_service']('Invoice', 'InvoiceItem')->executeTask($item);
         if ($item->status !== \Model_InvoiceItem::STATUS_EXECUTED) {
+            $this->refuseWhileRenewalWaits($orderId);
+
             throw new InformationException('The paid renewal could not be applied. The order history has the error.');
         }
 
@@ -2121,6 +2127,35 @@ class Service implements InjectionAwareInterface
         );
 
         return $itemId === false || $itemId === null ? null : (int) $itemId;
+    }
+
+    /** ClientFence core patch (CF-827): the registrar takes the renewal only later (Servicedomain\Service::action_renew()): not a failure. */
+    public static function renewalTooEarly(\Throwable $e): bool
+    {
+        return $e instanceof InformationException && $e->getCode() === \Registrar_Adapter_Openprovider::TOO_EARLY;
+    }
+
+    /**
+     * ClientFence core patch (CF-827): when the order's paid renewal goes to the registrar, which takes it only from then;
+     * null when none waits. The cron leaves its invoice line until then (Invoice\Service::doBatchPaidInvoiceActivation()).
+     */
+    public function renewalWaitsUntil(int $orderId): ?string
+    {
+        $from = $this->di['dbal']->fetchOne(
+            "SELECT m.value FROM client_order_meta m JOIN client_order o ON o.id = m.client_order_id WHERE m.client_order_id = ? AND m.name = ? AND m.value > ? AND o.status IN ('active', 'suspended')",
+            [$orderId, self::META_RENEWAL_FROM, date('Y-m-d H:i:s')],
+        );
+
+        return $from && $this->hasUnexecutedPaidOrderItem($orderId) ? (string) $from : null;
+    }
+
+    /** ClientFence core patch (CF-827): staff and clients read when the paid renewal goes through; no second invoice for the same term. */
+    public function refuseWhileRenewalWaits(int $orderId): void
+    {
+        $from = $this->renewalWaitsUntil($orderId);
+        if ($from !== null) {
+            throw new InformationException('The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then.', [':date' => substr($from, 0, 10)]);
+        }
     }
 
     public function renewOrder(Order|\Model_ClientOrder $order): bool
@@ -2164,6 +2199,9 @@ class Service implements InjectionAwareInterface
         try {
             $result = $this->_callOnService($order, Order::ACTION_RENEW);
         } catch (\Exception $e) {
+            if (self::renewalTooEarly($e)) {
+                throw $e;
+            }
             if ($order instanceof Order) {
                 $order->setStatus(Order::STATUS_FAILED_RENEW);
             } else {

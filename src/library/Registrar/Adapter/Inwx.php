@@ -67,7 +67,7 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
         // INWX takes the nexus category and purpose (no country) for .us, and an optional citizenship for .eu (residents qualify by address).
         return match (strtolower($tld)) {
             '.us' => array_diff_key(self::usNexusFields(), ['nexus_country' => true]),
-            '.eu' => ['eu_citizenship' => ['label' => __trans('EU country of citizenship of the registrant'),
+            '.eu' => ['eu_citizenship' => ['label' => __trans('EU country of citizenship of the registrant (only for EU citizens living outside the EU)'),
                 'options' => array_combine(EuVat::COUNTRIES, array_map(fn (string $code) => Countries::getName($code), EuVat::COUNTRIES))]],
             default => [],
         };

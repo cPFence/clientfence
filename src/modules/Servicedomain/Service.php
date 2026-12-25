@@ -663,10 +663,25 @@ class Service implements \ClientFence\InjectionAwareInterface
         if (!$previousExpiry && $expiry) {
             $orderService->updateOrderMeta($metaOrder, ['domain_renewal_expiry' => $expiry . '|' . $order->expires_at]);
         }
-        if ((!$previousExpiry || $expiry <= $previousExpiry) && $adapter->renewDomain($domain) === false) {
-            throw new \Registrar_Exception('The registrar did not accept the domain request.');
+        // A renewal adds at least a year: a mark kept while a paid renewal waits (below) must not take a moved date for one.
+        if (!$previousExpiry || strtotime((string) $expiry) < strtotime($previousExpiry . ' +28 days')) {
+            try {
+                $accepted = $adapter->renewDomain($domain);
+            } catch (\Registrar_Exception $e) {
+                // ClientFence core patch (CF-827): Openprovider takes the renewal of some extensions only in the last 28 days.
+                $from = $adapter instanceof \Registrar_Adapter_Openprovider && $e->getCode() === \Registrar_Adapter_Openprovider::TOO_EARLY ? self::renewalFrom($expiry, time()) : null;
+                if ($from === null) {
+                    throw $e;
+                }
+                $orderService->updateOrderMeta($metaOrder, [\ClientFence\Mod\Order\Service::META_RENEWAL_FROM => $from]);
+
+                throw new \ClientFence\InformationException('The registrar accepts this renewal only from :date.', [':date' => substr($from, 0, 10)], \Registrar_Adapter_Openprovider::TOO_EARLY);
+            }
+            if ($accepted === false) {
+                throw new \Registrar_Exception('The registrar did not accept the domain request.');
+            }
         }
-        $orderService->updateOrderMeta($metaOrder, ['domain_renewal_expiry' => null]);
+        $orderService->updateOrderMeta($metaOrder, ['domain_renewal_expiry' => null, \ClientFence\Mod\Order\Service::META_RENEWAL_FROM => null]);
 
         // ClientFence core patch: a failed WHOIS refresh must not retry a successful registrar renewal.
         try {
@@ -676,6 +691,20 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         return true;
+    }
+
+    /**
+     * ClientFence core patch (CF-827): when a renewal refused as too early is sent again: 28 days before the registrar's
+     * expiry, or the next day while it still says so. Null from 7 days before the expiry: staff must act then.
+     */
+    public static function renewalFrom(?string $expiry, int $now): ?string
+    {
+        $expires = strtotime((string) $expiry);
+        if ($expires === false || $now >= strtotime('-7 days', $expires)) {
+            return null;
+        }
+
+        return date('Y-m-d H:i:s', max(strtotime('-' . \Registrar_Adapter_Openprovider::RENEW_DAYS . ' days', $expires), strtotime('+1 day', $now)));
     }
 
     /**
@@ -2244,7 +2273,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $orderService = $this->di['mod_service']('order');
             $orderService->saveStatusChange($order, $note);
             // A renewal mark holds the old registrar's expiry: at the new one it would pass a failed renewal as done.
-            $orderService->updateOrderMeta($this->di['em']->getReference(\ClientFence\Mod\Order\Entity\Order::class, (int) $order->id), ['domain_renewal_expiry' => null]);
+            $orderService->updateOrderMeta($this->di['em']->getReference(\ClientFence\Mod\Order\Entity\Order::class, (int) $order->id), ['domain_renewal_expiry' => null, \ClientFence\Mod\Order\Service::META_RENEWAL_FROM => null]);
         }
 
         $this->di['logger']->info('Updated domain #%s without sending actions to server', $s->id);

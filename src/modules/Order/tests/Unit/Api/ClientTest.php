@@ -91,8 +91,9 @@ test('a suspended domain keeps its registrar dates separate from billing without
     $api->shouldReceive('_getOrder')->andReturn($order);
     $service = Mockery::mock(Service::class);
     $service->shouldReceive('toApiArray')->once()->andReturn([
-        'service_type' => 'domain', 'service_id' => 12, 'status' => 'suspended', 'expires_at' => '2026-05-13',
+        'id' => 1, 'service_type' => 'domain', 'service_id' => 12, 'status' => 'suspended', 'expires_at' => '2026-05-13',
     ]);
+    $service->shouldReceive('renewalWaitsUntil')->once()->with(1)->andReturnNull();
     $db = Mockery::mock(Doctrine\DBAL\Connection::class);
     $db->shouldReceive('fetchAssociative')->once()->with('SELECT registered_at, expires_at FROM service_domain WHERE id = ?', [12])
         ->andReturn(['registered_at' => '2025-05-20', 'expires_at' => '2026-05-20']);

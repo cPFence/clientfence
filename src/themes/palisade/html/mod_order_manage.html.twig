@@ -145,6 +145,10 @@
         </dl>
     </div>
 
+    {# ClientFence core patch (CF-827): a paid renewal the registrar takes only later (Order\Service::renewalWaitsUntil()). #}
+    {% if order.renewal_waits_until ?? null %}
+        <div class="alert alert-info mb-4" role="status">{{ 'The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then.'|trans({ ':date': order.renewal_waits_until|format_date }) }}</div>
+    {% endif %}
     {% if open_invoice %}
         <div class="alert alert-warning bf-pay-strip mb-4" role="status">
             <span class="d-inline-flex align-items-center gap-2"><svg class="icon flex-none" aria-hidden="true"><use href="#alert-triangle"/></svg>{{ 'Invoice :number for :amount is waiting for payment. Your service renews when it is paid.'|trans({ ':number': open_invoice.serie_nr, ':amount': open_invoice.total|format_currency(open_invoice.currency) }) }}</span>
@@ -264,7 +268,7 @@
             <div class="card mb-4">
                 <div class="card-header"><h2>{{ 'Manage'|trans }}</h2></div>
                 <div class="bf-manage">
-                    {% if can_renew and not open_invoice and (order.service_type != 'domain' or not has_head) %}
+                    {% if can_renew and not open_invoice and not (order.renewal_waits_until ?? null) and (order.service_type != 'domain' or not has_head) %}
                         <a class="list-row" {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans, content: 'This will generate new invoice. Are you sure you want to continue?'|trans}, callback: 'onRenewalInvoiceCreated'}) }}>
                             <span class="clientfence-hosting-tile-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg></span>
                             <span class="min-w-0"><span class="list-row-title d-block">{{ 'Renew Now'|trans }}</span><span class="list-row-meta d-block">{{ 'Pay the next period now'|trans }}</span></span>

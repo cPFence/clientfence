@@ -847,11 +847,12 @@ test('renewal retries recognize an advanced registrar expiry after a lost reply'
         ->andReturnUsing(function () use (&$storedMeta) {
             return $storedMeta;
         });
+    $repository->shouldReceive('findOneByOrderIdAndName')->once()->with(7, 'domain_renewal_from')->andReturnNull();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getReference')->times($lostReply ? 2 : 1)
         ->with(ClientFence\Mod\Order\Entity\Order::class, 7)->andReturn($metaOrder);
-    $em->shouldReceive('persist')->twice()->andReturnUsing(function ($entity) use (&$storedMeta): void {
-        $storedMeta = $entity;
+    $em->shouldReceive('persist')->times(3)->andReturnUsing(function ($entity) use (&$storedMeta): void {
+        $storedMeta = $entity->getName() === 'domain_renewal_expiry' ? $entity : $storedMeta;
     });
     $em->shouldReceive('flush')->twice();
     $orderService = Mockery::mock(OrderService::class)->makePartial();
@@ -951,7 +952,7 @@ test('a renewal mark left by an earlier renewal does not skip the registrar rene
     $orderService->shouldReceive('getOrderService')->once()->with($order)->andReturn($domainModel);
     $orderService->shouldReceive('getOrderMetaRepository')->once()->andReturn($repository);
     $orderService->shouldReceive('updateOrderMeta')->once()->with($metaOrder, ['domain_renewal_expiry' => '2027-06-15 00:00:00|2027-06-15 00:00:00'])->andReturn(1);
-    $orderService->shouldReceive('updateOrderMeta')->once()->with($metaOrder, ['domain_renewal_expiry' => null])->andReturn(1);
+    $orderService->shouldReceive('updateOrderMeta')->once()->with($metaOrder, ['domain_renewal_expiry' => null, 'domain_renewal_from' => null])->andReturn(1);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getReference')->once()->with(ClientFence\Mod\Order\Entity\Order::class, 7)->andReturn($metaOrder);
 
@@ -983,7 +984,7 @@ test('renewal succeeds when the registrar renews but the WHOIS refresh fails', f
     $repository = Mockery::mock(ClientFence\Mod\Order\Repository\OrderMetaRepository::class);
     $repository->shouldReceive('findOneByOrderIdAndName')->once()->with(7, 'domain_renewal_expiry')->andReturnNull();
     $orderService->shouldReceive('getOrderMetaRepository')->once()->andReturn($repository);
-    $orderService->shouldReceive('updateOrderMeta')->once()->with($metaOrder, ['domain_renewal_expiry' => null])->andReturn(2);
+    $orderService->shouldReceive('updateOrderMeta')->once()->with($metaOrder, ['domain_renewal_expiry' => null, 'domain_renewal_from' => null])->andReturn(2);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getReference')->once()->with(ClientFence\Mod\Order\Entity\Order::class, 7)->andReturn($metaOrder);
 
@@ -3512,3 +3513,95 @@ test('a domain term over 9 years renews as 9 years: order, billing settings and 
     'nine years' => ['9Y', false, '9Y'],
     'one year' => ['1Y', false, '1Y'],
 ]);
+
+test('a renewal Openprovider refuses as too early waits for the day it accepts it; another refusal or registrar fails (CF-827)', function (string $registrar, int $code, string $expires, ?string $from): void {
+    $expiry = strtotime($expires);
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 7;
+    $domainModel = new Model_ServiceDomain();
+    $domainModel->loadBean(new Tests\Helpers\DummyBean());
+    $metaOrder = Tests\Helpers\createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 7]);
+    $saved = [];
+    $repository = Mockery::mock(ClientFence\Mod\Order\Repository\OrderMetaRepository::class);
+    $repository->shouldReceive('findOneByOrderIdAndName')->andReturnNull();
+    $orderService = Mockery::mock(OrderService::class);
+    $orderService->shouldReceive('getOrderService')->andReturn($domainModel);
+    $orderService->shouldReceive('getOrderMetaRepository')->andReturn($repository);
+    $orderService->shouldReceive('updateOrderMeta')->andReturnUsing(function ($o, array $meta) use (&$saved): int {
+        $saved = array_merge($saved, $meta);
+
+        return 2;
+    });
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getReference')->andReturn($metaOrder);
+    $adapter = Mockery::mock($registrar);
+    $adapter->shouldReceive('getDomainDetails')->andReturn((new Registrar_Domain())->setExpirationTime($expiry));
+    $adapter->shouldReceive('renewDomain')->once()->andThrow(new Registrar_Exception('Refused', [], $code));
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_getD')->andReturn([new Registrar_Domain(), $adapter]);
+    $service->shouldNotReceive('syncWhois');
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(fn (string $name): OrderService => $orderService);
+    $service->setDi($di);
+
+    try {
+        $service->action_renew($order);
+        $error = null;
+    } catch (Exception $e) {
+        $error = $e;
+    }
+
+    expect($error)->not->toBeNull()
+        ->and(OrderService::renewalTooEarly($error))->toBe($from !== null)
+        ->and($error instanceof Registrar_Exception)->toBe($from === null)
+        ->and(substr((string) ($saved['domain_renewal_from'] ?? ''), 0, 10))->toBe($from === null ? '' : date('Y-m-d', strtotime($from, $expiry)));
+})->with([
+    'too early' => [Registrar_Adapter_Openprovider::class, 19307, '+300 days', '-28 days'],
+    'too close to the expiry' => [Registrar_Adapter_Openprovider::class, 19307, '+6 days', null],
+    'another refusal' => [Registrar_Adapter_Openprovider::class, 0, '+300 days', null],
+    'the same code from another registrar' => [Registrar_Adapter_Inwx::class, 19307, '+300 days', null],
+]);
+
+test('a renewal waits until 28 days before the expiry, then a day at a time, and never in the last 7 days (CF-827)', function (?string $expiry, string $now, ?string $from): void {
+    expect(Service::renewalFrom($expiry, strtotime($now)))->toBe($from);
+})->with([
+    'months ahead' => ['2027-12-24 14:14:36', '2026-12-25 10:00:00', '2027-11-26 14:14:36'],
+    'the window is open, still refused' => ['2027-12-24 14:14:36', '2027-11-26 14:20:00', '2027-11-27 14:20:00'],
+    'a day before the last week' => ['2027-12-24 14:14:36', '2027-12-16 14:20:00', '2027-12-17 14:20:00'],
+    'the last week' => ['2027-12-24 14:14:36', '2027-12-17 14:20:00', null],
+    'expired' => ['2027-12-24 14:14:36', '2027-12-30 00:00:00', null],
+    'no expiry from the registrar' => [null, '2026-12-25 10:00:00', null],
+]);
+
+test('a registrar date that moved a little while a renewal waited is not taken for a renewal (CF-827)', function (string $now, bool $sent): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 7;
+    $order->expires_at = '2027-06-15 00:00:00';
+    $domainModel = new Model_ServiceDomain();
+    $domainModel->loadBean(new Tests\Helpers\DummyBean());
+    $mark = new ClientFence\Mod\Order\Entity\OrderMeta();
+    $mark->setValue('2027-06-15 00:00:00|2027-06-15 00:00:00');
+    $repository = Mockery::mock(ClientFence\Mod\Order\Repository\OrderMetaRepository::class);
+    $repository->shouldReceive('findOneByOrderIdAndName')->andReturn($mark);
+    $orderService = Mockery::mock(OrderService::class);
+    $orderService->shouldReceive('getOrderService')->andReturn($domainModel);
+    $orderService->shouldReceive('getOrderMetaRepository')->andReturn($repository);
+    $orderService->shouldReceive('updateOrderMeta')->once()->andReturn(2);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getReference')->andReturn(Tests\Helpers\createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 7]));
+    $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
+    $adapter->shouldReceive('getDomainDetails')->andReturn((new Registrar_Domain())->setExpirationTime(strtotime($now)));
+    $adapter->shouldReceive('renewDomain')->times($sent ? 1 : 0)->andReturn(true);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_getD')->andReturn([new Registrar_Domain(), $adapter]);
+    $service->shouldReceive('syncWhois')->once();
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(fn (string $name): OrderService => $orderService);
+    $service->setDi($di);
+
+    expect($service->action_renew($order))->toBeTrue();
+})->with(['one day later' => ['2027-06-16 00:00:00', true], 'renewed at the registrar' => ['2028-06-15 00:00:00', false]]);

@@ -1763,7 +1763,7 @@ test('createOrder of a domain registration or transfer checks the client\'s regi
     $cartServiceMock->shouldReceive('isStockAvailable')->andReturn(true);
     $cartServiceMock->shouldReceive('isRecurrentPricing')->andReturn(false);
     $cartServiceMock->shouldReceive('assertRegistrantDetails')->once()
-        ->with([['type' => 'domain', 'action' => $action, 'import' => null]], $modelClient, true)
+        ->with([['type' => 'domain', 'action' => $action, $action . '_sld' => 'example', $action . '_tld' => '.com', 'period' => '1Y']], $modelClient, true)
         ->andThrow(new ClientFence\InformationException('The client\'s profile has no Phone Number.'));
     $domainServiceMock = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class);
     $domainServiceMock->shouldReceive('attachOrderConfig')->andReturnArg(1);
@@ -4788,7 +4788,7 @@ test('applyPaidRenewal runs the oldest waiting paid renewal line once, or report
     $item->attempts = 3;
     $outcome = Model_InvoiceItem::STATUS_FAILED;
     $itemService = Mockery::mock();
-    $itemService->shouldReceive('executeTask')->twice()->with($item)->andReturnUsing(function (Model_InvoiceItem $i) use (&$outcome): void {
+    $itemService->shouldReceive('executeTask')->times(3)->with($item)->andReturnUsing(function (Model_InvoiceItem $i) use (&$outcome): void {
         expect($i->attempts)->toBe(0);
         $i->status = $outcome;
     });
@@ -4798,13 +4798,67 @@ test('applyPaidRenewal runs the oldest waiting paid renewal line once, or report
     $di['dbal'] = $dbal;
     $di['db'] = $db;
     $di['mod_service'] = $di->protect(fn (): object => $itemService);
-    $service = new Service();
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('renewalWaitsUntil')->twice()->with(7)->andReturn(null, '2027-11-26 14:14:36');
     $service->setDi($di);
 
-    expect(fn () => $service->applyPaidRenewal(7))->toThrow(ClientFence\InformationException::class, 'could not be applied');
+    expect(fn () => $service->applyPaidRenewal(7))->toThrow(ClientFence\InformationException::class, 'could not be applied')
+        // CF-827: the registrar takes it only later.
+        ->and(fn () => $service->applyPaidRenewal(7))->toThrow(ClientFence\InformationException::class, 'accepts it only from 2027-11-26');
     $outcome = Model_InvoiceItem::STATUS_EXECUTED;
     expect($service->applyPaidRenewal(7))->toBeTrue()
         ->and($service->applyPaidRenewal(8))->toBeFalse();
+});
+
+test('a paid renewal the registrar takes only later waits: only while its line is paid and the order runs (CF-827)', function (string $order, string $invoice, string $item, string $from, bool $waits): void {
+    $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT)');
+    $dbal->executeStatement('CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY, client_order_id INTEGER, name TEXT, value TEXT)');
+    $dbal->insert('client_order', ['id' => 7, 'status' => $order]);
+    $dbal->insert('invoice', ['id' => 40, 'status' => $invoice]);
+    $dbal->insert('invoice_item', ['id' => 30, 'invoice_id' => 40, 'type' => 'order', 'rel_id' => '7', 'task' => 'renew', 'status' => $item]);
+    $date = date('Y-m-d H:i:s', strtotime($from));
+    $dbal->insert('client_order_meta', ['client_order_id' => 7, 'name' => 'domain_renewal_from', 'value' => $date]);
+    $di = container();
+    $di['dbal'] = $dbal;
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->renewalWaitsUntil(7))->toBe($waits ? $date : null)
+        ->and($service->renewalWaitsUntil(8))->toBeNull();
+    if ($waits) {
+        expect(fn () => $service->refuseWhileRenewalWaits(7))->toThrow(ClientFence\InformationException::class, 'accepts it only from ' . substr($date, 0, 10));
+    } else {
+        $service->refuseWhileRenewalWaits(7);
+    }
+})->with([
+    'waiting' => ['active', 'paid', 'pending_setup', '+200 days', true],
+    'waiting, suspended by staff' => ['suspended', 'paid', 'pending_setup', '+200 days', true],
+    'its day has come' => ['active', 'paid', 'pending_setup', '-1 minute', false],
+    'refunded' => ['active', 'refunded', 'pending_setup', '+200 days', false],
+    'payment reversed' => ['active', 'unpaid', 'pending_payment', '+200 days', false],
+    'renewed' => ['active', 'paid', 'executed', '+200 days', false],
+    'cancelled' => ['canceled', 'paid', 'pending_setup', '+200 days', false],
+    'another failure since' => ['failed_renew', 'paid', 'pending_setup', '+200 days', false],
+]);
+
+test('a renewal that is too early neither fails the order nor renews it (CF-827)', function (): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 7;
+    $order->status = Model_ClientOrder::STATUS_ACTIVE;
+    $order->period = '1Y';
+    $order->expires_at = '2027-12-24 00:00:00';
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('_callOnService')->once()->andThrow(new ClientFence\InformationException('Only from 2027-11-26.', [], Registrar_Adapter_Openprovider::TOO_EARLY));
+    $service->shouldNotReceive('saveStatusChange');
+    $service->setDi(container());
+
+    expect(fn () => $service->renewFromOrder($order))->toThrow(ClientFence\InformationException::class, 'Only from')
+        ->and($order->status)->toBe(Model_ClientOrder::STATUS_ACTIVE)
+        ->and($order->expires_at)->toBe('2027-12-24 00:00:00');
 });
 
 test('form answer updates retain service config and clear omitted choices', function (): void {

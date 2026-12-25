@@ -132,3 +132,16 @@ test('the staff order page counts the days to the renewal only until its date', 
     expect(preg_match('#<dt>Renewal Date</dt><dd>[^<]+ <span class="text-secondary">\(\d+ days?\)</span></dd>#', $html))->toBe($counted)
         ->and(preg_match('#-\d+ days?\b#', $html))->toBe(0);
 })->with(['before it' => ['+9 days', 1], 'later that day' => ['+2 hours', 1], 'just after it' => ['-2 hours', 0], 'after it' => ['-9 days', 0]]);
+
+test('the staff order page says when a paid renewal that waits goes through (CF-827)', function (?string $until, bool $shown): void {
+    preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
+        'order' => ['id' => 1, 'service_type' => 'domain', 'status' => 'active', 'title' => 'example.be', 'created_at' => '2026-11-24 10:00:00', 'renewal_waits_until' => $until,
+            'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => new PermissiveStub(), 'meta' => []]
+            + array_fill_keys($fields[1], null),
+        'admin' => orderManageApi(['system_template_exists' => false]),
+        'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
+    ]);
+
+    expect(str_contains($html, 'The renewal is paid. The registrar accepts it only from Nov 26, 2027, and it goes through by itself then.'))->toBe($shown);
+})->with([['2027-11-26 14:14:36', true], [null, false]]);

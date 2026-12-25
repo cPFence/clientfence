@@ -201,6 +201,18 @@ final class Privacy
             $db->executeStatement('UPDATE `transaction` SET ip = NULL, ipn = NULL, output = NULL WHERE invoice_id IN (SELECT id FROM invoice WHERE client_id = ?)', [$clientId]);
             $db->executeStatement('UPDATE invoice_quote SET first_name = ?, last_name = ?, email = ?, customer_notes = NULL WHERE client_id = ?', ['Anonymized', 'Client #' . $clientId, $email, $clientId]);
             $db->executeStatement('UPDATE client_order SET notes = NULL WHERE client_id = ?', [$clientId]);
+            // CF-831: what the registry asked about the registrant (ID and tax numbers), in the domain's order and in the hosting order it came with.
+            foreach ($db->fetchAllKeyValue("SELECT id, config FROM client_order WHERE client_id = ? AND (config LIKE '%domain_fields%' OR config LIKE '%transfer_fields%')", [$clientId]) as $orderId => $json) {
+                $config = json_decode((string) $json);
+                if (!$config instanceof \stdClass) {
+                    continue;
+                }
+                unset($config->domain_fields, $config->transfer_fields);
+                if (($config->domain ?? null) instanceof \stdClass) {
+                    unset($config->domain->domain_fields, $config->domain->transfer_fields);
+                }
+                $db->update('client_order', ['config' => json_encode($config)], ['id' => $orderId]);
+            }
             $db->executeStatement('UPDATE service_domain SET contact_email = NULL, contact_company = NULL, contact_first_name = NULL, contact_last_name = NULL, contact_address1 = NULL, contact_address2 = NULL, contact_city = NULL, contact_state = NULL, contact_postcode = NULL, contact_phone_cc = NULL, contact_phone = NULL, transfer_code = NULL WHERE client_id = ?', [$clientId]);
             $db->executeStatement('UPDATE support_ticket SET subject = ?, author_name = NULL, author_email = NULL WHERE id IN (' . $tickets . ')', ['Ticket (removed)']);
             $db->executeStatement('UPDATE support_ticket_message SET content = ?, ip = NULL WHERE support_ticket_id IN (' . $tickets . ')', [self::REMOVED]);

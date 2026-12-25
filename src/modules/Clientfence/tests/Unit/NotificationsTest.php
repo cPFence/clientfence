@@ -254,6 +254,31 @@ test('a reminder says overdue from the day after the due date, in the store\'s t
     'the day after, a payment clearing (CF-810)' => ['yesterday', 'invoice_due', ['amount' => '5.00']],
 ]);
 
+test('a domain whose paid renewal waits for the registrar is not said to expire (CF-827)', function (?string $from, array $kinds): void {
+    [$di, $db] = notificationsContainer();
+    $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT, value TEXT, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER, client_id INTEGER, title TEXT, status TEXT, service_type TEXT, service_id INTEGER, expires_at TEXT)');
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER, sld TEXT, tld TEXT, expires_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $expires = date('Y-m-d H:i:s', strtotime('+10 days'));
+    $db->insert('client_order', ['id' => 3, 'client_id' => 9, 'status' => 'active', 'service_type' => 'domain', 'service_id' => 4, 'expires_at' => $expires]);
+    $db->insert('service_domain', ['id' => 4, 'sld' => 'example', 'tld' => '.be', 'expires_at' => $expires]);
+    if ($from !== null) {
+        $db->insert('client_order_meta', ['client_order_id' => 3, 'name' => 'domain_renewal_from', 'value' => date('Y-m-d H:i:s', strtotime($from))]);
+    }
+    // SQLite has no ON DUPLICATE KEY UPDATE.
+    $mysql = Mockery::mock($db);
+    $mysql->shouldReceive('executeStatement')->andReturnUsing(fn (string $sql, array $params = []): int|string => str_contains($sql, 'ON DUPLICATE KEY') ? 1 : $db->executeStatement($sql, $params));
+    $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class, ['getConnection' => $mysql]);
+    Notifications::daily($di);
+
+    expect($db->fetchFirstColumn('SELECT kind FROM ' . Notifications::TABLE . ' ORDER BY id'))->toBe($kinds);
+})->with([
+    'no renewal waits' => [null, ['domain_expires', 'domain_expiring', 'domain_expiring']],
+    'a renewal waits' => ['+2 days', []],
+    'the day has come' => ['-1 day', ['domain_expires', 'domain_expiring', 'domain_expiring']],
+]);
+
 test('old notifications are pruned', function (): void {
     [$di, $db] = notificationsContainer();
     Notifications::client($di, 9, 'invoice_overdue', ['number' => 'CF-1'], 'invoice/abc');

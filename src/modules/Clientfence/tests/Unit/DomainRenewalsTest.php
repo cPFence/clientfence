@@ -97,3 +97,10 @@ test('a domain reminder that could not be handed over is not recorded as sent', 
     expect(fn () => Service::remindDomainRenewals($di))->toThrow(RuntimeException::class, 'mail down')
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_order_meta'))->toEqual(0);
 });
+
+test('a domain whose paid renewal waits for its day is not in the reminder, and is again after it (CF-827)', function (string $from, int $domains): void {
+    [$di, $db] = domainRenewalsFixture();
+    $db->insert('client_order_meta', ['client_order_id' => 10, 'name' => 'domain_renewal_from', 'value' => date('Y-m-d H:i:s', strtotime($from))]);
+
+    expect(Service::remindDomainRenewals($di, false))->toBe($domains);
+})->with([['+1 day', 1], ['-1 hour', 2]]);

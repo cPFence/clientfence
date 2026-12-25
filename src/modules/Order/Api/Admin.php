@@ -50,6 +50,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch (CF-477): a domain's next renewal, as the client's page shows it (Invoice\Service::domainRenewal()).
         if (($order['service_type'] ?? null) === 'domain' && ($legacy = $this->getDi()['db']->load('ClientOrder', (int) $model->getId())) instanceof \Model_ClientOrder) {
             $order['domain_renewal'] = $this->getDi()['mod_service']('Invoice')->domainRenewal($legacy);
+            // ClientFence core patch (CF-827): when a paid renewal goes to the registrar, which takes it only from then.
+            $order['renewal_waits_until'] = $this->getService()->renewalWaitsUntil((int) $model->getId());
         }
 
         return $order;

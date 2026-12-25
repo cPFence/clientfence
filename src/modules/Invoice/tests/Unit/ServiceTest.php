@@ -4390,6 +4390,34 @@ test('a staff batch renewal leaves a lapsed or retired brand\'s order out and st
     expect($service->batchRenewalInvoice([1, 2]))->toBe(['invoice_ids' => [50], 'skipped_order_ids' => [1]]);
 });
 
+test('a staff batch renewal skips a domain whose paid renewal waits for the registrar (CF-827)', function (?string $waits, array $result): void {
+    $di = container();
+    foreach ([1 => 'domain', 2 => 'domain', 3 => 'hosting'] as $id => $type) {
+        $di['db']->shouldReceive('getExistingModelById')->with('ClientOrder', $id, 'Order not found')->andReturn(order([
+            'id' => $id, 'client_id' => 7, 'currency' => 'USD', 'service_type' => $type, 'expires_at' => '2030-01-01 10:00:00',
+        ]));
+    }
+    $di['dbal']->shouldReceive('fetchOne')->andReturn(false);
+    $orderService = Mockery::mock(OrderService::class);
+    $orderService->shouldReceive('renewalWaitsUntil')->with(1)->once()->andReturn($waits);
+    $orderService->shouldReceive('renewalWaitsUntil')->with(2)->once()->andReturn(null);
+    $di['mod_service'] = $di->protect(moduleService(['order' => $orderService]));
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('renewTogether')->once()->with($waits === null ? [1, 2, 3] : [2, 3], $orderService, false, null)
+        ->andReturnUsing(function (array $ids, OrderService $orderService, bool $dueOnly, ?int &$invoiceId): array {
+            $invoiceId = 50;
+
+            return [];
+        });
+    $service->shouldNotReceive('renewInvoice');
+    $service->setDi($di);
+
+    expect($service->batchRenewalInvoice([1, 2, 3]))->toBe($result);
+})->with([
+    'waits' => ['2029-12-04 00:00:00', ['invoice_ids' => [50], 'skipped_order_ids' => [1]]],
+    'does not wait' => [null, ['invoice_ids' => [50], 'skipped_order_ids' => []]],
+]);
+
 test('groups selected renewals due on the same day, as WHMCS also with Separate Invoices on', function (string $second, array $invoiceIds): void {
     $di = container();
     foreach ([1 => '2030-01-01 10:00:00', 2 => $second] as $id => $expires) {
@@ -5572,6 +5600,26 @@ test('activates paid invoices in batch', function (): void {
     $result = $service->doBatchPaidInvoiceActivation();
     expect($result)->toBeBool()->toBeTrue();
 });
+
+test('the cron leaves a paid renewal the registrar takes only later until its day (CF-827)', function (?string $until, int $runs): void {
+    $item = new Model_InvoiceItem();
+    $item->loadBean(new Tests\Helpers\DummyBean());
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->shouldReceive('getAllNotExecutePaidItems')->andReturn([['id' => 5, 'type' => 'order', 'task' => 'renew', 'rel_id' => '7']]);
+    $items->shouldReceive('executeTask')->times($runs)->with($item);
+    $orders = Mockery::mock();
+    $orders->shouldReceive('renewalWaitsUntil')->once()->with(7)->andReturn($until);
+    $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('getExistingModelById')->andReturn($item);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (string $module): Mockery\MockInterface => $module === 'Order' ? $orders : $items);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['db'] = $db;
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->doBatchPaidInvoiceActivation())->toBeTrue();
+})->with(['waiting' => ['2099-01-01 00:00:00', 0], 'its day' => [null, 1]]);
 
 test('handles exception during batch paid invoice activation', function (): void {
     $service = new Service();

@@ -95,7 +95,7 @@ test('staff change the registrar: saved, noted with both names, and the next act
         ->and($domain->sync_error)->toBeNull()
         ->and($stored->getArrayCopy())->toBe([2])
         // The old registrar's renewal mark goes too (it would pass a failed renewal as done at the new one).
-        ->and($notes->getArrayCopy())->toBe([[7, 'Registrar changed from Namesilo to INWX.'], ['domain_renewal_expiry' => null]]);
+        ->and($notes->getArrayCopy())->toBe([[7, 'Registrar changed from Namesilo to INWX.'], ['domain_renewal_expiry' => null, 'domain_renewal_from' => null]]);
 
     // Lock runs through _getD(): the adapter is the one of the registrar now stored on the domain.
     $adapter = Mockery::mock(Registrar_Adapter_Custom::class);

@@ -18,6 +18,7 @@ use ClientFence\Mod\Cart\Repository\CartRepository;
 use ClientFence\Mod\Client\Entity\Client;
 use ClientFence\Mod\Currency\Entity\Currency;
 use ClientFence\Mod\Currency\Service as CurrencyService;
+use ClientFence\Mod\Invoice\EuVat;
 use ClientFence\Mod\Order\Entity\Order;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\Promo;
@@ -1173,6 +1174,15 @@ class Service implements InjectionAwareInterface
         $registers = array_filter($items, static fn (array $item): bool => ($item['type'] ?? '') === 'domain' && in_array($item['action'] ?? null, ['register', 'transfer'], true) && empty($item['import']));
         $missing = $registers === [] ? [] : $this->registrantMissing($client);
         if ($missing === []) {
+            // ClientFence core patch (CF-828): the .eu registry refuses an owner outside the EU (and Iceland, Liechtenstein, Norway) without their citizenship, transfers too.
+            // EU territories with a country code of their own: Åland and the French overseas ones.
+            $inside = [...EuVat::COUNTRIES, 'IS', 'LI', 'NO', 'AX', 'GF', 'GP', 'MF', 'MQ', 'RE', 'YT'];
+            if ($registers !== [] && !in_array(strtoupper((string) $this->getLegacyClient($client)->country), $inside, true)) {
+                foreach ($registers as $item) {
+                    $this->assertEuCitizenship($item, trim((string) $this->getLegacyClient($client)->company) !== '');
+                }
+            }
+
             return;
         }
         $fields = implode(', ', array_map(static fn (string $field): string => __trans(self::REGISTRANT_FIELDS[$field]), $missing));
@@ -1180,6 +1190,27 @@ class Service implements InjectionAwareInterface
         throw $staff
             ? new \ClientFence\InformationException('The client\'s profile has no :fields. A domain is registered in the client\'s name, so add them to the profile first.', [':fields' => $fields])
             : new \ClientFence\InformationException('Add your :fields to your profile: the domain is registered in your name and the registry needs them.', [':fields' => $fields]);
+    }
+
+    private function assertEuCitizenship(array $item, bool $company): void
+    {
+        $tld = $item[$item['action'] . '_tld'] ?? null;
+        if (empty($tld) || (!$company && !empty($item['domain_fields']['eu_citizenship']))) {
+            return;
+        }
+        $service = $this->di['mod_service']('servicedomain');
+        $model = $service->tldFindOneByTld($tld);
+        $field = $model instanceof \Model_Tld ? $service->tldDomainFields($model, $item['action'])['eu_citizenship'] ?? null : null;
+        if ($field !== null) {
+            // The citizenship counts for a person only: the registry refuses a company there with it too.
+            if ($company) {
+                throw new \ClientFence\InformationException('A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first.', [':tld' => $tld]);
+            }
+
+            throw $item['action'] === 'transfer'
+                ? new \ClientFence\InformationException(':field is required to transfer a :tld domain.', [':field' => $field['label'], ':tld' => $tld])
+                : new \ClientFence\InformationException(':field is required to register a :tld domain.', [':field' => $field['label'], ':tld' => $tld]);
+        }
     }
 
     /**

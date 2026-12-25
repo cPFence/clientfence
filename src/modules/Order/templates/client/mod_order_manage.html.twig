@@ -124,11 +124,15 @@
                         {% endif %}
                         </tbody>
                     </table>
+                    {# ClientFence core patch (CF-827): a paid renewal the registrar takes only later (Order\Service::renewalWaitsUntil()). #}
+                    {% if order.renewal_waits_until ?? null %}
+                        <div class="alert alert-info" role="status">{{ 'The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then.'|trans({ ':date': order.renewal_waits_until|format_date }) }}</div>
+                    {% endif %}
                     {{ render_widgets('client.order.manage.details.after', { 'order': order }) }}
                 </div>
                 <div class="card-footer">
                     {% if order.period and order.status in ['active', 'suspended'] %}
-                        <a class="btn btn-primary btn-sm"
+                        <a class="btn btn-primary btn-sm{% if order.renewal_waits_until ?? null %} d-none{% endif %}"
                            {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans, content: 'This will generate new invoice. Are you sure you want to continue?'|trans}, callback: 'onRenewalInvoiceCreated'}) }}>{{ 'Renew Now'|trans }}</a>
                         <script nonce="{{ csp_nonce|raw }}">window.onRenewalInvoiceCreated = (hash) => { window.location = "{{ 'invoice'|url }}/" + hash; };</script>
                     {% endif %}

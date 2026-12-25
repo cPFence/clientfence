@@ -90,6 +90,37 @@ test('hosting with the domain it registers or transfers is refused without the d
         ->toThrow(ClientFence\InformationException::class, 'Add your City to your profile');
 })->with(['register', 'transfer']);
 
+test('a .eu domain of an owner outside the EU and the EEA is refused without the citizenship, also a transfer, and that of a company there in any case (CF-828)', function (array $item, string $country, ?string $error, ?string $company = null): void {
+    $tlds = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class);
+    $tlds->allows('tldFindOneByTld')->andReturnUsing(function (string $tld): Model_Tld {
+        $model = new Model_Tld();
+        $model->loadBean(new Tests\Helpers\DummyBean());
+        $model->tld = $tld;
+
+        return $model;
+    });
+    $tlds->allows('tldDomainFields')->andReturnUsing(fn (Model_Tld $model, string $action): array => Registrar_Adapter_Openprovider::getDomainFields($model->tld, $action));
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): object => $tlds);
+    $service = new Service();
+    $service->setDi($di);
+    $check = fn () => $service->assertRegistrantDetails([$item + ['type' => 'domain']], registrantClient(['country' => $country, 'company' => $company]), false);
+
+    $error === null ? expect($check())->toBeNull() : expect($check)->toThrow(ClientFence\InformationException::class, $error);
+})->with([
+    'no answer' => [['action' => 'register', 'register_tld' => '.eu', 'domain_fields' => []], 'US', '(only for EU citizens living outside the EU) is required to register a .eu domain.'],
+    'transfer, no answer' => [['action' => 'transfer', 'transfer_tld' => '.eu'], 'GB', '(only for EU citizens living outside the EU) is required to transfer a .eu domain.'],
+    'answered' => [['action' => 'register', 'register_tld' => '.eu', 'domain_fields' => ['eu_citizenship' => 'DE']], 'US', null],
+    'a company, answered' => [['action' => 'register', 'register_tld' => '.eu', 'domain_fields' => ['eu_citizenship' => 'DE']], 'GB', 'A .eu domain cannot belong to a company outside the EU', 'Sample Ltd'],
+    'a company in the EEA' => [['action' => 'register', 'register_tld' => '.eu'], 'NO', null, 'Sample AS'],
+    'a company in an overseas territory of the EU' => [['action' => 'register', 'register_tld' => '.eu'], 'RE', null, 'Sample SARL'],
+    'a company, another extension' => [['action' => 'register', 'register_tld' => '.com'], 'GB', null, 'Sample Ltd'],
+    'in the EU' => [['action' => 'register', 'register_tld' => '.eu'], 'DE', null],
+    'in the EEA' => [['action' => 'register', 'register_tld' => '.eu'], 'NO', null],
+    'another extension' => [['action' => 'register', 'register_tld' => '.com'], 'US', null],
+    'already set up' => [['action' => 'register', 'register_tld' => '.eu', 'import' => true], 'US', null],
+]);
+
 test('a staff order that registers a domain is refused with the staff text; an existing domain (Already set up) is not', function (): void {
     $client = registrantClient(['phone' => null]);
 

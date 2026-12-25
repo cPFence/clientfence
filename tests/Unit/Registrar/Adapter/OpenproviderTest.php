@@ -256,6 +256,27 @@ test('a contact change keeps the owner handle and updates its details; admin, te
         ->and(openproviderCall('PUT /domains/42')[1])->toBe(['admin_handle' => 'AL000001-GB', 'tech_handle' => 'AL000001-GB', 'billing_handle' => 'AL000001-GB']);
 });
 
+test('a contact change keeps the registry\'s answers the order does not have, and a new answer replaces its own (CF-828)', function (string $tld, array $fields, array $stored, ?array $sent): void {
+    $adapter = openproviderAdapter(['GET /domains' => ['results' => [['id' => 42, 'domain' => ['name' => 'example', 'extension' => substr($tld, 1)]]]],
+        'GET /domains/42' => ['id' => 42, 'owner_handle' => 'AL000001-GB'],
+        'GET /customers/AL000001-GB' => ['name' => ['first_name' => 'Ann', 'last_name' => 'Lee'], 'extension_additional_data' => $stored]]);
+    $adapter->modifyContact(openproviderDomain($tld)->setFields($fields));
+
+    expect(openproviderCall('GET /customers/AL000001-GB')[1])->toBe(['with_additional_data' => 'true'])
+        ->and(openproviderCall('PUT /customers/AL000001-GB')[1]['extension_additional_data'] ?? null)->toBe($sent);
+})->with(function (): array {
+    $eu = fn (string $country): array => ['name' => 'eu', 'data' => ['country_of_citizenship' => $country]];
+    $us = fn (string $category): array => ['name' => 'us', 'data' => ['nexus_category' => $category, 'applicant_purpose' => 'P1']];
+
+    return [
+        '.eu without an answer' => ['.eu', [], [$eu('DE')], [$eu('DE')]],
+        '.eu with a new answer' => ['.eu', ['eu_citizenship' => 'FR'], [$eu('DE')], [$eu('FR')]],
+        '.us without answers' => ['.us', [], [$us('C12')], [$us('C12')]],
+        '.us with new answers, .eu kept' => ['.us', ['nexus_category' => 'C11', 'app_purpose' => 'P1'], [$eu('DE'), $us('C12')], [$eu('DE'), $us('C11')]],
+        'nothing stored or answered' => ['.us', [], [], null],
+    ];
+});
+
 test('a default contact keeps its handle until its details change (CF-824)', function (string $city, string $handle): void {
     $adapter = openproviderAdapter(['POST /customers' => ['handle' => 'AL000099-GB'], 'GET /domains/42' => ['id' => 42, 'owner_handle' => 'AL000001-GB', 'admin_handle' => 'DH000002-GB'],
         'GET /customers/AL000001-GB' => ['name' => ['first_name' => 'Ann', 'last_name' => 'Lee']],
@@ -332,6 +353,63 @@ test('test mode uses the sandbox; a cancel sends nothing', function (): void {
 
     $GLOBALS['openprovider_calls'] = [];
     expect($adapter->deleteDomain(openproviderDomain()))->toBeTrue()->and($GLOBALS['openprovider_calls'])->toBe([]);
+});
+
+test('the order form asks what the registry of .it, .es, .ca and .eu needs, for registrations and transfers (CF-828, GitHub #122)', function (string $tld, string $field, bool $required): void {
+    foreach (['register', 'transfer'] as $action) {
+        $fields = Registrar_Adapter_Openprovider::getDomainFields($tld, $action);
+        expect(array_keys($fields))->toBe([$field])->and($fields[$field]['required'] ?? false)->toBe($required);
+    }
+})->with([['.it', 'it_reg_code', true], ['.es', 'es_id_number', true], ['.com.es', 'es_id_number', true], ['.nom.es', 'es_id_number', true],
+    ['.org.es', 'es_id_number', true], ['.ca', 'ca_presence', true], ['.eu', 'eu_citizenship', false]]);
+
+test('the answers go where Openprovider keeps them, on the client\'s owner handle or the domain (CF-828)', function (string $tld, array $fields, string $company, array $customer, ?array $domainData): void {
+    $domain = Tests\Helpers\withDefaultContact(openproviderDomain($tld)->setFields($fields)->setEpp('code'));
+    $domain->getContactRegistrar()->setCompany($company);
+    foreach (['registerDomain' => 'POST /domains', 'transferDomain' => 'POST /domains/transfer'] as $action => $route) {
+        $adapter = openproviderAdapter();
+        $adapter->{$action}($domain);
+        $sent = array_values(array_filter($GLOBALS['openprovider_calls'], fn (array $call) => $call[0] === 'POST /customers'));
+        $data = array_map(fn (array $call): array => array_intersect_key($call[1], array_flip(['vat', 'additional_data', 'extension_additional_data'])), $sent);
+
+        // .it and .es want a number of every contact, which only the client gives: no handle for the default contact.
+        expect($data)->toBe(in_array($tld, ['.it', '.es'], true) ? [$customer] : [$customer, []])
+            ->and(openproviderCall($route)[1]['additional_data'] ?? null)->toBe($domainData);
+    }
+})->with([
+    '.it person' => ['.it', ['it_reg_code' => ' RSSMRA80A01H501U '], '', ['additional_data' => ['social_security_number' => 'RSSMRA80A01H501U']], null],
+    '.it company without a VAT number in its profile' => ['.it', ['it_reg_code' => 'IT01234567890'], 'Rossi Srl', ['vat' => 'IT01234567890'], null],
+    '.es person' => ['.es', ['es_id_number' => '12345678Z'], '', ['additional_data' => ['social_security_number' => '12345678Z']], null],
+    '.es company' => ['.es', ['es_id_number' => 'B12345674'], 'Prueba SL', ['additional_data' => ['company_registration_number' => 'B12345674']], null],
+    '.ca' => ['.ca', ['ca_presence' => 'CCT'], '', [], ['legal_type' => 'CCT']],
+    '.eu citizen living outside the EU' => ['.eu', ['eu_citizenship' => 'DE'], '', ['extension_additional_data' => [['name' => 'eu', 'data' => ['country_of_citizenship' => 'DE']]]], null],
+    '.eu without an answer' => ['.eu', [], '', [], null],
+    'another extension' => ['.com', ['es_id_number' => ''], '', [], null],
+]);
+
+test('a renewal refused as too early keeps its code (CF-827)', function (): void {
+    $adapter = openproviderAdapter(['POST /domains/42/renew' => ['code' => 19307, 'desc' => 'This domain can only be renewed within 28 days from its expiration.']]);
+
+    expect(fn () => $adapter->renewDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'within 28 days', Registrar_Adapter_Openprovider::TOO_EARLY);
+});
+
+test('the renewal of an expired domain says that it must be restored and until when; another inactive one keeps Openprovider\'s reason (CF-829)', function (array $info, string $error): void {
+    $adapter = openproviderAdapter(['POST /domains/42/renew' => ['code' => 327, 'desc' => 'NOT active'], 'GET /domains/42' => ['id' => 42] + $info]);
+
+    expect(fn () => $adapter->renewDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, $error)
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('POST /domains/42/restore');
+})->with([
+    'expired' => [['status' => 'DEL', 'restorable_until' => '2027-02-01 15:27:29'], 'example.com has expired and must be restored at Openprovider, for an extra fee, before it can be renewed. This is possible until 2027-02-01.'],
+    'expired, no date' => [['status' => 'DEL', 'restorable_until' => ''], 'NOT active'],
+    'not registered yet' => [['status' => 'REQ', 'restorable_until' => ''], 'NOT active'],
+]);
+
+test('a TLD that Openprovider does not transfer has no transfer price', function (): void {
+    $price = ['reseller' => ['currency' => 'USD', 'price' => 88]];
+    $row = fn (string $name, array $more): array => ['name' => $name, 'prices' => ['create_price' => $price, 'transfer_price' => $price]] + $more;
+    $adapter = openproviderAdapter(['GET /tlds' => ['results' => [$row('pk', ['transfer_available' => false]), $row('com', ['transfer_available' => true]), $row('net', [])]]]);
+
+    expect(array_column($adapter->getTldPrices(['.pk', '.com', '.net'])['prices'], 'transfer'))->toBe([null, 88.0, 88.0]);
 });
 
 test('the order form asks the .us questions only, for registrations and transfers', function (): void {

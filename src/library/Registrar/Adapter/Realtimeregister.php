@@ -109,7 +109,7 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
         return match ($tld) {
             '.us' => array_diff_key(self::usNexusFields(), ['nexus_country' => true]),
-            '.eu' => ['eu_citizenship' => ['label' => __trans('EU country of citizenship of the registrant'),
+            '.eu' => ['eu_citizenship' => ['label' => __trans('EU country of citizenship of the registrant (only for EU citizens living outside the EU)'),
                 'options' => array_combine($citizenships, array_map(fn (string $code) => Countries::getName($code), $citizenships))]],
             '.ca' => ['ca_presence' => ['label' => __trans('Canadian presence requirement'), 'required' => true, 'options' => [
                 'CCT' => __trans('Canadian citizen'), 'RES' => __trans('Permanent resident of Canada'),

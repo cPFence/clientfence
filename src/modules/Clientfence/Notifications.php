@@ -469,8 +469,10 @@ final class Notifications
 
         $domains = $db->fetchAllAssociative(
             "SELECT o.id, o.client_id, d.sld, d.tld, d.expires_at FROM client_order o JOIN service_domain d ON d.id = o.service_id
-              WHERE o.service_type = 'domain' AND o.status = 'active' AND d.expires_at IS NOT NULL AND d.expires_at BETWEEN ? AND ?",
-            [date('Y-m-d H:i:s'), date('Y-m-d H:i:s', time() + self::DOMAIN_DAYS * 86400)]
+              WHERE o.service_type = 'domain' AND o.status = 'active' AND d.expires_at IS NOT NULL AND d.expires_at BETWEEN ? AND ?
+                /* A paid renewal waits for the day the registrar takes it (Order\Service::renewalWaitsUntil()). */
+                AND NOT EXISTS (SELECT 1 FROM client_order_meta w WHERE w.client_order_id = o.id AND w.name = ? AND w.value > ?)",
+            [date('Y-m-d H:i:s'), date('Y-m-d H:i:s', time() + self::DOMAIN_DAYS * 86400), \ClientFence\Mod\Order\Service::META_RENEWAL_FROM, date('Y-m-d H:i:s')]
         );
         foreach ($domains as $row) {
             $params = ['domain' => $row['sld'] . $row['tld'], 'date' => self::date((string) $row['expires_at'])];

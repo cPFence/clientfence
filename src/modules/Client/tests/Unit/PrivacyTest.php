@@ -227,6 +227,22 @@ test('anonymizing erases the person and keeps the money records', function (): v
         ->and(fn () => Privacy::anonymize(privacyDi($db), 7, 1))->toThrow(ClientFence\InformationException::class, 'anonymized already');
 });
 
+test('anonymizing clears the registrant\'s answers to the registry from the orders (CF-831)', function (?string $config, ?string $kept): void {
+    $db = privacyDb();
+    $db->update('client_order', ['config' => $config], ['id' => 1]);
+    $db->insert('client_order', ['id' => 2, 'client_id' => 8, 'status' => 'canceled', 'config' => '{"domain_fields":{"es_id_number":"1"}}']);
+    Privacy::anonymize(privacyDi($db), 7, 1);
+
+    expect($db->fetchOne('SELECT config FROM client_order WHERE id = 1'))->toBe($kept)
+        ->and($db->fetchOne('SELECT config FROM client_order WHERE id = 2'))->toBe('{"domain_fields":{"es_id_number":"1"}}');
+})->with([
+    'a domain' => ['{"action":"register","register_sld":"alice","domain_fields":{"it_reg_code":"PRVMRA80A01H501U"},"form":{}}', '{"action":"register","register_sld":"alice","form":{}}'],
+    'a transfer' => ['{"action":"transfer","transfer_fields":{"es_id_number":"12345678Z"},"domain_fields":{"es_id_number":"12345678Z"}}', '{"action":"transfer"}'],
+    'hosting with its domain' => ['{"domain":{"action":"register","domain_fields":{"es_id_number":"12345678Z"}},"period":"1Y"}', '{"domain":{"action":"register"},"period":"1Y"}'],
+    'a config that is no object' => ['"domain_fields"', '"domain_fields"'],
+    'none' => [null, null],
+]);
+
 test('modules add their data to the export and hear when the person is erased', function (): void {
     $events = new class {
         public array $events = [];

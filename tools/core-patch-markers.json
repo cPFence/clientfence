@@ -14610,5 +14610,45 @@
     {
         "file": "modules/Invoice/ServiceTransaction.php",
         "done": "ClientFence core patch (CF-821): a declined payment reaches us twice, with the client's return"
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-827): Openprovider takes the renewal of some extensions only in the last 28 days."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-827): when the order's paid renewal goes to the registrar, which takes it only from then;"
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch (CF-827): the registrar takes this renewal only later: the paid line stays"
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-827): a paid renewal the registrar takes only later waits for its day."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-827): a paid renewal that waits for its registrar is skipped, not paid twice."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-828): the .eu registry refuses an owner outside the EU"
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch (CF-827): when a paid renewal goes to the registrar, which takes it only from then."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch (CF-827): when a paid renewal goes to the registrar, which takes it only from then."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-827): a paid renewal the registrar takes only later"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-827): a paid renewal the registrar takes only later"
     }
 ]

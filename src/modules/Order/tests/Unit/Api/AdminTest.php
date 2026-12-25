@@ -43,6 +43,7 @@ test('gets a domain order with its next renewal and other orders without it (CF-
     $api->shouldReceive('_getOrder')->andReturn($order);
     $service = Mockery::mock(Service::class);
     $service->shouldReceive('toApiArray')->andReturn(['id' => 5, 'service_type' => $type]);
+    $service->shouldReceive('renewalWaitsUntil')->times((int) $renewal)->with(5)->andReturn('2027-11-26 14:14:36');
     $api->setService($service);
     $di = $api->getDi();
     $di['db']->shouldReceive('load')->times((int) $renewal)->with('ClientOrder', 5)->andReturn($legacy);
@@ -54,7 +55,8 @@ test('gets a domain order with its next renewal and other orders without it (CF-
 
     expect(array_key_exists('domain_renewal', $result))->toBe($renewal);
     if ($renewal) {
-        expect($result['domain_renewal'])->toBe(['amount' => 27.0, 'years' => 1, 'free' => false]);
+        expect($result['domain_renewal'])->toBe(['amount' => 27.0, 'years' => 1, 'free' => false])
+            ->and($result['renewal_waits_until'])->toBe('2027-11-26 14:14:36');
     }
 })->with([['domain', true], ['hosting', false]]);
 

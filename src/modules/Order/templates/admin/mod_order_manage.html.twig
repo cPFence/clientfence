@@ -45,6 +45,10 @@
 {% block content %}
 {# ClientFence core patch: the order's open failed actions. #}
 {{ include('mod_order_failed_notice.html.twig') }}
+{# ClientFence core patch (CF-827): a paid renewal the registrar takes only later (Order\Service::renewalWaitsUntil()). #}
+{% if order.renewal_waits_until ?? null %}
+    <div class="cf-notice alert alert-info" role="status">{{ 'The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then.'|trans({ ':date': order.renewal_waits_until|format_date }) }}</div>
+{% endif %}
 {# ClientFence core patch: the order's waiting cancellation request. #}
 {{ include('mod_order_cancel_request_notice.html.twig') }}
 {# ClientFence core patch: the order waits for review (Order/Holds.php): why, with the fraud score if any. #}

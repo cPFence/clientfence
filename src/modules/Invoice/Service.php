@@ -3356,6 +3356,9 @@ class Service implements InjectionAwareInterface
             $orderService = $this->di['mod_service']('Order');
             $orderService->unsetUnpaidInvoice($order);
         }
+        if ($order->service_type === 'domain') {
+            $this->di['mod_service']('Order')->refuseWhileRenewalWaits((int) $order->id);
+        }
 
         $endingPeriod = (string) $order->period;
         $price = $order->price;
@@ -3612,6 +3615,13 @@ class Service implements InjectionAwareInterface
             $orders[(int) $id] = $order;
         }
         $created = $skipped = [];
+        // ClientFence core patch (CF-827): a paid renewal that waits for its registrar is skipped, not paid twice.
+        foreach ($orders as $id => $order) {
+            if ($order->service_type === 'domain' && $this->di['mod_service']('order')->renewalWaitsUntil($id) !== null) {
+                $skipped[] = $id;
+                unset($orders[$id]);
+            }
+        }
         // As WHMCS, Separate Invoices does not apply here: staff chose these services to invoice together.
         if (count($orders) > 1) {
             $groups = [];
@@ -3738,6 +3748,11 @@ class Service implements InjectionAwareInterface
         $invoiceItems = (array) $invoiceItemService->getAllNotExecutePaidItems();
         foreach ($invoiceItems as $item) {
             try {
+                // ClientFence core patch (CF-827): a paid renewal the registrar takes only later waits for its day.
+                if (($item['type'] ?? null) === \Model_InvoiceItem::TYPE_ORDER && ($item['task'] ?? null) === \Model_InvoiceItem::TASK_RENEW
+                    && $this->di['mod_service']('Order')->renewalWaitsUntil((int) $item['rel_id']) !== null) {
+                    continue;
+                }
                 $model = $this->di['db']->getExistingModelById('InvoiceItem', $item['id'] ?? 0);
                 $invoiceItemService->executeTask($model);
             } catch (\Exception $e) {

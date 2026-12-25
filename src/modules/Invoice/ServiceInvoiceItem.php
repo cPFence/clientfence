@@ -127,6 +127,22 @@ class ServiceInvoiceItem implements InjectionAwareInterface
                             $order = $this->di['db']->load('ClientOrder', $order_id);
                             $orderService->renewOrder($order);
                         } catch (\Exception $e) {
+                            // ClientFence core patch (CF-827): the registrar takes this renewal only later: the paid line stays
+                            // queued until then (Order\Service::renewalWaitsUntil()), also one that had failed before.
+                            if (\ClientFence\Mod\Order\Service::renewalTooEarly($e)) {
+                                if ($order->status == \Model_ClientOrder::STATUS_FAILED_RENEW) {
+                                    $order->status = \Model_ClientOrder::STATUS_ACTIVE;
+                                    $this->di['db']->store($order);
+                                }
+                                \ClientFence\Mod\Order\ActionFailures::resolve($this->di['dbal'], $order_id, [\ClientFence\Mod\Order\Entity\Order::ACTION_RENEW], date('Y-m-d H:i:s'));
+                                $orderService->saveStatusChange($order, $e->getMessage());
+                                $item->status = \Model_InvoiceItem::STATUS_PENDING_SETUP;
+                                $item->attempts = 0;
+                                $item->updated_at = date('Y-m-d H:i:s');
+                                $this->di['db']->store($item);
+
+                                return;
+                            }
                             error_log($e->getMessage());
                             // ClientFence core patch: one full stop after a renewal error message that ends with its own.
                             $orderService->saveStatusChange($order, 'Order could not renew due to error: ' . rtrim($e->getMessage(), '.') . '.');

@@ -2,7 +2,7 @@
 {% if part == 'meta' %}
     <span>{{ 'Domain registration'|trans }}</span>
 {% elseif part == 'actions' %}
-    {% if can_renew and not open_invoice %}
+    {% if can_renew and not open_invoice and not (order.renewal_waits_until ?? null) %}
         <a class="btn btn-primary" {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans, content: 'This will generate new invoice. Are you sure you want to continue?'|trans}, callback: 'onRenewalInvoiceCreated'}) }}>
             <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>{{ 'Renew Now'|trans }}
         </a>

@@ -160,6 +160,43 @@ test('a paid renewal never renews a cancelled order', function (): void {
         ->and($invoiceItemModel->status)->toBe(Model_InvoiceItem::STATUS_PENDING_SETUP);
 });
 
+test('a paid renewal the registrar takes only later stays queued, also one that had failed (CF-827)', function (): void {
+    $item = new Model_InvoiceItem();
+    $item->loadBean(new Tests\Helpers\DummyBean());
+    $item->type = Model_InvoiceItem::TYPE_ORDER;
+    $item->task = Model_InvoiceItem::TASK_RENEW;
+    $item->status = Model_InvoiceItem::STATUS_FAILED;
+    $item->attempts = 4;
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->status = Model_ClientOrder::STATUS_FAILED_RENEW;
+
+    $service = Mockery::mock(ServiceInvoiceItem::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('getOrderId')->andReturn(22);
+    $service->shouldNotReceive('markAsExecuted');
+    $service->shouldNotReceive('recordTaskFailure');
+    $db = Mockery::mock('ClientFence\Database');
+    $db->shouldReceive('load')->with('ClientOrder', 22)->andReturn($order);
+    $db->shouldReceive('store')->twice();
+    $orderService = Mockery::mock();
+    $orderService->shouldReceive('renewOrder')->once()->andThrow(new ClientFence\InformationException('Only from 2027-11-26.', [], Registrar_Adapter_Openprovider::TOO_EARLY));
+    $orderService->shouldReceive('saveStatusChange')->once()->with($order, 'Only from 2027-11-26.');
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();
+    // The failed action of an earlier try is closed.
+    $dbal->shouldReceive('executeStatement')->once()->with(Mockery::pattern('/client_order_action_failure/'), Mockery::on(fn (array $p): bool => in_array(22, $p, true) && in_array('renew', $p, true)))->andReturn(1);
+    $di = container();
+    $di['db'] = $db;
+    $di['dbal'] = $dbal;
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $orderService);
+    $service->setDi($di);
+
+    $service->executeTask($item);
+
+    expect($item->status)->toBe(Model_InvoiceItem::STATUS_PENDING_SETUP)
+        ->and($item->attempts)->toBe(0)
+        ->and($order->status)->toBe(Model_ClientOrder::STATUS_ACTIVE);
+});
+
 test('a paid renewal lifts the suspension and renews the order', function (): void {
     $invoiceItemModel = new Model_InvoiceItem();
     $invoiceItemModel->loadBean(new Tests\Helpers\DummyBean());

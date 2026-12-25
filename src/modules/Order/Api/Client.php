@@ -75,6 +75,8 @@ class Client extends \ClientFence\Api\AbstractApi
             );
             $order['domain_registered_at'] = $dates['registered_at'] ?? null;
             $order['domain_expires_at'] = $dates['expires_at'] ?? null;
+            // ClientFence core patch (CF-827): when a paid renewal goes to the registrar, which takes it only from then.
+            $order['renewal_waits_until'] = $this->getService()->renewalWaitsUntil((int) $order['id']);
 
             // ClientFence core patch: a domain's next renewal for its page (Invoice\Service::domainRenewal()).
             if ($model instanceof \Model_ClientOrder) {
