@@ -115,6 +115,25 @@ test('an accented name is sent and looked up in its xn-- form (CF-824)', functio
         ->and(openproviderCall('POST /domains/7/renew')[1])->toBe(['period' => 2]);
 })->with([['bücher', 'xn--bcher-kva'], ['straße', 'xn--strae-oqa']]);
 
+test('an accented .com or .net name is registered with a language that takes it; one we cannot place is refused before it is paid (CF-833)', function (string $sld, string $tld, ?string $script): void {
+    $adapter = openproviderAdapter(['POST /domains/check' => ['results' => [['status' => 'free']]], 'GET /tlds/com' => ['supported_idn_scripts' => [['value' => 'FRE']]],
+        'GET /tlds/me' => ['supported_idn_scripts' => [['value' => 'de']]], 'GET /tlds/eu' => ['supported_idn_scripts' => []]]);
+    $domain = openproviderDomain($tld)->setSld($sld);
+    if ($script === null) {
+        expect(fn () => $adapter->isDomainAvailable($domain))->toThrow(Registrar_Exception::class, 'Internationalized domain names cannot be registered through Openprovider.');
+
+        return;
+    }
+    expect($adapter->isDomainAvailable($domain))->toBeTrue();
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /domains')[1]['additional_data']['idn_script'] ?? '')->toBe($script);
+})->with([
+    ['bücher', '.com', 'FRE'], ['łódź', '.net', 'FRE'], ['їжак', '.com', 'FRE'], ['متجر', '.com', 'FRE'], ['दुकान', '.com', 'FRE'], ['桜', '.com', 'FRE'],
+    ['東京タワー', '.com', 'JPN'], ['가게shop', '.com', 'KOR'], ['桜shop', '.com', 'JPN'], ['们shop', '.com', 'CHI'],
+    ['магазинshop', '.com', null], ['가게東', '.com', null], ['bücher', '.me', null],
+    ['bücher', '.eu', ''], ['shop', '.com', ''], ['shop', '.me', ''],
+]);
+
 test('a final dot of a name server is not sent (CF-824)', function (): void {
     openproviderAdapter()->modifyNs(openproviderDomain()->setNs1('ns1.example.net. '));
 

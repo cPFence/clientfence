@@ -81,6 +81,11 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         if ($result['status'] === 'free' && !empty($result['is_premium'])) {
             throw new Registrar_Exception('Premium domains cannot be registered.');
         }
+        // An accented name of an extension with a list of languages needs one; where we cannot tell it, refused before the client pays (CF-833).
+        if ($result['status'] === 'free' && str_starts_with($this->name($domain)['name'], 'xn--') && $this->idnScript($domain) === null
+            && !empty($this->request('GET', '/tlds/' . ltrim((string) $domain->getTld(), '.'))['supported_idn_scripts'])) {
+            throw new Registrar_Exception('Internationalized domain names cannot be registered through :registrar.', [':registrar' => 'Openprovider']);
+        }
 
         return $result['status'] === 'free';
     }
@@ -203,6 +208,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     {
         // Openprovider keeps the comment with the domain: it tells this order's registration from any other domain in the account.
         $comment = 'ClientFence order ' . ($this->_order->id ?? '');
+        $script = $this->idnScript($domain);
         $body = [
             'domain' => $this->name($domain),
             'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
@@ -211,7 +217,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
             'name_servers' => $this->nameservers($domain),
             'comments' => $comment,
-        ] + $this->caData($domain) + $this->handles($domain);
+        ] + ($script === null ? $this->caData($domain) : ['additional_data' => ['idn_script' => $script]]) + $this->handles($domain);
 
         try {
             $this->request('POST', '/domains', $body);
@@ -423,6 +429,30 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     protected function roleContact(Registrar_Domain $domain, string $role): Registrar_Domain_Contact
     {
         return parent::roleContact($domain, in_array($domain->getTld(), self::NUMBER_TLDS, true) ? 'registrant' : $role);
+    }
+
+    /**
+     * The language an accented .com or .net name needs (CF-833), null for other names and for letters no language takes together.
+     * By the registry's rules (verisign.com, "Internationalized Domain Name Registration Rules") a language without a list of
+     * letters, such as French, takes every name in one script; Japanese, Korean and Chinese have a list that adds a-z.
+     */
+    private function idnScript(Registrar_Domain $domain): ?string
+    {
+        ['name' => $ascii, 'extension' => $extension] = $this->name($domain);
+        if (!in_array($extension, ['com', 'net'], true) || !str_starts_with($ascii, 'xn--')) {
+            return null;
+        }
+        $name = (string) idn_to_utf8($ascii, IDNA_NONTRANSITIONAL_TO_UNICODE, INTL_IDNA_VARIANT_UTS46);
+
+        return match (1) {
+            preg_match('/^[a-z0-9\p{Hangul}-]+$/u', $name) => 'KOR',
+            preg_match('/^(?=.*[\p{Hiragana}\p{Katakana}])[a-z0-9ー\p{Han}\p{Hiragana}\p{Katakana}-]+$/u', $name) => 'JPN',
+            preg_match('/^(?!.*\p{Hangul})(*script_run:.+)$/u', $name) => 'FRE',
+            // Kanji with a-z: Shift_JIS has the very characters of the registry's Japanese list, some of which its Chinese one lacks.
+            (int) (preg_match('/^[a-z0-9\p{Han}-]+$/u', $name) && @iconv('UTF-8', 'SHIFT_JIS', $name) !== false) => 'JPN',
+            preg_match('/^[a-z0-9\p{Han}-]+$/u', $name) => 'CHI',
+            default => null,
+        };
     }
 
     /** The .ca legal type goes with the domain. */
