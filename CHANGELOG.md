@@ -12,7 +12,7 @@ Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages an
 - **Four ticket emails changed.** They leave out the ticket link for a guest while **Guest Tickets** are off, because the page is closed to them then. In the list they are called "[Ticket #]"; search by action code: `mod_support_ticket_open`, `mod_support_ticket_staff_open`, `mod_support_ticket_staff_reply` and `mod_support_ticket_staff_close`. If you customized one, click **Reset** to use the new version.
 - **ClientFence Pro 1.0.36 needs ClientFence 1.0.72.** Update ClientFence first, then the Pro modules.
 - **Prepaid usage: one invoice a month.** With Usage billing in ClientFence Pro, clients no longer get an invoice and an email for every day or hour. Credit is still taken daily or hourly, and one invoice for the month comes on the 1st. Unpaid daily invoices from before the update stay open. Clients with little credit get an email from the first day: change or turn it off in the Usage billing settings. Staff who are not super administrators need the **Manage settings** permission of Usage billing for that page.
-- **Usage billing: a new price counts from the day you save it.** Usage before that keeps the old price, on prepaid and postpaid products. Before, a price change could apply to the whole month.
+- **Usage billing: a new price of a usage metric counts from when you save it.** Usage before that keeps the old price, on prepaid and postpaid products. Before, a price change could apply to the whole month. Disk and bandwidth overage does not change: it uses the rates set when the month is read, on its last day.
 - **Nginx only: one rule changed.** The rule for private files now also refuses `.orig`, `.save` and `.swp` files. Copy it from the guide into your server configuration. [Nginx guide](https://clientfence.com/docs/getting-started/nginx/)
 
 ### New in ClientFence Pro
@@ -50,8 +50,8 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Big tables in tickets.** A short message can no longer turn into a huge table that slows down the ticket page.
 - **Staff who may only view a brand.** In ClientFence Pro they can open its VPS orders, and its tickets with AI reply drafts on.
 - **Mail DNS.** A mail server with two MX records is recognized, and a missing record reads **Missing**.
-- **Refused bank debits.** The next try is on the day named in the client's email. Before, it could come earlier.
-- **Departments with the same email.** When one of them imports its mailbox, ticket emails of the others are sent from that address too, so replies reach their ticket.
+- **Refused GoCardless payments.** The next automatic try is on the day named in the client's email. Before, it could come earlier.
+- **Help desks with the same email.** When one of them imports its mailbox, ticket emails of the others are sent from that address too, so replies reach their ticket.
 - **Promotions.** **Apply Promotion** no longer offers used-up promotions, and a refusal says why.
 - **Days left.** Days until a due or renewal date are counted by calendar day.
 - **Right-to-left languages.** Long texts in admin tables stay inside the page.
