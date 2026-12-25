@@ -76,6 +76,10 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
         if ((int) $reply->RRPCode === 210 && $this->premium($reply)) {
             throw new Registrar_Exception('Premium domains cannot be registered.');
         }
+        // Enom requires a language code (IDNCode) for an accented name, which the order does not ask: refused before the client pays (CF-835).
+        if ((int) $reply->RRPCode === 210 && preg_match('/^xn--|[^\x00-\x7F]/i', (string) $domain->getSld())) {
+            throw new Registrar_Exception('Internationalized domain names cannot be registered through :registrar.', [':registrar' => 'Enom']);
+        }
 
         return (int) $reply->RRPCode === 210;
     }

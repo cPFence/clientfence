@@ -54,6 +54,12 @@ test('a registration posts the token, the client\'s name servers, all four conta
         ->and($body)->not->toHaveKey('RegistrantJobTitle');
 });
 
+test('an accented name, whose language code the order does not ask, is refused before it is paid (CF-835)', function (string $sld): void {
+    expect(fn () => enomAdapter(['Check' => '<RRPCode>210</RRPCode>'])->isDomainAvailable(enomDomain()->setSld($sld)))
+        ->toThrow(Registrar_Exception::class, 'Internationalized domain names cannot be registered through Enom.')
+        ->and(enomAdapter(['Check' => '<RRPCode>211</RRPCode>'])->isDomainAvailable(enomDomain()->setSld($sld)))->toBeFalse();
+})->with(['bücher', 'متجر', 'xn--bcher-kva']);
+
 test('an organisation gets the job title Enom requires; .us answers go as extended attributes', function (): void {
     $domain = enomDomain('.us')->setFields(['nexus_category' => 'C31', 'nexus_country' => 'de', 'app_purpose' => 'P1']);
     $domain->getContactRegistrar()->setCompany('Acme Ltd');
