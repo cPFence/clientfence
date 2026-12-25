@@ -41928,3 +41928,16 @@ msgstr "Betalingsnotifikationer: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Denne betalingsmetode afviste betalingsnotifikationer som uægte og har ikke accepteret nogen siden. Kontrollér webhookens hemmelighed eller nøgle her og hos betalingsudbyderen (for PayPal: e-mailadressen og testtilstanden). Hvis noget var forkert, så ret det og send de mislykkede notifikationer igen fra udbyderens kontrolpanel. Hvis alt var korrekt, sendte udbyderen ikke de pågældende notifikationer, og der mangler ingen betalinger."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence kan ikke oprette eller skrive til disse mapper: :list. De filer, der hører til i mapperne (vedhæftede filer i sager, betalingskvitteringer, ID-dokumenter, kundefiler eller sikkerhedskopier), gemmes ikke. Giv webserverens bruger skriverettigheder til mappen lige over webstedets mappe, eller opret mapperne og gør brugeren til ejer af dem. Vælg andre mapper ved at angive disse miljøvariabler for både webserveren og cron-jobbet: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Med betalte moduler til ClientFence får du mere at sælge, flere måder at modtage betaling på og mindre manuelt arbejde for dit personale."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Private mapper"

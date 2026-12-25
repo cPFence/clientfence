@@ -38692,3 +38692,16 @@ msgstr "ادائیگی کے نوٹس: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "ادائیگی کے اس طریقے نے ادائیگی کے نوٹس کو اصلی نہ سمجھ کر مسترد کر دیا اور تب سے کوئی بھی نوٹس قبول نہیں کیا۔ ویب ہک کا سیکرٹ یا کلید یہاں اور ادائیگی فراہم کنندہ کے ہاں چیک کریں (PayPal کے لیے ای میل ایڈریس اور ٹیسٹ موڈ چیک کریں)۔ اگر کچھ غلط تھا تو اسے درست کریں اور ناکام نوٹس فراہم کنندہ کے ڈیش بورڈ سے دوبارہ بھیجیں۔ اگر سب کچھ درست تھا تو فراہم کنندہ نے وہ نوٹس نہیں بھیجے اور کوئی ادائیگی غائب نہیں ہے۔"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence یہ فولڈر نہیں بنا سکتا یا ان میں فائلیں محفوظ نہیں کر سکتا: :list۔ ان فولڈرز میں رکھی جانے والی فائلیں (ٹکٹ اٹیچمنٹس، ادائیگی کی رسیدیں، شناختی دستاویزات، کلائنٹس کی فائلیں یا بیک اپس) محفوظ نہیں ہوتیں۔ ویب سرور کے صارف کو سائٹ کے پیرنٹ فولڈر میں لکھنے کی اجازت دیں، یا یہ فولڈر بنا کر اس صارف کو ان کا مالک بنائیں۔ دوسرے فولڈر استعمال کرنے کے لیے یہ ماحولیاتی متغیرات ویب سرور اور کرون جاب دونوں کے لیے سیٹ کریں: :variables۔"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence کے بامعاوضہ ماڈیولز: بیچنے کے لیے مزید چیزیں، ادائیگی وصول کرنے کے مزید طریقے اور آپ کے اسٹاف کے لیے کم دستی کام۔"
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "نجی فولڈرز"

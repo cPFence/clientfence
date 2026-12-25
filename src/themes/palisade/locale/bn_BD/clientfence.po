@@ -28693,8 +28693,10 @@ msgid "The folder may not contain \"..\"."
 msgstr "ফোল্ডারে \"..\" থাকতে পারবে না।"
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "নিচের PHP ফাংশনগুলো চালু আছে, যা নিরাপত্তার জন্য উদ্বেগের কারণ হতে পারে:\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"নিচের PHP ফাংশনগুলো চালু আছে, যা নিরাপত্তার জন্য উদ্বেগের কারণ হতে পারে:\n"
 
 #: src/modules/Clientfence/Notifications.php
 msgid "The fraud check (:provider) could not run, so orders go through unchecked: :error"
@@ -41926,3 +41928,16 @@ msgstr "পেমেন্ট নোটিফিকেশন: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "এই পেমেন্ট পদ্ধতি পেমেন্ট নোটিফিকেশনগুলো আসল নয় বলে প্রত্যাখ্যান করেছে এবং তারপর থেকে একটিও গ্রহণ করেনি। এখানে ও পেমেন্ট প্রদানকারীর কাছে এর Webhook সিক্রেট বা কী যাচাই করুন (PayPal-এর ক্ষেত্রে ইমেইল ঠিকানা ও টেস্ট মোড যাচাই করুন)। যদি কিছু ভুল হয়ে থাকে, তা ঠিক করুন এবং প্রদানকারীর ড্যাশবোর্ড থেকে ব্যর্থ নোটিফিকেশনগুলো আবার পাঠান। যদি সব ঠিক থেকে থাকে, তাহলে প্রদানকারী ওই নোটিফিকেশনগুলো পাঠায়নি এবং কোনো পেমেন্ট বাদ পড়েনি।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence এই ফোল্ডারগুলো তৈরি করতে বা এগুলোতে ফাইল লিখতে পারছে না: :list। এসব ফোল্ডারে রাখার ফাইলগুলো (টিকিটের অ্যাটাচমেন্ট, পেমেন্টের রসিদ, পরিচয়পত্র, ক্লায়েন্টের ফাইল বা ব্যাকআপ) সংরক্ষণ হয় না। সাইটের ফোল্ডারের এক ধাপ ওপরের ফোল্ডারে লেখার অনুমতি ওয়েব সার্ভার ইউজারকে দিন, অথবা ফোল্ডারগুলো তৈরি করে ওই ইউজারকে সেগুলোর মালিক করুন। অন্য ফোল্ডার বেছে নিতে ওয়েব সার্ভার এবং cron জব উভয়ের জন্য এই এনভায়রনমেন্ট ভেরিয়েবলগুলো সেট করুন: :variables।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence-এর পেইড মডিউল দিয়ে আরও বেশি কিছু বিক্রি করুন, আরও বেশি উপায়ে পেমেন্ট নিন এবং আপনার স্টাফের হাতে করা কাজ কমান।"
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "প্রাইভেট ফোল্ডার"

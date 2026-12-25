@@ -38751,3 +38751,16 @@ msgstr "Maksuilmoitukset: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Tämä maksutapa hylkäsi maksuilmoituksia, koska se ei pitänyt niitä aitoina, eikä ole sen jälkeen hyväksynyt yhtäkään. Tarkista webhookin salaisuus tai avain sekä täällä että maksupalveluntarjoajan puolella (PayPal: sähköpostiosoite ja testitila). Jos jokin oli väärin, korjaa se ja lähetä epäonnistuneet ilmoitukset uudelleen palveluntarjoajan hallintapaneelista. Jos kaikki oli kunnossa, palveluntarjoaja ei lähettänyt kyseisiä ilmoituksia eikä yhtään maksua puutu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence ei voi luoda näitä kansioita tai kirjoittaa niihin: :list. Kansioihin kuuluvia tiedostoja (tukipyyntöjen liitteitä, maksukuitteja, henkilöllisyystodistuksia, asiakastiedostoja tai varmuuskopioita) ei tallenneta. Anna verkkopalvelimen käyttäjälle kirjoitusoikeus sivuston kansion yläkansioon tai luo kansiot ja aseta kyseinen käyttäjä niiden omistajaksi. Jos haluat käyttää muita kansioita, aseta nämä ympäristömuuttujat sekä verkkopalvelimelle että cron-ajolle: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence-järjestelmän maksulliset moduulit tuovat lisää myytävää, lisää tapoja vastaanottaa maksuja ja vähemmän käsin tehtävää työtä henkilöstöllesi."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Yksityiset kansiot"

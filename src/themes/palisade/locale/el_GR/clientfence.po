@@ -38434,3 +38434,16 @@ msgstr "Ειδοποιήσεις πληρωμής: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Αυτός ο τρόπος πληρωμής απέρριψε ειδοποιήσεις πληρωμής ως μη γνήσιες και έκτοτε δεν έχει δεχτεί καμία. Ελέγξτε το μυστικό ή το κλειδί του webhook εδώ και στον πάροχο πληρωμών (για το PayPal, ελέγξτε τη διεύθυνση email και τη δοκιμαστική λειτουργία). Αν κάτι ήταν λάθος, διορθώστε το και στείλτε ξανά τις ειδοποιήσεις που απέτυχαν από τον πίνακα ελέγχου του παρόχου. Αν όλα ήταν σωστά, ο πάροχος δεν έστειλε αυτές τις ειδοποιήσεις και δεν λείπει καμία πληρωμή."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "Το ClientFence δεν μπορεί να δημιουργήσει αυτούς τους φακέλους ή να γράψει σε αυτούς: :list. Τα αρχεία που προορίζονται για αυτούς τους φακέλους (συνημμένα αιτημάτων, αποδείξεις πληρωμής, έγγραφα ταυτοποίησης, αρχεία πελατών ή αντίγραφα ασφαλείας) δεν αποθηκεύονται. Δώστε στον χρήστη του διακομιστή ιστού δικαίωμα εγγραφής στον γονικό φάκελο του ιστοτόπου ή δημιουργήστε τους φακέλους και ορίστε αυτόν τον χρήστη ως ιδιοκτήτη τους. Για να χρησιμοποιήσετε άλλους φακέλους, ορίστε αυτές τις μεταβλητές περιβάλλοντος τόσο για τον διακομιστή ιστού όσο και για την εργασία cron: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Ενότητες επί πληρωμή για το ClientFence με περισσότερες υπηρεσίες προς πώληση, περισσότερους τρόπους είσπραξης και λιγότερη χειρωνακτική δουλειά για το προσωπικό σας."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Ιδιωτικοί φάκελοι"

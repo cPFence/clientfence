@@ -35939,3 +35939,16 @@ msgstr "Ödeme bildirimleri: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Bu ödeme yöntemi, ödeme bildirimlerini gerçek kabul etmeyip reddetti ve o zamandan beri hiçbir bildirimi kabul etmedi. Webhook gizli anahtarını veya anahtarını hem burada hem sağlayıcıda kontrol edin (PayPal için e-posta adresini ve test modunu kontrol edin). Bir hata varsa düzeltin ve başarısız olan bildirimleri sağlayıcının özet ekranından yeniden gönderin. Her şey doğruysa sağlayıcı bu bildirimleri göndermemiştir ve eksik ödeme yoktur."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence bu klasörleri oluşturamıyor veya içlerine dosya kaydedemiyor: :list. Bu klasörlerde bulunması gereken dosyalar (talep ekleri, ödeme makbuzları, kimlik belgeleri, müşteri dosyaları veya yedekler) kaydedilmiyor. Web sunucusu kullanıcısına sitenin üst klasöründe yazma izni verin ya da klasörleri oluşturup bu kullanıcıyı klasörlerin sahibi yapın. Başka klasörler kullanmak için şu ortam değişkenlerini hem web sunucusu hem de cron işi için ayarlayın: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence için ücretli modüller: satacak daha çok şey, ödeme almak için daha çok seçenek ve personeliniz için daha az elle yapılacak iş."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Özel klasörler"

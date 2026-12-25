@@ -70,3 +70,73 @@ test('an admin page without a template is a 404 that names no server paths', fun
             ->and($logged)->toHaveCount(1);
     }
 });
+
+/** The staff page /reports, whose controller throws $error, for a signed-in staff member or a guest. */
+function appAdminRefusal(Throwable $error, bool $signedIn = true): Symfony\Component\HttpFoundation\Response
+{
+    $app = new class extends \ClientFence\AppAdmin {
+        public Throwable $error;
+
+        public function init(): void
+        {
+            $this->get('/reports', 'reports');
+        }
+
+        protected function checkPermission(): ?Symfony\Component\HttpFoundation\Response
+        {
+            return null;
+        }
+
+        public function reports(): string
+        {
+            throw $this->error;
+        }
+
+        protected function getTwig(): Twig\Environment
+        {
+            $twig = new Twig\Environment(new Twig\Loader\ArrayLoader([
+                'mod_clientfence_refusal.html.twig' => (string) file_get_contents(PATH_MODS . '/Clientfence/templates/admin/mod_clientfence_refusal.html.twig'),
+                'layout_default.html.twig' => '<nav>menu</nav>{% block content %}{% endblock %}',
+            ]));
+            $twig->addFilter(new Twig\TwigFilter('trans', static fn (string $text): string => $text));
+
+            return $twig;
+        }
+    };
+    $app->error = $error;
+    $auth = Mockery::mock();
+    $auth->shouldReceive('isAdminLoggedIn')->andReturn($signedIn);
+    $di = new Pimple\Container();
+    $di['request'] = Request::create('http://localhost/admin/reports');
+    $di['auth'] = $auth;
+    $app->setDi($di);
+    $app->setUrl('/reports');
+
+    $log = ini_set('error_log', '/dev/null');
+    try {
+        return $app->run();
+    } finally {
+        ini_set('error_log', (string) $log);
+    }
+}
+
+test('a staff page that refuses says why on an admin page with the menu, with the status it had', function (Throwable $error, int $status): void {
+    $response = appAdminRefusal($error);
+
+    expect($response->getStatusCode())->toBe($status)
+        ->and($response->getContent())->toContain('<nav>menu</nav>', 'This feature is &lt;off&gt;.');
+})->with([
+    'a module that may not run' => [fn () => new RuntimeException('This feature is <off>.'), 500],
+    'an information message' => [fn () => new ClientFence\InformationException('This feature is <off>.', null, 879), 500],
+    'with a status of its own' => [fn () => new ClientFence\InformationException('This feature is <off>.', null, 503), 503],
+    'from an API call of the template' => [fn () => new Twig\Error\RuntimeError('An exception has been thrown', previous: new RuntimeException('This feature is <off>.')), 500],
+]);
+
+test('a real error of a staff page, and a refusal without a sign-in, stay with the error handler', function (Throwable $error, bool $signedIn): void {
+    expect(fn () => appAdminRefusal($error, $signedIn))->toThrow($error);
+})->with([
+    'a broken page' => [fn () => new LogicException('Broken'), true],
+    'a subclass such as a database or file error' => [fn () => new UnexpectedValueException('Broken'), true],
+    'a broken template' => [fn () => new Twig\Error\RuntimeError('Variable "x" does not exist.'), true],
+    'nobody signed in' => [fn () => new RuntimeException('This feature is off.'), false],
+]);

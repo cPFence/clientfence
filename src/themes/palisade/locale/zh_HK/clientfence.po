@@ -41899,3 +41899,16 @@ msgstr "付款通知：:name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "此付款方式因認為付款通知不真確而拒絕接收，自此未再接受任何付款通知。請在此處及服務供應商處檢查 Webhook 的簽署密鑰或其他金鑰（如使用 PayPal，請檢查電郵地址及測試模式）。如有錯誤，請更正，然後從服務供應商的主控台重新傳送失敗的通知。如一切正確，這些通知並非由服務供應商發出，亦沒有遺漏任何付款。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence 無法建立以下資料夾或將檔案儲存到其中：:list。應存放在這些資料夾的檔案（工單附件、付款收據、身份證明文件、客戶檔案或備份）無法儲存。請給予網頁伺服器用戶寫入網站上一層資料夾的權限，或建立這些資料夾並將擁有權交給該用戶。若要使用其他資料夾，請為網頁伺服器和 cron 工作均設定以下環境變數：:variables。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence 的付費模組讓您有更多產品及服務可售、更多收款方式，並減少職員的手動工作。"
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "私人資料夾"

@@ -37807,3 +37807,16 @@ msgstr "Zahlungsbenachrichtigungen: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Diese Zahlungsmethode hat Zahlungsbenachrichtigungen als nicht authentisch zurückgewiesen und seitdem keine mehr angenommen. Prüfen Sie das Webhook-Secret oder den Webhook-Schlüssel hier und beim Zahlungsanbieter (bei PayPal die E-Mail-Adresse und den Testmodus). Falls etwas falsch war, korrigieren Sie es und senden Sie die fehlgeschlagenen Benachrichtigungen über das Dashboard des Anbieters erneut. Falls alles korrekt war, hat der Anbieter diese Benachrichtigungen nicht gesendet, und es fehlt keine Zahlung."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence kann diese Ordner nicht erstellen oder darin schreiben: :list. Die Dateien, die in diese Ordner gehören (Ticket-Anhänge, Zahlungsbelege, Ausweisdokumente, Kundendateien oder Backups), werden nicht gespeichert. Geben Sie dem Webserver-Benutzer Schreibrechte für den Ordner oberhalb des Website-Ordners oder erstellen Sie die Ordner und weisen Sie sie diesem Benutzer als Eigentümer zu. Wenn Sie andere Ordner verwenden möchten, setzen Sie diese Umgebungsvariablen sowohl für den Webserver als auch für den Cron-Job: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Mit kostenpflichtigen Modulen für ClientFence können Sie mehr anbieten, Zahlungen auf mehr Wegen annehmen und Ihren Mitarbeitern manuelle Arbeit abnehmen."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Private Ordner"

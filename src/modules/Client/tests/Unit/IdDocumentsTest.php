@@ -361,3 +361,16 @@ test('a file that waits is left to staff when the identity check of a module fai
         expect($file())->toBe([['name' => 'front.png', 'status' => 'approved']]);
     });
 });
+
+test('a client whose file cannot be stored reads that, not an unexpected error', function (): void {
+    $db = idDocumentsDb();
+    $di = idDocumentsDi($db, ['id_documents' => 'groups', 'id_documents_groups' => [3]]);
+    // A folder below a file cannot be made.
+    putenv('CLIENTFENCE_ID_DOCUMENT_DIR=' . __FILE__ . '/documents');
+    try {
+        expect(fn () => @IdDocuments::send($di, 9, [idDocumentUpload(idDocumentPng(), 'front.png')]))->toThrow(ClientFence\Exception::class, 'The ID document could not be stored.')
+            ->and($db->fetchOne('SELECT COUNT(*) FROM client_id_document'))->toBe(0);
+    } finally {
+        putenv('CLIENTFENCE_ID_DOCUMENT_DIR');
+    }
+});

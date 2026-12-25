@@ -7130,6 +7130,10 @@ msgstr ""
 msgid "ClientFence Updates"
 msgstr ""
 
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr ""
+
 #: src/modules/Api/manifest.json src/modules/Cart/manifest.json src/modules/Extension/manifest.json …
 msgid "ClientFence core module"
 msgstr ""
@@ -20184,7 +20188,7 @@ msgstr ""
 msgid "Nothing yet."
 msgstr ""
 
-#: src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/System/Service.php
+#: src/modules/Activity/templates/admin/mod_activity_index.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_refusal.html.twig src/modules/System/Service.php
 msgid "Notice"
 msgstr ""
 
@@ -21885,7 +21889,7 @@ msgid "Paid invoices: :count"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Paid modules for ClientFence: VPS on cloud providers and Proxmox, Multi-Brand, usage billing, AI reply drafts and email-only hosting."
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_affiliates_list.html.twig src/modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig src/modules/Client/templates/email/mod_client_affiliate_report.html.twig
@@ -23718,6 +23722,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "Private folder: ticket attachments"
+msgstr ""
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
 msgstr ""
 
 #: src/modules/Clientfence/Health.php
@@ -28276,7 +28284,7 @@ msgstr ""
 msgid "Sitemap"
 msgstr ""
 
-#: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_database_panel.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_database_panel.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Size"
 msgstr ""
 

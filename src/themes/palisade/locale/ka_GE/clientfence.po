@@ -41928,3 +41928,16 @@ msgstr "გადახდის შეტყობინებები: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "გადახდის ამ მეთოდმა გადახდის შეტყობინებები ნამდვილ შეტყობინებებად არ მიიჩნია და უარყო, მას შემდეგ კი არცერთი არ მიუღია. შეამოწმეთ Webhook-ის საიდუმლო ან გასაღები აქ და მომწოდებელთან (PayPal-ის შემთხვევაში შეამოწმეთ ელფოსტის მისამართი და სატესტო რეჟიმი). თუ რამე არასწორი იყო, გამოასწორეთ და წარუმატებელი შეტყობინებები მომწოდებლის პანელიდან ხელახლა გაგზავნეთ. თუ ყველაფერი სწორად იყო, მომწოდებელს ეს შეტყობინებები არ გამოუგზავნია და არცერთი გადახდა არ დაკარგულა."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence ვერ ქმნის ამ საქაღალდეებს ან ვერ წერს მათში: :list. ფაილები, რომლებიც იქ უნდა ინახებოდეს (თიკეტის დანართები, გადახდის ქვითრები, პირადობის დოკუმენტები, კლიენტების ფაილები ან სარეზერვო ასლები), არ ინახება. მიეცით ვებ-სერვერის მომხმარებელს საიტის მშობელ საქაღალდეში ჩაწერის უფლება ან შექმენით საქაღალდეები და მათ მფლობელად ეს მომხმარებელი დააყენეთ. სხვა საქაღალდეების გამოსაყენებლად დააყენეთ გარემოს ეს ცვლადები როგორც ვებ-სერვერისთვის, ისე cron ამოცანისთვის: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence-ის ფასიანი მოდულებით მეტ მომსახურებას გაყიდით, გადახდებს მეტი გზით მიიღებთ და თქვენს პერსონალს ნაკლები სამუშაო ექნება ხელით შესასრულებელი."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "არასაჯარო საქაღალდეები"

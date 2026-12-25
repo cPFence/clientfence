@@ -38415,3 +38415,16 @@ msgstr "Сповіщення про оплату: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Цей спосіб оплати відхилив сповіщення про оплату як несправжні й відтоді не прийняв жодного. Перевірте секрет або ключ вебхука тут і в постачальника платіжних послуг (для PayPal перевірте адресу електронної пошти й тестовий режим). Якщо щось було не так, виправте це й повторно надішліть відхилені сповіщення з панелі управління постачальника. Якщо все було правильно, постачальник не надсилав цих сповіщень і жоден платіж не пропущено."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence не може створити ці папки або зберегти в них файли: :list. Файли, які мають там зберігатися (вкладення звернень, квитанції про оплату, документи, що посвідчують особу, файли клієнтів або резервні копії), не зберігаються. Надайте користувачеві вебсервера право запису в папку рівнем вище за папку сайту або створіть потрібні папки й призначте цього користувача їхнім власником. Щоб використовувати інші папки, установіть ці змінні середовища і для вебсервера, і для завдання cron: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Платні модулі для ClientFence: більше товарів і послуг для продажу, більше способів приймати оплату й менше ручної роботи для ваших співробітників."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Закриті папки"

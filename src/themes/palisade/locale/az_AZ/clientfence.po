@@ -41928,3 +41928,16 @@ msgstr "Ödəniş bildirişləri: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Bu ödəniş üsulu ödəniş bildirişlərini həqiqi saymayıb rədd etdi və o vaxtdan heç birini qəbul etməyib. Webhook sirrini və ya açarını həm burada, həm də ödəniş provayderində yoxlayın (PayPal üçün e-poçt ünvanını və test rejimini yoxlayın). Nəsə səhv idisə, onu düzəldin və uğursuz bildirişləri provayderin idarə panelindən yenidən göndərin. Hər şey düzgün idisə, provayder həmin bildirişləri göndərməyib və heç bir ödəniş əskik deyil."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence bu qovluqları yarada və ya onlara yaza bilmir: :list. Orada saxlanmalı fayllar (müraciət qoşmaları, ödəniş qəbzləri, şəxsiyyət sənədləri, müştəri faylları və ya ehtiyat nüsxələr) saxlanmır. Veb server istifadəçisinə sayt qovluğunun üst qovluğuna yazmaq icazəsi verin və ya qovluqları yaradıb həmin istifadəçini onların sahibi edin. Başqa qovluqlar seçmək üçün bu mühit dəyişənlərini həm veb server, həm də cron tapşırığı üçün təyin edin: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence üçün ödənişli modullarla daha çox şey satın, ödənişləri daha çox üsulla qəbul edin və heyətinizin əl işini azaldın."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Məxfi qovluqlar"

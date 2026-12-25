@@ -8,7 +8,7 @@ Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages an
 
 - **Overdue starts one day later.** An invoice is overdue from the day after its due date, not on the due date. The Overdue list, the badges, the dashboard and the aging report follow this. The days of your reminders, suspensions and cancellations do not change.
 - **Dates follow your store's time zone.** Due, paid, renewal and expiry dates show the same day to staff and clients in every country. Check **Timezone** on the **Localization** tab of **System → Settings → System**.
-- **Email templates changed: "Invoice #%number% is ready", "Payment reminder: invoice #%number%" and "Automatic payment failed: invoice #%number%".** They leave out the due date when an invoice has none. If you customized one, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+- **Email templates changed: "Invoice #%number% is ready", "Payment reminder: invoice #%number%" and "Automatic payment failed: invoice #%number%".** They leave out the due date when an invoice has none. The reminder of a late invoice no longer says in its preview line that the invoice "is due" on a past day. If you customized one, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
 - **Four ticket emails changed.** They leave out the ticket link for a guest while **Guest Tickets** are off, because the page is closed to them then. In the list they are called "[Ticket #]"; search by action code: `mod_support_ticket_open`, `mod_support_ticket_staff_open`, `mod_support_ticket_staff_reply` and `mod_support_ticket_staff_close`. If you customized one, click **Reset** to use the new version.
 - **ClientFence Pro 1.0.36 needs ClientFence 1.0.72.** Update ClientFence first, then the Pro modules.
 - **Prepaid usage: one invoice a month.** With Usage billing in ClientFence Pro, clients no longer get an invoice and an email for every day or hour. Credit is still taken daily or hourly, and one invoice for the month comes on the 1st. Unpaid daily invoices from before the update stay open. Clients with little credit get an email from the first day: change or turn it off in the Usage billing settings. Staff who are not super administrators need the **Manage settings** permission of Usage billing for that page.
@@ -58,6 +58,7 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Canned responses.** The first one in the list can be picked in a ticket reply.
 - **Help desks with the same email.** When one of them imports its mailbox, ticket emails of the others are sent from that address too, so replies reach their ticket.
 - **Promotions.** **Apply Promotion** no longer offers used-up promotions, and a refusal says why.
+- **System Health.** It warns when ClientFence cannot write the private folders next to the site, which hold ticket attachments, receipts, ID documents and backups.
 - **Days left.** Days until a due or renewal date are counted by calendar day.
 - **Right-to-left languages.** Long texts in admin tables stay inside the page.
 

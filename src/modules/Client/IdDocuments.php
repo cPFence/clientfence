@@ -207,7 +207,11 @@ final class IdDocuments
             $rows[] = [$file, ['client_id' => $clientId, 'name' => TicketFiles::cleanName($file->getClientOriginalName()), 'stored_name' => bin2hex(random_bytes(16)), 'mime' => $mime, 'size' => $size, 'status' => self::WAITING, 'created_at' => date('Y-m-d H:i:s')]];
         }
         $filesystem = $di['filesystem'];
-        $filesystem->mkdir(self::dir() . '/' . $clientId, 0700);
+        $folder = self::dir() . '/' . $clientId;
+        // As Support\TicketFiles: PHP logs why, the client reads that it was not stored.
+        if (!is_dir($folder) && !mkdir($folder, 0700, true) && !is_dir($folder)) {
+            throw new \ClientFence\Exception('The ID document could not be stored.');
+        }
         $written = [];
         try {
             foreach ($rows as [$file, $row]) {

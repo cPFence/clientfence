@@ -38215,3 +38215,16 @@ msgstr "Notificări de plată: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Această metodă de plată a respins notificările de plată deoarece le-a considerat neautentice și nu a mai acceptat niciuna de atunci. Verificați secretul sau cheia webhook-ului aici și la furnizor (pentru PayPal, verificați adresa de e-mail și modul de test). Dacă ceva era greșit, corectați și retrimiteți din panoul de control al furnizorului notificările care au eșuat. Dacă totul era corect, furnizorul nu a trimis acele notificări și nu lipsește nicio plată."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence nu poate crea aceste foldere sau salva fișiere în ele: :list. Fișierele care ar trebui să ajungă acolo (atașamente ale tichetelor, chitanțe de plată, acte de identitate, fișiere ale clienților sau copii de rezervă) nu sunt salvate. Acordați utilizatorului serverului web drept de scriere în folderul părinte al site-ului sau creați folderele și faceți-l proprietarul lor. Setați aceste variabile de mediu atât pentru serverul web, cât și pentru sarcina cron, pentru a folosi alte foldere: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Module plătite pentru ClientFence: mai multe lucruri de vândut, mai multe modalități de a încasa plăți și mai puțină muncă manuală pentru echipa dvs."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Foldere private"

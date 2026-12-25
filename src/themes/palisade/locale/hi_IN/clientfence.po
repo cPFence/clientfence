@@ -41928,3 +41928,16 @@ msgstr "भुगतान सूचनाएँ: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "इस भुगतान विधि ने भुगतान सूचनाओं को असली न मानकर अस्वीकार कर दिया और तब से कोई भी सूचना स्वीकार नहीं की है। इसका वेबहुक सीक्रेट या कुंजी यहाँ और प्रदाता के पास जाँचें (PayPal के लिए ईमेल पता और टेस्ट मोड जाँचें)। अगर कुछ गलत था, तो उसे ठीक करें और विफल सूचनाएँ प्रदाता के डैशबोर्ड से फिर भेजें। अगर सब कुछ सही था, तो प्रदाता ने वे सूचनाएँ नहीं भेजीं और कोई भुगतान छूटा नहीं है।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence ये फ़ोल्डर बना नहीं पा रहा है या इनमें फ़ाइलें लिख नहीं पा रहा है: :list। इनमें रखी जाने वाली फ़ाइलें (टिकट अटैचमेंट, भुगतान रसीदें, पहचान दस्तावेज़, क्लाइंट की फ़ाइलें या बैकअप) सेव नहीं होती हैं। वेब सर्वर के उपयोगकर्ता को साइट के फ़ोल्डर से एक स्तर ऊपर वाले फ़ोल्डर में लिखने की अनुमति दें, या ये फ़ोल्डर बनाकर उस उपयोगकर्ता को उनका मालिक बनाएँ। दूसरे फ़ोल्डर इस्तेमाल करने के लिए वेब सर्वर और cron जॉब, दोनों के लिए ये एनवायरनमेंट वेरिएबल सेट करें: :variables।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence के सशुल्क मॉड्यूल से ज़्यादा सेवाएँ बेचें, ज़्यादा तरीकों से भुगतान लें और अपने स्टाफ़ का मैन्युअल काम कम करें।"
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "निजी फ़ोल्डर"

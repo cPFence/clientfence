@@ -10737,8 +10737,10 @@ msgid "The first run comes with the next cron run, or run the checks now."
 msgstr "首次运行将在下次计划任务运行时进行，或立即运行检查。"
 
 #: src/modules/Security/Checks/dangerousFunctions.php
-msgid "The following PHP functions are enabled, potentially being a security concern:\n"
-msgstr "以下 PHP 函数已启用，可能存在安全隐患：\n"
+msgid ""
+"The following PHP functions are enabled, potentially being a security concern:\n"
+msgstr ""
+"以下 PHP 函数已启用，可能存在安全隐患：\n"
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "The full message history, oldest first."
@@ -37743,3 +37745,16 @@ msgstr "付款通知：:name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "此付款方式因认定付款通知不真实而拒绝了这些通知，此后未再接受任何付款通知。请在此处和服务提供商处检查 Webhook 的签名密钥或其他密钥（PayPal 请检查电子邮件地址和测试模式）。如果发现有误，请更正，并在服务提供商的控制面板中重新发送失败的通知。如果设置都正确，则这些通知并非由服务提供商发出，也没有遗漏任何付款。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence 无法创建以下文件夹或将文件保存到其中：:list。应存入这些文件夹的文件（工单附件、付款凭证、身份证件、客户文件或备份）无法保存。请授予 Web 服务器用户对网站父文件夹的写入权限，或创建这些文件夹并将所有权交给该用户。要使用其他文件夹，请为 Web 服务器和计划任务同时设置以下环境变量：:variables。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence 的付费模块让您有更多产品和服务可售、更多收款方式，也让员工少做手工操作。"
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "私有文件夹"

@@ -120,6 +120,15 @@ test('an invoice email without a due date has no Due date row and names no date'
     ['mod_invoice_card_failed', 'We could not charge your saved payment method'],
 ]);
 
+test('the preview line of a payment reminder says "is due on" only until the due date has passed', function (string $daysLeft, bool $due): void {
+    preg_match('/{%.?block content.?%}((.*?\n)+){%.?endblock.?%}/m', (string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Invoice/templates/email/mod_invoice_payment_reminder.html.twig'), $mc);
+    // The stub of daysleft gives back what it gets, so the due date here is the number of days.
+    $html = emailSandboxEnvironment()->createTemplate(ClientFence\Mod\Email\Layout::wrap($mc[1], ClientFence\Mod\Email\Layout::defaults()))->render(['invoice' => ['due_at' => $daysLeft]]);
+
+    expect(str_contains($html, 'Invoice #%number% is due on %due_at%.'))->toBe($due)
+        ->and(str_contains($html, 'Payment reminder: invoice #%number%'))->toBe(!$due);
+})->with(['in three days' => ['3', true], 'late since yesterday' => ['-1', false]]);
+
 test('ticket emails translate the ticket status', function (string $file): void {
     $twig = emailSandboxEnvironment(static fn (mixed $value, mixed ...$options): string => '[' . $value . ']');
     $template = $twig->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/' . $file), basename($file));

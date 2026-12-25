@@ -304,7 +304,7 @@ test('the proxy check warns only when the forwarded address is not the connectin
     'untrusted proxy' => ['10.0.0.5', ['X-Forwarded-For' => '203.0.113.9'], 'warn', 'Requests come through a proxy'],
 ]);
 
-test('a served data folder shows under private paths (Nginx without the rules)', function (): void {
+test('a served data folder shows under private paths (Nginx without the rules), and private folders that cannot be made in one line', function (): void {
     $saved = null;
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('fetchOne')->andReturn(false);
@@ -335,11 +335,24 @@ test('a served data folder shows under private paths (Nginx without the rules)',
     $di['mod_service'] = $di->protect(fn () => $service);
     $di['http_client'] = new Symfony\Component\HttpClient\MockHttpClient(static fn (string $method, string $url): Symfony\Component\HttpClient\Response\MockResponse => new Symfony\Component\HttpClient\Response\MockResponse('', ['http_code' => str_ends_with($url, '/data/index.html') ? 200 : 404]));
 
-    Health::run($di);
+    // Nobody may make a folder in /sys: two of the private folders cannot be made, the others can.
+    putenv('CLIENTFENCE_ID_DOCUMENT_DIR=/sys/id-documents');
+    putenv('CLIENTFENCE_BACKUP_DIR=/sys/backups/site');
+    try {
+        Health::run($di);
+        $checks = array_column($saved['checks'], null, 'id');
+    } finally {
+        putenv('CLIENTFENCE_ID_DOCUMENT_DIR');
+        putenv('CLIENTFENCE_BACKUP_DIR');
+    }
 
-    $check = array_column($saved['checks'], null, 'id')['sec_private_paths'];
-    expect($check['state'])->toBe('bad')
-        ->and($check['params'][':list'])->toBe('/data/index.html');
+    expect($checks['sec_private_paths']['state'])->toBe('bad')
+        ->and($checks['sec_private_paths']['params'][':list'])->toBe('/data/index.html')
+        ->and($checks['sec_private_folders']['state'])->toBe('bad')
+        ->and($checks['sec_private_folders']['params'][':list'])->toBe('/sys/id-documents, /sys/backups/site');
+
+    Health::run($di);
+    expect(array_column($saved['checks'], 'id'))->not->toContain('sec_private_folders');
 });
 
 test('a changed or deleted release file counts, but not the root .htaccess, the install folder, the cache and log folders or an uninstalled extension', function (): void {

@@ -59,6 +59,26 @@ class AppAdmin extends \ClientFence\App
     }
 
     #[\Override]
+    public function run(): Response
+    {
+        try {
+            return parent::run();
+        } catch (InformationException|\Twig\Error\RuntimeError|\RuntimeException $e) {
+            // ClientFence core patch (CF-815): a page that refuses with a plain message (a module that may not run now) says it on
+            // a normal admin page with the menu, not on the last-resort error page. Twig wraps what a template's API call throws.
+            $refusal = $e instanceof \Twig\Error\RuntimeError ? $e->getPrevious() : $e;
+            if ((!$refusal instanceof InformationException && get_debug_type($refusal) !== 'RuntimeException') || !$this->di['auth']->isAdminLoggedIn()) {
+                throw $e;
+            }
+            // Logged, and answered with the same status, as by exceptionHandler() (load.php): a page's script sees that its part failed.
+            error_log("{$refusal->getMessage()} at {$refusal->getFile()} : {$refusal->getLine()}");
+            $code = $refusal->getCode();
+
+            return $this->renderResponse('mod_clientfence_refusal', ['message' => $refusal->getMessage()], $code >= 400 && $code <= 599 ? $code : 500);
+        }
+    }
+
+    #[\Override]
     public function render($fileName, $variableArray = []): string
     {
         try {

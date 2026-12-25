@@ -41899,3 +41899,16 @@ msgstr "결제 알림: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "이 결제 수단은 결제 알림을 정상적인 알림으로 인정하지 않아 거부했으며, 이후로 알림을 한 건도 수락하지 않았습니다. 여기와 제공업체 양쪽에서 웹훅 시크릿 또는 키를 확인하세요(PayPal의 경우 이메일 주소와 테스트 모드를 확인하세요). 잘못된 설정이 있었다면 수정하고, 실패한 알림을 제공업체의 대시보드에서 다시 보내세요. 설정이 모두 올바랐다면 제공업체가 해당 알림을 보내지 않은 것이며, 누락된 결제는 없습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence에서 다음 폴더를 만들거나 해당 폴더에 파일을 쓸 수 없습니다: :list. 이 폴더에 들어갈 파일(티켓 첨부 파일, 결제 영수증, 신분증 문서, 고객 파일 또는 백업)은 저장되지 않습니다. 웹 서버 사용자에게 사이트 상위 폴더에 대한 쓰기 권한을 주거나, 폴더를 만든 뒤 해당 사용자를 소유자로 지정하세요. 다른 폴더를 쓰려면 웹 서버와 cron 작업 양쪽에 다음 환경 변수를 설정하세요: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence 유료 모듈로 더 많은 서비스를 판매하고, 더 다양한 방법으로 결제를 받고, 직원의 수작업을 줄이세요."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "비공개 폴더"

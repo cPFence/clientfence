@@ -38118,3 +38118,16 @@ msgstr "Oznámení o platbách: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Tento způsob platby odmítl oznámení o platbách jako nepravá a od té doby žádné nepřijal. Zkontrolujte tajnou hodnotu nebo klíč webhooku zde i u poskytovatele plateb (u PayPal zkontrolujte e-mailovou adresu a testovací režim). Pokud něco nebylo v pořádku, opravte to a z panelu poskytovatele znovu odešlete oznámení, která selhala. Pokud bylo vše v pořádku, poskytovatel tato oznámení neodeslal a žádná platba nechybí."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence nemůže vytvořit tyto složky ani do nich zapisovat: :list. Soubory, které do nich patří (přílohy tiketů, doklady o platbě, doklady totožnosti, soubory klientů nebo zálohy), se neukládají. Povolte uživateli webového serveru zápis do nadřazené složky webu nebo složky vytvořte a nastavte tohoto uživatele jako jejich vlastníka. Pokud chcete použít jiné složky, nastavte tyto proměnné prostředí pro webový server i úlohu cron: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Placené moduly pro ClientFence vám umožní prodávat více služeb, přijímat platby více způsoby a ušetřit zaměstnancům ruční práci."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Soukromé složky"

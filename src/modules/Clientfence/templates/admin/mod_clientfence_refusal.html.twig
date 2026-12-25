@@ -1,0 +1,9 @@
+{# ClientFence: a staff page that refused with a plain message (AppAdmin::run()), with the menu around it. In a module, as a custom admin theme
+   has only the theme files it was made with. #}
+{% extends 'layout_default.html.twig' %}
+
+{% block meta_title %}{{ 'Notice'|trans }}{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning" role="alert">{{ message|trans }}</div>
+{% endblock %}

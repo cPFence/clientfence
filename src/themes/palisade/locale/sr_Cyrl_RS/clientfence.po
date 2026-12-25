@@ -41957,3 +41957,16 @@ msgstr "Обавештења о плаћању: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Овај начин плаћања одбио је обавештења о плаћању јер их је сматрао неаутентичним и од тада није прихватио ниједно. Проверите тајну или кључ webhook-а овде и код добављача (за PayPal проверите адресу е-поште и тестни режим). Ако нешто није било у реду, исправите то и са контролне табле добављача поново пошаљите обавештења чија обрада није успела. Ако је све било у реду, добављач није послао та обавештења и ниједна уплата не недостаје."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence не може да направи ове фасцикле нити да у њих сачува датотеке: :list. Датотеке које тамо припадају (прилози тикета, потврде о уплати, документи за идентификацију, датотеке клијената или резервне копије) не чувају се. Дозволите кориснику веб-сервера упис у надређену фасциклу сајта или направите фасцикле и поставите тог корисника за њиховог власника. Да бисте користили друге фасцикле, подесите ове променљиве окружења и за веб-сервер и за cron задатак: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Плаћени модули за ClientFence: више тога за продају, више начина наплате и мање ручног рада за ваше особље."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Приватне фасцикле"

@@ -37254,3 +37254,16 @@ msgstr "إشعارات الدفع: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "رفضت طريقة الدفع هذه إشعارات الدفع لعدم التحقق من صحتها، ولم تقبل أي إشعار منذ ذلك الحين. تحقق من سر Webhook أو مفتاحه هنا ولدى مزود الدفع (في حالة PayPal، تحقق من عنوان البريد الإلكتروني ووضع الاختبار). إذا وجدت خطأ، فصححه وأعد إرسال الإشعارات التي فشلت من لوحة تحكم المزود. إذا كان كل شيء صحيحًا، فالمزود لم يرسل تلك الإشعارات ولا توجد أي دفعة مفقودة."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "لا يستطيع ClientFence إنشاء هذه المجلدات أو الكتابة فيها: :list. لا تُحفظ الملفات المخصصة لها (مرفقات التذاكر أو إيصالات الدفع أو وثائق الهوية أو ملفات العملاء أو النسخ الاحتياطية). امنح مستخدم خادم الويب إذن الكتابة في المجلد الأب لمجلد الموقع، أو أنشئ المجلدات واجعله مالكًا لها. لتحديد مجلدات أخرى، اضبط متغيرات البيئة التالية لكل من خادم الويب ومهمة cron: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "وحدات مدفوعة لـ ClientFence تتيح لك بيع المزيد وتحصيل المدفوعات بطرق أكثر وتقليل العمل اليدوي لموظفيك."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "المجلدات الخاصة"

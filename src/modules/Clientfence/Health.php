@@ -399,6 +399,24 @@ final class Health
             yield self::check('security', 'sec_dir_' . $what, $title, $inside ? 'bad' : ($open ? 'warn' : 'ok'), $inside ? self::msg('The folder is inside the web root.') : ($open ? self::msg('Outside the web root, but mode :mode lets other users in. Use 700.') : self::msg('Outside the web root, private to the site user.')), params: [':mode' => sprintf('%o', fileperms($dir) & 0o777)]);
         }
 
+        // The folders are made when first used, so one that cannot be made shows here before a client's upload fails.
+        $blocked = array_filter([
+            \ClientFence\Mod\Support\TicketFiles::dir(),
+            \ClientFence\Mod\Invoice\Receipts::dir(),
+            \ClientFence\Mod\Client\IdDocuments::dir(),
+            \ClientFence\Mod\Client\Files::dir(),
+            Backups::localDir(),
+        ], static function (string $dir): bool {
+            while (!@is_dir($dir) && dirname($dir) !== $dir) {
+                $dir = dirname($dir);
+            }
+
+            return !@is_writable($dir);
+        });
+        if ($blocked !== []) {
+            yield self::check('security', 'sec_private_folders', self::msg('Private folders'), 'bad', self::msg("ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."), params: [':list' => implode(', ', $blocked), ':variables' => 'CLIENTFENCE_TICKET_FILES_DIR, CLIENTFENCE_RECEIPT_DIR, CLIENTFENCE_ID_DOCUMENT_DIR, CLIENTFENCE_BACKUP_DIR']);
+        }
+
         // From the server itself: the response headers, and paths that must not be served.
         $base = rtrim((string) SYSTEM_URL, '/') . '/';
         $home = self::fetch($di, $base);

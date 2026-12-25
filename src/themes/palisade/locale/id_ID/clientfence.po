@@ -38493,3 +38493,16 @@ msgstr "Pemberitahuan pembayaran: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Metode pembayaran ini menolak pemberitahuan pembayaran karena dianggap tidak autentik dan sejak itu belum menerima satu pun. Periksa rahasia atau kunci webhook di sini dan di sisi penyedia (untuk PayPal, periksa alamat email dan mode uji). Jika ada yang salah, perbaiki dan kirim ulang pemberitahuan yang gagal dari dasbor penyedia. Jika semuanya sudah benar, penyedia tidak mengirim pemberitahuan tersebut dan tidak ada pembayaran yang hilang."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence tidak dapat membuat atau menulis ke folder berikut: :list. File yang seharusnya disimpan di sana (lampiran tiket, bukti pembayaran, dokumen identitas, file klien, atau cadangan) tidak tersimpan. Beri pengguna server web izin tulis ke folder induk situs, atau buat folder tersebut dan jadikan pengguna itu pemiliknya. Untuk menggunakan folder lain, atur variabel lingkungan berikut untuk server web dan cron job: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Modul berbayar untuk ClientFence membantu Anda menjual lebih banyak layanan, menerima pembayaran dengan lebih banyak cara, dan mengurangi pekerjaan manual staf Anda."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Folder privat"

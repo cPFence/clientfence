@@ -41957,3 +41957,16 @@ msgstr "Obavještenja o plaćanju: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Ovaj način plaćanja odbio je obavještenja o plaćanju jer ih je smatrao neautentičnim i od tada nije prihvatio nijedno. Provjerite tajnu vrijednost ili ključ webhooka ovdje i kod pružaoca platnih usluga (za PayPal provjerite adresu e-pošte i testni način). Ako nešto nije bilo ispravno, ispravite to i ponovo pošaljite neuspjela obavještenja s kontrolne table pružaoca usluga. Ako je sve bilo ispravno, pružalac usluga nije poslao ta obavještenja i nijedno plaćanje ne nedostaje."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence ne može kreirati ove mape niti pisati u njih: :list. Datoteke koje tamo pripadaju (prilozi tiketa, potvrde o uplati, lični dokumenti, datoteke klijenata ili sigurnosne kopije) ne spremaju se. Dajte korisniku web servera dozvolu za pisanje u nadređenu mapu stranice ili kreirajte mape i postavite tog korisnika kao njihovog vlasnika. Za odabir drugih mapa postavite sljedeće varijable okruženja i za web server i za cron zadatak: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Plaćeni moduli za ClientFence daju vam više toga za prodaju, više načina naplate i manje ručnog posla za vaše osoblje."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Privatne mape"

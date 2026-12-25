@@ -36372,3 +36372,16 @@ msgstr "To'lov xabarnomalari: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Bu to'lov usuli to'lov xabarnomalarini haqiqiy deb topmay, rad etdi va shundan beri birorta ham xabarnomani qabul qilmadi. Webhook maxfiy kaliti yoki kalitini bu yerda ham, to'lov provayderida ham tekshiring (PayPal uchun e-pochta manzili va sinov rejimini tekshiring). Agar biror xato bo'lgan bo'lsa, uni tuzating va rad etilgan xabarnomalarni provayderning boshqaruv panelidan qayta yuboring. Agar hammasi to'g'ri bo'lgan bo'lsa, provayder o'sha xabarnomalarni yubormagan va birorta ham to'lov hisobga olinmay qolmagan."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence bu papkalarni yarata olmayapti yoki ularga fayllarni saqlay olmayapti: :list. Bu papkalarga joylanishi kerak bo'lgan fayllar (tiket biriktirmalari, to'lov kvitansiyalari, shaxsni tasdiqlovchi hujjatlar, mijoz fayllari yoki zaxira nusxalari) saqlanmaydi. Veb-server foydalanuvchisiga sayt papkasidan bir pog'ona yuqoridagi papkaga yozish huquqini bering yoki kerakli papkalarni yaratib, ularning egasi sifatida shu foydalanuvchini belgilang. Boshqa papkalardan foydalanish uchun ushbu muhit o'zgaruvchilarini veb-server va cron vazifasining ikkalasi uchun ham sozlang: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "ClientFence uchun pulli modullar: sotish uchun ko'proq mahsulot va xizmat, to'lov olishning ko'proq usullari va xodimlaringiz uchun kamroq qo'l mehnati."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Shaxsiy papkalar"

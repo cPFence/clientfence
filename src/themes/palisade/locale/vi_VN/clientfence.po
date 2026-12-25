@@ -38371,3 +38371,16 @@ msgstr "Thông báo thanh toán: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Phương thức thanh toán này đã từ chối các thông báo thanh toán vì cho rằng chúng không xác thực và từ đó đến nay chưa chấp nhận thêm thông báo nào. Kiểm tra khóa bí mật hoặc khóa của webhook cả ở đây lẫn ở phía nhà cung cấp (với PayPal, hãy kiểm tra địa chỉ email và chế độ thử nghiệm). Nếu có sai sót, hãy sửa và gửi lại các thông báo bị lỗi từ bảng điều khiển của nhà cung cấp. Nếu mọi thứ đều đúng, nhà cung cấp đã không gửi những thông báo đó và không có khoản thanh toán nào bị bỏ sót."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence không thể tạo các thư mục này hoặc lưu tệp vào đó: :list. Các tệp cần lưu ở đó (tệp đính kèm phiếu hỗ trợ, biên lai thanh toán, giấy tờ tùy thân, tệp của khách hàng hoặc bản sao lưu) không được lưu. Cấp quyền ghi vào thư mục cha của trang web cho người dùng máy chủ web, hoặc tạo các thư mục và đặt người dùng đó làm chủ sở hữu. Để dùng thư mục khác, hãy đặt các biến môi trường sau cho cả máy chủ web và tác vụ cron: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Mô-đun trả phí cho ClientFence: có thêm sản phẩm và dịch vụ để bán, thêm cách nhận thanh toán và giảm việc thủ công cho nhân viên của bạn."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Thư mục riêng tư"

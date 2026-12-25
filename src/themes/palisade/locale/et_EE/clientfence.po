@@ -41928,3 +41928,16 @@ msgstr "Makseteavitused: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "See makseviis lükkas makseteavitused tagasi, kuna ei pidanud neid ehtsaks, ega ole sellest ajast ühtegi vastu võtnud. Kontrollige webhooki salajast väärtust või võtit nii siin kui ka makseteenuse pakkuja juures (PayPal: e-posti aadress ja testrežiim). Kui midagi oli valesti, parandage see ja saatke ebaõnnestunud teavitused teenusepakkuja töölaualt uuesti. Kui kõik oli õige, ei saatnud teenusepakkuja neid teavitusi ja ükski makse pole puudu."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "ClientFence ei saa neid kaustu luua ega neisse kirjutada: :list. Nendesse kaustadesse mõeldud faile (piletite manuseid, maksekviitungeid, isikut tõendavaid dokumente, kliendifaile ega varukoopiaid) ei salvestata. Andke veebiserveri kasutajale kirjutusõigus saidi kausta ülemkaustas või looge kaustad ja määrake see kasutaja nende omanikuks. Muude kaustade kasutamiseks määrake need keskkonnamuutujad nii veebiserveri kui ka cron-ülesande jaoks: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Tasulised moodulid ClientFence jaoks annavad teile rohkem, mida müüa, ja rohkem võimalusi makseid vastu võtta ning vähendavad töötajate käsitsi tehtavat tööd."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Privaatsed kaustad"

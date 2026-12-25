@@ -38692,3 +38692,16 @@ msgstr "Mga abiso sa pagbabayad: :name"
 #: src/modules/Clientfence/Health.php
 msgid "This payment method refused payment notices as not genuine and has accepted none since. Check its webhook secret or key here and at the provider (for PayPal, the email address and test mode). If something was wrong, correct it and send the failed notices again from the provider's dashboard. If all was right, the provider did not send those notices and no payment is missing."
 msgstr "Tinanggihan ng paraang ito ng pagbabayad ang mga abiso sa pagbabayad dahil itinuring nitong hindi totoo ang mga ito, at wala pa itong tinatanggap na abiso mula noon. Suriin ang webhook secret o key dito at sa provider (para sa PayPal, ang email address at test mode). Kung may mali, itama ito at ipadala ulit mula sa dashboard ng provider ang mga abisong hindi tinanggap. Kung tama ang lahat, hindi ipinadala ng provider ang mga abisong iyon at walang nawawalang bayad."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Health.php
+msgid "ClientFence cannot make or write these folders: :list. The files that belong there (ticket attachments, payment receipts, ID documents, client files or backups) are not saved. Let the web server's user write to the folder above the site, or make the folders and give them to that user. These environment variables, set for both the web server and the cron job, set other folders: :variables."
+msgstr "Hindi makagawa ang ClientFence ng mga folder na ito o makapag-save ng file sa mga ito: :list. Hindi nase-save ang mga file na dapat mapunta roon (mga attachment ng ticket, mga resibo ng bayad, mga ID document, mga file ng client o mga backup). Bigyan mo ang user ng web server ng pahintulot na magsulat sa folder na kinalalagyan ng folder ng site, o gawin mo ang mga folder at italaga ang user na iyon bilang may-ari. Para gumamit ng ibang mga folder, itakda mo ang mga environment variable na ito para sa web server at sa cron job: :variables."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Paid modules for ClientFence: more to sell, more ways to get paid and less manual work for your staff."
+msgstr "Sa mga may-bayad na module para sa ClientFence, mas marami kang maibebenta, mas marami kang paraan para tumanggap ng bayad at mas kaunti ang manu-manong trabaho ng staff mo."
+
+#: src/modules/Clientfence/Health.php
+msgid "Private folders"
+msgstr "Mga pribadong folder"
