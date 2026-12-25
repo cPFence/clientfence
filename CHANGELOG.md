@@ -40,7 +40,7 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 
 ### Fixed
 
-- **Fake payment notices.** A notice that Stripe, PayPal or another gateway did not send is now refused before it is recorded, so it no longer leaves a failed transaction. If a webhook secret is wrong, staff see it in the bell and in System Health. ([#191](https://github.com/cPFence/clientfence/issues/191))
+- **Fake payment notices.** Payment notices of Stripe, PayPal, GoCardless and PayU are now checked before they are recorded, so a fake one no longer leaves a failed transaction. In ClientFence Pro, every gateway that signs its notices does the same. If a webhook secret is wrong, staff see it in the bell and in System Health. ([#191](https://github.com/cPFence/clientfence/issues/191))
 - **PayPal does not answer.** When PayPal cannot confirm a payment notice at that moment, ClientFence asks it to send the notice again, so the payment no longer waits for staff.
 - **One address for the staff side.** The admin area and the staff sign-in now open only at their own address, so a Cloudflare or firewall rule for that address covers them fully. The guide lists the three addresses to cover. [Proxies guide](https://clientfence.com/docs/accounts-and-security/proxies-and-access/)
 - **Updates on a slow connection.** From this version on, an update no longer stops after two minutes when the server downloads slowly. The update to 1.0.72 itself still has the old limit. ([#181](https://github.com/cPFence/clientfence/issues/181))
