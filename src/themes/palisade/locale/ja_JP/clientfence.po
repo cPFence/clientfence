@@ -38681,3 +38681,25 @@ msgstr "非公開フォルダー"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "レジストリが混み合っているため、ドメイン :domain を確認できませんでした。しばらくしてからもう一度お試しください。"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "ドメイン :domain の有効期限が切れました。更新するには、先に :registrar で追加料金を支払って復旧する必要があります。復旧は :date まで可能です。"
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "レジストラがこの更新を受け付けるのは :date 以降です。"
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "更新料金は支払い済みです。レジストラの受付は :date からで、その日に自動で更新されます。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "レジストラの価格表で選べる期間が少ない場合、「許可する登録期間（年）」を空欄にすると、価格表にある期間が自動で入力されます。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "EU、アイスランド、リヒテンシュタイン、ノルウェーの域外に所在する会社は、拡張子が :tld のドメインを所有できません。個人名義で注文するには、先にプロフィールから会社名を削除してください。"

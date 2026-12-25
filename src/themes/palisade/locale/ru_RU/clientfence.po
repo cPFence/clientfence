@@ -36219,3 +36219,25 @@ msgstr "Закрытые папки"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Реестр занят, поэтому не удалось проверить домен :domain. Повторите попытку чуть позже."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Срок регистрации домена :domain истёк. Перед продлением домен нужно восстановить у регистратора :registrar за дополнительную плату. Восстановление возможно до :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Регистратор принимает это продление только начиная с даты :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Продление оплачено. Регистратор принимает его только начиная с даты :date. В этот день домен продлится автоматически."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Если в прайс-листе вашего регистратора меньше вариантов, оставьте поле «Разрешённые сроки регистрации (лет)» пустым. В него автоматически подставятся сроки, которые предлагает регистратор."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Домен в зоне :tld не может принадлежать компании, находящейся за пределами ЕС, Исландии, Лихтенштейна и Норвегии. Чтобы заказать домен на имя физического лица, сначала удалите название компании из профиля."

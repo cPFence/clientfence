@@ -37430,3 +37430,25 @@ msgstr "Cartelle private"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Il registro è occupato, quindi non è stato possibile verificare il dominio :domain. Riprova tra poco."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Il dominio :domain è scaduto. Prima di rinnovarlo, devi ripristinarlo presso :registrar pagando un costo aggiuntivo. Puoi ripristinarlo fino al :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Il registrar accetta questo rinnovo solo a partire dal :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Il rinnovo è già pagato. Il registrar lo accetta solo a partire dal :date e il rinnovo avverrà automaticamente quel giorno."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Se il listino prezzi del tuo registrar offre meno durate, lascia vuoto il campo «Periodi di registrazione consentiti (anni)». Verrà compilato automaticamente con le durate offerte."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Un dominio con estensione :tld non può appartenere a un’azienda con sede al di fuori dell’UE, dell’Islanda, del Liechtenstein e della Norvegia. Per ordinarlo a nome di una persona fisica, rimuovere prima il nome dell’azienda dal profilo."

@@ -722,6 +722,10 @@ msgstr ""
 msgid ":domain has a transfer lock: unlock it at the current registrar first."
 msgstr ""
 
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Porkbun.php
 msgid ":domain is already in the account at :registrar. If this order's earlier try registered or transferred it, activate the order by hand."
 msgstr ""
@@ -778,11 +782,11 @@ msgstr ""
 msgid ":field cannot be negative."
 msgstr ""
 
-#: src/modules/Servicedomain/Service.php
+#: src/modules/Cart/Service.php src/modules/Servicedomain/Service.php
 msgid ":field is required to register a :tld domain."
 msgstr ""
 
-#: src/modules/Servicedomain/Service.php
+#: src/modules/Cart/Service.php src/modules/Servicedomain/Service.php
 msgid ":field is required to transfer a :tld domain."
 msgstr ""
 
@@ -1324,6 +1328,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "A \"Withdraw from contract here\" link on every client area page. A withdrawal opens a ticket and always emails the customer a confirmation with the full withdrawal, even while tickets are off."
+msgstr ""
+
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
 msgstr ""
 
 #: src/library/Payment/Adapter/GoCardless.php
@@ -10618,11 +10626,11 @@ msgstr ""
 msgid "EU VAT"
 msgstr ""
 
-#: src/library/Registrar/Adapter/Inwx.php src/library/Registrar/Adapter/Namesilo.php src/library/Registrar/Adapter/Realtimeregister.php
+#: src/library/Registrar/Adapter/Namesilo.php
 msgid "EU country of citizenship of the registrant"
 msgstr ""
 
-#: src/library/Registrar/Adapter/Centralnicreseller.php
+#: src/library/Registrar/Adapter/Centralnicreseller.php src/library/Registrar/Adapter/Inwx.php src/library/Registrar/Adapter/Realtimeregister.php
 msgid "EU country of citizenship of the registrant (only for EU citizens living outside the EU)"
 msgstr ""
 
@@ -31709,6 +31717,10 @@ msgstr ""
 msgid "The registrant contact is missing."
 msgstr ""
 
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr ""
+
 #: src/modules/Servicedomain/PriceSync.php
 msgid "The registrar charges in :code, which is not one of your currencies. Add :code under Currencies first: its rate converts the costs."
 msgstr ""
@@ -31759,6 +31771,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "The release file list (library/ClientFence/release-files.json) is missing, so only :count pack files were checked. Install the ClientFence release again."
+msgstr ""
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
 msgstr ""
 
 #: src/modules/Order/templates/email/mod_order_price_changed.html.twig
@@ -36375,6 +36391,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "When on, saving sets the price from the product for this billing cycle and its options, at the current exchange rate. The amount typed above is ignored."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_cards.html.twig

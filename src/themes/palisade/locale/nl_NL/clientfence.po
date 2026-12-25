@@ -37845,3 +37845,25 @@ msgstr "Privémappen"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Het register heeft het druk, waardoor het domein :domain niet kon worden gecontroleerd. Probeer het over enkele ogenblikken opnieuw."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Het domein :domain is verlopen. Voordat het kan worden verlengd, moet het tegen een extra vergoeding worden hersteld bij :registrar. Herstel is mogelijk tot :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "De registrator accepteert deze verlenging pas vanaf :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "De verlenging is betaald. De registrator accepteert die pas vanaf :date. De verlenging wordt die dag automatisch uitgevoerd."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Biedt de prijslijst van uw registrator minder looptijden? Laat dan het veld ‘Toegestane registratieperiodes (jaren)’ leeg. Het wordt automatisch ingevuld met de looptijden die de registrator aanbiedt."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Een domein met de extensie :tld kan niet toebehoren aan een bedrijf dat buiten de EU, IJsland, Liechtenstein en Noorwegen is gevestigd. Wilt u het domein op naam van een particulier bestellen, verwijder dan eerst de bedrijfsnaam uit het profiel."

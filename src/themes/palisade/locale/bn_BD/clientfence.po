@@ -41946,3 +41946,25 @@ msgstr "প্রাইভেট ফোল্ডার"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "রেজিস্ট্রি ব্যস্ত থাকায় :domain ডোমেইনটি যাচাই করা যায়নি। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr ":domain ডোমেইনের মেয়াদ শেষ হয়েছে। নবায়নের আগে :registrar রেজিস্ট্রারের কাছে অতিরিক্ত ফি দিয়ে এটি রিস্টোর করতে হবে। :date তারিখ পর্যন্ত এটি রিস্টোর করা যাবে।"
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "রেজিস্ট্রার এই নবায়ন শুধু :date তারিখ থেকে গ্রহণ করে।"
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "নবায়নের ফি পরিশোধ করা হয়েছে। রেজিস্ট্রার :date তারিখ থেকে নবায়ন গ্রহণ করে, আর সেদিনই এটি স্বয়ংক্রিয়ভাবে সম্পন্ন হবে।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "আপনার রেজিস্ট্রারের মূল্য তালিকায় নিবন্ধনের মেয়াদের বিকল্প কম থাকলে ‘অনুমোদিত নিবন্ধনের মেয়াদ (বছর)’ ঘরটি খালি রাখুন। রেজিস্ট্রারের দেওয়া বিকল্পগুলো দিয়ে ঘরটি স্বয়ংক্রিয়ভাবে পূরণ হবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "ইউরোপীয় ইউনিয়ন, আইসল্যান্ড, লিশটেনস্টাইন ও নরওয়ের বাইরে অবস্থিত কোনো কোম্পানি :tld এক্সটেনশনের ডোমেইনের মালিক হতে পারে না। কোনো ব্যক্তির নামে ডোমেইনটি অর্ডার করতে প্রথমে প্রোফাইল থেকে কোম্পানির নাম মুছে দিন।"

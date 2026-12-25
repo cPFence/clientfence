@@ -38875,3 +38875,25 @@ msgstr "Частни папки"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Регистърът е натоварен, затова домейнът :domain не можа да бъде проверен. Опитайте отново след малко."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Срокът на домейна :domain е изтекъл. Преди подновяване домейнът трябва да бъде възстановен при :registrar срещу допълнителна такса. Възстановяването е възможно до :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Регистраторът приема това подновяване най-рано на :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Подновяването е платено. Регистраторът го приема най-рано на :date и то ще се извърши автоматично на тази дата."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Ако ценовата листа на вашия регистратор предлага по-малко периоди, оставете полето „Разрешени периоди на регистрация (години)“ празно. То ще се попълни автоматично с предлаганите периоди."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Домейн с разширение :tld не може да принадлежи на фирма със седалище извън ЕС, Исландия, Лихтенщайн и Норвегия. За да го поръчате на името на физическо лице, първо премахнете името на фирмата от профила."

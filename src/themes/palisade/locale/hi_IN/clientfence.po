@@ -41946,3 +41946,25 @@ msgstr "निजी फ़ोल्डर"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "रजिस्ट्री व्यस्त है, इसलिए डोमेन :domain की जाँच नहीं हो सकी। कृपया थोड़ी देर बाद फिर प्रयास करें।"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "डोमेन :domain की अवधि समाप्त हो गई है। नवीनीकरण से पहले इसे :registrar के पास अतिरिक्त शुल्क देकर पुनर्स्थापित करना होगा। पुनर्स्थापना :date तक संभव है।"
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "रजिस्ट्रार इस नवीनीकरण को :date से ही स्वीकार करता है।"
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "नवीनीकरण का भुगतान हो चुका है। रजिस्ट्रार इसे :date से ही स्वीकार करता है और उसी दिन नवीनीकरण अपने आप हो जाएगा।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "अगर आपके रजिस्ट्रार की मूल्य सूची में कम विकल्प हैं, तो ‘अनुमत पंजीकरण अवधियाँ (वर्ष)’ फ़ील्ड खाली छोड़ें। रजिस्ट्रार की उपलब्ध अवधियाँ इसमें अपने आप भर जाएँगी।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "यूरोपीय संघ, आइसलैंड, लिकटेंस्टीन और नॉर्वे के बाहर स्थित कोई कंपनी :tld एक्सटेंशन वाले डोमेन की मालिक नहीं हो सकती। किसी व्यक्ति के नाम पर डोमेन ऑर्डर करने के लिए पहले प्रोफ़ाइल से कंपनी का नाम हटाएँ।"

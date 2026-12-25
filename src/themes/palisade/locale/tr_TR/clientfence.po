@@ -35957,3 +35957,25 @@ msgstr "Özel klasörler"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Kayıt kuruluşu meşgul olduğu için :domain alan adı kontrol edilemedi. Lütfen kısa bir süre sonra tekrar deneyin."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr ":domain alan adının süresi doldu. Yenilemeden önce :registrar üzerinden ek ücret ödeyerek alan adını geri almanız gerekir. Geri alma için son tarih :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Kayıt operatörü bu yenilemeyi ancak :date tarihinden itibaren kabul eder."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Yenileme ücreti ödendi. Kayıt operatörü yenilemeyi ancak :date tarihinden itibaren kabul eder ve yenileme o gün otomatik olarak yapılır."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Kayıt operatörünüzün fiyat listesinde daha az seçenek varsa “İzin Verilen Kayıt Süreleri (yıl)” alanını boş bırakın. Alan, operatörün sunduğu sürelerle otomatik olarak doldurulur."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr ":tld uzantılı bir alan adı, merkezi AB, İzlanda, Lihtenştayn ve Norveç dışında bulunan bir firmaya ait olamaz. Alan adını bir kişi adına sipariş etmek için önce firma adını profilden kaldırın."

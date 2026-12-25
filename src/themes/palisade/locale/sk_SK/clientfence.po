@@ -41975,3 +41975,25 @@ msgstr "Súkromné priečinky"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Register je vyťažený, preto sa nepodarilo overiť doménu :domain. Skúste to o chvíľu znova."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Platnosť domény :domain vypršala. Pred obnovením registrácie treba doménu za príplatok obnoviť u registrátora :registrar. Doménu možno obnoviť do :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Registrátor prijíma toto obnovenie až od :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Obnovenie je zaplatené. Registrátor ho prijíma až od :date a v ten deň prebehne automaticky."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Ak cenník vášho registrátora ponúka menej možností, nechajte pole „Povolené obdobia registrácie (roky)“ prázdne. Automaticky sa vyplní obdobiami, ktoré registrátor ponúka."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Doména s koncovkou :tld nemôže patriť spoločnosti so sídlom mimo EÚ, Islandu, Lichtenštajnska a Nórska. Ak ju chcete objednať na meno fyzickej osoby, najprv odstráňte názov spoločnosti z profilu."

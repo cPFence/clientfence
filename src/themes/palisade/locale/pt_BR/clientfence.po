@@ -30989,3 +30989,25 @@ msgstr "Pastas privadas"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "O registro está ocupado, por isso não foi possível verificar o domínio :domain. Tente novamente em instantes."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "O domínio :domain expirou. Antes de renová-lo, é preciso restaurá-lo no registrador :registrar, mediante uma taxa adicional. A restauração pode ser feita até :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "O registrador só aceita esta renovação a partir de :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "A renovação já foi paga. O registrador só a aceita a partir de :date, e ela será feita automaticamente nesse dia."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Se a lista de preços do seu registrador oferecer menos opções, deixe o campo “Períodos de registro permitidos (anos)” em branco. Ele será preenchido automaticamente com os períodos oferecidos."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Um domínio com a extensão :tld não pode pertencer a uma empresa sediada fora da UE, da Islândia, de Liechtenstein e da Noruega. Para fazer o pedido em nome de uma pessoa física, remova primeiro o nome da empresa do perfil."

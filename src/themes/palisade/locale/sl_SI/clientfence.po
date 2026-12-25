@@ -42004,3 +42004,25 @@ msgstr "Zasebne mape"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Register je zaseden, zato domene :domain ni bilo mogoče preveriti. Poskusite znova čez nekaj trenutkov."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Domena :domain je potekla. Pred podaljšanjem jo je treba pri registrarju :registrar obnoviti za doplačilo. Obnovitev je mogoča do :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Registrar sprejme to podaljšanje šele od :date naprej."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Podaljšanje je plačano. Registrar ga sprejme šele od :date naprej. Podaljšanje se izvede samodejno na ta dan."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Če cenik vašega registrarja ponuja manj možnosti, pustite polje »Dovoljena obdobja registracije (leta)« prazno. Samodejno se izpolni z obdobji, ki jih ponuja registrar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Domena s končnico :tld ne more pripadati podjetju s sedežem zunaj EU, Islandije, Lihtenštajna in Norveške. Če jo želite naročiti na ime fizične osebe, najprej odstranite ime podjetja iz profila."

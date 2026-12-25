@@ -38452,3 +38452,25 @@ msgstr "Ιδιωτικοί φάκελοι"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Το μητρώο είναι απασχολημένο, οπότε δεν ήταν δυνατός ο έλεγχος του ονόματος χώρου :domain. Δοκιμάστε ξανά σε λίγο."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Το όνομα χώρου :domain έχει λήξει. Πριν ανανεωθεί, πρέπει να επαναφερθεί στον καταχωρητή :registrar με επιπλέον χρέωση. Η επαναφορά είναι δυνατή έως τις :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Ο καταχωρητής δέχεται αυτή την ανανέωση μόνο από τις :date και μετά."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Η ανανέωση έχει πληρωθεί. Ο καταχωρητής τη δέχεται μόνο από τις :date και μετά. Θα γίνει αυτόματα εκείνη την ημέρα."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Αν ο τιμοκατάλογος του καταχωρητή σας προσφέρει λιγότερες επιλογές, αφήστε κενό το πεδίο «Επιτρεπόμενες περίοδοι καταχώρησης (έτη)». Θα συμπληρωθεί αυτόματα με τις περιόδους που προσφέρει."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Ένα όνομα χώρου με κατάληξη :tld δεν μπορεί να ανήκει σε εταιρεία με έδρα εκτός ΕΕ, Ισλανδίας, Λιχτενστάιν και Νορβηγίας. Για να το παραγγείλετε στο όνομα φυσικού προσώπου, αφαιρέστε πρώτα την επωνυμία της εταιρείας από το προφίλ."

@@ -37619,3 +37619,25 @@ msgstr "Carpetas privadas"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "El registro está ocupado y no se pudo comprobar el dominio :domain. Inténtelo de nuevo en unos momentos."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "El dominio :domain ha caducado. Para renovarlo, primero hay que restaurarlo en :registrar con un coste adicional. Se puede restaurar hasta el :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "El registrador solo acepta esta renovación a partir del :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "La renovación está pagada. El registrador solo la acepta a partir del :date y se hará automáticamente ese día."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Si la lista de precios de su registrador ofrece menos periodos, deje en blanco «Periodos de registro permitidos (años)». El campo se rellenará automáticamente con los periodos que ofrece el registrador."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Un dominio con la extensión :tld no puede pertenecer a una empresa con sede fuera de la UE, Islandia, Liechtenstein y Noruega. Para pedirlo a nombre de una persona física, elimine primero el nombre de la empresa del perfil."

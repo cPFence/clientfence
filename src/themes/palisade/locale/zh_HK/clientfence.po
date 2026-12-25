@@ -41917,3 +41917,25 @@ msgstr "私人資料夾"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "註冊局繁忙，無法查詢域名 :domain。請稍後再試。"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "域名 :domain 已到期。續期前，須先向 :registrar 支付額外費用以恢復域名。恢復期限至 :date。"
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "註冊商由 :date 起才接受這次續期。"
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "續期費用已付清。註冊商由 :date 起才接受續期，系統會在當日自動完成續期。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "如果您的註冊商在價格表中提供的年期選項較少，請將「允許的註冊年期（年）」留空，系統會自動填入註冊商提供的年期。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "位於歐盟、冰島、列支敦士登和挪威以外的公司不能擁有後綴為 :tld 的域名。如要以個人名義訂購，請先從個人資料中刪除公司名稱。"

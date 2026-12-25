@@ -38710,3 +38710,25 @@ msgstr "Mga pribadong folder"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Abala ang registry kaya hindi nasuri ang domain na :domain. Pakisubukang muli maya-maya."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Nag-expire na ang domain na :domain. Kailangan itong i-restore sa :registrar nang may dagdag na bayad bago ma-renew. Puwede itong i-restore hanggang :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Tatanggapin lang ng registrar ang renewal na ito simula :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Bayad na ang renewal. Tatanggapin lang ito ng registrar simula :date, at awtomatiko itong matutuloy sa araw na iyon."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Kung mas kaunti ang pagpipiliang panahon sa listahan ng presyo ng registrar mo, iwanang blangko ang field na “Mga Pinapayagang Panahon ng Registration (taon)”. Awtomatiko itong pupunan ng mga panahong iniaalok ng registrar."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Ang domain na may extension na :tld ay hindi maaaring ariin ng kompanyang nakabase sa labas ng EU, Iceland, Liechtenstein at Norway. Para mag-order sa pangalan ng isang tao, alisin muna ang pangalan ng kompanya sa profile."

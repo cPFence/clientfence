@@ -41946,3 +41946,25 @@ msgstr "Məxfi qovluqlar"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Reyestr məşğuldur, buna görə :domain domenini yoxlamaq mümkün olmadı. Bir az sonra yenidən cəhd edin."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr ":domain domeninin müddəti bitib. Onu uzatmazdan əvvəl :registrar vasitəsilə əlavə ödənişlə bərpa etmək lazımdır. Bərpa :date tarixinədək mümkündür."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Registrator bu uzatmanı yalnız :date tarixindən etibarən qəbul edir."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Uzatma haqqı ödənilib. Registrator uzatmanı yalnız :date tarixindən etibarən qəbul edir və uzatma həmin gün avtomatik aparılacaq."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Registratorunuzun qiymət siyahısında daha az qeydiyyat dövrü varsa, «İcazə verilən qeydiyyat dövrləri (il)» sahəsini boş saxlayın. Sahə təklif olunan dövrlərlə avtomatik doldurulacaq."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr ":tld uzantılı domen Avropa İttifaqı, İslandiya, Lixtenşteyn və Norveçdən kənarda yerləşən şirkətə məxsus ola bilməz. Domeni fiziki şəxsin adına sifariş etmək üçün əvvəlcə şirkətin adını profildən silin."

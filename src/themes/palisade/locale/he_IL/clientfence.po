@@ -42793,3 +42793,25 @@ msgstr "תיקיות פרטיות"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "מרשם הדומיינים עמוס, ולכן לא ניתן היה לבדוק את הדומיין :domain. נסו שוב בעוד רגע."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "תוקף הדומיין :domain פג. לפני החידוש יש לשחזר אותו אצל :registrar בתשלום נוסף. אפשר לשחזר אותו עד :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "הרשם מקבל את החידוש הזה רק החל מתאריך :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "התשלום על החידוש התקבל. הרשם מקבל את החידוש רק החל מתאריך :date, והוא יתבצע אוטומטית באותו יום."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "אם המחירון של הרשם שלכם מציע פחות תקופות רישום, השאירו את השדה „תקופות רישום מותרות (בשנים)” ריק. הוא יתמלא אוטומטית בתקופות שהרשם מציע."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "דומיין עם הסיומת :tld לא יכול להיות בבעלות חברה שמקום מושבה מחוץ לאיחוד האירופי, לאיסלנד, לליכטנשטיין ולנורווגיה. כדי להזמין אותו על שם אדם פרטי, הסירו תחילה את שם החברה מהפרופיל."

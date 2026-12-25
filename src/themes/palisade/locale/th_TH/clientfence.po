@@ -36064,3 +36064,25 @@ msgstr "โฟลเดอร์ส่วนตัว"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "นายทะเบียนกลางกำลังยุ่ง จึงไม่สามารถตรวจสอบโดเมน :domain ได้ โปรดลองอีกครั้งในอีกสักครู่"
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "โดเมน :domain หมดอายุแล้ว ต้องกู้คืนผ่าน :registrar โดยมีค่าธรรมเนียมเพิ่มเติมก่อนจึงจะต่ออายุได้ กู้คืนได้ถึงวันที่ :date"
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "ผู้รับจดทะเบียนจะรับการต่ออายุนี้ตั้งแต่วันที่ :date เป็นต้นไป"
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "ชำระค่าต่ออายุแล้ว ผู้รับจดทะเบียนจะรับการต่ออายุตั้งแต่วันที่ :date เป็นต้นไป และระบบจะต่ออายุให้อัตโนมัติในวันนั้น"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "หากรายการราคาของผู้รับจดทะเบียนของคุณมีตัวเลือกระยะเวลาน้อยกว่า ให้เว้นช่อง “ระยะเวลาจดทะเบียนที่อนุญาต (ปี)” ว่างไว้ ระบบจะเติมระยะเวลาที่ผู้รับจดทะเบียนเสนอให้อัตโนมัติ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "บริษัทที่ตั้งอยู่นอกสหภาพยุโรป ไอซ์แลนด์ ลิกเตนสไตน์ และนอร์เวย์ไม่สามารถเป็นเจ้าของโดเมนที่ลงท้ายด้วย :tld ได้ หากต้องการสั่งซื้อในนามบุคคล ให้ลบชื่อบริษัทออกจากข้อมูลส่วนตัวก่อน"

@@ -38389,3 +38389,25 @@ msgstr "Thư mục riêng tư"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Cơ quan đăng ký đang bận nên không thể kiểm tra tên miền :domain. Vui lòng thử lại sau ít phút."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Tên miền :domain đã hết hạn. Trước khi gia hạn, bạn cần trả thêm phí để khôi phục tên miền tại :registrar. Bạn có thể khôi phục đến ngày :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Nhà đăng ký chỉ chấp nhận yêu cầu gia hạn này từ ngày :date trở đi."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Phí gia hạn đã được thanh toán. Nhà đăng ký chỉ chấp nhận gia hạn từ ngày :date trở đi. Tên miền sẽ tự động được gia hạn vào ngày đó."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Nếu bảng giá của nhà đăng ký của bạn có ít lựa chọn hơn, hãy để trống trường “Thời hạn đăng ký được phép (năm)”. Các thời hạn mà nhà đăng ký cung cấp sẽ tự động được điền vào trường này."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Tên miền có đuôi :tld không thể thuộc sở hữu của công ty đặt trụ sở ngoài EU, Iceland, Liechtenstein và Na Uy. Để đặt mua tên miền dưới tên cá nhân, trước tiên hãy xóa tên công ty khỏi hồ sơ."

@@ -41975,3 +41975,25 @@ msgstr "Приватне фасцикле"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Регистар је заузет, па није било могуће проверити домен :domain. Покушајте поново за неколико тренутака."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Домен :domain је истекао. Пре обнове треба га вратити уз додатну накнаду код регистрара :registrar. Враћање је могуће до :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Регистрар прихвата ову обнову тек од :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Обнова је плаћена. Регистрар је прихвата тек од :date и тог дана ће се аутоматски извршити."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Ако ценовник вашег регистрара нуди мање опција, оставите поље „Дозвољени периоди регистрације (године)“ празно. Аутоматски ће се попунити периодима које регистрар нуди."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Домен са наставком :tld не може да припада предузећу са седиштем изван ЕУ, Исланда, Лихтенштајна и Норвешке. Да бисте га поручили на име физичког лица, прво уклоните назив предузећа из профила."

@@ -38547,3 +38547,25 @@ msgstr "Prywatne foldery"
 #: src/library/Registrar/Adapter/Openprovider.php
 msgid "The registry is busy, so :domain could not be checked. Please try again shortly."
 msgstr "Rejestr jest zajęty, więc nie udało się sprawdzić domeny :domain. Spróbuj ponownie za chwilę."
+
+# To translate (tools/locales.py starter).
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid ":domain has expired and must be restored at :registrar, for an extra fee, before it can be renewed. This is possible until :date."
+msgstr "Domena :domain wygasła. Przed odnowieniem trzeba ją przywrócić u rejestratora :registrar za dodatkową opłatą. Można to zrobić do :date."
+
+#: src/modules/Servicedomain/Service.php
+msgid "The registrar accepts this renewal only from :date."
+msgstr "Rejestrator przyjmuje to odnowienie najwcześniej od :date."
+
+#: src/modules/Order/Service.php src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Order/templates/client/mod_order_manage.html.twig …
+msgid "The renewal is paid. The registrar accepts it only from :date, and it goes through by itself then."
+msgstr "Odnowienie jest opłacone. Rejestrator przyjmuje je najwcześniej od :date, więc odnowienie nastąpi automatycznie tego dnia."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig
+msgid "When the price list of your registrar says that it sells fewer years, a blank list is filled with those."
+msgstr "Jeśli cennik twojego rejestratora zawiera mniej opcji, zostaw pole „Dozwolone okresy rejestracji (lata)” puste. Pole automatycznie wypełni się okresami oferowanymi przez rejestratora."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Cart/Service.php
+msgid "A :tld domain cannot belong to a company outside the EU, Iceland, Liechtenstein and Norway. To order it for a person, remove the company name from the profile first."
+msgstr "Domena z rozszerzeniem :tld nie może należeć do firmy z siedzibą poza UE, Islandią, Liechtensteinem i Norwegią. Aby zamówić ją na dane osoby fizycznej, najpierw usuń nazwę firmy z profilu."
