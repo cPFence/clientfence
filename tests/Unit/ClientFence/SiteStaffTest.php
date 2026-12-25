@@ -421,7 +421,8 @@ test('a one-time sign-in address no longer works after its time', function (): v
 
 test('only whole path segments of the admin prefix are the admin area', function (string $path, bool $admin): void {
     expect(ADMIN_PREFIX)->toBe('/admin')
-        ->and(ClientFence\Url::inAdminArea($path))->toBe($admin);
+        // index.php first sends another spelling on to the page's own address.
+        ->and(ClientFence\Url::inAdminArea(ClientFence\Url::ownPath($path) ?? $path))->toBe($admin);
 })->with([
     'the prefix' => ['/admin', true],
     'a page under it' => ['/admin/client/manage/5', true],
@@ -430,6 +431,13 @@ test('only whole path segments of the admin prefix are the admin area', function
     'a client page that starts with it' => ['/admin-sign-in/abc', false],
     'a longer word' => ['/administrator', false],
     'a client page' => ['/order', false],
+]);
+
+test('only another spelling of a page is sent on to its own address', function (string $path, ?string $own): void {
+    expect(ClientFence\Url::ownPath($path))->toBe($own);
+})->with([
+    ['/admin', null], ['/admin/order', null], ['/order', null], ['/', null], ['/ad', null], ['/ADMINISTRATOR', null], ['/Admin-sign-in/abc', null], ['/index.php', null],
+    ['/Admin', '/admin'], ['/ADMIN/Order/5', '/admin/Order/5'], ['/index.php/invoice', '/invoice'], ['/index.php//evil.test', '//evil.test'],
 ]);
 
 /** Signs staff member #3 in (a Super Administrator with `$super`): the site module may limit its sites (Site::staffSites()). */

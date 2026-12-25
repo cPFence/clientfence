@@ -16,12 +16,19 @@ use DebugBar\DataCollector\TimeDataCollector;
 use ClientFence\Http\LightAddress;
 use ClientFence\Http\RequestFactory;
 use ClientFence\Http\PaymentReturn;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 $config = ClientFence\Config::getConfig();
 $debugBar = null;
 $timeCollector = null;
 /* @var Symfony\Component\HttpFoundation\Request $request */
 global $request;
+
+// ClientFence core patch: a page asked for at another address (/index.php/invoice, /ADMIN) is sent on to its own (Url::ownPath()).
+$ownPath = ClientFence\Url::ownPath(RequestFactory::getRoutePath($request));
+if ($ownPath !== null) {
+    emitResponse(new RedirectResponse($di['url']->link($ownPath, array_diff_key($request->query->all(), ['_url' => true])), 307, ['Cache-Control' => 'no-store']));
+}
 
 // ClientFence core patch: a light address is answered by its module before the session, languages, routes and theme (ClientFence\Http\LightAddress).
 if (LightAddress::matches($request)) {

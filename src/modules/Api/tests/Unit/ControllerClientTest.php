@@ -122,6 +122,29 @@ test('require session auth normalizes generic auth exceptions', function (): voi
         ->toThrow(InformationException::class);
 });
 
+test('the staff sign-in answers at its own address only', function (string $class, string $method, bool $answers): void {
+    $di = createControllerDiWithRequest();
+    $di['rate_limiter'] = new class {
+        public function consumeOrThrow(): void
+        {
+            throw new RuntimeException('reached');
+        }
+    };
+    $controller = new Client();
+    $controller->setDi($di);
+
+    expect(fn (): mixed => invokeControllerPrivate($controller, '_apiCall', ['guest', $class, $class . '_' . $method, []]))
+        ->toThrow($answers ? 'reached' : 'Unknown API call');
+})->with([
+    ['staff', 'login', true],
+    ['staff', 'passkey_signin', true],
+    ['staffing', 'list', true],
+    ['Staff', 'login', false],
+    ['STAFF', 'passwordreset', false],
+    ['staff_passkey', 'signin', false],
+    ['Staff_login', 'pin', false],
+]);
+
 test('get auth rejects invalid basic payload', function (): void {
     $controller = new Client();
     $_SERVER['HTTP_AUTHORIZATION'] = 'Basic invalid###';

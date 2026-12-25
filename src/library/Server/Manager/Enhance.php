@@ -275,15 +275,12 @@ class Server_Manager_Enhance extends Server_Manager implements PanelManager
     /**
      * Staff only: FOSSBilling lets clients call servicehosting/change_domain and has no setting or
      * event for it, so a change that does not come from the admin API or the command line is
-     * refused. The route is read as FOSSBilling's router reads it (`_url`, else the path).
+     * refused.
      */
     public function changeAccountDomain(Server_Account $account, string $newDomain): bool
     {
-        if (PHP_SAPI !== 'cli') {
-            $route = is_string($_GET['_url'] ?? null) ? $_GET['_url'] : (string) ($_SERVER['PATH_INFO'] ?? $_SERVER['REQUEST_URI'] ?? '');
-            if (stripos($route, '/api/admin/') !== 0) {
-                throw new Server_Exception('Domain changes are made by our staff. Please open a support ticket.');
-            }
+        if (PHP_SAPI !== 'cli' && !str_starts_with(ClientFence\Http\RequestFactory::getRoutePath($GLOBALS['di']['request']), '/api/admin/')) {
+            throw new Server_Exception('Domain changes are made by our staff. Please open a support ticket.');
         }
         $this->panel()->forAccount($account->getPanelOrgId(), $account->getPanelSubscriptionId())->changeDomain($this->clientEmail($account), (string) $account->getDomain(), $newDomain, $this->loginEmail($account));
 

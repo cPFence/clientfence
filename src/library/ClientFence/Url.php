@@ -65,12 +65,24 @@ class Url implements \ClientFence\InjectionAwareInterface
         return $this->baseUri ?? ($this->di === null ? '' : Site::current($this->di)->url);
     }
 
-    /** ClientFence core patch: whether a request path is in the admin area: the prefix as whole path segments (/staff is not /staff-sign-in). */
+    /** ClientFence core patch: whether a request path is in the admin area: the prefix as whole path segments (/staff is not /staff-sign-in). In its own case: /ADMIN is sent on (ownPath()). */
     public static function inAdminArea(string $path): bool
     {
         $prefix = (string) ADMIN_PREFIX;
 
-        return strncasecmp($path, $prefix, strlen($prefix)) === 0 && (str_ends_with($prefix, '/') || in_array(substr($path, strlen($prefix), 1), ['', '/', '?'], true));
+        return str_starts_with($path, $prefix) && (str_ends_with($prefix, '/') || in_array(substr($path, strlen($prefix), 1), ['', '/', '?'], true));
+    }
+
+    /** ClientFence core patch: the page's own path when it was asked for as /index.php/invoice, or with the admin prefix in another case; else null. A path rule in front of the site sees only its own. */
+    public static function ownPath(string $path): ?string
+    {
+        if (str_starts_with($path, '/index.php/')) {
+            return substr($path, strlen('/index.php'));
+        }
+        $prefix = (string) ADMIN_PREFIX;
+        $own = $prefix . substr($path, strlen($prefix));
+
+        return $own !== $path && strncasecmp($path, $prefix, strlen($prefix)) === 0 && self::inAdminArea($own) ? $own : null;
     }
 
     public static function normalizeLinkPath(?string $uri = null): string

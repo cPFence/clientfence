@@ -21,7 +21,16 @@ final class RequestFactory
 
     public static function createFromGlobals(array $proxyConfig = []): Request
     {
-        return self::configure(Request::createFromGlobals(), $proxyConfig);
+        $request = Request::createFromGlobals();
+        // ClientFence core patch: only the web server's own rewrite names a route or an error; one in the visitor's address could open the admin area where a path rule in front of the site does not see it.
+        @parse_str(explode('?', (string) $request->server->get('REQUEST_URI'), 2)[1] ?? '', $sent);
+        foreach (['_url', '_errcode'] as $name) {
+            if (array_key_exists($name, $sent)) {
+                $request->query->remove($name);
+            }
+        }
+
+        return self::configure($request, $proxyConfig);
     }
 
     public static function configure(Request $request, array $proxyConfig = []): Request
@@ -74,6 +83,10 @@ final class RequestFactory
         $rawPath = $request->query->all()['_url'] ?? null;
         if (!is_string($rawPath)) {
             $rawPath = $request->getPathInfo();
+            // ClientFence core patch: /index.php/invoice is not /invoice; index.php sends it to its clean address.
+            if ($rawPath !== '/' && str_ends_with(rawurldecode($request->getBaseUrl()), '/index.php')) {
+                $rawPath = '/index.php' . $rawPath;
+            }
         }
 
         $path = $rawPath !== '' ? $rawPath : '/';

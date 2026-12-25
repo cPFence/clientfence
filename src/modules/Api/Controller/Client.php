@@ -245,6 +245,11 @@ class Client implements InjectionAwareInterface
         $this->checkHttpReferer();
         $this->isRoleAllowed($role);
 
+        // ClientFence core patch (CF-806): the staff sign-in answers at /api/guest/staff/ only, the address a path rule in front of the site covers, not at /Staff/login or /staff_passkey/signin.
+        if ($role === 'guest' && $class !== 'staff' && preg_match('/^staff(_|$)/i', (string) $class) === 1) {
+            throw new \ClientFence\InformationException('Unknown API call :call', [':call' => $method], 879);
+        }
+
         if ($role !== 'guest') {
             // ClientFence core patch: a request signed in with a session has its account's limit below; the address limit
             // is for requests that are not signed in yet (API keys), so a team behind one address does not share it.

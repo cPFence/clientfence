@@ -1,8 +1,6 @@
 # BEGIN CLIENTFENCE NO CLIENT DOMAIN CHANGE (staff only; the Enhance adapter also refuses)
 RewriteEngine On
 RewriteRule api/client/servicehosting/change_(domain|username) - [NC,F,L]
-RewriteCond %{QUERY_STRING} (^|&)_url=/api/client/servicehosting/change_(domain|username) [NC]
-RewriteRule ^ - [F,L]
 # END CLIENTFENCE NO CLIENT DOMAIN CHANGE
 
 # BEGIN CLIENTFENCE PRIVATE FILES (libraries, translations and manifests are read by PHP only)

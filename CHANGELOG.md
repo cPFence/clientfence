@@ -13,7 +13,7 @@ Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages an
 - **ClientFence Pro 1.0.36 needs ClientFence 1.0.72.** Update ClientFence first, then the Pro modules.
 - **Prepaid usage: one invoice a month.** With Usage billing in ClientFence Pro, clients no longer get an invoice and an email for every day or hour. Credit is still taken daily or hourly, and one invoice for the month comes on the 1st. Unpaid daily invoices from before the update stay open. Clients with little credit get an email from the first day: change or turn it off in the Usage billing settings. Staff who are not super administrators need the **Manage settings** permission of Usage billing for that page.
 - **Usage billing: a new price of a usage metric counts from when you save it.** Usage before that keeps the old price, on prepaid and postpaid products. Before, a price change could apply to the whole month. Disk and bandwidth overage does not change: it uses the rates set when the month is read, on its last day.
-- **Nginx only: one rule changed.** The rule for private files now also refuses `.orig`, `.save` and `.swp` files. Copy it from the guide into your server configuration. [Nginx guide](https://clientfence.com/docs/getting-started/nginx/)
+- **Nginx only: three rules changed.** The rule for private files now also refuses `.orig`, `.save` and `.swp` files, and the old addresses `/cart.php` and `/bb-ipn.php` work. Copy them from the guide into your server configuration. [Nginx guide](https://clientfence.com/docs/getting-started/nginx/)
 
 ### New in ClientFence Pro
 
@@ -40,6 +40,7 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 
 ### Fixed
 
+- **One address for the staff side.** The admin area and the staff sign-in now open only at their own address, so a Cloudflare or firewall rule for that address covers them fully. The guide lists the three addresses to cover. [Proxies guide](https://clientfence.com/docs/accounts-and-security/proxies-and-access/)
 - **Updates on a slow connection.** From this version on, an update no longer stops after two minutes when the server downloads slowly. The update to 1.0.72 itself still has the old limit. ([#181](https://github.com/cPFence/clientfence/issues/181))
 - **Client search.** Searching for a client no longer lists every other account they can sign in to. You find those on the client's **Users** tab. ([#188](https://github.com/cPFence/clientfence/issues/188))
 - **Uploaded SVG logos on OpenLiteSpeed.** They now get the same security headers as on Apache. ([#189](https://github.com/cPFence/clientfence/issues/189))

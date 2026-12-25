@@ -61,10 +61,6 @@ const Tools = {
       return url;
     }
 
-    if (url.includes('index.php?_url=/api/') || url.includes('?_url=/api/')) {
-      return new URL(url, `${window.location.origin}/`).toString();
-    }
-
     const base = `${window.location.origin}/api/`;
     let normalized = url;
     if (normalized.startsWith('/')) {

@@ -14522,5 +14522,25 @@
     {
         "file": "modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig",
         "done": "ClientFence core patch: the port's hint is under the field too."
+    },
+    {
+        "file": "library/ClientFence/Http/RequestFactory.php",
+        "done": "ClientFence core patch: only the web server's own rewrite names a route or an error;"
+    },
+    {
+        "file": "library/ClientFence/Http/RequestFactory.php",
+        "done": "ClientFence core patch: /index.php/invoice is not /invoice; index.php sends it to its clean address."
+    },
+    {
+        "file": "index.php",
+        "done": "ClientFence core patch: a page asked for at another address (/index.php/invoice, /ADMIN) is sent on to its own (Url::ownPath())."
+    },
+    {
+        "file": "library/ClientFence/Url.php",
+        "done": "ClientFence core patch: the page's own path when it was asked for as /index.php/invoice, or with the admin prefix in another case; else null."
+    },
+    {
+        "file": "modules/Api/Controller/Client.php",
+        "done": "ClientFence core patch (CF-806): the staff sign-in answers at /api/guest/staff/ only"
     }
 ]
