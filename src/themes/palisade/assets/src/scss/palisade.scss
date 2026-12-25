@@ -2260,6 +2260,7 @@ a.list-group-item {
 
 .clientfence-dns-note {
   margin: .625rem 0 0;
+  overflow-wrap: anywhere; // a DKIM key found in DNS is one long word
   font-size: .85rem;
   color: var(--bs-secondary-color);
 }

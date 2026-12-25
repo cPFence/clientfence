@@ -75,7 +75,7 @@
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li><button type="button" class="dropdown-item" data-email-action="settings" data-mailbox-only><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#device-mobile"/></svg>{{ 'Mail app settings'|trans }}</button></li>
                         <li data-change><button type="button" class="dropdown-item" data-email-action="password" data-mailbox-only><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#key"/></svg>{{ 'Change password'|trans }}</button></li>
-                        <li data-change><button type="button" class="dropdown-item" data-email-action="edit"><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#pencil"/></svg>{{ 'Size and forwarding'|trans }}</button></li>
+                        <li data-change><button type="button" class="dropdown-item" data-email-action="edit"><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#pencil"/></svg><span data-edit-text>{{ 'Size and forwarding'|trans }}</span></button></li>
                         <li data-change><button type="button" class="dropdown-item" data-email-action="autoresponder" data-mailbox-only><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#message-reply"/></svg>{{ 'Automatic reply'|trans }}</button></li>
                         <li data-change><hr class="dropdown-divider"></li>
                         <li data-change><button type="button" class="dropdown-item text-danger" data-email-action="delete"><svg class="icon icon-sm me-2" aria-hidden="true"><use href="#trash"/></svg>{{ 'Delete'|trans }}</button></li>
@@ -138,7 +138,7 @@
         <div class="form-text">{{ 'At least 10 characters, with lowercase and uppercase letters, numbers and special characters.'|trans }} {{ 'Mail apps signed in with the old password need the new one.'|trans }}</div>
     </template>
 
-    <template data-email-template="edit" data-title="{{ 'Size and forwarding'|trans }}" data-submit="{{ 'Save'|trans }}">
+    <template data-email-template="edit" data-title="{{ 'Size and forwarding'|trans }}" data-title-size="{{ 'Size'|trans }}" data-submit="{{ 'Save'|trans }}">
         <p class="mb-3"><bdi dir="ltr" data-address></bdi></p>
         <div class="mb-3" data-mailbox-only>
             <label class="form-label" for="clientfence-email-edit-quota">{{ 'Mailbox size (MB)'|trans }}</label>
@@ -364,6 +364,9 @@
             if (without('autoresponder')) {
                 element.querySelector('[data-email-action="autoresponder"]').closest('li').hidden = true;
             }
+            if (account.mailbox && without('forwarding')) {
+                element.querySelector('[data-edit-text]').textContent = root.querySelector('[data-email-template="edit"]').dataset.titleSize;
+            }
             if (readOnly) {
                 element.querySelectorAll('[data-change]').forEach((item) => item.remove());
                 // Only the mail app settings are left, which a forwarder does not have.
@@ -376,7 +379,7 @@
         const open = (name, account, prepare) => {
             const template = root.querySelector(`[data-email-template="${name}"]`);
             current = { name, account };
-            modalElement.querySelector('[data-modal-title]').textContent = template.dataset.title;
+            modalElement.querySelector('[data-modal-title]').textContent = (account?.mailbox && without('forwarding') && template.dataset.titleSize) || template.dataset.title;
             const body = modalElement.querySelector('[data-modal-body]');
             body.replaceChildren(template.content.cloneNode(true));
             body.querySelectorAll('[data-address]').forEach((item) => {

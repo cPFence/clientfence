@@ -52,8 +52,10 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Limits for ticket replies.** Replies of guests and of signed-in clients have a limit of their own, and a limit counts a whole IPv6 network as one visitor.
 - **Big tables in tickets.** A short message can no longer turn into a huge table that slows down the ticket page.
 - **Staff who may only view a brand.** In ClientFence Pro they can open its VPS orders, and its tickets with AI reply drafts on.
-- **Mail DNS.** A mail server with two MX records is recognized, and a missing record reads **Missing**.
+- **Mail DNS.** A mail server with two MX records is recognized, a missing record reads **Missing**, and a long value no longer makes the page too wide.
 - **Refused GoCardless payments.** The next automatic try is on the day named in the client's email. Before, it could come earlier.
+- **Bank debits on the way.** Staff no longer see an invoice as overdue while its bank debit is clearing.
+- **Canned responses.** The first one in the list can be picked in a ticket reply.
 - **Help desks with the same email.** When one of them imports its mailbox, ticket emails of the others are sent from that address too, so replies reach their ticket.
 - **Promotions.** **Apply Promotion** no longer offers used-up promotions, and a refusal says why.
 - **Days left.** Days until a due or renewal date are counted by calendar day.
