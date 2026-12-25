@@ -338,6 +338,10 @@ class Payment_Adapter_PayTabs implements ClientFence\InjectionAwareInterface
         }
         if ($status !== 'A') {
             $db->update('`transaction`', $unpaid + ['txn_status' => $status, 'status' => Model_Transaction::STATUS_ERROR, 'error' => 'PayTabs payment not completed: ' . ($payment['payment_result']['response_message'] ?? $status)], ['id' => $id]);
+            if ($pending !== false) {
+                // The return and the callback may both have waited for the held payment: its refusal ends the wait of each row (CF-834).
+                $db->update('`transaction`', ['amount' => null, 'status' => Model_Transaction::STATUS_PROCESSED, 'error' => null, 'note' => 'Payment ' . $tranRef . ' settled on transaction #' . $id . '.', 'updated_at' => date('Y-m-d H:i:s')], ['txn_id' => $tranRef, 'gateway_id' => $this->gatewayId(), 'invoice_id' => $invoice->id, 'status' => Model_Transaction::STATUS_RECEIVED, 'txn_status' => 'processing']);
+            }
 
             return;
         }

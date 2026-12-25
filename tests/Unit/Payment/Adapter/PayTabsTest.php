@@ -289,6 +289,75 @@ test('a return without a payment reference is looked up by its cart, and a held 
     expect($declined->db->fetchAssociative('SELECT status, txn_status FROM `transaction` WHERE id = 50'))->toBe(['status' => 'error', 'txn_status' => 'D']);
 });
 
+/** The rows of $world: id => [status, txn_status, amount, error, note]. */
+function paytabsRows(object $world): array
+{
+    return array_map(array_values(...), $world->db->fetchAllAssociativeIndexed('SELECT id, status, txn_status, amount, error, note FROM `transaction` ORDER BY id'));
+}
+
+// CF-834: only the refusal of a held payment closes the payment's other waiting rows.
+test('a payment held twice and then refused leaves no row waiting, and the next payment pays the invoice', function (): void {
+    $replies = ['TST9' => paytabsPayment('cf-invoice-5-pay1700000000', 'H'), 'TST10' => paytabsPayment('cf-invoice-5-pay1700000001', 'H', ['tran_ref' => 'TST10'])];
+    $world = paytabsWorld(['/payment/query' => function (array $body) use (&$replies): array {
+        return $replies[$body['tran_ref']];
+    }]);
+    $world->invoices->allows('validatePaymentAmount');
+    $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
+    foreach (range(50, 54) as $id) {
+        $world->db->insert('`transaction`', ['id' => $id, 'gateway_id' => 3, 'status' => 'received', 'created_at' => date('Y-m-d H:i:s')]);
+    }
+    // The same reference on another gateway and on another invoice is not this payment.
+    $world->db->insert('`transaction`', ['id' => 60, 'gateway_id' => 4, 'invoice_id' => 5, 'txn_id' => 'TST9', 'type' => 'paytabs', 'status' => 'received', 'txn_status' => 'processing']);
+    $world->db->insert('`transaction`', ['id' => 61, 'gateway_id' => 3, 'invoice_id' => 6, 'txn_id' => 'TST9', 'type' => 'paytabs', 'status' => 'received', 'txn_status' => 'processing']);
+    $process = fn (int $id, string $ref, ?object $api = null) => $world->adapter->processTransaction($api ?? Mockery::mock(), $id, ['source' => 'ipn', 'post' => ['tranRef' => $ref]], 3);
+    $waiting = fn (): array => $world->db->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = 'received' AND txn_status = 'processing' AND id < 60 ORDER BY id");
+
+    $process(50, 'TST9');
+    $process(51, 'TST9');
+    $process(52, 'TST10');
+    expect($waiting())->toBe([50, 51, 52]);
+
+    $replies['TST9'] = paytabsPayment('cf-invoice-5-pay1700000000', 'D');
+    $process(53, 'TST9');
+    // The other payment still waits, and the refusal is one failed row.
+    expect($waiting())->toBe([52])
+        ->and($world->db->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = 'error'"))->toBe([50])
+        ->and($world->db->fetchFirstColumn("SELECT status FROM `transaction` WHERE id >= 60"))->toBe(['received', 'received']);
+
+    $replies['TST10'] = paytabsPayment('cf-invoice-5-pay1700000001', 'A', ['tran_ref' => 'TST10']);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->once();
+    // Core pays no invoice with a payment still clearing.
+    $api->shouldReceive('invoice_pay_with_credits')->once()->andReturnUsing(fn () => expect($waiting())->toBe([]));
+    $process(54, 'TST10', $api);
+    expect($world->db->fetchAssociative('SELECT status, txn_status FROM `transaction` WHERE id = 52'))->toBe(['status' => 'processed', 'txn_status' => 'Completed']);
+});
+
+test('approved, directly declined and held then approved PayTabs payments keep their rows', function (array $statuses, array $rows): void {
+    $status = '';
+    $world = paytabsWorld(['/payment/query' => function () use (&$status): array {
+        return paytabsPayment('cf-invoice-5-pay1700000000', $status);
+    }]);
+    $world->invoices->allows('validatePaymentAmount');
+    $world->invoices->allows('isInvoiceTypeDeposit')->andReturn(false);
+    $api = Mockery::mock();
+    $api->shouldReceive('client_balance_add_funds')->times(in_array('A', $statuses, true) ? 1 : 0);
+    $api->shouldReceive('invoice_pay_with_credits')->times(in_array('A', $statuses, true) ? 1 : 0);
+    foreach ($statuses as $i => $status) {
+        $world->db->insert('`transaction`', ['id' => 50 + $i, 'gateway_id' => 3, 'status' => 'received']);
+        $world->adapter->processTransaction($api, 50 + $i, ['source' => 'ipn', 'post' => ['tranRef' => 'TST9']], 3);
+    }
+    expect(paytabsRows($world))->toBe($rows);
+})->with([
+    'approved' => [['A'], [50 => ['processed', 'Completed', '12.5', null, null]]],
+    'approved, reported twice' => [['A', 'A'], [50 => ['processed', 'Completed', '12.5', null, null], 51 => ['processed', null, null, null, 'Payment TST9 was already recorded on transaction #50.']]],
+    'declined' => [['D'], [50 => ['error', 'D', '12.5', 'PayTabs payment not completed: Held', null]]],
+    'declined, reported twice' => [['D', 'D'], [50 => ['error', 'D', '12.5', 'PayTabs payment not completed: Held', null], 51 => ['error', 'D', '12.5', 'PayTabs payment not completed: Held', null]]],
+    'held, then declined' => [['H', 'D'], [50 => ['error', 'D', '12.5', 'PayTabs payment not completed: Held', null], 51 => ['processed', null, null, null, 'Payment TST9 settled on transaction #50.']]],
+    'held, then approved' => [['H', 'A'], [50 => ['processed', 'Completed', '12.5', null, null], 51 => ['processed', null, null, null, 'Payment TST9 settled on transaction #50.']]],
+    'held twice, then approved' => [['H', 'H', 'A'], [50 => ['processed', 'Completed', '12.5', null, null], 51 => ['processed', 'processing', null, null, 'Payment TST9 was already recorded on transaction #50.'], 52 => ['processed', null, null, null, 'Payment TST9 settled on transaction #50.']]],
+]);
+
 test('converts invoices to the processing currency as WHMCS: charge, payment and refund', function (): void {
     $payment = paytabsPayment('cf-invoice-5-attempt_1', 'A', ['tran_total' => '625.00', 'tran_currency' => 'EGP', 'user_defined' => ['udf1' => '12.50']]);
     $world = paytabsWorld([
