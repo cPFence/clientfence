@@ -14494,5 +14494,33 @@
     {
         "file": "modules/Invoice/Api/Admin.php",
         "done": "ClientFence core patch: the draft of an order that waits for review is issued by the review only (Order/Holds.php)."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch: the client pays on our own page, so the invoice does not say"
+    },
+    {
+        "file": "themes/palisade/html/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch: a gateway whose payment form is on our own page (on_site, Invoice/Receipts.php) sends the client nowhere."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch: this window sits in the centered summary card; its labels start at the side."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig",
+        "done": "ClientFence core patch: the hint is under the field; inside it, it was cut off."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig",
+        "done": "ClientFence core patch: the hint is under the field; inside it, it was cut off."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig",
+        "done": "ClientFence core patch: the port's hint is under the field too."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig",
+        "done": "ClientFence core patch: the port's hint is under the field too."
     }
 ]

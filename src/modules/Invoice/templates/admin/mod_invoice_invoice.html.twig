@@ -320,7 +320,8 @@
                                 <h5 class="modal-title" id="refundModalLabel">{{ 'Refund'|trans }}</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
                             </div>
-                            <div class="modal-body d-flex flex-column gap-3">
+                            {# ClientFence core patch: this window sits in the centered summary card; its labels start at the side. #}
+                            <div class="modal-body d-flex flex-column gap-3 text-start">
                                 <input type="hidden" name="id" value="{{ invoice.id }}">
                                 {# ClientFence core patch: with "Manual" refunds nothing is recorded, so the window says so instead of asking for an amount. #}
                                 {% if refunds_manual|default(false) %}
@@ -348,7 +349,7 @@
                                 </div>
                                 {% endif %}
                                 {% if refund_gateway %}
-                                <div class="text-start">
+                                <div>
                                     <label class="form-check">
                                         <input class="form-check-input" type="radio" name="refund_to" value="gateway" checked>
                                         <span class="form-check-label">{{ refund_gateway.left < refundable ? 'Send it back through :gateway (up to :amount)'|trans({ ':gateway': refund_gateway.gateway, ':amount': refund_gateway.left|format_currency(invoice.currency ?? default_currency) }) : 'Send it back through :gateway'|trans({ ':gateway': refund_gateway.gateway }) }}</span>

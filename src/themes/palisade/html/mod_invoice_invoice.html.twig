@@ -111,7 +111,8 @@
                         {% if not m.manual %}
                             {% set banklink = ('invoice/banklink/' ~ invoice.hash ~ '/' ~ m.id)|url %}
                             <section class="card bf-card bf-section" data-bf-panel="{{ m.id }}"{% if m.id ~ '' != picked %} hidden{% endif %}>
-                                <p class="mb-0">{{ 'You go to :method to pay :amount, then come back here. The invoice is marked paid as soon as :method confirms.'|trans({ ':method': m.title|trans, ':amount': amount_text }) }}</p>
+                                {# ClientFence core patch: a gateway whose payment form is on our own page (on_site, Invoice/Receipts.php) sends the client nowhere. #}
+                                <p class="mb-0">{{ m.on_site|default(false) ? 'Pay :amount by :method.'|trans({ ':method': m.title|trans, ':amount': amount_text }) : 'You go to :method to pay :amount, then come back here. The invoice is marked paid as soon as :method confirms.'|trans({ ':method': m.title|trans, ':amount': amount_text }) }}</p>
                                 {% if settings.prompt_subscription|default('0') and m.recurrent|default(false) %}
                                     <p class="mb-0 bf-hint">{{ 'This invoice and :method both support subscription payments. Subscribe to pay the next invoices of this service automatically, or pay this invoice once.'|trans({ ':method': m.title|trans }) }}</p>
                                     <div class="d-flex flex-wrap gap-2" data-bf-pay-choice>

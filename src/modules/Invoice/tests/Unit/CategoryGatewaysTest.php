@@ -53,13 +53,13 @@ test('invoice payment methods and selection use only the gateways of the linked 
     [$di, $invoice] = categoryGatewayFixture();
     $di['dbal']->insert('invoice_item', ['invoice_id' => 5, 'type' => $type, 'rel_id' => $type === 'order' ? '10' : null]);
     $gateways = [];
-    foreach ([7, 8, 9] as $id) {
+    foreach ([7 => 'Stripe', 8 => 'PayTabs', 9 => 'Custom'] as $id => $code) {
         $gateway = new Model_PayGateway();
         $gateway->loadBean(new Tests\Helpers\DummyBean());
         $gateway->id = $id;
         $gateway->allow_single = true;
         $gateway->accepted_currencies = '["USD"]';
-        $gateway->gateway = 'Custom';
+        $gateway->gateway = $code;
         $gateways[] = $gateway;
     }
     $db = Mockery::mock(ClientFence\Database::class);
@@ -79,7 +79,10 @@ test('invoice payment methods and selection use only the gateways of the linked 
         default => $invoiceService,
     });
 
-    expect(array_column(Receipts::paymentMethods($di, 10.0, 'USD', invoice: $invoice), 'id'))->toBe($expected);
+    $methods = array_column(Receipts::paymentMethods($di, 10.0, 'USD', invoice: $invoice), null, 'id');
+    expect(array_keys($methods))->toBe($expected)
+        // Stripe's payment form is on our own page, PayTabs' is not (getConfig() 'on_site').
+        ->and([$methods[7]['on_site'], $methods[8]['on_site']])->toBe([true, false]);
     if ($type === 'order') {
         expect(fn () => GatewayFees::choose($di, $invoice, 9))->toThrow(ClientFence\InformationException::class, 'Payment method not found');
     }

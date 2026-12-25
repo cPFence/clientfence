@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 use ClientFence\Mod\Client\Users;
 use ClientFence\Mod\Invoice\Receipts;
+use Tests\Support\PermissiveStub;
+use Tests\Support\StrictTemplateRenderer;
 
 use function Tests\Helpers\container;
 
@@ -186,4 +188,20 @@ test('a deleted client\'s receipt files are removed, other clients\' stay', func
         array_map('rmdir', glob($dir . '/*') ?: []);
         @rmdir($dir);
     }
+});
+
+test('the invoice page says "You go to ..." only for a gateway whose payment form is not on our own page', function (): void {
+    $method = ['manual' => false, 'receipt' => false, 'converts' => false, 'quote' => null, 'mark' => 'XX', 'icon' => null, 'single' => true, 'recurrent' => false, 'fee' => 0.0, 'total' => 25.0, 'trust' => null, 'tone' => 0];
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_THEMES . '/palisade/html/mod_invoice_invoice.html.twig', [
+        'invoice' => new PermissiveStub(['status' => 'unpaid', 'currency' => 'USD', 'total' => 25, 'balance_due' => 25, 'pending_payment' => null, 'gateway_id' => 7, 'tax' => 0, 'discount' => 0, 'lines' => [], 'due_at' => '', 'paid_at' => '', 'created_at' => '2026-12-20 09:00:00', 'payments' => []]),
+        'client' => null,
+        'guest' => new PermissiveStub(['invoice_payment_methods' => [
+            ['id' => 7, 'code' => 'Stripe', 'title' => 'Card', 'on_site' => true] + $method,
+            ['id' => 8, 'code' => 'PayTabs', 'title' => 'Hosted page', 'on_site' => false] + $method,
+        ]]),
+    ]);
+
+    expect(substr_count($html, 'You go to '))->toBe(1)
+        ->and(preg_match('~data-bf-panel="7">\s*<p class="mb-0">Pay ~', $html))->toBe(1)
+        ->and(preg_match('~data-bf-panel="8" hidden>\s*<p class="mb-0">You go to ~', $html))->toBe(1);
 });

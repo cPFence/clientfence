@@ -357,12 +357,16 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="new-server-port">{{ 'Connection Port'|trans }}</label>
-                                    <input class="form-control" id="new-server-port" type="number" name="port" min="1" max="65535" value="" placeholder="{{ 'Custom port. Use blank to use default. Used to connect to the API'|trans }}">
+                                    <input class="form-control" id="new-server-port" type="number" name="port" min="1" max="65535" value="" aria-describedby="new-server-port-hint">
+                                    {# ClientFence core patch: the port's hint is under the field too. #}
+                                    <div class="form-text" id="new-server-port-hint">{{ 'Custom port. Use blank to use default. Used to connect to the API'|trans }}</div>
                                 </div>
                                 <div id="credentials-anchor" class="d-none" aria-hidden="true"></div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="new-server-password-length">{{ 'Password Length'|trans }}</label>
-                                    <input class="form-control" id="new-server-password-length" type="number" name="passwordLength" min="1" max="100" value="" placeholder="{{ 'Length of generated passwords when creating user accounts. Defaults to 10'|trans }}">
+                                    <input class="form-control" id="new-server-password-length" type="number" name="passwordLength" min="1" max="100" value="" aria-describedby="new-server-password-length-hint">
+                                    {# ClientFence core patch: the hint is under the field; inside it, it was cut off. #}
+                                    <div class="form-text" id="new-server-password-length-hint">{{ 'Length of generated passwords when creating user accounts. Defaults to 10'|trans }}</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="new-server-max-accounts">{{ 'Maximum number of accounts'|trans }}</label>

@@ -101,6 +101,8 @@ class Receipts
                 'code' => (string) $gateway->gateway,
                 'title' => (string) $gateway->name,
                 'manual' => $manual,
+                // The client pays on our own page: the gateway's getConfig() says so with 'on_site' => true.
+                'on_site' => method_exists($class, 'getConfig') && !empty($class::getConfig()['on_site']),
                 'receipt' => $manual && self::receiptUpload($gateway),
                 'converts' => $manual && method_exists($class, 'convertedAmount'),
                 'quote' => $quote,

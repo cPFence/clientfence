@@ -126,6 +126,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         return [
             'supports_one_time_payments' => true,
             'supports_subscriptions' => true,
+            // ClientFence core patch: the client pays on our own page, so the invoice does not say "You go to ..." (Invoice/Receipts.php).
+            'on_site' => true,
             'description' => __trans('You authenticate to the Stripe API by providing one of your API keys in the request. You can manage your API keys from your account.'),
             'logo' => [
                 'logo' => 'stripe.png',

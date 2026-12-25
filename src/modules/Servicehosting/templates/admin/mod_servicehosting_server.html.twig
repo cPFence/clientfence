@@ -114,8 +114,10 @@
                         </select>
                     </div>
                     <div class="col-lg-6">
-                        <label class="form-label">{{ 'Connection Port'|trans }}</label>
-                        <input class="form-control" type="number" name="port" min="1" max="65535" value="{{ server.port }}" placeholder="{{ 'Custom port. Use blank to use default. Used to connect to the API'|trans }}">
+                        <label class="form-label" for="server-port">{{ 'Connection Port'|trans }}</label>
+                        <input class="form-control" id="server-port" type="number" name="port" min="1" max="65535" value="{{ server.port }}" aria-describedby="server-port-hint">
+                        {# ClientFence core patch: the port's hint is under the field too. #}
+                        <div class="form-text" id="server-port-hint">{{ 'Custom port. Use blank to use default. Used to connect to the API'|trans }}</div>
                     </div>
 
                     <div class="col-12">
@@ -123,8 +125,10 @@
                     </div>
 
                     <div class="col-lg-6">
-                        <label class="form-label">{{ 'Password Length'|trans }}</label>
-                        <input class="form-control" type="number" name="passwordLength" min="1" max="100" value="{{ server.passwordLength }}" placeholder="{{ 'Length of generated passwords when creating user accounts. Defaults to 10'|trans }}">
+                        <label class="form-label" for="server-password-length">{{ 'Password Length'|trans }}</label>
+                        <input class="form-control" id="server-password-length" type="number" name="passwordLength" min="1" max="100" value="{{ server.passwordLength }}" aria-describedby="server-password-length-hint">
+                        {# ClientFence core patch: the hint is under the field; inside it, it was cut off. #}
+                        <div class="form-text" id="server-password-length-hint">{{ 'Length of generated passwords when creating user accounts. Defaults to 10'|trans }}</div>
                     </div>
                     <div class="col-lg-6">
                         <label class="form-label" for="server-max-accounts">{{ 'Maximum number of accounts'|trans }}</label>
