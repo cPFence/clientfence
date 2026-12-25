@@ -12,6 +12,7 @@ declare(strict_types=1);
  * makes a new handle only for a default contact whose details changed. .us, .eu, .it, .es and .ca names ask what their
  * registry needs on the order form (getDomainFields()): .ca answers go with the domain, the others with the owner's handle.
  */
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
 class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
@@ -22,6 +23,10 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     private const NO_REPLY = 3002;
     private const DUPLICATE = 346;
     private const NOT_ACTIVE = 327;
+    /** "Authorization failed due to incorrect credentials/invalid token" (https://openprovider.help/books/api-integrations/page/api-error-codes). */
+    private const NOT_SIGNED_IN = 196;
+    /** Seconds a sign-in is shared; Openprovider's token is valid for 2 days (https://openprovider.help/books/api-integrations/page/how-long-api-bearer-auth-token-is-valid-for). */
+    private const TOKEN_KEPT = 3600;
     /** The refusal of a renewal earlier than RENEW_DAYS before the expiry (CF-827, https://openprovider.help/books/api-integrations/page/this-domain-can-only-be-renewed-within-28-days-from-its-expiration-error-received-via-api). */
     public const TOO_EARLY = 19307;
     public const RENEW_DAYS = 28;
@@ -344,16 +349,18 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     }
 
     /** One API call; returns its data. A refusal (code other than 0) is a registrar error with Openprovider's reason. */
-    private function request(string $method, string $path, array $body = [], bool $login = false): array
+    private function request(string $method, string $path, array $body = [], bool $login = false, bool $again = false): array
     {
         $options = ['timeout' => 60];
         if (!$login) {
-            $options['auth_bearer'] = $this->token ??= (string) ($this->request('POST', '/auth/login', ['username' => $this->config['username'], 'password' => $this->config['password'], 'ip' => '0.0.0.0'], true)['token'] ?? '');
+            $options['auth_bearer'] = $this->token ??= $this->signIn();
         }
         $options[$method === 'GET' ? 'query' : 'json'] = $body;
 
         try {
-            $content = $this->getHttpClient()->request($method, ($this->_testMode ? self::SANDBOX_URL : self::LIVE_URL) . $path, $options)->getContent(false);
+            $response = $this->getHttpClient()->request($method, ($this->_testMode ? self::SANDBOX_URL : self::LIVE_URL) . $path, $options);
+            $status = $response->getStatusCode();
+            $content = $response->getContent(false);
         } catch (ExceptionInterface $e) {
             $this->getLog()->err('Openprovider ' . $method . ' ' . $path . ' HTTP error: ' . $e->getMessage());
 
@@ -361,6 +368,12 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         }
 
         $reply = json_decode($content, true);
+        // A refused token stops the call before anything is done, so the call is repeated, once, with a new sign-in.
+        if (!$login && !$again && ($status === 401 || (int) ($reply['code'] ?? 0) === self::NOT_SIGNED_IN)) {
+            $this->token = $this->signIn($this->token);
+
+            return $this->request($method, $path, $body, again: true);
+        }
         if (!is_array($reply) || !isset($reply['code'])) {
             throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => $method . ' ' . $path]);
         }
@@ -377,6 +390,44 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         }
 
         return is_array($reply['data'] ?? null) ? $reply['data'] : [];
+    }
+
+    /**
+     * The token of one sign-in, shared by all requests and stored encrypted: a search makes an adapter for each name, and Openprovider
+     * takes 30 sign-ins a minute (CF-838, https://openprovider.help/books/api-integrations/page/what-are-openprovider-api-calls-limits).
+     */
+    private function signIn(#[SensitiveParameter] ?string $refused = null): string
+    {
+        $login = fn (): string => (string) $this->request('POST', '/auth/login', ['username' => $this->config['username'], 'password' => $this->config['password'], 'ip' => '0.0.0.0'], true)['token'];
+        $di = $this->getLog()->getDi();
+        if ($di === null) {
+            return $login();
+        }
+        $key = $this->tokenKey();
+        $read = fn (): string => (string) $di['crypt']->decrypt($di['cache']->get($key, function (ItemInterface $item) use ($di, $login): string {
+            $item->expiresAfter(self::TOKEN_KEPT);
+
+            return $di['crypt']->encrypt($login());
+        }));
+        $token = $read();
+        if ($token === '' || $token === $refused) {
+            $di['cache']->deleteItem($key);
+            $token = $read();
+        }
+
+        return $token;
+    }
+
+    private function tokenKey(): string
+    {
+        return 'openprovider_token_' . hash('sha256', serialize([$this->_testMode, $this->config['username'], $this->config['password']]));
+    }
+
+    /** The next call signs in again: the connection test proves the saved password, not a kept token. */
+    public function forgetSignIn(): void
+    {
+        $this->token = null;
+        ($this->getLog()->getDi()['cache'] ?? null)?->deleteItem($this->tokenKey());
     }
 
     /** An accented name in its A-label form, the only one the account lists; Openprovider itself turns ß into ss, another domain. */

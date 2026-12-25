@@ -524,6 +524,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $tld = $this->getDi()['dbal']->fetchOne('SELECT tld FROM tld WHERE tld_registrar_id = ? ORDER BY active DESC, id LIMIT 1', [$registrar->id]) ?: '.com';
         $domain = (new \Registrar_Domain())->setSld('cf-test-' . bin2hex(random_bytes(16)))->setTld($tld);
 
+        if ($adapter instanceof \Registrar_Adapter_Openprovider) {
+            $adapter->forgetSignIn();
+        }
         $start = hrtime(true);
         $adapter->isDomainAvailable($domain);
 

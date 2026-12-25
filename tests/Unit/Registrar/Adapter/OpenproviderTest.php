@@ -6,8 +6,10 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+use function Tests\Helpers\container;
+
 /** An Openprovider adapter answering "METHOD /path" from $replies (data, or a full reply with a code), recording each call. */
-function openproviderAdapter(array $replies = []): Registrar_Adapter_Openprovider
+function openproviderAdapter(array $replies = [], string $password = 'secret-pw'): Registrar_Adapter_Openprovider
 {
     $replies += [
         'POST /auth/login' => ['token' => 'tok-1'],
@@ -27,7 +29,7 @@ function openproviderAdapter(array $replies = []): Registrar_Adapter_Openprovide
 
         return new MockResponse((string) json_encode(isset($reply['code']) ? $reply : ['code' => 0, 'desc' => '', 'data' => $reply]), ['http_code' => isset($reply['code']) ? 500 : 200]);
     });
-    $adapter = new class(['username' => 'reseller', 'password' => 'secret-pw'], $client) extends Registrar_Adapter_Openprovider {
+    $adapter = new class(['username' => 'reseller', 'password' => $password], $client) extends Registrar_Adapter_Openprovider {
         public function __construct(array $options, private readonly HttpClientInterface $client)
         {
             parent::__construct($options);
@@ -535,4 +537,76 @@ test('the .us nexus answers go on the client\'s owner handle only, never on the 
         ->and($customers[0][1]['extension_additional_data'])->toBe([['name' => 'us', 'data' => ['nexus_category' => 'C11', 'applicant_purpose' => 'P1']]])
         ->and($customers[1][1]['email'])->toBe('domains@host.example')
         ->and($customers[1][1])->not->toHaveKey('extension_additional_data');
+});
+
+/** An adapter with the application's cache, as the shop makes one for each name (CF-838). */
+function openproviderSharing(Symfony\Component\Cache\Adapter\ArrayAdapter $cache, array $replies = [], string $password = 'secret-pw'): Registrar_Adapter_Openprovider
+{
+    $di = container();
+    $di['cache'] = $cache;
+    $calls = $GLOBALS['openprovider_calls'] ?? [];
+    $adapter = openproviderAdapter($replies, $password);
+    $GLOBALS['openprovider_calls'] = $calls;
+    $adapter->getLog()->setDi($di);
+
+    return $adapter;
+}
+
+test('adapters share one sign-in, stored encrypted, until the password or the test mode changes (CF-838)', function (): void {
+    $GLOBALS['openprovider_calls'] = [];
+    $cache = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $signIns = fn (): int => count(array_keys(array_column($GLOBALS['openprovider_calls'], 0), 'POST /auth/login', true));
+
+    openproviderSharing($cache)->lock(openproviderDomain());
+    openproviderSharing($cache)->lock(openproviderDomain());
+    expect($signIns())->toBe(1)
+        ->and(openproviderCall('PUT /domains/42')[3])->toBe('Authorization: Bearer tok-1')
+        ->and($cache->getValues())->toHaveCount(1)
+        ->and(serialize($cache->getValues()))->not->toContain('tok-1')->not->toContain('secret-pw');
+
+    openproviderSharing($cache, password: 'new-pw')->lock(openproviderDomain());
+    expect($signIns())->toBe(2);
+
+    openproviderSharing($cache)->enableTestMode()->lock(openproviderDomain());
+    expect($signIns())->toBe(3);
+
+    // The connection test (Servicedomain registrar_test_connection) always signs in.
+    $adapter = openproviderSharing($cache);
+    $adapter->forgetSignIn();
+    $adapter->lock(openproviderDomain());
+    expect($signIns())->toBe(4);
+});
+
+test('a refused token is replaced and the call repeated exactly once (CF-838)', function (Closure $refusal): void {
+    $GLOBALS['openprovider_calls'] = [];
+    $cache = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    openproviderSharing($cache, ['POST /auth/login' => ['token' => 'tok-old']])->lock(openproviderDomain());
+
+    $GLOBALS['openprovider_calls'] = [];
+    $tries = 0;
+    openproviderSharing($cache, ['POST /domains' => function () use (&$tries, $refusal) {
+        return ++$tries === 1 ? $refusal() : ['id' => 43];
+    }])->registerDomain(openproviderDomain());
+    expect(array_map(fn (array $call): string => $call[0] . ' ' . $call[3], $GLOBALS['openprovider_calls']))->toBe([
+        'POST /customers Authorization: Bearer tok-old', 'POST /domains Authorization: Bearer tok-old',
+        'POST /auth/login ', 'POST /domains Authorization: Bearer tok-1',
+    ]);
+
+    $GLOBALS['openprovider_calls'] = [];
+    expect(fn () => openproviderSharing($cache, ['POST /domains' => $refusal])->registerDomain(openproviderDomain()))
+        ->toThrow(Registrar_Exception::class);
+    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /customers', 'POST /domains', 'POST /auth/login', 'POST /domains']);
+})->with([
+    'code 196' => [fn (): array => ['code' => 196, 'desc' => 'Authentication/Authorization Failed']],
+    'HTTP 401' => [fn (): MockResponse => new MockResponse('', ['http_code' => 401])],
+]);
+
+test('a refused sign-in is not kept (CF-838)', function (): void {
+    $GLOBALS['openprovider_calls'] = [];
+    $cache = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    expect(fn () => openproviderSharing($cache, ['POST /auth/login' => ['code' => 196, 'desc' => 'Authentication/Authorization Failed']])->lock(openproviderDomain()))
+        ->toThrow(Registrar_Exception::class, 'Authorization Failed');
+    expect(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login'])
+        ->and(array_filter($cache->getValues()))->toBe([])
+        ->and(openproviderSharing($cache)->lock(openproviderDomain()))->toBeTrue();
 });
