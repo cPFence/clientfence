@@ -17,7 +17,7 @@ final class PriceSyncFakeRegistrar implements Registrar_TldPrices
     /** @var list<string> TLDs listed before the priced ones, with no price */
     public array $unpriced = [];
 
-    /** @param array<string, array{register: ?float, renew: ?float, transfer: ?float, min_years?: int}> $prices */
+    /** @param array<string, array{register: ?float, renew: ?float, transfer: ?float, min_years?: int, max_years?: int}> $prices */
     public function __construct(public array $prices, public string $currency = 'USD', public int $slice = 0)
     {
     }
@@ -58,8 +58,8 @@ function priceSyncFixture(?PriceSyncFakeRegistrar $registrar = null): array
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE currency (id INTEGER PRIMARY KEY, code TEXT, is_default INTEGER, conversion_rate REAL)');
     $db->executeStatement("CREATE TABLE tld_registrar (id INTEGER PRIMARY KEY, name TEXT, registrar TEXT, price_sync TEXT)");
-    $db->executeStatement('CREATE TABLE tld (id INTEGER PRIMARY KEY AUTOINCREMENT, tld TEXT UNIQUE, tld_registrar_id INTEGER, price_registration REAL, price_renew REAL, price_transfer REAL, active INTEGER, allow_register INTEGER, allow_transfer INTEGER, require_transfer_code INTEGER, min_years INTEGER, price_locked INTEGER NOT NULL DEFAULT 0)');
-    $db->executeStatement('CREATE TABLE tld_registrar_cost (id INTEGER PRIMARY KEY AUTOINCREMENT, tld_registrar_id INTEGER NOT NULL, tld TEXT NOT NULL, currency TEXT NOT NULL, cost_register REAL, cost_renew REAL, cost_transfer REAL, min_years INTEGER, applied_register REAL, applied_renew REAL, applied_transfer REAL, applied_rate REAL, fetched_at TEXT NOT NULL, UNIQUE (tld_registrar_id, tld))');
+    $db->executeStatement('CREATE TABLE tld (id INTEGER PRIMARY KEY AUTOINCREMENT, tld TEXT UNIQUE, tld_registrar_id INTEGER, price_registration REAL, price_renew REAL, price_transfer REAL, active INTEGER, allow_register INTEGER, allow_transfer INTEGER, require_transfer_code INTEGER, min_years INTEGER, periods TEXT, price_locked INTEGER NOT NULL DEFAULT 0, updated_at TEXT)');
+    $db->executeStatement('CREATE TABLE tld_registrar_cost (id INTEGER PRIMARY KEY AUTOINCREMENT, tld_registrar_id INTEGER NOT NULL, tld TEXT NOT NULL, currency TEXT NOT NULL, cost_register REAL, cost_renew REAL, cost_transfer REAL, min_years INTEGER, max_years INTEGER, applied_register REAL, applied_renew REAL, applied_transfer REAL, applied_rate REAL, fetched_at TEXT NOT NULL, UNIQUE (tld_registrar_id, tld))');
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
     $db->executeStatement('CREATE TABLE product_currency_price (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref_id INTEGER, currency TEXT, period TEXT, price REAL, setup_price REAL, created_at TEXT, updated_at TEXT)');
     $db->insert('currency', ['id' => 1, 'code' => 'EUR', 'is_default' => 1, 'conversion_rate' => 1]);
@@ -276,6 +276,36 @@ test('applying prices sets the minimum for new TLDs and only raises existing min
         ->toEqual(['.com' => 2, '.io' => 2, '.net' => 3]);
 });
 
+test('a TLD without a period list gets the years its registrar sells, when these are fewer than the shop\'s five (CF-826)', function (): void {
+    [$di, $db, $registrar] = priceSyncFixture();
+    $periods = fn (): array => $db->fetchAllKeyValue('SELECT tld, periods FROM tld ORDER BY tld');
+    foreach (['.com' => [1, 1], '.net' => [1, 3], '.org' => [1, 2], '.io' => [2, 3]] as $tld => [$min, $max]) {
+        $registrar->prices[$tld] = ['min_years' => $min, 'max_years' => $max] + $registrar->prices[$tld];
+    }
+    // Staff's own list stays, a locked price does not matter, and .org is another registrar's.
+    $db->update('tld', ['periods' => '1,2'], ['tld' => '.net']);
+    $db->update('tld', ['price_locked' => 1], ['tld' => '.com']);
+    PriceSync::fetch($di, 1, 30);
+    expect($periods())->toBe(['.com' => '1', '.net' => '1,2', '.org' => null]);
+
+    // New and moved TLDs at Apply.
+    PriceSync::apply($di, 1, ['.io', '.org'], ['.org'], PriceSync::preview($di, 1)['fingerprint'], null);
+    expect($periods())->toBe(['.com' => '1', '.io' => '2,3', '.net' => '1,2', '.org' => '1,2']);
+
+    // A list emptied since is filled again, also from today's price list.
+    $db->update('tld', ['periods' => ''], ['tld' => '.com']);
+    PriceSync::fetch($di, 1, 30);
+    expect($periods()['.com'])->toBe('1');
+
+    // Five years or more is what the shop offers by itself; a minimum of staff above the maximum is left to them.
+    $registrar->prices['.com']['max_years'] = 5;
+    $registrar->prices['.net']['max_years'] = 2;
+    $db->executeStatement("UPDATE tld SET periods = ''");
+    $db->update('tld', ['min_years' => 3], ['tld' => '.net']);
+    PriceSync::fetch($di, 1, 30, true);
+    expect($periods())->toBe(['.com' => '', '.io' => '2,3', '.net' => '', '.org' => '1,2']);
+});
+
 test('an unfinished refresh is not shown as the price list', function (): void {
     [$di, , $registrar] = priceSyncFixture(new PriceSyncFakeRegistrar(PRICE_LIST, 'USD', 2));
     PriceSync::fetch($di, 1, 30);
@@ -379,6 +409,15 @@ test('notify only emails a cost change once and writes nothing; an exchange rate
     priceSyncTomorrow($db);
     PriceSync::runIfDue($di);
     expect($emails)->toHaveCount(1)->and($registrar->calls)->toBe(3);
+});
+
+test('the scheduled sync fills an empty period list also when no price changed, without an email (CF-826)', function (): void {
+    [$di, $db, $registrar, $emails] = priceSyncScheduled('notify');
+    $registrar->prices['.com']['max_years'] = 1;
+    PriceSync::runIfDue($di);
+
+    expect($db->fetchAssociative("SELECT periods, price_registration FROM tld WHERE tld = '.com'"))->toEqual(['periods' => '1', 'price_registration' => 8.0])
+        ->and($emails)->toHaveCount(0);
 });
 
 test('apply writes changes and below-cost prices, holds a jump over half, and skips locked and hand-priced TLDs', function (): void {

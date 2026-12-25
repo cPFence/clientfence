@@ -308,7 +308,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             if (array_filter($costs, 'is_float') === []) {
                 continue;
             }
-            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs + ['min_years' => $minYears];
+            $maxYears = $row['max_period'] ?? null;
+            $prices['.' . strtolower(ltrim($row['name'], '.'))] = $costs + ['min_years' => $minYears] + (is_numeric($maxYears) && (int) $maxYears >= $minYears ? ['max_years' => (int) $maxYears] : []);
             // A slice may have only renewal or transfer prices: any of them names the currency.
             $currency = $currency !== '' ? $currency : strtoupper((string) ($p['create_price']['reseller']['currency'] ?? $own['reseller']['currency'] ?? $p['renew_price']['reseller']['currency'] ?? $p['transfer_price']['reseller']['currency'] ?? ''));
         }

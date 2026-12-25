@@ -393,6 +393,20 @@ test('the price list preserves the registration quote at a multi-year minimum', 
     expect($adapter->getTldPrices(['.ai'])['prices']['.ai'])->toBe(['register' => 128.0, 'renew' => 90.0, 'transfer' => 80.0, 'min_years' => 2]);
 });
 
+test('the price list keeps the longest term Openprovider sells, when it is a real one (CF-826)', function (): void {
+    $row = fn (string $name, array $terms): array => ['name' => $name, 'prices' => ['create_price' => ['reseller' => ['currency' => 'EUR', 'price' => 5]]]] + $terms;
+    $adapter = openproviderAdapter(['GET /tlds' => ['results' => [
+        $row('nl', ['min_period' => 1, 'max_period' => 1]),
+        $row('ai', ['min_period' => 2, 'max_period' => 2]),
+        // Openprovider lists one TLD with a maximum below its minimum.
+        $row('odd', ['min_period' => 3, 'max_period' => 1]),
+        $row('none', ['min_period' => 1]),
+    ]]]);
+
+    expect(array_map(fn (array $costs): ?int => $costs['max_years'] ?? null, $adapter->getTldPrices(['.nl', '.ai', '.odd', '.none'])['prices']))
+        ->toBe(['.nl' => 1, '.ai' => 2, '.odd' => null, '.none' => null]);
+});
+
 test('the transfer status reads the domain\'s status: ACT completed, FAI failed, REQ, SCH, PEN or anything else pending', function (string $code, string $status): void {
     $adapter = openproviderAdapter(['GET /domains/42' => ['id' => 42, 'status' => $code]]);
 

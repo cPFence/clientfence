@@ -56,6 +56,7 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Mail DNS.** A mail server with two MX records is recognized, a missing record reads **Missing**, and a long value no longer makes the page too wide.
 - **Declined payments.** The list of transactions shows each declined payment once, not twice. With **Convert to for processing** on PayTabs or PayPal, it shows the amount in the invoice's currency.
 - **Openprovider prices.** The import takes your account's own registration price, such as the one of a membership, not the list price. ([#196](https://github.com/cPFence/clientfence/issues/196))
+- **Openprovider registration years.** The shop offers only the years that Openprovider sells, such as one year for `.nl` and `.de`. The years come with the prices: select **Get the price list** once after updating. A list of periods that is already there, typed or imported, stays as it is.
 - **Openprovider domains.** Names with accents can be managed and renewed, premium names are no longer offered at the normal price, a slow registration no longer stays failed when you try it again, and you read the registry's own reason when it refuses an order. Orders of `.us` names by foreign organizations work.
 - **Synergy Wholesale premium names.** They are no longer offered at the normal price.
 - **Refused GoCardless payments.** The next automatic try is on the day named in the client's email. Before, it could come earlier.

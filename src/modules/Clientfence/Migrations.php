@@ -68,6 +68,7 @@ final class Migrations
         41 => 'm41BalanceReferenceLength',
         42 => 'm42RegistrarMinimumTerm',
         43 => 'm43PromoEndOfDay',
+        44 => 'm44RegistrarMaximumTerm',
     ];
 
     public static function latest(): int
@@ -717,5 +718,16 @@ final class Migrations
     private static function m43PromoEndOfDay(\Pimple\Container $di): void
     {
         $di['dbal']->executeStatement("UPDATE `promo` SET `end_at` = REPLACE(`end_at`, ' 00:00:00', ' 23:59:59') WHERE `end_at` LIKE '% 00:00:00'");
+    }
+
+    /** 44 (CF-826): the registrar's longest term of a TLD. */
+    private static function m44RegistrarMaximumTerm(\Pimple\Container $di): void
+    {
+        $schema = $di['dbal']->createSchemaManager();
+        if ($schema->tablesExist(['tld_registrar_cost']) && !isset($schema->listTableColumns('tld_registrar_cost')['max_years'])) {
+            $di['dbal']->executeStatement('ALTER TABLE `tld_registrar_cost` ADD COLUMN `max_years` int DEFAULT NULL');
+        }
+        // As for the minimum term: the price lists are fetched again, now with the new column.
+        self::m42RegistrarMinimumTerm($di);
     }
 }

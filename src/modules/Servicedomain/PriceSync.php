@@ -152,6 +152,10 @@ final class PriceSync
                 break;
             }
         }
+        // Also from a list that is still fresh: a TLD may have been added or its periods emptied since.
+        if ($state['remaining'] === null) {
+            self::fillPeriods($di, $registrarId);
+        }
 
         return [
             'done' => $state['remaining'] === null,
@@ -320,6 +324,7 @@ final class PriceSync
                 );
                 $changes[] = sprintf('%s %s %s→%s', $tld, $row['status'] === self::NEW ? 'new' : ($moving ? 'moved' : 'changed'), json_encode($row['current']), json_encode($row['new']));
             }
+            self::fillPeriods($di, $registrarId);
             $db->commit();
         } catch (\Throwable $e) {
             if ($db->isTransactionActive()) {
@@ -583,7 +588,8 @@ final class PriceSync
             }
             $price = is_array($price) ? $price : [];
             $minYears = $price['min_years'] ?? null;
-            $values = ['currency' => $currency, 'fetched_at' => $now, 'min_years' => is_int($minYears) && $minYears > 0 ? $minYears : null];
+            $maxYears = $price['max_years'] ?? null;
+            $values = ['currency' => $currency, 'fetched_at' => $now, 'min_years' => is_int($minYears) && $minYears > 0 ? $minYears : null, 'max_years' => is_int($maxYears) && $maxYears > 0 ? $maxYears : null];
             foreach (array_keys(self::ACTIONS) as $action) {
                 $values['cost_' . $action] = $cost($price[$action] ?? null, $action === 'transfer');
             }
@@ -601,6 +607,36 @@ final class PriceSync
         }
 
         return $changed;
+    }
+
+    /**
+     * CF-826: without a period list the shop sells five years from the TLD's minimum. Where the registrar sells fewer
+     * (.nl: one year), its TLDs with no list get one with every year it sells. A list that is there is never changed.
+     */
+    private static function fillPeriods(\Pimple\Container $di, int $registrarId): void
+    {
+        $db = self::db($di);
+        $service = $di['mod_service']('servicedomain');
+        $terms = $db->fetchAllAssociativeIndexed('SELECT tld, min_years, max_years FROM tld_registrar_cost WHERE tld_registrar_id = ? AND max_years IS NOT NULL', [$registrarId]);
+        $filled = [];
+        foreach ($db->fetchAllAssociative("SELECT id, tld, min_years FROM tld WHERE tld_registrar_id = ? AND (periods IS NULL OR TRIM(periods) = '')", [$registrarId]) as $tld) {
+            try {
+                $term = $terms[$service->normalizeTld((string) $tld['tld'])] ?? null;
+            } catch (InformationException) {
+                continue;
+            }
+            $min = max(1, (int) $tld['min_years'], (int) ($term['min_years'] ?? 1));
+            $max = (int) ($term['max_years'] ?? 0);
+            if ($max < $min || $max >= $min + 4) {
+                continue;
+            }
+            $periods = implode(',', range($min, $max));
+            $db->update('tld', ['periods' => $periods, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $tld['id']]);
+            $filled[] = $tld['tld'] . ' ' . $periods;
+        }
+        if ($filled !== []) {
+            $di['logger']->info('Registration periods of registrar #%s set from its price list: %s', $registrarId, implode('; ', $filled));
+        }
     }
 
     /** @return array{since: ?string, remaining: ?list<string>, first: bool, done_at: ?string} */
