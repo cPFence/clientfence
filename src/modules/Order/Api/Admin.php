@@ -283,7 +283,8 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('order', 'manage');
 
         $order = $this->_getOrder($data);
-        return $this->getService()->activateOrder($order, $data);
+        // ClientFence core patch: staff activate the order themselves; a payment or a retry that activates it does not say so.
+        return $this->getService()->activateOrder($order, ['by_staff' => true] + $data);
     }
 
     /**

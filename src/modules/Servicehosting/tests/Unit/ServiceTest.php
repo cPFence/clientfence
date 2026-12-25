@@ -549,6 +549,37 @@ test('action activate records the panel login a failed create made', function (?
     expect(fn () => $serviceMock->action_activate($orderModel))->toThrow(Server_Exception::class, 'plan limit');
 })->with(['a login it made' => ['N@example.test'], 'no login made' => [null]]);
 
+test('a listener refuses a new hosting account before the server is asked', function (): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 12;
+    $model = new Model_ServiceHosting();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->id = 3;
+
+    $di = container();
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->shouldReceive('getExistingModelById')->andReturn(new Model_ServiceHostingServer());
+    $di['db']->shouldNotReceive('store');
+    $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orderService->shouldReceive('getOrderService')->andReturn($model);
+    $orderService->shouldReceive('getConfig')->andReturn([]);
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $orderService);
+    $di['events_manager'] = Mockery::mock(ClientFence\EventManager::class);
+    $di['events_manager']->shouldReceive('fire')->once()
+        ->with(['event' => 'onBeforeServicehostingAccountCreate', 'params' => ['order_id' => 12, 'service_id' => 3]])
+        ->andThrow(new ClientFence\InformationException('Not now.'));
+    $manager = Mockery::mock(Server_Manager_Custom::class);
+    $manager->shouldReceive('getPasswordLength')->andReturn(12);
+    $manager->shouldReceive('generateUsername')->andReturn('example');
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getServerManager')->andReturn($manager);
+    $service->shouldNotReceive('_getAM');
+    $service->setDi($di);
+
+    expect(fn () => $service->action_activate($order))->toThrow(ClientFence\InformationException::class, 'Not now.');
+});
+
 test('action activate does not recreate an account that was already provisioned', function (): void {
     // Regression test: if a previous activation attempt already created the
     // account on the server (its username was persisted), retrying must not

@@ -1573,7 +1573,8 @@ class Service implements InjectionAwareInterface
         }
 
         $event_params = ['id' => $orderId];
-        $this->di['events_manager']->fire(['event' => 'onBeforeAdminOrderActivate', 'params' => $event_params]);
+        // ClientFence core patch: `by_staff` tells a listener that staff activate this order themselves (Api\Admin::activate()).
+        $this->di['events_manager']->fire(['event' => 'onBeforeAdminOrderActivate', 'params' => $event_params + ['by_staff' => !empty($data['by_staff'])]]);
         $result = $this->createFromOrder($order);
         if (is_array($result)) {
             $event_params = [...$event_params, ...$result];

@@ -313,7 +313,7 @@ test('activates an order', function (): void {
     $apiMock->shouldReceive('_getOrder')->atLeast()->once()->andReturn($order);
 
     $serviceMock = Mockery::mock(Service::class);
-    $serviceMock->shouldReceive('activateOrder')->atLeast()->once()->andReturn(true);
+    $serviceMock->shouldReceive('activateOrder')->once()->with($order, ['by_staff' => true, 'client_id' => 1, 'product_id' => 1])->andReturn(true);
 
     $apiMock->setService($serviceMock);
 

@@ -2630,7 +2630,7 @@ test('activateOrder throws for non-pending order', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Only pending setup or failed orders can be activated');
 });
 
-test('activateOrder activates pending order', function (): void {
+test('activateOrder activates pending order', function (array $data, bool $byStaff): void {
     $clientOrderModel = createEntity(Order::class);
     $clientOrderModel->status = Order::STATUS_PENDING_SETUP;
     $clientOrderModel->group_master = 1;
@@ -2650,7 +2650,8 @@ test('activateOrder activates pending order', function (): void {
     $emMock->shouldIgnoreMissing();
 
     $eventMock = Mockery::mock(\ClientFence\EventManager::class);
-    $eventMock->shouldReceive('fire')->atLeast()->once();
+    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onBeforeAdminOrderActivate', 'params' => ['id' => 1, 'by_staff' => $byStaff]]);
+    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onAfterAdminOrderActivate', 'params' => ['id' => 1]]);
 
     $di = container();
     $di['em'] = $emMock;
@@ -2664,10 +2665,10 @@ test('activateOrder activates pending order', function (): void {
 
     $serviceMock->setDi($di);
 
-    $result = $serviceMock->activateOrder($clientOrderModel);
+    $result = $serviceMock->activateOrder($clientOrderModel, $data);
 
     expect($result)->toBeTrue();
-});
+})->with(['a payment or a retry' => [[], false], 'staff press Activate' => [['by_staff' => true], true]]);
 
 test('activateOrder is a no-op when order was already activated by a stale reference', function (): void {
     $staleOrderModel = createEntity(Order::class, [

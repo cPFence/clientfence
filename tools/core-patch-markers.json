@@ -14562,5 +14562,17 @@
     {
         "file": "library/ClientFence/Http/RequestFactory.php",
         "done": "a rewrite names the route of an old .php address or a logo only."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch: staff activate the order themselves; a payment or a retry that activates it does not say so."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: `by_staff` tells a listener that staff activate this order themselves"
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch: a listener may refuse (throw) a new account before the server is asked"
     }
 ]

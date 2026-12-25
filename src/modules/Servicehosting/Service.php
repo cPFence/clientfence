@@ -310,6 +310,8 @@ class Service implements InjectionAwareInterface
 
         // If the order's configuration does not specify that the service should be imported, create an account for the service on the server
         if (!$alreadyProvisioned && (!isset($config['import']) || !$config['import'])) {
+            // ClientFence core patch: a listener may refuse (throw) a new account before the server is asked; the set-up then fails with its reason.
+            $this->di['events_manager']->fire(['event' => 'onBeforeServicehostingAccountCreate', 'params' => ['order_id' => (int) $order->id, 'service_id' => (int) $model->id]]);
             [$adapter, $account] = $this->_getAM($model, null, false);
 
             try {
