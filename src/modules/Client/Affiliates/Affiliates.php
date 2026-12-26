@@ -8,6 +8,7 @@ use ClientFence\InformationException;
 use ClientFence\PaginationOptions;
 use ClientFence\Tools;
 use ClientFence\Mod\Client\Users;
+use ClientFence\Validation\PriceValidator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -297,7 +298,7 @@ final class Affiliates
     {
         $db = $di['dbal'];
         $affiliate = self::forClient($db, $clientId) ?: throw new InformationException('This client is not an affiliate.');
-        if (!is_numeric($amount) || round((float) $amount, 2) == 0) {
+        if (round(PriceValidator::validateSignedAmount($amount, __trans('Amount')), 2) == 0) {
             throw new InformationException('Enter an amount other than zero.');
         }
         $note = trim(is_string($note) ? $note : '');

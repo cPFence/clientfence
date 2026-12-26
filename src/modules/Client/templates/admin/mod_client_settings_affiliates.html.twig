@@ -50,7 +50,7 @@
                                 </div>
                                 <div class="col-sm-6">
                                     <label class="form-label" for="affiliate_amount">{{ 'Commission'|trans }}</label>
-                                    <input class="form-control" type="number" id="affiliate_amount" name="affiliate_amount" min="0" step="0.01" value="{{ affiliate_settings.amount }}">
+                                    <input class="form-control" type="text" id="affiliate_amount" name="affiliate_amount" value="{{ affiliate_settings.amount }}">
                                     <small class="form-hint">{{ 'A percentage of what the client paid, or a fixed amount in the default currency.'|trans }}</small>
                                 </div>
                             </div>
@@ -71,7 +71,7 @@
                                 <div class="col-sm-6 col-xl-3">
                                     <label class="form-label" for="affiliate_bonus">{{ 'Bonus Deposit'|trans }}</label>
                                     <div class="input-group">
-                                        <input class="form-control" type="number" id="affiliate_bonus" name="affiliate_bonus" min="0" step="0.01" value="{{ affiliate_settings.bonus }}">
+                                        <input class="form-control" type="text" id="affiliate_bonus" name="affiliate_bonus" value="{{ affiliate_settings.bonus }}">
                                         <span class="input-group-text">{{ default_currency }}</span>
                                     </div>
                                     <small class="form-hint">{{ 'A new affiliate\'s starting balance. It can be paid out once a first commission has cleared.'|trans }}</small>
@@ -79,7 +79,7 @@
                                 <div class="col-sm-6 col-xl-3">
                                     <label class="form-label" for="affiliate_min_payout">{{ 'Minimum Payout'|trans }}</label>
                                     <div class="input-group">
-                                        <input class="form-control" type="number" id="affiliate_min_payout" name="affiliate_min_payout" min="0" step="0.01" value="{{ affiliate_settings.minimum }}">
+                                        <input class="form-control" type="text" id="affiliate_min_payout" name="affiliate_min_payout" value="{{ affiliate_settings.minimum }}">
                                         <span class="input-group-text">{{ default_currency }}</span>
                                     </div>
                                     <small class="form-hint">{{ 'The available balance an affiliate needs before it can ask for a payout.'|trans }}</small>

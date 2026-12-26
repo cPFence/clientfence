@@ -510,6 +510,14 @@ test('a product whose automatic promotion would discount the renewal is not offe
     expect($rows[1]['reason'])->toBe('An automatic promotion of the new product would change the renewal price of this service.');
 });
 
+test('the new order title is in the client\'s language (CF-863)', function (): void {
+    $this->connection->update('client', ['lang' => 'de_DE'], ['id' => 5]);
+
+    Tests\Helpers\withCatalogues(fn (): array => ProductMove::move($this->di, ['from_product_id' => 1, 'to_product_id' => 2, 'order_ids' => ['1']]));
+
+    expect($this->connection->fetchOne('SELECT title FROM client_order WHERE id = 1'))->toBe('Web Pro für site.example');
+});
+
 test('the new order title is cut to the column length', function (): void {
     $domain = implode('.', array_fill(0, 4, str_repeat('a', 60))) . '.example';
     $this->connection->update('client_order_status', ['notes' => "Imported from WHMCS (Service #11 ({$domain}), status Active)"], ['client_order_id' => 1]);

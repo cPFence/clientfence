@@ -112,7 +112,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch (CF-177): an optional amount received, in the invoice's currency (WHMCS Add Payment).
         $amount = null;
         if (isset($data['amount']) && $data['amount'] !== '') {
-            $amount = is_numeric($data['amount']) ? (float) $data['amount'] : 0.0;
+            $amount = PriceValidator::validateSignedAmount($data['amount'], __trans('Amount'));
             if ($amount <= 0) {
                 throw new InformationException('Enter an amount greater than zero.');
             }

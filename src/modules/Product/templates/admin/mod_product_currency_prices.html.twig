@@ -27,9 +27,9 @@
                 <tr{% if row.type is defined %} data-cf-fixed-type="{{ row.type }}"{% if row.type != (pricing_type ?? '') %} hidden{% endif %}{% endif %}>
                     <td class="fw-medium">{{ row.label }}</td>
                     {% if with_setup %}
-                    <td><input class="form-control" type="text" inputmode="decimal" name="currency_prices[{{ c.code }}][{{ row.period }}][setup_price]" value="{{ own.setup_price ?? '' }}" placeholder="{{ ((row.setup ?: 0) * c.rate)|number_format(2, '.', '') }}" aria-label="{{ row.label }}: {{ 'Setup Price'|trans }} ({{ c.code }})"></td>
+                    <td><input class="form-control" type="text" name="currency_prices[{{ c.code }}][{{ row.period }}][setup_price]" value="{{ own.setup_price ?? '' }}" placeholder="{{ ((row.setup ?: 0) * c.rate)|number_format(2, '.', '') }}" aria-label="{{ row.label }}: {{ 'Setup Price'|trans }} ({{ c.code }})"></td>
                     {% endif %}
-                    <td><input class="form-control" type="text" inputmode="decimal" name="currency_prices[{{ c.code }}][{{ row.period }}][price]" value="{{ own.price ?? '' }}" placeholder="{{ ((row.price ?: 0) * c.rate)|number_format(2, '.', '') }}" aria-label="{{ row.label }}: {{ 'Price'|trans }} ({{ c.code }})"></td>
+                    <td><input class="form-control" type="text" name="currency_prices[{{ c.code }}][{{ row.period }}][price]" value="{{ own.price ?? '' }}" placeholder="{{ ((row.price ?: 0) * c.rate)|number_format(2, '.', '') }}" aria-label="{{ row.label }}: {{ 'Price'|trans }} ({{ c.code }})"></td>
                 </tr>
             {% endfor %}
             </tbody>

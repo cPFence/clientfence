@@ -110,7 +110,7 @@ test('an amount of 0 or less, not a number or too large is refused', function (m
 
     expect(fn () => balanceAlertApi(balanceAlertDi($db, $calls))->balance_alert_save(['enabled' => 1, 'amount' => $amount]))->toThrow(InformationException::class)
         ->and(BalanceAlert::threshold(balanceAlertDi($db, $calls), 7))->toBeNull();
-})->with(['zero' => [0], 'negative' => ['-5'], 'rounds to 0' => ['0.001'], 'not a number' => ['abc'], 'empty' => [''], 'missing' => [null], 'too large' => ['1000000000'], 'a list' => [[10]]]);
+})->with(['zero' => [0], 'negative' => ['-5'], 'rounds to 0' => ['0.001'], 'not a number' => ['abc'], 'a comma' => ['15,50'], 'empty' => [''], 'missing' => [null], 'too large' => ['1000000000'], 'a list' => [[10]]]);
 
 test('the client saves the alert of the signed-in account only, and turns it off', function (): void {
     $calls = [];

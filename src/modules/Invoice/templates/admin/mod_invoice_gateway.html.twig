@@ -91,14 +91,14 @@
                         <div class="col-md-4">
                             <label class="form-label" for="gateway-fee-percent">{{ 'Percentage of the amount due'|trans }}</label>
                             <div class="input-group">
-                                <input class="form-control" id="gateway-fee-percent" type="number" name="config[fee][percent]" min="0" max="100" step="0.01" value="{{ fee.percent|default(0) }}" dir="ltr">
+                                <input class="form-control" id="gateway-fee-percent" type="text" name="config[fee][percent]" value="{{ fee.percent|default(0) }}" dir="ltr">
                                 <span class="input-group-text">%</span>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="gateway-fee-fixed">{{ 'Fixed amount'|trans }}</label>
                             <div class="input-group">
-                                <input class="form-control" id="gateway-fee-fixed" type="number" name="config[fee][fixed]" min="0" step="0.01" value="{{ fee.fixed|default(0) }}" dir="ltr">
+                                <input class="form-control" id="gateway-fee-fixed" type="text" name="config[fee][fixed]" value="{{ fee.fixed|default(0) }}" dir="ltr">
                                 <span class="input-group-text">{{ default_currency }}</span>
                             </div>
                             <small class="form-hint">{{ 'In your default currency; other currencies at the exchange rates.'|trans }}</small>

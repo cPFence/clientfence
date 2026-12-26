@@ -261,7 +261,7 @@
                                 </div>
                                 <div class="col-lg-6">
                                     <label class="form-label" for="affiliate-amount">{{ 'Commission'|trans }}</label>
-                                    <input class="form-control" type="number" id="affiliate-amount" name="config[affiliate_amount]" min="0" step="0.01" value="{{ product.config.affiliate_amount|default('') }}">
+                                    <input class="form-control" type="text" id="affiliate-amount" name="config[affiliate_amount]" value="{{ product.config.affiliate_amount|default('') }}">
                                     <div class="form-text">{{ 'A percentage of what the client paid, or a fixed amount in the affiliate\'s currency. Used with Percentage or Fixed amount.'|trans }}</div>
                                 </div>
                                 <div class="col-12">

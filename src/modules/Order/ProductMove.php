@@ -346,7 +346,8 @@ final class ProductMove
             $config = json_decode((string) $order->config, true);
             $config = array_merge(is_array($config) ? $config : [], $hostingConfig);
             $order->product_id = $to['id'];
-            $order->title = mb_substr($hosting->getCartProductTitle($di['em']->find(Product::class, $to['id']), $config) ?? $to['title'], 0, 255);
+            $lang = $db->fetchOne('SELECT lang FROM client WHERE id = ?', [(int) $order->client_id]) ?: null;
+            $order->title = mb_substr(\ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($lang), static fn (): ?string => $hosting->getCartProductTitle($di['em']->find(Product::class, $to['id']), $config)) ?? $to['title'], 0, 255);
             $order->config = json_encode($config);
             $service = $hosting->action_create($order);
             if ($link !== null) {

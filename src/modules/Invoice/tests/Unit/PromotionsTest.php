@@ -18,7 +18,7 @@ use function Tests\Helpers\container;
  * Invoice #5 of client #7: order #9 (price 100, untaxed unless $taxRate), unpaid. The promotion takes $discount off.
  * With $taxRate, prices include tax: the order is 100 gross, its invoice line net. $fee: a 10% gateway fee on the invoice.
  */
-function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $taxRate = 0.0, bool $fee = false, bool $recurring = true): object
+function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $taxRate = 0.0, bool $fee = false, bool $recurring = true, ?string $lang = null): object
 {
     $world = new stdClass();
     $world->redemptions = [];
@@ -47,7 +47,7 @@ function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $ta
     };
     $world->invoice = $model(Model_Invoice::class, ['id' => 5, 'client_id' => 7, 'taxrate' => $taxRate, 'tax_adjust' => 0]);
     $world->order = $model(Model_ClientOrder::class, ['id' => 9, 'client_id' => 7, 'product_id' => 2, 'config' => '{}', 'period' => '1M', 'currency' => 'USD', 'price' => 100, 'quantity' => 1]);
-    $client = $model(Model_Client::class, ['id' => 7]);
+    $client = $model(Model_Client::class, ['id' => 7, 'lang' => $lang]);
 
     $world->promo = new Promo();
     (new ReflectionProperty($world->promo, 'id'))->setValue($world->promo, 4);
@@ -59,8 +59,8 @@ function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $ta
     $products->allows([
         'promoCanBeApplied' => true, 'isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true,
         'clientHasActivePromoApplicationForUpdate' => false, 'isPromoApplicableToProduct' => true, 'findProductById' => $product,
-        'getPromoDiscountTitle' => 'SAVE',
     ]);
+    $products->allows('getPromoDiscountTitle')->andReturnUsing(static fn (): string => 'SAVE' . ($lang === null ? '' : ' ' . Locale::getDefault()));
     $world->uses = 0;
     $world->sharesUse = false;
     $repository = Mockery::mock();
@@ -184,6 +184,14 @@ test('with prices that include tax the total goes down by the discount the clien
     // 30 off the 100 gross is 25 net on the line.
     expect(Promotions::apply($world->di, $world->invoice, $world->promo, null))->toBe(25.0);
     expect($invoices->getTotalWithTax($world->invoice))->toBe(round($before - 30, 2));
+});
+
+test('the discount line staff add is in the client\'s language (CF-863)', function (): void {
+    $world = promoWorld(lang: 'de_DE');
+
+    Promotions::apply($world->di, $world->invoice, $world->promo, null);
+
+    expect($world->db->fetchOne("SELECT title FROM invoice_item WHERE unit = 'discount'"))->toBe('SAVE de_DE');
 });
 
 test('the gateway fee line follows the lower balance', function (): void {

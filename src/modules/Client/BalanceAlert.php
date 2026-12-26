@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Client;
 
 use ClientFence\InformationException;
+use ClientFence\Validation\PriceValidator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -48,7 +49,7 @@ final class BalanceAlert
 
             return;
         }
-        $threshold = is_numeric($amount) ? round((float) $amount, 2) : 0.0;
+        $threshold = round(PriceValidator::validateOptionalAmount($amount, __trans('Amount')), 2);
         if ($threshold <= 0 || $threshold >= self::MAX) {
             throw new InformationException('Enter an amount above 0 and below :max.', [':max' => number_format(self::MAX)]);
         }

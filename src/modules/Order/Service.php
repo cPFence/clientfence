@@ -1296,7 +1296,8 @@ class Service implements InjectionAwareInterface
         }
 
         if (method_exists($se, 'generateOrderTitle')) {
-            $generatedOrderTitle = $se->generateOrderTitle($config);
+            // ClientFence core patch (CF-863): in the client's language, as the product name below.
+            $generatedOrderTitle = \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client instanceof ClientEntity ? $client->getLang() : $client->lang), static fn (): ?string => $se->generateOrderTitle($config));
         } else {
             $generatedOrderTitle = null;
         }

@@ -7,6 +7,7 @@ namespace ClientFence\Mod\Client\Affiliates;
 use ClientFence\InformationException;
 use ClientFence\PaginationOptions;
 use ClientFence\Tools;
+use ClientFence\Validation\PriceValidator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -26,7 +27,7 @@ final class Payouts
         if ($affiliate === false || $affiliate['status'] !== 'active') {
             throw new InformationException('Your affiliate account is not active.');
         }
-        if (!is_numeric($amount) || round((float) $amount, 2) <= 0) {
+        if (round(PriceValidator::validateSignedAmount($amount, __trans('Amount')), 2) <= 0) {
             throw new InformationException('Enter the amount to pay out.');
         }
         $details = trim(is_string($details) ? $details : '');

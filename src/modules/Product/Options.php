@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Product;
 
 use ClientFence\InformationException;
+use ClientFence\Validation\PriceValidator;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -656,7 +657,7 @@ final class Options
         if ($value === null || $value === '') {
             return '0.00';
         }
-        if (!is_numeric($value) || (float) $value < 0 || (float) $value > 99999999) {
+        if (PriceValidator::validateSignedAmount($value, __trans('Price')) < 0 || (float) $value > 99999999) {
             throw new InformationException('Prices must be amounts of 0 or more.');
         }
 

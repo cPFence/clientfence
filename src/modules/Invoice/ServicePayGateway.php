@@ -359,8 +359,11 @@ class ServicePayGateway implements InjectionAwareInterface
             // ClientFence core patch: the gateway fee (GatewayFees.php) is saved in its bounds.
             if (isset($data['config']['fee'])) {
                 // ClientFence core patch (CF-852): "2,5" is refused, not saved as no fee.
-                \ClientFence\Validation\PriceValidator::validateOptionalAmount($data['config']['fee']['percent'] ?? null, __trans('Percentage'));
-                \ClientFence\Validation\PriceValidator::validateOptionalAmount($data['config']['fee']['fixed'] ?? null, __trans('Fixed amount'));
+                // ClientFence core patch (CF-862): so are an amount below 0 and a percentage above 100, which were saved as 0 and 100.
+                if (\ClientFence\Validation\PriceValidator::validateAmount(($data['config']['fee']['percent'] ?? 0) ?: 0, __trans('Percentage')) > 100) {
+                    throw new \ClientFence\InformationException(':option must be between :min and :max.', [':option' => __trans('Percentage'), ':min' => 0, ':max' => 100]);
+                }
+                \ClientFence\Validation\PriceValidator::validateAmount(($data['config']['fee']['fixed'] ?? 0) ?: 0, __trans('Fixed amount'));
                 $mergedConfig['fee'] = \ClientFence\Mod\Invoice\GatewayFees::clean((array) $data['config']['fee']);
             }
             // ClientFence core patch (CF-467): the card box's security page link (http or https only) and card marks (CardTrust.php).

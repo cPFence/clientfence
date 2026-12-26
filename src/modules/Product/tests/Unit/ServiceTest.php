@@ -3464,6 +3464,10 @@ test('a typed price that is no number is refused before anything of the product 
     'the affiliate amount' => [['pricing' => ['type' => 'once', 'once' => ['price' => '5']], 'config' => ['affiliate_amount' => '2,5']], 'Amount'],
 ]);
 
+test('an amount below zero of a product is refused (CF-862)', function (string $key, string $field): void {
+    expect(fn () => Service::checkPrices(['config' => [$key => '-1']]))->toThrow(ClientFence\InformationException::class, $field . ' cannot be negative.');
+})->with([['affiliate_amount', 'Amount'], ['unit_price', 'Price per unit a month'], ['unit_minimum', 'Minimum a month']]);
+
 test('an empty price stays 0 and the other pricing type is not checked (CF-852)', function (): void {
     Service::checkPrices(['pricing' => ['type' => 'once', 'once' => ['price' => '', 'setup' => null], 'recurrent' => ['1M' => ['price' => '1,5']]], 'config' => ['unit_price' => '']]);
     Service::checkPrices(['pricing' => ['type' => 'free', 'once' => ['price' => '19,99']]]);

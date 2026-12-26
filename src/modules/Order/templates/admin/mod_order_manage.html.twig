@@ -634,7 +634,7 @@
                                 <div class="col-lg-6">
                                     <label class="form-label" for="domain_renewal_price">{{ 'Renewal Price Override'|trans }}</label>
                                     <div class="input-group">
-                                        <input class="form-control" id="domain_renewal_price" type="number" min="0" step="0.01" name="domain_renewal_price" value="{{ order.meta.domain_renewal_price ?? '' }}">
+                                        <input class="form-control" id="domain_renewal_price" type="text" name="domain_renewal_price" value="{{ order.meta.domain_renewal_price ?? '' }}">
                                         <span class="input-group-text">{{ order.currency ?? default_currency }}</span>
                                     </div>
                                     <div class="form-hint">{{ 'Price per year for this domain. It replaces promotions. Leave blank to use normal pricing. Renewals included free with a plan stay free.'|trans }}</div>
@@ -643,7 +643,7 @@
                                 {% else %}
                                 <div class="col-lg-6">
                                     <label class="form-label" for="order_price">{{ 'Recurring Amount'|trans }}</label>
-                                    <input class="form-control" id="order_price" type="number" min="0" step="any" name="price" value="{{ order.price }}" required>
+                                    <input class="form-control" id="order_price" type="text" name="price" value="{{ order.price }}" required>
                                     {# ClientFence core patch: Recalculate on Save, as WHMCS (Order/Upgrades.php recalculate()), for the product types Upgrades prices (kinds()); domains renew at the TLD price. #}
                                     {% if order.period and (order.service_type in ['hosting', 'license', 'custom', 'membership', 'downloadable'] or (service_type(order.service_type).changeable ?? false) is same as(true)) %}
                                     <label class="form-check form-switch mt-2 mb-0">

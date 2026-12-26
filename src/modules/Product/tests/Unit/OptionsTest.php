@@ -167,6 +167,7 @@ test('an option is checked before it is saved', function (array $data, string $m
     'no values' => [['title' => 'X', 'type' => 'select', 'values' => []], 'at least one value'],
     'yes/no with two values' => [['title' => 'X', 'type' => 'yesno', 'values' => [['m_price' => 1], ['m_price' => 2]]], 'exactly one value'],
     'bad key' => [['title' => 'X', 'code' => 'a b', 'type' => 'select', 'values' => [['title' => 'a']]], 'A key may only have'],
+    'price with a comma (CF-862)' => [['title' => 'X', 'type' => 'select', 'values' => [['title' => 'a', 'm_price' => '15,50']]], 'Price must be a valid number.'],
     'negative price' => [['title' => 'X', 'type' => 'select', 'values' => [['title' => 'a', 'm_price' => '-1']]], 'Prices must be'],
     'max below min' => [['title' => 'X', 'type' => 'quantity', 'qty_min' => '5', 'qty_max' => '2', 'values' => [['m_price' => 1]]], 'maximum cannot be below'],
     'no name' => [['title' => ' ', 'type' => 'select', 'values' => [['title' => 'a']]], 'Option name is required'],

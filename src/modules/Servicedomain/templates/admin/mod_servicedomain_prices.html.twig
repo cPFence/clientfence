@@ -47,7 +47,7 @@
                             <option value="percent"{% if prices.settings.markup[action].type == 'percent' %} selected{% endif %}>{{ 'Percent'|trans }}</option>
                             <option value="fixed"{% if prices.settings.markup[action].type == 'fixed' %} selected{% endif %}>{{ 'Fixed amount'|trans }}</option>
                         </select>
-                        <input class="form-control" id="cf-markup-{{ action }}" type="number" min="0" step="0.01" name="markup[{{ action }}][value]" value="{{ prices.settings.markup[action].value }}">
+                        <input class="form-control" id="cf-markup-{{ action }}" type="text" name="markup[{{ action }}][value]" value="{{ prices.settings.markup[action].value }}">
                     </div>
                 </div>
                 {% endfor %}

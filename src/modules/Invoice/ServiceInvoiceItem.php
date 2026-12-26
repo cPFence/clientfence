@@ -321,7 +321,8 @@ class ServiceInvoiceItem implements InjectionAwareInterface
         $pi->rel_id = null;
         $pi->task = \Model_InvoiceItem::TASK_VOID;
         $pi->status = \Model_InvoiceItem::STATUS_PENDING_PAYMENT;
-        $pi->title = __trans('Add funds to account');
+        // ClientFence core patch (CF-863): in the client's language, whoever asks for it (staff, cron, the client).
+        $pi->title = \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($this->di['db']->load('Client', (int) $proforma->client_id)?->lang ?: null), static fn (): string => __trans('Add funds to account'));
         $pi->period = null;
         $pi->quantity = 1;
         $pi->unit = null;
@@ -499,9 +500,10 @@ class ServiceInvoiceItem implements InjectionAwareInterface
 
         // apply discount for new invoice if promo code is recurrent
         $productService = $this->di['mod_service']('Product');
-        $promoAdjustment = $productService->getRenewalPromoAdjustment($order, (float) $price, (float) $quantity)
+        // ClientFence core patch (CF-863): the discount line is named in the client's language.
+        $promoAdjustment = \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): ?array => $productService->getRenewalPromoAdjustment($order, (float) $price, (float) $quantity)
             // ClientFence core patch: else the client's recurring automatic promotion, if any (Product\Service::getAutoRenewalPromoAdjustment()).
-            ?? ($task === \Model_InvoiceItem::TASK_RENEW ? $productService->getAutoRenewalPromoAdjustment($order, $client, (float) $price, (float) $quantity) : null);
+            ?? ($task === \Model_InvoiceItem::TASK_RENEW ? $productService->getAutoRenewalPromoAdjustment($order, $client, (float) $price, (float) $quantity) : null));
         if ($promoAdjustment !== null) {
             $pd = [
                 'title' => $promoAdjustment['title'],

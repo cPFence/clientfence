@@ -1301,7 +1301,7 @@
                 <input type="hidden" name="client_id" value="{{ client.id }}">
                 <label class="form-label" for="bf-funds-amount">{{ 'Amount'|trans }}</label>
                 <div class="input-group">
-                    <input class="form-control" type="text" inputmode="decimal" id="bf-funds-amount" name="amount" required>
+                    <input class="form-control" type="text" id="bf-funds-amount" name="amount" required>
                     <span class="input-group-text">{{ client.currency|currency_symbol }}</span>
                 </div>
             </div>

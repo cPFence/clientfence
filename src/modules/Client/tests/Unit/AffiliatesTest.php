@@ -381,6 +381,9 @@ test('a payout request reserves its amount: minimum, one at a time, paid as cred
     expect((string) Affiliates::balances($db, $id)['paid_out'])->toBe('0');
 
     expect(fn () => Payouts::request($di, 1, 4, 'IBAN X'))->toThrow(InformationException::class, 'The minimum payout is 5.00 EUR.')
+        // CF-862
+        ->and(fn () => Payouts::request($di, 1, '15,50', 'IBAN X'))->toThrow(InformationException::class, 'Amount must be a valid number.')
+        ->and(fn () => Affiliates::manual($di, 1, '15,50', 'Correction', 1))->toThrow(InformationException::class, 'Amount must be a valid number.')
         ->and(fn () => Payouts::request($di, 1, 31, 'IBAN X'))->toThrow(InformationException::class, 'You can ask for at most 30.00 EUR.')
         ->and(fn () => Payouts::request($di, 1, 20, ''))->toThrow(InformationException::class);
     $payout = Payouts::request($di, 1, 20, 'IBAN X');

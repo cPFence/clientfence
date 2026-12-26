@@ -1475,9 +1475,9 @@ class Service implements InjectionAwareInterface
                     if ($lineDiscount > 0) {
                         $invoice_items[] = [
                             // ClientFence core patch: a promotion's discount is named as on its renewals, so the client sees which one it is.
-                            'title' => $promo instanceof Promo && $promoLine
+                            'title' => $this->inOrderLocale(fn (): string => $promo instanceof Promo && $promoLine
                                 ? $this->getProductService()->getPromoDiscountTitle($promo, (string) $order->getCurrency())
-                                : __trans('Discount: :product', [':product' => $order->getTitle()]),
+                                : __trans('Discount: :product', [':product' => $order->getTitle()])),
                             'price' => $lineDiscount * -1,
                             'quantity' => 1,
                             'unit' => 'discount',
@@ -1489,7 +1489,7 @@ class Service implements InjectionAwareInterface
                     if ($item['setup_price'] > 0) {
                         $setup_price = ($item['setup_price'] * $currency->getConversionRate()) - ($item['discount_setup'] * $currency->getConversionRate());
                         $invoice_items[] = [
-                            'title' => __trans(':product setup', [':product' => $order->getTitle()]),
+                            'title' => $this->inOrderLocale(fn (): string => __trans(':product setup', [':product' => $order->getTitle()])),
                             'price' => $setup_price,
                             'quantity' => 1,
                             'unit' => 'service',
@@ -1791,6 +1791,12 @@ class Service implements InjectionAwareInterface
         }
     }
 
+    /** ClientFence core patch (CF-863): the texts of a staff order in the client's language; at checkout, in the page's. */
+    private function inOrderLocale(callable $fn): mixed
+    {
+        return $this->staffOrderLocale === null ? $fn() : \ClientFence\Translate::with($this->staffOrderLocale, $fn);
+    }
+
     /**
      * ClientFence core patch: an order line's start date (staff Add New Order, WHMCS Registration Date): a past day is kept
      * (Order\Service::startTime()); today, or none, is the normal order.
@@ -1921,9 +1927,7 @@ class Service implements InjectionAwareInterface
         ?array $cartProducts = null,
     ): array {
         // ClientFence core patch: a staff order's titles are written in the client's language, as at their own checkout.
-        $productView = $this->staffOrderLocale === null
-            ? $this->getProductService()->getCartProductViewData($model)
-            : \ClientFence\Translate::with($this->staffOrderLocale, fn (): array => $this->getProductService()->getCartProductViewData($model));
+        $productView = $this->inOrderLocale(fn (): array => $this->getProductService()->getCartProductViewData($model));
         $config = $productView['config'];
         $setup = $productView['setup_price'];
         $price = $productView['price'];

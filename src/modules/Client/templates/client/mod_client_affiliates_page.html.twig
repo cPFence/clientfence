@@ -120,7 +120,7 @@
                             <div class="col-md-4">
                                 <label class="form-label" for="clientfence-payout-amount">{{ 'Amount'|trans }}</label>
                                 <div class="input-group">
-                                    <input class="form-control" type="number" id="clientfence-payout-amount" name="amount" min="{{ max(affiliate.minimum, 0.01) }}" max="{{ max(affiliate.available, 0) }}" step="0.01" value="{{ max(affiliate.available, 0) }}" inputmode="decimal" aria-describedby="clientfence-payout-minimum" required>
+                                    <input class="form-control" type="text" id="clientfence-payout-amount" name="amount" value="{{ max(affiliate.available, 0) }}" aria-describedby="clientfence-payout-minimum" required>
                                     <span class="input-group-text">{{ currency }}</span>
                                 </div>
                             </div>

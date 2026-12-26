@@ -14818,5 +14818,57 @@
     {
         "file": "modules/Custompages/Controller/Admin.php",
         "done": "ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its list needs it)."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch (CF-862): so are an amount below 0 and a percentage above 100, which were saved as 0 and 100."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch (CF-862): the affiliate amounts are 0 or more."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-863): the texts of a staff order in the client's language; at checkout, in the page's."
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch (CF-863): in the client's language, whoever asks for it (staff, cron, the client)."
+    },
+    {
+        "file": "modules/Invoice/ServiceInvoiceItem.php",
+        "done": "ClientFence core patch (CF-863): the discount line is named in the client's language."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-863): in the client's language, as the product name below."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_gateway.html.twig",
+        "done": "id=\"gateway-fee-percent\" type=\"text\""
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "type=\"text\" name=\"amount\" id=\"refund-amount\""
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig",
+        "done": "id=\"new-tld-registration-price\" type=\"text\""
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_tld.html.twig",
+        "done": "type=\"text\" name=\"price_registration\""
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "id=\"order_price\" type=\"text\""
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "type=\"text\" id=\"affiliate-amount\""
+    },
+    {
+        "file": "modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig",
+        "done": "type=\"text\" class=\"form-control\" id=\"cf-unit-price\""
     }
 ]

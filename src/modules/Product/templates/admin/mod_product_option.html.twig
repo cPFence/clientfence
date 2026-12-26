@@ -45,7 +45,7 @@
                         <tr>
                             <th class="text-nowrap fw-normal align-middle">{{ label }}</th>
                             {% for key, period in periods %}
-                            <td><input class="form-control form-control-sm text-end" type="number" min="0" step="0.01" inputmode="decimal" name="values[{{ index }}][{{ key }}_{{ part }}]" value="{{ value.prices[key][part]|default(0) ?: '' }}" placeholder="0" aria-label="{{ label }}: {{ period }}"></td>
+                            <td><input class="form-control form-control-sm text-end" type="text" name="values[{{ index }}][{{ key }}_{{ part }}]" value="{{ value.prices[key][part]|default(0) ?: '' }}" placeholder="0" aria-label="{{ label }}: {{ period }}"></td>
                             {% endfor %}
                         </tr>
                         {% endfor %}

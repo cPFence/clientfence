@@ -88,7 +88,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label" for="clientfence-affiliate-amount">{{ 'Commission'|trans }}</label>
-                            <input class="form-control" type="number" id="clientfence-affiliate-amount" name="commission_amount" min="0" step="0.01" value="{{ affiliate.commission_amount ?? 0 }}">
+                            <input class="form-control" type="text" id="clientfence-affiliate-amount" name="commission_amount" value="{{ affiliate.commission_amount ?? 0 }}">
                         </div>
                         <div class="col-md-3">
                             <input type="hidden" name="onetime" value="0">
@@ -182,7 +182,7 @@
                             <div class="col-md-4">
                                 <label class="form-label" for="clientfence-affiliate-entry-amount">{{ 'Amount'|trans }}</label>
                                 <div class="input-group">
-                                    <input class="form-control" type="number" id="clientfence-affiliate-entry-amount" name="amount" step="0.01" required>
+                                    <input class="form-control" type="text" id="clientfence-affiliate-entry-amount" dir="ltr" name="amount" required>
                                     <span class="input-group-text">{{ currency }}</span>
                                 </div>
                                 <div class="form-hint">{{ 'Negative to take an amount off. It counts as available at once.'|trans }}</div>

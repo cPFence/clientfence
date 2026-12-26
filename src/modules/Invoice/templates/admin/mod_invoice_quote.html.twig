@@ -247,8 +247,8 @@
     <tr data-bf-quote-line>
         <td><input class="form-control bf-quote-desc" type="text" name="items[{{ index }}][description]" maxlength="255" value="{{ item.description }}" aria-label="{{ 'Description'|trans }}" dir="auto" {{ editable ? '' : 'disabled' }}></td>
         <td><input class="form-control text-end bf-quote-qty" type="number" name="items[{{ index }}][quantity]" min="1" step="1" value="{{ item.quantity }}" aria-label="{{ 'Qty'|trans }}" data-bf-quote-qty {{ editable ? '' : 'disabled' }}></td>
-        <td><input class="form-control text-end bf-quote-price" type="number" name="items[{{ index }}][price]" step="0.01" value="{{ item.price }}" aria-label="{{ 'Unit price'|trans }}" data-bf-quote-price {{ editable ? '' : 'disabled' }}></td>
-        <td><input class="form-control text-end bf-quote-discount" type="number" name="items[{{ index }}][discount]" min="0" max="100" step="0.01" value="{{ item.discount ?: '' }}" aria-label="{{ 'Discount %'|trans }}" data-bf-quote-discount {{ editable ? '' : 'disabled' }}></td>
+        <td><input class="form-control text-end bf-quote-price" type="text" dir="ltr" name="items[{{ index }}][price]" value="{{ item.price }}" aria-label="{{ 'Unit price'|trans }}" data-bf-quote-price {{ editable ? '' : 'disabled' }}></td>
+        <td><input class="form-control text-end bf-quote-discount" type="text" name="items[{{ index }}][discount]" value="{{ item.discount ?: '' }}" aria-label="{{ 'Discount %'|trans }}" data-bf-quote-discount {{ editable ? '' : 'disabled' }}></td>
         <td class="text-center"><input class="form-check-input" type="checkbox" name="items[{{ index }}][taxed]" value="1" aria-label="{{ 'Taxed'|trans }}" {{ item.taxed ? 'checked' : '' }} {{ editable ? '' : 'disabled' }}></td>
         <td class="text-end text-nowrap" data-bf-quote-amount></td>
         <td>{% if editable %}<button type="button" class="btn btn-icon btn-ghost-danger" aria-label="{{ 'Remove line'|trans }}" data-bf-quote-remove><svg class="icon"><use href="#trash" /></svg></button>{% endif %}</td>

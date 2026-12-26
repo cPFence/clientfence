@@ -66,7 +66,7 @@
                         {% endif %}
                         <label class="bf-label" for="bf-amount">{{ 'Or enter an amount'|trans }}</label>
                         <div class="bf-amount">
-                            <input class="form-control" id="bf-amount" type="number" inputmode="decimal" min="{{ min }}" max="{{ max }}" step="0.01" value="{{ start }}" aria-describedby="bf-amount-hint" data-bf-amount>
+                            <input class="form-control" id="bf-amount" type="text" value="{{ start }}" aria-describedby="bf-amount-hint" data-bf-amount>
                             <span class="bf-amount-code" aria-hidden="true">{{ currency }}</span>
                         </div>
                         <span class="bf-hint" id="bf-amount-hint" data-bf-amount-hint></span>
@@ -120,7 +120,7 @@
                             <label class="form-check-label" for="bf-alert-on">{{ 'Email me when my balance falls below'|trans }}</label>
                         </div>
                         <div class="bf-amount mb-3">
-                            <input class="form-control" id="bf-alert-amount" type="number" inputmode="decimal" min="0.01" step="0.01" name="amount" value="{{ balance_alert.threshold }}" aria-label="{{ 'Alert amount'|trans }}">
+                            <input class="form-control" id="bf-alert-amount" type="text" name="amount" value="{{ balance_alert.threshold }}" aria-label="{{ 'Alert amount'|trans }}">
                             <span class="bf-amount-code" aria-hidden="true">{{ currency }}</span>
                         </div>
                         <button class="btn btn-primary" type="submit">{{ 'Save'|trans }}</button>

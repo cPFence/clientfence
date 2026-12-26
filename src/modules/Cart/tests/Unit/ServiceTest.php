@@ -1444,7 +1444,7 @@ test('createFromCart leaves a held order\'s invoice a draft, sets nothing up and
         ->and($result[0]->getUnpaidInvoiceId())->toBeNull();
 });
 
-test('createFromCart links the setup fee invoice line to its order', function (): void {
+test('createFromCart links the setup fee invoice line to its order', function (?string $locale, string $title): void {
     $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);
     $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);
     $currency = createEntity(Currency::class, ['code' => 'USD', 'conversion_rate' => 1.0]);
@@ -1468,6 +1468,8 @@ test('createFromCart links the setup fee invoice line to its order', function ()
     $invoiceService = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
     $invoiceService->shouldReceive('prepareInvoice')->once()->with(Mockery::type(Model_Client::class), Mockery::on(
         fn (array $data): bool => $data['items'][1]['price'] === 10.0 && ($data['items'][1]['rel_id'] ?? null) === 99
+            // CF-863: a staff order's setup line is in the client's language, not in the staff area's.
+            && $data['items'][1]['title'] === $title
     ))->andReturn($invoice);
     $invoiceService->shouldReceive('approveInvoice')->once()->andReturn(true);
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
@@ -1499,8 +1501,10 @@ test('createFromCart links the setup fee invoice line to its order', function ()
     });
     $service->setDi($di);
 
-    expect($service->createFromCart($client)[1])->toBe($invoice);
-});
+    (new ReflectionProperty(Service::class, 'staffOrderLocale'))->setValue($service, $locale);
+
+    expect(Tests\Helpers\withCatalogues(static fn (): array => $service->createFromCart($client))[1])->toBe($invoice);
+})->with(['checkout' => [null, 'Example product setup'], 'staff order' => ['de_DE', 'Einrichtung: Example product']]);
 
 test('createFromCart refuses a DNS zone taken since it was added, or ordered twice in one checkout', function (array $domains, bool $taken, string $message): void {
     $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);

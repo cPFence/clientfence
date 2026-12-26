@@ -106,7 +106,7 @@ final class Promotions
             }
             $before = $invoiceService->getTotalWithTax($invoice);
             $di['mod_service']('Invoice', 'InvoiceItem')->addNew($invoice, [
-                'title' => $productService->getPromoDiscountTitle($promo, $currency),
+                'title' => \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => $productService->getPromoDiscountTitle($promo, $currency)),
                 'price' => -$amount,
                 'quantity' => 1,
                 'unit' => 'discount',

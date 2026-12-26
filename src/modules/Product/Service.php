@@ -639,9 +639,9 @@ class Service implements InjectionAwareInterface
             PriceValidator::validateOptionalAmount($row['setup'] ?? null, __trans('Setup Price'));
             PriceValidator::validateOptionalAmount($row['price'] ?? null, __trans('Price'));
         }
-        PriceValidator::validateOptionalAmount($data['config']['affiliate_amount'] ?? null, __trans('Amount'));
-        PriceValidator::validateOptionalAmount($data['config']['unit_price'] ?? null, __trans('Price per unit a month'));
-        PriceValidator::validateOptionalAmount($data['config']['unit_minimum'] ?? null, __trans('Minimum a month'));
+        PriceValidator::validateAmount(($data['config']['affiliate_amount'] ?? 0) ?: 0, __trans('Amount'));
+        PriceValidator::validateAmount(($data['config']['unit_price'] ?? 0) ?: 0, __trans('Price per unit a month'));
+        PriceValidator::validateAmount(($data['config']['unit_minimum'] ?? 0) ?: 0, __trans('Minimum a month'));
     }
 
     public function updateProduct(Product $model, $data): bool

@@ -266,7 +266,7 @@
                     ${p.quantity ? `<div class="col-md-3"><label class="form-label" for="q${it.key}">${esc(text.quantity)}</label>
                         <input class="form-control" type="number" min="1" id="q${it.key}" data-f="qty" value="${esc(it.qty)}"></div>` : ''}
                     <div class="col-md-6"><label class="form-label" for="o${it.key}">${esc(text.priceOverride)}</label>
-                        <input class="form-control" type="text" inputmode="decimal" id="o${it.key}" data-f="price" value="${esc(it.price)}">
+                        <input class="form-control" type="text" id="o${it.key}" data-f="price" value="${esc(it.price)}">
                         <small class="form-hint">${esc(text.priceHint)}</small></div>
                     ${startHtml(it)}
                     ${p.type === 'dnshosting' ? '' : `<div class="col-12"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="i${it.key}" data-f="import"${it.import ? ' checked' : ''}>
@@ -309,7 +309,7 @@
                         : `<div class="col-md-6"><label class="form-label" for="y${d.key}">${esc(text.years)}</label>
                             <select class="form-select" id="y${d.key}" data-f="years">${years.map((y) => `<option value="${y}"${y == d.years ? ' selected' : ''}>${esc(fill(y === 1 ? text.year : text.yearsN, { n: y }))}</option>`).join('')}</select></div>`}
                     <div class="col-md-6"><label class="form-label" for="v${d.key}">${esc(text.priceOverride)}</label>
-                        <input class="form-control" type="text" inputmode="decimal" id="v${d.key}" data-f="price" value="${esc(d.price)}">
+                        <input class="form-control" type="text" id="v${d.key}" data-f="price" value="${esc(d.price)}">
                         <small class="form-hint">${esc(text.priceHint)}</small></div>
                     ${startHtml(d)}
                     ${fieldsHtml(d, t)}

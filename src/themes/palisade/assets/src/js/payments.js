@@ -108,12 +108,11 @@ function initWallet(root) {
   const sentBox = form.querySelector('[data-bf-wallet-sent]');
   let busy = false;
 
-  // Arabic keyboards type Arabic-Indic digits and the Arabic decimal separator.
+  // Arabic keyboards type Arabic-Indic digits and the Arabic decimal separator. A comma is no number: "15,50" is never 1550.
   const amountOf = () => Number(String(input.value).trim()
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
-    .replace(/٫/g, '.')
-    .replace(/[,٬\s]/g, ''));
+    .replace(/٫/g, '.'));
   const selected = () => form.querySelector('input[name="gateway_id"]:checked');
 
   const render = () => {

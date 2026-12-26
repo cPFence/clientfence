@@ -659,12 +659,15 @@ test('generates for add funds', function (): void {
         ->andReturn($invoiceModel);
     $dbMock->shouldReceive('store')
         ->atLeast()->once();
+    // CF-863: in the client's language.
+    $dbMock->shouldReceive('load')->andReturn(model(Model_Client::class, ['id' => 7, 'lang' => 'de_DE']));
 
     $di = container();
     $di['db'] = $dbMock;
     $service->setDi($di);
 
-    $service->generateForAddFunds($invoiceModel, $amount);
+    Tests\Helpers\withCatalogues(static fn () => $service->generateForAddFunds($invoiceModel, $amount));
+    expect($invoiceModel->title)->toBe('Guthaben zum Konto hinzufügen');
 });
 
 test('credits invoice item', function (): void {

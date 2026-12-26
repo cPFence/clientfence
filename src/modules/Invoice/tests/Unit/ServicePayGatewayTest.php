@@ -925,4 +925,6 @@ test('a gateway fee with a comma is refused, not saved as no fee (CF-852)', func
     $service->setDi($di);
 
     expect(fn () => $service->update($gateway, ['config' => ['fee' => $fee]]))->toThrow(ClientFence\InformationException::class, $message);
-})->with([[['percent' => '2,5'], 'Percentage must be a valid number.'], [['percent' => '', 'fixed' => '1,000'], 'Fixed amount must be a valid number.']]);
+})->with([[['percent' => '2,5'], 'Percentage must be a valid number.'], [['percent' => '', 'fixed' => '1,000'], 'Fixed amount must be a valid number.'],
+    // CF-862: the fields no longer keep their limits themselves.
+    [['percent' => '-1'], 'Percentage cannot be negative.'], [['percent' => '100.01'], 'Percentage must be between 0 and 100.'], [['fixed' => '-0.5'], 'Fixed amount cannot be negative.']]);

@@ -135,7 +135,8 @@ final class GatewayFees
                 return;
             }
             $items = $di['mod_service']('Invoice', 'InvoiceItem');
-            $title = __trans(':gateway fee', [':gateway' => (string) $gateway->name]);
+            // In the client's language, whoever sets it (staff, cron, the client).
+            $title = \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($di['db']->load('Client', (int) $invoice->client_id)?->lang ?: null), static fn (): string => __trans(':gateway fee', [':gateway' => (string) $gateway->name]));
             $taxed = self::settings($gateway)['taxable'];
             if ($line !== null && $line->title === $title && round((float) $line->price, 2) === $amount && (bool) $line->taxed === $taxed) {
                 return;

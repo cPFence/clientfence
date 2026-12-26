@@ -250,7 +250,8 @@ test('Mark as Paid refuses an amount of zero or with more decimals than the curr
     expect(fn (): bool => $api->mark_as_paid(['id' => 1, 'amount' => $amount]))->toThrow(ClientFence\InformationException::class, $error);
 })->with([
     'zero' => ['USD', '0', 'greater than zero'],
-    'not a number' => ['USD', 'abc', 'greater than zero'],
+    'not a number' => ['USD', 'abc', 'Amount must be a valid number.'],
+    'a comma (CF-862)' => ['USD', '15,50', 'Amount must be a valid number.'],
     'three decimals' => ['USD', '10.005', 'at most'],
     'decimals in yen' => ['JPY', '10.5', 'at most'],
 ]);

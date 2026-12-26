@@ -189,7 +189,7 @@ if (invoiceForm) {
     title.setAttribute('aria-label', option.text);
     const quantity = input({ type: 'number', value: '1', min: '1', placeholder: conf.quantity || '' });
     quantity.setAttribute('aria-label', conf.quantity || '');
-    const price = input({ type: 'number', step: '0.01', placeholder: conf.price || '' });
+    const price = input({ type: 'text', placeholder: conf.price || '' });
     price.setAttribute('aria-label', conf.price || '');
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -212,7 +212,8 @@ if (invoiceForm) {
     let index = 0;
     invoiceForm.querySelectorAll('[data-product-id]').forEach((row) => {
       const [title, quantity, price] = row.querySelectorAll('input');
-      if (!(quantity.value > 0 && price.value > 0)) return;
+      // A price that is no number ("15,50") is sent, so the server names it instead of the line going missing.
+      if (!(quantity.value > 0) || price.value.trim() === '' || Number(price.value) <= 0) return;
       const item = { title: title.value, price: price.value, quantity: parseInt(quantity.value, 10), taxed: 0 };
       Object.entries(item).forEach(([key, value]) => {
         const hidden = Object.assign(document.createElement('input'), { type: 'hidden', name: `items[${index}][${key}]`, value });
@@ -1290,7 +1291,7 @@ if (quoteForm) {
     return value.toFixed(2);
   };
   const cents = (value) => Math.round(value * 100) / 100;
-  const field = (row, name) => Number(row.querySelector(`[data-bf-quote-${name}]`)?.value || 0);
+  const field = (row, name) => Number(row.querySelector(`[data-bf-quote-${name}]`)?.value) || 0;
   const recount = () => {
     let subtotal = 0;
     let taxed = 0;

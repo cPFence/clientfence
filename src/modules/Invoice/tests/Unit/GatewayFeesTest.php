@@ -153,6 +153,16 @@ test('the fee line follows the invoice\'s gateway, once', function (): void {
     expect($world->line)->toBeNull();
 });
 
+test('the fee line is in the client\'s language, without one in the store\'s (CF-863)', function (?string $lang, string $title): void {
+    $world = feeWorld();
+    $world->di['db']->load('Client', 7)->lang = $lang;
+
+    // Staff work in Arabic.
+    Tests\Helpers\withCatalogues(static fn () => ClientFence\Translate::with('ar_SA', static fn () => GatewayFees::apply($world->di, $world->invoice, 3)));
+
+    expect($world->line->title)->toBe($title)->and(Locale::getDefault())->toBe('en_US');
+})->with([['de_DE', 'Gebühr für PayPal'], [null, 'PayPal fee']]);
+
 test('a line deleted by staff puts the fee on the new amount; the fee line deleted by staff stays off', function (): void {
     $world = feeWorld();
     $world->invoice->gateway_id = 3;

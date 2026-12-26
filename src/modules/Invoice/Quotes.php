@@ -348,7 +348,7 @@ final class Quotes
             $invoiceService = $di['mod_service']('invoice');
             // On the quote's site (ClientFence\Site::on()).
             $invoice = \ClientFence\Site::on($di, 'quote', $id, static fn (): \Model_Invoice => $invoiceService->prepareInvoice($client, [
-                'text_1' => __trans('Quote #:id: :subject', [':id' => $quote['number'], ':subject' => $quote['subject']]),
+                'text_1' => \ClientFence\Translate::with(\ClientFence\Mod\Product\Translations::locale($client->lang ?: null), static fn (): string => __trans('Quote #:id: :subject', [':id' => $quote['number'], ':subject' => $quote['subject']])),
                 'items' => array_map(static fn (array $item): array => [
                     'title' => $item['description'],
                     'price' => $item['unit_price'],
@@ -606,7 +606,7 @@ final class Quotes
             }
             $description = trim((string) ($row['description'] ?? ''));
             $price = trim((string) ($row['price'] ?? ''));
-            if ($description === '' && ($price === '' || (float) $price == 0.0)) {
+            if ($description === '' && ($price === '' || (is_numeric($price) && (float) $price == 0.0))) {
                 continue;
             }
             $line = count($items) + 1;

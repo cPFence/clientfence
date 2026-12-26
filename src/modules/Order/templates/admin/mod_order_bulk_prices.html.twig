@@ -87,7 +87,7 @@
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label" for="bulk-current">{{ 'Only services at this price'|trans }} <span class="text-secondary">{{ '(optional)'|trans }}</span></label>
-                        <input class="form-control" id="bulk-current" type="text" inputmode="decimal" name="current_price" value="{{ filters.current_price|default('') }}" placeholder="{{ 'Any price'|trans }}">
+                        <input class="form-control" id="bulk-current" type="text" name="current_price" value="{{ filters.current_price|default('') }}" placeholder="{{ 'Any price'|trans }}">
                         <div class="form-hint">{{ 'Leaves services with a special price alone.'|trans }}</div>
                     </div>
                 </div>
@@ -111,7 +111,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="bulk-amount">{{ 'Amount'|trans }}</label>
-                        <input class="form-control" id="bulk-amount" type="text" inputmode="decimal" name="amount" value="{{ filters.amount|default('') }}">
+                        <input class="form-control" id="bulk-amount" type="text" name="amount" value="{{ filters.amount|default('') }}">
                         <div class="form-hint">{{ "Per unit, in the services' currency. Not used with the product price."|trans }}</div>
                     </div>
                 </div>

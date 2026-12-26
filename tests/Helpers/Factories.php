@@ -110,3 +110,25 @@ function withDefaultContact(\Registrar_Domain $domain): \Registrar_Domain
 
     return $domain->setContactAdmin($staff)->setContactTech($staff)->setContactBilling($staff);
 }
+
+/** Runs $fn with __trans() reading the shipped catalogues, which the tests' own __trans() does not. */
+function withCatalogues(callable $fn): mixed
+{
+    $GLOBALS['testTranslations'] = new class extends \ArrayObject {
+        public function offsetExists(mixed $key): bool
+        {
+            return true;
+        }
+
+        public function offsetGet(mixed $key): mixed
+        {
+            return _gettext($key);
+        }
+    };
+    (new \ClientFence\Translate())->setLocale('en_US')->setup();
+    try {
+        return $fn();
+    } finally {
+        unset($GLOBALS['testTranslations']);
+    }
+}

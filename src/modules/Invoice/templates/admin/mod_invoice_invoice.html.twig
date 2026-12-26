@@ -213,7 +213,7 @@
                             <div class="modal-body">
                                 <input type="hidden" name="id" value="{{ invoice.id }}">
                                 <label class="form-label" for="credit-amount">{{ 'Amount'|trans }}</label>
-                                <input class="form-control" type="number" name="amount" id="credit-amount" min="0.01" step="0.01" max="{{ min(client_credit, invoice.balance_due) }}" value="{{ min(client_credit, invoice.balance_due) }}" required>
+                                <input class="form-control" type="text" name="amount" id="credit-amount" value="{{ min(client_credit, invoice.balance_due) }}" required>
                                 <p class="text-secondary mb-0 mt-2">{{ 'The client has :amount of credit.'|trans({ ':amount': client_credit|format_currency(invoice.currency ?? default_currency) }) }}</p>
                             </div>
                             <div class="modal-footer">
@@ -253,7 +253,7 @@
                                     {% if invoice.balance_due > 0 and 'deposit' not in invoice.lines|map(l => l.type) %}
                                     <div>
                                         <label class="form-label" for="transaction-amount">{{ 'Amount'|trans }}</label>
-                                        <input class="form-control" type="number" name="amount" id="transaction-amount" min="0.01" step="0.01" max="{{ invoice.balance_due }}" value="{{ invoice.balance_due }}" required>
+                                        <input class="form-control" type="text" name="amount" id="transaction-amount" value="{{ invoice.balance_due }}" required>
                                         <div class="form-hint">{{ 'Less than the balance due is recorded as a part payment; the invoice stays unpaid until the rest is paid.'|trans }}</div>
                                     </div>
                                     {% endif %}
@@ -336,7 +336,7 @@
                                 {% set refund_suggested = refund_gateway and refund_gateway.left < refundable ? refund_gateway.left : refundable %}
                                 <div>
                                     <label class="form-label" for="refund-amount">{{ 'Amount'|trans }}</label>
-                                    <input class="form-control" type="number" name="amount" id="refund-amount" min="0.01" step="0.01" max="{{ refundable|round(2) }}" placeholder="{{ 'Leave blank for full refund'|trans }}"{% if refund_suggested < refundable %} value="{{ refund_suggested|round(2) }}"{% endif %}>
+                                    <input class="form-control" type="text" name="amount" id="refund-amount" placeholder="{{ 'Leave blank for full refund'|trans }}"{% if refund_suggested < refundable %} value="{{ refund_suggested|round(2) }}"{% endif %}>
                                 </div>
                                 {# ClientFence core patch: a partial refund can also take back the affiliate commission (Client/Affiliates/Commissions.php reverse()). #}
                                 {% if has_permission('client', 'view') and admin.client_affiliate_invoice_earned({ id: invoice.id }) %}

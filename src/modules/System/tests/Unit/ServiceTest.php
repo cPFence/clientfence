@@ -826,6 +826,14 @@ test('the cron removes the files of ended entries from the cache and from the ra
     }
 });
 
+test('updateParams refuses an affiliate amount below zero (CF-862)', function (string $param): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldNotReceive('setParamValue');
+    $service->setDi(container());
+
+    expect(fn () => $service->updateParams([$param => '-1']))->toThrow(ClientFence\InformationException::class, 'Amount cannot be negative.');
+})->with(['affiliate_amount', 'affiliate_bonus', 'affiliate_min_payout']);
+
 test('updateParams refuses a money setting that is no number before it writes any (CF-852)', function (string $param): void {
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldNotReceive('setParamValue');

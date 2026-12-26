@@ -407,8 +407,12 @@ class Service
             }
 
             // ClientFence core patch (CF-852): a money setting that is no number is refused ("1,000" as the largest top-up meant no limit).
-            if (in_array($param, ['funds_min_amount', 'funds_max_amount', 'affiliate_amount', 'affiliate_bonus', 'affiliate_min_payout'], true)) {
+            if (in_array($param, ['funds_min_amount', 'funds_max_amount'], true)) {
                 \ClientFence\Validation\PriceValidator::validateOptionalAmount($val, __trans('Amount'));
+            }
+            // ClientFence core patch (CF-862): the affiliate amounts are 0 or more.
+            if (in_array($param, ['affiliate_amount', 'affiliate_bonus', 'affiliate_min_payout'], true)) {
+                \ClientFence\Validation\PriceValidator::validateAmount($val ?: 0, __trans('Amount'));
             }
             if ($param === 'invoice_starting_number'
                 && ((!is_int($val) && !is_string($val))

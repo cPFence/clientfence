@@ -276,9 +276,22 @@ test('the staff form is checked', function (array $change, string $message): voi
     'fraction' => [['items' => [['description' => 'Hours', 'quantity' => '2.5', 'price' => '10']]], 'Line 1: the quantity must be a whole number from 1.'],
     'price' => [['items' => [['description' => 'Hours', 'quantity' => '1', 'price' => '1e3']]], 'Line 1: enter the price as a number with at most two decimals.'],
     'discount' => [['items' => [['description' => 'Hours', 'quantity' => '1', 'price' => '10', 'discount' => '120']]], 'Line 1: the discount is a percentage from 0 to 100.'],
+    'a price with a comma' => [['items' => [['description' => 'Hours', 'quantity' => '1', 'price' => '15,50']]], 'Line 1: enter the price as a number with at most two decimals.'],
+    'a price with a comma and no description' => [['items' => [['description' => '', 'price' => '0,50']]], 'Line 1: enter a description of at most 255 characters.'],
     'no description' => [['items' => [['description' => '', 'quantity' => '1', 'price' => '10']]], 'Line 1: enter a description of at most 255 characters.'],
     'unknown client' => [['client_id' => 9], 'Client not found'],
 ]);
+
+test('the invoice of a quote staff accept names the quote in the client\'s language (CF-863)', function (): void {
+    $db = quotesDb();
+    $db->update('client', ['lang' => 'de_DE'], ['id' => 1]);
+    [$di, $log] = quotesContainer($db);
+    $id = Quotes::save($di, quotesForm());
+
+    Tests\Helpers\withCatalogues(static fn (): int => Quotes::accept($di, $id, 'staff'));
+
+    expect(json_encode($log['invoices'], JSON_UNESCAPED_UNICODE))->toContain('Angebot Nr. ');
+});
 
 test('a prospect needs a name and a free email, and gets the chosen currency and the tax of its country', function (): void {
     $db = quotesDb();

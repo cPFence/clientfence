@@ -87,7 +87,7 @@
                     <form method="post" action="{{ 'invoice/apply_credit'|api_url }}" class="d-flex flex-wrap gap-2 align-items-end" {{ fb_api_form({ redirect: ('invoice/' ~ invoice.hash)|url }) }}>
                         <input type="hidden" name="hash" value="{{ invoice.hash }}">
                         <label class="bf-label bf-stack" for="bf-credit-amount">{{ 'Amount'|trans }}
-                            <input class="form-control" id="bf-credit-amount" type="number" name="amount" min="0.01" step="0.01" max="{{ credit }}" value="{{ credit }}" required dir="ltr">
+                            <input class="form-control" id="bf-credit-amount" type="text" name="amount" value="{{ credit }}" required dir="ltr">
                         </label>
                         <button type="submit" class="btn btn-primary">{{ 'Apply credit'|trans }}</button>
                     </form>
