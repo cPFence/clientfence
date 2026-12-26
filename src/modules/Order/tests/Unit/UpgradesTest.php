@@ -1665,6 +1665,24 @@ test('a plan change of a hosting service is offered only where its region stays 
     'switched off' => [false, ['2 GB', '8 GB'], true],
 ]);
 
+test('a server keeps the system it was sold with on a product with a System option of its own', function (array $codes, string $value, float $price): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('product_option', ['code' => 'image'], ['id' => $o['ram']]);
+    $db->executeStatement("UPDATE product_option_value SET code = CASE title WHEN '4 GB' THEN 'windows' ELSE 'debian' END WHERE option_id = ?", [$o['ram']]);
+    $group = Options::saveGroup($di, ['title' => 'Systems']);
+    Options::saveOption($di, ['group_id' => $group, 'title' => 'System', 'code' => 'image', 'type' => 'select', 'values' => array_map(fn (string $code): array => ['title' => $code, 'code' => $code, 'm_price' => $code === 'windows' ? '12' : '0'], $codes)]);
+    Options::setProductGroups($di, 2, [$group]);
+
+    $entry = array_values(array_filter(Upgrades::options($di, upgradesOrder($di, 1), UPGRADES_NOW)['options'], fn (array $entry): bool => $entry['product_id'] === 2 && $entry['period'] === '1M'))[0];
+
+    expect(array_column($entry['option_lines'], 'value'))->toBe([$value])->and($entry['price'])->toBe($price);
+})->with([
+    'the same system, later in the list' => [['debian', 'windows'], 'windows', 57.0],
+    'without the system: its first one' => [['debian', 'rocky'], 'debian', 45.0],
+]);
+
 test('a region option whose code was renamed is followed by its option ID', function (string $soldCode, string $code, bool $refused, bool $kept): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);

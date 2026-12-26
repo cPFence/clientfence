@@ -1400,11 +1400,20 @@ final class Upgrades
             foreach (Options::forProduct($di, $fromProductId, true) as $option) {
                 if (isset($choice[$option['id']])) {
                     $byCode[$option['code']][$option['type']] = $choice[$option['id']];
+                    if ($option['code'] === 'image') {
+                        $system = array_column($option['values'], 'code', 'id')[$choice[$option['id']]] ?? '';
+                    }
                 }
             }
             $keptCodes = array_column(array_intersect_key($offered, $kept), 'code');
             $byCode = array_diff_key($byCode, array_flip($keptCodes));
             foreach (array_diff_key($offered, $kept) as $id => $option) {
+                // A server keeps its system, so the other product bills that one and not its own first value.
+                if ($option['code'] === 'image' && ($system ?? '') !== '' && ($same = array_search($system, array_column($option['values'], 'code', 'id'), true)) !== false) {
+                    $kept[$id] = $same;
+
+                    continue;
+                }
                 $value = $byCode[$option['code']][$option['type']] ?? null;
                 if (!$option['hidden'] && $option['code'] !== '' && in_array($option['type'], ['yesno', 'quantity'], true) && $value !== null
                     && ($option['type'] !== 'quantity' || ($value >= $option['qty_min'] && $value <= ($option['qty_max'] ?: Options::MAX_QUANTITY)))) {
