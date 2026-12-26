@@ -10,6 +10,7 @@ Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages an
 - **Dates follow your store's time zone.** Due, paid, renewal and expiry dates show the same day to staff and clients in every country. Check **Timezone** on the **Localization** tab of **System → Settings → System**.
 - **Email templates changed: "Invoice #%number% is ready", "Payment reminder: invoice #%number%" and "Automatic payment failed: invoice #%number%".** They leave out the due date when an invoice has none. The reminder of a late invoice no longer says in its preview line that the invoice "is due" on a past day. If you customized one, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
 - **Four ticket emails changed.** They leave out the ticket link for a guest while **Guest Tickets** are off, because the page is closed to them then. In the list they are called "[Ticket #]"; search by action code: `mod_support_ticket_open`, `mod_support_ticket_staff_open`, `mod_support_ticket_staff_reply` and `mod_support_ticket_staff_close`. If you customized one, click **Reset** to use the new version.
+- **Write prices with a dot.** A price such as `19,99` is now refused with a message: type `19.99`. Before, a product price or a promotion was cut without a warning, so `19,99` was saved as `19` and `1,234.50` as `1`. If you type prices with a comma, check your products and promotions once.
 - **ClientFence Pro 1.0.36 needs ClientFence 1.0.72.** Update ClientFence first, then the Pro modules.
 - **Prepaid usage: one invoice a month.** With Usage billing in ClientFence Pro, clients no longer get an invoice and an email for every day or hour. Credit is still taken daily or hourly, and one invoice for the month comes on the 1st. Unpaid daily invoices from before the update stay open. Clients with little credit get an email from the first day: change or turn it off in the Usage billing settings. Staff who are not super administrators need the **Manage settings** permission of Usage billing for that page.
 - **Usage billing: a new price of a usage metric counts from when you save it.** Usage before that keeps the old price, on prepaid and postpaid products. Before, a price change could apply to the whole month. Disk and bandwidth overage does not change: it uses the rates set when the month is read, on its last day.
@@ -76,7 +77,14 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Promotions.** **Apply Promotion** no longer offers used-up promotions, and a refusal says why.
 - **System Health.** It warns when ClientFence cannot write the private folders next to the site, which hold ticket attachments, receipts, ID documents and backups.
 - **Days left.** Days until a due or renewal date are counted by calendar day.
-- **Right-to-left languages.** Long texts in admin tables stay inside the page.
+- **Sales tax report.** **Sales Tax Liability** and its CSV file name a tax of 20% as 20%, not 2%. The amounts were right.
+- **Client fields in the admin area.** Fields that ask for a client, such as in **New Order**, also find them by email address.
+- **Times after Login as Client.** The admin area keeps showing times in your own time zone, not in the client's.
+- **Refused domain registrations.** When the registry refuses a paid domain because of its nameservers, correct them under **Domain Data** and select **Retry**.
+- **Deleted domain orders.** After a forced deletion of a domain order, its extension and registrar can be deleted too.
+- **Second payment notices.** The list of transactions shows them without an amount, not as 0.00.
+- **Setup fee on invoices.** In German, Dutch, Czech, Uzbek and Chinese, the line no longer reads as settings.
+- **Right-to-left languages.** Long texts in admin tables stay inside the page, and the minus sign of a discount or a payment is on the right side of the amount.
 
 ## 1.0.71 (2026-12-24)
 
