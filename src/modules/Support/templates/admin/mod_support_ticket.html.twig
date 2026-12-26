@@ -101,7 +101,7 @@
                                 <div><dt>{{ 'Updated'|trans }}</dt><dd>{{ ticket.updated_at|format_datetime }}</dd></div>
                                 {% if task.task %}<div><dt>{{ 'Task'|trans }}</dt><dd>{{ mf.status_name(task.task) }}</dd></div>{% endif %}
                                 {% if task.type == 'order' %}<div><dt>{{ 'Related To'|trans }}</dt><dd><a href='{{ "order/manage/#{task.id}"|url }}'>{{ 'Order'|trans }} <bdi>#{{ task.id }}</bdi></a></dd></div>{% endif %}
-                                {% if task.task == 'upgrade' %}<div><dt>{{ 'Upgrade To'|trans }}</dt><dd><a href='{{ "product/manage/#{task.new_value}"|url }}'>{{ admin.product_get_pairs[task.new_value] }}</a></dd></div>{% endif %}
+                                {% if task.task == 'upgrade' %}<div><dt>{{ 'Upgrade To'|trans }}</dt><dd><a href='{{ "product/manage/#{task.new_value}"|url }}'>{{ has_permission('product', 'view') ? admin.product_get_pairs[task.new_value] : '#' ~ task.new_value }}</a></dd></div>{% endif %}
                                 {# ClientFence core patch: the tickets merged into this one (Support/TicketMerge.php). #}
                                 {% if ticket.merged_tickets|default([]) is not empty %}
                                     <div class="cf-facts-wide"><dt>{{ 'Merged Tickets'|trans }}</dt><dd>{% for merged in ticket.merged_tickets %}<bdi>#{{ merged.id }}</bdi> <bdi>{{ merged.subject|truncate(40) }}</bdi> ({{ merged.merged_at|format_date }}){% if not loop.last %}<br>{% endif %}{% endfor %}</dd></div>

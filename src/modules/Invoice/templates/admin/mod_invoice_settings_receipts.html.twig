@@ -1,7 +1,9 @@
 {# ClientFence: payment receipts, on the Invoices settings page (Invoice/Receipts.php). Kept in
    mod_invoice; saved with invoice/receipts_update. #}
 {% set receipts = admin.extension_config_get({ 'ext': 'mod_invoice' }) %}
-{% set helpdesks = admin.support_helpdesk_get_pairs %}
+{# Staff who cannot see the help desks keep the saved one. #}
+{% set saved_helpdesk = receipts.receipt_helpdesk|default('') %}
+{% set helpdesks = has_permission('support', 'view') ? admin.support_helpdesk_get_pairs : (saved_helpdesk ? { (saved_helpdesk): '#' ~ saved_helpdesk } : {}) %}
 {% set is_rtl = active_locale|default('en_US') is rtl %}
 {{ include('mod_clientfence_settings_style.html.twig') }}
 {# ClientFence core patch: the section starts under a ruled heading, its Save row stays in view (CF-135 redesign). #}
@@ -20,7 +22,7 @@
 				<select class="form-select" id="receipt_helpdesk" name="receipt_helpdesk">
 					<option value="">{{ 'The first help desk'|trans }}</option>
 					{% for id, title in helpdesks %}
-						<option value="{{ id }}"{% if receipts.receipt_helpdesk|default('') == id %} selected{% endif %}>{{ title }}</option>
+						<option value="{{ id }}"{% if saved_helpdesk == id %} selected{% endif %}>{{ title }}</option>
 					{% endfor %}
 				</select>
 			</div>

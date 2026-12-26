@@ -14754,5 +14754,33 @@
     {
         "file": "modules/System/Service.php",
         "done": "ClientFence core patch (CF-852): a money setting that is no number is refused (\"1,000\" as the largest top-up meant no limit)."
+    },
+    {
+        "file": "library/ClientFence/App.php",
+        "done": "ClientFence core patch (CF-858): so does one that asks a module the staff member has no access to (725, Api\\Dispatcher)."
+    },
+    {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch (CF-858): product_currency_prices_get checks the permission of each kind's own module too (a TLD: Domains)."
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig",
+        "done": "ClientFence core patch (CF-858): Nameservers, Contacts and Sync are system settings: only for staff who may read them (the page failed for the others)."
+    },
+    {
+        "file": "modules/System/templates/admin/mod_system_settings.html.twig",
+        "done": "ClientFence core patch (CF-858): the module list only for staff who may see extensions (the page failed for the others)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch (CF-858): only for staff who may see the client groups; without it the saved ones stay."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "ClientFence core patch (CF-858): only for staff who may see the client groups (the page failed for the others)."
+    },
+    {
+        "file": "modules/Massmailer/templates/admin/mod_massmailer_message.html.twig",
+        "done": "ClientFence core patch (CF-858): a list the staff member may not see (null) shows only the saved values, so saving keeps them."
     }
 ]

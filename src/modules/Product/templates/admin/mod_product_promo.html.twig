@@ -84,7 +84,8 @@
 </div>
 
 {# ClientFence core patch: staff kept to some sites skip the redemption history, a list over every site (StaffSiteCheck). #}
-{% if not staff_site_limited() %}
+{# ClientFence core patch (CF-858): so do staff who may not see its clients, orders or invoices (the page failed for them). #}
+{% if not staff_site_limited() and has_permission('client', 'view') and has_permission('order', 'view') and has_permission('invoice', 'view') %}
 <div class="card mt-4" id="promo-redemptions">
     <div class="card-header">
         <div>
@@ -306,6 +307,8 @@
                             <tbody>{% set periods = guest.system_periods %}{% for id, period in periods %}<tr><td class="w-1"><input type="checkbox" name="periods[]" value="{{ id }}" {% if id in promo.periods %} checked{% endif %} /></td><td>{{ period }}</td></tr>{% endfor %}</tbody>
                         </table>
                     </div>
+                    {# ClientFence core patch (CF-858): only for staff who may see the client groups; without it the saved ones stay. #}
+                    {% if has_permission('client', 'view') %}
                     <div class="col-lg-4">
                         <label class="form-label">{{ 'Applicable Client Groups (Select None to Apply to All)'|trans }}</label>
                         <input type="hidden" name="client_groups[]" value=""/>
@@ -313,6 +316,7 @@
                             <tbody>{% set client_groups = admin.client_group_get_pairs %}{% for id, client_group in client_groups %}<tr><td class="w-1"><input type="checkbox" name="client_groups[]" value="{{ id }}" {% if id in promo.client_groups %} checked{% endif %} /></td><td>{{ client_group }}</td></tr>{% endfor %}</tbody>
                         </table>
                     </div>
+                    {% endif %}
                 </div>
                 <input type="hidden" name="id" value="{{ promo.id }}">
             {% endblock %}

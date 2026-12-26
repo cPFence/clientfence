@@ -208,6 +208,8 @@ test('extension settings calls pass the module gate; other extension calls do no
     'activate' => ['extension_activate', true],
     // Help desk and order form pages read their texts without Products access; translations_get checks each kind.
     'product translations' => ['product_translations_get', false],
+    // The TLD page reads its currency prices without Products access; currencyPriceItem() checks each kind.
+    'currency prices' => ['product_currency_prices_get', false],
     'other product calls' => ['product_get', true],
     // The product page reads and saves its upgrade rule without Orders access; upgradeScope() checks each scope.
     'upgrade rule get' => ['order_upgrade_rule_get', false],

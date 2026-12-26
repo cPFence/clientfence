@@ -3,7 +3,9 @@
    clientfence/store_preview_update, never with the page's main form. #}
 {% set store = admin.extension_config_get({ 'ext': 'mod_order' }) %}
 {% set mode = store.store_mode|default('closed') %}
-{% set groups = admin.client_group_get_pairs %}
+{# Staff who cannot see the client groups keep the saved one. #}
+{% set saved_group = store.store_testers_group|default('') %}
+{% set groups = has_permission('client', 'view') ? admin.client_group_get_pairs : (saved_group ? { (saved_group): '#' ~ saved_group } : {}) %}
 {% set preview_token = store.store_preview_token|default('') %}
 {# Store gate modes (store_mode: closed, testers, public). "testers" is shown as "Custom group":
    the clients of one client group order themselves. The texts are translated here, where the
@@ -52,7 +54,7 @@
 				<select class="form-select" id="store_testers_group" name="store_testers_group">
 					<option value="">{{ 'None'|trans }}</option>
 					{% for id, title in groups %}
-						<option value="{{ id }}"{% if store.store_testers_group|default('') == id %} selected{% endif %}>{{ title }}</option>
+						<option value="{{ id }}"{% if saved_group == id %} selected{% endif %}>{{ title }}</option>
 					{% endfor %}
 				</select>
 			</div>

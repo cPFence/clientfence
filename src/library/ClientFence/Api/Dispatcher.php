@@ -79,10 +79,11 @@ final class Dispatcher implements InjectionAwareInterface
         // without this, that permission did nothing for staff without Extensions access.
         // ClientFence core patch: product_translations_get checks the permission of each kind's own module (help desks:
         // Support, order form questions: Form Builder), so their pages work for staff without Products access.
+        // ClientFence core patch (CF-858): product_currency_prices_get checks the permission of each kind's own module too (a TLD: Domains).
         // ClientFence core patch: order_upgrade_rule_get/save check Products (product rules) or Orders (service rules)
         // themselves, so the product page opens for staff without Orders access.
         // ClientFence core patch: servicednshosting_providers answers only provider names for the DNS product page.
-        $clientfenceOpenCall = in_array(strtolower($method), ['extension_get_navigation', 'system_template_exists', 'extension_config_get', 'extension_config_save', 'product_translations_get', 'order_upgrade_rule_get', 'order_upgrade_rule_save', 'servicednshosting_providers'], true)
+        $clientfenceOpenCall = in_array(strtolower($method), ['extension_get_navigation', 'system_template_exists', 'extension_config_get', 'extension_config_save', 'product_translations_get', 'product_currency_prices_get', 'order_upgrade_rule_get', 'order_upgrade_rule_save', 'servicednshosting_providers'], true)
             || (strtolower($method) === 'system_is_allowed' && is_string($clientfenceArgs['mod'] ?? null)
                 && preg_match('/^[a-z][a-z0-9_]*$/', $clientfenceArgs['mod']) === 1);
         if ($role === 'admin' && !$clientfenceOpenCall && !$this->isAllowedAdminFinalizationCall($mod, $method)) {

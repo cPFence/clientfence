@@ -526,6 +526,8 @@
                             <div><dt>{{ 'License'|trans }}</dt><dd><a href="https://github.com/cPFence/clientfence/blob/main/LICENSE" target="_blank">Apache 2.0</a></dd></div>
                         </dl>
 
+                        {# ClientFence core patch (CF-858): the module list only for staff who may see extensions (the page failed for the others). #}
+                        {% if has_permission('extension', 'view') %}
                         <div class="accordion mt-4" id="accordion-default">
                             <div class="accordion-item">
                                 <div class="accordion-header">
@@ -563,6 +565,7 @@
                                 </div>
                             </div>
                         </div>
+                        {% endif %}
 
                     </div>
                 </div>

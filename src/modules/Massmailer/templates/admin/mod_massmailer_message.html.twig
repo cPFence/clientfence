@@ -230,20 +230,23 @@
                         </div>
                     </div>
                     <fieldset class="card-body"{% if not can_edit %} disabled{% endif %}>
+                        {# ClientFence core patch (CF-858): a list the staff member may not see (null) shows only the saved values, so saving keeps them. #}
                         {% set filters = [
                             { key: 'client_status', label: 'Client Status'|trans, options: { active: 'Active'|trans, inactive: 'Inactive'|trans, suspended: 'Suspended'|trans, canceled: 'Canceled'|trans } },
-                            { key: 'client_groups', label: 'Client Groups'|trans, options: admin.client_group_get_pairs },
-                            { key: 'has_order_with_status', label: 'Has Order With Status'|trans, options: admin.order_get_status_pairs },
-                            { key: 'has_order', label: 'Has Order'|trans, options: admin.product_get_pairs },
+                            { key: 'client_groups', label: 'Client Groups'|trans, options: has_permission('client', 'view') ? admin.client_group_get_pairs : null },
+                            { key: 'has_order_with_status', label: 'Has Order With Status'|trans, options: has_permission('order', 'view') ? admin.order_get_status_pairs : null },
+                            { key: 'has_order', label: 'Has Order'|trans, options: has_permission('product', 'view') ? admin.product_get_pairs : null },
                         ] %}
                         {% for f in filters %}
+                            {% set saved = msg ? msg.filter[f.key] ?? [] : [] %}
                             <div class="{% if not loop.last %}mb-3{% endif %}">
                                 <div class="form-label">{{ f.label }}</div>
-                                {% if f.options %}
+                                {% if f.options ?? saved %}
                                     <div class="form-selectgroup">
-                                        {% for value, label in f.options %}
+                                        {% for value, label in f.options ?? saved %}
+                                            {% set value = f.options is null ? label : value %}
                                             <label class="form-selectgroup-item">
-                                                <input type="checkbox" class="form-selectgroup-input" name="filter[{{ f.key }}]" value="{{ value }}"{% if value in (msg ? msg.filter[f.key] ?? [] : []) %} checked{% endif %}>
+                                                <input type="checkbox" class="form-selectgroup-input" name="filter[{{ f.key }}]" value="{{ value }}"{% if value in saved %} checked{% endif %}>
                                                 <span class="form-selectgroup-label">{{ label }}</span>
                                             </label>
                                         {% endfor %}

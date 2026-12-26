@@ -227,6 +227,10 @@ class App
             if ($refused instanceof \ClientFence\InformationException && $refused->getCode() === 403) {
                 return $this->errorResponse($refused, 403);
             }
+            // ClientFence core patch (CF-858): so does one that asks a module the staff member has no access to (725, Api\Dispatcher).
+            if ($refused instanceof \ClientFence\Exception && $refused->getCode() === 725) {
+                return $this->errorResponse(new \ClientFence\InformationException($refused->getMessage(), null, 403), 403);
+            }
 
             throw $e;
         }

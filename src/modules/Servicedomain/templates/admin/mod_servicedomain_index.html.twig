@@ -21,6 +21,8 @@
 {% endset %}
 
 {% block content %}
+{# ClientFence core patch (CF-858): Nameservers, Contacts and Sync are system settings: only for staff who may read them (the page failed for the others). #}
+{% set can_manage_settings = has_permission('system', 'manage_settings') %}
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">{{ 'Domain Management'|trans }}</h3>
@@ -35,6 +37,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#tab-registrars" data-bs-toggle="tab">{{ 'Registrars'|trans }}</a>
                         </li>
+                        {% if can_manage_settings %}
                         <li class="nav-item">
                             <a class="nav-link" href="#tab-nameservers" data-bs-toggle="tab">{{ 'Nameservers'|trans }}</a>
                         </li>
@@ -46,6 +49,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#tab-sync" data-bs-toggle="tab">{{ 'Sync'|trans }}</a>
                         </li>
+                        {% endif %}
                     </ul>
                 </div>
                 <div class="tab-content border-top">
@@ -214,6 +218,7 @@
                         </div>
                     </div>
 
+                    {% if can_manage_settings %}
                     <div class="tab-pane fade" id="tab-nameservers" role="tabpanel">
                         <div class="p-3">
                             <form method="post" action="{{ 'system/update_params'|api_url }}" {{ fb_api_form({message: 'Nameservers Updated'|trans}) }}>
@@ -390,6 +395,7 @@
                             </form>
                         </div>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

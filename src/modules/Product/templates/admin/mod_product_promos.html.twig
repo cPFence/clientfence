@@ -350,6 +350,8 @@
                                         </table>
                                     </div>
                                 </div>
+                                {# ClientFence core patch (CF-858): only for staff who may see the client groups (the page failed for the others). #}
+                                {% if has_permission('client', 'view') %}
                                 <div class="col-xl-4">
                                     <label class="form-label">{{ 'Applicable Client Groups'|trans }}</label>
                                     <input type="hidden" name="client_groups[]" value="">
@@ -364,6 +366,7 @@
                                         </table>
                                     </div>
                                 </div>
+                                {% endif %}
                                 {# ClientFence core patch: a promotion for new clients only (Product\Service::isNewClient()). #}
                                 <div class="col-12">
                                     <label class="form-label">{{ 'New clients only'|trans }}</label>

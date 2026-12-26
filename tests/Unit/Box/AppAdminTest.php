@@ -97,6 +97,7 @@ function appAdminRefusal(Throwable $error, bool $signedIn = true): Symfony\Compo
             $twig = new Twig\Environment(new Twig\Loader\ArrayLoader([
                 'mod_clientfence_refusal.html.twig' => (string) file_get_contents(PATH_MODS . '/Clientfence/templates/admin/mod_clientfence_refusal.html.twig'),
                 'layout_default.html.twig' => '<nav>menu</nav>{% block content %}{% endblock %}',
+                'error.html.twig' => '{{ exception.getCode }}: {{ exception.getMessage|raw }}',
             ]));
             $twig->addFilter(new Twig\TwigFilter('trans', static fn (string $text): string => $text));
 
@@ -130,6 +131,17 @@ test('a staff page that refuses says why on an admin page with the menu, with th
     'an information message' => [fn () => new ClientFence\InformationException('This feature is <off>.', null, 879), 500],
     'with a status of its own' => [fn () => new ClientFence\InformationException('This feature is <off>.', null, 503), 503],
     'from an API call of the template' => [fn () => new Twig\Error\RuntimeError('An exception has been thrown', previous: new RuntimeException('This feature is <off>.')), 500],
+]);
+
+// CF-858: the module refusal of Api\Dispatcher (725) was a raw template error; the permission refusal (403) had the page already.
+test('a staff page whose template asks for something the staff member may not read is the 403 page', function (Throwable $refusal): void {
+    $response = appAdminRefusal(new Twig\Error\RuntimeError('An exception has been thrown', previous: $refusal));
+
+    expect($response->getStatusCode())->toBe(403)
+        ->and($response->getContent())->toBe('403: ' . $refusal->getMessage());
+})->with([
+    'no access to the module' => [fn () => new ClientFence\Exception('You do not have access to the :mod module', [':mod' => 'system'], 725)],
+    'a missing permission' => [fn () => new ClientFence\InformationException('You need the "system.manage_settings" permission to perform this action', [], 403)],
 ]);
 
 test('a real error of a staff page, and a refusal without a sign-in, stay with the error handler', function (Throwable $error, bool $signedIn): void {
