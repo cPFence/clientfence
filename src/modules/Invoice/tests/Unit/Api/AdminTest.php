@@ -1747,3 +1747,28 @@ test('export_csv delegates to service when permissions granted', function (): vo
 
     expect($result)->toBeInstanceOf(Symfony\Component\HttpFoundation\Response::class);
 });
+
+test('an amount staff type with a comma is refused, never cut to its first digits (CF-852)', function (string $method, array $data, string $message): void {
+    $api = apiEndpoint(new Admin());
+    $service = Mockery::mock(Service::class);
+    $service->shouldNotReceive('refundInvoice', 'applyCredit', 'prepareInvoice');
+    $di = container();
+    $db = Mockery::mock(ClientFence\Database::class);
+    $db->allows('getExistingModelById')->andReturnUsing(static fn (string $type): object => Tests\Helpers\model('Model_' . $type, ['id' => 1]));
+    $db->shouldNotReceive('store');
+    $di['db'] = $db;
+    // Neither the transaction nor the subscription service is reached.
+    $di['mod_service'] = $di->protect(moduleService([]));
+    $api->setDi($di);
+    $api->setService($service);
+
+    expect(fn () => $api->{$method}(['id' => 1] + $data))->toThrow(ClientFence\InformationException::class, $message);
+})->with([
+    'refund' => ['refund', ['amount' => '1,234.50'], 'Amount must be a valid number.'],
+    'credit' => ['apply_credit', ['amount' => '19,99'], 'Amount must be a valid number.'],
+    'new transaction' => ['transaction_create', ['amount' => '1,234.50'], 'Amount must be a valid number.'],
+    'changed transaction' => ['transaction_update', ['amount' => '19,99'], 'Amount must be a valid number.'],
+    'new subscription' => ['subscription_create', ['amount' => '19,99'], 'Amount must be a valid number.'],
+    'changed subscription' => ['subscription_update', ['amount' => '19,99'], 'Amount must be a valid number.'],
+    'a line of a new invoice' => ['prepare', ['client_id' => 5, 'items' => [['title' => 'A', 'price' => 5], ['title' => 'B', 'price' => '19,99']]], 'Price must be a valid number.'],
+]);

@@ -272,7 +272,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
         $service_domains = $this->getDi()['db']->find(
             'ServiceDomain',
-            "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?)",
+            "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?) AND " . \ClientFence\Mod\Servicedomain\Service::HAS_ORDER,
             [$normalizedTld, ltrim($normalizedTld, '.')],
         );
         $count = \ClientFence\Tools::safeCount($service_domains);
@@ -333,7 +333,13 @@ class Admin extends \ClientFence\Api\AbstractApi
         // TLD's prices: first, so a wrong price changes nothing.
         if (is_array($data['currency_prices'] ?? null)) {
             \ClientFence\Mod\Product\CurrencyPrices::ensure($this->getDi());
-            \ClientFence\Mod\Product\CurrencyPrices::save($this->getDi()['em']->getConnection(), 'tld', (int) $model->id, $data['currency_prices']);
+
+            // ClientFence core patch (CF-852): kept together, so a refused price of the TLD itself saves neither.
+            return $this->getDi()['em']->getConnection()->transactional(function (\Doctrine\DBAL\Connection $db) use ($model, $data): bool {
+                \ClientFence\Mod\Product\CurrencyPrices::save($db, 'tld', (int) $model->id, $data['currency_prices']);
+
+                return $this->getService()->tldUpdate($model, $data);
+            });
         }
 
         return $this->getService()->tldUpdate($model, $data);

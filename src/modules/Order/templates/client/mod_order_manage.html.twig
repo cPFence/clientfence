@@ -58,7 +58,7 @@
                         {% if order.discount and order.discount > 0 %}
                             <tr>
                                 <td><label>{{ 'Discount'|trans }}</label></td>
-                                <td>-{{ order.discount|format_currency(order.currency ?? default_currency) }}</td>
+                                <td><bdi dir="ltr">-{{ order.discount|format_currency(order.currency ?? default_currency) }}</bdi></td>
                             </tr>
 
                             <tr>

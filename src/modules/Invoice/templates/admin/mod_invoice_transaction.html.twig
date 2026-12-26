@@ -56,7 +56,7 @@
                         <div class="cf-inv cf-pay">
                             <div class="cf-inv-hero">
                                 <div>
-                                    <div class="cf-inv-figure cf-tone-{{ tone }}">{{ (transaction.amount ?? 0)|format_currency(transaction.currency ?? default_currency) }}</div>
+                                    <div class="cf-inv-figure cf-tone-{{ tone }}">{{ transaction.amount ? transaction.amount|format_currency(transaction.currency ?? default_currency) : '-' }}</div>
                                     <div class="text-secondary">{{ transaction.gateway|default('-') }} · {{ transaction.created_at|format_date }}</div>
                                 </div>
                                 <div class="cf-inv-chips">

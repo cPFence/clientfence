@@ -3440,3 +3440,53 @@ test('the promotion pages show the saved days, whatever the time zone of the vie
 
     expect($shown[0])->not->toBeEmpty()->each->toMatch("/\\|(?:format_date\\(timezone=false\\)|date\\('Y-m-d', false\\))$/");
 })->with(['mod_product_promos', 'mod_product_promo']);
+
+test('a typed price that is no number is refused before anything of the product is saved (CF-852)', function (array $data, string $field): void {
+    $service = new Service();
+    $di = container();
+    $payment = productTestCreateProductPaymentEntity(1)->setType(ProductPayment::FREE);
+    $paymentRepo = Mockery::mock(ProductPaymentRepository::class);
+    $paymentRepo->allows('find')->andReturn($payment);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('getRepository')->andReturn($paymentRepo);
+    $em->shouldNotReceive('flush');
+    $di['em'] = $em;
+    $service->setDi($di);
+    $product = productTestCreateProductEntity(1)->setProductPaymentId(1);
+
+    expect(fn () => $service->updateProduct($product, $data))->toThrow(ClientFence\InformationException::class, $field . ' must be a valid number.')
+        ->and($payment->getType())->toBe(ProductPayment::FREE)
+        ->and($payment->getPeriodPrice('m'))->toBe(0.0);
+})->with([
+    'one-time price' => [['pricing' => ['type' => 'once', 'once' => ['price' => '1,234.50', 'setup' => '']]], 'Price'],
+    'one-time setup' => [['pricing' => ['type' => 'once', 'once' => ['price' => '5', 'setup' => '19,99']]], 'Setup Price'],
+    'the second period' => [['pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => ['price' => '10', 'setup' => '0', 'enabled' => 1], '1Y' => ['price' => '99,90']]]], 'Price'],
+    'the affiliate amount' => [['pricing' => ['type' => 'once', 'once' => ['price' => '5']], 'config' => ['affiliate_amount' => '2,5']], 'Amount'],
+]);
+
+test('an empty price stays 0 and the other pricing type is not checked (CF-852)', function (): void {
+    Service::checkPrices(['pricing' => ['type' => 'once', 'once' => ['price' => '', 'setup' => null], 'recurrent' => ['1M' => ['price' => '1,5']]], 'config' => ['unit_price' => '']]);
+    Service::checkPrices(['pricing' => ['type' => 'free', 'once' => ['price' => '19,99']]]);
+    expect(fn () => (new Service())->updateConfig(productTestCreateProductEntity(1), ['config' => ['unit_price' => '0,25']]))
+        ->toThrow(ClientFence\InformationException::class, 'Price per unit a month must be a valid number.');
+});
+
+test('a discount that is no number is refused when a promotion is made and changed (CF-852)', function (): void {
+    $service = new Service();
+    $service->setDi(container());
+    $promo = productTestCreatePromoEntity(1)->setCode('SAVE')->setType(Promo::ABSOLUTE)->setValue(5.0);
+
+    expect(fn () => $service->createPromo('code', 'absolute', '19,99', [], [], [], []))->toThrow(ClientFence\InformationException::class, 'Discount Value must be a valid number.')
+        ->and(fn () => $service->updatePromo($promo, ['value' => '1,234.50']))->toThrow(ClientFence\InformationException::class, 'Discount Value must be a valid number.')
+        ->and($promo->getValue())->toBe(5.0);
+});
+
+test('a promotion that only makes the setup free is named by its code alone (CF-856)', function (string $type): void {
+    $promo = productTestCreatePromoEntity(1)->setCode('NOSETUP')->setType($type)->setValue(0.0)->setFreeSetup(true);
+    $service = new Service();
+    $di = container();
+    $di['api_guest'] = Mockery::mock();
+    $service->setDi($di);
+
+    expect($service->getPromoDiscountTitle($promo, 'USD'))->toBe('Promotional Code: NOSETUP');
+})->with([Promo::PERCENTAGE, Promo::ABSOLUTE]);

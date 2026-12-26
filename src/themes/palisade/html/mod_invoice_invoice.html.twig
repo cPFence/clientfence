@@ -74,7 +74,7 @@
         </div>
         <div class="cf-pay-hero-figure">
             <span>{{ unpaid ? 'Balance due'|trans : 'Total'|trans }}</span>
-            <strong>{{ sm.money(due, currency) }}</strong>
+            <strong><bdi dir="ltr">{{ sm.money(due, currency) }}</bdi></strong>
         </div>
     </section>
 
@@ -250,25 +250,25 @@
                                 {% if item.order_id %}<a href="{{ ('order/service/manage/' ~ item.order_id)|url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
                                 {% if item.quantity > 1 %} × {{ item.quantity }}{% endif %}
                             </span>
-                            <span class="bf-line-amount">{{ sm.money(item.total, currency) }}</span>
+                            <span class="bf-line-amount"><bdi dir="ltr">{{ sm.money(item.total, currency) }}</bdi></span>
                         </div>
                     {% endfor %}
                     {% if invoice.discount|default(0) > 0 %}
-                        <div class="bf-line bf-line-promo"><span>{{ 'Discount'|trans }}</span><span>−{{ sm.money(invoice.discount, currency) }}</span></div>
+                        <div class="bf-line bf-line-promo"><span>{{ 'Discount'|trans }}</span><span><bdi dir="ltr">−{{ sm.money(invoice.discount, currency) }}</bdi></span></div>
                     {% endif %}
                     {% if invoice.tax != 0 %}
-                        <div class="bf-line"><span>{{ invoice.taxname }} {{ invoice.taxrate }}%</span><span class="bf-line-amount">{{ sm.money(invoice.tax, currency) }}</span></div>
+                        <div class="bf-line"><span>{{ invoice.taxname }} {{ invoice.taxrate }}%</span><span class="bf-line-amount"><bdi dir="ltr">{{ sm.money(invoice.tax, currency) }}</bdi></span></div>
                     {% endif %}
                 </div>
                 <div class="bf-total">
                     <span>{{ 'Total'|trans }}</span>
-                    <strong>{{ sm.money(invoice.total, currency) }}</strong>
+                    <strong><bdi dir="ltr">{{ sm.money(invoice.total, currency) }}</bdi></strong>
                 </div>
                 {% if unpaid and invoice.amount_paid > 0 %}
-                    <div class="bf-line"><span>{{ 'Amount paid'|trans }}</span><span class="bf-line-amount">−{{ sm.money(invoice.amount_paid, currency) }}</span></div>
+                    <div class="bf-line"><span>{{ 'Amount paid'|trans }}</span><span class="bf-line-amount"><bdi dir="ltr">−{{ sm.money(invoice.amount_paid, currency) }}</bdi></span></div>
                     <div class="bf-total">
                         <span>{{ 'Balance due'|trans }}</span>
-                        <strong>{{ sm.money(due, currency) }}</strong>
+                        <strong><bdi dir="ltr">{{ sm.money(due, currency) }}</bdi></strong>
                     </div>
                 {% endif %}
                 <span class="bf-hint" data-bf-egp-line hidden></span>

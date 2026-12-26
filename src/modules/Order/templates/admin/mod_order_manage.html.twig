@@ -189,7 +189,7 @@
                                 {% endif %}
                                 <div><dt>{{ 'Invoice Option'|trans }}</dt><dd>{{ admin.order_get_invoice_options[order.invoice_option]|default('-') }}</dd></div>
                                 {% if order.discount and order.discount > 0 %}
-                                <div><dt>{{ 'Order Discount'|trans }}</dt><dd>-{{ order.discount|format_currency(cur) }}</dd></div>
+                                <div><dt>{{ 'Order Discount'|trans }}</dt><dd><bdi dir="ltr">-{{ order.discount|format_currency(cur) }}</bdi></dd></div>
                                 <div><dt>{{ 'Payment Amount After Discount'|trans }}</dt><dd>{{ (order.total - order.discount)|format_currency(cur) }}</dd></div>
                                 {% endif %}
                                 {# ClientFence core patch: staff set or remove the promotion for the next renewals (Invoice/Promotions.php setOnOrder()). #}

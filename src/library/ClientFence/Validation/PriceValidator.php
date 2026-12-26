@@ -31,6 +31,12 @@ final class PriceValidator
         return self::validateNumericAmount($value, $fieldName);
     }
 
+    /** ClientFence core patch (CF-852): a typed amount that is no number ("19,99", "1,234.50") is refused, never cut to its first digits; an empty field is 0. */
+    public static function validateOptionalAmount(mixed $value, string $fieldName = 'Price'): float
+    {
+        return $value === null || $value === '' ? 0.0 : self::validateNumericAmount($value, $fieldName);
+    }
+
     public static function validateQuantity(mixed $value): int
     {
         if (!is_numeric($value)) {

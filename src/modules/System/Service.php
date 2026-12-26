@@ -406,6 +406,10 @@ class Service
                 throw new \ClientFence\InformationException('Days before expiry must be a whole number from 0 to 365.');
             }
 
+            // ClientFence core patch (CF-852): a money setting that is no number is refused ("1,000" as the largest top-up meant no limit).
+            if (in_array($param, ['funds_min_amount', 'funds_max_amount', 'affiliate_amount', 'affiliate_bonus', 'affiliate_min_payout'], true)) {
+                \ClientFence\Validation\PriceValidator::validateOptionalAmount($val, __trans('Amount'));
+            }
             if ($param === 'invoice_starting_number'
                 && ((!is_int($val) && !is_string($val))
                     || filter_var($val, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => PHP_INT_MAX - 1]]) === false)) {

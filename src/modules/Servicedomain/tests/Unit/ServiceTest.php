@@ -2718,7 +2718,7 @@ test('throws exception when removing registrar with domains', function (): void 
 
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('find')
-        ->with('ServiceDomain', 'tld_registrar_id = :registrar_id', [':registrar_id' => 1])
+        ->with('ServiceDomain', 'tld_registrar_id = :registrar_id AND ' . Service::HAS_ORDER, [':registrar_id' => 1])
         ->atLeast()->once()
         ->andReturn([$serviceDomainModel]);
 
@@ -3605,3 +3605,46 @@ test('a registrar date that moved a little while a renewal waited is not taken f
 
     expect($service->action_renew($order))->toBeTrue();
 })->with(['one day later' => ['2027-06-16 00:00:00', true], 'renewed at the registrar' => ['2028-06-15 00:00:00', false]]);
+
+test('nameservers corrected before a retry are checked, then stored (CF-855)', function (): void {
+    $service = new Service();
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->shouldReceive('store')->once()->andReturn(1);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service->setDi($di);
+    $domain = model(Model_ServiceDomain::class, ['id' => 1, 'ns1' => 'ns1.old.com', 'ns2' => 'ns2.old.com', 'period' => 1]);
+    $form = ['ns1' => 'ns1.new.com', 'ns2' => 'ns2.new.com', 'ns3' => '', 'ns4' => '', 'ns5' => ''];
+
+    expect(fn () => $service->updateDomain($domain, ['ns1' => ' ', 'period' => 3] + $form))->toThrow(ClientFence\InformationException::class, 'At least two name servers are required.')
+        ->and(fn () => $service->updateDomain($domain, ['ns3' => 'not a host', 'period' => 3] + $form))->toThrow(ClientFence\InformationException::class, 'Invalid nameserver hostname')
+        ->and([$domain->ns1, (int) $domain->period])->toBe(['ns1.old.com', 1])
+        ->and($service->updateDomain($domain, $form))->toBeTrue()
+        ->and([$domain->ns1, $domain->ns2, (string) $domain->ns3])->toBe(['ns1.new.com', 'ns2.new.com', '']);
+});
+
+test('a refused transfer without nameservers takes a new code (CF-855)', function (): void {
+    $service = new Service();
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->shouldReceive('store')->once()->andReturn(1);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service->setDi($di);
+    $domain = model(Model_ServiceDomain::class, ['id' => 1, 'ns1' => null, 'ns2' => null, 'transfer_code' => 'old', 'period' => 1]);
+
+    expect($service->updateDomain($domain, ['transfer_code' => 'new', 'ns1' => '', 'ns2' => '', 'ns3' => '', 'ns4' => '', 'ns5' => '']))->toBeTrue()
+        ->and($domain->transfer_code)->toBe('new');
+});
+
+test('only a domain that still has its order counts as using its extension or registrar (CF-855)', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, tld_registrar_id INTEGER)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, service_type TEXT, service_id INTEGER)');
+    foreach ([1, 2, 3] as $id) {
+        $db->insert('service_domain', ['id' => $id, 'tld_registrar_id' => 1]);
+    }
+    $db->insert('client_order', ['service_type' => 'domain', 'service_id' => 2]);
+    $db->insert('client_order', ['service_type' => 'hosting', 'service_id' => 3]);
+
+    expect($db->fetchFirstColumn('SELECT service_domain.id FROM service_domain WHERE tld_registrar_id = 1 AND ' . Service::HAS_ORDER))->toBe([2]);
+});

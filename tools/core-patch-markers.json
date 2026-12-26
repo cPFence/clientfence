@@ -1989,7 +1989,7 @@
     },
     {
         "file": "modules/Servicedomain/Api/Admin.php",
-        "done": "CurrencyPrices::save($this->getDi()['em']->getConnection(), 'tld', (int) $model->id, $data['currency_prices']);"
+        "done": "CurrencyPrices::save($db, 'tld', (int) $model->id, $data['currency_prices']);"
     },
     {
         "file": "modules/Servicedomain/Service.php",
@@ -14690,5 +14690,69 @@
     {
         "file": "modules/Product/Service.php",
         "done": "ClientFence core patch (CF-845): a product and its add-ons took one use together, given back with the last of them."
+    },
+    {
+        "file": "library/ClientFence/Twig/TwigFactory.php",
+        "done": "ClientFence core patch (CF-854): the admin area keeps the staff member's zone while they are signed in as a client too."
+    },
+    {
+        "file": "library/ClientFence/Validation/PriceValidator.php",
+        "done": "ClientFence core patch (CF-852): a typed amount that is no number (\"19,99\", \"1,234.50\") is refused, never cut to its first digits; an empty field is 0."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch (CF-852): checked first, so a refused price leaves no draft behind."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch (CF-852): \"1,234.50\" is refused, not refunded as 1."
+    },
+    {
+        "file": "modules/Invoice/Api/Admin.php",
+        "done": "ClientFence core patch (CF-852): an amount that is no number is refused, not saved cut or left out."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-852): a new tax rate that is no number is refused (\"7,5\" was kept and charged as 7)."
+    },
+    {
+        "file": "modules/Invoice/ServicePayGateway.php",
+        "done": "ClientFence core patch (CF-852): \"2,5\" is refused, not saved as no fee."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transactions.html.twig",
+        "done": "ClientFence core patch (CF-856): a notice without an amount (a second one of a payment) shows none, not 0.00."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-855): the domain's record goes too; left behind, its extension and registrar could never be deleted."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-852): the prices of a product's forms, checked before anything of the form is saved."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-856): a promotion that only makes the setup free has no value to name (\"- 0%\")."
+    },
+    {
+        "file": "modules/Servicedomain/Api/Admin.php",
+        "done": "ClientFence core patch (CF-852): kept together, so a refused price of the TLD itself saves neither."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-855): the domains that still have their order; a row left by a deleted order holds no extension or registrar."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-855): nameservers corrected before a retry are checked before anything is saved."
+    },
+    {
+        "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
+        "done": "ClientFence core patch (CF-855): a registration refused because of its nameservers is corrected here; the next Retry sends them."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch (CF-852): a money setting that is no number is refused (\"1,000\" as the largest top-up meant no limit)."
     }
 ]

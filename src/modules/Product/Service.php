@@ -31,6 +31,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\ORM\QueryBuilder;
 use ClientFence\InjectionAwareInterface;
 use ClientFence\PaginationOptions;
+use ClientFence\Validation\PriceValidator;
 
 class Service implements InjectionAwareInterface
 {
@@ -624,9 +625,29 @@ class Service implements InjectionAwareInterface
         return (int) $productId;
     }
 
+    /** ClientFence core patch (CF-852): the prices of a product's forms, checked before anything of the form is saved. */
+    public static function checkPrices(array $data): void
+    {
+        $pricing = is_array($data['pricing'] ?? null) ? $data['pricing'] : [];
+        // Only the prices of the chosen type: the form also sends the hidden ones.
+        $rows = match ($pricing['type'] ?? null) {
+            ProductPayment::RECURRENT => (array) ($pricing['recurrent'] ?? []),
+            ProductPayment::ONCE => [$pricing['once'] ?? []],
+            default => [],
+        };
+        foreach ($rows as $row) {
+            PriceValidator::validateOptionalAmount($row['setup'] ?? null, __trans('Setup Price'));
+            PriceValidator::validateOptionalAmount($row['price'] ?? null, __trans('Price'));
+        }
+        PriceValidator::validateOptionalAmount($data['config']['affiliate_amount'] ?? null, __trans('Amount'));
+        PriceValidator::validateOptionalAmount($data['config']['unit_price'] ?? null, __trans('Price per unit a month'));
+        PriceValidator::validateOptionalAmount($data['config']['unit_minimum'] ?? null, __trans('Minimum a month'));
+    }
+
     public function updateProduct(Product $model, $data): bool
     {
         $this->validateIconUrl($data['icon_url'] ?? $model->getIconUrl());
+        self::checkPrices($data);
 
         // pricing
         if (isset($data['pricing'])) {
@@ -733,6 +754,7 @@ class Service implements InjectionAwareInterface
 
     public function updateConfig(Product $model, $data): bool
     {
+        self::checkPrices($data);
         /* add new config value */
         $config = json_decode($model->getConfig() ?? '', true) ?? [];
 
@@ -1593,7 +1615,8 @@ class Service implements InjectionAwareInterface
     /** ClientFence core patch: a percentage discount is 0 to 100 (150% was accepted), and no discount is negative. */
     private static function checkPromoValue(mixed $type, mixed $value): void
     {
-        if (is_numeric($value) && ((float) $value < 0 || ($type === Promo::PERCENTAGE && (float) $value > 100))) {
+        $value = PriceValidator::validateOptionalAmount($value, __trans('Discount Value'));
+        if ($value < 0 || ($type === Promo::PERCENTAGE && $value > 100)) {
             throw new \ClientFence\InformationException('A discount is from 0 to 100 percent, or a positive amount.');
         }
     }
@@ -1941,7 +1964,8 @@ class Service implements InjectionAwareInterface
         $api_guest = $this->di['api_guest'];
         $promoData = $this->getPromoSourceArray($promo);
 
-        return match ($promoData['type'] ?? null) {
+        // ClientFence core patch (CF-856): a promotion that only makes the setup free has no value to name ("- 0%").
+        return match ((float) ($promoData['value'] ?? 0) > 0 ? $promoData['type'] ?? null : null) {
             Promo::ABSOLUTE => __trans('Promotional Code: :code - :value Discount', [
                 ':code' => $promoData['code'] ?? '',
                 ':value' => $api_guest->currency_format(['code' => $currency, 'price' => $promoData['value'] ?? 0]),

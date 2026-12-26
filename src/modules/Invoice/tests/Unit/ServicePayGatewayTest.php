@@ -915,3 +915,14 @@ test('a password field of a gateway is a secret even when the adapter does not l
 
     expect($service->getSecretFields($model))->toBe(['token']);
 });
+
+test('a gateway fee with a comma is refused, not saved as no fee (CF-852)', function (array $fee, string $message): void {
+    $gateway = Tests\Helpers\model(Model_PayGateway::class, ['id' => 3, 'gateway' => 'Custom', 'config' => json_encode(['fee' => ['percent' => 2]])]);
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->shouldNotReceive('store');
+    $service = new ServicePayGateway();
+    $service->setDi($di);
+
+    expect(fn () => $service->update($gateway, ['config' => ['fee' => $fee]]))->toThrow(ClientFence\InformationException::class, $message);
+})->with([[['percent' => '2,5'], 'Percentage must be a valid number.'], [['percent' => '', 'fixed' => '1,000'], 'Fixed amount must be a valid number.']]);

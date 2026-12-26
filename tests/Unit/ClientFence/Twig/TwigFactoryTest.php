@@ -147,3 +147,23 @@ test('markdown_to_html keeps a single line break from the editor in emails and p
             ->toContain('<p>The team</p>');
     }
 });
+
+test('the admin area keeps the staff member\'s time zone while a client is signed in too (CF-854)', function (bool $adminArea, ?string $staffZone, string $expected): void {
+    $di = Tests\Helpers\container();
+    $di['request'] = Request::create('/', cookies: [CookieNames::TIMEZONE => 'Europe/Berlin']);
+    $di['cookie_queue'] = new CookieQueue();
+    $di['auth'] = Mockery::mock(ClientFence\Authorization::class, ['isClientLoggedIn' => true, 'isAdminLoggedIn' => true]);
+    $session = Mockery::mock(ClientFence\Session::class);
+    $session->allows('get')->with('client_id')->andReturn(5);
+    $session->allows('get')->with('admin')->andReturn(['id' => 1]);
+    $di['session'] = $session;
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->allows('load')->with('Client', 5)->andReturn((object) ['timezone' => 'America/New_York']);
+    $di['db']->allows('load')->with('Admin', 1)->andReturn((object) ['timezone' => $staffZone]);
+
+    expect((new ReflectionMethod(TwigFactory::class, 'resolveTimezoneForActiveUser'))->invoke(new TwigFactory($di), $adminArea))->toBe($expected);
+})->with([
+    'admin area: the staff member\'s' => [true, 'Asia/Tokyo', 'Asia/Tokyo'],
+    'admin area, none set: the browser\'s' => [true, null, 'Europe/Berlin'],
+    'client area: the client\'s' => [false, 'Asia/Tokyo', 'America/New_York'],
+]);

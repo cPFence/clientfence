@@ -22,6 +22,7 @@ use ClientFence\Mod\Invoice\SavedCards;
 use ClientFence\InformationException;
 use ClientFence\PaginationOptions;
 use ClientFence\Validation\Api\RequiredParams;
+use ClientFence\Validation\PriceValidator;
 use Symfony\Component\HttpFoundation\Response;
 
 class Admin extends \ClientFence\Api\AbstractApi
@@ -156,6 +157,10 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('invoice', 'manage_invoices');
 
         $client = $this->getDi()['db']->getExistingModelById('Client', $data['client_id'], 'Client not found');
+        // ClientFence core patch (CF-852): checked first, so a refused price leaves no draft behind.
+        foreach (is_array($data['items'] ?? null) ? $data['items'] : [] as $item) {
+            PriceValidator::validateSignedAmount($item['price'] ?? 0);
+        }
 
         // ClientFence core patch (CF-137): the lines are staff's, so with prices that include tax their prices do too.
         // ClientFence core patch: staff may choose the site for a new invoice.
@@ -237,7 +242,8 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $model = $this->_getInvoice($data);
         $note = $data['note'] ?? null;
-        $amount = isset($data['amount']) && $data['amount'] !== '' ? (float) $data['amount'] : null;
+        // ClientFence core patch (CF-852): "1,234.50" is refused, not refunded as 1.
+        $amount = isset($data['amount']) && $data['amount'] !== '' ? PriceValidator::validateSignedAmount($data['amount'], __trans('Amount')) : null;
         $to = (string) ($data['refund_to'] ?? '');
 
         // ClientFence core patch: `reverse_commission` also takes back the affiliate commissions on a partial refund (Client/Affiliates/Commissions.php).
@@ -472,7 +478,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('invoice', 'manage_invoices');
 
-        return $this->getService()->applyCredit($this->_getInvoice($data), (float) $data['amount']);
+        return $this->getService()->applyCredit($this->_getInvoice($data), PriceValidator::validateSignedAmount($data['amount'], __trans('Amount')));
     }
 
     /**
@@ -714,6 +720,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function transaction_update($data)
     {
         $this->checkPermissions('invoice', 'manage_transactions');
+        // ClientFence core patch (CF-852): an amount that is no number is refused, not saved cut or left out.
+        PriceValidator::validateOptionalAmount($data['amount'] ?? null, __trans('Amount'));
 
         $model = $this->getDi()['db']->getExistingModelById('Transaction', $data['id'], 'Transaction not found');
 
@@ -737,6 +745,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function transaction_create($data)
     {
         $this->checkPermissions('invoice', 'manage_transactions');
+        // ClientFence core patch (CF-852): an amount that is no number is refused, not saved cut or left out.
+        PriceValidator::validateOptionalAmount($data['amount'] ?? null, __trans('Amount'));
 
         $transactionService = $this->getDi()['mod_service']('Invoice', 'Transaction');
         $data['source'] ??= 'admin';
@@ -1159,6 +1169,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function subscription_create($data)
     {
         $this->checkPermissions('invoice', 'manage_subscriptions');
+        // ClientFence core patch (CF-852): an amount that is no number is refused, not saved cut or left out.
+        PriceValidator::validateOptionalAmount($data['amount'] ?? null, __trans('Amount'));
 
         $client = $this->getDi()['db']->getExistingModelById('Client', $data['client_id'], 'Client not found');
         $payGateway = $this->getDi()['db']->getExistingModelById('PayGateway', $data['gateway_id'], 'Payment gateway not found');
@@ -1188,6 +1200,8 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function subscription_update($data)
     {
         $this->checkPermissions('invoice', 'manage_subscriptions');
+        // ClientFence core patch (CF-852): an amount that is no number is refused, not saved cut or left out.
+        PriceValidator::validateOptionalAmount($data['amount'] ?? null, __trans('Amount'));
 
         $model = $this->getDi()['db']->getExistingModelById('Subscription', $data['id'], 'Subscription not found');
         $subscriptionService = $this->getDi()['mod_service']('Invoice', 'Subscription');

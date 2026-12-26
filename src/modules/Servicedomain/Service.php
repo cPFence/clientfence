@@ -27,6 +27,8 @@ class Service implements \ClientFence\InjectionAwareInterface
     public const string REGISTRAR_CREDENTIAL_KEEP_SENTINEL = '__KEEP__';
     public const string PINNED_TLDS = 'servicedomain_pinned_tlds';
     public const int PINNED_MAX = 8;
+    /** ClientFence core patch (CF-855): the domains that still have their order; a row left by a deleted order holds no extension or registrar. */
+    public const string HAS_ORDER = "EXISTS (SELECT 1 FROM client_order o WHERE o.service_type = 'domain' AND o.service_id = service_domain.id)";
     // ClientFence core patch: count and filter by the same calendar days shown on each domain row.
     private const EXPIRING = "status = 'active' AND days_left BETWEEN 0 AND 30";
     private const ATTENTION = "(status = 'suspended' OR (status = 'active' AND days_left < 0))";
@@ -893,6 +895,13 @@ class Service implements \ClientFence\InjectionAwareInterface
         return preg_match('/[a-z0-9]/i', $ascii) === 1 ? $ascii : '';
     }
 
+    private static function requireNameservers(array $nameservers): void
+    {
+        if (count(array_filter($nameservers, fn ($ns): bool => self::nameserverHost($ns) !== '')) < 2) {
+            throw new \ClientFence\InformationException('At least two name servers are required.');
+        }
+    }
+
     public function updateNameservers(\Model_ServiceDomain $model, $data): bool
     {
         if (!isset($data['ns1'])) {
@@ -903,9 +912,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
         // ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
         // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
-        if (count(array_filter([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null], fn ($ns): bool => self::nameserverHost($ns) !== '')) < 2) {
-            throw new \ClientFence\InformationException('At least two name servers are required.');
-        }
+        self::requireNameservers([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null]);
 
         $ns1 = $data['ns1'];
         $ns2 = $data['ns2'];
@@ -2125,7 +2132,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function registrarRm(\Model_TldRegistrar $model): bool
     {
-        $domains = $this->di['db']->find('ServiceDomain', 'tld_registrar_id = :registrar_id', [':registrar_id' => $model->id]);
+        $domains = $this->di['db']->find('ServiceDomain', 'tld_registrar_id = :registrar_id AND ' . self::HAS_ORDER, [':registrar_id' => $model->id]);
         $count = \ClientFence\Tools::safeCount($domains);
 
         if ($count > 0) {
@@ -2224,6 +2231,21 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function updateDomain(\Model_ServiceDomain $s, $data): bool
     {
+        // ClientFence core patch (CF-855): nameservers corrected before a retry are checked before anything is saved. Only changed ones: a transfer may have none.
+        $posted = array_filter(
+            array_intersect_key($data, array_flip(['ns1', 'ns2', 'ns3', 'ns4', 'ns5'])),
+            static fn ($ns, string $key): bool => (string) $ns !== (string) $s->{$key},
+            ARRAY_FILTER_USE_BOTH
+        );
+        if ($posted !== []) {
+            self::requireNameservers($posted + ['ns1' => $s->ns1, 'ns2' => $s->ns2, 'ns3' => $s->ns3, 'ns4' => $s->ns4, 'ns5' => $s->ns5]);
+            foreach ($posted as $ns) {
+                if (trim((string) $ns) !== '' && filter_var(self::nameserverHost($ns), FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+                    throw new \ClientFence\InformationException('Invalid nameserver hostname');
+                }
+            }
+        }
+
         // ClientFence core patch (CF-241): staff change the domain's registrar (as WHMCS): the record only, no registrar call.
         // Checked before anything is saved; the old registrar's state (sync error, tracked transfer) goes with it.
         $note = null;

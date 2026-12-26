@@ -64,14 +64,15 @@ class TwigFactory
      * unavailable or no user is logged in, so this is safe to call during
      * Twig environment construction.
      */
-    private function resolveTimezoneForActiveUser(): string
+    private function resolveTimezoneForActiveUser(bool $adminArea = false): string
     {
         $clientTimezone = null;
         $adminTimezone = null;
 
         $auth = $this->di['auth'] ?? null;
         if ($auth instanceof \ClientFence\Authorization) {
-            if ($auth->isClientLoggedIn()) {
+            // ClientFence core patch (CF-854): the admin area keeps the staff member's zone while they are signed in as a client too.
+            if (!$adminArea && $auth->isClientLoggedIn()) {
                 $client = $this->di['db']->load('Client', $this->di['session']->get('client_id'));
                 $clientTimezone = $client->timezone ?? null;
             } elseif ($auth->isAdminLoggedIn()) {
@@ -89,11 +90,11 @@ class TwigFactory
     /**
      * Create base Twig environment with extensions and configuration.
      */
-    public function createBaseEnvironment(bool $rtlIsolates = false): Environment
+    public function createBaseEnvironment(bool $rtlIsolates = false, bool $adminArea = false): Environment
     {
         // Get internationalisation settings from config, or use sensible defaults.
         $locale = i18n::getActiveLocale($this->di['request'], true, $this->di['cookie_queue']);
-        $timezone = $this->resolveTimezoneForActiveUser();
+        $timezone = $this->resolveTimezoneForActiveUser($adminArea);
         $dateFormat = strtoupper((string) Config::getProperty('i18n.date_format', 'MEDIUM'));
         $timeFormat = strtoupper((string) Config::getProperty('i18n.time_format', 'SHORT'));
         $dateTimePattern = Config::getProperty('i18n.datetime_pattern');
@@ -147,7 +148,7 @@ class TwigFactory
     public function createAdminEnvironment(StandardDebugBar $debugBar): Environment
     {
         // ClientFence core patch: dates stay whole in right-to-left languages (RtlDateExtension).
-        $twig = $this->createBaseEnvironment(true);
+        $twig = $this->createBaseEnvironment(true, true);
 
         $service = $this->di['mod_service']('theme');
         $theme = $service->getCurrentAdminAreaTheme();

@@ -368,7 +368,8 @@ final class CurrencyPrices
         if ($value === null || (is_string($value) && trim($value) === '')) {
             return null;
         }
-        $value = is_string($value) ? str_replace(',', '.', trim($value)) : $value;
+        // "1,234" was read as 1.234 and saved as 1.23: a comma is refused, never guessed at.
+        $value = is_string($value) ? trim($value) : $value;
         if (!is_numeric($value) || (float) $value < 0 || (float) $value > self::MAX_PRICE) {
             throw new InformationException('Enter a price of 0 or more, or leave it blank to convert at the rate.');
         }

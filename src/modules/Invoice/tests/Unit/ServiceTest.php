@@ -7852,3 +7852,23 @@ test('the invoice PDF has its title and signature in the PDF\'s language and the
     expect(fn () => (new ReflectionMethod(Service::class, 'renderInvoicePdfContent'))->invoke($service, $invoice, ['client' => ['lang' => '']], 'de_DE'))
         ->toThrow(RuntimeException::class, '["Northstar Hosting Ltd","Steuerrechnung","Danke"]');
 });
+
+test('a new tax rate that is no number is refused before the invoice changes; one kept from before does not block the save (CF-852)', function (): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows(['pricesIncludeTax' => false, 'toApiArray' => []]);
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => Mockery::mock()->shouldIgnoreMissing());
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->allows('transaction')->andReturnUsing(static fn (callable $work): mixed => $work());
+    $di['db']->shouldReceive('store')->once();
+    $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldIgnoreMissing();
+    $service->setDi($di);
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 5, 'client_id' => 3, 'status' => Model_Invoice::STATUS_UNPAID, 'taxrate' => '7.5']);
+    $save = fn (array $data) => (new ReflectionMethod(Service::class, 'updateInvoiceLocked'))->invoke($service, $invoice, $data);
+
+    expect(fn () => $save(['taxrate' => '7,5']))->toThrow(ClientFence\InformationException::class, 'Tax Rate must be a valid number.')
+        ->and($invoice->taxrate)->toBe('7.5');
+    $invoice->taxrate = '20%';
+    $save(['taxrate' => '20%', 'notes' => 'Changed']);
+    expect($invoice->notes)->toBe('Changed');
+});

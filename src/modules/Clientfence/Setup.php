@@ -485,7 +485,7 @@ final class Setup
         if ($title === '') {
             throw new InformationException('Give the product or service a name.');
         }
-        $price = (float) str_replace(',', '.', (string) ($data['price'] ?? ''));
+        $price = \ClientFence\Validation\PriceValidator::validateOptionalAmount($data['price'] ?? null);
         if ($price < 0) {
             throw new InformationException('Enter a price of 0 or more.');
         }

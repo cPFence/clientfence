@@ -120,3 +120,13 @@ test('validateQuantity rejects invalid values', function (mixed $input): void {
     expect(fn (): int => PriceValidator::validateQuantity($input))
         ->toThrow(InformationException::class);
 })->with('invalidQuantities');
+
+test('validateOptionalAmount keeps an empty field at 0 and refuses what (float) would cut (CF-852)', function (): void {
+    expect(PriceValidator::validateOptionalAmount(''))->toBe(0.0)
+        ->and(PriceValidator::validateOptionalAmount(null))->toBe(0.0)
+        ->and(PriceValidator::validateOptionalAmount('19.99'))->toBe(19.99)
+        ->and(PriceValidator::validateOptionalAmount('-5'))->toBe(-5.0);
+    foreach (['19,99', '1,234.50', "1'234", '1 234', '$5', []] as $value) {
+        expect(fn (): float => PriceValidator::validateOptionalAmount($value, 'Amount'))->toThrow(InformationException::class, 'Amount must be a valid number.');
+    }
+});

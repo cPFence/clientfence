@@ -250,3 +250,40 @@ test('an upgrade offers a cycle the site prices though the core\'s amount is 0, 
     expect(Upgrades::catalog($di, 10, true, 'USD', new ClientFence\Site('https://c.example.test/', 'c.example.test', 'shop/c'))['prices'])->toBe(['1M' => 10.0, '1Y' => 80.0])
         ->and(Upgrades::catalog($di, 10, true, 'USD')['prices'])->toBe(['1M' => 10.0]);
 });
+
+test('a fixed price with a comma is refused, not saved as 1.23 (CF-852)', function (string $price): void {
+    $db = currencyPricesDb();
+
+    expect(fn () => CurrencyPrices::save($db, 'product', 10, ['EGP' => ['1M' => ['price' => $price]]]))->toThrow(InformationException::class, 'Enter a price of 0 or more')
+        ->and(CurrencyPrices::forItem($db, 'product', 10, 'EGP'))->toBe([]);
+})->with(['1,234', '19,99', '1,234.50']);
+
+test('a refused price of the TLD or product itself saves none of the fixed prices sent with it (CF-852)', function (): void {
+    $db = currencyPricesDb();
+    // CurrencyPrices::ensure() makes the missing tables, in MySQL's SQL.
+    $tables = json_decode((string) file_get_contents(PATH_MODS . '/Clientfence/schema.json'), true);
+    foreach (array_diff(array_keys($tables['tables'] ?? $tables), ['product_currency_price']) as $table) {
+        $db->executeStatement('CREATE TABLE ' . $table . ' (id INTEGER)');
+    }
+    $di = Tests\Helpers\container();
+    $di['em'] = Mockery::mock(['getConnection' => $db]);
+    $di['mod_service'] = $di->protect(fn (): object => Mockery::mock()->shouldIgnoreMissing());
+    $tld = Tests\Helpers\model(Model_Tld::class, ['id' => 3, 'tld' => '.com']);
+    $domains = Mockery::mock(ClientFence\Mod\Servicedomain\Service::class)->makePartial();
+    $domains->allows('tldFindOneByTld')->andReturn($tld);
+    $domains->setDi($di);
+    $domainApi = apiEndpoint(new ClientFence\Mod\Servicedomain\Api\Admin());
+    $domainApi->setDi($di);
+    $domainApi->setService($domains);
+    $products = Mockery::mock(Service::class)->makePartial();
+    $products->allows('findProductById')->andReturn(Tests\Helpers\createEntity(Product::class, ['id' => 10]));
+    $productApi = apiEndpoint(new ClientFence\Mod\Product\Api\Admin());
+    $productApi->setDi($di);
+    $productApi->setService($products);
+
+    expect(fn () => $domainApi->tld_update(['tld' => '.com', 'price_registration' => '19,99', 'currency_prices' => ['EGP' => ['register' => ['price' => '500']]]]))
+        ->toThrow(InformationException::class, 'Domain price must be a non-negative number')
+        ->and(fn () => $productApi->update(['id' => 10, 'pricing' => ['type' => 'once', 'once' => ['price' => '19,99']], 'currency_prices' => ['EGP' => ['once' => ['price' => '500']]]]))
+        ->toThrow(InformationException::class, 'Price must be a valid number.')
+        ->and((int) $db->fetchOne('SELECT COUNT(*) FROM product_currency_price'))->toBe(0);
+});

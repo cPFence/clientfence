@@ -369,7 +369,7 @@ final class Reports
         $subtotal = $tax = 0.0;
         foreach (self::limit($report, $rows) as $row) {
             $name = self::name($row['buyer_first_name'], $row['buyer_last_name'], $row['buyer_company']);
-            $rate = (float) $row['taxrate'] > 0 ? trim($row['taxname'] . ' ' . rtrim(rtrim((string) $row['taxrate'], '0'), '.') . '%') : '';
+            $rate = (float) $row['taxrate'] > 0 ? trim($row['taxname'] . ' ' . (float) $row['taxrate'] . '%') : '';
             $report['rows'][] = [
                 [Statement::number($db, $row), 'invoice/manage/' . $row['id']],
                 [$name, 'client/manage/' . $row['client_id']],

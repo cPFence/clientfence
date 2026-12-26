@@ -233,3 +233,13 @@ test('the invoice PDF lists the payments, a long number in pieces, in both direc
     $data['invoice']['payments'] = [];
     expect($html($data))->not->toContain($heading);
 })->with(['English' => ['en_US'], 'Arabic' => ['ar_SA']]);
+
+test('the amount paid and the discount keep their minus in front in a right-to-left page (CF-856)', function (string $template, int $amounts): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_THEMES . '/palisade/html/' . $template, [
+        'invoice' => new PermissiveStub(['status' => 'unpaid', 'currency' => 'USD', 'total' => 25, 'balance_due' => 15, 'amount_paid' => 10, 'tax' => 0, 'discount' => 5, 'lines' => [], 'due_at' => '', 'paid_at' => '', 'created_at' => '2026-12-20 09:00:00', 'payments' => []]),
+        'client' => null,
+    ]);
+
+    expect(preg_match_all('#<bdi dir="ltr">−\$[\d.]+</bdi>#', $html))->toBe($amounts)
+        ->and(preg_match_all('#−\$#', $html))->toBe($amounts);
+})->with([['mod_invoice_invoice.html.twig', 2], ['mod_invoice_print.html.twig', 1]]);

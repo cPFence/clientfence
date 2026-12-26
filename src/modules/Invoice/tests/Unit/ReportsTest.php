@@ -182,6 +182,11 @@ test('sales tax lists the invoices paid in the period with their tax', function 
     expect($report['rows'][0])->toBe([['LNK-00001', 'invoice/manage/1'], ['Alice Smith', 'client/manage/1'], '2026-03-01', 'VAT 14%', 133.33, 18.67, 152.0])
         ->and($report['rows'][1][3])->toBe('')
         ->and($report['total'])->toBe(['Total', null, null, null, 183.33, 18.67, 202.0]);
+    // CF-853: a whole rate saved without decimals keeps its zeros ("20" was shown as 2%).
+    foreach (['20' => 'VAT 20%', '7.50' => 'VAT 7.5%', '10.0000' => 'VAT 10%'] as $rate => $shown) {
+        $db->update('invoice', ['taxrate' => (string) $rate], ['id' => 1]);
+        expect(Reports::run(reportsContainer($db), 'sales_tax', ['from' => '2026-01-01', 'to' => '2026-12-31'], reportsNow())['rows'][0][3])->toBe($shown);
+    }
 
     // The default period is this year to today.
     expect(Reports::run(reportsContainer($db), 'sales_tax', [], reportsNow())['filters'])->toMatchArray(['from' => '2026-01-01', 'to' => '2026-10-17']);

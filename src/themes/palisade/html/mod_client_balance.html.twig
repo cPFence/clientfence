@@ -96,7 +96,7 @@
                     {% for tx in transactions.list %}
                         {% set amount = tx.amount ?? 0 %}
                         <div class="bf-activity-row">
-                            <span>
+                            <span class="text-break">
                                 <span class="d-block">{{ tx.description }}</span>
                                 <span class="bf-hint bf-small">{{ tx.created_at|format_date }}</span>
                             </span>

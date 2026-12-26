@@ -158,6 +158,29 @@
                         <label class="form-label">{{ 'Period'|trans }}</label>
                         <input class="form-control" type="text" name="period" value="{{ request.period|default(service.period) }}">
                     </div>
+                    {# ClientFence core patch (CF-855): a registration refused because of its nameservers is corrected here; the next Retry sends them. #}
+                    {% if order.status == 'failed_setup' %}
+                    <div class="col-lg-6">
+                        <label class="form-label" for="domain-ns1">{{ 'Nameserver 1'|trans }}</label>
+                        <input class="form-control" type="text" name="ns1" id="domain-ns1" value="{{ service.ns1 }}">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="domain-ns2">{{ 'Nameserver 2'|trans }}</label>
+                        <input class="form-control" type="text" name="ns2" id="domain-ns2" value="{{ service.ns2 }}">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="domain-ns3">{{ 'Nameserver 3'|trans }}</label>
+                        <input class="form-control" type="text" name="ns3" id="domain-ns3" value="{{ service.ns3 }}">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="domain-ns4">{{ 'Nameserver 4'|trans }}</label>
+                        <input class="form-control" type="text" name="ns4" id="domain-ns4" value="{{ service.ns4 }}">
+                    </div>
+                    <div class="col-lg-6">
+                        <label class="form-label" for="domain-ns5">{{ 'Nameserver 5'|trans }}</label>
+                        <input class="form-control" type="text" name="ns5" id="domain-ns5" value="{{ service.ns5 }}">
+                    </div>
+                    {% endif %}
                 </div>
                 {# ClientFence core patch: the registrar's domain fields, saved in the order (correct them before a retry). #}
                 {% if order.config.action|default('') in ['register', 'transfer'] %}

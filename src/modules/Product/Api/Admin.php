@@ -138,6 +138,7 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $model = $this->_getProduct($data);
         $service = $this->getService();
+        \ClientFence\Mod\Product\Service::checkPrices($data);
         // ClientFence core patch: fixed currency prices (Product/CurrencyPrices.php), saved with the
         // product's pricing (partial_pricing.html.twig): first, so a wrong price changes nothing.
         if (is_array($data['currency_prices'] ?? null)) {

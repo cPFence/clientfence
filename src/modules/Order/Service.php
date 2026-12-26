@@ -2698,6 +2698,11 @@ class Service implements InjectionAwareInterface
                 throw $e;
             }
             $this->di['logger']->info("{$e->getMessage()} in {$e->getFile()} : {$e->getFile()}");
+            // ClientFence core patch (CF-855): the domain's record goes too; left behind, its extension and registrar could never be deleted.
+            $service = $this->orderServiceType($order) === 'domain' ? $this->getOrderService($order) : null;
+            if ($service instanceof \Model_ServiceDomain) {
+                $this->di['db']->trash($service);
+            }
         }
         if ($orderStatus != Order::STATUS_PENDING_SETUP) {
             $this->cancelOpenInvoices($orderId, 'The order was deleted.', true);

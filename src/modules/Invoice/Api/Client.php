@@ -79,7 +79,7 @@ class Client extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('Invoice was not found');
         }
 
-        return $this->getService()->applyCredit($model, (float) $data['amount']);
+        return $this->getService()->applyCredit($model, \ClientFence\Validation\PriceValidator::validateSignedAmount($data['amount'], __trans('Amount')));
     }
 
     /**

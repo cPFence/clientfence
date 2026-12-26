@@ -503,3 +503,16 @@ test('the client menu offers saved cards only with an enabled Stripe, PayPal Ema
 
     expect($api->card_available())->toBeFalse();
 });
+
+test('a client\'s credit amount with a comma is refused, never cut (CF-852)', function (): void {
+    $api = apiEndpoint(new ClientFence\Mod\Invoice\Api\Client());
+    $service = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $service->shouldNotReceive('applyCredit');
+    $di = container();
+    $di['db'] = Mockery::mock(ClientFence\Database::class, ['findOne' => Tests\Helpers\model(Model_Invoice::class, ['id' => 1])]);
+    $api->setDi($di);
+    $api->setService($service);
+    $api->setIdentity(Tests\Helpers\model(Model_Client::class, ['id' => 5]));
+
+    expect(fn () => $api->apply_credit(['hash' => 'h', 'amount' => '19,99']))->toThrow(ClientFence\InformationException::class, 'Amount must be a valid number.');
+});

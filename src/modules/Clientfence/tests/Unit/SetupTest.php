@@ -192,3 +192,9 @@ test('the company step validates the portal time zone before saving company deta
         Config::setConfig($original, false);
     }
 });
+
+test('the first product\'s price is never guessed from a comma (CF-852)', function (string $price): void {
+    [$di] = setupTestDi();
+
+    expect(fn () => Setup::saveProduct($di, ['title' => 'Plan', 'price' => $price]))->toThrow(InformationException::class, 'Price must be a valid number.');
+})->with(['1,234.50', '1,234', '19,99']);

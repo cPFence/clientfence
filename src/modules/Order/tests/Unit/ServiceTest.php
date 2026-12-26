@@ -5196,3 +5196,25 @@ test('the suspension email gives the reason in the client\'s language (forum #18
 
     Service::onAfterAdminOrderSuspend($eventMock);
 });
+
+test('a forced deletion of a domain order takes the domain\'s record with it; other services keep theirs (CF-855)', function (string $type, bool $removed): void {
+    $order = orderServiceCreateLegacyOrderModel(10);
+    $order->status = Order::STATUS_ACTIVE;
+    $order->service_type = $type;
+    $order->service_id = 4;
+    $di = container();
+    $di['events_manager'] = Mockery::mock(ClientFence\EventManager::class)->shouldIgnoreMissing();
+    $di['logger'] = new ClientFence\Log();
+    $di['mod_service'] = $di->protect(fn (string $module, string $sub = '') => Mockery::mock($sub === 'Subscription' ? ClientFence\Mod\Invoice\ServiceSubscription::class : ClientFence\Mod\Product\Service::class)->shouldIgnoreMissing());
+    $di['db']->shouldReceive('trash')->times($removed ? 1 : 0)->with(Mockery::type(Model_ServiceDomain::class));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldAllowMockingProtectedMethods();
+    $service->allows('rmClientOrderStatusByOrder');
+    $service->allows('getOrderService')->andReturn(Tests\Helpers\model($removed ? Model_ServiceDomain::class : Model_ServiceHosting::class, ['id' => 4]));
+    $service->shouldReceive('_callOnService')->andThrow(new ClientFence\Exception('The registrar cannot delete domains.'));
+    $service->shouldReceive('rmOrder')->once();
+    $service->setDi($di);
+
+    expect(fn () => $service->deleteFromOrder($order))->toThrow(ClientFence\Exception::class, 'cannot delete')
+        ->and($service->deleteFromOrder($order, true))->toBeTrue();
+})->with(['domain' => ['domain', true], 'hosting' => ['hosting', false]]);

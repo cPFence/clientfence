@@ -333,7 +333,7 @@ test('deletes tld', function (): void {
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('find')
         ->once()
-        ->with('ServiceDomain', "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?)", ['.com', 'com'])
+        ->with('ServiceDomain', "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?) AND " . Service::HAS_ORDER, ['.com', 'com'])
         ->andReturn([]);
 
     $di = container();
@@ -364,7 +364,7 @@ test('prevents deleting a tld used by a legacy uppercase domain row', function (
     $dbMock = Mockery::mock('ClientFence\Database');
     $dbMock->shouldReceive('find')
         ->once()
-        ->with('ServiceDomain', "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?)", ['.com', 'com'])
+        ->with('ServiceDomain', "LOWER(TRIM(TRAILING '.' FROM TRIM(tld))) IN (?, ?) AND " . Service::HAS_ORDER, ['.com', 'com'])
         ->andReturn([new Model_ServiceDomain()]);
 
     $di = container();

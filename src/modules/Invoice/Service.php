@@ -2697,6 +2697,10 @@ class Service implements InjectionAwareInterface
     private function updateInvoiceLocked(\Model_Invoice $model, array $data): bool
     {
         $invoiceItemService = $this->di['mod_service']('Invoice', 'InvoiceItem');
+        // ClientFence core patch (CF-852): a new tax rate that is no number is refused ("7,5" was kept and charged as 7).
+        if (($data['taxrate'] ?? '') !== '' && (string) $data['taxrate'] !== (string) $model->taxrate) {
+            \ClientFence\Validation\PriceValidator::validateSignedAmount($data['taxrate'], __trans('Tax Rate'));
+        }
         // ClientFence core patch (CF-137): with prices that include tax, a price typed on a taxed line includes the tax, as
         // at checkout (WHMCS Inclusive Tax); before the amount check, so a line saved as shown is unchanged.
         $typedGross = [];
