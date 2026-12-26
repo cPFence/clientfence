@@ -308,7 +308,11 @@ class Service implements InjectionAwareInterface
         $installed = $this->getInstalledMods();
         $list = array_unique(array_merge($modules, $installed));
         foreach ($list as $mod) {
-            if (!$staff_service->hasPermission($admin, $mod)) {
+            // ClientFence core patch (CF-860): a core module the staff member may not use gives only its group, for the entries other modules
+            // put in it (VPS Servers under System); without one the group is dropped below. Activity stays hidden for limited roles. An
+            // added module is not asked at all: its fetchNavigation() may need the right it was refused.
+            $allowed = $staff_service->hasPermission($admin, $mod);
+            if (!$allowed && ($mod === 'activity' || !in_array($mod, $modules, true))) {
                 continue;
             }
             $m = $this->di['mod']($mod);
@@ -317,6 +321,9 @@ class Service implements InjectionAwareInterface
 
             if (!is_null($obj) && method_exists($obj, 'fetchNavigation')) {
                 $n = $obj->fetchNavigation();
+                if (!$allowed) {
+                    unset($n['subpages'], $n['group']['uri']);
+                }
                 // ClientFence core patch: an added module's manifest "badge" (a short tag) goes on its menu entries.
                 $badge = '';
                 if (!in_array($mod, $modules, true)) {
@@ -343,8 +350,11 @@ class Service implements InjectionAwareInterface
                     foreach ($n['subpages'] as $nn) {
                         // ClientFence core patch: an entry with a `permission` key shows only to staff who have it
                         // (Subscriptions, Transactions or Staff Login History led limited roles to a refused page).
-                        if (is_array($nn) && isset($nn['permission']) && !$staff_service->hasPermission($admin, $mod, $nn['permission'])) {
-                            continue;
+                        // A list of keys: the page needs them all.
+                        foreach (is_array($nn) ? (array) ($nn['permission'] ?? []) : [] as $permission) {
+                            if (!$staff_service->hasPermission($admin, $mod, $permission)) {
+                                continue 2;
+                            }
                         }
                         if (is_array($nn)) {
                             $nn['active'] = false;

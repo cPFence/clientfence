@@ -34,6 +34,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 140,
                     'label' => __trans('Hosting Plans and Servers'),
                     'uri' => $this->di['url']->adminLink('servicehosting'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its lists need it).
+                    'permission' => 'view_servers',
                     'class' => '',
                 ],
             ],

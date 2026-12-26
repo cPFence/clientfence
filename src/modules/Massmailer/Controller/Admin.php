@@ -35,6 +35,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 300,
                     'label' => __trans('Mass Mail'),
                     'uri' => $this->di['url']->adminLink('massmailer'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its list needs it).
+                    'permission' => 'view',
                     'class' => '',
                 ],
             ],

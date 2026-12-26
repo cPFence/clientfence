@@ -34,6 +34,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 150,
                     'label' => __trans('Domain Registration'),
                     'uri' => $this->di['url']->adminLink('servicedomain'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its lists need both).
+                    'permission' => ['manage_tlds', 'manage_registrars'],
                     'class' => '',
                 ],
             ],

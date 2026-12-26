@@ -34,6 +34,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 900,
                     'label' => __trans('Announcements'),
                     'uri' => $this->di['url']->adminLink('news'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its list needs it).
+                    'permission' => 'view',
                     'class' => '',
                 ],
             ],

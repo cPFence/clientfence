@@ -34,6 +34,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'label' => __trans('Cookie Consent'),
                     'index' => 2000,
                     'uri' => $this->di['url']->adminLink('cookieconsent'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (the page needs it).
+                    'permission' => 'manage_settings',
                     'class' => '',
                 ],
             ],

@@ -34,6 +34,8 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'label' => __trans('Custom Pages'),
                     'index' => 2000,
                     'uri' => $this->di['url']->adminLink('custompages'),
+                    // ClientFence core patch (CF-860): the entry shows only to staff who may open the page (its list needs it).
+                    'permission' => 'view',
                     'class' => '',
                 ],
             ],

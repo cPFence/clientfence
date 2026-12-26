@@ -75,6 +75,11 @@ test('staff see only the settings pages they may open', function (): void {
             return $id !== 'cron';
         }
 
+        public function hasPermission(mixed $member, string $module, ?string $key = null): bool
+        {
+            return true;
+        }
+
         public function hasManagePermission(string $module): void
         {
             if ($module === 'email') {
@@ -106,22 +111,28 @@ test('staff see only the settings pages they may open', function (): void {
         ]);
 });
 
-test('Nameservers search opens the Domain Registration tab', function (): void {
+test('Nameservers search opens the Domain Registration tab, for staff who may read the system settings', function (bool $system): void {
     $di = new Pimple\Container();
     $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
     $extension->shouldReceive('isExtensionActive')->andReturnUsing(fn (string $type, string $mod): bool => $mod === 'servicedomain');
-    // Domain Registration has no manage_settings permission: the page needs what its lists and nameserver settings need.
+    // Domain Registration has no manage_settings permission: the page needs what its lists need, three tabs the system settings (CF-860).
     $extension->shouldNotReceive('hasManagePermission');
     $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class);
     $staff->shouldReceive('checkPermissionsAndThrowException')->with('servicedomain', 'manage_tlds')->once();
     $staff->shouldReceive('checkPermissionsAndThrowException')->with('servicedomain', 'manage_registrars')->once();
-    $staff->shouldReceive('checkPermissionsAndThrowException')->with('system', 'manage_settings')->once();
+    $staff->shouldReceive('hasPermission')->with(null, 'system', 'manage_settings')->andReturn($system);
     $module = Mockery::mock(ClientFence\Module::class);
     $module->shouldReceive('getManifest')->andReturn(['name' => 'Domain product type']);
     $di['mod_service'] = $di->protect(fn (string $name) => $name === 'staff' ? $staff : $extension);
     $di['mod'] = $di->protect(fn () => $module);
 
     $entries = SettingsIndex::forAdmin($di);
+    if (!$system) {
+        expect(array_unique(array_column($entries, 'url')))->each->toBeIn(['servicedomain', 'servicedomain#tab-tlds', 'servicedomain#tab-registrars'])
+            ->and(array_column($entries, 'label'))->toContain('Registrars');
+
+        return;
+    }
     $nameservers = array_values(array_filter($entries, fn (array $entry): bool => $entry['kind'] === 'tab' && $entry['label'] === 'Nameservers'));
 
     expect($nameservers)->toHaveCount(1)
@@ -129,7 +140,7 @@ test('Nameservers search opens the Domain Registration tab', function (): void {
         ->and($nameservers[0]['page'])->toBe('Domain Registration')
         ->and(explode(' ', $nameservers[0]['words']))->toContain('nameserver')
         ->and($nameservers[0]['words'])->toEndWith('Domain product type');
-});
+})->with([true, false]);
 
 test('a switched-on module added after the release is read from its own settings template, through the cache', function (bool $active, bool $broken = false): void {
     $dir = sys_get_temp_dir() . '/settings-index-' . bin2hex(random_bytes(4));
@@ -144,6 +155,11 @@ test('a switched-on module added after the release is read from its own settings
         public function isExtensionActive(string $type, string $id): bool
         {
             return $id !== 'demo' || $this->active;
+        }
+
+        public function hasPermission(mixed $member, string $module, ?string $key = null): bool
+        {
+            return true;
         }
 
         public function hasManagePermission(string $module): void

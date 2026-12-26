@@ -373,6 +373,60 @@ test('getAdminNavigation drops a group left without entries and keeps one anothe
     }
 })->with(['Announcements fills it' => [true], 'nothing left' => [false]]);
 
+// CF-860: staff with "View VPS servers" and no System right had no System menu, so no way to their page.
+test('getAdminNavigation shows the group of a refused module with the entries the staff member may see', function (array $rights, array $menu): void {
+    $service = new Service();
+    $entry = static fn (string $location, string $page, array $more = []): array => ['location' => $location, 'label' => $page, 'uri' => '/admin/' . $page, 'index' => 1, 'class' => ''] + $more;
+    $navs = [
+        'system' => ['group' => ['location' => 'system', 'index' => 600, 'label' => 'System', 'uri' => '/admin/system', 'class' => 'settings'], 'subpages' => [$entry('system', 'system')]],
+        'activity' => ['group' => ['location' => 'activity', 'index' => 700, 'label' => 'Activity', 'class' => 'chart-bar'], 'subpages' => [$entry('activity', 'activity')]],
+        'email' => ['subpages' => [$entry('activity', 'email/history')]],
+        'demo' => ['subpages' => [$entry('system', 'demo', ['permission' => 'view'])]],
+        'servicedomain' => ['subpages' => [$entry('system', 'servicedomain', ['permission' => ['manage_tlds', 'manage_registrars']])]],
+    ];
+    $mods = [];
+    foreach ($navs as $name => $nav) {
+        $mods[$name] = Mockery::mock(ClientFence\Module::class);
+        $mods[$name]->shouldReceive('getAdminController')->andReturn(new class($nav) {
+            public function __construct(private readonly array $nav)
+            {
+            }
+
+            public function fetchNavigation(): array
+            {
+                return $this->nav;
+            }
+        });
+        $mods[$name]->shouldReceive('cannotRun')->andReturn(null);
+    }
+    // An added module without the right is not even asked: a chat module's own count was refused and took every admin page with it.
+    $mods['chat'] = Mockery::mock(ClientFence\Module::class);
+    $mods['chat']->shouldNotReceive('getAdminController');
+    $mods['extension'] = Mockery::mock(ClientFence\Module::class);
+    $mods['extension']->shouldReceive('getCoreModules')->andReturn(array_keys($navs));
+    $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class);
+    $staff->shouldReceive('hasPermission')->andReturnUsing(static fn (mixed $member, string $mod, ?string $key = null): bool => isset($rights[$mod]) && ($key === null || in_array($key, $rights[$mod], true)));
+    $extensionRepository = Mockery::mock(ExtensionRepository::class);
+    $extensionRepository->shouldReceive('findInstalledNamesByType')->andReturn(['chat']);
+
+    $di = container();
+    $di['mod'] = $di->protect(fn ($name) => $mods[$name]);
+    $di['mod_service'] = $di->protect(fn () => $staff);
+    $di['tools'] = new ClientFence\Tools();
+    $di['em'] = extensionBuildEm($extensionRepository);
+    $service->setDi($di);
+
+    $nav = $service->getAdminNavigation(new Model_Admin());
+    expect(array_map(static fn (array $group): array => [$group['uri'], ...array_column($group['subpages'], 'label')], array_column($nav, null, 'label')))->toBe($menu);
+})->with([
+    'the group links to the one page they have' => [['demo' => ['view']], ['System' => ['/admin/demo', 'demo']]],
+    'no group without an entry' => [['demo' => []], []],
+    'a page that needs two rights' => [['servicedomain' => ['manage_tlds', 'manage_registrars']], ['System' => ['/admin/servicedomain', 'servicedomain']]],
+    'one of the two rights is not enough' => [['servicedomain' => ['manage_tlds']], []],
+    'Activity stays hidden for limited roles' => [['email' => []], []],
+    'with the System right its own link and page stay' => [['system' => [], 'demo' => ['view']], ['System' => ['/admin/system', 'system', 'demo']]],
+]);
+
 test('getAdminNavigation puts an added module\'s manifest badge on its entries, not on the core group', function (): void {
     $service = new Service();
     $core = new class {

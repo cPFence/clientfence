@@ -20,11 +20,19 @@ final class SettingsIndex
 
     /** Standalone pages: template => [module, address, the permissions ("module.key") the page needs to render, its menu name]. */
     private const PAGES = [
-        'mod_servicedomain_index.html.twig' => ['servicedomain', 'servicedomain', ['servicedomain.manage_tlds', 'servicedomain.manage_registrars', 'system.manage_settings'], 'Domain Registration'],
+        'mod_servicedomain_index.html.twig' => ['servicedomain', 'servicedomain', ['servicedomain.manage_tlds', 'servicedomain.manage_registrars'], 'Domain Registration'],
         'mod_servicehosting_index.html.twig' => ['servicehosting', 'servicehosting', ['servicehosting.view_servers'], 'Hosting Plans and Servers'],
         'mod_invoice_tax.html.twig' => ['invoice', 'invoice/tax', ['invoice.manage_tax'], 'Tax Rules'],
         'mod_invoice_gateways.html.twig' => ['invoice', 'invoice/gateways', ['invoice.manage_gateways'], 'Payment Gateways'],
         'mod_system_update.html.twig' => ['system', 'system/update', ['system.view'], 'Update ClientFence'],
+    ];
+
+    /** The permission a page or tab needs besides those of its module: the system settings it shows. */
+    private const ALSO_NEEDS = [
+        'invoice' => 'system.manage_settings',
+        'servicedomain#tab-nameservers' => 'system.manage_settings',
+        'servicedomain#tab-contacts' => 'system.manage_settings',
+        'servicedomain#tab-sync' => 'system.manage_settings',
     ];
 
     /** Extra search words, by module or standalone address, optionally followed by "#tab". */
@@ -172,6 +180,10 @@ final class SettingsIndex
             }
             $tab = $entry['tab'];
             $tabKey = $key . '#' . $tab;
+            $needs = self::ALSO_NEEDS[$key] ?? self::ALSO_NEEDS[$tabKey] ?? null;
+            if ($needs !== null && !$di['mod_service']('staff')->hasPermission(null, ...explode('.', $needs, 2))) {
+                continue;
+            }
             // A standalone page is named as in the menu; its module's name stays findable as a word ("system update").
             $menu = isset($entry['address']) ? __trans(array_column(self::PAGES, 3, 1)[$key]) : null;
             $out[] = [
