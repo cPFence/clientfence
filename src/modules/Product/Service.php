@@ -1756,9 +1756,10 @@ class Service implements InjectionAwareInterface
      * it applies to (products, periods); the oldest on a tie. Only one applies: automatic promotions never stack.
      * Once per client counts its use on any order, at checkout or renewal; one with fewer uses left than it
      * would take is skipped, so checkout goes on without it (the client cannot remove it). A cart line is scored on
-     * the catalog price plus a free setup's saving ('setup'); an existing order's line ('order') on its own price.
+     * the catalog price plus a free setup's saving ('setup'), as the cart caps it at the line's 'price'; an existing
+     * order's line ('order') on its own price.
      *
-     * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, use?: ?string, order?: array{price: float, quantity: float, rate: float}}> $lines lines with the same `use` take one use together
+     * @param list<array{product_id: int, config: array, price?: float, setup?: float, options_setup?: float, use?: ?string, order?: array{price: float, quantity: float, rate: float}}> $lines lines with the same `use` take one use together
      * @param bool                                                                                                                  $recurringOnly renewals: only a recurring one
      * @param \ClientFence\Site|null $renewalSite the resolved order site, even for staff-made renewals
      */
@@ -1780,11 +1781,16 @@ class Service implements InjectionAwareInterface
                 if (isset($line['order'])) {
                     $lineDiscount = $this->getOrderPromoDiscount($this->findProductById($line['product_id']), $promo, $line['config'], $line['order']['price'], $line['order']['quantity'], $line['order']['rate']);
                 } else {
-                    $lineDiscount = (float) $this->getProductDiscountById($line['product_id'], $promo, $line['config'])
-                        + ($promo->isFreeSetup() && ($line['setup'] ?? 0) > 0 && $this->isPromoApplicableToProductById($line['product_id'], $promo, $line['config'])
+                    $lineDiscount = (float) $this->getProductDiscountById($line['product_id'], $promo, $line['config']);
+                    $setupDiscount = $promo->isFreeSetup() && ($line['setup'] ?? 0) > 0 && $this->isPromoApplicableToProductById($line['product_id'], $promo, $line['config'])
                             // As checkout waives it (Cart\Service::getProductDiscount()): the options' setup only when the promotion covers them.
                             ? max(0.0, (float) $line['setup'] - (\ClientFence\Mod\Product\Options::promoCoversOptions($this->di, (int) $promo->getId()) ? 0.0 : (float) ($line['options_setup'] ?? 0)))
-                            : 0.0);
+                            : 0.0;
+                    // CF-897: as the cart (Cart\Service::cartProductApiArray()): a fixed amount above the line's total takes off its price only.
+                    if (isset($line['price']) && $lineDiscount + $setupDiscount > $line['price'] + ($line['setup'] ?? 0)) {
+                        $lineDiscount = $line['price'];
+                    }
+                    $lineDiscount += $setupDiscount;
                 }
                 $discount += $lineDiscount;
                 if ($lineDiscount > 0) {

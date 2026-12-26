@@ -410,6 +410,10 @@ class Service implements InjectionAwareInterface
             $identity = self::emailIdentity($di, $order);
             $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
+            // ClientFence core patch (CF-895): the email names the renewal price of the domain's page, not what the order cost.
+            if ($orderArr['service_type'] === 'domain') {
+                $orderArr['domain_renewal'] = $di['mod_service']('Invoice')->domainRenewal($di['db']->load('ClientOrder', (int) $order_id));
+            }
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {
                 $s['server']['ip'] = $di['mod_service']('servicehosting')->websiteIp((int) $order->getServiceId()) ?? $s['server']['ip'];
@@ -432,24 +436,27 @@ class Service implements InjectionAwareInterface
 
     public static function onAfterAdminOrderRenew(\ClientFence\Event $event): void
     {
-        $params = $event->getParameters();
-        $order_id = $params['id'];
-        $di = $event->getDi();
+        $orderId = (int) $event->getParameters()['id'];
+        // ClientFence core patch (CF-456): an order unsuspended for this renewal gets its email from renewOrder(), after every listener.
+        if (!isset(self::$reactivatedForRenewal[$orderId])) {
+            self::sendRenewalEmail($event->getDi(), $orderId);
+        }
+    }
+
+    private static function sendRenewalEmail(\Pimple\Container $di, int $orderId, bool $reactivated = false): void
+    {
         $orderService = $di['mod_service']('order');
 
-        // ClientFence core patch (CF-456): an order unsuspended for this renewal gets its reactivation email now, with the new due date.
-        $reactivated = isset(self::$reactivatedForRenewal[(int) $order_id]);
-        unset(self::$reactivatedForRenewal[(int) $order_id]);
-
         try {
-            $order = self::getOrderForEmail($di, $order_id);
+            $order = self::getOrderForEmail($di, $orderId);
             $identity = self::emailIdentity($di, $order);
             $service = self::emailServiceData($di, $order, $identity);
             $orderArr = $orderService->toApiArray($order, true, $identity);
 
             $email = [];
             $email['to_client'] = $orderArr['client']['id'];
-            $email['code'] = sprintf('mod_service%s_%s', $orderArr['service_type'], $reactivated ? 'unsuspended' : 'renewed');
+            // ClientFence core patch (CF-899): not "available again" when a module suspended it again at once (prepaid usage not paid).
+            $email['code'] = sprintf('mod_service%s_%s', $orderArr['service_type'], $reactivated && $orderArr['status'] === Order::STATUS_ACTIVE ? 'unsuspended' : 'renewed');
             $email['service'] = $service;
             $email['order'] = $orderArr;
 
@@ -500,7 +507,7 @@ class Service implements InjectionAwareInterface
 
         try {
             // ClientFence core patch (CF-456): a paid renewal runs right after this unsuspension and sends this email
-            // with the new due date (onAfterAdminOrderRenew); sent now, it showed the old one.
+            // with the new due date (renewOrder()); sent now, it showed the old one.
             if ($service->paidRenewalLineId((int) $order_id) !== null) {
                 self::$reactivatedForRenewal[(int) $order_id] = true;
 
@@ -2180,6 +2187,10 @@ class Service implements InjectionAwareInterface
         }
 
         $this->di['events_manager']->fire(['event' => 'onAfterAdminOrderRenew', 'params' => ['id' => $orderId]]);
+        if (isset(self::$reactivatedForRenewal[$orderId])) {
+            unset(self::$reactivatedForRenewal[$orderId]);
+            self::sendRenewalEmail($this->di, $orderId, true);
+        }
         $this->di['logger']->info('Renewed order #%s', $orderId);
 
         return true;

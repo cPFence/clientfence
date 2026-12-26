@@ -2178,6 +2178,20 @@ test('competing automatic promotions are ranked by what they take off: a free se
     'renewal of an order priced 10: 5 off its own price beats 1' => [['order' => ['price' => 10.0, 'quantity' => 1.0, 'rate' => 1.0]], 2],
 ]);
 
+test('a fixed automatic promotion counts at most the price of the line, as the cart takes it off (CF-897)', function (): void {
+    $repository = Mockery::mock(PromoRepository::class);
+    $repository->allows('findBy')->andReturn([productTestCreatePromoEntity(1), productTestCreatePromoEntity(2)]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('getPromoRepository')->andReturn($repository);
+    $service->allows(['isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true]);
+    // Promotion 1: 50 off the add-on that costs 5. Promotion 2: 8 off the product.
+    $service->allows('getProductDiscountById')->andReturnUsing(fn (int $productId, Promo $p): float => [1 => [11 => 50.0], 2 => [10 => 8.0]][$p->getId()][$productId] ?? 0.0);
+    $service->setDi(container());
+
+    $lines = [['product_id' => 10, 'config' => [], 'price' => 100.0], ['product_id' => 11, 'config' => [], 'price' => 5.0]];
+    expect($service->findAutoPromo(createEntity(Client::class, ['id' => 7]), $lines)?->getId())->toBe(2);
+});
+
 test('a renewal without a recurring promotion gets the recurring automatic one, then carries it like a code', function (bool $orderRecurring, ?float $expected, bool $preview = false): void {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, promo_id INTEGER, promo_recurring INTEGER, promo_used INTEGER, discount REAL, updated_at TEXT)');

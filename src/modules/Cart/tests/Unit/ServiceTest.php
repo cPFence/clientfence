@@ -3078,10 +3078,11 @@ test('the automatic promotion is told which cart lines take one use together (CF
     ];
     $items = array_map(static fn (array $line): CartProduct => createEntity(CartProduct::class, ['product_id' => 5, 'config' => json_encode($line[1])]), $lines);
     $products = Mockery::mock(ProductService::class);
-    $products->allows('getCartProductViewData')->andReturnUsing(static fn (CartProduct $p): array => ['setup_price' => 0, 'options_setup_price' => 0.0, 'type' => $lines[array_search($p, $items, true)][0]]);
+    $products->allows('getCartProductViewData')->andReturnUsing(static fn (CartProduct $p): array => ['price' => 2.5, 'quantity' => 2, 'setup_price' => 0, 'options_setup_price' => 0.0, 'type' => $lines[array_search($p, $items, true)][0]]);
     $seen = [];
     $products->allows('findAutoPromo')->andReturnUsing(static function (Client $client, array $lines) use (&$seen): null {
         $seen = array_column($lines, 'use');
+        expect($lines[0]['price'])->toBe(5.0);
 
         return null;
     });

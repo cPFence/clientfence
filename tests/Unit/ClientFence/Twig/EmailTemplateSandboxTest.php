@@ -257,6 +257,17 @@ test('the hosting activation email has the control panel section and hosting wor
     'not said (an older caller)' => [null, true],
 ]);
 
+test('domain emails name the renewal price of the domain page and the domain, not its order (CF-895)', function (string $name): void {
+    $file = dirname(__DIR__, 4) . "/src/modules/Servicedomain/templates/email/mod_servicedomain_{$name}.html.twig";
+    $replace = static fn (string $text, array $options = []): string => strtr($text, ...($options ?: [[]]));
+    $html = emailSandboxEnvironment($replace)->createTemplate((string) file_get_contents($file))->render([
+        'service' => ['domain' => 'shop.example'],
+        'order' => ['title' => 'Domain shop.example registration', 'period' => '1Y', 'total' => 15.0, 'currency' => 'USD', 'domain_renewal' => ['amount' => 19.38, 'years' => 1, 'free' => false]],
+    ]);
+
+    expect($html)->toContain('The domain renews at 19.38 a year.', 'shop.example')->not->toContain('Domain shop.example registration', '15');
+})->with(['activated', 'transfer_completed']);
+
 test('invoice emails identify each hosting and domain order without changing other products', function (string $name): void {
     $file = dirname(__DIR__, 4) . "/src/modules/Invoice/templates/email/mod_invoice_{$name}.html.twig";
     $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents($file));
