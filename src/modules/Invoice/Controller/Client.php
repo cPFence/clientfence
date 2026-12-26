@@ -726,8 +726,9 @@ class Client implements \ClientFence\InjectionAwareInterface
     /**
      * A page that moves on, not a redirect: a redirect would still come from PayPal and again miss the session cookie.
      * $notice shows on the next page as a warning (palisade.js flashMessage(), from sessionStorage).
+     * ClientFence core patch (CF-893): ipn.php uses the same warning on return from a card payment.
      */
-    private function movesOn(string $path, string $notice = ''): Response
+    public function movesOn(string $path, string $notice = ''): Response
     {
         $next = (string) $this->di['url']->link($path);
         $html = htmlspecialchars($next, ENT_QUOTES, 'UTF-8');

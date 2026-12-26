@@ -400,6 +400,10 @@
         "done": "ClientFence core patch (security S-1): the claim covers the setup intent and the Stripe invoice, including retries of this row."
     },
     {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-893): the return and webhook must see the same first charge, including a refusal."
+    },
+    {
         "file": "modules/Theme/Controller/Admin.php",
         "done": "ClientFence core patch (security S-2): viewing a theme does not grant permission to change its settings."
     },
@@ -9418,14 +9422,6 @@
     {
         "file": "library/Payment/Adapter/Stripe.php",
         "done": "ClientFence core patch: a failed row whose credit paid the invoice stays failed when another row is the payment."
-    },
-    {
-        "file": "library/Payment/Adapter/Stripe.php",
-        "done": "ClientFence core patch: a failed webhook row whose credit paid the invoice stays failed when another row is the payment (processWebhookEvent keeps it with a note)."
-    },
-    {
-        "file": "library/Payment/Adapter/Stripe.php",
-        "done": "ClientFence core patch: a row that credited keeps its stored charge id, not the event id, so a later notice of the charge finds the credit."
     },
     {
         "file": "modules/Product/Service.php",

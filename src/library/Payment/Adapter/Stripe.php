@@ -553,106 +553,66 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         return 'Stripe payment failed: ' . ($paymentIntent->last_payment_error->message ?? $paymentIntent->status ?? 'unknown');
     }
 
-    private function processSetupIntent($api_admin, Model_Transaction $tx, ?Model_Invoice $invoice, array $data, int $gateway_id): void
+    private function processSetupIntent($api_admin, Model_Transaction $tx, ?Model_Invoice $invoice, array|Stripe\SetupIntent $data, int $gateway_id): void
     {
-        $setupIntent = $this->stripe->setupIntents->retrieve($data['get']['setup_intent'], []);
-
+        $setupIntent = is_array($data) ? $this->stripe->setupIntents->retrieve($data['get']['setup_intent'], []) : $data;
         $tx->txn_status = $setupIntent->status;
         // ClientFence core patch: a row that credited the first charge keeps that charge's id, so a retry of the charge finds the credit.
-        if (!$this->credited($tx)) {
+        $credited = $this->credited($tx);
+        if (!$credited) {
             $tx->txn_id = $setupIntent->id;
         }
 
-        // $invoice and $setupIntent are resolved independently, from separate
-        // query parameters on the redirect URL (see resolveInvoice()) - unlike
-        // the webhook flow, which derives the invoice from the setup intent's
-        // own metadata and so can't have this mismatch. Without this check, a
-        // request naming a victim's invoice alongside the requester's own
-        // completed setup intent would subscribe/charge the requester but
-        // credit and mark paid whatever invoice_id was supplied.
-        if ($setupIntent->status === 'succeeded' && $invoice instanceof Model_Invoice && $this->setupIntentBelongsToInvoice($setupIntent, $invoice, $gateway_id)) {
-            // ClientFence core patch: a failed row whose credit paid the invoice stays failed when another row is the payment.
-            if ($this->credited($tx) && $this->paidByAnother($tx, (int) $invoice->id) && $this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [$invoice->id]) === Model_Invoice::STATUS_PAID) {
-                $this->trashUnlessCredited($tx, 'Payment recorded again by another transaction; its account credit was added with this one.');
+        // The return URL names the invoice independently of the setup intent: without this check, somebody else's invoice could be paid with one's own setup intent.
+        if (!$invoice || $setupIntent->status !== 'succeeded' || (is_array($data) && !$this->setupIntentBelongsToInvoice($setupIntent, $invoice, $gateway_id))) {
+            $tx->status = Model_Transaction::STATUS_ERROR;
+            $tx->updated_at = date('Y-m-d H:i:s');
+            $this->di['db']->store($tx);
 
-                return;
-            }
+            return;
+        }
+
+        // ClientFence core patch (CF-893): the return and webhook must see the same first charge, including a refusal.
+        $this->withStripeObjectLock($setupIntent->id, $gateway_id, function () use ($api_admin, $tx, $invoice, $setupIntent, $gateway_id, $credited): void {
             // ClientFence core patch (security S-1): Stripe's subscription idempotency key can change or expire.
-            $existing = $this->di['db']->findOne(
-                'Transaction',
-                'txn_id = :txn_id AND status IN (:s1, :s2)',
-                [':txn_id' => $setupIntent->id, ':s1' => Model_Transaction::STATUS_PROCESSING, ':s2' => Model_Transaction::STATUS_PROCESSED]
+            $existing = $this->di['dbal']->fetchOne(
+                "SELECT id FROM `transaction` WHERE invoice_id = ? AND gateway_id = ?
+                 AND ((txn_id = ? AND (status IN ('processing', 'processed') OR (s_id IS NOT NULL AND txn_status IN ('canceled', 'processing'))))
+                   OR (s_id IS NOT NULL AND status = 'processed' AND amount > 0)) LIMIT 1",
+                [$invoice->id, $gateway_id, $setupIntent->id]
             );
-            if ($existing instanceof Model_Transaction) {
-                $tx->status = Model_Transaction::STATUS_PROCESSED;
-                $tx->updated_at = date('Y-m-d H:i:s');
-                $this->di['db']->store($tx);
+            if ($existing) {
+                if ((int) $existing !== (int) $tx->id) {
+                    $this->trashUnlessCredited($tx, 'Payment recorded again by another transaction; its account credit was added with this one.');
+                }
 
                 return;
             }
 
             $customerId = $this->resolveSubscriptionCustomerId($setupIntent, $invoice);
             $priceId = $this->resolveSubscriptionPriceId($setupIntent, $invoice);
-
             // ClientFence core patch: subscription creation charges immediately, so recheck the invoice first.
             if ($this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [$invoice->id]) === Model_Invoice::STATUS_PAID) {
-                $tx->status = Model_Transaction::STATUS_PROCESSED;
-                $tx->error = 'The invoice was already paid; no subscription was started.';
-                $tx->updated_at = date('Y-m-d H:i:s');
-                $this->di['db']->store($tx);
+                // ClientFence core patch: a failed row whose credit paid the invoice stays failed when another row is the payment.
+                if ($credited && $this->paidByAnother($tx, (int) $invoice->id)) {
+                    $this->trashUnlessCredited($tx, 'Payment recorded again by another transaction; its account credit was added with this one.');
+                } else {
+                    $tx->status = Model_Transaction::STATUS_PROCESSED;
+                    $tx->error = $credited ? null : 'The invoice was already paid; no subscription was started.';
+                    $tx->updated_at = date('Y-m-d H:i:s');
+                    $this->di['db']->store($tx);
+                }
 
                 return;
             }
 
-            try {
-                $subscription = $this->createStripeSubscription($customerId, $priceId, $setupIntent, $invoice);
-            } catch (Stripe\Exception\ApiErrorException $e) {
-                // Only handle the expected race where the setup_intent.succeeded
-                // webhook created the subscription concurrently with the same
-                // idempotency key. All other API errors (card declined, auth
-                // failures, network issues) must propagate so the caller sees them.
-                if ($e->getStripeCode() !== 'idempotency_key_in_use') {
-                    throw $e;
-                }
-
-                // Webhook beat us here — find the subscription it created.
-                $subscriptions = $this->stripe->subscriptions->all([
-                    'customer' => $customerId,
-                    'limit' => 1,
-                ]);
-                $subscription = count($subscriptions->data) > 0 ? $subscriptions->data[0] : null;
-
-                if ($subscription === null) {
-                    $tx->status = Model_Transaction::STATUS_PROCESSED;
-                    $tx->updated_at = date('Y-m-d H:i:s');
-                    $this->di['db']->store($tx);
-
-                    return;
-                }
-            }
-
+            $subscription = $this->createStripeSubscription($customerId, $priceId, $setupIntent, $invoice);
             $tx->s_id = $subscription->id;
             $tx->s_period = $this->getSubscriptionPeriodForInvoice($invoice);
             $tx->currency = $invoice->currency;
             $tx->type = Payment_Transaction::TXTYPE_PAYMENT;
-
-            // Create the FOSSBilling subscription record immediately so it
-            // shows up in the subscriptions list without depending on the
-            // customer.subscription.created webhook event.
-            $this->createOrUpdateSubscription($api_admin, $invoice, $subscription, $gateway_id);
-
-            // Process the initial subscription payment immediately so the user
-            // sees a paid invoice on redirect. Stripe charges the first invoice
-            // synchronously during subscription creation when using
-            // charge_automatically with a default_payment_method.
             $this->processInitialSubscriptionPayment($api_admin, $tx, $invoice, $subscription);
-            $tx->status = Model_Transaction::STATUS_PROCESSED;
-        } else {
-            $tx->status = Model_Transaction::STATUS_ERROR;
-        }
-
-        $tx->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($tx);
+        });
     }
 
     /**
@@ -672,46 +632,59 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             && (int) $metadataGatewayId === $gatewayId;
     }
 
-    /**
-     * Process the initial subscription payment immediately after subscription
-     * creation so the user sees a paid invoice when redirected back.
-     *
-     * Stripe charges the first invoice synchronously during subscription
-     * creation (charge_automatically + default_payment_method). This method
-     * retrieves that invoice and applies the payment to FOSSBilling right
-     * away, rather than waiting for the invoice.paid webhook to arrive.
-     */
     private function processInitialSubscriptionPayment($api_admin, Model_Transaction $tx, Model_Invoice $invoice, Stripe\Subscription $subscription): void
     {
-        $latestInvoiceId = $subscription->latest_invoice ?? null;
-        if (empty($latestInvoiceId)) {
-            return;
-        }
-
-        $latestInvoice = is_string($latestInvoiceId)
-            ? $this->stripe->invoices->retrieve($latestInvoiceId, [])
-            : $latestInvoiceId;
-
-        if (($latestInvoice->status ?? '') !== 'paid') {
-            return;
-        }
-
+        $latest = $subscription->latest_invoice ?? throw new ClientFence\Exception('There was an error when processing the transaction');
+        $invoiceId = is_string($latest) ? $latest : $latest->id;
         // ClientFence core patch (security S-1): the claim covers the setup intent and the Stripe invoice, including retries of this row.
-        $this->withStripeObjectLock($latestInvoice->id, (int) $tx->gateway_id, function () use ($api_admin, $tx, $invoice, $latestInvoice): void {
+        $this->withStripeObjectLock($invoiceId, (int) $tx->gateway_id, function () use ($api_admin, $tx, $invoice, $subscription, $latest, $invoiceId): void {
+            // ClientFence core patch (CF-893): a replayed subscription creation can still show the original unpaid invoice.
+            $latestInvoice = is_string($latest)
+                ? $this->stripe->invoices->retrieve($invoiceId, ['expand' => ['payments.data.payment.payment_intent']])
+                : $latest;
+            if ($latestInvoice->status !== 'paid') {
+                $payment = $latestInvoice->payments->data[0]->payment->payment_intent ?? $latestInvoice;
+                $status = in_array($payment->status, ['processing', 'succeeded'], true)
+                    ? 'processing' : $this->stripe->subscriptions->retrieve($subscription->id, [])->status;
+                if (in_array($status, ['processing', 'active'], true)) {
+                    $tx->status = Model_Transaction::STATUS_RECEIVED;
+                    $tx->txn_status = 'processing';
+                    $tx->amount = $this->getAmountFromMinorUnits($latestInvoice->amount_due, $latestInvoice->currency);
+                } else {
+                    if ($status === 'incomplete') {
+                        $this->stripe->subscriptions->cancel($subscription->id, []);
+                    }
+                    $tx->status = Model_Transaction::STATUS_ERROR;
+                    $tx->txn_status = 'canceled';
+                    $tx->amount = null;
+                    $tx->error = $this->failureReason($payment);
+                }
+                $tx->updated_at = date('Y-m-d H:i:s');
+                $this->di['db']->store($tx);
+
+                return;
+            }
+
             $existing = $this->di['db']->findOne(
                 'Transaction',
                 'txn_id IN (:txn_id, :setup_intent_id) AND status IN (:s1, :s2)',
                 [':txn_id' => $latestInvoice->id, ':setup_intent_id' => $tx->txn_id, ':s1' => Model_Transaction::STATUS_PROCESSING, ':s2' => Model_Transaction::STATUS_PROCESSED]
             );
             if ($existing instanceof Model_Transaction) {
+                if ((int) $existing->id !== (int) $tx->id) {
+                    $this->trashUnlessCredited($tx, 'Payment recorded again by another transaction; its account credit was added with this one.');
+                }
+
                 return;
             }
 
+            $this->createOrUpdateSubscription($api_admin, $invoice, $subscription, (int) $tx->gateway_id);
             $fresh = $this->di['db']->findOne('Invoice', 'id = :id', [':id' => $invoice->id]);
             $alreadyPaid = $fresh instanceof Model_Invoice && $fresh->status === Model_Invoice::STATUS_PAID;
 
             // ClientFence core patch: the redirect and invoice webhook must claim the same first charge.
             $tx->txn_id = $latestInvoice->id;
+            $tx->txn_status = 'succeeded';
             $tx->status = Model_Transaction::STATUS_PROCESSING;
             // ClientFence core patch (CF-291): the claim's time, which the invoice webhook's duplicate check reads.
             $tx->updated_at = date('Y-m-d H:i:s');
@@ -739,6 +712,10 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 }
                 $invoiceService->payInvoiceWithCredits($invoice);
             }
+            $tx->status = Model_Transaction::STATUS_PROCESSED;
+            $tx->error = $tx->error_code = null;
+            $tx->updated_at = date('Y-m-d H:i:s');
+            $this->di['db']->store($tx);
         });
     }
 
@@ -755,9 +732,6 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             ? max(0, time() - (strtotime((string) $tx->created_at) ?: time()))
             : 0;
         $event = $this->signedEvent($data, $age);
-
-        $tx->txn_id = $event->id;
-        $tx->txn_status = $event->type;
 
         // Delete transactions for events we don't handle to keep the
         // transactions list clean. Stripe sends many webhook events per
@@ -785,6 +759,14 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 return;
             }
 
+            if ($event->type === 'setup_intent.succeeded') {
+                $this->handleSetupIntentSucceededWebhook($api_admin, $tx, $event, $gateway_id);
+
+                return;
+            }
+
+            $tx->txn_id = $event->id;
+            $tx->txn_status = $event->type;
             $keepTransaction = match ($event->type) {
                 'customer.subscription.created' => $this->handleSubscriptionCreated($api_admin, $tx, $event, $gateway_id),
                 'customer.subscription.updated' => $this->handleSubscriptionUpdated($api_admin, $tx, $event),
@@ -796,7 +778,6 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 'invoice_payment.failed' => $this->handleInvoicePaymentFailed($api_admin, $tx, $event),
                 'payment_intent.succeeded' => $this->handlePaymentIntentSucceededWebhook($api_admin, $tx, $event, $gateway_id),
                 'payment_intent.payment_failed' => $this->handlePaymentIntentFailedWebhook($api_admin, $tx, $event),
-                'setup_intent.succeeded' => $this->handleSetupIntentSucceededWebhook($api_admin, $tx, $event, $gateway_id),
                 'setup_intent.setup_failed' => $this->handleSetupIntentFailedWebhook($api_admin, $tx, $event),
                 'charge.dispute.funds_withdrawn', 'charge.dispute.funds_reinstated' => $this->handleDispute($tx, $event, $gateway_id),
             };
@@ -1005,16 +986,13 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         $invoiceId = $stripeSubscription->metadata->invoice_id ?? null;
         $clientId = $stripeSubscription->metadata->client_id ?? null;
 
-        if (!$invoiceId || !$clientId) {
+        // ClientFence core patch (CF-893): our first invoice creates the local subscription only once paid.
+        if (!$invoiceId || !$clientId || isset($stripeSubscription->metadata->setup_intent_id) || in_array($stripeSubscription->status ?? null, ['incomplete', 'incomplete_expired'], true)) {
             return false;
         }
 
         $tx->invoice_id = (int) $invoiceId;
 
-        // Subscription record is now created inline by processSetupIntent and
-        // handleSetupIntentSucceededWebhook. This handler only serves as a
-        // fallback if those flows didn't run (e.g. subscription created outside
-        // FOSSBilling). Use the shared helper to avoid duplication.
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoiceId);
         $this->createOrUpdateSubscription($api_admin, $invoice, $stripeSubscription, $gateway_id);
 
@@ -1024,6 +1002,10 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
     private function handleSubscriptionUpdated($api_admin, Model_Transaction $tx, object $event): bool
     {
         $stripeSubscription = $event->data->object;
+
+        if ($stripeSubscription->status === 'incomplete') {
+            return false;
+        }
 
         $status = ($stripeSubscription->cancel_at_period_end ?? false)
             ? ClientFence\Mod\Invoice\ServiceSubscription::STATUS_PENDING_CANCELLATION
@@ -1179,6 +1161,12 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         if ($isInitialPayment && $invoiceId) {
             $invoiceModel = $this->di['db']->getExistingModelById('Invoice', (int) $invoiceId);
 
+            if (isset($stripeSubscription->metadata->setup_intent_id)) {
+                $tx->s_id = $subscriptionId;
+                $this->createOrUpdateSubscription($api_admin, $invoiceModel, $stripeSubscription, (int) $tx->gateway_id);
+                ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $stripeSubscription->metadata->setup_intent_id, Payment_Transaction::TXTYPE_PAYMENT, (int) $tx->id);
+            }
+
             if ($invoiceModel->status !== Model_Invoice::STATUS_PAID && !$invoiceService->isInvoiceTypeDeposit($invoiceModel)) {
                 if (!$invoiceModel->approved) {
                     $invoiceService->approveInvoice($invoiceModel, ['use_credits' => false]);
@@ -1225,7 +1213,26 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         // ClientFence core patch: failed invoices may be retried; subscription events report the actual status. As
         // WHMCS's gateway log, each failed renewal attempt is kept (invoice_payment.failed reports the same attempt).
         $stripeInvoice = $event->data->object;
-        if ($event->type !== 'invoice.payment_failed' || $this->extractSubscriptionId($stripeInvoice) === null) {
+        $subscriptionId = $this->extractSubscriptionId($stripeInvoice);
+        if ($event->type !== 'invoice.payment_failed' || $subscriptionId === null) {
+            return false;
+        }
+        // ClientFence core patch (CF-893): only a first charge that was still clearing needs its result here.
+        $details = $stripeInvoice->parent->subscription_details ?? $stripeInvoice->subscription_details ?? null;
+        $setupId = $details->metadata->setup_intent_id ?? null;
+        if ($setupId && $stripeInvoice->billing_reason === 'subscription_create') {
+            $this->withStripeObjectLock($setupId, (int) $tx->gateway_id, function () use ($api_admin, $tx, $subscriptionId, $setupId): void {
+                $id = $this->di['dbal']->fetchOne(
+                    "SELECT id FROM `transaction` WHERE txn_id = ? AND gateway_id = ? AND s_id = ? AND status = 'received' AND txn_status = 'processing'",
+                    [$setupId, $tx->gateway_id, $subscriptionId]
+                );
+                if ($id) {
+                    $pending = $this->di['db']->getExistingModelById('Transaction', $id);
+                    $invoice = $this->di['db']->getExistingModelById('Invoice', $pending->invoice_id);
+                    $this->processInitialSubscriptionPayment($api_admin, $pending, $invoice, $this->stripe->subscriptions->retrieve($subscriptionId, []));
+                }
+            });
+
             return false;
         }
         $tx->status = Model_Transaction::STATUS_ERROR;
@@ -1428,102 +1435,19 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         ) > 0;
     }
 
-    /**
-     * Handle setup_intent.succeeded webhook for subscription creation.
-     *
-     * Provides reliability when the customer doesn't return via the redirect
-     * flow. Uses the subscription creation idempotency key to prevent
-     * duplicates if the redirect also fires.
-     */
-    private function handleSetupIntentSucceededWebhook($api_admin, Model_Transaction $tx, object $event, int $gateway_id): bool
+    private function handleSetupIntentSucceededWebhook($api_admin, Model_Transaction $tx, object $event, int $gateway_id): void
     {
         $setupIntent = $event->data->object;
-
-        // ClientFence core patch: a row that credited keeps its stored charge id, not the event id, so a later notice of the charge finds the credit.
-        $tx->txn_id = $this->credited($tx) ? $this->di['dbal']->fetchOne('SELECT txn_id FROM `transaction` WHERE id = ?', [$tx->id]) : $setupIntent->id;
-        $tx->txn_status = $setupIntent->status;
-
-        if ($setupIntent->status !== 'succeeded') {
-            $tx->status = Model_Transaction::STATUS_ERROR;
-            $tx->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($tx);
-
-            return false;
-        }
-
-        // Dedup: skip if already processed or being processed via the redirect flow.
-        $existing = $this->di['db']->findOne(
-            'Transaction',
-            'txn_id = :txn_id AND status IN (:s1, :s2)',
-            [':txn_id' => $setupIntent->id, ':s1' => Model_Transaction::STATUS_PROCESSING, ':s2' => Model_Transaction::STATUS_PROCESSED]
-        );
-        if ($existing instanceof Model_Transaction) {
-            $tx->invoice_id = $existing->invoice_id;
-
-            return false;
-        }
-
         $invoiceId = $setupIntent->metadata->invoice_id ?? null;
         if (!$invoiceId) {
-            return false;
+            $this->di['db']->trash($tx);
+
+            return;
         }
 
         $tx->invoice_id = (int) $invoiceId;
-        $this->di['db']->store($tx);
-
         $invoice = $this->di['db']->getExistingModelById('Invoice', (int) $invoiceId);
-        $customerId = $this->resolveSubscriptionCustomerId($setupIntent, $invoice);
-        $priceId = $this->resolveSubscriptionPriceId($setupIntent, $invoice);
-
-        if ($this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [$invoice->id]) === Model_Invoice::STATUS_PAID) {
-            // ClientFence core patch: a failed webhook row whose credit paid the invoice stays failed when another row is the payment (processWebhookEvent keeps it with a note).
-            if ($this->credited($tx) && $this->paidByAnother($tx, (int) $invoice->id)) {
-                return false;
-            }
-            $tx->status = Model_Transaction::STATUS_PROCESSED;
-            $tx->error = 'The invoice was already paid; no subscription was started.';
-            $tx->updated_at = date('Y-m-d H:i:s');
-            $this->di['db']->store($tx);
-
-            return true;
-        }
-
-        // createStripeSubscription uses an idempotency key based on the
-        // invoice ID, so this is safe even if the redirect flow races.
-        // If both fire simultaneously, Stripe returns the same subscription
-        // to the first and a "concurrent request" error to the second.
-        try {
-            $subscription = $this->createStripeSubscription($customerId, $priceId, $setupIntent, $invoice);
-        } catch (Stripe\Exception\ApiErrorException $e) {
-            // Only treat idempotency conflicts as the expected race with the
-            // redirect flow; rethrow all other API errors (card declined, auth
-            // failures, etc.) so they surface to the caller.
-            if ($e->getStripeCode() !== 'idempotency_key_in_use') {
-                throw $e;
-            }
-
-            if (DEBUG) {
-                error_log('Stripe setup_intent webhook: subscription creation deferred to redirect flow: ' . $e->getMessage());
-            }
-
-            return false;
-        }
-
-        $tx->s_id = $subscription->id;
-        $tx->s_period = $this->getSubscriptionPeriodForInvoice($invoice);
-        $tx->currency = $invoice->currency;
-        $tx->type = Payment_Transaction::TXTYPE_PAYMENT;
-        $tx->updated_at = date('Y-m-d H:i:s');
-        $this->di['db']->store($tx);
-
-        // Create the FOSSBilling subscription record immediately.
-        $this->createOrUpdateSubscription($api_admin, $invoice, $subscription, $gateway_id);
-
-        // Process the initial payment immediately so the invoice is paid
-        // even if the redirect flow hasn't completed yet.
-        $this->processInitialSubscriptionPayment($api_admin, $tx, $invoice, $subscription);
-
-        return true;
+        $this->processSetupIntent($api_admin, $tx, $invoice, $setupIntent, $gateway_id);
     }
 
     private function handleSetupIntentFailedWebhook($api_admin, Model_Transaction $tx, object $event): bool
@@ -1827,23 +1751,18 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 'price' => $priceId,
             ]],
             'default_payment_method' => $setupIntent->payment_method,
+            'off_session' => true,
             // ClientFence core patch (CF-817): the text saved on the setup intent. Translated here again, the client's return and the
             // webhook could send two languages, so two idempotency keys, and Stripe would start and charge two subscriptions. A
             // setup intent made before this has none: both send none.
             'description' => $setupIntent->description ?? null,
             'metadata' => [
+                'setup_intent_id' => $setupIntent->id,
                 'invoice_id' => $invoice->id,
                 'client_id' => $invoice->client_id,
                 'gateway_id' => (string) $this->config['gateway_id'],
             ],
         ];
-        // Hashing the resolved params into the key, like _generateForm() and
-        // generateSubscriptionFormUnderLock() do, covers the same invoice
-        // producing setup intents with different customers/prices over time
-        // (e.g. a stale setup intent's late webhook arriving after a reload
-        // already completed checkout with a different one) - reusing a plain
-        // invoice-id key across that would hit an idempotency_error instead
-        // of the expected/handled idempotency_key_in_use race.
         $idempotencyKey = sprintf(
             'sub_invoice_%d_gateway_%d_%s',
             $invoice->id,
@@ -2491,7 +2410,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                     </div>
 :save_card
 
-                    <button id="submit" class="btn btn-primary mt-2" style="margin-top: 0.5em;">Submit</button>
+                    <button id="submit" class="btn btn-primary mt-2" style="margin-top: 0.5em;">' . htmlspecialchars(__trans('Pay now'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>
 
                 <script nonce="' . \ClientFence\Csp::nonce() . '">
                     const stripe = Stripe(\':pub_key\');
@@ -2648,7 +2567,23 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             $this->config['gateway_id'],
             hash('sha256', json_encode($setupIntentParams, JSON_THROW_ON_ERROR))
         );
+        // ClientFence core patch (CF-893): only a canceled first charge starts a new attempt; before 1.0.72 a refused one was recorded as processed without an amount.
+        $failed = $this->di['dbal']->fetchOne(
+            "SELECT txn_id FROM `transaction` WHERE invoice_id = ? AND gateway_id = ? AND s_id IS NOT NULL
+             AND ((status = 'error' AND txn_status = 'canceled') OR (status = 'processed' AND amount IS NULL)) ORDER BY id DESC LIMIT 1",
+            [$invoice->id, $this->gatewayId()]
+        );
+        if ($failed) {
+            $idempotencyKey .= '_' . $failed;
+        }
         $setupIntent = $this->stripe->setupIntents->create($setupIntentParams, ['idempotency_key' => $idempotencyKey]);
+        // Stripe replays the original create response even after the bank accepted the card.
+        $setupIntent = $this->stripe->setupIntents->retrieve($setupIntent->id, []);
+        if ($setupIntent->status === 'succeeded') {
+            $return = $this->config['redirect_url'] . '&setup_intent=' . rawurlencode($setupIntent->id);
+
+            return '<script nonce="' . ClientFence\Csp::nonce() . '">location.replace(' . self::encodeJsString($return) . ');</script>';
+        }
 
         $pubKey = ($this->config['test_mode']) ? $this->config['test_pub_key'] : $this->config['pub_key'];
 
@@ -2661,7 +2596,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                     <div id="payment-element">
                     </div>
 
-                    <button id="submit" class="btn btn-primary mt-2" style="margin-top: 0.5em;">Subscribe</button>
+                    <button id="submit" class="btn btn-primary mt-2" style="margin-top: 0.5em;">' . htmlspecialchars(__trans('Subscribe with :method', [':method' => 'Stripe']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</button>
 
                 <script nonce="' . \ClientFence\Csp::nonce() . '">
                     const stripe = Stripe(\':pub_key\');
@@ -2687,7 +2622,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                         const {error} = await stripe.confirmSetup({
                             elements,
                             confirmParams: {
-                                return_url: \':callbackUrl&redirect=true&invoice_hash=:invoice_hash\',
+                                return_url: \':callbackUrl\',
                                 payment_method_data: {
                                     billing_details: {
                                         name: :buyer_name,
@@ -2710,8 +2645,7 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
             ':setup_intent_secret' => $setupIntent->client_secret,
             ':buyer_email' => self::encodeJsString($invoice->buyer_email ?? ''),
             ':buyer_name' => self::encodeJsString(trim($invoice->buyer_first_name . ' ' . $invoice->buyer_last_name)),
-            ':callbackUrl' => $this->config['notify_url'],
-            ':invoice_hash' => $invoice->hash,
+            ':callbackUrl' => $this->config['redirect_url'],
         ];
 
         return strtr($form, $bindings);
