@@ -41,8 +41,9 @@ final class PalisadeOrderLinkGuestStub
  * @param list<array<string, mixed>> $addons  the product's add-ons
  * @param list<array<string, mixed>> $options the product's configurable options
  * @param array<string, mixed> $guest other guest API answers
+ * @param array<string, mixed>|null $pricing the product's prices (null: free, monthly and yearly)
  */
-function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = [], array $addons = [], array $options = [], array $guest = []): string
+function renderPalisadeOrderLink(string $template, array $query, string $type = 'custom', array $config = [], ?array $cart = null, ?array $client = null, bool $quantity = false, array $methods = [], array $addons = [], array $options = [], array $guest = [], ?array $pricing = null): string
 {
     $loader = new ChainLoader([
         new ArrayLoader([
@@ -72,7 +73,7 @@ function renderPalisadeOrderLink(string $template, array $query, string $type = 
         'product' => [
             'id' => 7, 'type' => $type, 'title' => 'Trial', 'slug' => 'trial', 'description' => '', 'form_id' => 0,
             'allow_quantity_select' => $quantity, 'addons' => $addons, 'config' => $config,
-            'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => ['enabled' => true, 'price' => 0, 'setup' => 0], '1Y' => ['enabled' => true, 'price' => 0, 'setup' => 0]]],
+            'pricing' => $pricing ?? ['type' => 'recurrent', 'recurrent' => ['1M' => ['enabled' => true, 'price' => 0, 'setup' => 0], '1Y' => ['enabled' => true, 'price' => 0, 'setup' => 0]]],
         ],
         'guest' => new PalisadeOrderLinkGuestStub($guest + [
             'clientfence_store_open' => true,
@@ -521,3 +522,39 @@ test('a quantity, option or add-on the order link has wrong leaves the default (
     'not whole or too large' => [['quantity' => '1.5', 'options' => [12 => '34.5', 13 => '1e1', 14 => '-1', 15 => '99999999999999999999'], 'addons' => [7 => ['quantity' => '99999999999999999999'], 8 => ['quantity' => '3']]]],
     'markup' => [['quantity' => '2"><b>x', 'options' => array_fill(12, 4, '34"><b>x'), 'addons' => [7 => ['selected' => '1"><b>x', 'period' => '1Y"><b>x', 'quantity' => "2\n"]]]],
 ]);
+
+test('a yearly add-on of a product without a billing cycle is chosen in its own cycle (CF-844)', function (): void {
+    $price = static fn (float $amount, bool $enabled = true): array => ['enabled' => $enabled, 'price' => $amount, 'setup' => 0];
+    $addons = [
+        ['id' => 8, 'title' => 'Updates', 'allow_quantity_select' => false, 'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => $price(3, false), '1Y' => $price(29)]]],
+        ['id' => 9, 'title' => 'Support', 'allow_quantity_select' => false, 'pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => $price(5), '1Y' => $price(50), '2Y' => $price(90, false)]]],
+    ];
+    $render = static fn (array $query, ?array $pricing): string => renderPalisadeOrderLink('mod_order_product.html.twig', $query, addons: $addons, pricing: $pricing);
+    $once = ['type' => 'once', 'once' => ['price' => 100, 'setup' => 0]];
+    $cycles = static fn (string $html): array => array_column(palisadeOrderLinkData($html)['addons'], 'period', 'id');
+
+    // One cycle: nothing to choose. Several: the enabled ones, the shortest first, with a label naming the add-on.
+    foreach ([$once, ['type' => 'free']] as $pricing) {
+        $html = $render([], $pricing);
+        expect($cycles($html))->toBe([8 => '1Y', 9 => '1M'])
+            ->and($html)->not->toContain('id="bf-addon-cycle-8"')
+            ->toContain('<label class="visually-hidden" for="bf-addon-cycle-9">Billing cycle: Support</label>')
+            ->toContain('<select class="form-select" id="bf-addon-cycle-9" data-addon-cycle>')
+            ->toMatch('#<option value="1M" selected>[^<]*5 / month</option>\s*<option value="1Y">[^<]*50 / year</option>\s*</select>#');
+    }
+
+    // An order link names the cycle; one the add-on does not offer leaves the first.
+    $link = static fn (mixed $period): array => ['addons' => [9 => ['selected' => '1', 'period' => $period]]];
+    expect($cycles($render($link('1Y'), $once))[9])->toBe('1Y')
+        ->and($render($link('1Y'), $once))->toContain('<option value="1Y" selected>')
+        ->and($cycles($render($link('2Y'), $once))[9])->toBe('1M')
+        ->and($cycles($render($link(['1Y']), $once))[9])->toBe('1M');
+
+    // A product with a cycle has its add-ons follow it, without a choice.
+    expect($render([], null))->not->toContain('data-addon-cycle');
+    expect((string) file_get_contents(PATH_THEMES . '/palisade/assets/src/js/checkout.js'))
+        ->toContain('const addonCycle = (addon, cycle) => (recurrent ? cycle : state.addons[addon.id].cycle);')
+        ->toContain('addons[addon.id].period = addonCycle(addon, state.cycle);')
+        // The renewals are said per cycle, a promo code's off the lines of the same one.
+        ->toContain('const lines = renewals.filter(([, , at]) => at === cycle);');
+});

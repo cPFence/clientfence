@@ -2012,7 +2012,8 @@ class Service implements InjectionAwareInterface
                     continue;
                 }
                 $parent = $this->di['dbal']->fetchAssociative($sql, [(int) $this->cartProductProductId($line)]);
-                $parentSettings = is_array($parent) && empty($parent['is_addon']) ? json_decode((string) $parent['config'], true) ?? [] : [];
+                // CF-844: a product without a billing cycle has no prorata period, whatever day its form kept.
+                $parentSettings = is_array($parent) && empty($parent['is_addon']) && ($parent['type'] ?? '') === 'recurrent' ? json_decode((string) $parent['config'], true) ?? [] : [];
                 if ((int) ($parentSettings['prorata_day'] ?? 0) > 0) {
                     $settings = $parentSettings;
 

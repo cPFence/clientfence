@@ -5281,6 +5281,8 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
   > .bf-product-intro { margin-top: .5rem; }
 }
 .bf-addon-text > .bf-product-intro { color: var(--bf-muted); }
+// An add-on's own billing cycles, with a plan that has none (CF-844).
+.bf-addon-text > .form-select { align-self: flex-start; width: auto; max-width: 100%; margin-top: .375rem; }
 // Wrapping as the store's, two columns on a phone (CF-180).
 .bf-checkout [data-bf-cycles] {
   background: var(--pal-glass); border: 1px solid var(--bs-border-color);

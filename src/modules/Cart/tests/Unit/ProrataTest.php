@@ -15,6 +15,7 @@ use ClientFence\Mod\Cart\Repository\CartRepository;
 use ClientFence\Mod\Cart\Service;
 use ClientFence\Mod\Order\Proration;
 use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Product\Entity\Promo;
 use ClientFence\Mod\Product\Service as ProductService;
 use Doctrine\DBAL\DriverManager;
 
@@ -22,7 +23,7 @@ use function Tests\Helpers\container;
 use function Tests\Helpers\createEntity;
 use function Tests\Helpers\moduleService;
 
-/** Products: 1 monthly on day 1 (charge next month from the 25th), 2 without prorata, 3 a monthly add-on, 4 a one-time add-on. */
+/** Products: 1 monthly on day 1 (charge next month from the 25th), 2 without prorata, 3 a monthly add-on, 4 a one-time add-on, 5 charged once with a prorata day left in its settings. */
 function prorataCart(array $lines): array
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -34,6 +35,7 @@ function prorataCart(array $lines): array
     $db->insert('product', ['id' => 2, 'config' => '{}', 'is_addon' => 0, 'product_payment_id' => 1]);
     $db->insert('product', ['id' => 3, 'config' => '{}', 'is_addon' => 1, 'product_payment_id' => 1]);
     $db->insert('product', ['id' => 4, 'config' => '{}', 'is_addon' => 1, 'product_payment_id' => 2]);
+    $db->insert('product', ['id' => 5, 'config' => json_encode(['prorata_day' => 1]), 'is_addon' => 0, 'product_payment_id' => 2]);
 
     $cart = new Cart();
     (new ReflectionProperty($cart, 'id'))->setValue($cart, 20);
@@ -113,6 +115,16 @@ test('an add-on ordered with a prorata product follows its day; a one-time add-o
         ->and($service->cartProductToApiArray($items[4], $cart, array_values($items))['addon_due'])->toBeNull();
 });
 
+test('a recurring add-on ordered with a product charged once is not prorated, whatever day the product kept (CF-844)', function (): void {
+    $family = [Service::CART_FAMILY_KEY => 'f1'];
+    [$service, $cart, $items] = prorataCart([1 => [5, $family, 100.0], 2 => [3, ['period' => '1M'] + $family, 6.0]]);
+    $addon = $service->cartProductToApiArray($items[2], $cart, array_values($items));
+
+    expect($addon['price'])->toBe(6.0)
+        ->and($addon['addon_due'])->toBeNull()
+        ->and($addon['prorata_day'])->toBeNull();
+});
+
 test('a recurring add-on for a service without a cycle is charged in full with no first due date', function (): void {
     [$service, $cart, $items] = prorataCart([1 => [3, ['period' => '1M', Service::CART_ADDON_FOR_KEY => 7], 6.0]]);
     $di = $service->getDi();
@@ -134,6 +146,25 @@ test('a recurring add-on for a service without a cycle is charged in full with n
     expect($line['price'])->toBe(6.0)
         ->and($line['addon_due'])->toBeNull();
 });
+
+test('a promotion on an add-on is prorated with it, and never takes off more than the line, renewals included (CF-845)', function (float $discount, float $renewal): void {
+    $family = [Service::CART_FAMILY_KEY => 'f1'];
+    [$service, $cart, $items] = prorataCart([1 => [1, ['period' => '1M'] + $family, 20.0], 2 => [3, ['period' => '1M'] + $family, 6.0]]);
+    $cart->setPromoId(9);
+    $products = $service->getDi()['mod_service']('product');
+    $products->shouldReceive('findPromoById')->andReturn((new Promo())->setRecurring(true));
+    $products->shouldReceive('getProductDiscountById')->andReturn($discount);
+    $products->shouldReceive('isPromoApplicableToProductById')->andReturnTrue();
+    $addon = $service->cartProductToApiArray($items[2], $cart, array_values($items));
+
+    expect($addon['price'])->toBeLessThanOrEqual(6.0)
+        ->and($addon['promo_line'])->toBeTrue()
+        ->and(round($addon['discount_price'], 6))->toBe(round($renewal * $addon['price'] / 6.0, 6))
+        ->and($addon['recurring_discount'])->toBe($renewal);
+})->with([
+    '3 off the add-on of 6' => [3.0, 3.0],
+    'a fixed 10 off the add-on of 6' => [10.0, 6.0],
+]);
 
 test('a backdated staff order is prorated from its start date', function (): void {
     $start = date('Y-m-d', strtotime('-40 days'));

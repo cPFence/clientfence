@@ -32,7 +32,7 @@ export default function initCheckout(root) {
     cycle: data.period || '',
     // An order link's quantity and add-ons (CF-700); its options are chosen on the form itself.
     qty: Math.max(1, parseInt($('[data-bf-stepper="product"] input')?.value, 10) || 1),
-    addons: Object.fromEntries((data.addons ?? []).map((addon) => [addon.id, { on: !!addon.on, qty: Number(addon.qty) || 1 }])),
+    addons: Object.fromEntries((data.addons ?? []).map((addon) => [addon.id, { on: !!addon.on, qty: Number(addon.qty) || 1, cycle: addon.period || '' }])),
     promo: null, // { code, discount, total } in the default currency, once the cart accepted a code
     signedIn: !!data.signedIn,
     accountReady: false, // the account was made, but the sign-up did not sign in
@@ -63,9 +63,11 @@ export default function initCheckout(root) {
     }
     return amount + (taxRate > 0 ? Math.round(amount * taxRate) / 100 : 0);
   };
+  // CF-844: an add-on follows the plan's cycle; with a plan that has none (free or charged once) it renews in one of its own.
+  const addonCycle = (addon, cycle) => (recurrent ? cycle : state.addons[addon.id].cycle);
   const addonPrice = (addon, cycle) => {
     if (addon.type === 'recurrent') {
-      return addon.prices?.[cycle] ?? null;
+      return addon.prices?.[addonCycle(addon, cycle)] ?? null;
     }
     if (addon.type === 'once') {
       return addon.once;
@@ -134,9 +136,9 @@ export default function initCheckout(root) {
   const compute = (cycle) => {
     const lines = [];
     const charges = []; // the invoice's lines, for withTax()
-    const renewals = []; // the renewal invoice's
+    const renewals = []; // the renewal invoices', each with its billing cycle
     let due = 0;
-    let renew = 0;
+    let ownCycle = 0; // add-ons that renew beside a plan without a cycle
     const qty = product.quantity ? state.qty : 1;
     const base = recurrent ? product.prices?.[cycle] : (product.type === 'once' ? product.once : { price: 0, setup: 0 });
     // CF-145: a prorata product first charges part of a period (with its add-ons), setup fees in full.
@@ -145,7 +147,6 @@ export default function initCheckout(root) {
     if (base) {
       lines.push([qty > 1 ? `${product.title} × ${qty}` : product.title, base.price * qty * part]);
       due += base.price * part * qty + Number(base.setup || 0);
-      renew += recurrent ? base.price * qty : 0;
       if (Number(base.setup) > 0) {
         lines.push([t.setup, Number(base.setup)]);
       }
@@ -155,7 +156,6 @@ export default function initCheckout(root) {
       optionLines(options, readChoice(root, options), recurrent ? cycle : 'once').forEach((line) => {
         lines.push([line.title, line.price * qty * part]);
         due += line.price * part * qty + line.setup;
-        renew += recurrent ? line.price * qty : 0;
         unit += line.price;
         setup += line.setup;
         if (line.setup > 0) {
@@ -163,7 +163,9 @@ export default function initCheckout(root) {
         }
       });
       charges.push([unit * part, qty], [setup, 1]);
-      renewals.push([recurrent ? unit : 0, qty]);
+      if (recurrent) {
+        renewals.push([unit, qty, cycle]);
+      }
     }
     (data.addons ?? []).forEach((addon) => {
       const choice = state.addons[addon.id];
@@ -175,9 +177,11 @@ export default function initCheckout(root) {
       const addonPart = addon.type === 'recurrent' ? part : 1;
       lines.push([q > 1 ? `${addon.title} × ${q}` : addon.title, price.price * q * addonPart]);
       due += price.price * addonPart * q + Number(price.setup || 0);
-      renew += addon.type === 'recurrent' ? price.price * q : 0;
       charges.push([price.price * addonPart, q], [Number(price.setup || 0), 1]);
-      renewals.push([addon.type === 'recurrent' ? price.price : 0, q]);
+      if (addon.type === 'recurrent') {
+        renewals.push([price.price, q, addonCycle(addon, cycle)]);
+        ownCycle += recurrent ? 0 : price.price * q + Number(price.setup || 0);
+      }
       if (Number(price.setup) > 0) {
         lines.push([`${addon.title}: ${t.setup}`, Number(price.setup)]);
       }
@@ -189,7 +193,7 @@ export default function initCheckout(root) {
       due += line.price - line.off;
       charges.push([line.price, 1], [line.off, -1]);
     }
-    return { lines, charges, renewals, due: due * rate, renew: renew * rate, domain: line };
+    return { lines, charges, renewals, due: due * rate, once: (due - ownCycle) * rate, domain: line };
   };
   /** What the invoice asks for: the choices on the page, or the cart's totals with a promo code. */
   const dueToday = (promo = state.promo, now = compute(state.cycle)) => (promo ? withTax(promo.total * rate, promo.charges) : withTax(now.due, now.charges));
@@ -249,10 +253,10 @@ export default function initCheckout(root) {
     showPrices(root, options, recurrent ? state.cycle : 'once', money, rate, recurrent ? (cycles[state.cycle]?.per ?? '') : '');
     const onceLine = $('[data-bf-once-line]');
     if (onceLine) {
-      onceLine.textContent = product.type === 'free' ? t.free : `${t.once}: ${money(now.due)}`;
+      onceLine.textContent = product.type === 'free' ? t.free : `${t.once}: ${money(now.once)}`;
     }
 
-    // Add-ons follow the plan's cycle.
+    // Add-ons follow the plan's cycle, or their own (addonCycle()).
     (data.addons ?? []).forEach((addon) => {
       const row = $(`[data-bf-addon="${addon.id}"]`);
       const price = addonPrice(addon, state.cycle);
@@ -273,11 +277,15 @@ export default function initCheckout(root) {
       if (ips) {
         ips.hidden = !choice.on;
       }
-      row.querySelector('[data-addon-each]').textContent = !price
-        ? t.notOffered
-        : (addon.type === 'recurrent'
-          ? fill(t.each, { amount: money(price.price * rate), per: cycles[state.cycle]?.per ?? '' })
-          : fill(t.eachOnce, { amount: money(price.price * rate) }));
+      const each = row.querySelector('[data-addon-each]');
+      if (!price) {
+        each.textContent = t.notOffered;
+      } else if (addon.type !== 'recurrent') {
+        each.textContent = fill(t.eachOnce, { amount: money(price.price * rate) });
+      } else {
+        const values = { amount: money(price.price * rate), per: cycles[addonCycle(addon, state.cycle)]?.per ?? '' };
+        each.textContent = recurrent ? fill(t.each, values) : `${values.amount} ${values.per}`;
+      }
     });
 
     // Lines per textarea.
@@ -339,16 +347,22 @@ export default function initCheckout(root) {
       out.hidden = !(fee > 0);
       out.textContent = fill(out.dataset.template, { fee: money(fee) });
     });
+    // The renewals: the plan's with its add-ons, or (CF-844) those of the add-ons of a plan without a cycle, per cycle.
+    const renewals = [...now.renewals, ...(state.promo?.renewDiscounts ?? [])];
     const then = $('[data-bf-then]');
-    const renew = now.renew - (state.promo ? state.promo.renewDiscount * rate : 0);
-    if (recurrent && renew > 0) {
-      const prorataDue = product.prorata?.[state.cycle]?.due;
+    then.textContent = [...new Set(now.renewals.map(([, , cycle]) => cycle))].map((cycle) => {
+      const lines = renewals.filter(([, , at]) => at === cycle);
+      const renew = lines.reduce((sum, [price, qty]) => sum + price * qty, 0) * rate;
+      if (!(renew > 0)) {
+        return '';
+      }
+      const prorataDue = product.prorata?.[cycle]?.due;
       const from = prorataDue || data.today; // the store's day, as the invoice counts it; a host's older copy of the page has no today
       const renewAt = from ? new Date(`${from}T00:00:00`) : new Date();
       if (!prorataDue) {
         // Calendar units, as Order\Service::periodEnd() adds them.
-        const qty = parseInt(state.cycle, 10);
-        const unit = state.cycle.slice(-1);
+        const qty = parseInt(cycle, 10);
+        const unit = cycle.slice(-1);
         if (unit === 'M' || unit === 'Y') {
           const day = renewAt.getDate();
           renewAt.setMonth(renewAt.getMonth() + qty * (unit === 'Y' ? 12 : 1));
@@ -360,15 +374,13 @@ export default function initCheckout(root) {
           renewAt.setDate(renewAt.getDate() + qty * (unit === 'W' ? 7 : 1));
         }
       }
-      then.textContent = fill(t.then, {
-        amount: money(withTax(renew, [...now.renewals, ...(state.promo?.renewDiscounts ?? [])])),
-        per: cycles[state.cycle]?.per ?? '',
+      return fill(t.then, {
+        amount: money(withTax(renew, lines)),
+        per: cycles[cycle]?.per ?? '',
         date: renewAt.toLocaleDateString(document.documentElement.lang || undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
       });
-      then.hidden = false;
-    } else {
-      then.hidden = true;
-    }
+    }).filter(Boolean).join(' ');
+    then.hidden = !then.textContent;
     // The domain renews on its own schedule, not with the plan (CF-165, as WHMCS lists each recurring amount).
     const domainRenew = $('[data-bf-domain-renew]');
     domainRenew.hidden = !now.domain;
@@ -452,7 +464,7 @@ export default function initCheckout(root) {
       const on = choice.on && !!addonPrice(addon, state.cycle);
       addons[addon.id] = { selected: on ? 1 : 0 };
       if (on && addon.type === 'recurrent') {
-        addons[addon.id].period = state.cycle;
+        addons[addon.id].period = addonCycle(addon, state.cycle);
       }
       if (on && addon.quantity) {
         addons[addon.id].quantity = choice.qty;
@@ -555,6 +567,10 @@ export default function initCheckout(root) {
       setQty(input.closest('[data-bf-stepper]'), Math.max(1, parseInt(input.value, 10) || 1));
     } else if (input instanceof Element && input.closest('[data-cf-options]')) {
       choiceChanged();
+    } else if (input instanceof HTMLSelectElement && input.matches('[data-addon-cycle]')) {
+      const choice = state.addons[input.closest('[data-bf-addon]').dataset.bfAddon];
+      choice.cycle = input.value;
+      (choice.on ? choiceChanged : render)(); // an add-on that is off changes no total
     } else {
       render();
     }
@@ -573,13 +589,12 @@ export default function initCheckout(root) {
     const kept = (cart.items ?? []).filter((item) => item.promo_line === false).reduce((sum, item) => sum + Number(item.discount ?? 0), 0);
     // A recurring promo also comes off each renewal: the order keeps the price part of the discount (the full
     // period's, not a prorated first charge's). CF-146: not a domain's discount (the domain renews on its own).
-    const renewDiscounts = cart.promo_recurring ? (cart.items ?? []).filter((item) => item.type !== 'domain').map((item) => [Number(item.recurring_discount ?? item.discount_price ?? 0), -1]) : [];
-    const renewDiscount = renewDiscounts.reduce((sum, [off]) => sum + off, 0);
+    const renewDiscounts = cart.promo_recurring ? (cart.items ?? []).filter((item) => item.type !== 'domain').map((item) => [Number(item.recurring_discount ?? item.discount_price ?? 0), -1, item.period]) : [];
     // CF-165: the domain's own renewal discount (Cart\Service: renewal_discount, set only under a recurring promotion).
     const domainRenewDiscount = (cart.items ?? []).filter((item) => item.type === 'domain').reduce((sum, item) => sum + Number(item.renewal_discount ?? 0), 0);
     // The invoice's lines (Cart\Service::createFromCart()), for withTax().
     const charges = (cart.items ?? []).flatMap((item) => [[item.price, item.quantity], [item.discount_price, -1], [item.setup_price - item.discount_setup, 1]]);
-    return { code, auto, discount: Number(cart.discount) - kept, total: Number(cart.total), charges, renewDiscount, renewDiscounts, domainRenewDiscount, keepFree: kept > 0 };
+    return { code, auto, discount: Number(cart.discount) - kept, total: Number(cart.total), charges, renewDiscounts, domainRenewDiscount, keepFree: kept > 0 };
   };
 
   /** `link`: a store link's code, which a hosting plan shows before its domain is chosen (CF-440). */
@@ -670,6 +685,9 @@ export default function initCheckout(root) {
     Object.entries(item.addons ?? {}).filter(([, addon]) => addon.selected).forEach(([id, addon]) => {
       query.set(`addons[${id}][selected]`, 1);
       query.set(`addons[${id}][quantity]`, addon.quantity ?? 1);
+      if (addon.period) {
+        query.set(`addons[${id}][period]`, addon.period);
+      }
     });
     const back = window.location.pathname + (query.toString() ? `?${query}` : '');
     const login = new URL(data.urls.login, window.location.href);

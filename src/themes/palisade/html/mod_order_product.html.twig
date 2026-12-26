@@ -1,5 +1,6 @@
 {# ClientFence one-page checkout (/order/<slug> or /order/<id>, from the store's Select button):
-   the plan and its billing cycle with each cycle's total, add-ons billed with the plan's cycle,
+   the plan and its billing cycle with each cycle's total, add-ons billed with the plan's cycle
+   (or in their own, when the plan is free or charged once),
    the product's order form (Form Builder), the account (signed in, or sign-up for a new
    customer where sign-up is open), the payment method cards and a summary with the promo code.
    Pay puts the choice in the cart (cart/add_item, which empties it first), applies the promo
@@ -86,6 +87,7 @@
         id: addon.id, title: addon.title, description: addon.description|default(''), type: addon.pricing.type,
         prices: aprices, once: addon.pricing.type == 'once' ? { price: addon.pricing.once.price, setup: addon.pricing.once.setup } : null,
         quantity: addon.allow_quantity_select, on: addon.link_on, qty: addon.link_quantity,
+        period: addon.link_period in aprices|keys ? addon.link_period : (aprices|keys|first ?: ''),
         servers: product.type in ['license', 'apikey'] ? addon.config.addon_ip_seats|default(0) : 0,
     }]) %}
 {% endfor %}
@@ -260,7 +262,17 @@
                                 <strong id="bf-addon-{{ addon.id }}">{{ addon.title }}</strong>
                                 {# ClientFence core patch (forum #180): the add-on description is Markdown, as on the stock add-ons list. #}
                                 {% if addon.description|default('')|trim %}<div class="bf-product-intro">{{ addon.description|markdown_to_html }}</div>{% endif %}
-                                <span><span data-addon-each></span></span>
+                                {# ClientFence core patch (CF-844): a plan without a billing cycle has none for its add-ons to follow: the client chooses one of the add-on's own. #}
+                                {% set own_cycles = product.pricing.type != 'recurrent' and addon.prices|length > 1 %}
+                                <span{{ own_cycles ? ' hidden' }}><span data-addon-each></span></span>
+                                {% if own_cycles %}
+                                    <label class="visually-hidden" for="bf-addon-cycle-{{ addon.id }}">{{ 'Billing cycle'|trans }}: {{ addon.title }}</label>
+                                    <select class="form-select" id="bf-addon-cycle-{{ addon.id }}" data-addon-cycle>
+                                        {% for code, p in addon.prices %}
+                                            <option value="{{ code }}"{{ code == addon.period ? ' selected' }}>{{ sm.money(p.price * cart_currency.conversion_rate, cart_currency.code) }} {{ sm.cycle_per(code) }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
                             </div>
                         </div>
                         {% if addon.quantity %}
