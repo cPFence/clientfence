@@ -1084,15 +1084,19 @@ class Admin extends \ClientFence\Api\AbstractApi
     }
 
     /**
-     * ClientFence: attaches a file (multipart field "file") to the staff reply about to be sent on
-     * ticket `ticket_id`. Returns {id, name, size, size_label} (TicketFiles.php).
+     * ClientFence core patch: staff upload for a new client ticket or a reply.
      */
     public function ticket_file_upload($data): array
     {
         $this->checkPermissions('support', 'manage_tickets');
         $di = $this->getDi();
 
-        return \ClientFence\Mod\Support\TicketFiles::uploadForStaff($di, $this->ticketFileAdminId(), (int) ($data['ticket_id'] ?? 0), $di['request']->files->get('file'));
+        $ticketId = isset($data['ticket_id']) ? (int) $data['ticket_id'] : null;
+        if ($ticketId === null && !$this->getService()->ticketsEnabled()) {
+            throw new \ClientFence\InformationException('Support tickets are turned off.');
+        }
+
+        return \ClientFence\Mod\Support\TicketFiles::uploadForStaff($di, $this->ticketFileAdminId(), $ticketId, $di['request']->files->get('file'), (int) ($data['client_id'] ?? 0));
     }
 
     /**

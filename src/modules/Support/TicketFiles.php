@@ -151,13 +151,17 @@ final class TicketFiles
     }
 
     /**
-     * Stores an uploaded file for a staff reply to a ticket. Returns {id, name, size, size_label}.
+     * Stores a staff upload for a reply or, without a ticket id, for the selected client. Returns {id, name, size, size_label}.
      */
-    public static function uploadForStaff(\Pimple\Container $di, int $adminId, int $ticketId, mixed $file): array
+    public static function uploadForStaff(\Pimple\Container $di, int $adminId, ?int $ticketId, mixed $file, int $clientId = 0): array
     {
-        $clientId = $di['em']->getConnection()->fetchOne('SELECT client_id FROM support_ticket WHERE id = ?', [$ticketId]);
-        if ($clientId === false || $clientId === null) {
-            throw new InformationException('Ticket not found');
+        if ($ticketId === null) {
+            $di['db']->getExistingModelById('Client', $clientId, 'Client not found.');
+        } else {
+            $clientId = $di['em']->getConnection()->fetchOne('SELECT client_id FROM support_ticket WHERE id = ?', [$ticketId]);
+            if ($clientId === false || $clientId === null) {
+                throw new InformationException('Ticket not found');
+            }
         }
 
         return self::store($di, $file, (int) $clientId, $ticketId, 'admin', $adminId, self::UPLOADS_PER_HOUR_STAFF);

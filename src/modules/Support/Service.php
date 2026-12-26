@@ -270,8 +270,6 @@ class Service implements \ClientFence\InjectionAwareInterface
     public static function onAfterAdminOpenTicket(\ClientFence\Event $event): void
     {
         $di = $event->getDi();
-        // ClientFence: the files the ticket form sent go to the new message (TicketFiles.php).
-        TicketFiles::attachFromRequest($di, (int) ($event->getParameters()['id'] ?? 0), true);
         $supportService = $di['mod_service']('support');
         $emailService = $di['mod_service']('email');
         $params = $event->getParameters();
@@ -1299,6 +1297,12 @@ class Service implements \ClientFence\InjectionAwareInterface
             ? TicketCc::addresses($this->di, $input, (string) $this->di['dbal']->fetchOne('SELECT email FROM client WHERE id = ?', [$clientId]))
             : [];
 
+        // ClientFence core patch: attach staff uploads in the opening transaction so a refused file leaves no ticket.
+        $files = $data['ticket_files'] ?? [];
+        if ($files !== [] && !$this->ticketsEnabled()) {
+            throw new InformationException('Support tickets are turned off.');
+        }
+
         $em = $this->di['em'];
         $ticket = new SupportTicket();
         $ticket->setClientId($clientId);
@@ -1306,7 +1310,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $ticket->setSubject($data['subject']);
         $ticket->setSupportHelpdesk($helpdesk);
         // ClientFence core patch: the ticket and its first message are saved together, so a failed message leaves no empty ticket.
-        $em->wrapInTransaction(function () use ($em, $ticket, $identity, $data, $cc): void {
+        $em->wrapInTransaction(function () use ($em, $ticket, $identity, $data, $cc, $files): void {
             $em->persist($ticket);
             $em->flush();
             if ($cc !== []) {
@@ -1320,6 +1324,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             $msg->setIp($this->di['request']->getClientIp());
             $em->persist($msg);
             $em->flush();
+
+            if ($files !== [] && (!is_array($files) || TicketFiles::attach($this->di, (int) $ticket->getId(), true, $files) !== count($files))) {
+                throw new InformationException('A file is no longer available for this client. Remove it and attach it again.');
+            }
         });
 
         $this->di['events_manager']->fire(['event' => 'onAfterAdminOpenTicket', 'params' => ['id' => $ticket->getId()]]);

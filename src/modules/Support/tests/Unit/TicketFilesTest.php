@@ -7,7 +7,13 @@ declare(strict_types=1);
  */
 
 use ClientFence\Mod\Client\Users;
+use ClientFence\Mod\Support\Api\Admin;
+use ClientFence\Mod\Support\Entity\Helpdesk;
+use ClientFence\Mod\Support\Entity\SupportTicket;
+use ClientFence\Mod\Support\Entity\SupportTicketMessage;
+use ClientFence\Mod\Support\Service;
 use ClientFence\Mod\Support\TicketFiles;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function Tests\Helpers\container;
 
@@ -130,6 +136,74 @@ test('an image of a default type is shown, one with a type staff added is downlo
 
 test('no files are attached to a ticket id of 0', function (): void {
     expect(TicketFiles::attachFromRequest(container(), 0, false))->toBe(0);
+});
+
+test('staff uploads are saved with the first message or the entire ticket rolls back', function (bool $refused): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $config = Doctrine\ORM\ORMSetup::createAttributeMetadataConfig([__DIR__ . '/../../Entity'], true);
+    $config->setProxyDir(sys_get_temp_dir());
+    $config->setProxyNamespace('ClientFence\\Tests\\DoctrineProxies');
+    $em = new Doctrine\ORM\EntityManager($db, $config);
+    (new Doctrine\ORM\Tools\SchemaTool($em))->createSchema(array_map($em->getClassMetadata(...), [Helpdesk::class, SupportTicket::class, SupportTicketMessage::class]));
+    $db->executeStatement('CREATE TABLE support_ticket_file (token TEXT, ticket_id INTEGER, message_id INTEGER, client_id INTEGER, uploader_kind TEXT, uploader_id INTEGER, session_hash TEXT, name TEXT, mime TEXT, size INTEGER, created_at TEXT, attached_at TEXT, removed_at TEXT)');
+    $helpdesk = new Helpdesk();
+    $em->persist($helpdesk);
+    $em->flush();
+    $di = container();
+    $di['em'] = $em;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service = new Service();
+    $service->setDi($di);
+    $admin = new Model_Admin();
+    $admin->loadBean(new Tests\Helpers\DummyBean());
+    $admin->id = 7;
+    $api = new Admin();
+    $api->setDi($di);
+    $api->setService($service);
+    $api->setIdentity($admin);
+
+    $dir = sys_get_temp_dir() . '/ticket-open-' . bin2hex(random_bytes(8));
+    $previous = getenv('CLIENTFENCE_TICKET_FILES_DIR');
+    putenv('CLIENTFENCE_TICKET_FILES_DIR=' . $dir);
+    try {
+        $data = ['subject' => 'Subject', 'content' => 'Content'];
+        foreach ([5, $refused ? 6 : 5] as $clientId) {
+            $di['filesystem']->dumpFile($dir . '/upload', 'Attachment contents');
+            $di['request']->files->set('file', new UploadedFile($dir . '/upload', 'note.txt', test: true));
+            $data['ticket_files'][] = $api->ticket_file_upload(['client_id' => $clientId])['id'];
+        }
+        $open = fn () => $service->ticketCreateForAdmin(5, $helpdesk, $data, $admin);
+        if ($refused) {
+            expect($open)->toThrow(ClientFence\InformationException::class, 'A file is no longer available for this client.')
+                ->and($db->fetchOne('SELECT COUNT(*) FROM support_ticket'))->toBe(0)
+                ->and($db->fetchOne('SELECT COUNT(message_id) FROM support_ticket_file'))->toBe(0);
+        } else {
+            $id = $open();
+            $message = $db->fetchOne('SELECT id FROM support_ticket_message WHERE support_ticket_id = ?', [$id]);
+            expect($db->fetchFirstColumn('SELECT message_id FROM support_ticket_file WHERE ticket_id = ?', [$id]))->toBe([$message, $message]);
+        }
+    } finally {
+        putenv($previous === false ? 'CLIENTFENCE_TICKET_FILES_DIR' : 'CLIENTFENCE_TICKET_FILES_DIR=' . $previous);
+        $di['filesystem']->remove($dir);
+    }
+})->with(['two files' => false, 'second file for another client' => true]);
+
+test('tickets off blocks new uploads and waiting files even for staff with manage_tickets', function (): void {
+    $di = container();
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->allows('getConfig')->with('mod_support')->andReturn(['tickets_enable' => 'false']);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['extension' => $extension]));
+    $service = new Service();
+    $service->setDi($di);
+    $api = new Admin();
+    $api->setDi($di);
+    $api->setService($service);
+    $admin = new Model_Admin();
+    $api->setIdentity($admin);
+    $data = ['subject' => 'Subject', 'content' => 'Content', 'ticket_files' => [str_repeat('a', 32)]];
+
+    expect(fn () => $api->ticket_file_upload(['client_id' => 5]))->toThrow(ClientFence\InformationException::class, 'Support tickets are turned off.')
+        ->and(fn () => $service->ticketCreateForAdmin(5, new Helpdesk(), $data, $admin))->toThrow(ClientFence\InformationException::class, 'Support tickets are turned off.');
 });
 
 test('authorized users with tickets may attach files', function (): void {

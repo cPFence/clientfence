@@ -64,6 +64,8 @@
 
 {{ profile.signature|trim }}{% endif %}</textarea>
                         </div>
+                        {# ClientFence core patch: use the staff reply file field for the opening message. #}
+                        {{ include('mod_support_ticket_reply_files.html.twig', { ticket: null }) }}
                     </div>
                 </section>
             </div>
