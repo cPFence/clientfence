@@ -241,14 +241,14 @@ test('batch client serialization excludes admin-only fields on the real path', f
     }
 });
 
-test('onAfterAdminOrderActivate reads the refreshed service id for the activation email', function (): void {
+test('onAfterAdminOrderActivate reads the refreshed service id and a domain\'s renewal price for the activation email', function (bool $waiting): void {
     $params = ['id' => 1];
 
     $eventMock = Mockery::mock(\ClientFence\Event::class);
     $eventMock->shouldReceive('getParameters')->atLeast()->once()->andReturn($params);
 
     $emailServiceMock = Mockery::mock(ClientFence\Mod\Email\Service::class);
-    $emailServiceMock->shouldReceive('sendTemplate')->atLeast()->once()->andReturn(true);
+    $emailServiceMock->shouldReceive('sendTemplate')->once()->with(Mockery::on(fn (array $email): bool => $email['order']['domain_renewal'] === ($waiting ? null : ['amount' => 19.38, 'years' => 1, 'free' => false])))->andReturn(true);
 
     $orderArr = [
         'id' => 1,
@@ -271,7 +271,19 @@ test('onAfterAdminOrderActivate reads the refreshed service id for the activatio
         $order->setServiceId(42);
     });
     $di['loggedin_admin'] = $admin;
-    $di['mod_service'] = $di->protect(function ($serviceName) use ($emailServiceMock, $serviceMock) {
+    $legacy = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 1]);
+    $di['db']->shouldReceive('load')->with('ClientOrder', 1)->andReturn($legacy);
+    $invoiceServiceMock = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoiceServiceMock->shouldReceive('domainRenewal')->with($legacy)->andReturn(['amount' => 19.38, 'years' => 1, 'free' => false]);
+    $productServiceMock = Mockery::mock(ClientFence\Mod\Product\Service::class);
+    $productServiceMock->shouldReceive('hasFreeDomainRenewal')->with(1, true)->andReturn($waiting);
+    $di['mod_service'] = $di->protect(function ($serviceName) use ($emailServiceMock, $serviceMock, $invoiceServiceMock, $productServiceMock) {
+        if ($serviceName == 'Product') {
+            return $productServiceMock;
+        }
+        if ($serviceName == 'Invoice') {
+            return $invoiceServiceMock;
+        }
         if ($serviceName == 'email') {
             return $emailServiceMock;
         }
@@ -284,7 +296,7 @@ test('onAfterAdminOrderActivate reads the refreshed service id for the activatio
     $serviceMock->setDi($di);
 
     $serviceMock->onAfterAdminOrderActivate($eventMock);
-});
+})->with(['a price' => false, 'renewed free by a hosting that is not set up yet' => true]);
 
 test('onAfterAdminOrderActivate logs exceptions', function (): void {
     $params = ['id' => 1];
@@ -300,7 +312,7 @@ test('onAfterAdminOrderActivate logs exceptions', function (): void {
     $orderArr = [
         'id' => 1,
         'client' => ['id' => 1],
-        'service_type' => 'domain',
+        'service_type' => 'license',
     ];
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();

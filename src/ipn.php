@@ -145,6 +145,17 @@ if ($request->query->has('redirect') && $request->query->has('invoice_hash')) {
     // ClientFence core patch: back only to the invoice the address names and its hash matches, on the site the payer came back to.
     $url = $di['mod_service']('Invoice', 'PayGateway')->invoiceReturnUrl($invoiceID ?: null, is_string($invoiceHash) ? $invoiceHash : '');
     if ($url !== null) {
+        // ClientFence core patch (CF-893): the webhook may have recorded the refusal before the browser came back.
+        $setup = $ipn['get']['setup_intent'] ?? null;
+        if ($adapter instanceof Payment_Adapter_Stripe && is_string($setup) && $di['dbal']->fetchOne(
+            "SELECT 1 FROM `transaction` t JOIN invoice i ON i.id = t.invoice_id WHERE i.id = ? AND i.status = 'unpaid'
+             AND t.gateway_id = ? AND t.txn_id = ? AND t.s_id IS NOT NULL AND t.status = 'error' AND t.txn_status = 'canceled'",
+            [$invoiceID, $gatewayID, $setup]
+        )) {
+            $controller = new ClientFence\Mod\Invoice\Controller\Client();
+            $controller->setDi($di);
+            emitResponse($controller->movesOn('invoice/' . $invoiceHash, __trans('Your payment did not go through. You can try again.')));
+        }
         emitResponse((new ResponseFactory())->redirect($url));
     }
 }

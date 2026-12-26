@@ -117,6 +117,9 @@ function domainSyncFixture(array $rows, array $params = []): array
     $staff = Mockery::mock();
     $staff->shouldReceive('hasPermission')->andReturn(true);
 
+    $invoices = Mockery::mock();
+    $invoices->shouldReceive('domainRenewal')->andReturn(['amount' => 19.38, 'years' => 1, 'free' => false]);
+
     $di = new Pimple\Container();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
@@ -144,6 +147,7 @@ function domainSyncFixture(array $rows, array $params = []): array
         'email' => $email,
         'system' => $system,
         'staff' => $staff,
+        'Invoice' => $invoices,
     });
 
     return [$di, $db, $registrar, $log];
@@ -233,6 +237,7 @@ test('a completed transfer leaves pending once: history, client email, earlier d
         ->and($log['notes'])->toHaveCount(1)
         ->and($log['notes'][0])->toContain('2027-06-30')->toContain('moved from 2027-09-01')
         ->and(array_column($log['emails'], 'code'))->toContain('mod_servicedomain_transfer_completed')
+        ->and(array_column($log['emails'], 'order')[0]['domain_renewal']['amount'])->toBe(19.38)
         ->and(domainSyncFailures($db)[0]['status'])->toBe(ActionFailures::STATUS_RESOLVED)
         ->and(domainSyncNotices($db, 'transfer_completed'))->toHaveCount(1);
 

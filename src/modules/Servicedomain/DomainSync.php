@@ -305,7 +305,7 @@ final class DomainSync
             $di['mod_service']('email')->sendTemplate([
                 'to_client' => (int) $order->client_id,
                 'code' => 'mod_servicedomain_transfer_completed',
-                'order' => $orderService->toApiArray($order, false),
+                'order' => ['domain_renewal' => $di['mod_service']('Invoice')->domainRenewal($order)] + $orderService->toApiArray($order, false),
                 'service' => $di['mod_service']('servicedomain')->toApiArray($model),
             ]);
         } catch (\Throwable $e) {

@@ -24,6 +24,7 @@ beforeEach(function (): void {
         'test_pub_key' => 'pk_test_dummy',
         'test_webhook_secret' => TEST_WEBHOOK_SECRET,
         'gateway_id' => 1,
+        'redirect_url' => 'https://billing.example/ipn.php?gateway_id=1&invoice_id=60&invoice_hash=abc&redirect=1',
     ]);
 
     // cacheGatewayCustomer()/cacheGatewayProduct() open their own isolated
@@ -767,32 +768,12 @@ test('skips subscription update webhooks without a local subscription', function
     ]))->toBeFalse();
 });
 
-test('an unpaid first subscription charge records no payment on the setup transaction', function (): void {
-    $invoice = new Model_Invoice();
-    $invoice->loadBean(new DummyBean());
-    $invoice->id = 96;
-    $invoice->client_id = 5;
-    $tx = buildTransaction();
-    $tx->id = 800;
-    $tx->txn_id = 'seti_first';
-    $di = container();
-    $di['db']->shouldNotReceive('store');
-    $this->adapter->setDi($di);
-    $api = Mockery::mock();
-    $api->shouldNotReceive('client_balance_add_funds');
-    // A declined or 3DS first charge leaves the subscription incomplete with an open Stripe invoice.
-    $subscription = Stripe\Subscription::constructFrom(['id' => 'sub_first', 'latest_invoice' => ['id' => 'in_open', 'status' => 'open', 'amount_paid' => 0, 'currency' => 'usd']]);
-
-    invokePrivateMethod($this->adapter, 'processInitialSubscriptionPayment', [$api, $tx, $invoice, $subscription]);
-
-    expect($tx->amount)->toBeNull();
-});
-
 test('credits a subscription first charge once without repaying a settled invoice', function (bool $redirect, bool $alreadyPaid, string $billingReason): void {
     $invoice = new Model_Invoice();
     $invoice->loadBean(new DummyBean());
     $invoice->id = 96;
     $invoice->client_id = 5;
+    $invoice->currency = 'USD';
     $invoice->approved = 0;
     $invoice->status = $alreadyPaid ? Model_Invoice::STATUS_PAID : Model_Invoice::STATUS_UNPAID;
     $stripeInvoice = [
@@ -833,6 +814,7 @@ test('credits a subscription first charge once without repaying a settled invoic
     $transactionService = Mockery::mock();
     $transactionService->shouldReceive('claimForProcessing')->times($redirect ? 0 : 1)->andReturnTrue();
     $invoiceService = Mockery::mock();
+    $invoiceService->allows(['getSubscriptionPeriod' => '1M', 'getTotalWithTax' => 10.0]);
     $invoiceService->shouldReceive('isInvoiceTypeDeposit')->andReturnFalse();
     $invoiceService->shouldReceive('approveInvoice')->times($alreadyPaid ? 0 : 1)->with($invoice, ['use_credits' => false]);
     $invoiceService->shouldReceive('payInvoiceWithCredits')->times($alreadyPaid ? 0 : 1)->with($invoice)->andReturnUsing(function () use ($invoice): void {
@@ -842,6 +824,7 @@ test('credits a subscription first charge once without repaying a settled invoic
     $di['mod_service'] = $di->protect(fn ($module, $service = null) => $service === 'Transaction' ? $transactionService : $invoiceService);
     $this->adapter->setDi($di);
     $api = Mockery::mock();
+    $api->shouldReceive('invoice_subscription_create')->times((int) $redirect);
     $api->shouldReceive('client_balance_add_funds')->once()->with([
         'id' => $redirect ? 5 : '5', 'amount' => 10.0,
         'description' => 'Stripe subscription initial payment in_first',
@@ -1677,11 +1660,12 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
                 ':s2' => Model_Transaction::STATUS_PROCESSED,
             ])
             ->andReturn($existingTx);
+        expectPaymentIntentLock($di['dbal'], 'seti_claimed', 1);
         expectPaymentIntentLock($di['dbal'], 'in_claimed', 1);
         $this->adapter->setDi($di);
 
         $apiAdmin = Mockery::mock();
-        $apiAdmin->shouldReceive('invoice_subscription_create')->once()->andReturn(1);
+        $apiAdmin->shouldNotReceive('invoice_subscription_create');
         $apiAdmin->shouldNotReceive('client_balance_add_funds');
 
         invokePrivateMethod($this->adapter, 'handleSetupIntentSucceededWebhook', [$apiAdmin, $tx, $event, 1]);
@@ -1691,28 +1675,13 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
         $tx = buildTransaction();
         $tx->id = 300;
 
-        $setupIntent = new stdClass();
-        $setupIntent->id = 'seti_existing';
-        $setupIntent->object = 'setup_intent';
-        $setupIntent->status = 'succeeded';
-        $setupIntent->payment_method = 'pm_123';
-        $setupIntent->metadata = (object) ['invoice_id' => '20'];
-
-        $event = new stdClass();
-        $event->data = (object) ['object' => $setupIntent];
-
-        $existingTx = buildTransaction();
-        $existingTx->id = 299;
-        $existingTx->status = Model_Transaction::STATUS_PROCESSED;
-        $existingTx->invoice_id = 20;
-
-        $dbMock = Mockery::mock('ClientFence\Database');
-        $dbMock->shouldReceive('findOne')
-            ->with('Transaction', 'txn_id = :txn_id AND status IN (:s1, :s2)', Mockery::any())
-            ->andReturn($existingTx);
-
+        $setupIntent = Stripe\SetupIntent::constructFrom(['id' => 'seti_existing', 'status' => 'succeeded', 'metadata' => ['invoice_id' => '20']]);
+        $event = (object) ['data' => (object) ['object' => $setupIntent]];
         $di = container();
-        $di['db'] = $dbMock;
+        $di['db']->allows('getExistingModelById')->with('Invoice', 20)->andReturn(Tests\Helpers\model(Model_Invoice::class, ['id' => 20]));
+        $di['db']->expects('trash')->with($tx);
+        $di['dbal']->allows('fetchOne')->with(Mockery::type('string'), [20, 1, 'seti_existing'])->andReturn(299);
+        expectPaymentIntentLock($di['dbal'], 'seti_existing', 1);
         $this->adapter->setDi($di);
 
         invokePrivateMethod($this->adapter, 'handleSetupIntentSucceededWebhook', [
@@ -1728,6 +1697,7 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
     test('creates subscription when not already handled', function (): void {
         $tx = buildTransaction();
         $tx->id = 301;
+        $tx->gateway_id = 1;
 
         $setupIntent = Stripe\SetupIntent::constructFrom([
             'id' => 'seti_new',
@@ -1766,7 +1736,7 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
             Stripe\SearchResult::constructFrom(['data' => [$customer]])
         );
 
-        $subscription = Stripe\Subscription::constructFrom(['id' => 'sub_new_123']);
+        $subscription = Stripe\Subscription::constructFrom(['id' => 'sub_new_123', 'latest_invoice' => ['id' => 'in_new', 'status' => 'paid', 'amount_paid' => 1000, 'currency' => 'usd']]);
 
         $subscriptionsMock = Mockery::mock();
         $subscriptionsMock->shouldReceive('create')->with(Mockery::any(), Mockery::any())->andReturn($subscription);
@@ -1786,10 +1756,13 @@ describe('handleSetupIntentSucceededWebhook', function (): void {
 
         $di = container();
         $di['db'] = $dbMock;
+        expectPaymentIntentLock($di['dbal'], 'seti_new', 1);
+        expectPaymentIntentLock($di['dbal'], 'in_new', 1);
         $this->adapter->setDi($di);
 
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldReceive('invoice_subscription_create')->once()->andReturn(1);
+        $apiAdmin->expects('client_balance_add_funds');
 
         invokePrivateMethod($this->adapter, 'handleSetupIntentSucceededWebhook', [
             $apiAdmin,
@@ -1858,25 +1831,24 @@ describe('processSetupIntent', function (): void {
         $tx->id = 708;
         $tx->status = Model_Transaction::STATUS_RECEIVED;
         $di = container();
-        $di['db']->shouldReceive('findOne')->once()
-            ->with('Transaction', 'txn_id = :txn_id AND status IN (:s1, :s2)', Mockery::any())->andReturn(null);
+        expectPaymentIntentLock($di['dbal'], 'seti_paid', 1);
         $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 96)->andReturn($invoice);
         $di['dbal']->shouldReceive('fetchOne')->once()->with('SELECT status FROM invoice WHERE id = ?', [96])->andReturn(Model_Invoice::STATUS_PAID);
-        $di['db']->shouldReceive('store')->times($webhook ? 2 : 1)->with($tx)->andReturn(708);
+        $di['db']->shouldNotReceive('trash');
+        $di['db']->shouldReceive('store')->with($tx);
         $this->adapter->setDi($di);
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldNotReceive('client_balance_add_funds', 'invoice_subscription_create');
 
         if ($webhook) {
-            $result = invokePrivateMethod($this->adapter, 'handleSetupIntentSucceededWebhook', [
+            invokePrivateMethod($this->adapter, 'handleSetupIntentSucceededWebhook', [
                 $apiAdmin, $tx, (object) ['data' => (object) ['object' => $setupIntent]], 1,
             ]);
         } else {
-            $result = invokePrivateMethod($this->adapter, 'processSetupIntent', [$apiAdmin, $tx, $invoice, ['get' => ['setup_intent' => 'seti_paid']], 1]);
+            invokePrivateMethod($this->adapter, 'processSetupIntent', [$apiAdmin, $tx, $invoice, ['get' => ['setup_intent' => 'seti_paid']], 1]);
         }
 
-        expect($result)->toBe($webhook ? true : null)
-            ->and($tx->status)->toBe(Model_Transaction::STATUS_PROCESSED)
+        expect($tx->status)->toBe(Model_Transaction::STATUS_PROCESSED)
             ->and($tx->error)->toBe('The invoice was already paid; no subscription was started.');
     })->with(['redirect' => false, 'webhook' => true]);
 
@@ -1906,28 +1878,16 @@ describe('processSetupIntent', function (): void {
         $tx->id = 705;
         $tx->gateway_id = 1;
         $tx->status = Model_Transaction::STATUS_RECEIVED;
-        $existingTx = buildTransaction();
-        $existingTx->id = 704;
-        $existingTx->txn_id = 'seti_handled';
-        $existingTx->status = Model_Transaction::STATUS_PROCESSED;
-
         $di = container();
-        $di['db']->shouldReceive('findOne')
-            ->with('Transaction', 'txn_id = :txn_id AND status IN (:s1, :s2)', [
-                ':txn_id' => 'seti_handled',
-                ':s1' => Model_Transaction::STATUS_PROCESSING,
-                ':s2' => Model_Transaction::STATUS_PROCESSED,
-            ])
-            ->andReturn($existingTx);
-        $di['db']->shouldReceive('store')->once()->with($tx)->andReturn(705);
+        $di['dbal']->allows('fetchOne')->with(Mockery::type('string'), [95, 1, 'seti_handled'])->andReturn(704);
+        expectPaymentIntentLock($di['dbal'], 'seti_handled', 1);
+        $di['db']->expects('trash')->with($tx);
         $this->adapter->setDi($di);
 
         $apiAdmin = Mockery::mock()->shouldIgnoreMissing();
         $apiAdmin->shouldNotReceive('client_balance_add_funds');
 
         invokePrivateMethod($this->adapter, 'processSetupIntent', [$apiAdmin, $tx, $invoice, ['get' => ['setup_intent' => 'seti_handled']], 1]);
-
-        expect($tx->status)->toBe(Model_Transaction::STATUS_PROCESSED);
     });
 
     test('does not credit its own processed setup intent after a local refund', function (): void {
@@ -2012,11 +1972,13 @@ describe('processSetupIntent', function (): void {
                 ':s2' => Model_Transaction::STATUS_PROCESSED,
             ])
             ->andReturn($existingTx);
+        expectPaymentIntentLock($di['dbal'], 'seti_replayed', 1);
         expectPaymentIntentLock($di['dbal'], 'in_replayed', 1);
+        $di['db']->expects('trash')->with($tx);
         $this->adapter->setDi($di);
 
         $apiAdmin = Mockery::mock();
-        $apiAdmin->shouldReceive('invoice_subscription_create')->once()->andReturn(1);
+        $apiAdmin->shouldNotReceive('invoice_subscription_create');
         $apiAdmin->shouldNotReceive('client_balance_add_funds');
 
         invokePrivateMethod($this->adapter, 'processSetupIntent', [
@@ -2027,7 +1989,7 @@ describe('processSetupIntent', function (): void {
             1,
         ]);
 
-        expect($tx->status)->toBe(Model_Transaction::STATUS_PROCESSED);
+        expect($tx->amount)->toBeNull();
     });
 
     test('rejects a setup intent whose metadata invoice_id does not match the resolved invoice', function (): void {
@@ -2135,7 +2097,7 @@ describe('processSetupIntent', function (): void {
         $setupIntentsMock = Mockery::mock();
         $setupIntentsMock->shouldReceive('retrieve')->once()->with('seti_matching', [])->andReturn($setupIntent);
 
-        $subscription = Stripe\Subscription::constructFrom(['id' => 'sub_match', 'latest_invoice' => null]);
+        $subscription = Stripe\Subscription::constructFrom(['id' => 'sub_match', 'latest_invoice' => ['id' => 'in_match', 'status' => 'paid', 'amount_paid' => 1000, 'currency' => 'usd']]);
         $subscriptionsMock = Mockery::mock();
         $subscriptionsMock->shouldReceive('create')->once()->andReturn($subscription);
 
@@ -2146,10 +2108,15 @@ describe('processSetupIntent', function (): void {
 
         $tx = buildTransaction();
         $tx->id = 702;
-        $this->adapter->setDi(container());
+        $tx->gateway_id = 1;
+        $di = container();
+        expectPaymentIntentLock($di['dbal'], 'seti_matching', 1);
+        expectPaymentIntentLock($di['dbal'], 'in_match', 1);
+        $this->adapter->setDi($di);
 
         $apiAdmin = Mockery::mock();
         $apiAdmin->shouldReceive('invoice_subscription_create')->once()->andReturn(1);
+        $apiAdmin->expects('client_balance_add_funds');
 
         invokePrivateMethod($this->adapter, 'processSetupIntent', [
             $apiAdmin,
@@ -2267,26 +2234,137 @@ describe('getOrCreateCustomer', function (): void {
     });
 });
 
-test('the subscription form prints its texts, not Twig tags', function (): void {
-    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 60, 'client_id' => 11, 'currency' => 'USD', 'hash' => 'invoice-hash']);
+// ClientFence core patch (CF-893): the bank accepts the setup before Stripe attempts the first charge.
+test('a subscription checkout has one first charge and one result', function (string $status, bool $webhookFirst): void {
+    $paid = $status === 'succeeded';
+    $pending = $status === 'processing';
+    $failed = !$paid && !$pending;
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 60, 'client_id' => 11, 'currency' => 'USD', 'hash' => 'abc', 'approved' => 1, 'status' => 'unpaid']);
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $db->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER, status TEXT)');
+    $db->insert('invoice', ['id' => 60, 'status' => 'unpaid']);
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, s_id TEXT, txn_status TEXT, status TEXT, amount REAL, error TEXT)');
+    $db->executeStatement('CREATE TABLE client_balance (id INTEGER, type TEXT, rel_id INTEGER)');
+    $di = container();
+    $di['dbal'] = $db;
+    $di['db']->allows('getExistingModelById')->with('Invoice', 60)->andReturn($invoice);
+    $di['db']->allows('getAll')->andReturn([['title' => 'Test Product']]);
+    $di['db']->allows('store')->andReturnUsing(function (Model_Transaction $tx) use ($db): int {
+        $db->executeStatement('INSERT OR REPLACE INTO `transaction` VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+            $tx->id, $tx->invoice_id, $tx->gateway_id, $tx->txn_id, $tx->s_id, $tx->txn_status, $tx->status, $tx->amount, $tx->error,
+        ]);
+
+        return $tx->id;
+    });
+    $di['db']->allows('trash')->andReturnUsing(fn ($tx) => $db->delete('`transaction`', ['id' => $tx->id]));
+    $service = Mockery::mock();
+    $service->allows(['getTotalWithTax' => 10.0, 'isInvoiceTypeDeposit' => false, 'getSubscriptionPeriod' => '1M']);
+    $service->shouldReceive('payInvoiceWithCredits')->times((int) !$pending)->andReturnUsing(fn () => $db->update('invoice', ['status' => 'paid'], ['id' => 60]));
+    $di['mod_service'] = $di->protect(fn () => $service);
+    $api = Mockery::mock();
+    $api->shouldReceive('invoice_subscription_create')->times((int) !$pending);
+    $api->shouldReceive('client_balance_add_funds')->times((int) !$pending);
+
     $customers = Mockery::mock(PayGatewayCustomerRepository::class);
     $customers->allows('findOneByGatewayAndClient')->andReturn(createEntity(PayGatewayCustomer::class, ['external_customer_id' => 'cus_cached']));
     $products = Mockery::mock(PayGatewayProductRepository::class);
     $products->allows('findOneByGatewayAndCacheKey')->andReturn(createEntity(PayGatewayProduct::class, ['external_price_id' => 'price_cached']));
     $stripe = Mockery::mock(StripeClient::class);
     $stripe->setupIntents = Mockery::mock();
-    // The text of the later subscription goes along (CF-817).
-    $stripe->setupIntents->expects('create')->withArgs(fn (array $params): bool => str_contains($params['description'] ?? '', 'Test Product'))->andReturn((object) ['id' => 'seti_1', 'client_secret' => 'seti_secret']);
+    $di['em']->allows('getRepository')->with(PayGatewayCustomer::class)->andReturn($customers);
+    $di['em']->allows('getRepository')->with(PayGatewayProduct::class)->andReturn($products);
+    $setup = ['id' => 'seti_first', 'object' => 'setup_intent', 'status' => 'succeeded', 'customer' => 'cus_cached', 'payment_method' => 'pm_first',
+        'metadata' => ['gateway_id' => '1', 'invoice_id' => '60', 'price_id' => 'price_cached']];
+    $firstKey = null;
+    $stripe->setupIntents->allows('create')->andReturnUsing(function (array $params, array $options) use (&$firstKey): Stripe\SetupIntent {
+        expect($params['description'])->toContain('Test Product');
+        $firstKey ??= $options['idempotency_key'];
+        $id = $firstKey === $options['idempotency_key'] ? 'seti_first' : 'seti_retry';
+
+        return Stripe\SetupIntent::constructFrom(['id' => $id, 'status' => 'requires_payment_method', 'client_secret' => $id . '_secret']);
+    });
+    $stripe->setupIntents->allows('retrieve')->with('seti_first', [])->andReturn(Stripe\SetupIntent::constructFrom($setup));
+    $stripe->setupIntents->allows('retrieve')->with('seti_retry', [])->andReturn(Stripe\SetupIntent::constructFrom([
+        'id' => 'seti_retry', 'status' => 'requires_payment_method', 'client_secret' => 'seti_retry_secret',
+    ]));
+    $subscription = ['id' => 'sub_first', 'object' => 'subscription', 'latest_invoice' => 'in_first', 'status' => $paid ? 'active' : 'incomplete',
+        'metadata' => ['invoice_id' => '60', 'gateway_id' => '1', 'client_id' => '11', 'setup_intent_id' => 'seti_first']];
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->expects('create')->withArgs(fn (array $params): bool => $params['off_session'] && $params['metadata']['setup_intent_id'] === 'seti_first')
+        ->andReturn(Stripe\Subscription::constructFrom($subscription));
+    $stripe->subscriptions->shouldReceive('retrieve')->times((int) $failed)->with('sub_first', [])->andReturn(Stripe\Subscription::constructFrom($subscription));
+    $stripe->subscriptions->shouldReceive('cancel')->times((int) $failed)->with('sub_first', []);
+    $stripe->invoices = Mockery::mock();
+    $stripe->invoices->expects('retrieve')->with('in_first', ['expand' => ['payments.data.payment.payment_intent']])->andReturn(Stripe\Invoice::constructFrom([
+        'id' => 'in_first', 'object' => 'invoice', 'status' => $paid ? 'paid' : 'open', 'amount_due' => 1000, 'amount_paid' => $paid ? 1000 : 0, 'currency' => 'usd',
+        'payments' => ['object' => 'list', 'data' => [[
+            'object' => 'invoice_payment', 'payment' => ['type' => 'payment_intent', 'payment_intent' => [
+                'id' => 'pi_first', 'object' => 'payment_intent', 'amount' => 1000, 'currency' => 'usd', 'status' => $status,
+                'last_payment_error' => $status === 'requires_payment_method' ? ['message' => 'Your card was declined.'] : null,
+            ]],
+        ]]],
+    ]));
     setPrivateProperty($this->adapter, 'stripe', $stripe);
-    $di = container();
-    $di['db']->shouldReceive('getAll')->andReturn([['title' => 'Test Product']]);
-    $di['em']->shouldReceive('getRepository')->with(PayGatewayCustomer::class)->andReturn($customers);
-    $di['em']->shouldReceive('getRepository')->with(PayGatewayProduct::class)->andReturn($products);
     $this->adapter->setDi($di);
 
+    $webhook = function (string $type, array $object, Model_Transaction $tx) use ($api): void {
+        $body = json_encode(['id' => 'evt_first', 'type' => $type, 'data' => ['object' => $object]]);
+        invokePrivateMethod($this->adapter, 'processWebhookEvent', [$api, $tx, [
+            'http_raw_post_data' => $body, 'server' => ['HTTP_STRIPE_SIGNATURE' => signStripeWebhookPayload($body)],
+        ], 1]);
+    };
+    // The webhook can win between reopening the page and following the return.
     expect(invokePrivateMethod($this->adapter, 'generateSubscriptionFormUnderLock', [$invoice]))
-        ->toContain('seti_secret')->toContain('<span>Loading...</span>')->not->toContain('{%');
-});
+        ->toContain('location.replace(', 'setup_intent=seti_first')->not->toContain('subscription-form');
+    foreach ([$webhookFirst, !$webhookFirst, $webhookFirst, !$webhookFirst] as $i => $byWebhook) {
+        $tx = Tests\Helpers\model(Model_Transaction::class, ['id' => $i + 1, 'gateway_id' => 1, 'invoice_id' => 60, 'status' => 'received']);
+        $di['db']->store($tx);
+        if ($byWebhook) {
+            $webhook('setup_intent.succeeded', $setup, $tx);
+        } else {
+            invokePrivateMethod($this->adapter, 'processSetupIntent', [$api, $tx, $invoice, ['get' => ['setup_intent' => 'seti_first']], 1]);
+        }
+    }
+    $webhook('customer.subscription.created', $subscription, Tests\Helpers\model(Model_Transaction::class, ['id' => 5, 'gateway_id' => 1]));
+    if ($failed) {
+        $webhook('invoice.payment_failed', [
+            'id' => 'in_first', 'object' => 'invoice', 'billing_reason' => 'subscription_create', 'metadata' => ['gateway_id' => '1'],
+            'parent' => ['subscription_details' => ['subscription' => 'sub_first', 'metadata' => $subscription['metadata']]],
+        ], Tests\Helpers\model(Model_Transaction::class, ['id' => 6, 'gateway_id' => 1]));
+    }
+    expect($db->fetchOne('SELECT COUNT(*) FROM `transaction`'))->toBe(1)
+        ->and($db->fetchOne('SELECT status FROM invoice'))->toBe($paid ? 'paid' : 'unpaid');
+    $row = $db->fetchAssociative('SELECT * FROM `transaction`');
+    if ($failed) {
+        $api->shouldNotHaveReceived('invoice_subscription_create');
+        $api->shouldNotHaveReceived('client_balance_add_funds');
+        expect($row['status'])->toBe('error')->and($row['txn_status'])->toBe('canceled')->and($row['amount'])->toBeNull()
+            ->and($row['error'])->toBe('Stripe payment failed: ' . ($status === 'requires_payment_method' ? 'Your card was declined.' : $status));
+        expect(invokePrivateMethod($this->adapter, 'generateSubscriptionFormUnderLock', [$invoice]))
+            ->toContain('seti_retry_secret', '<span>Loading...</span>', '>Subscribe with Stripe</button>')->not->toContain('{%');
+
+        $stripe->subscriptions->expects('create')->withArgs(fn (array $params): bool => $params['metadata']['setup_intent_id'] === 'seti_retry')
+            ->andReturn(Stripe\Subscription::constructFrom(['id' => 'sub_retry', 'status' => 'active', 'latest_invoice' => 'in_retry']));
+        $stripe->invoices->expects('retrieve')->with('in_retry', Mockery::any())->andReturn(Stripe\Invoice::constructFrom([
+            'id' => 'in_retry', 'status' => 'paid', 'amount_paid' => 1000, 'currency' => 'usd',
+        ]));
+        $webhook('setup_intent.succeeded', ['id' => 'seti_retry'] + $setup, Tests\Helpers\model(Model_Transaction::class, ['id' => 7, 'gateway_id' => 1]));
+        expect($db->fetchOne('SELECT status FROM invoice'))->toBe('paid')
+            ->and($db->fetchOne("SELECT txn_id FROM `transaction` WHERE status = 'processed'"))->toBe('in_retry');
+    } else {
+        expect($row['status'])->toBe($pending ? 'received' : 'processed')->and($row['txn_status'])->toBe($status)
+            ->and($row['txn_id'])->toBe($pending ? 'seti_first' : 'in_first')->and((float) $row['amount'])->toBe(10.0);
+    }
+})->with([
+    'paid on return' => ['succeeded', false],
+    'paid by webhook' => ['succeeded', true],
+    'declined on return' => ['requires_payment_method', false],
+    'declined by webhook' => ['requires_payment_method', true],
+    'authentication still needed' => ['requires_action', false],
+    'still clearing' => ['processing', true],
+]);
 
 describe('getOrCreatePriceId', function (): void {
     test('returns the cached price ID without touching Stripe', function (): void {
@@ -2758,7 +2836,7 @@ describe('Stripe webhook gateway ownership', function (): void {
 
         $form = invokePrivateMethod($adapter, '_generateForm', [$invoice]);
 
-        expect($form)->toContain('https://billing.example/ipn.php?gateway_id=3&invoice_id=15')
+        expect($form)->toContain('https://billing.example/ipn.php?gateway_id=3&invoice_id=15')->toContain('>Pay now</button>')
             ->toContain('<span>Loading...</span>')->not->toContain('{%');
     });
 
@@ -3148,13 +3226,16 @@ test('a payment credited by a transaction that failed later is not credited agai
 
 test('a failed setup transaction whose credit paid the invoice stays failed when processed again', function (bool $webhook): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, txn_id TEXT, gateway_id INTEGER, invoice_id INTEGER, status TEXT, error TEXT, updated_at TEXT)');
+    $db->getNativeConnection()->sqliteCreateFunction('GET_LOCK', fn (): int => 1, 2);
+    $db->getNativeConnection()->sqliteCreateFunction('RELEASE_LOCK', fn (): int => 1, 1);
+    $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, txn_id TEXT, txn_status TEXT, s_id TEXT, amount REAL, gateway_id INTEGER, invoice_id INTEGER, status TEXT, error TEXT, updated_at TEXT)');
     $db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, type TEXT, rel_id INTEGER)');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
     // Transaction 700 credited the first charge in_first and then failed; the invoice.paid of in_first paid the invoice from that credit.
     $db->insert('`transaction`', ['id' => 700, 'txn_id' => 'in_first', 'gateway_id' => 1, 'invoice_id' => 96, 'status' => Model_Transaction::STATUS_ERROR]);
     // The later row that paid the invoice from row 700's credit.
     $db->insert('`transaction`', ['id' => 701, 'txn_id' => 'in_first', 'gateway_id' => 1, 'invoice_id' => 96, 'status' => Model_Transaction::STATUS_PROCESSED]);
+    $db->insert('`transaction`', ['id' => 702, 'txn_id' => 'seti_first', 'gateway_id' => 1, 'invoice_id' => 96, 'status' => Model_Transaction::STATUS_PROCESSED]);
     $db->insert('client_balance', ['type' => 'transaction', 'rel_id' => 700]);
     $db->insert('invoice', ['id' => 96, 'status' => Model_Invoice::STATUS_PAID]);
     $invoice = new Model_Invoice();
@@ -3179,11 +3260,6 @@ test('a failed setup transaction whose credit paid the invoice stays failed when
     $tx->status = Model_Transaction::STATUS_ERROR;
     $di = container();
     $di['dbal'] = $db;
-    // The setup webhook row already processed with the setup intent id: the redirect duplicate check must not record T1 again.
-    $setupRow = new Model_Transaction();
-    $setupRow->loadBean(new Tests\Helpers\DummyBean());
-    $setupRow->status = Model_Transaction::STATUS_PROCESSED;
-    $di['db']->shouldReceive('findOne')->with('Transaction', 'txn_id = :txn_id AND status IN (:s1, :s2)', Mockery::any())->andReturn($setupRow);
     $di['db']->shouldReceive('getExistingModelById')->with('Invoice', 96)->andReturn($invoice);
     $di['db']->shouldReceive('store')->with($tx)->andReturnUsing(function (Model_Transaction $tx) use ($db): int {
         $db->update('`transaction`', ['txn_id' => $tx->txn_id, 'status' => $tx->status], ['id' => $tx->id]);

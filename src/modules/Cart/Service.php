@@ -949,7 +949,7 @@ class Service implements InjectionAwareInterface
             // CF-845: the lines that take one use together, as createFromCart() groups their orders.
             $use = isset($config[self::CART_ADDON_FOR_KEY]) ? 'order' . $config[self::CART_ADDON_FOR_KEY] : ($config[self::CART_FAMILY_KEY] ?? null);
 
-            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $config, 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price'], 'use' => $view['type'] === 'domain' ? null : $use];
+            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $config, 'price' => (float) $view['price'] * $view['quantity'], 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price'], 'use' => $view['type'] === 'domain' ? null : $use];
         }, $this->findCartProducts($cart));
 
         return $lines === [] ? null : $this->getProductService()->findAutoPromo($client, $lines);

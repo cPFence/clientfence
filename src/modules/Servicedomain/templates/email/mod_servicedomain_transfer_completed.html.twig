@@ -12,7 +12,9 @@
 				<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:22px; color:#334155;">
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Domain'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top; font-weight:bold;">{{ service.domain|default('') }}</td></tr>
 					{% if service.expires_at|default(false) %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Expiry date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ service.expires_at|default('')|format_date }}</td></tr>{% endif %}
-					{% if order.period|default(false) %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Billing'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ order.total|default(0)|format_currency(order.currency|default(default_currency)) }} {{ order.period|default('')|period_title }}</td></tr>{% endif %}
+					{# ClientFence core patch: the renewal price, worded as on the domain's page (Invoice\Service::domainRenewal()). #}
+					{% set renewal = order.domain_renewal|default(null) %}
+					{% if renewal %}{% set renew_amount = renewal.amount|format_currency(order.currency|default(default_currency)) %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Billing'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ renewal.free ? 'The domain renews free while this plan is active.'|trans : (renewal.years > 1 ? 'The domain renews at :amount every :years years.'|trans({':amount': renew_amount, ':years': renewal.years}) : 'The domain renews at :amount a year.'|trans({':amount': renew_amount})) }}</td></tr>{% endif %}
 				</table>
 			</td></tr>
 		</table>

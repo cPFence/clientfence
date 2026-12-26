@@ -35,6 +35,18 @@ test('gets an order', function (): void {
     expect($result)->toBeArray();
 });
 
+test('an order whose invoice was cancelled on the invoice page has no unpaid invoice, so staff can issue another (CF-895)', function (string $status, ?int $unpaid): void {
+    $api = apiEndpoint(Mockery::mock(Admin::class)->makePartial());
+    $api->shouldAllowMockingProtectedMethods();
+    $api->shouldReceive('_getOrder')->andReturn(createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 5]));
+    $service = Mockery::mock(Service::class);
+    $service->shouldReceive('toApiArray')->andReturn(['id' => 5, 'unpaid_invoice_id' => 30]);
+    $api->setService($service);
+    $api->getDi()['dbal']->shouldReceive('fetchOne')->with(Mockery::type('string'), [30])->andReturn($status);
+
+    expect($api->get(['id' => 5])['unpaid_invoice_id'])->toBe($unpaid);
+})->with([['canceled', null], ['unpaid', 30]]);
+
 test('gets a domain order with its next renewal and other orders without it (CF-477)', function (string $type, bool $renewal): void {
     $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 5]);
     $legacy = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 5]);

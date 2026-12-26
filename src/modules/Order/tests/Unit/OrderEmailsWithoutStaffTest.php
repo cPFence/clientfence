@@ -14,7 +14,7 @@ use function Tests\Helpers\createEntity;
  * CF-456: a client paying the invoice of a suspended service (no staff signed in) gets the reactivation email,
  * built after the renewal so it shows the new due date, and with the client's view of the order.
  */
-function orderEmailsWithoutStaff(?int $paidRenewalLine, array &$sent, string &$expires): array
+function orderEmailsWithoutStaff(?int $paidRenewalLine, array &$sent, string &$expires, string $status = 'active'): array
 {
     $order = createEntity(Order::class, ['id' => 5, 'client_id' => 9]);
     $emailService = Mockery::mock(ClientFence\Mod\Email\Service::class);
@@ -29,8 +29,8 @@ function orderEmailsWithoutStaff(?int $paidRenewalLine, array &$sent, string &$e
     $service->shouldReceive('getOrderServiceData')->with($order, $isOrderClient)->andReturn([]);
     // The real audience filter: a staff note stays only in a staff or no-identity view.
     $audience = new ReflectionMethod(Service::class, 'withAudience');
-    $service->shouldReceive('toApiArray')->with($order, true, $isOrderClient)->andReturnUsing(function (Order $o, bool $deep, Client $identity) use ($audience, $service, &$expires): array {
-        return $audience->invoke($service, ['id' => 5, 'client' => ['id' => 9], 'service_type' => 'hosting', 'expires_at' => $expires, 'notes' => 'staff note'], $identity);
+    $service->shouldReceive('toApiArray')->with($order, true, $isOrderClient)->andReturnUsing(function (Order $o, bool $deep, Client $identity) use ($audience, $service, &$expires, $status): array {
+        return $audience->invoke($service, ['id' => 5, 'client' => ['id' => 9], 'service_type' => 'hosting', 'status' => $status, 'expires_at' => $expires, 'notes' => 'staff note'], $identity);
     });
 
     $di = container();
@@ -39,13 +39,16 @@ function orderEmailsWithoutStaff(?int $paidRenewalLine, array &$sent, string &$e
     $di['em']->getRepository(Order::class)->shouldReceive('find')->with(5)->andReturn($order);
     $di['dbal']->shouldReceive('fetchOne')->andReturn($paidRenewalLine);
     $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'email' ? $emailService : $service);
-    $service->setDi($di);
-
     $event = Mockery::mock(ClientFence\Event::class);
     $event->shouldReceive('getParameters')->andReturn(['id' => 5]);
     $event->shouldReceive('getDi')->andReturn($di);
+    $service->shouldReceive('renewFromOrder');
+    $di['logger'] = new ClientFence\Log();
+    $di['events_manager'] = Mockery::mock(ClientFence\EventManager::class);
+    $di['events_manager']->shouldReceive('fire')->andReturnUsing(fn (array $fired) => $fired['event'] === 'onAfterAdminOrderRenew' ? Service::onAfterAdminOrderRenew($event) : null);
+    $service->setDi($di);
 
-    return [$service, $event];
+    return [$service, $event, $order];
 }
 
 test('the reactivation email goes out without staff, after the paid renewal with the new due date', function (): void {
@@ -59,11 +62,11 @@ test('the reactivation email goes out without staff, after the paid renewal with
 
     // Payment of the renewal invoice: unsuspend, then renew (Invoice\ServiceInvoiceItem).
     $sent = [];
-    [$service, $event] = orderEmailsWithoutStaff(30, $sent, $expires);
+    [$service, $event, $order] = orderEmailsWithoutStaff(30, $sent, $expires);
     $service->onAfterAdminOrderUnsuspend($event);
     expect($sent)->toBe([]);
     $expires = '2027-11-01 00:00:00';
-    $service->onAfterAdminOrderRenew($event);
+    $service->renewOrder($order);
     expect(array_column($sent, 'code'))->toBe(['mod_servicehosting_unsuspended'])
         ->and($sent[0]['order']['expires_at'])->toBe('2027-11-01 00:00:00')
         ->and($sent[0]['to_client'])->toBe(9)
@@ -71,6 +74,16 @@ test('the reactivation email goes out without staff, after the paid renewal with
 
     // The next renewal of that order is a plain renewal again.
     $sent = [];
-    $service->onAfterAdminOrderRenew($event);
+    $service->renewOrder($order);
+    expect(array_column($sent, 'code'))->toBe(['mod_servicehosting_renewed']);
+});
+
+test('a service that another module suspends again as it is renewed gets the renewal email, not "available again" (CF-899)', function (): void {
+    $sent = [];
+    $expires = '2027-11-01 00:00:00';
+    [$service, $event, $order] = orderEmailsWithoutStaff(30, $sent, $expires, 'suspended');
+    $service->onAfterAdminOrderUnsuspend($event);
+    $service->renewOrder($order);
+
     expect(array_column($sent, 'code'))->toBe(['mod_servicehosting_renewed']);
 });

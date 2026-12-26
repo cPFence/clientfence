@@ -1828,9 +1828,10 @@ class Service implements InjectionAwareInterface
      * it applies to (products, periods); the oldest on a tie. Only one applies: automatic promotions never stack.
      * Once per client counts its use on any order, at checkout or renewal; one with fewer uses left than it
      * would take is skipped, so checkout goes on without it (the client cannot remove it). A cart line is scored on
-     * the catalog price plus a free setup's saving ('setup'); an existing order's line ('order') on its own price.
+     * the catalog price plus a free setup's saving ('setup'), as the cart caps it at the line's 'price'; an existing
+     * order's line ('order') on its own price.
      *
-     * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, use?: ?string, order?: array{price: float, quantity: float, rate: float}}> $lines lines with the same `use` take one use together
+     * @param list<array{product_id: int, config: array, price?: float, setup?: float, options_setup?: float, use?: ?string, order?: array{price: float, quantity: float, rate: float}}> $lines lines with the same `use` take one use together
      * @param bool                                                                                                                  $recurringOnly renewals: only a recurring one
      * @param \ClientFence\Site|null $renewalSite the resolved order site, even for staff-made renewals
      */
@@ -1852,11 +1853,16 @@ class Service implements InjectionAwareInterface
                 if (isset($line['order'])) {
                     $lineDiscount = $this->getOrderPromoDiscount($this->findProductById($line['product_id']), $promo, $line['config'], $line['order']['price'], $line['order']['quantity'], $line['order']['rate']);
                 } else {
-                    $lineDiscount = (float) $this->getProductDiscountById($line['product_id'], $promo, $line['config'])
-                        + ($promo->isFreeSetup() && ($line['setup'] ?? 0) > 0 && $this->isPromoApplicableToProductById($line['product_id'], $promo, $line['config'])
+                    $lineDiscount = (float) $this->getProductDiscountById($line['product_id'], $promo, $line['config']);
+                    $setupDiscount = $promo->isFreeSetup() && ($line['setup'] ?? 0) > 0 && $this->isPromoApplicableToProductById($line['product_id'], $promo, $line['config'])
                             // As checkout waives it (Cart\Service::getProductDiscount()): the options' setup only when the promotion covers them.
                             ? max(0.0, (float) $line['setup'] - (\ClientFence\Mod\Product\Options::promoCoversOptions($this->di, (int) $promo->getId()) ? 0.0 : (float) ($line['options_setup'] ?? 0)))
-                            : 0.0);
+                            : 0.0;
+                    // CF-897: as the cart (Cart\Service::cartProductApiArray()): a fixed amount above the line's total takes off its price only.
+                    if (isset($line['price']) && $lineDiscount + $setupDiscount > $line['price'] + ($line['setup'] ?? 0)) {
+                        $lineDiscount = $line['price'];
+                    }
+                    $lineDiscount += $setupDiscount;
                 }
                 $discount += $lineDiscount;
                 if ($lineDiscount > 0) {
@@ -3177,8 +3183,10 @@ class Service implements InjectionAwareInterface
      * order (same order group) whose product gives it free with "Free Domain Renewals" on, by the same rules as
      * at checkout, and that hosting is still active or suspended. A transfer follows what its checkout gave
      * (Servicehosting\Service::getDomainProductFromConfig()), so later changes to the plan's lists do not bill it.
+     *
+     * @param bool $waiting also with a hosting that is still to be set up
      */
-    public function hasFreeDomainRenewal(int $orderId): bool
+    public function hasFreeDomainRenewal(int $orderId, bool $waiting = false): bool
     {
         $order = $this->di['dbal']->fetchAssociative('SELECT client_id, group_id, config FROM client_order WHERE id = ?', [$orderId]);
         $config = $order === false ? null : json_decode((string) $order['config'], true);
@@ -3190,7 +3198,7 @@ class Service implements InjectionAwareInterface
         $tld = strtolower((string) ($config[$action . '_tld'] ?? ''));
         $hostings = $this->di['dbal']->fetchAllAssociative(
             "SELECT co.period, co.config, p.config AS product_config FROM client_order co JOIN product p ON p.id = co.product_id
-             WHERE co.group_id = ? AND co.client_id = ? AND co.id <> ? AND p.type = ? AND co.status IN ('active', 'suspended')",
+             WHERE co.group_id = ? AND co.client_id = ? AND co.id <> ? AND p.type = ? AND co.status IN ('active', 'suspended'" . ($waiting ? ", 'pending_setup', 'failed_setup'" : '') . ')',
             [(string) $order['group_id'], (int) $order['client_id'], $orderId, self::HOSTING],
         );
         foreach ($hostings as $hosting) {
