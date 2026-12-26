@@ -160,6 +160,16 @@ test('the staff reply email shows the reply just posted', function (): void {
     expect($html)->toContain('The &lt;b&gt;answer&lt;/b&gt;')->not->toContain('The question');
 });
 
+test('the staff reply template translates the secret notice and links to the ticket without quoting a reply', function (): void {
+    $file = PATH_MODS . '/Support/templates/email/mod_support_ticket_staff_reply.html.twig';
+    $twig = emailSandboxEnvironment(static fn (mixed $value, mixed ...$options): string => '[' . $value . ']');
+    $html = $twig->createTemplate((string) file_get_contents($file), 'secret')
+        ->render(['secret_waiting' => true, 'ticket' => ['id' => 10, 'messages' => [['content' => 'Previous message']]]]);
+
+    expect($html)->toContain('[A secret is waiting for you on your ticket]', '[Sign in, open your ticket and select Show to view the secret.]', 'href="support/ticket/10"')
+        ->not->toContain('Previous message', 'new reply', 'We have replied');
+});
+
 test('ticket emails with a staff message show it as formatted text, with its HTML escaped', function (string $file, array $messages): void {
     $html = emailSandboxEnvironment(null, true)->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Support/templates/email/' . $file), $file)
         ->render(['ticket' => ['messages' => $messages]]);

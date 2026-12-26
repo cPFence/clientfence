@@ -1136,11 +1136,25 @@ class Admin extends \ClientFence\Api\AbstractApi
             throw new \ClientFence\InformationException('Secrets require a client account. Guests cannot sign in to view them.');
         }
         $result = \ClientFence\Mod\Support\TicketSecrets::addForClient($di, $clientId, $ticketId, (string) $data['kind'], $data, (int) $this->getIdentity()->id);
-        $notice = $this->getService()->toApiArray($ticket, false);
-        $notice['messages'] = [['content' => __trans('A secret is waiting for you. Sign in and select Show on this ticket to view it.')]];
-        $di['mod_service']('email')->sendTemplate(['code' => 'mod_support_ticket_staff_reply', 'to_client' => $clientId, 'ticket' => $notice]);
+        try {
+            $result['notified'] = $di['mod_service']('email')->sendTemplate([
+                'code' => 'mod_support_ticket_staff_reply',
+                'to_client' => $clientId,
+                'ticket' => $this->getService()->toApiArray($ticket, false),
+                'secret_waiting' => true,
+            ]);
+        } catch (\Throwable) {
+            $result['notified'] = false;
+        }
 
         return $result;
+    }
+
+    public function ticket_secret_kinds(): array
+    {
+        $this->checkPermissions('support', 'view');
+
+        return \ClientFence\Mod\Support\TicketSecrets::kinds($this->getDi());
     }
 
     // ClientFence core patch: opening ticket secrets needs its own permission and an audit event.
@@ -1150,7 +1164,6 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('support', 'view');
         $di = $this->getDi();
         $result = \ClientFence\Mod\Support\TicketSecrets::listForTicket($di, (int) $data['ticket_id']);
-        $result['kinds'] = \ClientFence\Mod\Support\TicketSecrets::kinds($di);
         $result['can_open'] = $di['mod_service']('Staff')->hasPermission($this->getIdentity(), 'support', 'open_secrets');
         $result['can_delete'] = $di['mod_service']('Staff')->hasPermission($this->getIdentity(), 'support', 'manage_tickets');
 

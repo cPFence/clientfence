@@ -79,6 +79,10 @@ final class TicketSecrets
             if ((int) $db->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE ticket_id = ?', [$ticketId]) >= self::MAX_SECRETS) {
                 throw new InformationException('At most :count secrets can be added to a ticket.', [':count' => self::MAX_SECRETS]);
             }
+            $now = date('Y-m-d H:i:s');
+            if ($adminId !== null) {
+                $db->update('support_ticket', ['updated_at' => $now], ['id' => $ticketId]);
+            }
             $db->insert(self::TABLE, [
                 'ticket_id' => $ticketId,
                 'kind' => $kind,
@@ -86,7 +90,7 @@ final class TicketSecrets
                 'data' => $encrypted,
                 'added_by_client_id' => $adminId === null ? $clientId : null,
                 'added_by_admin_id' => $adminId,
-                'created_at' => date('Y-m-d H:i:s'),
+                'created_at' => $now,
             ]);
 
             return ['id' => (int) $db->lastInsertId()];

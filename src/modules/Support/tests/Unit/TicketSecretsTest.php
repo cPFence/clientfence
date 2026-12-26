@@ -22,7 +22,7 @@ function ticketSecretsContainer(array $config = []): Pimple\Container
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, subject TEXT, author_name TEXT, author_email TEXT, access_hash TEXT, support_helpdesk_id INTEGER)',
+        'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, updated_at TEXT, subject TEXT, author_name TEXT, author_email TEXT, access_hash TEXT, support_helpdesk_id INTEGER)',
         'CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, data TEXT NOT NULL, added_by_client_id INTEGER, added_by_admin_id INTEGER, created_at TEXT NOT NULL)',
         'CREATE TABLE support_ticket_secret_event (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, secret_label TEXT NOT NULL, action TEXT NOT NULL, admin_id INTEGER, client_id INTEGER, created_at TEXT NOT NULL)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
@@ -144,7 +144,7 @@ test('secret fields reject missing credentials, invalid ports, long values and c
     'other control' => [['kind' => 'other', 'label' => 'Code', 'value' => "a\x7Fb"], 'The value field contains control characters.'],
 ]);
 
-test('staff send a secret to a signed-in client and only a notice by email', function (): void {
+test('staff send a secret to a signed-in client and only a notice by email', function (?bool $sent): void {
     $di = ticketSecretsContainer();
     $di['request_cache'] = new ArrayObject(['site.providers' => []]);
     $ticket = (new SupportTicket())->setClientId(5);
@@ -153,7 +153,12 @@ test('staff send a secret to a signed-in client and only a notice by email', fun
     $service->expects('getTicketById')->with(13)->andReturn(new SupportTicket());
     $service->expects('toApiArray')->with($ticket, false)->andReturn(['id' => 10]);
     $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
-    $email->expects('sendTemplate')->with(Mockery::capture($notice));
+    $send = $email->expects('sendTemplate')->with(Mockery::capture($notice));
+    if ($sent === null) {
+        $send->andThrow(new RuntimeException('Template failed'));
+    } else {
+        $send->andReturn($sent);
+    }
     $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['email' => $email]));
     $identity = new Model_Admin();
     $identity->loadBean(new Tests\Helpers\DummyBean());
@@ -165,14 +170,16 @@ test('staff send a secret to a signed-in client and only a notice by email', fun
 
     $data = ['ticket_id' => 10, 'kind' => 'other', 'label' => 'Recovery code', 'value' => 'private-code'];
     expect(fn () => $admin->ticket_secret_add(['ticket_id' => 13] + $data))->toThrow(InformationException::class, 'Guests cannot sign in');
+    $db = $di['em']->getConnection();
+    $db->update('support_ticket', ['status' => 'on_hold', 'updated_at' => '2025-01-01 00:00:00'], ['id' => 10]);
     $secret = $admin->ticket_secret_add($data);
     $client = ticketSecretsClient($di);
     $list = $client->ticket_secret_list(['ticket_id' => 10]);
-    $db = $di['em']->getConnection();
-    expect($db->fetchNumeric('SELECT added_by_admin_id, added_by_client_id FROM support_ticket_secret'))->toBe([3, null])
+    expect($db->fetchNumeric('SELECT status, updated_at FROM support_ticket WHERE id = 10'))->toBe(['on_hold', $list['secrets'][0]['created_at']])
+        ->and($db->fetchNumeric('SELECT added_by_admin_id, added_by_client_id FROM support_ticket_secret'))->toBe([3, null])
+        ->and($secret['notified'])->toBe($sent === true)
         ->and($list['secrets'][0]['from_staff'])->toBeTrue()
-        ->and($notice)->toMatchArray(['code' => 'mod_support_ticket_staff_reply', 'to_client' => 5])
-        ->and($notice['ticket']['messages'][0]['content'])->toContain('A secret is waiting')
+        ->and($notice)->toBe(['code' => 'mod_support_ticket_staff_reply', 'to_client' => 5, 'ticket' => ['id' => 10], 'secret_waiting' => true])
         ->and(fn () => ticketSecretsClient($di, 6)->ticket_secret_open($secret))->toThrow(InformationException::class, 'Ticket not found')
         ->and(fn () => $client->ticket_secret_delete($secret))->toThrow(InformationException::class, 'Ticket not found')
         ->and($client->ticket_secret_open($secret)['value'])->toBe($data['value']);
@@ -181,7 +188,7 @@ test('staff send a secret to a signed-in client and only a notice by email', fun
         ->and($admin->ticket_secret_delete($secret))->toBeTrue()
         ->and(fn () => $client->ticket_secret_open($secret))->toThrow(InformationException::class, 'Ticket not found')
         ->and(json_encode([$notice, $list, $di['logger']->calls, ClientFence\Mod\Activity\ApiLog::params($data)]))->not->toContain($data['value']);
-});
+})->with(['queued' => [true], 'disabled' => [false], 'preparation failed' => [null]]);
 
 test('staff opening needs its own permission and every successful opening is visible to the client', function (): void {
     $di = ticketSecretsContainer();

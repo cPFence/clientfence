@@ -4421,7 +4421,7 @@
     },
     {
         "file": "modules/Support/templates/admin/mod_support_settings.html.twig",
-        "done": "ClientFence core patch: ticket secrets, server access and other details kept encrypted on a ticket (Support/TicketSecrets.php)."
+        "done": "ClientFence core patch: ticket secret settings apply to clients and staff."
     },
     {
         "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
@@ -14941,5 +14941,9 @@
     {
         "file": "modules/Support/Api/Client.php",
         "done": "ClientFence core patch: clients can reveal staff secrets on their tickets."
+    },
+    {
+        "file": "modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig",
+        "done": "ClientFence core patch: a secret notice uses the recipient's language and omits the conversation."
     }
 ]

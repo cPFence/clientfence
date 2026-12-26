@@ -8,15 +8,21 @@
 {% set is_guest_ticket = ticket.author.role|default('') == 'guest' %}
 {% set ticket_url = is_guest_ticket ? "support/ticket/#{ticket.hash|default('')}"|url(area: 'client') : "support/ticket/#{ticket.id|default('')}"|url(area: 'client') %}
 {% set email_title %}{{ 'Ticket #%id%'|trans({'%id%': ticket.id|default('')}) }}{% endset %}
-{% set email_preheader %}{{ 'There is a new reply on your ticket "%subject%".'|trans({'%subject%': ticket.subject|default('')}) }}{% endset %}
+{# ClientFence core patch: a secret notice uses the recipient's language and omits the conversation. #}
+{% set secret_waiting = secret_waiting|default(false) %}
+{% set email_preheader %}{{ secret_waiting ? 'A secret is waiting for you on your ticket'|trans : 'There is a new reply on your ticket "%subject%".'|trans({'%subject%': ticket.subject|default('')}) }}{% endset %}
 {% set email_audience = is_guest_ticket ? 'guest' : 'client' %}
 {% set email_reply_line = true %}
-		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ 'We have replied to your ticket'|trans }}</h1>
+		<h1 style="margin:0 0 16px; font-size:24px; line-height:32px; font-weight:bold; color:#0c2738;">{{ secret_waiting ? email_preheader : 'We have replied to your ticket'|trans }}</h1>
 		<p style="margin:0 0 16px;">{{ 'Dear %name%,'|trans({'%name%': ticket.author.name|default('')}) }}</p>
+		{% if secret_waiting %}
+		<p style="margin:0 0 16px;">{{ 'Sign in, open your ticket and select Show to view the secret.'|trans }}</p>
+		{% else %}
 		{% if ticket.viewable ?? true %}
 		<p style="margin:0 0 16px;">{{ 'Our support team has posted a new reply to your ticket %subject%. You can read the reply and answer it from the link below.'|trans_html({}, {'%subject%': '<strong>' ~ (ticket.subject|default(''))|e ~ '</strong>'}) }}</p>
 		{% endif %}
 		<div style="margin:0 0 24px; padding:16px 20px; background-color:#f3f6f8; border-left:3px solid #14a39a; border-radius:8px; font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:22px; color:#334155;">{% set messages = ticket.messages|default([]) %}{{ messages[messages|length - 1].content|default('')|ticket_to_html }}</div>
+		{% endif %}
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px; background-color:#f8fafc; border:1px solid #e4eaee; border-radius:12px;">
 			<tr><td height="4" style="height:4px; font-size:0; line-height:0; background-color:#14a39a; background-image:linear-gradient(90deg, #14a39a 0%, {{ guest.system_company.brand_color|default('#2563eb') }} 100%); border-radius:12px 12px 0 0;"></td></tr>
 			<tr><td style="padding:16px 20px;">

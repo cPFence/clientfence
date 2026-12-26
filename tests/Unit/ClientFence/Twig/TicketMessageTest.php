@@ -107,6 +107,29 @@ function renderAdminTicket(array $overrides = [], ?Closure $can = null, ?Closure
     ], $overrides), hasPermission: $can, widgets: $widgets);
 }
 
+test('ticket secret displays preserve line breaks and wrap long keys', function (string $file): void {
+    expect(file_get_contents($file))->toContain("text.style.whiteSpace = 'pre-wrap'", "text.style.overflowWrap = 'anywhere'")
+        ->not->toContain('mb-0 text-wrap user-select-all');
+})->with([PATH_MODS . '/Support/templates/admin/mod_support_ticket_secrets.html.twig', PATH_THEMES . '/palisade/html/partials/ticket_secrets.html.twig']);
+
+test('staff see secret warnings only when relevant to the ticket', function (): void {
+    $admin = new Tests\Support\PermissiveStub([
+        'support_ticket_secret_kinds' => ['server' => false, 'other' => false],
+        'support_ticket_secret_list' => ['secrets' => [], 'events' => [], 'can_delete' => true],
+    ]);
+    $guest = ['client_id' => null, 'author' => ['role' => 'guest']];
+    $render = static fn (array $ticket = []): string => renderAdminTicket(['admin' => $admin, 'ticket' => $ticket], static fn (): bool => true);
+    expect($render($guest))->not->toContain('Guests cannot sign in')
+        ->and($render())->not->toContain('Server access and secrets', 'Secrets and their history are deleted.');
+
+    $admin->support_ticket_secret_list = ['secrets' => [['id' => 1, 'kind' => 'other', 'label' => 'Code', 'created_at' => '2026-01-01', 'from_staff' => true]], 'events' => [], 'can_delete' => true, 'can_open' => true];
+    expect($render())->toContain('Server access and secrets', 'Secrets and their history are deleted.')->not->toContain('id="ticket-secret-add"');
+
+    $admin->support_ticket_secret_kinds = ['server' => false, 'other' => true];
+    expect($render($guest))->toContain('Guests cannot sign in')
+        ->and($render())->toContain('id="ticket-secret-add"', 'The secret was saved, but no email was sent to the client.');
+});
+
 test('staff see a reply by the client or its user as a link to the client (with client access) and can edit every reply', function (): void {
     $message = static fn (int $id, string $role, string $name, ?int $clientId, array $extra = []): array => [
         'id' => $id, 'content' => 'Message ' . $id, 'created_at' => '2026-01-01 00:00:00', 'updated_at' => '2026-01-01 00:00:00',
