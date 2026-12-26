@@ -70,6 +70,7 @@ final class Migrations
         43 => 'm43PromoEndOfDay',
         44 => 'm44RegistrarMaximumTerm',
         45 => 'm45PromoAddons',
+        46 => 'm46ClientLimit',
     ];
 
     public static function latest(): int
@@ -738,6 +739,13 @@ final class Migrations
         $schema = $di['dbal']->createSchemaManager();
         if ($schema->tablesExist(['promo_option']) && !isset($schema->listTableColumns('promo_option')['include_addons'])) {
             $di['dbal']->executeStatement('ALTER TABLE `promo_option` ADD COLUMN `include_addons` tinyint(1) NOT NULL DEFAULT 0');
+        }
+    }
+
+    private static function m46ClientLimit(\Pimple\Container $di): void
+    {
+        if (!isset($di['dbal']->createSchemaManager()->listTableColumns('product')['client_limit'])) {
+            $di['dbal']->executeStatement('ALTER TABLE product ADD COLUMN client_limit int DEFAULT NULL');
         }
     }
 }

@@ -40,7 +40,7 @@ beforeEach(function (): void {
     $this->em = $this->di['em'];
     $schema = (new SchemaTool($this->em))->getSchemaFromMetadata(array_map(
         fn (string $class) => $this->em->getClassMetadata($class),
-        [Order::class, OrderMeta::class, OrderStatus::class, Currency::class],
+        [Order::class, OrderMeta::class, OrderStatus::class, Currency::class, Cart::class, CartProduct::class],
     ));
     // MySQL permits duplicate index names across tables; SQLite does not.
     foreach ($schema->getTables() as $table) {
@@ -53,6 +53,9 @@ beforeEach(function (): void {
     foreach ($schema->toSql($this->connection->getDatabasePlatform()) as $sql) {
         $this->connection->executeStatement($sql);
     }
+    $this->connection->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY, client_limit INTEGER, is_addon INTEGER)');
+    $this->connection->executeStatement('CREATE TABLE client_order_upgrade (id INTEGER PRIMARY KEY, order_id INTEGER, client_id INTEGER, from_product_id INTEGER, to_product_id INTEGER, invoice_id INTEGER, status TEXT)');
+    $this->connection->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
 });
 
 afterEach(function (): void {
@@ -125,6 +128,116 @@ test('a failed nested legacy transaction rolls back to its savepoint', function 
         expect($this->connection->getTransactionNestingLevel())->toBe(1);
     });
     expect($this->connection->fetchFirstColumn('SELECT id FROM transaction_probe'))->toBe([1]);
+});
+
+test('checkout counts the first cart after sign-in and lets staff exceed the limit', function (bool $staff): void {
+    $this->connection->executeStatement('INSERT INTO product VALUES (5, 1, 0)');
+    $client = $this->db->dispense('Client');
+    $client->currency = 'USD';
+    $this->db->store($client);
+    $product = Tests\Helpers\createEntity(Product::class, ['id' => 5, 'status' => 'enabled', 'type' => 'custom', 'setup' => 'manual']);
+    $product->setClientLimit(1);
+    $products = Mockery::mock(ClientFence\Mod\Product\Service::class)->makePartial();
+    $products->setDi($this->di);
+    $products->allows('findProductById')->with(5)->andReturn($product);
+    $products->allows('getProductModuleService')->andReturn(new stdClass());
+    $products->allows('isRecurrentProductPricing')->andReturn(false);
+    $products->allows('prepareCartProductConfig')->andReturn([]);
+    $currency = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currency->allows('getCurrencyRepository->find')->andReturn(new Currency('USD'));
+    $orders = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orders->allows('saveStatusChange');
+    $orders->allows('toApiArray')->andReturn(['product_id' => 5]);
+    $this->di['session'] = Mockery::mock(ClientFence\Session::class)->shouldIgnoreMissing();
+    $this->di['session']->allows('get')->with('client_id')->andReturnNull();
+    $this->di['mod_service'] = $this->di->protect(Tests\Helpers\moduleService([
+        'product' => $products, 'currency' => $currency, 'order' => $orders,
+        'client' => Mockery::mock(['isClientTaxable' => false]),
+    ]));
+    $service = Mockery::mock(ClientFence\Mod\Cart\Service::class)->makePartial();
+    $service->setDi($this->di);
+    $service->allows('toApiArray')->andReturn(['items' => [['id' => 1]], 'total' => 0]);
+    $service->allows('cartProductToApiArray')->andReturn([
+        'product_id' => 5, 'form_id' => null, 'title' => 'Free', 'type' => 'custom', 'quantity' => 1,
+        'price' => 0, 'discount_price' => 0, 'setup_price' => 0, 'discount_setup' => 0,
+    ]);
+    $first = Tests\Helpers\createEntity(Cart::class, ['id' => 1, 'currencyId' => 2]);
+    $second = Tests\Helpers\createEntity(Cart::class, ['id' => 2, 'currencyId' => 2]);
+    expect(fn () => $service->addItem($first, $product, ['quantity' => 2]))->toThrow(ClientFence\InformationException::class, 'limit');
+    $service->addItem($first, $product, []);
+    $service->addItem($second, $product, []);
+    expect(fn () => $service->addItem($first, $product, []))->toThrow(ClientFence\InformationException::class, 'limit');
+
+    $service->createFromCart($client, null, $first);
+    if ($staff) {
+        $service->createFromCart($client, null, $second, ['invoice' => false]);
+    } else {
+        expect(fn () => $service->createFromCart($client, null, $second))->toThrow(ClientFence\InformationException::class, 'limit');
+    }
+    expect((int) $this->connection->fetchOne('SELECT COUNT(*) FROM client_order'))->toBe($staff ? 2 : 1);
+})->with([false, true]);
+
+test('a guest can reopen the order page after signing in with the last unit in the cart', function (): void {
+    $this->connection->executeStatement('INSERT INTO product VALUES (5, 1, 0)');
+    $this->connection->insert('cart', ['id' => 1, 'session_id' => 'shop']);
+    $this->connection->insert('cart_product', ['cart_id' => 1, 'product_id' => 5, 'config' => '{}']);
+    $this->di['session'] = Mockery::mock(ClientFence\Session::class, ['getId' => 'shop']);
+    $this->di['session']->allows('get')->with('client_id')->andReturn(null, 1);
+    $cart = Mockery::mock(ClientFence\Mod\Cart\Service::class)->makePartial();
+    $cart->setDi($this->di);
+    $cart->allows('sessionCurrencyCode')->andReturnNull();
+    $this->di['mod_service'] = $this->di->protect(Tests\Helpers\moduleService(['cart' => $cart]));
+    $product = Tests\Helpers\createEntity(Product::class, ['id' => 5, 'client_limit' => 1]);
+    $products = Mockery::mock(ClientFence\Mod\Product\Service::class)->makePartial();
+    $products->setDi($this->di);
+    $products->allows('findOneActiveById')->with(5)->andReturn($product);
+    $products->allows('toApiArray')->andReturn(['type' => 'custom']);
+    $api = new ClientFence\Mod\Product\Api\Guest();
+    $api->setDi($this->di);
+    $api->setService($products);
+    $this->di['api_guest'] = Mockery::mock(['system_template_exists' => false]);
+    $this->di['api_guest']->allows('product_get')->andReturnUsing($api->get(...));
+    $this->di['request'] = Symfony\Component\HttpFoundation\Request::create('/order/5');
+    $controller = new ClientFence\Mod\Order\Controller\Client();
+    $controller->setDi($this->di);
+    $app = Mockery::mock(ClientFence\App::class);
+    $app->shouldReceive('render')->twice()->with('mod_order_product', ['product' => ['type' => 'custom']])->andReturn('order page');
+
+    expect($controller->get_configure_product($app, 5))->toBe('order page')
+        ->and($products->productsAtLimit())->toBe([5])
+        ->and($controller->get_configure_product($app, 5))->toBe('order page');
+
+    $this->connection->insert('client_order', ['client_id' => 1, 'product_id' => 5, 'status' => 'active', 'quantity' => 1]);
+    $app->expects('render')->with('mod_order_index', ['limit_message' => 'You have reached the limit for this product.'])->andReturn('store');
+    expect($controller->get_configure_product($app, 5))->toBe('store');
+});
+
+test('the store counts open units and only the add-ons of the selected service', function (): void {
+    $this->connection->executeStatement('INSERT INTO product VALUES (5, 6, 0), (6, 2, 1)');
+    foreach (['active', 'suspended', 'failed_setup', 'pending_setup', 'canceled'] as $status) {
+        $this->connection->insert('client_order', ['client_id' => 1, 'product_id' => 5, 'status' => $status, 'quantity' => $status === 'active' ? 2 : 1]);
+    }
+    $this->connection->insert('client_order', ['client_id' => 1, 'product_id' => 6, 'status' => 'active', 'quantity' => 1, 'group_id' => 'a', 'group_master' => 0]);
+    $this->connection->insert('cart', ['id' => 1, 'session_id' => 'shop']);
+    $this->connection->insert('cart_product', ['cart_id' => 1, 'product_id' => 5, 'config' => '{}']);
+    $this->connection->insert('cart_product', ['cart_id' => 1, 'product_id' => 6, 'config' => '{"__cart_addon_for":1}']);
+    $this->di['session'] = Mockery::mock(ClientFence\Session::class, ['get' => 1, 'getId' => 'shop']);
+    $cart = new ClientFence\Mod\Cart\Service();
+    $cart->setDi($this->di);
+    $orders = new ClientFence\Mod\Order\Service();
+    $orders->setDi($this->di);
+    $this->di['mod_service'] = $this->di->protect(Tests\Helpers\moduleService(['order' => $orders, 'cart' => $cart]));
+    $products = new ClientFence\Mod\Product\Service();
+    $products->setDi($this->di);
+    $parent = $this->db->load('ClientOrder', 1);
+    $parent->group_id = 'a';
+    $other = $this->db->load('ClientOrder', 2);
+    $other->group_id = 'b';
+
+    expect($products->remainingClientLimits(1))->toBe([5 => 1])
+        ->and($products->productsAtLimit())->toBe([5])
+        ->and($products->productsAtLimit($parent))->toBe([6])
+        ->and($products->productsAtLimit($other))->toBe([]);
 });
 
 test('free hosting checkout provisions once through the legacy service', function (string $setup, bool $fail): void {

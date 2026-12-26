@@ -1049,6 +1049,7 @@ test('update product', function (): void {
         'stock_control' => false,
         'allow_quantity_select' => false,
         'quantity_in_stock' => 0,
+        'client_limit' => '2',
         'description' => 'Product description',
         'plugin' => 'plug in',
     ];
@@ -1067,7 +1068,11 @@ test('update product', function (): void {
     $serviceMock->setDi($di);
 
     $result = $serviceMock->updateProduct($modelProduct, $data);
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()->and($modelProduct->getClientLimit())->toBe(2);
+    foreach (['0', ''] as $value) {
+        $serviceMock->updateProduct($modelProduct->setClientLimit(2), ['client_limit' => $value]);
+        expect($modelProduct->getClientLimit())->toBeNull();
+    }
 });
 
 test('update priority', function (): void {

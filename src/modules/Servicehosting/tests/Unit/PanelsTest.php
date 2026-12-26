@@ -48,7 +48,7 @@ function modulePanelsDi(array $orders = [], ?array $added = ['post' => ['label' 
 }
 
 test('the panel settings are each panel switch and its options', function (): void {
-    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail']);
+    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail', 'panel_openpanel']);
 });
 
 test('panels read their switches from the Servicehosting settings', function (array $config, bool $on, bool $webmail): void {

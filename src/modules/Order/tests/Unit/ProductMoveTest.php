@@ -343,6 +343,26 @@ test('an account list allows 250 services per request', function (): void {
         ->toThrow(ClientFence\InformationException::class, 'Choose between 1 and 250 services to move.');
 });
 
+test('OpenPanel links an imported service by its verified username without a subscription', function (): void {
+    $this->adapter = new class extends Server_Manager_OpenPanel {
+        public function __construct()
+        {
+        }
+
+        public function linkAccount(Server_Account $account): string
+        {
+            expect($account->getDomain())->toBe('hosted.example');
+
+            return 'hosted';
+        }
+    };
+    $this->connection->update('service_hosting_server', ['manager' => 'OpenPanel'], ['id' => 1]);
+    $target = ['from_product_id' => 3, 'to_product_id' => 3, 'order_ids' => [6]];
+
+    expect(ProductMove::move($this->di, $target)['moved'])->toBe(1)
+        ->and($this->connection->fetchOne('SELECT username FROM service_hosting WHERE id = 6'))->toBe('hosted');
+});
+
 test('a hosting service without a login is linked in place, so its renewals and panel actions work', function (): void {
     $preview = ProductMove::preview($this->di, ['from_product_id' => 3, 'to_product_id' => 3, 'statuses' => ['active']]);
     expect(array_column($preview['rows'], 'id'))->toBe([6])

@@ -57,7 +57,8 @@ class Guest extends \ClientFence\Api\AbstractApi
         $data['visible_category_ids'] = \ClientFence\Site::visible($this->getDi(), 'product_category');
         $service = $this->getService();
 
-        return $service->getPairs($data);
+        // ClientFence core patch: store pairs follow the same client limits as the order form.
+        return array_diff_key($service->getPairs($data), array_flip($service->productsAtLimit()));
     }
 
     /**
@@ -86,6 +87,10 @@ class Guest extends \ClientFence\Api\AbstractApi
         if (!$model instanceof Product) {
             // ClientFence core patch: 404, so a missing product page is "not found" rather than a server error.
             throw new \ClientFence\InformationException('Product not found', null, 404);
+        }
+
+        if ($model->getClientLimit() && in_array($model->getId(), $service->productsAtLimit(includeCart: false), true)) {
+            throw new \ClientFence\InformationException(__trans('You have reached the limit for this product.'), null, 409);
         }
 
         return $service->toApiArray($model);

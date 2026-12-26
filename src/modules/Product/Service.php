@@ -14,6 +14,7 @@ namespace ClientFence\Mod\Product;
 use ClientFence\Mod\Cart\Entity\CartProduct;
 use ClientFence\Mod\Client\Entity\Client;
 use ClientFence\Mod\Order\Entity\Order;
+use ClientFence\Mod\Order\Upgrades;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\ProductCategory;
 use ClientFence\Mod\Product\Entity\ProductPayment;
@@ -278,6 +279,7 @@ class Service implements InjectionAwareInterface
             $result['updated_at'] = $this->formatDateTimeValue($model->getUpdatedAt());
             $result['addons'] = $addons;
             $result['quantity_in_stock'] = $model->getQuantityInStock();
+            $result['client_limit'] = $model->getClientLimit();
             $result['stock_control'] = $model->isStockControl();
             $result['upgrades'] = $this->getUpgradablePairs($model);
             // ClientFence core patch: the Upgrades tab's "every product in this category" switch (CF-107).
@@ -649,6 +651,12 @@ class Service implements InjectionAwareInterface
         $this->validateIconUrl($data['icon_url'] ?? $model->getIconUrl());
         self::checkPrices($data);
 
+        // ClientFence core patch: validate the limit before saving pricing.
+        $limit = array_key_exists('client_limit', $data) ? trim((string) $data['client_limit']) : null;
+        if ($limit !== null && $limit !== '' && (!ctype_digit($limit) || (int) $limit > 2147483647)) {
+            throw new \ClientFence\InformationException(__trans('Limit per client must be a non-negative whole number.'));
+        }
+
         // pricing
         if (isset($data['pricing'])) {
             $types = $this->getPaymentTypes();
@@ -721,6 +729,9 @@ class Service implements InjectionAwareInterface
         }
 
         $model->setTitle($data['title'] ?? $model->getTitle());
+        if ($limit !== null) {
+            $model->setClientLimit((int) $limit ?: null);
+        }
         $model->setStockControl((bool) ($data['stock_control'] ?? $model->isStockControl()));
         $model->setAllowQuantitySelect((bool) ($data['allow_quantity_select'] ?? $model->isAllowQuantitySelect()));
         $model->setQuantityInStock((int) ($data['quantity_in_stock'] ?? $model->getQuantityInStock()));
@@ -861,8 +872,13 @@ class Service implements InjectionAwareInterface
 
     public function getPaginatedProducts(array $data, $identity = null): array
     {
+        $query = $this->getProductSearchQueryBuilder($data);
+        if ($identity === null && ($atLimit = $this->productsAtLimit()) !== []) {
+            $query->andWhere('p.id NOT IN (:atLimit)')->setParameter('atLimit', $atLimit);
+        }
+
         return $this->di['pager']->paginateMappedQuery(
-            $this->getProductSearchQueryBuilder($data),
+            $query,
             PaginationOptions::fromArray($data),
             fn (Product $product): array => $this->toApiArray($product, false, $identity),
         );
@@ -1023,7 +1039,8 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: the staff category page counts products from this serializer.
         if (!$isStaff) {
             // ClientFence core patch: and only the products the site offers (ClientFence\Site::visible()).
-            $pr = array_filter($pr, fn (Product $product): bool => !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()) && \ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()));
+            $atLimit = $this->productsAtLimit();
+            $pr = array_filter($pr, fn (Product $product): bool => !in_array($product->getId(), $atLimit, true) && !\ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) && \ClientFence\Site::shows($this->di, 'product', $product->getId()) && \ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()));
         }
 
         $type = null; // identified by first product in category
@@ -1370,6 +1387,61 @@ class Service implements InjectionAwareInterface
         }
 
         return $selectedAddons;
+    }
+
+    /** ClientFence core patch: remaining units by limited product, or by add-on for one service. */
+    public function remainingClientLimits(int $clientId, ?\Model_ClientOrder $parent = null, int $applyingId = 0): array
+    {
+        $db = $this->getDbalConnection();
+        $statuses = [Order::STATUS_PENDING_SETUP, Order::STATUS_FAILED_SETUP, Order::STATUS_ACTIVE, Order::STATUS_SUSPENDED];
+        if ($parent === null) {
+            return $db->fetchAllKeyValue(
+                'SELECT p.id, p.client_limit - SUM(CASE WHEN o.id IS NULL THEN 0 WHEN o.quantity > 1 THEN o.quantity ELSE 1 END)
+                 FROM product p LEFT JOIN (
+                     SELECT id, product_id, quantity FROM client_order WHERE client_id = ? AND status IN (?, ?, ?, ?)
+                     UNION ALL
+                     SELECT u.order_id, u.to_product_id, s.quantity FROM ' . Upgrades::TABLE . ' u
+                     JOIN client_order s ON s.id = u.order_id JOIN invoice i ON i.id = u.invoice_id
+                     WHERE u.client_id = ? AND u.from_product_id <> u.to_product_id AND u.id <> ?
+                       AND u.status IN (?, ?) AND i.status IN (?, ?)
+                 ) o ON o.product_id = p.id
+                 WHERE p.client_limit > 0 AND p.is_addon = 0 GROUP BY p.id, p.client_limit',
+                [$clientId, ...$statuses, $clientId, $applyingId, Upgrades::STATUS_PENDING, Upgrades::STATUS_APPLYING, \Model_Invoice::STATUS_UNPAID, \Model_Invoice::STATUS_PAID]
+            );
+        }
+
+        $remaining = $db->fetchAllKeyValue('SELECT id, client_limit FROM product WHERE client_limit > 0 AND is_addon = 1');
+        if ($remaining === []) {
+            return [];
+        }
+        foreach ($this->di['mod_service']('order')->getOrderAddonsList($parent) as $addon) {
+            if (isset($remaining[$addon->product_id]) && in_array($addon->status, $statuses, true)) {
+                $remaining[$addon->product_id] -= max(1, (int) $addon->quantity);
+            }
+        }
+
+        return $remaining;
+    }
+
+    public function productsAtLimit(?\Model_ClientOrder $parent = null, bool $includeCart = true): array
+    {
+        $clientId = (int) ($parent->client_id ?? $this->di['session']->get('client_id'));
+        if (!$clientId) {
+            return [];
+        }
+        $remaining = $this->remainingClientLimits($clientId, $parent);
+        if ($includeCart && $remaining !== []) {
+            $cart = $this->di['mod_service']('cart');
+            $sessionCart = $cart->getCartRepository()->findBySessionId($this->di['session']->getId());
+            if ($sessionCart !== null) {
+                $reserved = $cart->getReservedQuantitiesInCart($sessionCart, $parent === null ? null : (int) $parent->id);
+                foreach ($remaining as $id => $units) {
+                    $remaining[$id] = $units - ($reserved[$id] ?? 0);
+                }
+            }
+        }
+
+        return array_keys(array_filter($remaining, static fn ($units): bool => $units <= 0));
     }
 
     public function isStockAvailable(Product|int $product, $qty): bool

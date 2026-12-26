@@ -41,10 +41,13 @@
 
         {# Disk and bandwidth #}
         <div class="row g-3 mb-3">
-            {% for meter in [
+            {% set meters = [
                 { 'label': 'Disk space'|trans, 'icon': 'database', 'used': usage.disk_used_mb, 'limit': usage.disk_quota_mb },
-                { 'label': 'Bandwidth this month'|trans, 'icon': 'activity', 'used': usage.bandwidth_used_mb, 'limit': usage.bandwidth_limit_mb },
             ] %}
+            {% if usage.bandwidth_used_mb is defined %}
+                {% set meters = meters|merge([{ 'label': 'Bandwidth this month'|trans, 'icon': 'activity', 'used': usage.bandwidth_used_mb, 'limit': usage.bandwidth_limit_mb }]) %}
+            {% endif %}
+            {% for meter in meters %}
                 <div class="col-md-6">
                     <div class="clientfence-hosting-meter card h-100">
                         <div class="card-body">
@@ -72,6 +75,7 @@
 
         {# What the plan includes #}
         {% set resources = [
+            { 'key': 'inodes', 'label': 'Inodes'|trans, 'icon': 'files' },
             { 'key': 'websites', 'label': 'Websites'|trans, 'icon': 'world' },
             { 'key': 'addon_domains', 'label': 'Addon domains'|trans, 'icon': 'world-plus' },
             { 'key': 'subdomains', 'label': 'Subdomains'|trans, 'icon': 'sitemap' },

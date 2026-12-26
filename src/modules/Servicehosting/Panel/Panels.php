@@ -31,6 +31,14 @@ final class Panels
             'features' => ['usage', 'server', 'email', 'dns', 'backups'],
             'options' => ['enhance_global_webmail'],
         ],
+        'openpanel' => [
+            'label' => 'OpenPanel',
+            'manager' => 'OpenPanel',
+            'class' => 'Server_Manager_OpenPanel',
+            'setting' => 'panel_openpanel',
+            'features' => ['usage'],
+            'options' => [],
+        ],
     ];
 
     public const HOSTING_STATUSES = ['active', 'suspended'];

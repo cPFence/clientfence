@@ -53,26 +53,31 @@ class Client implements \ClientFence\InjectionAwareInterface
 
     public function get_configure_product_by_slug(\ClientFence\App $app, $slug): string
     {
-        $api = $this->di['api_guest'];
-        $product = $api->product_get(['slug' => $slug]);
-        if ($this->applyLinkCurrency()) {
-            $product = $api->product_get(['slug' => $slug]);
-        }
-        $tpl = 'mod_service' . $product['type'] . '_order';
-        if ($api->system_template_exists(['file' => $tpl . '.html.twig'])) {
-            return $app->render($tpl, ['product' => $product]);
-        }
-
-        return $app->render('mod_order_product', ['product' => $product]);
+        return $this->configureProduct($app, ['slug' => $slug]);
     }
 
     public function get_configure_product(\ClientFence\App $app, $id): string
     {
+        return $this->configureProduct($app, ['id' => $id]);
+    }
+
+    // ClientFence core patch: a product at the client's limit opens the store with the reason.
+    private function configureProduct(\ClientFence\App $app, array $lookup): string
+    {
         $api = $this->di['api_guest'];
-        $product = $api->product_get(['id' => $id]);
-        if ($this->applyLinkCurrency()) {
-            $product = $api->product_get(['id' => $id]);
+        try {
+            $product = $api->product_get($lookup);
+            if ($this->applyLinkCurrency()) {
+                $product = $api->product_get($lookup);
+            }
+        } catch (\ClientFence\InformationException $e) {
+            if ($e->getCode() !== 409) {
+                throw $e;
+            }
+
+            return $app->render('mod_order_index', ['limit_message' => $e->getMessage()]);
         }
+
         $tpl = 'mod_service' . $product['type'] . '_order';
         if ($api->system_template_exists(['file' => $tpl . '.html.twig'])) {
             return $app->render($tpl, ['product' => $product]);

@@ -37,7 +37,7 @@ function upgradesDb(): Connection
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
-        'CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, hidden INTEGER DEFAULT 0, is_addon INTEGER DEFAULT 0, config TEXT, upgrades TEXT, product_payment_id INTEGER)',
+        'CREATE TABLE product (id INTEGER PRIMARY KEY, product_category_id INTEGER, title TEXT, type TEXT, status TEXT, hidden INTEGER DEFAULT 0, is_addon INTEGER DEFAULT 0, client_limit INTEGER, config TEXT, upgrades TEXT, product_payment_id INTEGER)',
         'CREATE TABLE product_payment (id INTEGER PRIMARY KEY, type TEXT, w_price REAL DEFAULT 0, m_price REAL DEFAULT 0, q_price REAL DEFAULT 0, b_price REAL DEFAULT 0, a_price REAL DEFAULT 0, bia_price REAL DEFAULT 0, tria_price REAL DEFAULT 0,'
             . ' w_enabled INTEGER DEFAULT 0, m_enabled INTEGER DEFAULT 0, q_enabled INTEGER DEFAULT 0, b_enabled INTEGER DEFAULT 0, a_enabled INTEGER DEFAULT 0, bia_enabled INTEGER DEFAULT 0, tria_enabled INTEGER DEFAULT 0)',
         'CREATE TABLE currency (code TEXT PRIMARY KEY, conversion_rate REAL)',
@@ -210,6 +210,7 @@ function upgradesContainer(Connection $db, array $orderConfig = [], array $fail 
     };
     $di['status_notes'] = new ArrayObject();
     $productService = Mockery::mock(ClientFence\Mod\Product\Service::class);
+    $productService->shouldReceive('remainingClientLimits')->byDefault()->andReturn([]);
     $productService->shouldReceive('isStockAvailable')->byDefault()->andReturn(true);
     $productService->shouldReceive('reduceStock')->byDefault()->andReturn(true);
     $productService->shouldReceive('returnStock')->byDefault()->andReturnNull();
@@ -452,6 +453,37 @@ test('a paid change from a free service is invoiced in full, then gives it the p
         ->and($db->fetchOne('SELECT status FROM ' . Upgrades::TABLE))->toBe('applied')
         ->and($db->fetchOne('SELECT COUNT(*) FROM client_balance'))->toBe(0)
         ->and($di['status_notes']->getArrayCopy())->toBe([[30, 'Upgrade from Free (Free) to Pro (1M)']]);
+});
+
+test('a plan change needs room for all units on the new product only', function (): void {
+    $di = upgradesContainer(upgradesDb());
+    $order = upgradesOrder($di, 4);
+    $di['services']['product']->shouldReceive('remainingClientLimits')->with(6)->andReturn([1 => 0, 2 => 2], [1 => 0, 2 => 3]);
+
+    expect(array_column(Upgrades::options($di, $order, UPGRADES_NOW)['options'], 'product_id'))->toContain(1)->not->toContain(2);
+    expect(array_column(Upgrades::options($di, $order, UPGRADES_NOW)['options'], 'product_id'))->toContain(2);
+});
+
+test('an unpaid plan change reserves the last unit until its invoice is cancelled', function (): void {
+    $db = upgradesDb();
+    $db->update('product', ['client_limit' => 1], ['id' => 3]);
+    $db->update('client_order', ['status' => 'canceled'], ['id' => 2]);
+    $di = upgradesContainer($db);
+    $products = new ClientFence\Mod\Product\Service();
+    $products->setDi($di);
+    $di['services']['product']->shouldReceive('remainingClientLimits')->andReturnUsing($products->remainingClientLimits(...));
+
+    $first = Upgrades::request($di, upgradesOrder($di, 1), 3, '1M', UPGRADES_NOW);
+    $other = upgradesOrder($di, 3);
+    expect(fn () => Upgrades::request($di, $other, 3, '1M', UPGRADES_NOW))->toThrow(InformationException::class, 'This change is not available');
+    expect($db->fetchOne('SELECT COUNT(*) FROM ' . Upgrades::TABLE))->toBe(1);
+
+    $db->update('invoice', ['status' => Model_Invoice::STATUS_CANCELED], ['hash' => $first['invoice_hash']]);
+    $second = Upgrades::request($di, $other, 3, '1M', UPGRADES_NOW);
+    upgradesPay($db, $second['id']);
+    expect($products->remainingClientLimits(5)[3])->toBe(0);
+    Upgrades::onPaid($di, $second['id'], UPGRADES_NOW);
+    expect(upgradesOrder($di, 3)->product_id)->toBe(3);
 });
 
 test('a sold-out target is omitted and a product change to it is refused', function (): void {

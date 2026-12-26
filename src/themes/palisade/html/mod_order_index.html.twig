@@ -26,6 +26,8 @@
 {% endblock %}
 
 {% block content %}
+{# ClientFence core patch: show the refusal above the available products. #}
+{% if limit_message is defined %}<div class="alert alert-info" role="status">{{ limit_message }}</div>{% endif %}
 {% set cart_currency = guest.cart_get_currency %}
 {% set categories = guest.product_category_get_list({ per_page: 100 }).list|filter(c => c.products|length > 0) %}
 {# ClientFence core patch: a category's link opens its tab; a hidden category (left out of the list) gets its own. #}

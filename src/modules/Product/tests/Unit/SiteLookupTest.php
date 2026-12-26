@@ -51,6 +51,7 @@ test('the store list and pairs ask only for the site\'s products', function (): 
     $service = Mockery::mock(Service::class);
     $service->allows('inCurrency')->andReturnSelf();
     $service->expects('getPaginatedProducts')->with(Mockery::on(fn (array $data): bool => $data['visible_ids'] === [5]))->andReturn(['list' => []]);
+    $service->expects('productsAtLimit')->andReturn([]);
     $service->expects('getPairs')->with(Mockery::on(fn (array $data): bool => $data['visible_ids'] === [5]))->andReturn([]);
     $di = container();
     offeringSite($di, ['product' => [5]]);

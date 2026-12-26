@@ -951,6 +951,8 @@ CREATE TABLE `product` (
   `allow_quantity_select` tinyint(1) DEFAULT '0',
   `stock_control` tinyint(1) DEFAULT '0',
   `quantity_in_stock` int(11) DEFAULT '0',
+  -- ClientFence core patch: product and add-on limits per client.
+  `client_limit` int DEFAULT NULL,
   `plugin` varchar(255) DEFAULT NULL,
   `plugin_config` mediumtext,
   `upgrades` mediumtext,

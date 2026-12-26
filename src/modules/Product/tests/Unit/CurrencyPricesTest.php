@@ -10,11 +10,15 @@ declare(strict_types=1);
  */
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Currency\Entity\Currency;
+use ClientFence\Mod\Currency\Repository\CurrencyRepository;
+use ClientFence\Mod\Invoice\Api\Admin;
 use ClientFence\Mod\Order\Upgrades;
 use ClientFence\Mod\Product\CurrencyPrices;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\ProductPayment;
 use ClientFence\Mod\Product\Repository\ProductPaymentRepository;
+use ClientFence\Mod\Product\Repository\ProductRepository;
 use ClientFence\Mod\Product\Service;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -151,6 +155,47 @@ test('a product priced in a currency lands on its fixed prices after conversion'
     $line = $service->inCurrency('EGP')->getProductOrderLineConfig($product, ['period' => '1M']);
     expect(round($line['price'] * 60.0, 2))->toBe(500.0);
 });
+
+test('New Invoice suggests the first enabled price in the client currency on the client site', function (?string $code, float $rate, float $expected, bool $brand): void {
+    $db = currencyPricesDb();
+    CurrencyPrices::save($db, 'product', 10, ['EGP' => ['1M' => ['price' => '500']]]);
+    $products = currencyPricesService($db);
+    $di = $products->getDi();
+    $repo = Mockery::mock(ProductRepository::class);
+    $repo->allows('find')->with(10)->andReturn(currencyPricesProduct());
+    $di['em']->allows('getRepository')->with(Product::class)->andReturn($repo);
+    $currencies = Mockery::mock(CurrencyRepository::class);
+    $currencies->allows('findDefault')->andReturn((new Currency('USD'))->setConversionRate(1.0));
+    $currency = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currency->allows('getCurrencyRepository')->andReturn($currencies);
+    $services = ['product' => $products, 'currency' => $currency];
+    $data = ['product_id' => 10];
+    if ($code !== null) {
+        $data['client_id'] = 7;
+        $di['db'] = Mockery::mock();
+        $di['db']->allows('getExistingModelById')->with('Client', 7, 'Client not found')->andReturn(Tests\Helpers\client(['id' => 7, 'currency' => $code]));
+        $currencies->allows('findOneByCode')->with($code)->andReturn((new Currency($code))->setConversionRate($rate));
+    }
+    if ($brand) {
+        $db->executeStatement("CREATE TABLE client AS SELECT 7 AS id, 'shop/c' AS site");
+        $services['shop'] = sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$period, $field, $currency] === ['1M', 'price', 'EGP'] ? 475.0 : null);
+        $services['extension'] = $di['mod_service']('extension');
+    }
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService($services));
+    $api = new Admin();
+    $api->setDi($di);
+
+    expect($api->product_price($data))->toBe(['currency' => $code ?? 'USD', 'price' => $expected]);
+    if ($brand) {
+        expect(array_unique(array_column($services['shop']->asked, 5)))->toBe(['shop/c']);
+    }
+})->with([
+    'fixed' => ['EGP', 51.81, 500.0, false],
+    'converted' => ['EUR', 0.92, 9.2, false],
+    'brand overrides fixed' => ['EGP', 51.81, 475.0, true],
+    'default' => ['USD', 1.0, 10.0, false],
+    'before choosing a client' => [null, 1.0, 10.0, false],
+]);
 
 test('upgrades and bulk price updates read the fixed prices of the order currency', function (): void {
     $db = currencyPricesDb();

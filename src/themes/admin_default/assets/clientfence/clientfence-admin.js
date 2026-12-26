@@ -153,6 +153,7 @@ const invoiceForm = document.querySelector('[data-bf-new-invoice]');
 if (invoiceForm) {
   const conf = readJson(invoiceForm, 'bfNewInvoice', {});
   window.onAfterInvoicePrepared = (id) => { window.location = `${conf.manage}/${id}`; };
+  const client = invoiceForm.querySelector('[name="client_id"]');
   const productSelect = invoiceForm.querySelector('[name="product_id"]');
   const input = (attrs) => Object.assign(document.createElement('input'), { className: 'form-control', ...attrs });
   const column = (className, child) => {
@@ -161,7 +162,7 @@ if (invoiceForm) {
     col.append(child);
     return col;
   };
-  productSelect?.addEventListener('change', async () => {
+  productSelect?.addEventListener('change', () => {
     const option = productSelect.options[productSelect.selectedIndex];
     if (!option?.value) return;
     const productId = option.value;
@@ -191,20 +192,39 @@ if (invoiceForm) {
     quantity.setAttribute('aria-label', conf.quantity || '');
     const price = input({ type: 'text', placeholder: conf.price || '' });
     price.setAttribute('aria-label', conf.price || '');
+    const currency = document.createElement('span');
+    currency.className = 'input-group-text';
+    const group = column('input-group', price);
+    group.append(currency);
+    let edited = false;
+    price.addEventListener('input', () => { edited = true; });
+    const refresh = async () => {
+      const clientId = client.value;
+      if (!edited) price.value = '';
+      // Prepare skips empty prices, including a line still waiting for its quote.
+      price.required = true;
+      currency.textContent = '';
+      const quote = await apiPost('invoice/product_price', { product_id: productId, client_id: clientId });
+      if (client.value !== clientId) return;
+      price.required = false;
+      if (!quote) return;
+      currency.textContent = quote.currency;
+      if (!edited) price.value = quote.price ?? '';
+    };
+    client.addEventListener('change', refresh);
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'btn btn-icon btn-danger';
     remove.setAttribute('aria-label', conf.remove || '');
     remove.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#trash" /></svg>';
-    remove.addEventListener('click', () => row.remove());
-    row.append(column('col', title), column('col-3', quantity), column('col-3', price), column('col-1', remove));
+    remove.addEventListener('click', () => {
+      client.removeEventListener('change', refresh);
+      row.remove();
+    });
+    row.append(column('col', title), column('col-3', quantity), column('col-3', group), column('col-1', remove));
     list.append(row);
     productSelect.tomselect?.clear();
-    // The product's price: its one-time price, or its first enabled billing period's.
-    const product = await apiPost('product/get', { id: productId });
-    const pricing = product?.pricing;
-    const first = pricing?.type === 'once' ? pricing.once : pricing?.type === 'recurrent' ? Object.values(pricing.recurrent || {}).find((p) => p.enabled) : null;
-    if (first?.price !== undefined && price.value === '') price.value = first.price;
+    refresh();
   });
   // Bound before FOSSBilling's form handler (it binds on DOMContentLoaded), so the lines go with the request.
   invoiceForm.addEventListener('submit', () => {

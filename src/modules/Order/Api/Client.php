@@ -134,7 +134,11 @@ class Client extends \ClientFence\Api\AbstractApi
         $productService = $this->di['mod_service']('product');
         $productId = $model instanceof Order ? $model->getProductId() : $model->product_id;
 
-        return $productService->getUpgradablePairsByProductId((int) $productId);
+        $pairs = $productService->getUpgradablePairsByProductId((int) $productId);
+        $quantity = max(1, (int) ($model instanceof Order ? $model->getQuantity() : $model->quantity));
+        $remaining = $productService->remainingClientLimits((int) ($model instanceof Order ? $model->getClientId() : $model->client_id));
+
+        return array_diff_key($pairs, array_filter($remaining, static fn ($units): bool => $units < $quantity));
     }
 
     /**
@@ -186,7 +190,11 @@ class Client extends \ClientFence\Api\AbstractApi
      */
     public function addon_offers($data): array
     {
-        return \ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $this->upgradeOrder($data));
+        // ClientFence core patch: owned add-ons stay in addons() with their order IDs.
+        $order = $this->upgradeOrder($data);
+        $atLimit = $this->getDi()['mod_service']('product')->productsAtLimit($order);
+
+        return array_values(array_filter(\ClientFence\Mod\Order\AddonOrders::offers($this->getDi(), $order), static fn (array $offer): bool => !in_array($offer['id'], $atLimit, true)));
     }
 
     /**

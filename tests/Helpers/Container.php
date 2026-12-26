@@ -435,6 +435,11 @@ function sitePrices(Container $di, \Closure $answer): object
         {
         }
 
+        public function siteByKey(string $key): ?\ClientFence\Site
+        {
+            return $key === 'c' ? new \ClientFence\Site('https://c.example.test/', 'c.example.test', 'c') : null;
+        }
+
         public function catalogPrice(string $resource, int $id, string $period, string $field, string $currency, \ClientFence\Site $site, ?int $productId = null): mixed
         {
             $this->asked[] = [$resource, $id, $period, $field, $currency, $site->key];

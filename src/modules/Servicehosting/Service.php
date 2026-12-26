@@ -293,7 +293,12 @@ class Service implements InjectionAwareInterface
         }
 
         // Generate a username for the service
-        if ($alreadyProvisioned) {
+        if (!empty($config['import']) && $serverManager instanceof \Server_Manager_OpenPanel) {
+            [, $account] = $this->_getAM($model, null, false);
+            $account->setUsername($model->username ?: ($config['username'] ?? null));
+            $username = $serverManager->linkAccount($account);
+            self::assertUsernameAvailable($this->di['dbal'], (int) $model->service_hosting_server_id, $username, (int) $model->id);
+        } elseif ($alreadyProvisioned) {
             $username = $model->username;
         } elseif (isset($config['username']) && (string) $config['username'] !== '') {
             $username = $config['username'];
@@ -315,7 +320,7 @@ class Service implements InjectionAwareInterface
             [$adapter, $account] = $this->_getAM($model, null, false);
 
             try {
-                $adapter->createAccount($account);
+                $this->provisionAccount($order, $model, $adapter, $account);
             } catch (\Throwable $e) {
                 // ClientFence core patch: a failed create cannot remove the panel login it made. Record it on the
                 // order, so a retry trusts that login (see _getAM()) instead of asking for a confirmed email.
@@ -351,8 +356,39 @@ class Service implements InjectionAwareInterface
 
         // Return the username for post-activation flows without exposing the password.
         return [
-            'username' => $username,
+            'username' => $model->username,
         ];
+    }
+
+    private function provisionAccount(\Model_ClientOrder $order, \Model_ServiceHosting $model, \Server_Manager $adapter, \Server_Account $account): void
+    {
+        if (!$adapter instanceof \Server_Manager_OpenPanel) {
+            $adapter->createAccount($account);
+
+            return;
+        }
+
+        // A saved service username means activation finished. Keep the unfinished login on the order instead.
+        $db = $this->di['dbal'];
+        $key = ['client_order_id' => $order->id, 'name' => 'openpanel_domain_' . $model->service_hosting_server_id];
+        $login = $db->fetchOne('SELECT value FROM client_order_meta WHERE client_order_id = ? AND name = ?', array_values($key));
+        if ($login !== false) {
+            $adapter->resumeDomain($account->setUsername($login));
+            $model->username = $login;
+            $db->delete('client_order_meta', $key);
+
+            return;
+        }
+
+        try {
+            $adapter->createAccount($account);
+        } catch (\Server_Exception $e) {
+            if (($login = $adapter->createdLogin()) !== null) {
+                $db->insert('client_order_meta', $key + ['value' => $login, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+            }
+
+            throw $e;
+        }
     }
 
     /**
@@ -478,7 +514,7 @@ class Service implements InjectionAwareInterface
 
         // Retrieve the adapter and account, then create the account on the server
         [$adapter, $account] = $this->_getAM($model, null, false);
-        $adapter->createAccount($account);
+        $this->provisionAccount($order, $model, $adapter, $account);
         $model->panel_org_id = $account->getPanelOrgId();
         $model->panel_subscription_id = $account->getPanelSubscriptionId();
 
@@ -679,6 +715,9 @@ class Service implements InjectionAwareInterface
         $updated = $adapter->synchronizeAccount($account);
 
         if ($account->getUsername() != $updated->getUsername()) {
+            if ($adapter instanceof \Server_Manager_OpenPanel) {
+                self::assertUsernameAvailable($this->di['dbal'], (int) $model->service_hosting_server_id, $updated->getUsername(), (int) $model->id);
+            }
             $model->username = $updated->getUsername();
         }
 
@@ -1179,8 +1218,12 @@ class Service implements InjectionAwareInterface
         }
         if ($username !== '') {
             // Enhance subscriptions can share the customer's login.
-            if (($server ?? $db->load('ServiceHostingServer', $serverId))?->manager !== 'Enhance') {
+            $target = $server ?? $db->load('ServiceHostingServer', $serverId);
+            if ($target?->manager !== 'Enhance') {
                 self::assertUsernameAvailable($this->di['dbal'], $serverId, $username, (int) $model->id);
+            }
+            if ($target?->manager === 'OpenPanel') {
+                $this->getServerManager($target)->linkAccount((new \Server_Account())->setUsername($username)->setDomain($model->sld . $model->tld));
             }
             $model->username = $username;
         }

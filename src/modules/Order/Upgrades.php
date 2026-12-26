@@ -212,6 +212,7 @@ final class Upgrades
         $orderRule = self::rule($di, self::SCOPE_ORDER, (int) $order->id);
         $anchor = $free ? null : self::anchorFor($di, $order);
         $quantity = max(1, (int) ($order->quantity ?? 1));
+        $remaining = $di['mod_service']('product')->remainingClientLimits((int) $order->client_id);
 
         $options = [];
         // ClientFence (CF-386): the region the website was placed in, where its server places websites by region.
@@ -250,6 +251,12 @@ final class Upgrades
 
                     continue;
                 }
+            }
+            // ClientFence core patch: changing cycle keeps the service's own units.
+            if ($productId !== (int) $order->product_id && isset($remaining[$productId]) && $quantity > $remaining[$productId]) {
+                $notice ??= __trans('This change exceeds your limit for the new product.');
+
+                continue;
             }
             if ($productId !== (int) $order->product_id && !$di['mod_service']('product')->isStockAvailable($productId, $quantity)) {
                 continue;
@@ -340,7 +347,10 @@ final class Upgrades
         try {
             $fresh = $di['db']->load('ClientOrder', (int) $order->id);
 
-            return self::requestNow($di, $fresh instanceof \Model_ClientOrder ? $fresh : $order, $productId, $period, $now ?? date('Y-m-d H:i:s'), $options);
+            // ClientFence core patch: two services and checkout share the client's last available unit.
+            return \ClientFence\Tools::withLock($di, 'fb:credit_payment:client:' . (int) $order->client_id,
+                fn (): array => self::requestNow($di, $fresh instanceof \Model_ClientOrder ? $fresh : $order, $productId, $period, $now ?? date('Y-m-d H:i:s'), $options)
+            );
         } finally {
             if (self::isMysql($db)) {
                 $db->fetchOne('SELECT RELEASE_LOCK(?)', [$lock]);
@@ -632,6 +642,10 @@ final class Upgrades
                 }
                 if ($productChanged) {
                     $productService = $di['mod_service']('product');
+                    $remaining = $productService->remainingClientLimits((int) $order->client_id, applyingId: $id);
+                    if (isset($remaining[$to['id']]) && $quantity > $remaining[$to['id']]) {
+                        throw new InformationException(__trans('This change exceeds your limit for the new product.'));
+                    }
                     $productService->reduceStock((int) $up['to_product_id'], $quantity);
                     $productService->returnStock((int) $up['from_product_id'], $quantity);
                 }

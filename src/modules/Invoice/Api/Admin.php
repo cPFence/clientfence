@@ -137,6 +137,37 @@ class Admin extends \ClientFence\Api\AbstractApi
         return $this->getService()->markAsPaidByAdmin($invoice, $data, $needsReference, $amount);
     }
 
+    /** New Invoice suggests the one-time price or the first enabled cycle, without setup. */
+    #[RequiredParams(['product_id' => 'Product ID is missing'])]
+    public function product_price($data): array
+    {
+        $this->checkPermissions('invoice', 'manage_invoices');
+
+        $di = $this->getDi();
+        $client = empty($data['client_id']) ? null : $di['db']->getExistingModelById('Client', (int) $data['client_id'], 'Client not found');
+        $quote = static function () use ($di, $client, $data): array {
+            $currencies = $di['mod_service']('currency')->getCurrencyRepository();
+            $currency = match (true) {
+                $client === null => null,
+                !$client->currency => \ClientFence\Mod\Currency\Service::siteDefault($di, \ClientFence\Site::current($di)),
+                default => $currencies->findOneByCode($client->currency),
+            };
+            $currency ??= $currencies->findDefault() ?? throw new \ClientFence\Exception('Default currency not found.');
+
+            $products = $di['mod_service']('product')->inCurrency($currency->getCode());
+            $pricing = $products->getProductPricingArray($products->findProductById((int) $data['product_id']));
+            $price = match ($pricing['type'] ?? null) {
+                'once' => $pricing['once']['price'],
+                'recurrent' => array_find($pricing['recurrent'], static fn (array $row): bool => $row['enabled'])['price'] ?? null,
+                default => null,
+            };
+
+            return ['currency' => $currency->getCode(), 'price' => $price === null ? null : round($price * $currency->getConversionRate(), 2)];
+        };
+
+        return $client ? \ClientFence\Site::onClientSite($di, (int) $client->id, $data['site'] ?? null, $quote) : $quote();
+    }
+
     /**
      * Prepare invoice for editing and updating.
      * Uses clients details, such as currency assigned to client.

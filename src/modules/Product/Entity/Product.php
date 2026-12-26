@@ -79,6 +79,10 @@ class Product implements TimestampInterface
     #[ORM\Column(name: 'quantity_in_stock', type: \Doctrine\DBAL\Types\Types::INTEGER, options: ['default' => 0])]
     private int $quantityInStock = 0;
 
+    // ClientFence core patch: the add-on limit applies to each parent service.
+    #[ORM\Column(name: 'client_limit', type: \Doctrine\DBAL\Types\Types::INTEGER, nullable: true)]
+    private ?int $clientLimit = null;
+
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: true)]
     private ?string $plugin = null;
 
@@ -302,6 +306,18 @@ class Product implements TimestampInterface
     public function setQuantityInStock(int $quantityInStock): self
     {
         $this->quantityInStock = $quantityInStock;
+
+        return $this;
+    }
+
+    public function getClientLimit(): ?int
+    {
+        return $this->clientLimit;
+    }
+
+    public function setClientLimit(?int $clientLimit): self
+    {
+        $this->clientLimit = $clientLimit;
 
         return $this;
     }

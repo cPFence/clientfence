@@ -173,8 +173,8 @@ test('order service is readable for a suspended or canceled licence only', funct
     'suspended hosting' => ['hosting', 'suspended', false],
 ]);
 
-test('gets upgradables', function (): void {
-    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['product_id' => 5]);
+test('gets upgradables with room for the service quantity', function (): void {
+    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, ['product_id' => 5, 'client_id' => 4, 'quantity' => 2]);
 
     $apiMock = apiEndpoint(Mockery::mock(Client::class)->makePartial());
     $apiMock->shouldAllowMockingProtectedMethods();
@@ -184,7 +184,8 @@ test('gets upgradables', function (): void {
     $productServiceMock->shouldReceive('getUpgradablePairsByProductId')
         ->atLeast()->once()
         ->with(5)
-        ->andReturn([]);
+        ->andReturn([6 => 'Basic', 7 => 'Plus']);
+    $productServiceMock->shouldReceive('remainingClientLimits')->with(4)->andReturn([6 => 1, 7 => 2]);
 
     $di = container();
     $di['mod_service'] = $di->protect(fn (string $name): Mockery\MockInterface => match (strtolower($name)) {
@@ -194,9 +195,7 @@ test('gets upgradables', function (): void {
     $apiMock->setDi($di);
 
     $data = [];
-    $result = $apiMock->upgradables($data);
-
-    expect($result)->toBeArray();
+    expect($apiMock->upgradables($data))->toBe([7 => 'Plus']);
 });
 
 test('deletes a pending setup order', function (): void {

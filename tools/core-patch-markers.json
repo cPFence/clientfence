@@ -14869,6 +14869,60 @@
     },
     {
         "file": "modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig",
-        "done": "type=\"text\" class=\"form-control\" id=\"cf-unit-price\""
+        "done": "type=\"text\" class=\"form-control\" id=\"cf-unit-price\"",
+        "file": "install/sql/content.sql",
+        "done": "ClientFence core patch: fresh installs include product limits per client."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch: product and add-on limits per client."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch: each new family has its own add-on allowance."
+    },
+    {
+        "file": "modules/Order/Api/Client.php",
+        "done": "ClientFence core patch: owned add-ons stay in addons() with their order IDs."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: changing cycle keeps the service's own units."
+    },
+    {
+        "file": "modules/Product/Api/Guest.php",
+        "done": "ClientFence core patch: store pairs follow the same client limits as the order form."
+    },
+    {
+        "file": "modules/Product/Entity/Product.php",
+        "done": "ClientFence core patch: the add-on limit applies to each parent service."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: validate the limit before saving pricing."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: remaining units by limited product, or by add-on for one service."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_addon_manage.html.twig",
+        "done": "ClientFence core patch: empty or zero leaves orders unlimited."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch: empty or zero leaves orders unlimited."
+    },
+    {
+        "file": "modules/Order/Controller/Client.php",
+        "done": "ClientFence core patch: a product at the client's limit opens the store with the reason."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch: two services and checkout share the client's last available unit."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_index.html.twig",
+        "done": "ClientFence core patch: show the refusal above the available products."
     }
 ]

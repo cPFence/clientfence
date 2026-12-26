@@ -631,6 +631,18 @@ class Admin extends \ClientFence\Api\AbstractApi
         }
     }
 
+    public function panel_accounts($data): array
+    {
+        $this->checkPermissions('servicehosting', 'manage_accounts');
+
+        $manager = Panels::serverManager($this->getDi(), $this->panelOn($data), (int) ($data['server_id'] ?? 0));
+        if (!$manager instanceof \Server_Manager_OpenPanel) {
+            throw new \ClientFence\InformationException('This hosting account does not offer this feature.');
+        }
+
+        return $manager->listAccounts();
+    }
+
     /**
      * ClientFence: the plans of a panel server with the hosting plan each matches (Panel/Plans.php).
      */

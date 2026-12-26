@@ -530,6 +530,7 @@ class Service implements InjectionAwareInterface
             }
         }
 
+        $reserved = $this->getReservedQuantitiesInCart($cart);
         $pendingQuantities = [];
         foreach ($list as $cartItem) {
             /** @var Product $cartProduct */
@@ -538,9 +539,16 @@ class Service implements InjectionAwareInterface
             $cartProductId = $this->getProductId($cartProduct);
             $pendingQuantities[$cartProductId] = ($pendingQuantities[$cartProductId] ?? 0) + $requestedQty;
 
-            $reservedQty = $this->getReservedQuantityInCart($cart, $cartProductId);
+            $reservedQty = $reserved[$cartProductId] ?? 0;
             if (!$this->isStockAvailable($cartProduct, $reservedQty + $pendingQuantities[$cartProductId])) {
                 throw new \ClientFence\InformationException('This item is currently out of stock');
+            }
+            // ClientFence core patch: each new family has its own add-on allowance.
+            if (!$this->staffOrder && $cartProduct->getClientLimit()) {
+                if ($cartProduct->isAddon()) {
+                    $reservedQty = $addonFor === null ? 0 : ($this->getReservedQuantitiesInCart($cart, (int) $addonFor->id)[$cartProductId] ?? 0);
+                }
+                $this->checkClientLimit($cartProduct, (int) $this->di['session']->get('client_id'), $reservedQty + $pendingQuantities[$cartProductId], $addonFor);
             }
         }
 
@@ -567,6 +575,19 @@ class Service implements InjectionAwareInterface
         $this->di['events_manager']->fire(['event' => 'onAfterProductAddedToCart', 'params' => $event_params]);
 
         return true;
+    }
+
+    private function checkClientLimit(Product $product, int $clientId, int $quantity, ?\Model_ClientOrder $parent): void
+    {
+        $remaining = $product->getClientLimit();
+        if ($clientId && (!$product->isAddon() || $parent !== null)) {
+            $remaining = $this->getProductService()->remainingClientLimits($clientId, $parent)[$product->getId()];
+        }
+        if ($quantity > $remaining) {
+            throw new \ClientFence\InformationException($product->isAddon()
+                ? __trans('This quantity exceeds the add-on limit for this service.')
+                : __trans('This quantity exceeds your limit for this product.'));
+        }
     }
 
     public function isStockAvailable(Product|int $product, $qty)
@@ -644,19 +665,19 @@ class Service implements InjectionAwareInterface
         return $this->cartId($cart) . '_' . $familyIndex;
     }
 
-    protected function getReservedQuantityInCart(Cart|\Model_Cart $cart, int $productId): int
+    public function getReservedQuantitiesInCart(Cart|\Model_Cart $cart, ?int $parentId = null): array
     {
-        $reservedQty = 0;
+        $reserved = [];
         foreach ($this->getCartProducts($cart) as $cartProduct) {
-            if ((int) $this->cartProductProductId($cartProduct) !== $productId) {
+            $config = $this->getItemConfig($cartProduct);
+            if ($parentId !== null && (int) ($config[self::CART_ADDON_FOR_KEY] ?? 0) !== $parentId) {
                 continue;
             }
-
-            $config = $this->getItemConfig($cartProduct);
-            $reservedQty += $this->getRequestedQuantity($config);
+            $id = (int) $this->cartProductProductId($cartProduct);
+            $reserved[$id] = ($reserved[$id] ?? 0) + $this->getRequestedQuantity($config);
         }
 
-        return $reservedQty;
+        return $reserved;
     }
 
     protected function getRequestedQuantity(array $config): int
@@ -1307,6 +1328,7 @@ class Service implements InjectionAwareInterface
                 $invoiceModel = $invoiceService = null;
                 $master_order = null;
                 $requestedProductQuantities = [];
+                $familyAddons = [];
                 $dnsZones = [];
                 $familyGroupIds = [];
                 $lastGroupIdByProductId = [];
@@ -1412,6 +1434,14 @@ class Service implements InjectionAwareInterface
                     // non-addon order in it is a master, only genuine addons
                     // nest under one.
                     $groupId = $addonFor !== null ? $this->addonGroupId($addonFor) : $this->resolveFamilyGroupId($cart, $item, $familyToken, $familyGroupIds, $lastGroupIdByProductId, $familyIndex);
+                    // The transaction already sees earlier orders, except that a new family has no saved parent to look up.
+                    if ($staff === null && $product->getClientLimit()) {
+                        if ($product->isAddon() && $addonFor === null) {
+                            $requestedQty += $familyAddons[$groupId][$productId] ?? 0;
+                            $familyAddons[$groupId][$productId] = $requestedQty;
+                        }
+                        $this->checkClientLimit($product, $this->clientId($client), $requestedQty, $addonFor);
+                    }
                     $order->setGroupId($groupId);
                     $order->setGroupMaster($addonFor === null && !$product->isAddon());
                     $lastGroupIdByProductId[(int) $product->getId()] = $groupId;
