@@ -229,6 +229,15 @@
                             <label class="form-check"><input class="form-check-input" type="radio" name="include_options" value="0"{% if not promo.include_options|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'No'|trans }}</span></label>
                         </div>
                     </div>
+                    {# ClientFence core patch (CF-845): Product\Service::isPromoLinkedToProduct(). #}
+                    <div class="col-lg-3">
+                        <label class="form-label d-block">{{ 'Also discount add-ons'|trans }}</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <label class="form-check"><input class="form-check-input" type="radio" name="include_addons" value="1"{% if promo.include_addons|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'Yes'|trans }}</span></label>
+                            <label class="form-check"><input class="form-check-input" type="radio" name="include_addons" value="0"{% if not promo.include_addons|default(false) %} checked{% endif %}><span class="form-check-label">{{ 'No'|trans }}</span></label>
+                        </div>
+                        <small class="form-hint">{{ 'Used when no product is chosen. An add-on you choose is always discounted.'|trans }}</small>
+                    </div>
                     {# ClientFence core patch: a promotion that applies without a code (Product\Service::findAutoPromo()). #}
                     <div class="col-lg-6">
                         <label class="form-label d-block">{{ 'Apply automatically'|trans }}</label>
@@ -285,7 +294,9 @@
                         <label class="form-label">{{ 'Applicable Products (Select None to Apply to All)'|trans }}</label>
                         <input type="hidden" name="products[]" value=""/>
                         <table class="table card-table table-vcenter table-striped text-nowrap">
-                            <tbody>{% set products = admin.product_get_pairs %}{% for id,product in products %}<tr><td class="w-1"><input type="checkbox" name="products[]" value="{{ id }}" {% if id in promo.products %} checked{% endif %} /></td><td>{{ product }}</td></tr>{% endfor %}</tbody>
+                            <tbody>{% set products = admin.product_get_pairs %}{% for id,product in products %}<tr><td class="w-1"><input type="checkbox" name="products[]" value="{{ id }}" {% if id in promo.products %} checked{% endif %} /></td><td>{{ product }}</td></tr>{% endfor %}
+                            {# ClientFence core patch (CF-845): add-ons too. #}
+                            {% for id, addon in admin.product_addon_get_pairs %}<tr><td class="w-1"><input type="checkbox" name="products[]" value="{{ id }}" {% if id in promo.products %} checked{% endif %} /></td><td>{{ addon }} <span class="badge bg-secondary-lt">{{ 'Add-on'|trans }}</span></td></tr>{% endfor %}</tbody>
                         </table>
                     </div>
                     <div class="col-lg-4">

@@ -13133,7 +13133,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','44'"
+        "done": "(33,'clientfence_patch','45'"
     },
     {
         "file": "install/sql/structure.sql",
@@ -14650,5 +14650,25 @@
     {
         "file": "modules/Order/templates/client/mod_order_manage.html.twig",
         "done": "ClientFence core patch (CF-827): a paid renewal the registrar takes only later"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-845): an add-on is discounted when it is chosen, or with \"Also discount add-ons\" (Product/Options.php)."
+    },
+    {
+        "file": "modules/Product/Api/Admin.php",
+        "done": "ClientFence core patch (CF-845): \"Also discount add-ons\", kept and copied as the switch above."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-845): a renewal's discount stops at the line's price (a fixed amount on a cheap add-on)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promo.html.twig",
+        "done": "ClientFence core patch (CF-845): add-ons too."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "ClientFence core patch (CF-845): an add-on is marked and has its own page."
     }
 ]

@@ -36,7 +36,7 @@ function optionsDb(): Connection
         'CREATE TABLE product_option (id INTEGER PRIMARY KEY, group_id INTEGER NOT NULL, title TEXT NOT NULL, code TEXT NOT NULL DEFAULT \'\', type TEXT NOT NULL, qty_min INTEGER NOT NULL DEFAULT 0,'
             . ' qty_max INTEGER NOT NULL DEFAULT 0, unit TEXT NOT NULL DEFAULT \'\', hidden INTEGER NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)',
         "CREATE TABLE product_option_value (id INTEGER PRIMARY KEY, option_id INTEGER NOT NULL, title TEXT NOT NULL, code TEXT NOT NULL DEFAULT '', hidden INTEGER NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0, {$prices}, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
-        'CREATE TABLE promo_option (promo_id INTEGER PRIMARY KEY, include_options INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)',
+        'CREATE TABLE promo_option (promo_id INTEGER PRIMARY KEY, include_options INTEGER NOT NULL DEFAULT 0, include_addons INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL)',
     ] as $sql) {
         $db->executeStatement($sql);
     }
@@ -198,6 +198,27 @@ test('a promotion covers the options only when switched on', function (): void {
     expect(Options::promoCoversOptions($c['di'], 4))->toBeFalse();
 });
 
+test('the options and add-ons switches of a promotion are kept apart, and its row goes with the last one', function (): void {
+    $c = optionsCatalog();
+    Options::setPromoCoversOptions($c['di'], 4, true);
+    expect(Options::promoCoversAddons($c['di'], 4))->toBeFalse();
+    Options::setPromoCoversAddons($c['di'], 4, true);
+    Options::setPromoCoversOptions($c['di'], 4, false);
+    expect(Options::promoCoversAddons($c['di'], 4))->toBeTrue()
+        ->and(Options::promoCoversOptions($c['di'], 4))->toBeFalse();
+    Options::setPromoCoversAddons($c['di'], 4, false);
+    expect((int) $c['db']->fetchOne('SELECT COUNT(*) FROM promo_option'))->toBe(0);
+});
+
+test('before the update has run its migration no promotion covers add-ons and the options switch still works', function (): void {
+    $c = optionsCatalog();
+    $c['db']->executeStatement('ALTER TABLE promo_option DROP COLUMN include_addons');
+    Options::setPromoCoversOptions($c['di'], 4, true);
+
+    expect(Options::promoCoversOptions($c['di'], 4))->toBeTrue()
+        ->and(Options::promoCoversAddons($c['di'], 4))->toBeFalse();
+});
+
 test('without the tables no product has options', function (): void {
     $di = optionsContainer(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]));
 
@@ -320,6 +341,43 @@ test('a promotion leaves the options out unless it covers them', function (): vo
 
     // Without options a fixed amount is FOSSBilling's: not capped.
     expect($service->getProductDiscount(optionsProduct(12), $fixed, ['period' => '1M']))->toBe(15.0);
+});
+
+// CF-845: product 12 and add-on 20 both cost 10 a month.
+test('a promotion discounts an add-on that is chosen, or every add-on with the switch when no product is chosen', function (?string $chosen, bool $switch, float $product, float $addon): void {
+    $c = optionsCatalog();
+    $service = optionsProductService($c['di']);
+    $promo = optionsPromo(1, Promo::PERCENTAGE, 50)->setProducts($chosen);
+    Options::setPromoCoversAddons($c['di'], 1, $switch);
+    $config = ['period' => '1M'];
+    $extra = optionsProduct(20)->setIsAddon(true);
+
+    // At checkout (upgrades too), on a renewal, and on an existing order (staff, automatic renewals) alike.
+    expect((float) $service->getProductDiscount(optionsProduct(12), $promo, $config))->toBe($product)
+        ->and((float) $service->getProductDiscount($extra, $promo, $config))->toBe($addon)
+        ->and($service->getRenewalProductDiscount($extra, $promo, $config))->toBe($addon)
+        ->and($service->getOrderPromoDiscount($extra, $promo, $config, 10.0, 1.0, 1.0))->toBe($addon);
+})->with([
+    'all products, switch off: unchanged' => [null, false, 5.0, 0.0],
+    'all products, switch on' => [null, true, 5.0, 5.0],
+    'only the add-on chosen' => ['["20"]', false, 0.0, 5.0],
+    'product and add-on chosen' => ['[12,20]', false, 5.0, 5.0],
+    'a product chosen: the switch adds nothing' => ['[12]', true, 5.0, 0.0],
+]);
+
+test('an add-on follows the promotion\'s billing periods, quantity and fixed amount as a product does', function (): void {
+    $service = optionsProductService(optionsCatalog()['di']);
+    $extra = optionsProduct(20)->setIsAddon(true);
+    $yearly = optionsPromo(1, Promo::PERCENTAGE, 50)->setProducts('[20]')->setPeriods('["1Y"]');
+    $fixed = optionsPromo(2, Promo::ABSOLUTE, 15)->setProducts('[12,20]');
+
+    expect($service->getProductDiscount($extra, $yearly, ['period' => '1M']))->toBe(0)
+        ->and($service->getProductDiscount($extra, $yearly, []))->toBe(0)
+        ->and($service->getProductDiscount($extra, $yearly, ['period' => '1Y', 'quantity' => 3]))->toBe(15.0)
+        // A fixed amount comes off each line; the cart stops it at the line (cartProductToApiArray()), an order at its price.
+        ->and($service->getProductDiscount(optionsProduct(12), $fixed, ['period' => '1M']))->toBe(15.0)
+        ->and($service->getProductDiscount($extra, $fixed, ['period' => '1M']))->toBe(15.0)
+        ->and($service->getOrderPromoDiscount($extra, $fixed, ['period' => '1M'], 10.0, 1.0, 1.0))->toBe(10.0);
 });
 
 test('a site\'s option value prices are shown on the order form and billed alike', function (): void {

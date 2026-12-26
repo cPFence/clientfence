@@ -69,6 +69,7 @@ final class Migrations
         42 => 'm42RegistrarMinimumTerm',
         43 => 'm43PromoEndOfDay',
         44 => 'm44RegistrarMaximumTerm',
+        45 => 'm45PromoAddons',
     ];
 
     public static function latest(): int
@@ -729,5 +730,14 @@ final class Migrations
         }
         // As for the minimum term: the price lists are fetched again, now with the new column.
         self::m42RegistrarMinimumTerm($di);
+    }
+
+    /** 45 (CF-845): promo_option.include_addons, the promotion's "Also discount add-ons" switch (Product\Options), off for every promotion. */
+    private static function m45PromoAddons(\Pimple\Container $di): void
+    {
+        $schema = $di['dbal']->createSchemaManager();
+        if ($schema->tablesExist(['promo_option']) && !isset($schema->listTableColumns('promo_option')['include_addons'])) {
+            $di['dbal']->executeStatement('ALTER TABLE `promo_option` ADD COLUMN `include_addons` tinyint(1) NOT NULL DEFAULT 0');
+        }
     }
 }

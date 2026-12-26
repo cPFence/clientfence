@@ -498,6 +498,8 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional string $end_at - date (Y-m-d) when this promo code expires
      * @optional bool $auto_apply - apply without a code wherever the promo's rules match (ClientFence)
      * @optional bool $new_clients_only - only for a client who has not paid an invoice or had an order activated (ClientFence)
+     * @optional bool $include_options - the discount also covers configurable options (ClientFence)
+     * @optional bool $include_addons - with no products chosen, the discount also covers add-ons (ClientFence)
      *
      * @return int - new promo code id
      *
@@ -533,6 +535,11 @@ class Admin extends \ClientFence\Api\AbstractApi
             \ClientFence\Mod\Product\Options::ensure($this->getDi());
             \ClientFence\Mod\Product\Options::setPromoCoversOptions($this->getDi(), $id, true);
         }
+        // ClientFence core patch (CF-845): "Also discount add-ons", kept and copied as the switch above.
+        if (!empty($data['include_addons'])) {
+            \ClientFence\Mod\Product\Options::ensure($this->getDi());
+            \ClientFence\Mod\Product\Options::setPromoCoversAddons($this->getDi(), $id, true);
+        }
 
         return $id;
     }
@@ -555,6 +562,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $result = $this->getService()->toPromoApiArray($model, true, $this->getIdentity());
         // ClientFence core patch: the promo's "Also discount configurable options" switch (Product/Options.php).
         $result['include_options'] = \ClientFence\Mod\Product\Options::promoCoversOptions($this->getDi(), (int) $model->getId());
+        $result['include_addons'] = \ClientFence\Mod\Product\Options::promoCoversAddons($this->getDi(), (int) $model->getId());
 
         return $result;
     }
@@ -578,6 +586,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: the copy keeps "Also discount configurable options" (Product/Options.php).
         if (\ClientFence\Mod\Product\Options::promoCoversOptions($this->getDi(), (int) $model->getId())) {
             \ClientFence\Mod\Product\Options::setPromoCoversOptions($this->getDi(), (int) $id, true);
+        }
+        if (\ClientFence\Mod\Product\Options::promoCoversAddons($this->getDi(), (int) $model->getId())) {
+            \ClientFence\Mod\Product\Options::setPromoCoversAddons($this->getDi(), (int) $id, true);
         }
 
         return $id;
@@ -629,6 +640,8 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @optional int $used - how many times this promo code was already used
      * @optional bool $auto_apply - apply without a code wherever the promo's rules match (ClientFence)
      * @optional bool $new_clients_only - only for a client who has not paid an invoice or had an order activated (ClientFence)
+     * @optional bool $include_options - the discount also covers configurable options (ClientFence)
+     * @optional bool $include_addons - with no products chosen, the discount also covers add-ons (ClientFence)
      *
      * @return bool
      *
@@ -647,6 +660,10 @@ class Admin extends \ClientFence\Api\AbstractApi
         if (array_key_exists('include_options', $data)) {
             \ClientFence\Mod\Product\Options::ensure($this->getDi());
             \ClientFence\Mod\Product\Options::setPromoCoversOptions($this->getDi(), (int) $model->getId(), in_array($data['include_options'], [true, 1, '1', 'on'], true));
+        }
+        if (array_key_exists('include_addons', $data)) {
+            \ClientFence\Mod\Product\Options::ensure($this->getDi());
+            \ClientFence\Mod\Product\Options::setPromoCoversAddons($this->getDi(), (int) $model->getId(), in_array($data['include_addons'], [true, 1, '1', 'on'], true));
         }
 
         return $result;
@@ -671,6 +688,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         // ClientFence core patch: its "Also discount configurable options" switch goes too (Product/Options.php).
         if (\ClientFence\Mod\Product\Options::promoCoversOptions($this->getDi(), $promoId)) {
             \ClientFence\Mod\Product\Options::setPromoCoversOptions($this->getDi(), $promoId, false);
+        }
+        if (\ClientFence\Mod\Product\Options::promoCoversAddons($this->getDi(), $promoId)) {
+            \ClientFence\Mod\Product\Options::setPromoCoversAddons($this->getDi(), $promoId, false);
         }
 
         return $result;

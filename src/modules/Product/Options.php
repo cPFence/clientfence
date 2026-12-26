@@ -26,7 +26,7 @@ use Doctrine\DBAL\Connection;
  *
  * Tables product_option_group, product_option_group_product, product_option and
  * product_option_value (Clientfence/schema.json); promo_option keeps the promotions whose discount
- * also covers the options (off by default).
+ * also covers the options, and the ones for all products that also cover add-ons (both off by default).
  */
 final class Options
 {
@@ -514,19 +514,43 @@ final class Options
     /** Whether a promotion's discount also covers the options' price (off by default). */
     public static function promoCoversOptions(\Pimple\Container $di, int $promoId): bool
     {
-        if (!self::ready($di)) {
-            return false;
-        }
-
-        return (int) self::db($di)->fetchOne('SELECT include_options FROM promo_option WHERE promo_id = ?', [$promoId]) === 1;
+        return self::promoSwitch($di, $promoId, 'include_options');
     }
 
     public static function setPromoCoversOptions(\Pimple\Container $di, int $promoId, bool $on): void
     {
+        self::setPromoSwitch($di, $promoId, 'include_options', $on);
+    }
+
+    /** Whether a promotion with no product chosen also covers add-ons (off by default; Service::isPromoLinkedToProduct()). */
+    public static function promoCoversAddons(\Pimple\Container $di, int $promoId): bool
+    {
+        return self::promoSwitch($di, $promoId, 'include_addons');
+    }
+
+    public static function setPromoCoversAddons(\Pimple\Container $di, int $promoId, bool $on): void
+    {
+        self::setPromoSwitch($di, $promoId, 'include_addons', $on);
+    }
+
+    private static function promoSwitch(\Pimple\Container $di, int $promoId, string $column): bool
+    {
+        if (!self::ready($di)) {
+            return false;
+        }
+
+        // Every column: include_addons is missing (off) until an update has run migration 45.
+        return (int) ((self::db($di)->fetchAssociative('SELECT * FROM promo_option WHERE promo_id = ?', [$promoId]) ?: [])[$column] ?? 0) === 1;
+    }
+
+    private static function setPromoSwitch(\Pimple\Container $di, int $promoId, string $column, bool $on): void
+    {
         $db = self::db($di);
+        $row = [$column => (int) $on, 'updated_at' => date('Y-m-d H:i:s')]
+            + ($db->fetchAssociative('SELECT * FROM promo_option WHERE promo_id = ?', [$promoId]) ?: ['promo_id' => $promoId]);
         $db->delete('promo_option', ['promo_id' => $promoId]);
-        if ($on) {
-            $db->insert('promo_option', ['promo_id' => $promoId, 'include_options' => 1, 'updated_at' => date('Y-m-d H:i:s')]);
+        if (!empty($row['include_options']) || !empty($row['include_addons'])) {
+            $db->insert('promo_option', $row);
         }
     }
 

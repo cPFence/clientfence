@@ -2323,13 +2323,10 @@ class Service implements InjectionAwareInterface
 
     public function isPromoLinkedToProduct(Promo $promo, Product $product)
     {
-        if ($product->isAddon()) {
-            return false;
-        }
-
         $products = $this->getProducts($promo);
         if (empty($products)) {
-            return true;
+            // ClientFence core patch (CF-845): an add-on is discounted when it is chosen, or with "Also discount add-ons" (Product/Options.php).
+            return !$product->isAddon() || \ClientFence\Mod\Product\Options::promoCoversAddons($this->di, (int) $promo->getId());
         }
 
         return in_array($product->getId(), $products);

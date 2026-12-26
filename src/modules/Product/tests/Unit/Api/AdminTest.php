@@ -439,6 +439,25 @@ test('duplicates a promo', function (): void {
     expect($api->promo_duplicate($data))->toBe($newPromoId);
 });
 
+test('a promotion\'s copy keeps "Also discount add-ons", and deleting it removes the switch (CF-845)', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE product_option_group_product (group_id INTEGER, product_id INTEGER)');
+    $db->executeStatement('CREATE TABLE promo_option (promo_id INTEGER PRIMARY KEY, include_options INTEGER NOT NULL DEFAULT 0, include_addons INTEGER NOT NULL DEFAULT 0, updated_at TEXT)');
+    $db->insert('promo_option', ['promo_id' => 1, 'include_addons' => 1]);
+    $promo = new Promo();
+    (new ReflectionProperty($promo, 'id'))->setValue($promo, 1);
+    $di = container();
+    $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class, ['getConnection' => $db]);
+    $api = apiEndpoint(new Admin());
+    $api->setDi($di);
+    $api->setService(Mockery::mock(Service::class, ['findPromoById' => $promo, 'duplicatePromo' => 2, 'deletePromo' => true, 'toPromoApiArray' => []]));
+
+    expect($api->promo_get(['id' => 1]))->toBe(['include_options' => false, 'include_addons' => true]);
+    $api->promo_duplicate(['id' => 1]);
+    $api->promo_delete(['id' => 1]);
+    expect($db->fetchAllAssociative('SELECT promo_id, include_options, include_addons FROM promo_option'))->toBe([['promo_id' => 2, 'include_options' => 0, 'include_addons' => 1]]);
+});
+
 test('gets promo redemption list', function (): void {
     $api = apiEndpoint(new Admin());
     $qbMock = Mockery::mock(Doctrine\ORM\QueryBuilder::class);

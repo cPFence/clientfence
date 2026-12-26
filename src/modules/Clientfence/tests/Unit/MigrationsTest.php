@@ -194,7 +194,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site']])
@@ -352,7 +352,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])
@@ -589,5 +589,18 @@ test('migration 44 adds the longest term to the registrar costs and has the pric
         $migration->invoke(null, $di);
         expect($db->fetchAllAssociative('SELECT * FROM tld_registrar_cost'))->toBe([['id' => 1, 'min_years' => 2, 'max_years' => null]])
             ->and($db->fetchFirstColumn('SELECT name FROM mod_clientfence_state'))->toBe(['tld_sync_mail_1']);
+    }
+});
+
+test('migration 45 adds the add-ons switch to the promotions, off (CF-845)', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE promo_option (promo_id INTEGER PRIMARY KEY, include_options INTEGER)');
+    $db->insert('promo_option', ['promo_id' => 3, 'include_options' => 1]);
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+
+    foreach ([1, 2] as $run) {
+        (new ReflectionMethod(Migrations::class, 'm45PromoAddons'))->invoke(null, $di);
+        expect($db->fetchAllAssociative('SELECT * FROM promo_option'))->toBe([['promo_id' => 3, 'include_options' => 1, 'include_addons' => 0]]);
     }
 });

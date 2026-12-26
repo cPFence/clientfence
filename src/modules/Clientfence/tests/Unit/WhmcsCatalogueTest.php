@@ -347,6 +347,16 @@ test('promotions and domain prices', function (): void {
         ->toContain('Domain .org was not imported');
 });
 
+test('a promotion made only for an add-on is imported switched on, for that add-on (CF-845)', function (): void {
+    $source = whmcsCatalogueSource();
+    $source->insert('tblpromotions', ['id' => 6, 'code' => 'BACKUPS', 'type' => 'Percentage', 'value' => 50, 'recurring' => 1, 'appliesto' => 'A1']);
+    $target = whmcsCatalogueTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+
+    expect($target->fetchAssociative("SELECT products, active FROM promo WHERE code = 'BACKUPS'"))
+        ->toBe(['products' => json_encode([(int) whmcsProductByTitle($target, 'Backups', 1)['id']]), 'active' => 1]);
+});
+
 test('without the WHMCS key a server keeps no password; a second run imports nothing again', function (): void {
     $source = whmcsCatalogueSource();
     $target = whmcsCatalogueTarget();

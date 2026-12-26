@@ -1921,7 +1921,7 @@ CREATE TABLE `product_option_value` (`id` bigint(20) unsigned NOT NULL AUTO_INCR
 -- Table structure for table `promo_option` (ClientFence)
 --
 
-CREATE TABLE `promo_option` (`promo_id` bigint(20) NOT NULL, `include_options` tinyint(1) NOT NULL DEFAULT 0, `updated_at` datetime NOT NULL, PRIMARY KEY (`promo_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE `promo_option` (`promo_id` bigint(20) NOT NULL, `include_options` tinyint(1) NOT NULL DEFAULT 0, `include_addons` tinyint(1) NOT NULL DEFAULT 0, `updated_at` datetime NOT NULL, PRIMARY KEY (`promo_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 

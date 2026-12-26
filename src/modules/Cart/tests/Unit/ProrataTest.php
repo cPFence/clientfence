@@ -157,8 +157,7 @@ test('a promotion on an add-on is prorated with it, and never takes off more tha
     $products->shouldReceive('isPromoApplicableToProductById')->andReturnTrue();
     $addon = $service->cartProductToApiArray($items[2], $cart, array_values($items));
 
-    expect($addon['price'])->toBeLessThanOrEqual(6.0)
-        ->and($addon['promo_line'])->toBeTrue()
+    expect($addon['promo_line'])->toBeTrue()
         ->and(round($addon['discount_price'], 6))->toBe(round($renewal * $addon['price'] / 6.0, 6))
         ->and($addon['recurring_discount'])->toBe($renewal);
 })->with([

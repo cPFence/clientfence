@@ -1922,7 +1922,8 @@ class Service implements InjectionAwareInterface
         [$discount_price, $discount_setup, $promoLine] = $this->getProductDiscount($model, $setup, $cart, $cartProducts, $productView['options_setup_price']);
         // ClientFence core patch: an add-on following the service's cycle is priced to its due date and renews at full price.
         $recurringPrice = $price;
-        $recurringDiscount = $discount_price;
+        // ClientFence core patch (CF-845): a renewal's discount stops at the line's price (a fixed amount on a cheap add-on).
+        $recurringDiscount = min($discount_price, $price * $qty);
         $addonFor = $this->addonParent($config, (int) $productView['product_id']);
         $aligned = $addonFor !== null && (string) $addonFor->period !== '';
         $addonDue = null;
@@ -1942,7 +1943,7 @@ class Service implements InjectionAwareInterface
         // the full price for its renewals, which fall on that day (prorata_day).
         $prorata = $addonFor === null && !empty($config['period']) ? $this->prorataLine($config, (int) $productView['product_id'], $cart, $cartProducts) : null;
         if ($prorata !== null) {
-            [$recurringPrice, $recurringDiscount] = [$price, $discount_price];
+            [$recurringPrice, $recurringDiscount] = [$price, min($discount_price, $price * $qty)];
             $price *= $prorata['factor'];
             $discount_price *= $prorata['factor'];
         }

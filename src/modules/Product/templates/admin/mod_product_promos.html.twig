@@ -57,6 +57,7 @@
                     <tbody>
                     {% set currency = guest.currency_get %}
                     {% set promos = admin.product_promo_get_list({ 'per_page': 25, 'page': request.page }|merge(request)) %}
+                    {% set addons = admin.product_addon_get_pairs %}
                     {% for promo in promos.list %}
                     <tr>
                         <td>
@@ -65,7 +66,8 @@
                         </td>
                         <td class="fw-bold">{% if promo.type == 'percentage' %}{{ promo.value }}%{% endif %}{% if promo.type == 'absolute' %}{{ promo.value|format_currency(currency.code) }}{% endif %}</td>
                         <td>{% for pid,product in promo.applies_to %}
-                            <a href='{{ "product/manage/#{pid}"|url }}'>{{ product|truncate(15) }}</a><br/>
+                            {# ClientFence core patch (CF-845): an add-on is marked and has its own page. #}
+                            <a href='{{ (addons[pid] is defined ? "product/addon/#{pid}" : "product/manage/#{pid}")|url }}'>{{ product|truncate(15) }}</a>{% if addons[pid] is defined %} <span class="badge bg-secondary-lt">{{ 'Add-on'|trans }}</span>{% endif %}<br/>
                             {% else %}
                             {{ 'All Products'|trans }}
                             {% endfor %}
@@ -275,8 +277,23 @@
                                         </label>
                                     </div>
                                 </div>
-                                {# ClientFence core patch: a promotion that applies without a code (Product\Service::findAutoPromo()). #}
+                                {# ClientFence core patch (CF-845): Product\Service::isPromoLinkedToProduct(). #}
                                 <div class="col-md-6">
+                                    <label class="form-label">{{ 'Also discount add-ons'|trans }}</label>
+                                    <p class="text-secondary small mb-2">{{ 'Used when no product is chosen. An add-on you choose is always discounted.'|trans }}</p>
+                                    <div class="d-flex flex-column gap-2">
+                                        <label class="form-check">
+                                            <input class="form-check-input" type="radio" name="include_addons" value="1">
+                                            <span class="form-check-label">{{ 'Yes'|trans }}</span>
+                                        </label>
+                                        <label class="form-check">
+                                            <input class="form-check-input" type="radio" name="include_addons" value="0" checked>
+                                            <span class="form-check-label">{{ 'No'|trans }}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                {# ClientFence core patch: a promotion that applies without a code (Product\Service::findAutoPromo()). #}
+                                <div class="col-12">
                                     <label class="form-label">{{ 'Apply automatically'|trans }}</label>
                                     <p class="text-secondary small mb-2">{{ 'Without a code, on every order its rules allow. A code the client enters replaces it.'|trans }}</p>
                                     <div class="d-flex flex-column gap-2">
@@ -310,6 +327,10 @@
                                                 {% set products = admin.product_get_pairs %}
                                                 {% for id, product in products %}
                                                 <tr><td class="w-1"><input type="checkbox" name="products[]" value="{{ id }}"></td><td>{{ product }}</td></tr>
+                                                {% endfor %}
+                                                {# ClientFence core patch (CF-845): add-ons too. #}
+                                                {% for id, addon in addons %}
+                                                <tr><td class="w-1"><input type="checkbox" name="products[]" value="{{ id }}"></td><td>{{ addon }} <span class="badge bg-secondary-lt">{{ 'Add-on'|trans }}</span></td></tr>
                                                 {% endfor %}
                                             </tbody>
                                         </table>
