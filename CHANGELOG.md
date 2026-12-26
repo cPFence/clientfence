@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.72-beta.1 (2026-12-25)
+## 1.0.72-beta.1 (2026-12-26)
 
 Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages and License Reseller in ClientFence Pro, bank debits charged earlier than cards, and dates that show the same day to everyone.
 
