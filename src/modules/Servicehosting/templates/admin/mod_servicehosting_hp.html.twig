@@ -33,7 +33,9 @@
         </div>
         <dl class="cf-facts">
             <div><dt>{{ 'Disk Quota'|trans }}</dt><dd class="cf-fact-num">{{ hp.quota == 'unlimited' ? 'Unlimited'|trans : hp.quota ~ ' MB' }}</dd></div>
-            <div><dt>{{ 'Bandwidth'|trans }}</dt><dd class="cf-fact-num">{{ hp.bandwidth == 'unlimited' ? 'Unlimited'|trans : hp.bandwidth ~ ' MB' }}</dd></div>
+            {% if hp.bandwidth != '' %}
+                <div><dt>{{ 'Bandwidth'|trans }}</dt><dd class="cf-fact-num">{{ hp.bandwidth == 'unlimited' ? 'Unlimited'|trans : hp.bandwidth ~ ' MB' }}</dd></div>
+            {% endif %}
             <div><dt>{{ 'Maximum Addon Domains'|trans }}</dt><dd>{{ hp.max_addon }}</dd></div>
             <div><dt>{{ 'Maximum FTP Accounts'|trans }}</dt><dd>{{ hp.max_ftp }}</dd></div>
             <div><dt>{{ 'Maximum Databases'|trans }}</dt><dd>{{ hp.max_sql }}</dd></div>

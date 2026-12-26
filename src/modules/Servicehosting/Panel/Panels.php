@@ -3,9 +3,8 @@
 declare(strict_types=1);
 
 /**
- * ClientFence: the hosting control panels the Servicehosting module works with, each an optional
- * feature in its settings (Hosting Plans and Servers page). A panel is a FOSSBilling server manager that ClientFence ships (in
- * library/Server/Manager/) and declares here with the features its client pages offer, or that a
+ * ClientFence: the hosting control panels the Servicehosting module works with.
+ * A panel is a FOSSBilling server manager that ClientFence ships (in library/Server/Manager/) and declares here with the features its client pages offer, or that a
  * module brings (all()). The client and admin pages ask this class, never a panel directly: with a
  * panel switched off (or the module off) its features are gone and its server manager refuses to act.
  */
@@ -18,7 +17,7 @@ use ClientFence\RequestCache;
 final class Panels
 {
     /**
-     * id => label, server manager (file name in library/Server/Manager/), its class, the module
+     * id => label, server manager (file name in library/Server/Manager/), its class, the optional
      * setting that switches it on, the features it offers and its options (module settings, off
      * by default, that only count while the panel is on).
      */
@@ -35,7 +34,6 @@ final class Panels
             'label' => 'OpenPanel',
             'manager' => 'OpenPanel',
             'class' => 'Server_Manager_OpenPanel',
-            'setting' => 'panel_openpanel',
             'features' => ['usage'],
             'options' => [],
         ],
@@ -79,7 +77,9 @@ final class Panels
     {
         $keys = [];
         foreach (self::PANELS as $panel) {
-            $keys = [...$keys, $panel['setting'], ...$panel['options']];
+            if (isset($panel['setting'])) {
+                $keys = [...$keys, $panel['setting'], ...$panel['options']];
+            }
         }
 
         return $keys;
@@ -111,8 +111,8 @@ final class Panels
     }
 
     /**
-     * Whether the Hosting accounts page is there: for everyone while a panel with a switch is on; with modules' panels
-     * only, for a signed-in client who has an account on one of their servers.
+     * A panel with its switch on makes Hosting accounts visible to everyone.
+     * Otherwise only clients with an account on a panel without a switch see it.
      */
     public static function anyOn(\Pimple\Container $di): bool
     {
@@ -126,8 +126,8 @@ final class Panels
 
     private static function switchedOn(\Pimple\Container $di): bool
     {
-        foreach (array_keys(self::PANELS) as $panel) {
-            if (self::on($di, $panel)) {
+        foreach (self::PANELS as $id => $panel) {
+            if (isset($panel['setting']) && self::on($di, $id)) {
                 return true;
             }
         }
@@ -271,7 +271,7 @@ final class Panels
 
     /**
      * The client's active and suspended hosting orders that the Hosting accounts page lists (its menu entry asks for
-     * one): all of them while a panel with a switch is on, else those on a module's panel. On a site that keeps its
+     * one): all of them while a panel with a switch is on, else those on a panel without a switch. On a site that keeps its
      * records apart, that site's orders only (ClientFence\Site::recordScope()).
      *
      * @return list<array<string, mixed>>
@@ -281,10 +281,7 @@ final class Panels
         $db = $di['em']->getConnection();
         $on = '';
         if (!self::switchedOn($di)) {
-            $managers = array_column(array_diff_key(self::all($di), self::PANELS), 'manager');
-            if ($managers === []) {
-                return [];
-            }
+            $managers = array_column(array_filter(self::all($di), static fn (array $panel): bool => !isset($panel['setting'])), 'manager');
             $on = ' AND s.manager IN (' . implode(',', array_map($db->quote(...), $managers)) . ')';
         }
         $scope = \ClientFence\Site::scopeSql($di, 'o.site', 'o.client_id');

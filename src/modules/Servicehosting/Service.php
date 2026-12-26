@@ -296,7 +296,7 @@ class Service implements InjectionAwareInterface
         if (!empty($config['import']) && $serverManager instanceof \Server_Manager_OpenPanel) {
             [, $account] = $this->_getAM($model, null, false);
             $account->setUsername($model->username ?: ($config['username'] ?? null));
-            $username = $serverManager->linkAccount($account);
+            $username = $serverManager->linkAccount($account)['username'];
             self::assertUsernameAvailable($this->di['dbal'], (int) $model->service_hosting_server_id, $username, (int) $model->id);
         } elseif ($alreadyProvisioned) {
             $username = $model->username;
@@ -374,7 +374,7 @@ class Service implements InjectionAwareInterface
         $login = $db->fetchOne('SELECT value FROM client_order_meta WHERE client_order_id = ? AND name = ?', array_values($key));
         if ($login !== false) {
             $adapter->resumeDomain($account->setUsername($login));
-            $model->username = $login;
+            $model->username = $account->getUsername();
             $db->delete('client_order_meta', $key);
 
             return;
@@ -382,6 +382,7 @@ class Service implements InjectionAwareInterface
 
         try {
             $adapter->createAccount($account);
+            $model->username = $account->getUsername();
         } catch (\Server_Exception $e) {
             if (($login = $adapter->createdLogin()) !== null) {
                 $db->insert('client_order_meta', $key + ['value' => $login, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
@@ -532,7 +533,11 @@ class Service implements InjectionAwareInterface
         $orderService = $this->di['mod_service']('order');
         $service = $orderService->getOrderService($order);
         if ($service instanceof \Model_ServiceHosting) {
-            // cancel if not canceled
+            $login = $this->di['dbal']->fetchOne("SELECT value FROM client_order_meta WHERE client_order_id = ? AND name LIKE 'openpanel_domain_%'", [$order->id]);
+            if ($login) {
+                throw new InformationException('OpenPanel account :username was created without its domain. Retry activation before deleting this order.', [':username' => $login]);
+            }
+
             if ($order->status != \Model_ClientOrder::STATUS_CANCELED) {
                 $this->action_cancel($order);
             }
@@ -933,6 +938,9 @@ class Service implements InjectionAwareInterface
         $serviceHostingHpModel = $this->di['db']->load('ServiceHostingHp', $model->service_hosting_hp_id);
         $server = $this->toHostingServerApiArray($serviceHostingServerModel, $deep, $identity);
         $hp = $this->toHostingHpApiArray($serviceHostingHpModel, $deep, $identity);
+        if ($serviceHostingServerModel->manager === 'OpenPanel') {
+            $hp['bandwidth'] = '';
+        }
 
         $result = [
             'ip' => $model->ip,
@@ -1219,11 +1227,11 @@ class Service implements InjectionAwareInterface
         if ($username !== '') {
             // Enhance subscriptions can share the customer's login.
             $target = $server ?? $db->load('ServiceHostingServer', $serverId);
+            if ($target?->manager === 'OpenPanel') {
+                $username = $this->getServerManager($target)->linkAccount((new \Server_Account())->setUsername($username)->setDomain($model->sld . $model->tld))['username'];
+            }
             if ($target?->manager !== 'Enhance') {
                 self::assertUsernameAvailable($this->di['dbal'], $serverId, $username, (int) $model->id);
-            }
-            if ($target?->manager === 'OpenPanel') {
-                $this->getServerManager($target)->linkAccount((new \Server_Account())->setUsername($username)->setDomain($model->sld . $model->tld));
             }
             $model->username = $username;
         }

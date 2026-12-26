@@ -25,7 +25,7 @@
     <div class="card-header">
         <div>
             <h3 class="card-title">{{ 'Move services to another product'|trans }}</h3>
-            <p class="card-subtitle">{{ 'For services that came in under a custom product. On Enhance each service is found on the server by its domain. On other panels, paste the account list of the server: each service whose domain is in the list moves with that server and username. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status.'|trans }}</p>
+            <p class="card-subtitle">{{ 'For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status.'|trans }}</p>
         </div>
     </div>
     <div class="card-body">
@@ -78,7 +78,7 @@
             <div class="col-md-8">
                 <label class="form-label" for="move-accounts">{{ 'Account list of this server'|trans }}</label>
                 <textarea class="form-control" id="move-accounts" name="accounts" rows="6" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="move-accounts-hint">{{ filters.accounts|default('') }}</textarea>
-                <div class="form-hint" id="move-accounts-hint">{{ 'One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance, which is asked directly.'|trans }}</div>
+                <div class="form-hint" id="move-accounts-hint">{{ 'One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty.'|trans }}</div>
             </div>
             <div class="col-md-4">
                 <div class="form-label">{{ 'Order status'|trans }}</div>

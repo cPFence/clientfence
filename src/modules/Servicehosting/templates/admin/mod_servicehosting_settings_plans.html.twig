@@ -100,7 +100,7 @@
 						row.innerHTML = '<td><input class="form-check-input m-0 align-middle" type="checkbox" value="' + escapeHtml(plan.id) + '" checked></td>'
 							+ '<td>' + escapeHtml(plan.name) + '</td>'
 							+ '<td>' + limit(plan.quota) + '</td>'
-							+ '<td>' + limit(plan.bandwidth) + '</td>'
+							+ '<td>' + (plan.bandwidth === '' ? '—' : limit(plan.bandwidth)) + '</td>'
 							+ '<td>' + status + '</td>';
 						rows.appendChild(row);
 					});

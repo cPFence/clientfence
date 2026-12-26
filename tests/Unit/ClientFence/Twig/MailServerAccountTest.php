@@ -70,13 +70,21 @@ test('staff are offered only the changes a mail server can make', function (bool
 test('the client\'s service page shows the username, but not of an account on a mail server', function (string $template, bool $mailServer): void {
     $html = (new StrictTemplateRenderer())->renderTemplate($template, [
         'order' => ['id' => 7, 'status' => 'active'],
-        'service' => new PermissiveStub(['domain' => 'example.com', 'username' => 'exampleuser']),
+        'service' => new PermissiveStub(['domain' => 'example.com', 'username' => 'exampleuser', 'hosting_plan' => new PermissiveStub(['bandwidth' => ''])]),
         'client' => new PermissiveStub(['servicehosting_accounts' => [['order_id' => 7, 'features' => ['login'], 'mail_server' => $mailServer]]]),
     ]);
 
-    expect($html)->toContain('Server Hostname')
+    expect($html)->toContain('Server Hostname')->not->toContain('Bandwidth')
         ->and(str_contains($html, 'exampleuser'))->toBe(!$mailServer);
 })->with([
     'Palisade' => PATH_THEMES . '/palisade/html/mod_servicehosting_manage.html.twig',
     'a theme without its own page' => PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_manage.html.twig',
 ])->with([true, false]);
+
+test('sync requires permission to manage hosting accounts', function (bool $allowed): void {
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/admin/mod_servicehosting_commands.html.twig', [
+        'service' => ['server' => ['manager' => 'OpenPanel'], 'has_password' => false], 'order' => ['id' => 7], 'part' => 'more',
+    ], hasPermission: static fn (string $module, ?string $permission): bool => $allowed && $module === 'servicehosting' && $permission === 'manage_accounts');
+
+    expect(str_contains($html, '>Sync</a>'))->toBe($allowed);
+})->with([true, false]);

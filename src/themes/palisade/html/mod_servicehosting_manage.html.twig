@@ -48,7 +48,9 @@
                 {% if not mail_server %}<div class="bf-fact"><dt>{{ 'Username'|trans }}</dt><dd><bdi dir="ltr">{{ service.username }}</bdi>{% if service.username %} <button class="bf-copy" type="button" data-bf-copy="{{ service.username }}" aria-label="{{ 'Copy'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#copy"/></svg></button>{% endif %}</dd></div>{% endif %}
                 {% if panel_login %}<div class="bf-fact"><dt>{{ 'Password'|trans }}</dt><dd><button class="btn btn-link p-0" type="button" id="hosting-password-link">{{ 'Change Password'|trans }}</button></dd></div>{% endif %}
                 <div class="bf-fact"><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.quota) }}{% endif %}</dd></div>
-                <div class="bf-fact"><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.bandwidth) }} / {{ 'per month'|trans }}{% endif %}</dd></div>
+                {% if hp.bandwidth != '' %}
+                    <div class="bf-fact"><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hosting.size(hp.bandwidth) }} / {{ 'per month'|trans }}{% endif %}</dd></div>
+                {% endif %}
             </dl>
             {% if service.domain_order_id %}
                 <div class="bf-card-foot">

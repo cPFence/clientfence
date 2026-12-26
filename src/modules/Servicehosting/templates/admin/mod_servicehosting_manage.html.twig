@@ -24,7 +24,9 @@
                 {% endif %}
                 <div><dt>{{ 'Account IP'|trans }}</dt><dd><bdi class="font-monospace">{{ service.ip|default('-') }}</bdi></dd></div>
                 <div><dt>{{ 'Username'|trans }}</dt><dd><bdi>{{ service.username|default('-') }}</bdi></dd></div>
-                <div><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} MB / {{ 'per month'|trans }}{% endif %}</dd></div>
+                {% if hp.bandwidth != '' %}
+                    <div><dt>{{ 'Bandwidth'|trans }}</dt><dd>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} MB / {{ 'per month'|trans }}{% endif %}</dd></div>
+                {% endif %}
                 <div><dt>{{ 'Disk Quota'|trans }}</dt><dd>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.quota }} MB{% endif %}</dd></div>
                 {% if server %}
                 <div><dt>{{ 'Nameserver 1'|trans }}</dt><dd><bdi>{{ server.ns1|default('-') }}</bdi></dd></div>

@@ -564,6 +564,9 @@ class Admin extends \ClientFence\Api\AbstractApi
         $config = $di['mod_config']('servicehosting');
         $changes = [];
         foreach (Panels::PANELS as $panel) {
+            if (!isset($panel['setting'])) {
+                continue;
+            }
             foreach (array_merge([$panel['setting']], $panel['options']) as $setting) {
                 $on = in_array((string) ($data[$setting] ?? '0'), ['1', 'on', 'true'], true) ? '1' : '0';
                 $changes[$setting] = $on;
@@ -584,7 +587,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * `webmail_check`: the page reads the panel's global webmail domain afterwards
      * (panel_webmail_domain), so the page never waits for the panel.
      *
-     * @return list<array{id: string, label: string, setting: string, on: bool, servers: list<array>, options: array<string, bool>, webmail_check: bool}>
+     * @return list<array{id: string, label: string, setting: ?string, on: bool, servers: list<array>, options: array<string, bool>, webmail_check: bool}>
      */
     public function panels_get_list(): array
     {
@@ -600,7 +603,7 @@ class Admin extends \ClientFence\Api\AbstractApi
                 $options[$setting] = (string) ($config[$setting] ?? '0') === '1';
             }
             $on = Panels::on($di, $id);
-            $list[] = ['id' => $id, 'label' => $panel['label'], 'setting' => $panel['setting'], 'on' => $on, 'servers' => $servers, 'options' => $options, 'webmail_check' => $on && $servers !== []];
+            $list[] = ['id' => $id, 'label' => $panel['label'], 'setting' => $panel['setting'] ?? null, 'on' => $on, 'servers' => $servers, 'options' => $options, 'webmail_check' => $on && $servers !== []];
         }
 
         return $list;

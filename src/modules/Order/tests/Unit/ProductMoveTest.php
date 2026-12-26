@@ -343,25 +343,36 @@ test('an account list allows 250 services per request', function (): void {
         ->toThrow(ClientFence\InformationException::class, 'Choose between 1 and 250 services to move.');
 });
 
-test('OpenPanel links an imported service by its verified username without a subscription', function (): void {
-    $this->adapter = new class extends Server_Manager_OpenPanel {
-        public function __construct()
+test('OpenPanel verifies :dataset when moving services', function (string $list, bool $shared, ?string $expected): void {
+    $this->adapter = new class($shared) extends Server_Manager_OpenPanel {
+        public function __construct(private bool $shared)
         {
         }
 
-        public function linkAccount(Server_Account $account): string
+        public function linkAccount(Server_Account $account): array
         {
-            expect($account->getDomain())->toBe('hosted.example');
+            $name = strtolower($account->getUsername() ?: 'hosted');
 
-            return 'hosted';
+            return ['username' => $name, 'domains' => $this->shared ? ['hosted.example', 'linked.example'] : ['hosted.example']];
         }
     };
     $this->connection->update('service_hosting_server', ['manager' => 'OpenPanel'], ['id' => 1]);
-    $target = ['from_product_id' => 3, 'to_product_id' => 3, 'order_ids' => [6]];
+    if ($shared) {
+        $this->connection->update('service_hosting', ['service_hosting_server_id' => 1], ['id' => 6]);
+        $this->connection->update('service_hosting', ['username' => null], ['id' => 7]);
+    }
+    $target = ['from_product_id' => 3, 'to_product_id' => 3, 'order_ids' => $shared ? [6, 7] : [6], 'accounts' => $list];
+    $result = ProductMove::move($this->di, $target);
 
-    expect(ProductMove::move($this->di, $target)['moved'])->toBe(1)
-        ->and($this->connection->fetchOne('SELECT username FROM service_hosting WHERE id = 6'))->toBe('hosted');
-});
+    expect($this->connection->fetchOne('SELECT username FROM service_hosting WHERE id = 6'))->toBe($expected);
+    if ($shared) {
+        expect(array_column($result['results'], 'note'))->each->toContain('two services cannot share one account');
+    }
+})->with([
+    'a discovered login' => ['', false, 'hosted'],
+    'a pasted login' => ['hosted.example Listed', false, 'listed'],
+    'a shared account' => ['', true, null],
+]);
 
 test('a hosting service without a login is linked in place, so its renewals and panel actions work', function (): void {
     $preview = ProductMove::preview($this->di, ['from_product_id' => 3, 'to_product_id' => 3, 'statuses' => ['active']]);

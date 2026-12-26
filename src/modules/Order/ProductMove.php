@@ -204,22 +204,23 @@ final class ProductMove
         }
         $serverId = $destination['server_id'];
         $lookup = $destination['lookup'];
+        $accounts = $destination['accounts'];
         $savedServerId = $inPlace ? (int) $order['service_hosting_server_id'] : 0;
         // An imported service may still be on a server outside the product's group.
         if ($savedServerId > 0 && $savedServerId !== $serverId) {
             try {
                 $server = $di['db']->load('ServiceHostingServer', $savedServerId);
-                if ($server !== null && method_exists($di['mod_service']('servicehosting')->getServerManager($server), 'linkAccount')) {
+                if ($server !== null && ($accounts === null || $server->manager !== 'OpenPanel') && method_exists($di['mod_service']('servicehosting')->getServerManager($server), 'linkAccount')) {
                     $serverId = $savedServerId;
                     $lookup = true;
+                    $accounts = null;
                 }
             } catch (\Throwable $e) {
                 return ['reason' => $e->getMessage(), 'domain' => $domain];
             }
         }
         $username = null;
-        if (!$lookup) {
-            $accounts = $destination['accounts'];
+        if (!$lookup || $accounts !== null) {
             if ($accounts === null) {
                 return ['reason' => __trans('Paste the account list of this server.'), 'domain' => $domain];
             }
@@ -266,35 +267,33 @@ final class ProductMove
                 // The account as an activation sees it, never linked or stored here.
                 [$adapter, $account] = $di['mod_service']('servicehosting')->_getAM($model, $plan, false);
                 // As a create: an unconfirmed email could be another customer's, whose panel account must not be linked.
-                if ($account->getClient()?->isEmailTrusted() !== true) {
+                if ($username === null && $account->getClient()?->isEmailTrusted() !== true) {
                     return ['reason' => __trans("The client's email address is not confirmed."), 'domain' => $domain];
                 }
                 if ($adapter instanceof \Server_Manager_OpenPanel) {
-                    $username = $adapter->linkAccount($account);
+                    ['username' => $username, 'domains' => $sites] = $adapter->linkAccount($account->setUsername($username));
                 }
             }
             if ($username !== null) {
                 HostingService::assertUsernameAvailable($db, $serverId, $username, $inPlace ? (int) $order['service_id'] : 0);
-
-                return ['reason' => null, 'domain' => $domain, 'server_id' => $serverId, 'plan_id' => $planId, 'username' => $username];
+                $found = ['username' => $username];
+            } else {
+                // A stored panel link belongs to its original server.
+                $link = $order['panel_subscription_id'] !== null && (int) ($order['service_hosting_server_id'] ?: $serverId) === $serverId
+                    ? ['org' => (string) $order['panel_org_id'], 'subscription' => (int) $order['panel_subscription_id']]
+                    : $adapter->linkAccount($account);
+                $linked = $db->fetchOne('SELECT id FROM service_hosting WHERE panel_org_id = ? AND panel_subscription_id = ? AND id <> ?', [$link['org'], $link['subscription'], $inPlace ? (int) $order['service_id'] : 0]);
+                if ($linked !== false) {
+                    return ['reason' => __trans('This account is already linked to hosting service #:id.', [':id' => $linked]), 'domain' => $domain];
+                }
+                $account->setPanelOrgId($link['org'])->setPanelSubscriptionId($link['subscription']);
+                $sites = method_exists($adapter, 'clientfenceWebsites') ? $adapter->clientfenceWebsites($account) : [];
+                $found = ['link' => $link, 'adapter' => $adapter, 'account' => $account];
             }
-            // A stored panel link belongs to its original server.
-            $link = $order['panel_subscription_id'] !== null && (int) ($order['service_hosting_server_id'] ?: $serverId) === $serverId
-                ? ['org' => (string) $order['panel_org_id'], 'subscription' => (int) $order['panel_subscription_id']]
-                : $adapter->linkAccount($account);
+            // Another open service for a website of this account would share it.
+            $sites = array_values(array_diff(array_map(HostingService::asciiDomain(...), $sites ?? []), [$domain]));
         } catch (\Server_Exception $e) {
             return ['reason' => $e->getCode() === Panel::ACCOUNT_NOT_FOUND ? __trans('No account of this client with this domain was found on the server.') : $e->getMessage(), 'domain' => $domain];
-        } catch (\Throwable $e) {
-            return ['reason' => $e->getMessage(), 'domain' => $domain];
-        }
-        $linked = $db->fetchOne('SELECT id FROM service_hosting WHERE panel_org_id = ? AND panel_subscription_id = ? AND id <> ?', [$link['org'], $link['subscription'], $inPlace ? (int) $order['service_id'] : 0]);
-        if ($linked !== false) {
-            return ['reason' => __trans('This account is already linked to hosting service #:id.', [':id' => $linked]), 'domain' => $domain];
-        }
-        $account->setPanelOrgId($link['org'])->setPanelSubscriptionId($link['subscription']);
-        // Another open service for a website of this account, not linked yet (of any client: a transfer keeps the account), would share it.
-        try {
-            $sites = array_values(array_diff(array_map(HostingService::asciiDomain(...), method_exists($adapter, 'clientfenceWebsites') ? $adapter->clientfenceWebsites($account) : []), [$domain]));
         } catch (\Throwable $e) {
             return ['reason' => $e->getMessage(), 'domain' => $domain];
         }
@@ -308,7 +307,7 @@ final class ProductMove
             return ['reason' => __trans('Order #:id (:domain) is a website of this account too: two services cannot share one account.', [':id' => $sibling['id'], ':domain' => $sibling['domain']]), 'domain' => $domain];
         }
 
-        return ['reason' => null, 'domain' => $domain, 'link' => $link, 'adapter' => $adapter, 'account' => $account, 'server_id' => $serverId, 'plan_id' => $planId];
+        return $found + ['reason' => null, 'domain' => $domain, 'server_id' => $serverId, 'plan_id' => $planId];
     }
 
     /**
@@ -579,7 +578,7 @@ final class ProductMove
             throw new InformationException($e->getMessage());
         }
         $accounts = null;
-        if (!$lookup && ($list = trim((string) ($data['accounts'] ?? ''))) !== '') {
+        if ((!$lookup || $server->manager === 'OpenPanel') && ($list = trim((string) ($data['accounts'] ?? ''))) !== '') {
             $accounts = [];
             $domainsByUsername = [];
             foreach (preg_split('/\R/', $list) as $line) {

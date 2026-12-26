@@ -23,7 +23,7 @@ function modulePanelsDi(array $orders = [], ?array $added = ['post' => ['label' 
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, service_hosting_hp_id INTEGER, sld TEXT, tld TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, name TEXT, max_pop TEXT)',
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',
-        "INSERT INTO service_hosting_server VALUES (1, 'Whm'), (2, 'Post'), (3, 'Post'), (4, 'Enhance')",
+        "INSERT INTO service_hosting_server VALUES (1, 'Whm'), (2, 'Post'), (3, 'Post'), (4, 'Enhance'), (5, 'OpenPanel')",
     ] as $sql) {
         $db->executeStatement($sql);
     }
@@ -48,7 +48,7 @@ function modulePanelsDi(array $orders = [], ?array $added = ['post' => ['label' 
 }
 
 test('the panel settings are each panel switch and its options', function (): void {
-    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail', 'panel_openpanel']);
+    expect(Panels::settingKeys())->toBe(['panel_enhance', 'enhance_global_webmail']);
 });
 
 test('panels read their switches from the Servicehosting settings', function (array $config, bool $on, bool $webmail): void {
@@ -133,6 +133,7 @@ test('the Hosting accounts page is there for the clients of a module\'s panel, w
     'signed out' => [[[2, 'active']], true, false, false, false, [1 => true]],
     'no module' => [[[1, 'active'], [2, 'active']], false, false, true, false, []],
     'Enhance on' => [[[1, 'active'], [2, 'active']], true, true, false, true, [1 => false, 2 => true]],
+    'existing OpenPanel account without a switch' => [[[5, 'active'], [1, 'active']], false, false, true, true, [1 => false]],
     'Enhance off' => [[[4, 'active']], true, false, true, false, []],
 ]);
 

@@ -22,7 +22,26 @@ final class Plans
      */
     public static function list(\Pimple\Container $di, string $panel, int $serverId): array
     {
-        $hostingPlans = $di['em']->getConnection()->fetchAllAssociative('SELECT id, name, config FROM service_hosting_hp ORDER BY id');
+        $db = $di['em']->getConnection();
+        $hostingPlans = $db->fetchAllAssociative('SELECT id, name, config FROM service_hosting_hp ORDER BY id');
+        $usedElsewhere = array_fill_keys($db->fetchFirstColumn('SELECT DISTINCT service_hosting_hp_id FROM service_hosting WHERE service_hosting_server_id <> ?', [$serverId]), true);
+        $groups = $db->fetchAllKeyValue('SELECT id, servers FROM service_hosting_server_group');
+        foreach ($db->fetchFirstColumn("SELECT config FROM product WHERE type = 'hosting'") as $json) {
+            $config = json_decode((string) $json, true);
+            $servers = json_decode($groups[$config['server_group_id'] ?? 0] ?? '[]', true);
+            if (!empty($config['server_id'])) {
+                $servers[] = $config['server_id'];
+            }
+            if (isset($config['hosting_plan_id']) && array_diff($servers, [$serverId])) {
+                $usedElsewhere[(int) $config['hosting_plan_id']] = true;
+            }
+        }
+        foreach ($hostingPlans as $key => $hp) {
+            if (isset($usedElsewhere[$hp['id']]) && !isset(json_decode((string) $hp['config'], true)['server_id'])) {
+                unset($hostingPlans[$key]);
+            }
+        }
+
         $plans = [];
         foreach (Panels::serverManager($di, $panel, $serverId)->listPackages() as $plan) {
             if (!empty($plan['config'])) {

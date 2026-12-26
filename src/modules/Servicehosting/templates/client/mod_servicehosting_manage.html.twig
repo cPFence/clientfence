@@ -64,10 +64,12 @@
                             <td>{{ hp.name }}</td>
                         </tr>
 
-                        <tr>
-                            <td>{{ 'Bandwidth'|trans }}:</td>
-                            <td>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} MB / {{ 'per month'|trans }}{% endif %}</td>
-                        </tr>
+                        {% if hp.bandwidth != '' %}
+                            <tr>
+                                <td>{{ 'Bandwidth'|trans }}:</td>
+                                <td>{% if hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} MB / {{ 'per month'|trans }}{% endif %}</td>
+                            </tr>
+                        {% endif %}
 
                         <tr>
                             <td>{{ 'Disk Quota'|trans }}:</td>

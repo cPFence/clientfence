@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use ClientFence\Mod\Servicehosting\Panel\PanelManager;
-use ClientFence\Mod\Servicehosting\Panel\Panels;
+use ClientFence\Mod\Servicehosting\ServerSecrets;
 use ClientFence\Mod\Servicehosting\Service;
-use ClientFence\RequestCache;
 use ClientFence\Tools;
+use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
@@ -76,7 +76,7 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
                 throw new Server_Exception(__trans('OpenPanel returned an incomplete plan.'));
             }
             $id = (string) $plan['id'];
-            $row = ['id' => $id, 'name' => $plan['name'], 'config' => ['plan_id' => $id]];
+            $row = ['id' => $id, 'name' => $plan['name'], 'bandwidth' => '', 'config' => ['plan_id' => $id]];
             if (isset($plan['disk_limit'])) {
                 $row['quota'] = (int) $plan['disk_limit'] * 1000 ?: null;
             }
@@ -117,6 +117,7 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
         if (!preg_match('/^[a-zA-Z][a-zA-Z0-9]{2,19}$/D', (string) $account->getUsername())) {
             throw new Server_Exception(__trans('OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits.'));
         }
+        $account->setUsername(strtolower($account->getUsername()));
         $this->userCommand('POST', 'users', [
             'username' => $account->getUsername(),
             'password' => $account->getPassword(),
@@ -175,17 +176,54 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
 
     public function unsuspendAccount(Server_Account $account): bool
     {
-        return !$this->user($account)['suspended'] || $this->userCommand('PATCH', $this->userPath($account), ['action' => 'unsuspend']);
+        $user = $this->user($account);
+        if (!$user['suspended']) {
+            return true;
+        }
+        $this->checkSuspendedMatches($account, $user);
+
+        return $this->userCommand('PATCH', $this->userPath($account), ['action' => 'unsuspend']);
     }
 
     public function cancelAccount(Server_Account $account): bool
     {
-        return $this->user($account, true) === null || $this->userCommand('DELETE', $this->userPath($account));
+        $user = $this->user($account, true);
+        if ($user === null) {
+            return true;
+        }
+        if (($user['domains'] ?? null) !== [] && !$this->hasDomain($user, $account)) {
+            throw new Server_Exception(__trans('Cannot delete OpenPanel account :username because it does not contain :domain.', [':username' => $account->getUsername(), ':domain' => $account->getDomain()]));
+        }
+        $this->checkSuspendedMatches($account, $user);
+
+        return $this->userCommand('DELETE', $this->userPath($account));
+    }
+
+    private function checkSuspendedMatches(Server_Account $account, array $user): void
+    {
+        // Both provider commands match suspended names by suffix.
+        $username = $account->getUsername();
+        foreach ($this->users() as $candidate) {
+            $stored = $candidate['username'];
+            if (strcasecmp($stored, $user['user']['username']) !== 0 && str_starts_with(strtoupper($stored), 'SUSPENDED_') && str_ends_with(strtolower($stored), $username)) {
+                throw new Server_Exception(__trans('OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username.', [':other' => $stored, ':username' => $username]));
+            }
+        }
+    }
+
+    private function activeUser(Server_Account $account): array
+    {
+        $user = $this->user($account);
+        if ($user['suspended']) {
+            throw new Server_Exception(__trans('Resume OpenPanel account :username before changing its password or plan.', [':username' => $account->getUsername()]));
+        }
+
+        return $user;
     }
 
     public function changeAccountPackage(Server_Account $account, Server_Package $package): bool
     {
-        $user = $this->user($account);
+        $user = $this->activeUser($account);
         $name = $this->planName($package);
 
         return ($user['plan']['name'] ?? null) === $name || $this->userCommand('PUT', $this->userPath($account), ['plan_name' => $name]);
@@ -193,27 +231,35 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
 
     public function changeAccountPassword(Server_Account $account, string $newPassword): bool
     {
-        $this->user($account);
+        $this->activeUser($account);
 
         return $this->userCommand('PATCH', $this->userPath($account), ['password' => $newPassword]);
     }
 
-    public function listAccounts(): array
+    private function users(): array
     {
         $result = $this->get('users');
         $users = $result['users'] ?? $result;
         if (!is_array($users) || !array_is_list($users)) {
             throw new Server_Exception(__trans('OpenPanel did not return an account list.'));
         }
-        $accounts = [];
         foreach ($users as $user) {
-            if (!isset($user['username'], $user['email'])) {
+            if (empty($user['username'])) {
                 throw new Server_Exception(__trans('OpenPanel returned an incomplete account.'));
             }
-            $username = preg_replace('/^SUSPENDED_[0-9]+_/', '', $user['username'], 1, $suspended);
+        }
+
+        return $users;
+    }
+
+    public function listAccounts(): array
+    {
+        $accounts = [];
+        foreach ($this->users() as $user) {
+            $username = preg_replace('/^SUSPENDED_[0-9]+_/i', '', $user['username'], 1, $suspended);
             $accounts[] = [
-                'username' => $username,
-                'email' => $user['email'],
+                'username' => strtolower($username),
+                'email' => $user['email'] ?? '',
                 'plan' => $user['plan'] ?? $user['plan_name'] ?? null,
                 'suspended' => (bool) ($user['suspended'] ?? $suspended),
             ];
@@ -222,12 +268,13 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
         return $accounts;
     }
 
-    public function linkAccount(Server_Account $account): string
+    /** @return array{username: string, domains: list<string>} */
+    public function linkAccount(Server_Account $account): array
     {
         if ((string) $account->getUsername() !== '') {
-            $this->linkedUser($account);
+            $user = $this->linkedUser($account);
 
-            return $account->getUsername();
+            return ['username' => $account->getUsername(), 'domains' => array_column($user['domains'], 'domain_url')];
         }
 
         $matches = [];
@@ -235,9 +282,9 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
             if (strcasecmp($candidate['email'], $account->getClient()->getEmail()) !== 0) {
                 continue;
             }
-            $lookup = (clone $account)->setUsername($candidate['username']);
-            if ($this->hasDomain($this->user($lookup), $account)) {
-                $matches[] = $candidate['username'];
+            $user = $this->user((clone $account)->setUsername($candidate['username']));
+            if ($this->hasDomain($user, $account)) {
+                $matches[] = ['username' => $candidate['username'], 'domains' => array_column($user['domains'], 'domain_url')];
             }
         }
         if (count($matches) !== 1) {
@@ -260,7 +307,7 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
     public function synchronizeAccount(Server_Account $account): Server_Account
     {
         $synced = clone $account;
-        $synced->setUsername($this->linkAccount($account));
+        $synced->setUsername($this->linkAccount($synced)['username']);
         $ips = $this->get('ips');
         if (isset($ips[$synced->getUsername()])) {
             $synced->setIp($ips[$synced->getUsername()]);
@@ -345,18 +392,19 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
 
     private function user(Server_Account $account, bool $deleting = false): ?array
     {
-        $username = $account->getUsername();
-        if (!preg_match('/^[a-zA-Z][a-zA-Z0-9]*$/D', (string) $username)) {
+        $username = strtolower((string) $account->getUsername());
+        if (!preg_match('/^[a-z][a-z0-9]*$/D', $username)) {
             throw new Server_Exception(__trans('Enter a valid OpenPanel username.'));
         }
+        $account->setUsername($username);
         [$status, $body] = $this->send('GET', $this->userPath($account));
         if ($deleting && $status === 404) {
             return null;
         }
         $result = json_decode($body, true);
         $user = $result['user'] ?? null;
-        $found = $user['user']['username'] ?? '';
-        $suspended = is_string($found) && preg_match('/^SUSPENDED_[0-9]+_' . $username . '$/D', $found) === 1;
+        $found = strtolower($user['user']['username'] ?? '');
+        $suspended = preg_match('/^suspended_[0-9]+_' . $username . '$/D', $found) === 1;
         if ($status >= 400 || isset($result['error']) || ($found !== $username && !$suspended)) {
             throw new Server_Exception(__trans('OpenPanel could not verify the account :username.', [':username' => $username]));
         }
@@ -380,7 +428,7 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
 
     private function authenticate(): string
     {
-        [$status, $body] = $this->send('POST', '', ['json' => [
+        [$status, $body] = $this->request('POST', '', ['json' => [
             'username' => $this->_config['username'],
             'password' => $this->_config['password'],
         ]]);
@@ -410,14 +458,27 @@ class Server_Manager_OpenPanel extends Server_Manager implements PanelManager
 
     private function send(string $method, string $path, array $options = []): array
     {
-        if ($path !== '') {
-            $di = $GLOBALS['di'];
-            if (!Panels::on($di, 'openpanel')) {
-                throw new Server_Exception(__trans('Switch OpenPanel on under Hosting Plans and Servers.'));
+        $di = $GLOBALS['di'];
+        $key = 'openpanel.' . hash('sha256', serialize([$this->getResellerLoginUrl(), $this->_config['username'], $this->_config['password']]));
+        $login = function (ItemInterface $item) use ($di): string {
+            $item->expiresAfter(600);
+
+            return ServerSecrets::seal($di, $this->authenticate());
+        };
+        for ($attempt = 0; $attempt < 2; ++$attempt) {
+            $options['auth_bearer'] = ServerSecrets::open($di, $di['cache']->get($key, $login));
+            [$status, $body] = $this->request($method, $path, $options);
+            if ($status !== 401) {
+                break;
             }
-            $key = 'openpanel.' . hash('sha256', serialize([$this->getResellerLoginUrl(), $this->_config['username'], $this->_config['password']]));
-            $options['auth_bearer'] = RequestCache::remember($di, $key, $this->authenticate(...));
+            $di['cache']->delete($key);
         }
+
+        return [$status, $body];
+    }
+
+    private function request(string $method, string $path, array $options): array
+    {
         $verifyTls = Tools::normalizeBoolean($this->_config['config']['tls_verify'] ?? true, true);
 
         try {

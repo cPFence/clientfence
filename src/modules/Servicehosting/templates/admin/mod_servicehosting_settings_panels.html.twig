@@ -10,7 +10,7 @@
 			<h3>{{ 'Hosting panels'|trans }}</h3>
 			<p>{{ 'The control panels your hosting servers run. A panel that is on gives its servers the ClientFence server manager and the Hosting accounts pages of the client area; switched off, its servers refuse every action.'|trans }}</p>
 		</div>
-		{% for panel in panels %}
+		{% for panel in panels|filter(p => p.setting) %}
 			<div class="clientfence-setting clientfence-setting-row" data-panel>
 				<div class="clientfence-setting-label">
 					<span class="cf-set-panel">
