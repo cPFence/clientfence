@@ -1384,7 +1384,8 @@ a.bf-file-name:hover .icon { color: inherit; }
 .cf-pro-hero .cf-pro-title { font-size: 22px; }
 .cf-pro-note { margin: 6px 0 0; font-size: 13px; color: rgba(245, 243, 255, .85); }
 .cf-pro-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; white-space: nowrap; }
+/* 13px: a full pill on one line, soft corners when a long name takes two on a phone. */
+.cf-pro-chips > li { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 13px; background: rgba(255, 255, 255, .12); font-size: 12px; font-weight: 600; }
 .cf-pro-chips a { color: inherit; text-decoration: none; }
 .cf-pro-chips a:hover, .cf-pro-chips a:focus-visible { text-decoration: underline; }
 /* The Pro plans table: an info button after each feature; its tooltip looks like the dashboard's .bf-tip-box. */
