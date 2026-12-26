@@ -82,7 +82,7 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Times after Login as Client.** The admin area keeps showing times in your own time zone, not in the client's.
 - **Refused domain registrations.** When the registry refuses a paid domain because of its nameservers, correct them under **Domain Data** and select **Retry**.
 - **Deleted domain orders.** After a forced deletion of a domain order, its extension and registrar can be deleted too.
-- **Staff with limited rights.** **Domain Registration**, promotions, the store settings and other pages no longer end in a raw error when a staff member has no right to another module that the page reads from. A page they may not open says so.
+- **Staff with limited rights.** **Domain Registration**, promotions, the store settings and other pages no longer end in a raw error when a staff member has no right to another module that the page reads from. A page they may not open says so. The menu shows every page that they may open, such as **Payment Gateways** or **VPS Servers** for staff without rights to **System**.
 - **Second payment notices.** The list of transactions shows them without an amount, not as 0.00.
 - **Setup fee on invoices.** In German, Dutch, Czech, Uzbek and Chinese, the line no longer reads as settings.
 - **Right-to-left languages.** Long texts in admin tables stay inside the page, and the minus sign of a discount or a payment is on the right side of the amount.
