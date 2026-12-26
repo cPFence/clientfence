@@ -51,6 +51,12 @@ test('the store list and pairs keep only the products the site offers; without a
     'a site that offers none' => [[], []],
 ]);
 
+test('the pairs answer a search by title or number', function (?string $search, array $titles): void {
+    $em = siteProductsStore();
+
+    expect(array_values((new ProductRepository($em, $em->getClassMetadata(Product::class)))->getPairs(['search' => $search])))->toBe($titles);
+})->with([[null, ['Small', 'Large', 'Mailbox']], ['ma', ['Small', 'Mailbox']], ['2', ['Large']], ['2 cores', []], ['box mail', ['Mailbox']]]);
+
 test('the store categories are those with a product the site offers', function (?array $offered, array $titles): void {
     $em = siteProductsStore();
     $categories = new ProductCategoryRepository($em, $em->getClassMetadata(ProductCategory::class));

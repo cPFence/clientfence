@@ -97,6 +97,18 @@ class ProductRepository extends EntityRepository
                 ->setParameter('hidden', false);
         }
 
+        // ClientFence core patch: the search of the admin's product field, which shows what this answers.
+        if (!empty($data['search'])) {
+            // Every word is in the title, in any order, or the search is the number.
+            $words = $qb->expr()->andX();
+            foreach (preg_split('/\s+/', trim((string) $data['search']), 10) ?: [] as $i => $word) {
+                $words->add("p.title LIKE :word$i");
+                $qb->setParameter("word$i", '%' . $word . '%');
+            }
+            $qb->andWhere($qb->expr()->orX($words, 'p.id = :search_id'))
+                ->setParameter('search_id', ctype_digit((string) $data['search']) ? (int) $data['search'] : 0);
+        }
+
         $rows = $qb->orderBy('p.id', 'ASC')
             ->getQuery()
             ->getArrayResult();

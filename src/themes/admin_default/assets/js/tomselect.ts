@@ -58,13 +58,19 @@ export default function initTomSelectControls() {
         return;
       }
 
+      // ClientFence core patch: what the server found for this search is what is shown, such as a client found by email, which the label does not have.
+      // Tom Select keeps the options of earlier searches and asks once for each text, so the values of each answer say which options count.
+      const found = new Map();
+
       const autocompleteSelector = new TomSelect(autocompleteSelectorEl, {
         copyClassesToDropdown: false,
         dropdownClass: "dropdown-menu ts-dropdown",
         optionClass: "dropdown-item",
         valueField: "value",
         labelField: "label",
-        searchField: ["label", "value"],
+        score: (query) => (item) => (found.get(query)?.includes(item.value) ? 1 : 0),
+        // At once, so Enter never takes an option of the text before; load waits by its own loadThrottle.
+        refreshThrottle: 0,
         load: (query, callback) => {
           try {
             const restUrl = new URL(getBaseURL(autocompleteSelectorEl.dataset.resturl));
@@ -85,10 +91,13 @@ export default function initTomSelectControls() {
                   label: value,
                   value: key
                 }));
+                found.set(query, items.map((item) => item.value));
                 callback(items);
               })
               .catch(error => {
                 console.error('Autocomplete fetch error:', error);
+                // It may be asked again.
+                delete autocompleteSelector.loadedSearches[query];
                 callback([]);
               });
           } catch (error) {
