@@ -142,6 +142,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function product_price($data): array
     {
         $this->checkPermissions('invoice', 'manage_invoices');
+        $this->checkPermissions('product', 'view');
 
         $di = $this->getDi();
         $client = empty($data['client_id']) ? null : $di['db']->getExistingModelById('Client', (int) $data['client_id'], 'Client not found');

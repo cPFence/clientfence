@@ -571,6 +571,9 @@ test('a new record goes on a site the staff member may act on: the chosen one, e
     expect($check('order_create', ['client_id' => 6]))->toBeFalse()
         ->and($check('order_create', ['client_id' => 6, 'site' => 'shop/b']))->toBeTrue()
         ->and($check('order_create', ['client_id' => 5]))->toBeTrue()
+        // The price New Invoice suggests is of the site the invoice goes on.
+        ->and($check('invoice_product_price', ['product_id' => 1, 'client_id' => 6]))->toBeFalse()
+        ->and($check('invoice_product_price', ['product_id' => 1, 'client_id' => 5]))->toBeTrue()
         ->and($check('support_ticket_create', ['client_id' => 5, 'site' => Site::PRIMARY]))->toBeFalse()
         ->and($check('client_create', ['site' => 'shop/b']))->toBeTrue()
         ->and($check('client_create', []))->toBeFalse()

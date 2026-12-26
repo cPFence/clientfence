@@ -77,7 +77,7 @@ final class StaffSiteCheck
     private const array PARAMS = ['order_id' => 'order', 'invoice_id' => 'invoice', 'ticket_id' => 'ticket', 'support_ticket_id' => 'ticket', 'quote_id' => 'quote', 'client_id' => 'client'];
 
     /** Calls that make a record for `client_id` (with no `id`): on the chosen `site`, else on the client's own site. */
-    private const array CREATES = ['order_create', 'order_create_many', 'support_ticket_create', 'invoice_prepare', 'invoice_funds_invoice', 'invoice_quote_save',
+    private const array CREATES = ['order_create', 'order_create_many', 'support_ticket_create', 'invoice_prepare', 'invoice_product_price', 'invoice_funds_invoice', 'invoice_quote_save',
         'invoice_subscription_create'];
 
     /**

@@ -233,7 +233,7 @@ if (invoiceForm) {
     invoiceForm.querySelectorAll('[data-product-id]').forEach((row) => {
       const [title, quantity, price] = row.querySelectorAll('input');
       // A price that is no number ("15,50") is sent, so the server names it instead of the line going missing.
-      if (!(quantity.value > 0) || price.value.trim() === '' || Number(price.value) <= 0) return;
+      if (!(quantity.value > 0) || price.value.trim() === '') return;
       const item = { title: title.value, price: price.value, quantity: parseInt(quantity.value, 10), taxed: 0 };
       Object.entries(item).forEach(([key, value]) => {
         const hidden = Object.assign(document.createElement('input'), { type: 'hidden', name: `items[${index}][${key}]`, value });
