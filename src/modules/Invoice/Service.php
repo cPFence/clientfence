@@ -3147,6 +3147,11 @@ class Service implements InjectionAwareInterface
             if ($this->renewedMomentAgo((int) $model->id)) {
                 throw new \ClientFence\InformationException('This order was renewed a moment ago. Reload the page to see it.');
             }
+            // CF-895: a new invoice would lack what the checkout wrote on the first one: setup fee, discounts, a shorter first period.
+            if (!$model->activated_at && $model->unpaid_invoice_id
+                && $this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [(int) $model->unpaid_invoice_id]) === \Model_Invoice::STATUS_CANCELED) {
+                throw new \ClientFence\InformationException('The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order.');
+            }
             $invoice = $this->generateForOrder($model, $due_days);
             $this->applyPartCreditToRenewal($invoice);
             $this->approveInvoice($invoice, ['id' => $invoice->id, 'use_credits' => true]);
@@ -3532,29 +3537,6 @@ class Service implements InjectionAwareInterface
         }
         // ClientFence core patch: catalog prices that include tax (WHMCS Inclusive Tax).
         $this->applyInclusiveTax($proforma);
-
-        // ClientFence core patch: setup lines from the cancelled first invoice already have their tax-exclusive prices.
-        $setupLines = $this->di['dbal']->fetchAllAssociative(
-            "SELECT setup.title, setup.price, setup.quantity, setup.unit, setup.rel_id, setup.taxed
-             FROM invoice_item activation
-             JOIN client_order o ON o.id = activation.rel_id AND o.activated_at IS NULL
-             JOIN invoice original ON original.id = (
-                 SELECT MIN(first_item.invoice_id) FROM invoice_item first_item
-                 WHERE first_item.rel_id = activation.rel_id AND first_item.type = 'order' AND first_item.task = 'activate'
-             ) AND original.status = 'canceled'
-             JOIN invoice_item setup ON setup.invoice_id = original.id AND setup.rel_id = activation.rel_id
-                 AND setup.type = 'custom' AND setup.unit = 'service'
-             WHERE activation.invoice_id = ? AND activation.type = 'order' AND activation.task = 'activate'
-                 AND NOT EXISTS (
-                     SELECT 1 FROM invoice_item billed JOIN invoice i ON i.id = billed.invoice_id
-                     WHERE billed.rel_id = activation.rel_id AND billed.type = 'order' AND i.status IN ('paid', 'refunded')
-                 )
-             ORDER BY setup.id",
-            [(int) $proforma->id],
-        );
-        foreach ($setupLines as $setupLine) {
-            $this->di['mod_service']('Invoice', 'InvoiceItem')->addNew($proforma, $setupLine);
-        }
 
         // invoice due date
         if ($due_days > 0) {
