@@ -398,6 +398,14 @@ class Service implements InjectionAwareInterface
             : $data;
     }
 
+    /** ClientFence core patch (CF-895): leave out the renewal price while the hosting that renews the domain free awaits setup. */
+    public static function domainRenewalForEmail(\Pimple\Container $di, \Model_ClientOrder $order): ?array
+    {
+        $renewal = $di['mod_service']('Invoice')->domainRenewal($order);
+
+        return empty($renewal['free']) && $di['mod_service']('Product')->hasFreeDomainRenewal((int) $order->id, true) ? null : $renewal;
+    }
+
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
@@ -410,11 +418,8 @@ class Service implements InjectionAwareInterface
             $identity = self::emailIdentity($di, $order);
             $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
-            // ClientFence core patch (CF-895): the email names the renewal price of the domain's page, not what the order cost.
-            // None while the hosting that renews it free is not set up yet.
             if ($orderArr['service_type'] === 'domain') {
-                $renewal = $di['mod_service']('Invoice')->domainRenewal($di['db']->load('ClientOrder', (int) $order_id));
-                $orderArr['domain_renewal'] = empty($renewal['free']) && $di['mod_service']('Product')->hasFreeDomainRenewal((int) $order_id, true) ? null : $renewal;
+                $orderArr['domain_renewal'] = self::domainRenewalForEmail($di, $di['db']->load('ClientOrder', (int) $order_id));
             }
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {

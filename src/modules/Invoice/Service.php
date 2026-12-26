@@ -3533,6 +3533,29 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: catalog prices that include tax (WHMCS Inclusive Tax).
         $this->applyInclusiveTax($proforma);
 
+        // ClientFence core patch: setup lines from the cancelled first invoice already have their tax-exclusive prices.
+        $setupLines = $this->di['dbal']->fetchAllAssociative(
+            "SELECT setup.title, setup.price, setup.quantity, setup.unit, setup.rel_id, setup.taxed
+             FROM invoice_item activation
+             JOIN client_order o ON o.id = activation.rel_id AND o.activated_at IS NULL
+             JOIN invoice original ON original.id = (
+                 SELECT MIN(first_item.invoice_id) FROM invoice_item first_item
+                 WHERE first_item.rel_id = activation.rel_id AND first_item.type = 'order' AND first_item.task = 'activate'
+             ) AND original.status = 'canceled'
+             JOIN invoice_item setup ON setup.invoice_id = original.id AND setup.rel_id = activation.rel_id
+                 AND setup.type = 'custom' AND setup.unit = 'service'
+             WHERE activation.invoice_id = ? AND activation.type = 'order' AND activation.task = 'activate'
+                 AND NOT EXISTS (
+                     SELECT 1 FROM invoice_item billed JOIN invoice i ON i.id = billed.invoice_id
+                     WHERE billed.rel_id = activation.rel_id AND billed.type = 'order' AND i.status IN ('paid', 'refunded')
+                 )
+             ORDER BY setup.id",
+            [(int) $proforma->id],
+        );
+        foreach ($setupLines as $setupLine) {
+            $this->di['mod_service']('Invoice', 'InvoiceItem')->addNew($proforma, $setupLine);
+        }
+
         // invoice due date
         if ($due_days > 0) {
             $proforma->due_at = date('Y-m-d H:i:s', strtotime('+' . $due_days . ' days'));

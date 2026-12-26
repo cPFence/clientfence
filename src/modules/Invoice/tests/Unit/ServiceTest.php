@@ -4665,6 +4665,42 @@ test('uses the order price and skips usage for activation or a provider without 
     expect($result)->toBeInstanceOf(Model_Invoice::class);
 })->with(['renewal without a usage hook' => [false], 'activation with a usage hook' => [true]]);
 
+// ClientFence core patch: an unpaid first invoice can be reissued at its original setup price.
+test('a replacement invoice carries only the cancelled first invoice setup lines of an unpaid, unprovisioned order', function (string $task, ?string $activatedAt, string $previousStatus, bool $copySetup): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, tax_adjust REAL)');
+    $db->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, title TEXT, price REAL, quantity INTEGER, unit TEXT, taxed INTEGER)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, activated_at TEXT)');
+    $db->executeStatement('CREATE TABLE setting (param TEXT, value TEXT)');
+    $db->executeStatement("INSERT INTO setting VALUES ('tax_enabled', '1'), ('tax_inclusive', '1')");
+    $db->insert('client_order', ['id' => 7, 'activated_at' => $activatedAt]);
+    foreach ([40 => 'canceled', 41 => $previousStatus, 42 => 'unpaid'] as $id => $status) {
+        $db->insert('invoice', ['id' => $id, 'status' => $status]);
+        $db->insert('invoice_item', ['invoice_id' => $id, 'type' => 'order', 'rel_id' => '7', 'task' => $id === 42 ? $task : 'activate', 'price' => 120, 'quantity' => 1, 'taxed' => 1]);
+    }
+    $setupLine = ['title' => 'Hosting setup', 'price' => 25.75, 'quantity' => 1, 'unit' => 'service', 'rel_id' => '7', 'taxed' => 1];
+    $db->insert('invoice_item', ['invoice_id' => 40, 'type' => 'custom'] + $setupLine);
+    $db->insert('invoice_item', ['invoice_id' => 40, 'type' => 'custom', 'rel_id' => '8'] + $setupLine);
+    $di = container();
+    $di['dbal'] = $db;
+    $items = Mockery::mock(ServiceInvoiceItem::class);
+    $items->allows('addNew')->andReturnUsing(fn (Model_Invoice $invoice, array $line): int => (int) $db->insert('invoice_item', ['invoice_id' => $invoice->id, 'type' => 'custom'] + $line));
+    $di['mod_service'] = $di->protect(moduleService(['invoice:invoiceitem' => $items]));
+    $service = new Service();
+    $service->setDi($di);
+    $invoice = Tests\Helpers\model(Model_Invoice::class, ['id' => 42, 'client_id' => 5, 'taxrate' => 20]);
+    $order = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 7]);
+
+    (fn () => $this->finishRenewalInvoice($invoice, $order))->call($service);
+
+    expect($db->fetchFirstColumn("SELECT price FROM invoice_item WHERE invoice_id = 42 AND type = 'custom'"))->toBe($copySetup ? [25.75] : []);
+})->with([
+    'cancelled even if issued again without the fee' => ['activate', null, 'canceled', true],
+    'paid before setup' => ['activate', null, 'paid', false],
+    'set up before' => ['activate', '2026-12-01 10:00:00', 'canceled', false],
+    'renewal' => ['renew', null, 'canceled', false],
+]);
+
 test('a domain renewal is billed at the TLD price, or free while its hosting gives it free', function (bool $free, float $price, ?float $override = null): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('setInvoiceDefaults')->once();

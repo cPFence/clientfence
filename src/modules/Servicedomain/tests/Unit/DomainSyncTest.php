@@ -119,6 +119,8 @@ function domainSyncFixture(array $rows, array $params = []): array
 
     $invoices = Mockery::mock();
     $invoices->shouldReceive('domainRenewal')->andReturn(['amount' => 19.38, 'years' => 1, 'free' => false]);
+    $products = Mockery::mock();
+    $products->shouldReceive('hasFreeDomainRenewal')->byDefault()->andReturn(false);
 
     $di = new Pimple\Container();
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
@@ -148,6 +150,7 @@ function domainSyncFixture(array $rows, array $params = []): array
         'system' => $system,
         'staff' => $staff,
         'Invoice' => $invoices,
+        'Product' => $products,
     });
 
     return [$di, $db, $registrar, $log];
@@ -247,6 +250,18 @@ test('a completed transfer leaves pending once: history, client email, earlier d
     DomainSync::checkOne($di, $stale);
     expect($log['notes'])->toHaveCount(1)
         ->and(array_column($log['emails'], 'code'))->toHaveCount(1);
+});
+
+test('the transfer completed email omits the renewal price while the hosting that renews it free awaits setup', function (): void {
+    [$di, , $registrar, $log] = domainSyncFixture([[1, DomainSync::PENDING, 'active', '2027-03-01 10:00:00', null, date('Y-m-d H:i:s')]]);
+    $di['mod_service']('Product')->shouldReceive('hasFreeDomainRenewal')->once()->with(1, true)->andReturn(true);
+    $registrar->transfer = ['status' => Registrar_TransferStatus::COMPLETED, 'message' => ''];
+    $registrar->expiry[1] = '2028-03-01 00:00:00';
+
+    DomainSync::checkOne($di, domainSyncLoad($di, 1));
+
+    expect($log['emails'])->toHaveCount(1)
+        ->and($log['emails'][0]['order'])->toMatchArray(['domain_renewal' => null]);
 });
 
 test('a completed transfer never moves the next due date later', function (): void {

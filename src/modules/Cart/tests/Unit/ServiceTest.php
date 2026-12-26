@@ -3079,6 +3079,7 @@ test('the automatic promotion is told which cart lines take one use together (CF
     $items = array_map(static fn (array $line): CartProduct => createEntity(CartProduct::class, ['product_id' => 5, 'config' => json_encode($line[1])]), $lines);
     $products = Mockery::mock(ProductService::class);
     $products->allows('getCartProductViewData')->andReturnUsing(static fn (CartProduct $p): array => ['price' => 2.5, 'quantity' => 2, 'setup_price' => 0, 'options_setup_price' => 0.0, 'type' => $lines[array_search($p, $items, true)][0]]);
+    $products->allows('getRelatedProductDiscountByProductId')->andReturn(0.0);
     $seen = [];
     $products->allows('findAutoPromo')->andReturnUsing(static function (Client $client, array $lines) use (&$seen): null {
         $seen = array_column($lines, 'use');
@@ -3096,6 +3097,32 @@ test('the automatic promotion is told which cart lines take one use together (CF
     (new ReflectionMethod(Service::class, 'autoPromo'))->invoke($service, $cart, createEntity(Client::class, ['id' => 7]));
 
     expect($seen)->toBe(['a', 'a', null, 'order8', 'order8', null]);
+});
+
+// ClientFence core patch: an already free domain contributes no saving to automatic promotion ranking.
+test('an automatic hosting discount beats a promotion covering the price of an already free domain', function (): void {
+    $cart = createEntity(Cart::class, ['id' => 1]);
+    $hosting = createEntity(CartProduct::class, ['id' => 1, 'product_id' => 10]);
+    $domain = createEntity(CartProduct::class, ['id' => 2, 'product_id' => 11]);
+    $promos = Mockery::mock(ClientFence\Mod\Product\Repository\PromoRepository::class);
+    $promos->allows('findBy')->andReturn([createPromoEntity(1), createPromoEntity(2)]);
+    $products = Mockery::mock(ProductService::class)->makePartial();
+    $products->allows('getPromoRepository')->andReturn($promos);
+    $products->allows(['isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true]);
+    $products->allows('getCartProductViewData')->with($hosting)->andReturn(['type' => 'hosting', 'price' => 100, 'quantity' => 1, 'setup_price' => 0, 'options_setup_price' => 0.0]);
+    $products->allows('getCartProductViewData')->with($domain)->andReturn(['type' => 'domain', 'price' => 20, 'quantity' => 1, 'setup_price' => 0, 'options_setup_price' => 0.0]);
+    $products->allows('getRelatedProductDiscountByProductId')->with(11, Mockery::type('array'), [])->andReturn(20.0);
+    $products->allows('getProductDiscountById')->andReturnUsing(fn (int $productId, Promo $promo): float => [1 => [11 => 20.0], 2 => [10 => 5.0]][$promo->getId()][$productId] ?? 0.0);
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('getRepository')->with(CartProduct::class)->andReturn(Mockery::mock(CartProductRepository::class, ['findByCartId' => [$hosting, $domain]]));
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['product' => $products]));
+    $products->setDi($di);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect((new ReflectionMethod(Service::class, 'autoPromo'))->invoke($service, $cart, createEntity(Client::class, ['id' => 7]))?->getId())->toBe(2);
 });
 
 test('a typed promo code never takes away a larger free domain (CF-146)', function (float $promoDiscount, bool $applies, float $expected, bool $promoLine): void {

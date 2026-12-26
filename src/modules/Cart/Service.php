@@ -862,7 +862,13 @@ class Service implements InjectionAwareInterface
         $items_discount = 0;
         // ClientFence core patch: an automatic promotion for the signed-in client, or the client of a checkout or staff order ($identity).
         $previous = $this->autoPromo;
-        $this->autoPromo = $this->autoPromo($model, $identity instanceof Client || $identity instanceof \Model_Client ? $identity : $this->signedInClient());
+        $previousCurrency = $this->priceCurrency;
+        $this->priceCurrency = $this->cartCurrencyCode($model);
+        try {
+            $this->autoPromo = $this->autoPromo($model, $identity instanceof Client || $identity instanceof \Model_Client ? $identity : $this->signedInClient());
+        } finally {
+            $this->priceCurrency = $previousCurrency;
+        }
         $autoPromo = $this->autoPromo;
         foreach ($products as $product) {
             $p = $this->cartProductToApiArray($product, $model, $products);
@@ -943,14 +949,18 @@ class Service implements InjectionAwareInterface
             return null;
         }
         // The setup fee counts toward a free-setup promotion's saving, the options' part only where it covers them (findAutoPromo()).
-        $lines = array_map(function ($p): array {
+        $products = $this->findCartProducts($cart);
+        $lines = array_map(function ($p) use ($cart, $products): array {
             $view = $this->getProductService()->getCartProductViewData($p);
             $config = $this->getItemConfig($p);
             // CF-845: the lines that take one use together, as createFromCart() groups their orders.
             $use = isset($config[self::CART_ADDON_FOR_KEY]) ? 'order' . $config[self::CART_ADDON_FOR_KEY] : ($config[self::CART_FAMILY_KEY] ?? null);
 
-            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $config, 'price' => (float) $view['price'] * $view['quantity'], 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price'], 'use' => $view['type'] === 'domain' ? null : $use];
-        }, $this->findCartProducts($cart));
+            // ClientFence core patch: the free domain is already discounted before an automatic promotion applies.
+            $domain = $view['type'] === 'domain';
+
+            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $config, 'price' => (float) $view['price'] * $view['quantity'], 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price'], 'use' => $domain ? null : $use, 'related_discount' => $domain ? $this->getRelatedItemsDiscount($cart, $p, $products) : 0.0];
+        }, $products);
 
         return $lines === [] ? null : $this->getProductService()->findAutoPromo($client, $lines);
     }
