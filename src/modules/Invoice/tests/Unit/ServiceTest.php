@@ -4305,12 +4305,12 @@ test('renews an invoice', function (): void {
     expect($result)->toBeInt()->toBe($newId);
 });
 
-test('staff reopen the canceled first invoice of an order that never started instead of issuing another', function (?string $activatedAt, string $status, bool $refused): void {
+test('staff reopen the canceled first invoice of an order that never started instead of issuing another', function (string $orderStatus, ?string $activatedAt, string $status, bool $refused): void {
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, paid_at TEXT)');
     $dbal->executeStatement('CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT)');
     $dbal->insert('invoice', ['id' => 1, 'status' => $status]);
-    $order = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 7, 'unpaid_invoice_id' => 1, 'activated_at' => $activatedAt]);
+    $order = Tests\Helpers\model(Model_ClientOrder::class, ['id' => 7, 'client_id' => 3, 'status' => $orderStatus, 'unpaid_invoice_id' => 1, 'activated_at' => $activatedAt]);
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldReceive('generateForOrder')->times($refused ? 0 : 1)->andReturn(Tests\Helpers\model(Model_Invoice::class, ['id' => 2]));
     $serviceMock->shouldReceive('approveInvoice', 'applyPartCreditToRenewal');
@@ -4318,15 +4318,20 @@ test('staff reopen the canceled first invoice of an order that never started ins
     $di['dbal'] = $dbal;
     $di['events_manager'] = Mockery::mock('ClientFence\EventManager')->shouldReceive('fire')->getMock();
     $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['db']->shouldReceive('getExistingModelById')->andReturn($order);
     $serviceMock->setDi($di);
 
+    if ($refused) {
+        expect($serviceMock->batchRenewalInvoice([7]))->toBe(['invoice_ids' => [], 'skipped_order_ids' => [7]]);
+    }
     $refused
         ? expect(fn () => $serviceMock->renewInvoice($order, []))->toThrow(ClientFence\InformationException::class, 'set it back to Unpaid')
         : expect($serviceMock->renewInvoice($order, []))->toBe(2);
 })->with([
-    'never started, first invoice canceled' => [null, 'canceled', true],
-    'started before, a canceled renewal' => ['2026-01-01 00:00:00', 'canceled', false],
-    'never started, invoice still unpaid' => [null, 'unpaid', false],
+    'never started, first invoice canceled' => ['pending_setup', null, 'canceled', true],
+    'active without a start date, a canceled renewal' => ['active', null, 'canceled', false],
+    'started before, a canceled renewal' => ['active', '2026-01-01 00:00:00', 'canceled', false],
+    'never started, invoice still unpaid' => ['pending_setup', null, 'unpaid', false],
 ]);
 
 test('a staff renewal right after a paid renewal of the order is refused', function (int $paidAgo, bool $refused): void {

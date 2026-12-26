@@ -3147,9 +3147,7 @@ class Service implements InjectionAwareInterface
             if ($this->renewedMomentAgo((int) $model->id)) {
                 throw new \ClientFence\InformationException('This order was renewed a moment ago. Reload the page to see it.');
             }
-            // CF-895: a new invoice would lack what the checkout wrote on the first one: setup fee, discounts, a shorter first period.
-            if (!$model->activated_at && $model->unpaid_invoice_id
-                && $this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [(int) $model->unpaid_invoice_id]) === \Model_Invoice::STATUS_CANCELED) {
+            if ($this->firstInvoiceCanceled($model)) {
                 throw new \ClientFence\InformationException('The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order.');
             }
             $invoice = $this->generateForOrder($model, $due_days);
@@ -3627,7 +3625,8 @@ class Service implements InjectionAwareInterface
         $created = $skipped = [];
         // ClientFence core patch (CF-827): a paid renewal that waits for its registrar is skipped, not paid twice.
         foreach ($orders as $id => $order) {
-            if ($order->service_type === 'domain' && $this->di['mod_service']('order')->renewalWaitsUntil($id) !== null) {
+            if ($this->firstInvoiceCanceled($order)
+                || ($order->service_type === 'domain' && $this->di['mod_service']('order')->renewalWaitsUntil($id) !== null)) {
                 $skipped[] = $id;
                 unset($orders[$id]);
             }
@@ -3682,6 +3681,14 @@ class Service implements InjectionAwareInterface
         }
 
         return ['invoice_ids' => $created, 'skipped_order_ids' => $skipped];
+    }
+
+    /** CF-895: another invoice would lack what the checkout wrote on the first one: setup fee, discounts, a shorter first period. */
+    private function firstInvoiceCanceled(\Model_ClientOrder $order): bool
+    {
+        return in_array($order->status, [\Model_ClientOrder::STATUS_PENDING_SETUP, \Model_ClientOrder::STATUS_FAILED_SETUP], true)
+            && !$order->activated_at && $order->unpaid_invoice_id
+            && $this->di['dbal']->fetchOne('SELECT status FROM invoice WHERE id = ?', [(int) $order->unpaid_invoice_id]) === \Model_Invoice::STATUS_CANCELED;
     }
 
     private function renewedMomentAgo(int $orderId): bool
