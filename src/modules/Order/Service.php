@@ -411,8 +411,10 @@ class Service implements InjectionAwareInterface
             $s = self::emailServiceData($di, $order, $identity);
             $orderArr = $service->toApiArray($order, true, $identity);
             // ClientFence core patch (CF-895): the email names the renewal price of the domain's page, not what the order cost.
+            // None while the hosting that renews it free is not set up yet.
             if ($orderArr['service_type'] === 'domain') {
-                $orderArr['domain_renewal'] = $di['mod_service']('Invoice')->domainRenewal($di['db']->load('ClientOrder', (int) $order_id));
+                $renewal = $di['mod_service']('Invoice')->domainRenewal($di['db']->load('ClientOrder', (int) $order_id));
+                $orderArr['domain_renewal'] = empty($renewal['free']) && $di['mod_service']('Product')->hasFreeDomainRenewal((int) $order_id, true) ? null : $renewal;
             }
             // ClientFence core patch: on a panel cluster the website runs on an app server, not at the hosting server's IP.
             if ($orderArr['service_type'] === 'hosting' && isset($s['server'])) {

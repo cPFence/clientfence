@@ -3111,8 +3111,10 @@ class Service implements InjectionAwareInterface
      * order (same order group) whose product gives it free with "Free Domain Renewals" on, by the same rules as
      * at checkout, and that hosting is still active or suspended. A transfer follows what its checkout gave
      * (Servicehosting\Service::getDomainProductFromConfig()), so later changes to the plan's lists do not bill it.
+     *
+     * @param bool $waiting also with a hosting that is still to be set up
      */
-    public function hasFreeDomainRenewal(int $orderId): bool
+    public function hasFreeDomainRenewal(int $orderId, bool $waiting = false): bool
     {
         $order = $this->di['dbal']->fetchAssociative('SELECT client_id, group_id, config FROM client_order WHERE id = ?', [$orderId]);
         $config = $order === false ? null : json_decode((string) $order['config'], true);
@@ -3124,7 +3126,7 @@ class Service implements InjectionAwareInterface
         $tld = strtolower((string) ($config[$action . '_tld'] ?? ''));
         $hostings = $this->di['dbal']->fetchAllAssociative(
             "SELECT co.period, co.config, p.config AS product_config FROM client_order co JOIN product p ON p.id = co.product_id
-             WHERE co.group_id = ? AND co.client_id = ? AND co.id <> ? AND p.type = ? AND co.status IN ('active', 'suspended')",
+             WHERE co.group_id = ? AND co.client_id = ? AND co.id <> ? AND p.type = ? AND co.status IN ('active', 'suspended'" . ($waiting ? ", 'pending_setup', 'failed_setup'" : '') . ')',
             [(string) $order['group_id'], (int) $order['client_id'], $orderId, self::HOSTING],
         );
         foreach ($hostings as $hosting) {

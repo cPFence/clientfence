@@ -58,3 +58,9 @@ test('a domain renews free only while the hosting it came with gives it free', f
     'transfer the client paid for' => [['free_transfer' => true], ...freeTransferOrders(false), false],
     'free transfers switched off' => [['free_transfer' => false], ...freeTransferOrders(true), false],
 ]);
+
+test('a hosting that is still to be set up counts only when asked for', function (string $status, bool $free): void {
+    $service = freeRenewalService([], ['status' => $status]);
+
+    expect($service->hasFreeDomainRenewal(20))->toBeFalse()->and($service->hasFreeDomainRenewal(20, true))->toBe($free);
+})->with([['pending_setup', true], ['failed_setup', true], ['canceled', false]]);
