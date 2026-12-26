@@ -14670,5 +14670,17 @@
     {
         "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
         "done": "ClientFence core patch (CF-845): an add-on is marked and has its own page."
+    },
+    {
+        "file": "modules/Product/Repository/PromoRedemptionRepository.php",
+        "done": "ClientFence core patch (CF-845): whether another order still holds the promotion's use this order takes"
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-845): a product and its add-ons take one use together, a domain its own"
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-845): a product and its add-ons took one use together, given back with the last of them."
     }
 ]

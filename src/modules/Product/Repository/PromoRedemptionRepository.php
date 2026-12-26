@@ -147,6 +147,28 @@ class PromoRedemptionRepository extends EntityRepository
         return $count > 0;
     }
 
+    /**
+     * ClientFence core patch (CF-845): whether another order still holds the promotion's use this order takes: a product and
+     * the add-ons of its checkout (one order group on one first invoice, or none for a free checkout) take one use together.
+     * A domain takes its own, and so does each renewal.
+     *
+     * @param list<int> $except redemptions being given back
+     */
+    public function sharesUse(int $promoId, int $clientId, int $orderId, ?int $invoiceId, array $except = []): bool
+    {
+        return $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM promo_redemption pr JOIN client_order o ON o.id = pr.client_order_id JOIN client_order mine ON mine.id = :order_id'
+            . ' WHERE pr.promo_id = :promo_id AND pr.client_id = :client_id AND pr.phase = :phase AND pr.status = :status AND pr.id NOT IN (:except)'
+            . ' AND ' . ($invoiceId === null ? 'pr.invoice_id IS NULL' : 'pr.invoice_id = :invoice_id')
+            . " AND o.id <> mine.id AND o.group_id = mine.group_id AND o.group_id <> '' AND o.service_type <> 'domain' AND mine.service_type <> 'domain'"
+            . " AND NOT EXISTS (SELECT 1 FROM invoice_item ii WHERE ii.invoice_id = pr.invoice_id AND ii.type = 'order' AND ii.task = 'renew' AND ii.rel_id = o.id)"
+            . ' LIMIT 1',
+            ['promo_id' => $promoId, 'client_id' => $clientId, 'order_id' => $orderId, 'phase' => PromoRedemption::PHASE_CHECKOUT, 'status' => PromoRedemption::STATUS_RESERVED, 'except' => $except ?: [0]]
+                + ($invoiceId === null ? [] : ['invoice_id' => $invoiceId]),
+            ['except' => \Doctrine\DBAL\ArrayParameterType::INTEGER],
+        ) !== false;
+    }
+
     public function countByPromoId(int $promoId): int
     {
         return (int) $this->createQueryBuilder('pr')

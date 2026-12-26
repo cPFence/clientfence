@@ -62,6 +62,10 @@ function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $ta
         'getPromoDiscountTitle' => 'SAVE',
     ]);
     $world->uses = 0;
+    $world->sharesUse = false;
+    $repository = Mockery::mock();
+    $repository->allows('sharesUse')->with(4, 7, 9, 5)->andReturnUsing(fn (): bool => $world->sharesUse);
+    $products->allows('getPromoRedemptionRepository')->andReturn($repository);
     $products->allows('usePromo')->andReturnUsing(function () use ($world): void {
         ++$world->uses;
     });
@@ -142,6 +146,15 @@ test('a promotion applied to an unpaid invoice adds a discount line and records 
         // Reserved until the invoice is paid, like a code at checkout.
         ->and($world->redemptions)->toBe([['checkout', 20.0, 'reserved']]);
 });
+
+test('a promotion applied beside the order\'s product on the same first invoice takes no second use (CF-845)', function (bool $shares, int $uses): void {
+    $world = promoWorld();
+    $world->sharesUse = $shares;
+    Promotions::apply($world->di, $world->invoice, $world->promo, null);
+
+    expect($world->uses)->toBe($uses)
+        ->and($world->redemptions)->toHaveCount(1);
+})->with([[false, 1], [true, 0]]);
 
 test('a promotion never takes the order line below zero', function (): void {
     $world = promoWorld(discount: 250.0);

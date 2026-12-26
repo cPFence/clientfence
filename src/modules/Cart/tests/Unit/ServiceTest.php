@@ -1015,7 +1015,7 @@ test('createFromCart with promo entity uses product promo service', function (fl
     $productService->shouldReceive('findPromoById')->once()->with(7)->andReturn($promo);
     $productService->shouldReceive('clientHasActivePromoApplicationForUpdate')->once()->with($client, $promo)->andReturn(false);
     // A line the promo does not discount uses none of its uses.
-    $productService->shouldReceive('reservePromoForOrder')->times($uses)->with($promo, Mockery::type(Order::class));
+    $productService->shouldReceive('reservePromoForOrder')->times($uses)->with($promo, Mockery::type(Order::class), false);
     $productService->shouldReceive('createCheckoutPromoRedemptions')->once()->with(
         $promo,
         $client,
@@ -1099,6 +1099,67 @@ test('createFromCart with promo entity uses product promo service', function (fl
 })->with([
     'a discounted line' => [1.0, 1],
     'a line the promo does not discount' => [0.0, 0],
+]);
+
+test('a product and its add-ons take one use of the promotion at checkout, separate products one each (CF-845)', function (array $lines, array $shares, int $uses): void {
+    $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2, 'promo_id' => 7]);
+    $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);
+    $currency = Mockery::mock(Currency::class, ['getCode' => 'USD', 'getConversionRate' => 1.0]);
+    $currencyService = Mockery::mock(CurrencyService::class, ['getCurrencyRepository' => Mockery::mock(CurrencyRepository::class, ['find' => $currency])]);
+    $promo = new Promo();
+    (new ReflectionProperty($promo, 'id'))->setValue($promo, 7);
+
+    $productService = Mockery::mock(ProductService::class, ['findPromoById' => $promo, 'clientHasActivePromoApplicationForUpdate' => false]);
+    $productService->allows('findProductById')->andReturnUsing(static function (int $id): Product {
+        $product = (new Product())->setStatus('enabled')->setType('custom')->setSetup('manual')->setIsAddon($id >= 20);
+        (new ReflectionProperty($product, 'id'))->setValue($product, $id);
+
+        return $product;
+    });
+    $seen = [];
+    $productService->allows('reservePromoForOrder')->andReturnUsing(static function (Promo $promo, Order $order, bool $sharesUse) use (&$seen): void {
+        $seen[] = $sharesUse;
+    });
+    // Stops the checkout after the uses are taken: what it has to give back is what it took.
+    $productService->allows('createCheckoutPromoRedemptions')->andThrow(new RuntimeException('stop'));
+    $productService->expects('compensateCheckoutPromoFailure')->with($promo, Mockery::on(static fn (array $ids): bool => count($ids) === count($shares)), $uses);
+
+    $db = Mockery::mock(ClientFence\Database::class)->shouldIgnoreMissing();
+    $db->allows('getExistingModelById')->andReturn(cartServiceCreateLegacyClient());
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class, ['persist' => null, 'flush' => null]);
+    $em->allows('wrapInTransaction')->andReturnUsing(fn (Closure $callback) => $callback());
+    $items = [];
+    foreach ($lines as $i => [$productId, $family, $discount, $type]) {
+        $items[$i] = createEntity(CartProduct::class, ['id' => $i + 1]);
+    }
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows(['getSessionCart' => $cart, 'toApiArray' => ['items' => [['id' => 1]], 'total' => 0], 'getCartProducts' => $items, 'isStockAvailable' => true]);
+    $service->allows('cartProductToApiArray')->andReturnUsing(static function (CartProduct $line) use ($lines, $items): array {
+        [$productId, $family, $discount, $type] = $lines[array_search($line, $items, true)];
+
+        return ['product_id' => $productId, 'form_id' => null, 'title' => 'Line', 'type' => $type, 'unit' => 'service', 'period' => '1M', 'quantity' => 1, 'price' => 0, 'discount_price' => 0,
+            'setup_price' => 0, 'discount_setup' => 0, 'discount' => $discount, 'promo_line' => true, 'notes' => null, 'recurring_price' => 0, 'recurring_discount' => 0, Service::CART_FAMILY_KEY => $family];
+    });
+    $di = container();
+    $di['db'] = $db;
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(fn (string $name) => match (strtolower($name)) {
+        'currency' => $currencyService,
+        'client' => Mockery::mock(ClientFence\Mod\Client\Service::class, ['isClientTaxable' => false]),
+        'product' => $productService,
+        'order' => Mockery::mock(ClientFence\Mod\Order\Service::class, ['saveStatusChange' => null]),
+        'extension' => extensionServiceWithoutClientfence(),
+        default => null,
+    });
+    $service->setDi($di);
+
+    expect(fn () => $service->createFromCart($client))->toThrow(RuntimeException::class, 'stop')
+        ->and($seen)->toBe($shares);
+})->with([
+    'product and two add-ons' => [[[5, 'a', 1.0, 'custom'], [20, 'a', 1.0, 'custom'], [21, 'a', 1.0, 'custom']], [false, true, true], 1],
+    'two products, one with an add-on' => [[[5, 'a', 1.0, 'custom'], [20, 'a', 1.0, 'custom'], [5, 'b', 1.0, 'custom']], [false, true, false], 2],
+    'only the add-ons are discounted' => [[[5, 'a', 0.0, 'custom'], [20, 'a', 1.0, 'custom'], [21, 'a', 1.0, 'custom']], [false, true], 1],
+    'a domain ordered with its hosting is a use of its own' => [[[5, 'a', 1.0, 'custom'], [6, 'a', 1.0, 'domain'], [20, 'a', 1.0, 'custom']], [false, false, true], 2],
 ]);
 
 test('createFromCart aborts inside the transaction when the once-per-client guard trips', function (): void {
@@ -1522,7 +1583,7 @@ test('createFromCart compensates promo usage on transaction failure', function (
     $productService = Mockery::mock(ProductService::class);
     $productService->shouldReceive('findPromoById')->once()->with(7)->andReturn($promo);
     $productService->shouldReceive('clientHasActivePromoApplicationForUpdate')->once()->with($client, $promo)->andReturn(false);
-    $productService->shouldReceive('reservePromoForOrder')->once()->with($promo, Mockery::type(Order::class));
+    $productService->shouldReceive('reservePromoForOrder')->once()->with($promo, Mockery::type(Order::class), false);
 
     // Simulate Doctrine-side failure during redemption creation.
     $productService->shouldReceive('createCheckoutPromoRedemptions')
@@ -3002,6 +3063,35 @@ test('a cart with a code or without a client gets no automatic promotion', funct
     'a code' => [true, true],
     'no client' => [false, false],
 ]);
+
+test('the automatic promotion is told which cart lines take one use together (CF-845)', function (): void {
+    $cart = new Cart();
+    (new ReflectionProperty($cart, 'id'))->setValue($cart, 1);
+    $lines = [
+        ['hosting', [Service::CART_FAMILY_KEY => 'a']], ['custom', [Service::CART_FAMILY_KEY => 'a']], ['domain', [Service::CART_FAMILY_KEY => 'a']],
+        // Two add-ons for a service the client has, and a line of an old cart.
+        ['custom', [Service::CART_FAMILY_KEY => 'b', Service::CART_ADDON_FOR_KEY => 8]], ['custom', [Service::CART_FAMILY_KEY => 'c', Service::CART_ADDON_FOR_KEY => 8]], ['custom', []],
+    ];
+    $items = array_map(static fn (array $line): CartProduct => createEntity(CartProduct::class, ['product_id' => 5, 'config' => json_encode($line[1])]), $lines);
+    $products = Mockery::mock(ProductService::class);
+    $products->allows('getCartProductViewData')->andReturnUsing(static fn (CartProduct $p): array => ['setup_price' => 0, 'options_setup_price' => 0.0, 'type' => $lines[array_search($p, $items, true)][0]]);
+    $seen = [];
+    $products->allows('findAutoPromo')->andReturnUsing(static function (Client $client, array $lines) use (&$seen): null {
+        $seen = array_column($lines, 'use');
+
+        return null;
+    });
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->allows('getRepository')->with(CartProduct::class)->andReturn(Mockery::mock(ClientFence\Mod\Cart\Repository\CartProductRepository::class, ['findByCartId' => $items]));
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_service'] = $di->protect(fn () => $products);
+    $service = new Service();
+    $service->setDi($di);
+    (new ReflectionMethod(Service::class, 'autoPromo'))->invoke($service, $cart, createEntity(Client::class, ['id' => 7]));
+
+    expect($seen)->toBe(['a', 'a', null, 'order8', 'order8', null]);
+});
 
 test('a typed promo code never takes away a larger free domain (CF-146)', function (float $promoDiscount, bool $applies, float $expected, bool $promoLine): void {
     $cartProductModel = new CartProduct();

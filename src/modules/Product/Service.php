@@ -1731,11 +1731,11 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch: the automatic promotion for these cart lines (Promo "Apply automatically"): of the active
      * ones this client may use (client groups, dates, uses, once per client), the one that takes the most off the lines
      * it applies to (products, periods); the oldest on a tie. Only one applies: automatic promotions never stack.
-     * Once per client counts its use on any order, at checkout or renewal; one with fewer uses left than the lines it
-     * would discount is skipped, so checkout goes on without it (the client cannot remove it). A cart line is scored on
+     * Once per client counts its use on any order, at checkout or renewal; one with fewer uses left than it
+     * would take is skipped, so checkout goes on without it (the client cannot remove it). A cart line is scored on
      * the catalog price plus a free setup's saving ('setup'); an existing order's line ('order') on its own price.
      *
-     * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, order?: array{price: float, quantity: float, rate: float}}> $lines
+     * @param list<array{product_id: int, config: array, setup?: float, options_setup?: float, use?: ?string, order?: array{price: float, quantity: float, rate: float}}> $lines lines with the same `use` take one use together
      * @param bool                                                                                                                  $recurringOnly renewals: only a recurring one
      * @param \ClientFence\Site|null $renewalSite the resolved order site, even for staff-made renewals
      */
@@ -1752,8 +1752,8 @@ class Service implements InjectionAwareInterface
                 continue;
             }
             $discount = 0.0;
-            $discounted = 0;
-            foreach ($lines as $line) {
+            $uses = [];
+            foreach ($lines as $i => $line) {
                 if (isset($line['order'])) {
                     $lineDiscount = $this->getOrderPromoDiscount($this->findProductById($line['product_id']), $promo, $line['config'], $line['order']['price'], $line['order']['quantity'], $line['order']['rate']);
                 } else {
@@ -1764,9 +1764,11 @@ class Service implements InjectionAwareInterface
                             : 0.0);
                 }
                 $discount += $lineDiscount;
-                $discounted += (int) ($lineDiscount > 0);
+                if ($lineDiscount > 0) {
+                    $uses[$line['use'] ?? 'line' . $i] = true;
+                }
             }
-            if ($promo->getMaxUses() > 0 && $promo->getMaxUses() - $promo->getUsed() < $discounted) {
+            if ($promo->getMaxUses() > 0 && $promo->getMaxUses() - $promo->getUsed() < count($uses)) {
                 continue;
             }
             if ($discount > $bestDiscount) {
@@ -1915,9 +1917,12 @@ class Service implements InjectionAwareInterface
         }
     }
 
-    public function reservePromoForOrder(Promo $promo, Order|\Model_ClientOrder $order): void
+    /** @param bool $sharesUse ClientFence core patch (CF-845): the order's product or another of its add-ons already took the use */
+    public function reservePromoForOrder(Promo $promo, Order|\Model_ClientOrder $order, bool $sharesUse = false): void
     {
-        $this->usePromo($promo);
+        if (!$sharesUse) {
+            $this->usePromo($promo);
+        }
         $promoData = $this->getPromoSourceArray($promo);
 
         if ($order instanceof Order) {
@@ -2001,7 +2006,7 @@ class Service implements InjectionAwareInterface
      * were already cleaned up by a previous invocation.
      *
      * @param int[] $orderIds      Order IDs from the rolled-back RedBean transaction
-     * @param int   $reservedCount Number of successful reservePromoForOrder() calls
+     * @param int   $reservedCount Number of uses those reservePromoForOrder() calls took
      */
     public function compensateCheckoutPromoFailure(Promo $promo, array $orderIds, int $reservedCount): void
     {
@@ -2031,7 +2036,7 @@ class Service implements InjectionAwareInterface
         }
         $this->di['em']->flush();
 
-        $this->getPromoRepository()->decrementUsage($promoId, count($redemptions), new \DateTimeImmutable());
+        $this->getPromoRepository()->decrementUsage($promoId, min(count($redemptions), $reservedCount), new \DateTimeImmutable());
     }
 
     /**
@@ -2825,6 +2830,7 @@ class Service implements InjectionAwareInterface
 
         $releasedAt = new \DateTime();
         $checkoutReleaseCounts = [];
+        $released = [];
         foreach ($redemptions as $redemption) {
             if ($redemption->getStatus() !== PromoRedemption::STATUS_RESERVED) {
                 continue;
@@ -2835,7 +2841,10 @@ class Service implements InjectionAwareInterface
                 ->setReleasedAt(clone $releasedAt)
                 ->setReleaseReason($reason);
 
-            if ($redemption->getPhase() === PromoRedemption::PHASE_CHECKOUT && $redemption->getPromoId() !== null) {
+            // ClientFence core patch (CF-845): a product and its add-ons took one use together, given back with the last of them.
+            $released[] = (int) $redemption->getId();
+            if ($redemption->getPhase() === PromoRedemption::PHASE_CHECKOUT && $redemption->getPromoId() !== null
+                && !$this->getPromoRedemptionRepository()->sharesUse((int) $redemption->getPromoId(), (int) $redemption->getClientId(), (int) $redemption->getClientOrderId(), $redemption->getInvoiceId(), $released)) {
                 $promoId = (int) $redemption->getPromoId();
                 $checkoutReleaseCounts[$promoId] = ($checkoutReleaseCounts[$promoId] ?? 0) + 1;
             }

@@ -2143,6 +2143,22 @@ test('an automatic promotion with fewer uses left than the lines it would discou
     'one use left' => [2, false],
 ]);
 
+test('an automatic promotion with one use left covers a product with its add-on, not two products (CF-845)', function (array $uses, bool $offered): void {
+    $repository = Mockery::mock(PromoRepository::class);
+    $repository->allows('findBy')->andReturn([productTestCreatePromoEntity(1)->setMaxUses(1)]);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('getPromoRepository')->andReturn($repository);
+    $service->allows(['isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true, 'getProductDiscountById' => 5.0]);
+    $service->setDi(container());
+
+    $lines = array_map(static fn (?string $use): array => ['product_id' => 10, 'config' => [], 'use' => $use], $uses);
+    expect($service->findAutoPromo(createEntity(Client::class, ['id' => 7]), $lines) !== null)->toBe($offered);
+})->with([
+    'product and add-on' => [['a', 'a'], true],
+    'two products' => [['a', 'b'], false],
+    'hosting and its domain' => [['a', null], false],
+]);
+
 test('competing automatic promotions are ranked by what they take off: a free setup counts at checkout, the order\'s own price at renewal', function (array $line, int $expected): void {
     // Promotion 1: 5 off the catalog price. Promotion 2: free setup, and 50% of an order's own price.
     $promos = [productTestCreatePromoEntity(1), productTestCreatePromoEntity(2)->setFreeSetup(true)];
@@ -2275,6 +2291,7 @@ test('release reserved promo redemptions for invoice releases reservations and d
         'invoiceId' => 11,
         'status' => PromoRedemption::STATUS_RESERVED,
     ])->andReturn([$checkoutRedemption, $secondCheckoutRedemption, $renewalRedemption]);
+    $repoMock->allows('sharesUse')->andReturnFalse();
 
     $promoRepo = Mockery::mock(PromoRepository::class);
     $promoRepo->shouldReceive('decrementUsage')->once()->with(7, 2, Mockery::type(DateTimeInterface::class));

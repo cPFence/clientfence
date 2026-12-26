@@ -924,8 +924,11 @@ class Service implements InjectionAwareInterface
         // The setup fee counts toward a free-setup promotion's saving, the options' part only where it covers them (findAutoPromo()).
         $lines = array_map(function ($p): array {
             $view = $this->getProductService()->getCartProductViewData($p);
+            $config = $this->getItemConfig($p);
+            // CF-845: the lines that take one use together, as createFromCart() groups their orders.
+            $use = isset($config[self::CART_ADDON_FOR_KEY]) ? 'order' . $config[self::CART_ADDON_FOR_KEY] : ($config[self::CART_FAMILY_KEY] ?? null);
 
-            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $this->getItemConfig($p), 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price']];
+            return ['product_id' => (int) $this->cartProductProductId($p), 'config' => $config, 'setup' => (float) $view['setup_price'], 'options_setup' => $view['options_setup_price'], 'use' => $view['type'] === 'domain' ? null : $use];
         }, $this->findCartProducts($cart));
 
         return $lines === [] ? null : $this->getProductService()->findAutoPromo($client, $lines);
@@ -1307,6 +1310,7 @@ class Service implements InjectionAwareInterface
                 $dnsZones = [];
                 $familyGroupIds = [];
                 $lastGroupIdByProductId = [];
+                $promoGroups = [];
                 $familyIndex = 0;
 
                 foreach ($this->getCartProducts($cart) as $p) {
@@ -1436,10 +1440,16 @@ class Service implements InjectionAwareInterface
                     // Reserve promo capacity at order creation time.
                     // ClientFence core patch: only for a line the promo discounts (every line of the cart used one: a
                     // product with its add-on took two uses, and a code with uses left was refused for a larger cart).
+                    // ClientFence core patch (CF-845): a product and its add-ons take one use together, a domain its own
+                    // (PromoRedemptionRepository::sharesUse() tells it again when a use is given back).
                     if ($promo instanceof Promo && $promoProductService !== null && $promoLine && abs((float) ($item['discount'] ?? 0)) > 0) {
-                        $promoProductService->reservePromoForOrder($promo, $order);
+                        $sharesUse = $item['type'] !== 'domain' && isset($promoGroups[$groupId]);
+                        $promoProductService->reservePromoForOrder($promo, $order, $sharesUse);
                         $reservedOrderIds[] = $order->getId();
-                        ++$reservedCount;
+                        $reservedCount += $sharesUse ? 0 : 1;
+                        if ($item['type'] !== 'domain') {
+                            $promoGroups[$groupId] = true;
+                        }
                     }
 
                     $orderService = $this->di['mod_service']('order');

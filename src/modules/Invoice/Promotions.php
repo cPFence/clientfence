@@ -100,7 +100,10 @@ final class Promotions
             $amount += $setup;
             $taxed = (bool) reset($orderLines)['taxed'];
 
-            $productService->usePromo($promo);
+            // CF-845: no second use beside the order's product or add-on of the same checkout.
+            if (!$productService->getPromoRedemptionRepository()->sharesUse((int) $promo->getId(), (int) $invoice->client_id, $orderId, (int) $invoice->id)) {
+                $productService->usePromo($promo);
+            }
             $before = $invoiceService->getTotalWithTax($invoice);
             $di['mod_service']('Invoice', 'InvoiceItem')->addNew($invoice, [
                 'title' => $productService->getPromoDiscountTitle($promo, $currency),
