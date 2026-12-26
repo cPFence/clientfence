@@ -360,7 +360,7 @@ class Service implements InjectionAwareInterface
         ];
     }
 
-    private function provisionAccount(\Model_ClientOrder $order, \Model_ServiceHosting $model, \Server_Manager $adapter, \Server_Account $account): void
+    private function provisionAccount(\Model_ClientOrder $order, \RedBeanPHP\SimpleModel $model, \Server_Manager $adapter, \Server_Account $account): void
     {
         if (!$adapter instanceof \Server_Manager_OpenPanel) {
             $adapter->createAccount($account);
