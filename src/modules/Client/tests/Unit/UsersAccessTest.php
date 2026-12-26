@@ -145,6 +145,11 @@ test('the hosting page needs the products permission (declared by the hosting mo
         ->and(Users::PAGES)->not->toHaveKey('hosting');
 });
 
+test('users without ticket access cannot open a secret', function (): void {
+    expect(fn () => Users::checkCall($this->di, $this->client, 'support', 'ticket_secret_open'))
+        ->toThrow(InformationException::class, 'Ask the account owner for access.');
+});
+
 test('authorized users see the Support PIN but need the profile permission for a new one', function (): void {
     expect(Users::checkCall($this->di, $this->client, 'client', 'support_pin'))->toBeNull()
         ->and(fn () => Users::checkCall($this->di, $this->client, 'client', 'support_pin_new'))

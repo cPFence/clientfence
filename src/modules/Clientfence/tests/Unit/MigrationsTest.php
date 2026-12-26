@@ -74,10 +74,10 @@ test('the pending count compares the recorded level with the list', function ():
         ->and(Migrations::pending(migrationsPdo((string) Migrations::latest())))->toBe(0);
 });
 
-test('migrations leave 44 and 45 for the unreleased steps, and each one exists', function (): void {
+test('the migrations are numbered without a gap, and each one exists', function (): void {
     $list = (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue();
 
-    expect(array_keys($list))->toBe([...range(1, 43), ...range(46, Migrations::latest())]);
+    expect(array_keys($list))->toBe(range(1, Migrations::latest()));
     foreach ($list as $method) {
         expect(method_exists(Migrations::class, $method))->toBeTrue();
     }
@@ -165,6 +165,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
     // And 33's ticket CC table.
     $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT)');
+    $db->executeStatement('CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY, gateway TEXT)');
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, refund REAL, notes TEXT, base_income REAL)');
@@ -194,8 +195,9 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46])
+    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47])
         ->and($columns('product'))->toBe(['id', 'client_limit'])
+        ->and($columns('support_ticket_secret'))->toBe(['id', 'added_by_admin_id'])
         ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site']])
@@ -341,6 +343,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT)');
+    $db->executeStatement('CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, title TEXT)');
     $db->executeStatement('CREATE TABLE product (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE product_translation (id INTEGER PRIMARY KEY)');
@@ -354,7 +357,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])

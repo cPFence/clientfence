@@ -210,8 +210,12 @@
                     </div>
                 </div>
                 {% endif %}
-                {# ClientFence core patch: ticket secrets the client added (Support/TicketSecrets.php). #}
-                {% if ticket.client_id %}{{ include('mod_support_ticket_secrets.html.twig', { ticket: ticket }) }}{% endif %}
+                {# ClientFence core patch: ticket secrets require a signed-in client. #}
+                {% if ticket.client_id %}
+                    {{ include('mod_support_ticket_secrets.html.twig', { ticket: ticket }) }}
+                {% elseif has_permission('support', 'manage_tickets') %}
+                    <p class="text-secondary">{{ 'Secrets require a client account. Guests cannot sign in to view them.'|trans }}</p>
+                {% endif %}
                 {# ClientFence core patch: the conversation as in the client area (full-width messages, oldest first, all open), with a red warning on emails from an unverified sender (MailImport). #}
                 <div class="card mb-3">
                     <div class="card-body pb-3">
@@ -472,7 +476,7 @@
                 <form class="mt-3" method="post" action="{{ 'support/ticket_client_set'|api_url }}" {{ fb_api_form({ reload: true }) }}>
                     {% embed 'partial_admin_form_card.html.twig' with {
                         title: ticket.client_id|default(null) ? 'Change Client'|trans : 'Assign to Client'|trans,
-                        subtitle: ticket.client_id|default(null) ? 'Move this ticket, with its messages and attachments, to another client account. CC recipients stay. No email is sent.'|trans : 'Attach this guest ticket, with its messages and attachments, to a client account. The guest\'s address becomes a CC recipient. No email is sent.'|trans
+                        subtitle: ticket.client_id|default(null) ? 'Move this ticket, with its messages and attachments, to another client account. Secrets and their history are deleted. CC recipients stay. No email is sent.'|trans : 'Attach this guest ticket, with its messages and attachments, to a client account. The guest\'s address becomes a CC recipient. No email is sent.'|trans
                     } %}
                         {% block form_content %}
                             <label class="form-label" for="ticket-client-move">{{ 'Client'|trans }}</label>

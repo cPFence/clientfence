@@ -35,6 +35,8 @@ beforeEach(function (): void {
     (new SchemaTool($em))->createSchema(array_map($em->getClassMetadata(...), [Helpdesk::class, SupportTicket::class, SupportTicketMessage::class]));
     foreach ([
         'ALTER TABLE support_ticket ADD COLUMN site TEXT',
+        'CREATE TABLE support_ticket_secret (ticket_id INTEGER)',
+        'CREATE TABLE support_ticket_secret_event (ticket_id INTEGER)',
         'CREATE TABLE support_ticket_author (message_id INTEGER PRIMARY KEY, ticket_id INTEGER, client_id INTEGER, user_id INTEGER, name TEXT, created_at TEXT)',
         'CREATE TABLE support_ticket_file (id INTEGER PRIMARY KEY, ticket_id INTEGER, message_id INTEGER, client_id INTEGER, token TEXT, removed_at TEXT, name TEXT, mime TEXT)',
         'CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT, created_at TEXT, PRIMARY KEY (ticket_id, email))',
@@ -84,6 +86,8 @@ test('moving a ticket updates ownership only when its files can move', function 
     $db->insert('support_ticket_message', ['id' => 100, 'support_ticket_id' => 10, 'client_id' => 5]);
     $db->insert('support_ticket_message', ['id' => 101, 'support_ticket_id' => 10, 'admin_id' => 2]);
     $db->insert('support_ticket_author', ['message_id' => 100, 'ticket_id' => 10, 'client_id' => 5, 'user_id' => 8]);
+    $db->insert('support_ticket_secret', ['ticket_id' => 10]);
+    $db->insert('support_ticket_secret_event', ['ticket_id' => 10]);
     $token = str_repeat('a', 32);
     $db->insert('support_ticket_file', ['id' => 1, 'ticket_id' => 10, 'message_id' => 101, 'client_id' => 5, 'token' => $token, 'name' => 'example.txt', 'mime' => 'text/plain']);
     $db->insert('support_ticket_file', ['id' => 2, 'ticket_id' => 10, 'message_id' => 100, 'client_id' => 5, 'token' => str_repeat('b', 32), 'removed_at' => '2026-10-01 11:00:00']);
@@ -113,6 +117,8 @@ test('moving a ticket updates ownership only when its files can move', function 
 
         $ticket = $db->fetchAssociative('SELECT * FROM support_ticket WHERE id = 10');
         expect($ticket)->toMatchArray(['client_id' => 6, 'rel_type' => null, 'rel_id' => null, 'rel_task' => null, 'rel_status' => null])
+            ->and($db->fetchOne('SELECT COUNT(*) FROM support_ticket_secret'))->toBe(0)
+            ->and($db->fetchOne('SELECT COUNT(*) FROM support_ticket_secret_event'))->toBe(0)
             ->and($ticket['updated_at'])->not->toBe('2026-10-01 10:00:00')
             ->and($db->fetchAllNumeric('SELECT client_id, admin_id FROM support_ticket_message ORDER BY id'))->toBe([[5, null], [null, 2]])
             ->and($db->fetchNumeric('SELECT client_id, user_id FROM support_ticket_author'))->toBe([6, 8])

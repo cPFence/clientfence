@@ -4413,7 +4413,7 @@
     },
     {
         "file": "install/sql/structure.sql",
-        "done": "ClientFence core patch: encrypted ticket secrets and their retained audit events."
+        "done": "ClientFence core patch: encrypted ticket secrets from clients and staff and their retained audit events."
     },
     {
         "file": "install/sql/content.sql",
@@ -4425,7 +4425,7 @@
     },
     {
         "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
-        "done": "ClientFence core patch: ticket secrets the client added (Support/TicketSecrets.php)."
+        "done": "ClientFence core patch: ticket secrets require a signed-in client."
     },
     {
         "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
@@ -13137,7 +13137,8 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','45'"
+        "done": "(33,'clientfence_patch','45'",
+        "done": "(33,'clientfence_patch','47'"
     },
     {
         "file": "install/sql/structure.sql",
@@ -14933,6 +14934,12 @@
     },
     {
         "file": "modules/Support/templates/admin/mod_support_new_ticket_form.html.twig",
-        "done": "ClientFence core patch: use the staff reply file field for the opening message."
+        "done": "ClientFence core patch: use the staff reply file field for the opening message.",
+        "file": "modules/Support/Api/Admin.php",
+        "done": "ClientFence core patch: send only a notice through the ticket reply template."
+    },
+    {
+        "file": "modules/Support/Api/Client.php",
+        "done": "ClientFence core patch: clients can reveal staff secrets on their tickets."
     }
 ]

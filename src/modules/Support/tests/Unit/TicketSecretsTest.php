@@ -23,7 +23,7 @@ function ticketSecretsContainer(array $config = []): Pimple\Container
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     foreach ([
         'CREATE TABLE support_ticket (id INTEGER PRIMARY KEY, client_id INTEGER, status TEXT, subject TEXT, author_name TEXT, author_email TEXT, access_hash TEXT, support_helpdesk_id INTEGER)',
-        'CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, data TEXT NOT NULL, added_by_client_id INTEGER, created_at TEXT NOT NULL)',
+        'CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, data TEXT NOT NULL, added_by_client_id INTEGER, added_by_admin_id INTEGER, created_at TEXT NOT NULL)',
         'CREATE TABLE support_ticket_secret_event (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL, secret_label TEXT NOT NULL, action TEXT NOT NULL, admin_id INTEGER, client_id INTEGER, created_at TEXT NOT NULL)',
         'CREATE TABLE admin (id INTEGER PRIMARY KEY, name TEXT)',
         'CREATE TABLE mod_clientfence_notification (id INTEGER PRIMARY KEY, url TEXT)',
@@ -97,8 +97,8 @@ test('the owner adds encrypted server and other secrets without exposing values 
     expect($other)->toBe(['id' => $id + 1])
         ->and($list)->toBe([
             'secrets' => [
-                ['id' => $id, 'kind' => 'server', 'label' => 'SSH server.example.test', 'created_at' => $row['created_at']],
-                ['id' => $other['id'], 'kind' => 'other', 'label' => 'Recovery code', 'created_at' => $list['secrets'][1]['created_at']],
+                ['id' => $id, 'kind' => 'server', 'label' => 'SSH server.example.test', 'from_staff' => false, 'created_at' => $row['created_at']],
+                ['id' => $other['id'], 'kind' => 'other', 'label' => 'Recovery code', 'from_staff' => false, 'created_at' => $list['secrets'][1]['created_at']],
             ],
             'events' => [],
         ]);
@@ -144,6 +144,45 @@ test('secret fields reject missing credentials, invalid ports, long values and c
     'other control' => [['kind' => 'other', 'label' => 'Code', 'value' => "a\x7Fb"], 'The value field contains control characters.'],
 ]);
 
+test('staff send a secret to a signed-in client and only a notice by email', function (): void {
+    $di = ticketSecretsContainer();
+    $di['request_cache'] = new ArrayObject(['site.providers' => []]);
+    $ticket = (new SupportTicket())->setClientId(5);
+    $service = Mockery::mock(SupportService::class);
+    $service->expects('getTicketById')->with(10)->andReturn($ticket);
+    $service->expects('getTicketById')->with(13)->andReturn(new SupportTicket());
+    $service->expects('toApiArray')->with($ticket, false)->andReturn(['id' => 10]);
+    $email = Mockery::mock(ClientFence\Mod\Email\Service::class);
+    $email->expects('sendTemplate')->with(Mockery::capture($notice));
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['email' => $email]));
+    $identity = new Model_Admin();
+    $identity->loadBean(new Tests\Helpers\DummyBean());
+    $identity->id = 3;
+    $admin = new SupportAdminApi();
+    $admin->setDi($di);
+    $admin->setIdentity($identity);
+    $admin->setService($service);
+
+    $data = ['ticket_id' => 10, 'kind' => 'other', 'label' => 'Recovery code', 'value' => 'private-code'];
+    expect(fn () => $admin->ticket_secret_add(['ticket_id' => 13] + $data))->toThrow(InformationException::class, 'Guests cannot sign in');
+    $secret = $admin->ticket_secret_add($data);
+    $client = ticketSecretsClient($di);
+    $list = $client->ticket_secret_list(['ticket_id' => 10]);
+    $db = $di['em']->getConnection();
+    expect($db->fetchNumeric('SELECT added_by_admin_id, added_by_client_id FROM support_ticket_secret'))->toBe([3, null])
+        ->and($list['secrets'][0]['from_staff'])->toBeTrue()
+        ->and($notice)->toMatchArray(['code' => 'mod_support_ticket_staff_reply', 'to_client' => 5])
+        ->and($notice['ticket']['messages'][0]['content'])->toContain('A secret is waiting')
+        ->and(fn () => ticketSecretsClient($di, 6)->ticket_secret_open($secret))->toThrow(InformationException::class, 'Ticket not found')
+        ->and(fn () => $client->ticket_secret_delete($secret))->toThrow(InformationException::class, 'Ticket not found')
+        ->and($client->ticket_secret_open($secret)['value'])->toBe($data['value']);
+    $client->ticket_secret_open($secret);
+    expect($db->fetchFirstColumn('SELECT client_id FROM support_ticket_secret_event'))->toBe([5, 5])
+        ->and($admin->ticket_secret_delete($secret))->toBeTrue()
+        ->and(fn () => $client->ticket_secret_open($secret))->toThrow(InformationException::class, 'Ticket not found')
+        ->and(json_encode([$notice, $list, $di['logger']->calls, ClientFence\Mod\Activity\ApiLog::params($data)]))->not->toContain($data['value']);
+});
+
 test('staff opening needs its own permission and every successful opening is visible to the client', function (): void {
     $di = ticketSecretsContainer();
     $client = ticketSecretsClient($di);
@@ -161,7 +200,8 @@ test('staff opening needs its own permission and every successful opening is vis
     $admin->setDi($di);
     $admin->setIdentity($identity);
 
-    expect($admin->ticket_secret_list(['ticket_id' => 10])['can_open'])->toBeFalse()
+    expect(fn () => $client->ticket_secret_open(['id' => $id]))->toThrow(InformationException::class, 'Ticket not found')
+        ->and($admin->ticket_secret_list(['ticket_id' => 10])['can_open'])->toBeFalse()
         ->and(fn () => $admin->ticket_secret_open(['id' => $id]))->toThrow(InformationException::class, 'support.open_secrets')
         ->and($client->ticket_secret_list(['ticket_id' => 10])['events'])->toBe([]);
     $canOpen = true;
@@ -169,14 +209,14 @@ test('staff opening needs its own permission and every successful opening is vis
         ->and($admin->ticket_secret_list(['ticket_id' => 10])['can_open'])->toBeTrue();
     $events = $client->ticket_secret_list(['ticket_id' => 10])['events'];
     expect($events)->toHaveCount(1)
-        ->and($events[0])->toBe(['action' => 'opened', 'label' => 'SSH server.example.test', 'staff_name' => 'Support Agent', 'created_at' => $events[0]['created_at']]);
+        ->and($events[0])->toBe(['action' => 'opened', 'label' => 'SSH server.example.test', 'by_client' => 0, 'staff_name' => 'Support Agent', 'created_at' => $events[0]['created_at']]);
     $canOpen = false;
     expect($admin->ticket_secret_delete(['id' => $id]))->toBeTrue()
         ->and($client->ticket_secret_list(['ticket_id' => 10])['events'][1])->toMatchArray(['action' => 'deleted', 'staff_name' => 'Support Agent'])
         ->and($di['logger']->calls)->toBe([]);
 });
 
-test('staff with only ticket viewing permission cannot delete secrets', function (): void {
+test('staff with only ticket viewing permission cannot add or delete secrets', function (): void {
     $di = ticketSecretsContainer();
     $id = ticketSecretsClient($di)->ticket_secret_add(ticketSecretsServer())['id'];
     $staff = Mockery::mock(ClientFence\Mod\Staff\Service::class)->makePartial();
@@ -190,6 +230,7 @@ test('staff with only ticket viewing permission cannot delete secrets', function
     $admin->setIdentity($identity);
 
     expect($admin->ticket_secret_list(['ticket_id' => 10])['can_delete'])->toBeFalse()
+        ->and(fn () => $admin->ticket_secret_add(ticketSecretsServer()))->toThrow(InformationException::class, 'support.manage_tickets')
         ->and(fn () => $admin->ticket_secret_delete(['id' => $id]))->toThrow(InformationException::class, 'support.manage_tickets');
 });
 
@@ -208,7 +249,7 @@ test('another client cannot list or delete secrets and the owner deletion preser
 test('closing by staff, client, cron or status update deletes values without a deletion event', function (string $path): void {
     $di = ticketSecretsContainer();
     $id = ticketSecretsClient($di)->ticket_secret_add(ticketSecretsServer())['id'];
-    TicketSecrets::openForStaff($di, $id, 3);
+    TicketSecrets::open($di, $id, 3, null);
     $ticket = new SupportTicket();
     setEntityId($ticket, 10);
     $service = new SupportService();
@@ -227,7 +268,7 @@ test('closing by staff, client, cron or status update deletes values without a d
 test('deleting a ticket deletes its values and audit events', function (): void {
     $di = ticketSecretsContainer();
     $id = ticketSecretsClient($di)->ticket_secret_add(ticketSecretsServer())['id'];
-    TicketSecrets::openForStaff($di, $id, 3);
+    TicketSecrets::open($di, $id, 3, null);
     $ticket = new SupportTicket();
     setEntityId($ticket, 10);
     $service = new SupportService();
@@ -262,7 +303,7 @@ test('pruning expires old values at the configured maximum age and keeps their a
 ]);
 
 test('authorized users access ticket secret calls through the tickets permission', function (): void {
-    foreach (['ticket_secret_kinds', 'ticket_secret_add', 'ticket_secret_list', 'ticket_secret_delete'] as $call) {
+    foreach (['ticket_secret_kinds', 'ticket_secret_add', 'ticket_secret_list', 'ticket_secret_open', 'ticket_secret_delete'] as $call) {
         expect(Users::CALLS['support'][$call])->toBe('tickets');
     }
     expect((new SupportService())->getModulePermissions()['open_secrets']['type'])->toBe('bool');

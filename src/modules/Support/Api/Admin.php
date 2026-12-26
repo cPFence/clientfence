@@ -1123,6 +1123,26 @@ class Admin extends \ClientFence\Api\AbstractApi
         return true;
     }
 
+    // ClientFence core patch: send only a notice through the ticket reply template.
+    #[RequiredParams(['ticket_id' => 'Ticket ID was not passed', 'kind' => 'Choose a kind of secret'])]
+    public function ticket_secret_add(array $data): array
+    {
+        $this->checkPermissions('support', 'manage_tickets');
+        $di = $this->getDi();
+        $ticketId = (int) $data['ticket_id'];
+        $ticket = $this->getService()->getTicketById($ticketId);
+        $clientId = $ticket->getClientId();
+        if (!$clientId) {
+            throw new \ClientFence\InformationException('Secrets require a client account. Guests cannot sign in to view them.');
+        }
+        $result = \ClientFence\Mod\Support\TicketSecrets::addForClient($di, $clientId, $ticketId, (string) $data['kind'], $data, (int) $this->getIdentity()->id);
+        $notice = $this->getService()->toApiArray($ticket, false);
+        $notice['messages'] = [['content' => __trans('A secret is waiting for you. Sign in and select Show on this ticket to view it.')]];
+        $di['mod_service']('email')->sendTemplate(['code' => 'mod_support_ticket_staff_reply', 'to_client' => $clientId, 'ticket' => $notice]);
+
+        return $result;
+    }
+
     // ClientFence core patch: opening ticket secrets needs its own permission and an audit event.
     #[RequiredParams(['ticket_id' => 'Ticket ID was not passed'])]
     public function ticket_secret_list(array $data): array
@@ -1130,6 +1150,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('support', 'view');
         $di = $this->getDi();
         $result = \ClientFence\Mod\Support\TicketSecrets::listForTicket($di, (int) $data['ticket_id']);
+        $result['kinds'] = \ClientFence\Mod\Support\TicketSecrets::kinds($di);
         $result['can_open'] = $di['mod_service']('Staff')->hasPermission($this->getIdentity(), 'support', 'open_secrets');
         $result['can_delete'] = $di['mod_service']('Staff')->hasPermission($this->getIdentity(), 'support', 'manage_tickets');
 
@@ -1141,7 +1162,7 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('support', 'open_secrets');
 
-        return \ClientFence\Mod\Support\TicketSecrets::openForStaff($this->getDi(), (int) $data['id'], (int) $this->getIdentity()->id);
+        return \ClientFence\Mod\Support\TicketSecrets::open($this->getDi(), (int) $data['id'], (int) $this->getIdentity()->id, null);
     }
 
     #[RequiredParams(['id' => 'Secret ID was not passed'])]

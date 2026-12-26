@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Support;
 
+use ClientFence\Doctrine\RowLock;
 use ClientFence\InformationException;
 use Doctrine\DBAL\Connection;
 
-/**
- * ClientFence: encrypted secrets for a client's open support ticket, including authorized users
- * with the tickets permission. Only staff with open_secrets may decrypt them; each opening is
- * recorded separately from ticket messages. Closing or merging removes the values, cron expires
- * them, and deleting the ticket also removes its audit events.
- */
 final class TicketSecrets
 {
     public const TABLE = 'support_ticket_secret';
@@ -31,21 +26,13 @@ final class TicketSecrets
         ];
     }
 
-    public static function addForClient(\Pimple\Container $di, int $clientId, int $ticketId, string $kind, array $data): array
+    public static function addForClient(\Pimple\Container $di, int $clientId, int $ticketId, string $kind, array $data, ?int $adminId = null): array
     {
-        $ticket = self::ticket($di, $ticketId, $clientId);
-        if ($ticket['status'] === 'closed') {
-            throw new InformationException('Secrets cannot be added to a closed ticket.');
-        }
         if (!in_array($kind, ['server', 'other'], true)) {
             throw new InformationException('Choose a valid kind of secret.');
         }
         if (!self::kinds($di)[$kind]) {
             throw new InformationException('This kind of secret is turned off.');
-        }
-        $db = $di['em']->getConnection();
-        if ((int) $db->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE ticket_id = ?', [$ticketId]) >= self::MAX_SECRETS) {
-            throw new InformationException('At most :count secrets can be added to a ticket.', [':count' => self::MAX_SECRETS]);
         }
         if ($kind === 'server') {
             $fields = [
@@ -83,16 +70,27 @@ final class TicketSecrets
         if (strlen($encrypted) > 65535) {
             throw new InformationException('This secret is too large.');
         }
-        $db->insert(self::TABLE, [
-            'ticket_id' => $ticketId,
-            'kind' => $kind,
-            'label' => $label,
-            'data' => $encrypted,
-            'added_by_client_id' => $clientId,
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
 
-        return ['id' => (int) $db->lastInsertId()];
+        return $di['em']->getConnection()->transactional(static function (Connection $db) use ($ticketId, $clientId, $adminId, $kind, $label, $encrypted): array {
+            $ticket = self::ticket($db, $ticketId, $clientId);
+            if ($ticket['status'] === 'closed') {
+                throw new InformationException('Secrets cannot be added to a closed ticket.');
+            }
+            if ((int) $db->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . ' WHERE ticket_id = ?', [$ticketId]) >= self::MAX_SECRETS) {
+                throw new InformationException('At most :count secrets can be added to a ticket.', [':count' => self::MAX_SECRETS]);
+            }
+            $db->insert(self::TABLE, [
+                'ticket_id' => $ticketId,
+                'kind' => $kind,
+                'label' => $label,
+                'data' => $encrypted,
+                'added_by_client_id' => $adminId === null ? $clientId : null,
+                'added_by_admin_id' => $adminId,
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return ['id' => (int) $db->lastInsertId()];
+        });
     }
 
     private static function text(array $data, string $key, int $max, bool $multiline = false): string
@@ -113,7 +111,7 @@ final class TicketSecrets
         return $value;
     }
 
-    private static function ticket(\Pimple\Container $di, int $ticketId, ?int $clientId): array
+    private static function ticket(Connection $db, int $ticketId, ?int $clientId): array
     {
         $sql = 'SELECT status FROM support_ticket WHERE id = ? AND client_id > 0';
         $params = [$ticketId];
@@ -121,7 +119,11 @@ final class TicketSecrets
             $sql .= ' AND client_id = ?';
             $params[] = $clientId;
         }
-        $ticket = $di['em']->getConnection()->fetchAssociative($sql, $params);
+        // Serialize additions with a change of ticket owner.
+        if ($db->isTransactionActive()) {
+            $sql .= RowLock::suffix($db);
+        }
+        $ticket = $db->fetchAssociative($sql, $params);
         if ($ticket === false) {
             throw new InformationException('Ticket not found');
         }
@@ -131,16 +133,17 @@ final class TicketSecrets
 
     public static function listForTicket(\Pimple\Container $di, int $ticketId, ?int $clientId = null): array
     {
-        self::ticket($di, $ticketId, $clientId);
         $db = $di['em']->getConnection();
-        $secrets = $db->fetchAllAssociative('SELECT id, kind, label, created_at FROM ' . self::TABLE . ' WHERE ticket_id = ? ORDER BY id', [$ticketId]);
+        self::ticket($db, $ticketId, $clientId);
+        $secrets = $db->fetchAllAssociative('SELECT id, kind, label, added_by_admin_id IS NOT NULL AS from_staff, created_at FROM ' . self::TABLE . ' WHERE ticket_id = ? ORDER BY id', [$ticketId]);
         foreach ($secrets as &$secret) {
             $secret['id'] = (int) $secret['id'];
+            $secret['from_staff'] = (bool) $secret['from_staff'];
         }
 
         return [
             'secrets' => $secrets,
-            'events' => $db->fetchAllAssociative('SELECT e.action, e.secret_label AS label, a.name AS staff_name, e.created_at FROM ' . self::EVENTS . ' e LEFT JOIN admin a ON a.id = e.admin_id WHERE e.ticket_id = ? ORDER BY e.id', [$ticketId]),
+            'events' => $db->fetchAllAssociative('SELECT e.action, e.secret_label AS label, e.client_id IS NOT NULL AS by_client, a.name AS staff_name, e.created_at FROM ' . self::EVENTS . ' e LEFT JOIN admin a ON a.id = e.admin_id WHERE e.ticket_id = ? ORDER BY e.id', [$ticketId]),
         ];
     }
 
@@ -160,11 +163,14 @@ final class TicketSecrets
         return $row;
     }
 
-    public static function openForStaff(\Pimple\Container $di, int $id, int $adminId): array
+    public static function open(\Pimple\Container $di, int $id, ?int $adminId, ?int $clientId): array
     {
-        $row = self::secret($di, $id, null);
+        $row = self::secret($di, $id, $clientId);
+        if ($clientId !== null && ($row['added_by_admin_id'] === null || !\ClientFence\Site::recordInScope($di, 'ticket', (int) $row['ticket_id'], true))) {
+            throw new InformationException('Ticket not found');
+        }
         $fields = json_decode($di['crypt']->decrypt($row['data']), true, 512, JSON_THROW_ON_ERROR);
-        self::event($di['em']->getConnection(), $row, 'opened', $adminId, null);
+        self::event($di['em']->getConnection(), $row, 'opened', $adminId, $clientId);
 
         return $fields;
     }
@@ -172,6 +178,9 @@ final class TicketSecrets
     public static function delete(\Pimple\Container $di, int $id, ?int $adminId, ?int $clientId): void
     {
         $row = self::secret($di, $id, $clientId);
+        if ($clientId !== null && $row['added_by_admin_id'] !== null) {
+            throw new InformationException('Ticket not found');
+        }
         $di['em']->getConnection()->transactional(static function (Connection $db) use ($row, $id, $adminId, $clientId): void {
             self::event($db, $row, 'deleted', $adminId, $clientId);
             $db->delete(self::TABLE, ['id' => $id]);

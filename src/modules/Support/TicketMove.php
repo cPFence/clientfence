@@ -51,6 +51,7 @@ final class TicketMove
                     [$clientId, mb_substr($name, 0, 201), $update['updated_at'], $ticketId],
                 );
             } else {
+                TicketSecrets::forgetTicket($db, $ticketId, true);
                 $proxy = $db->fetchAssociative(
                     'SELECT u.id, c.first_name, c.last_name, COALESCE(c.email, u.email) AS email FROM client_user u
                      JOIN client_user_account a ON a.user_id = u.id AND a.client_id = ?

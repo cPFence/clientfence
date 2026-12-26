@@ -227,6 +227,13 @@ class Client extends \ClientFence\Api\AbstractApi
         return \ClientFence\Mod\Support\TicketSecrets::listForTicket($this->getDi(), (int) $data['ticket_id'], (int) $this->getIdentity()->id);
     }
 
+    // ClientFence core patch: clients can reveal staff secrets on their tickets.
+    #[RequiredParams(['id' => 'Secret ID was not passed'])]
+    public function ticket_secret_open(array $data): array
+    {
+        return \ClientFence\Mod\Support\TicketSecrets::open($this->getDi(), (int) $data['id'], null, (int) $this->getIdentity()->id);
+    }
+
     #[RequiredParams(['id' => 'Secret ID was not passed'])]
     public function ticket_secret_delete(array $data): bool
     {

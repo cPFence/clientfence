@@ -71,6 +71,7 @@ final class Migrations
         44 => 'm44RegistrarMaximumTerm',
         45 => 'm45PromoAddons',
         46 => 'm46ClientLimit',
+        47 => 'm47TicketSecretAuthor',
     ];
 
     public static function latest(): int
@@ -746,6 +747,14 @@ final class Migrations
     {
         if (!isset($di['dbal']->createSchemaManager()->listTableColumns('product')['client_limit'])) {
             $di['dbal']->executeStatement('ALTER TABLE product ADD COLUMN client_limit int DEFAULT NULL');
+        }
+    }
+
+    private static function m47TicketSecretAuthor(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        if (!isset($db->createSchemaManager()->listTableColumns('support_ticket_secret')['added_by_admin_id'])) {
+            $db->executeStatement('ALTER TABLE support_ticket_secret ADD COLUMN added_by_admin_id bigint(20) DEFAULT NULL');
         }
     }
 }

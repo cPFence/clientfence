@@ -158,7 +158,7 @@ final class Users
             'ticket_file_upload' => 'tickets', 'ticket_file_discard' => 'tickets',
             // ClientFence core patch: authorized users need tickets permission for ticket secrets.
             'ticket_secret_kinds' => 'tickets',
-            'ticket_secret_add' => 'tickets', 'ticket_secret_list' => 'tickets', 'ticket_secret_delete' => 'tickets',
+            'ticket_secret_add' => 'tickets', 'ticket_secret_list' => 'tickets', 'ticket_secret_open' => 'tickets', 'ticket_secret_delete' => 'tickets',
             // Reply stars (Support/TicketFeedback.php).
             'ticket_message_rate' => 'tickets',
             // The network issues banner (Support/NetworkIssues.php): every user of the account.
