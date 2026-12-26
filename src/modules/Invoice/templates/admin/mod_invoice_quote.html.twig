@@ -174,7 +174,7 @@
                             </div>
                             <div class="mb-2">
                                 <label class="form-label" for="currency">{{ 'Currency'|trans }}</label>
-                                {{ mf.selectbox('currency', guest.currency_get_pairs, quote and not for_client ? quote.currency : '', 0, '') }}
+                                {{ mf.selectbox('currency', guest.currency_get_pairs, quote and not for_client ? quote.currency : guest.currency_get.code, 0, '') }}
                             </div>
                             <small class="form-hint">{{ 'When the prospect accepts, a client account is made with these details and the client gets an email to set a password.'|trans }}</small>
                         </div>
