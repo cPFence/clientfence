@@ -177,7 +177,8 @@ test('New Invoice suggests the first enabled price in the client currency on the
         $currencies->allows('findOneByCode')->with($code)->andReturn((new Currency($code))->setConversionRate($rate));
     }
     if ($brand) {
-        $db->executeStatement("CREATE TABLE client AS SELECT 7 AS id, 'shop/c' AS site");
+        $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, site TEXT)');
+        $db->insert('client', ['id' => 7, 'site' => 'shop/c']);
         $services['shop'] = sitePrices($di, fn (string $resource, int $id, string $period, string $field, string $currency): ?float => [$period, $field, $currency] === ['1M', 'price', 'EGP'] ? 475.0 : null);
         $services['extension'] = $di['mod_service']('extension');
     }

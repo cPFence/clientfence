@@ -347,10 +347,12 @@ final class Upgrades
         try {
             $fresh = $di['db']->load('ClientOrder', (int) $order->id);
 
-            // ClientFence core patch: two services and checkout share the client's last available unit.
-            return \ClientFence\Tools::withLock($di, 'fb:credit_payment:client:' . (int) $order->client_id,
-                fn (): array => self::requestNow($di, $fresh instanceof \Model_ClientOrder ? $fresh : $order, $productId, $period, $now ?? date('Y-m-d H:i:s'), $options)
-            );
+            $request = fn (): array => self::requestNow($di, $fresh instanceof \Model_ClientOrder ? $fresh : $order, $productId, $period, $now ?? date('Y-m-d H:i:s'), $options);
+
+            // ClientFence core patch: two services and checkout share the client's last available unit of a limited product.
+            return $productId !== (int) $order->product_id && (int) $db->fetchOne('SELECT client_limit FROM product WHERE id = ?', [$productId]) > 0
+                ? \ClientFence\Tools::withLock($di, 'fb:credit_payment:client:' . (int) $order->client_id, $request)
+                : $request();
         } finally {
             if (self::isMysql($db)) {
                 $db->fetchOne('SELECT RELEASE_LOCK(?)', [$lock]);

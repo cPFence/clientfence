@@ -2,7 +2,7 @@
 {% set rules = guest.support_ticket_file_rules %}
 {% if has_permission('support', 'manage_tickets') %}
     {% set field = ticket ? 'clientfence-staff-files' : 'clientfence-new-ticket-files' %}
-    <div class="mt-3" data-clientfence-staff-files data-ticket="{{ ticket.id|default('') }}" data-max-files="{{ rules.max_files }}" data-max-bytes="{{ rules.max_bytes }}" data-extensions="{{ rules.extensions|join(',') }}"
+    <div class="mt-3" id="{{ field }}-box" data-clientfence-staff-files data-ticket="{{ ticket.id|default('') }}" data-max-files="{{ rules.max_files }}" data-max-bytes="{{ rules.max_bytes }}" data-extensions="{{ rules.extensions|join(',') }}"
          data-text-too-many="{{ 'At most :count files per message.'|trans({ ':count': rules.max_files }) }}"
          data-text-too-big="{{ 'Each file must be smaller than :size MB.'|trans({ ':size': rules.max_mb }) }}"
          data-text-wrong-type="{{ 'This type of file cannot be attached. Allowed: :types.'|trans({ ':types': rules.extensions|join(', ') }) }}"
@@ -17,7 +17,7 @@
     </div>
     <script nonce="{{ csp_nonce }}">
     (() => {
-        const box = document.currentScript.previousElementSibling;
+        const box = document.getElementById('{{ field }}-box');
         const form = box.closest('form');
         const client = form.elements.namedItem('client_id');
         const input = box.querySelector('input[type="file"]');
