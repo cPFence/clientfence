@@ -1363,10 +1363,10 @@ test('a site without a sender of its own sends from its company email and name, 
 
 test('a signature of the email\'s site comes before the Email settings\' one; without one, and on the primary site, the Email settings\' signature stays', function (): void {
     $signatureOf = function (Pimple\Container $di, ?Site $site): string {
-        // The company values as System\Service::getCompany() gives them on the site asked.
-        $guest = Mockery::mock();
-        $guest->allows('system_company')->andReturnUsing(fn (): array => Site::current($di)->key === null ? ['name' => 'Acme', 'signature' => 'Acme team'] : ['name' => 'Shop B', 'signature' => '<p>Team B</p>']);
-        $di['api_guest'] = $guest;
+        $system = Mockery::mock();
+        $system->allows('getCompany')->andReturnUsing(fn (): array => Site::current($di)->key === null ? ['name' => 'Acme', 'signature' => 'Acme team'] : ['name' => 'Shop B', 'signature' => '<p>Team B</p>']);
+        $sites = $di['mod_service'];
+        $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'system' ? $system : $sites($name));
         $modules = $di['mod'];
         $emailModule = Mockery::mock(ClientFence\Module::class);
         $emailModule->allows('getConfig')->andReturn(['signature' => 'The Acme team']);

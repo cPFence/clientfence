@@ -54,26 +54,29 @@ test('getDefaultCurrencyCode returns null instead of crashing when the currency 
     expect($result)->toBeNull();
 });
 
-test('the email environment gives the company name and address in the email\'s language (GitHub #51)', function (): void {
-    $di = Tests\Helpers\container();
+test('with nobody signed in, email shows the localized company address and the guest API hides it (GitHub #51)', function (): void {
+    $guest = apiEndpoint(new ClientFence\Mod\System\Api\Guest());
+    $di = $guest->getDi();
     unset($di['em']);
-    $di['mod_config'] = $di->protect(fn (string $name): array => ['signature' => 'Thanks']);
-    $guest = Mockery::mock();
-    $guest->expects('system_company')->with(['locale' => 'sr_Cyrl_RS'])->andReturn(['name' => 'Тесла', 'address_1' => 'Главна 1']);
-    $di['api_guest'] = $guest;
+    $di['auth'] = Mockery::mock(ClientFence\Authorization::class, ['isClientLoggedIn' => false, 'isAdminLoggedIn' => false]);
+    $system = Mockery::mock(ClientFence\Mod\System\Service::class);
+    $system->allows('getCompany')->with('sr_Cyrl_RS')->andReturn(['name' => 'Тесла', 'address_1' => 'Главна 1']);
+    $system->allows('getParamValue')->with('hide_company_public')->andReturn(1);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['system' => $system]));
+    $guest->setService($system);
 
     $twig = (new TwigFactory($di))->createEmailEnvironment('UTC', 'sr_Cyrl_RS');
 
-    expect($twig->createTemplate('{{ guest.system_company.name }}, {{ guest.system_company.address_1 }}')->render())->toBe('Тесла, Главна 1');
+    expect($twig->createTemplate('{{ guest.system_company.name }}, {{ guest.system_company.address_1 }}')->render())->toBe('Тесла, Главна 1')
+        ->and($guest->company(['locale' => 'sr_Cyrl_RS']))->not->toHaveKey('address_1');
 });
 
 test('the email signature is in the email\'s language, else the default one, else the company signature (forum #181)', function (array $email, string $locale, string $expected): void {
     $di = Tests\Helpers\container();
     unset($di['em']);
     $di['mod_config'] = $di->protect(fn (string $name): array => $email);
-    $guest = Mockery::mock();
-    $guest->allows('system_company')->andReturn(['name' => 'Acme', 'signature' => 'Acme team']);
-    $di['api_guest'] = $guest;
+    $system = Mockery::mock(['getCompany' => ['name' => 'Acme', 'signature' => 'Acme team']]);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['system' => $system]));
 
     expect((string) (new TwigFactory($di))->createEmailEnvironment('UTC', $locale)->createTemplate('{{ guest.system_email.signature }}')->render())->toBe($expected);
 })->with([
@@ -86,9 +89,6 @@ test('a signature on several lines keeps its lines in the HTML email; its HTML s
     $di = Tests\Helpers\container();
     unset($di['em']);
     $di['mod_config'] = $di->protect(fn (string $name): array => ['signature' => $signature]);
-    $guest = Mockery::mock();
-    $guest->allows('system_company')->andReturn(['name' => 'Acme']);
-    $di['api_guest'] = $guest;
 
     // The saved copies of the templates print it inside one paragraph.
     expect((string) (new TwigFactory($di))->createEmailEnvironment('UTC', 'en_US')->createTemplate('<p>{{ guest.system_email.signature }}</p>')->render())->toBe($expected);
@@ -131,10 +131,6 @@ test('markdown_to_html keeps a single line break from the editor in emails and p
     $di = Tests\Helpers\container();
     unset($di['em']);
     $di['mod_config'] = $di->protect(fn (string $name): array => []);
-    $di['api_guest'] = Mockery::mock()->shouldIgnoreMissing();
-    $theme = Mockery::mock();
-    $theme->allows('getDefaultMarkdownAttributes')->andReturn(null);
-    $di['mod_service'] = $di->protect(fn (string $name) => $theme);
     $text = "{% apply markdown_to_html %}Also new:\n\\- **Card auto-pay**\n\\- Bulk IPs\n\nThe team{% endapply %}";
     $factory = new TwigFactory($di);
     $page = new Twig\Environment(new Twig\Loader\ArrayLoader());

@@ -311,11 +311,9 @@ class TwigFactory
         $sandbox = new SandboxExtension($policy, true);
         $twig->addExtension($sandbox);
 
-        // Add minimal globals needed for email templates
-        // Convert guest to array to prevent object method access in sandbox
-        $apiGuest = $this->di['api_guest'];
+        // ClientFence core patch: email needs the full company details even when nobody is signed in.
         // ClientFence core patch (GitHub #51): the company name and address in the email's language.
-        $company = $apiGuest->system_company(['locale' => $locale]);
+        $company = $this->di['mod_service']('system')->getCompany($locale);
         // ClientFence core patch: a signature of the email's site (already in $company: System\Service::getCompany()) comes before the Email settings' one.
         $identity = \ClientFence\Site::presentation($this->di);
         $siteSignature = array_key_exists('signature', ($identity['company_locales'][$locale] ?? []) + ($identity['company'] ?? []));
