@@ -3623,6 +3623,19 @@ test('nameservers corrected before a retry are checked, then stored (CF-855)', f
         ->and([$domain->ns1, $domain->ns2, (string) $domain->ns3])->toBe(['ns1.new.com', 'ns2.new.com', '']);
 });
 
+test('an emptied first nameserver moves the others up (CF-871)', function (): void {
+    $service = new Service();
+    $di = container();
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->shouldReceive('store')->once()->andReturn(1);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service->setDi($di);
+    $domain = model(Model_ServiceDomain::class, ['id' => 1, 'ns1' => 'ns1.old.com', 'ns2' => 'ns2.old.com', 'ns3' => 'ns3.old.com', 'period' => 1]);
+
+    expect($service->updateDomain($domain, ['ns1' => '', 'ns2' => 'ns2.old.com', 'ns3' => 'ns3.old.com', 'ns4' => '', 'ns5' => '']))->toBeTrue()
+        ->and([$domain->ns1, $domain->ns2, $domain->ns3])->toBe(['ns2.old.com', 'ns3.old.com', '']);
+});
+
 test('a refused transfer without nameservers takes a new code (CF-855)', function (): void {
     $service = new Service();
     $di = container();

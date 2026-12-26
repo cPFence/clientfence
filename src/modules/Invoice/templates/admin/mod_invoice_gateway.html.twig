@@ -111,7 +111,7 @@
                             </label>
                             <small class="form-hint">{{ "At the invoice's tax rate."|trans }}</small>
                         </div>
-                        {% set groups = has_permission('client') ? admin.client_group_get_pairs : {} %}
+                        {% set groups = has_permission('client', 'view') ? admin.client_group_get_pairs : {} %}
                         {% if groups %}
                         <div class="col-12">
                             <label class="form-label" for="gateway-fee-groups">{{ 'Client groups that pay no fee'|trans }}</label>

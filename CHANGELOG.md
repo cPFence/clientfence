@@ -81,6 +81,8 @@ ClientFence Pro 1.0.36 is available. See the [Pro plans](https://clientfence.com
 - **Sales tax report.** **Sales Tax Liability** and its CSV file name a tax of 20% as 20%, not 2%. The amounts were right.
 - **Client fields in the admin area.** Fields that ask for a client, such as in **New Order**, also find them by email address.
 - **Times after Login as Client.** The admin area keeps showing times in your own time zone, not in the client's.
+- **Reinstalling a VPS.** In ClientFence Pro, a client can no longer reinstall to an operating system that costs more than the order pays for. The list says so, and staff can still install it.
+- **Invoices below zero.** An unpaid invoice with a total below zero no longer raises the client's credit. A product price below zero and a tax rate outside 0 to 100 are refused.
 - **Refused domain registrations.** When the registry refuses a paid domain because of its nameservers, correct them under **Domain Data** and select **Retry**.
 - **Deleted domain orders.** After a forced deletion of a domain order, its extension and registrar can be deleted too.
 - **Staff with limited rights.** **Domain Registration**, promotions, the store settings and other pages no longer end in a raw error when a staff member has no right to another module that the page reads from. A page they may not open says so. The menu shows every page that they may open, such as **Payment Gateways** or **VPS Servers** for staff without rights to **System**.

@@ -3468,6 +3468,10 @@ test('an amount below zero of a product is refused (CF-862)', function (string $
     expect(fn () => Service::checkPrices(['config' => [$key => '-1']]))->toThrow(ClientFence\InformationException::class, $field . ' cannot be negative.');
 })->with([['affiliate_amount', 'Amount'], ['unit_price', 'Price per unit a month'], ['unit_minimum', 'Minimum a month']]);
 
+test('a price or setup price below zero is refused (CF-871)', function (string $key, string $field): void {
+    expect(fn () => Service::checkPrices(['pricing' => ['type' => 'recurrent', 'recurrent' => ['1M' => [$key => '-5']]]]))->toThrow(ClientFence\InformationException::class, $field . ' cannot be negative.');
+})->with([['price', 'Price'], ['setup', 'Setup Price']]);
+
 test('an empty price stays 0 and the other pricing type is not checked (CF-852)', function (): void {
     Service::checkPrices(['pricing' => ['type' => 'once', 'once' => ['price' => '', 'setup' => null], 'recurrent' => ['1M' => ['price' => '1,5']]], 'config' => ['unit_price' => '']]);
     Service::checkPrices(['pricing' => ['type' => 'free', 'once' => ['price' => '19,99']]]);

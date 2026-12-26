@@ -1285,13 +1285,15 @@ if (quoteForm) {
   const currency = quoteForm.dataset.currency || '';
   const taxRate = Number(table?.dataset.taxRate || 0);
   const money = (value) => {
+    if (Number.isNaN(value)) return '–';
     try {
       if (currency) return new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency }).format(value);
     } catch (e) { /* unknown currency code: the plain number */ }
     return value.toFixed(2);
   };
   const cents = (value) => Math.round(value * 100) / 100;
-  const field = (row, name) => Number(row.querySelector(`[data-bf-quote-${name}]`)?.value) || 0;
+  // Empty is 0; text that is no number ("19,99", which saving refuses) is NaN, and its totals show a dash.
+  const field = (row, name) => Number(row.querySelector(`[data-bf-quote-${name}]`)?.value || 0);
   const recount = () => {
     let subtotal = 0;
     let taxed = 0;

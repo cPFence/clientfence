@@ -636,8 +636,8 @@ class Service implements InjectionAwareInterface
             default => [],
         };
         foreach ($rows as $row) {
-            PriceValidator::validateOptionalAmount($row['setup'] ?? null, __trans('Setup Price'));
-            PriceValidator::validateOptionalAmount($row['price'] ?? null, __trans('Price'));
+            PriceValidator::validateAmount(($row['setup'] ?? 0) ?: 0, __trans('Setup Price'));
+            PriceValidator::validateAmount(($row['price'] ?? 0) ?: 0, __trans('Price'));
         }
         PriceValidator::validateAmount(($data['config']['affiliate_amount'] ?? 0) ?: 0, __trans('Amount'));
         PriceValidator::validateAmount(($data['config']['unit_price'] ?? 0) ?: 0, __trans('Price per unit a month'));

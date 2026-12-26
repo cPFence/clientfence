@@ -1920,7 +1920,7 @@ class Service implements InjectionAwareInterface
         return round((float) $this->di['dbal']->fetchOne(
             'SELECT COALESCE(SUM(LEAST(paid, total)), 0) FROM (SELECT ' . self::PAID_SQL . ' AS paid, ' . self::TOTAL_WITH_TAX_SQL . ' AS total
              FROM invoice m WHERE m.client_id = ? AND m.status = ? AND m.id <> ?
-             AND (NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?) OR ' . MassPay::sql('m.id') . ')) x',
+             AND (NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = m.id AND d.type = ?) OR ' . MassPay::sql('m.id') . ')) x WHERE total > 0', // An invoice below zero sets nothing aside: it raised the free credit (CF-876).
             [$clientId, \Model_Invoice::STATUS_UNPAID, $exceptInvoiceId, \Model_InvoiceItem::TYPE_DEPOSIT],
         ), 2);
     }
@@ -2700,6 +2700,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch (CF-852): a new tax rate that is no number is refused ("7,5" was kept and charged as 7).
         if (($data['taxrate'] ?? '') !== '' && (string) $data['taxrate'] !== (string) $model->taxrate) {
             \ClientFence\Validation\PriceValidator::validateSignedAmount($data['taxrate'], __trans('Tax Rate'));
+            ServiceTax::validRate($data['taxrate']); // From 0 to 100, as a tax rule (CF-871).
         }
         // ClientFence core patch (CF-137): with prices that include tax, a price typed on a taxed line includes the tax, as
         // at checkout (WHMCS Inclusive Tax); before the amount check, so a line saved as shown is unchanged.

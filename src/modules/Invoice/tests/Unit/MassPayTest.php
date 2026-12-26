@@ -446,6 +446,16 @@ test('a part payment of the grouped invoice is not free credit another invoice c
     'an old debt of 10.00' => [-10.0],
 ]);
 
+test('an unpaid invoice below zero adds nothing to the free credit (CF-876)', function (): void {
+    $world = massPayWorld(function ($db): void {
+        $db->insert('invoice', ['id' => 3, 'client_id' => 7, 'serie' => 'INV', 'nr' => '3', 'status' => 'unpaid', 'approved' => 1, 'currency' => 'USD']);
+        $db->insert('invoice_item', ['invoice_id' => 3, 'type' => 'custom', 'title' => 'Discount', 'price' => -50, 'quantity' => 1]);
+        $db->insert('client_balance', ['client_id' => 7, 'amount' => 5, 'description' => 'Credit']);
+    });
+
+    expect(massPayCreditService($world)->getFreeCredit(7))->toBe(5.0);
+});
+
 test('the payment link of a grouped invoice that is canceled or whose own payment clears leads back to it (code 815), not to "paid or changed since"', function (bool $canceled, string $message): void {
     $world = massPayWorld();
     $group = MassPay::create($world->di, $world->client, [1, 2]);

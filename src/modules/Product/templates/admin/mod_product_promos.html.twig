@@ -73,7 +73,7 @@
                             {% endfor %}
                         </td>
                         <td>{% for cid,client_group in promo.cgroups %}
-                            <a href='{{ "client/group/#{cid}"|url }}'>{{ client_group|truncate(15) }}</a><br/>
+                            {% if has_permission('client', 'manage_groups') %}<a href='{{ "client/group/#{cid}"|url }}'>{{ client_group|truncate(15) }}</a>{% else %}{{ client_group|truncate(15) }}{% endif %}<br/>
                             {% else %}
                             {{ 'All Client Groups'|trans }}
                             {% endfor %}
@@ -100,11 +100,13 @@
                                     <use href="#edit" />
                                 </svg>
                             </a>
+                            {% if not staff_site_limited() and has_permission('client', 'view') and has_permission('order', 'view') and has_permission('invoice', 'view') %}
                             <a class="btn btn-icon" href='{{ "product/promo/#{promo.id}"|url }}#promo-redemptions' title="{{ 'View Redemption History'|trans }}">
                                 <svg class="icon">
                                     <use href="#eye" />
                                 </svg>
                             </a>
+                            {% endif %}
                             <a class="btn btn-icon" href="{{ 'product/promo_duplicate'|api_url(query: { 'id': promo.id }) }}" title="{{ 'Duplicate'|trans }}"
                                 {{ fb_api_link({redirect: 'product/promos'|url}) }}>
                                 <svg class="icon">

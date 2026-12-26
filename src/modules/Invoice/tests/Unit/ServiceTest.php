@@ -7867,6 +7867,7 @@ test('a new tax rate that is no number is refused before the invoice changes; on
     $save = fn (array $data) => (new ReflectionMethod(Service::class, 'updateInvoiceLocked'))->invoke($service, $invoice, $data);
 
     expect(fn () => $save(['taxrate' => '7,5']))->toThrow(ClientFence\InformationException::class, 'Tax Rate must be a valid number.')
+        ->and(fn () => $save(['taxrate' => '101']))->toThrow(ClientFence\InformationException::class, 'The tax rate must be a number from 0 to 100.')
         ->and($invoice->taxrate)->toBe('7.5');
     $invoice->taxrate = '20%';
     $save(['taxrate' => '20%', 'notes' => 'Changed']);

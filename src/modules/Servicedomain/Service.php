@@ -902,6 +902,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
     }
 
+    /** ClientFence core patch (CF-871): the filled nameserver fields moved up over emptied ones: a registrar module may send none without an ns1. */
+    private static function filledNameservers(array $nameservers): array
+    {
+        return array_values(array_filter(array_map(static fn ($ns): string => trim((string) $ns), $nameservers), static fn (string $ns): bool => $ns !== ''));
+    }
+
     public function updateNameservers(\Model_ServiceDomain $model, $data): bool
     {
         if (!isset($data['ns1'])) {
@@ -912,13 +918,9 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
         // ClientFence core patch: blank fields do not count (registrars drop them): at least two nameservers, in any of the five fields;
         // a host's ASCII form (an IDN one converted) has a letter or digit, so blank-looking characters do not count either.
-        self::requireNameservers([$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null]);
-
-        $ns1 = $data['ns1'];
-        $ns2 = $data['ns2'];
-        $ns3 = $data['ns3'] ?? null;
-        $ns4 = $data['ns4'] ?? null;
-        $ns5 = $data['ns5'] ?? null;
+        $given = [$data['ns1'], $data['ns2'], $data['ns3'] ?? null, $data['ns4'] ?? null, $data['ns5'] ?? null];
+        self::requireNameservers($given);
+        [$ns1, $ns2, $ns3, $ns4, $ns5] = array_pad(self::filledNameservers($given), 5, null);
 
         // @adapterAction
         [$domain, $adapter] = $this->_getD($model);
@@ -2244,6 +2246,8 @@ class Service implements \ClientFence\InjectionAwareInterface
                     throw new \ClientFence\InformationException('Invalid nameserver hostname');
                 }
             }
+            $keys = ['ns1', 'ns2', 'ns3', 'ns4', 'ns5'];
+            $data = array_combine($keys, array_pad(self::filledNameservers(array_map(static fn (string $key) => $posted[$key] ?? $s->{$key}, $keys)), 5, '')) + $data;
         }
 
         // ClientFence core patch (CF-241): staff change the domain's registrar (as WHMCS): the record only, no registrar call.

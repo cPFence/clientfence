@@ -193,13 +193,13 @@ test('a request waits on the ticket: the stored domain keeps its values and the 
     expect($state['stored'])->toBe(0)
         ->and($model->ns1)->toBe('ns1.old.test')
         ->and(domainTicketsPending($state))->toBe([
-            'nameservers' => ['ns1' => 'ns1.new.test', 'ns2' => 'ns2.new.test', 'ns3' => null, 'ns4' => null, 'ns5' => 'ns5.new.test'],
+            'nameservers' => ['ns1' => 'ns1.new.test', 'ns2' => 'ns2.new.test', 'ns3' => 'ns5.new.test', 'ns4' => null, 'ns5' => null],
             'lock' => ['locked' => true],
             'transfer_code' => [],
         ]);
     $pending = DomainTickets::pending($di, $model);
     expect(array_keys($pending['actions']))->toBe(['nameservers', 'lock', 'transfer_code'])
-        ->and($pending['actions']['nameservers'])->toContain('ns1.new.test', 'Nameserver 5: ns5.new.test')
+        ->and($pending['actions']['nameservers'])->toContain('ns1.new.test', 'Nameserver 3: ns5.new.test')
         ->and($pending['actions']['lock'])->toBe('Lock example.com');
 });
 
