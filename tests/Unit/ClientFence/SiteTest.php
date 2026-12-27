@@ -705,6 +705,24 @@ test('a client\'s email is built on the site of its record, also from cron, and 
     ])->and(Site::current($di))->toEqual(siteB());
 });
 
+test('an email to a client shared by all sites can name its site or explicitly use the primary site', function (): void {
+    $di = recordSiteDi();
+    $di['dbal']->insert('client', ['id' => 7, 'site' => null]);
+    $di['dbal']->insert('client_order', ['id' => 6, 'client_id' => 7, 'site' => 'shop/c']);
+    $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
+    $clients->allows('get')->andReturn(Tests\Helpers\createEntity(ClientFence\Mod\Client\Entity\Client::class, ['id' => 7]));
+    $clients->allows('toApiArray')->andReturn(['id' => 7, 'email' => 'client@example.test', 'first_name' => '', 'last_name' => '']);
+    $sites = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'client' ? $clients : $sites($name));
+    [$service, $sent] = siteEmailService($di);
+    $email = ['code' => 'mod_client_welcome', 'to_client' => 7];
+
+    $service->sendTemplate($email + ['site' => 'shop/b']);
+    $service->sendTemplate($email + ['site' => null, 'order_id' => 6]);
+
+    expect(array_column($sent->getArrayCopy(), 2))->toBe(['shop/b', null]);
+});
+
 test('the email\'s record is found in every shape its callers give it; a staff template to a plain address is on the primary site', function (): void {
     $di = recordSiteDi();
     $di['dbal']->insert('client', ['id' => 7, 'site' => 'shop/b']);

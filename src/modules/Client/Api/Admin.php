@@ -178,7 +178,7 @@ class Admin extends \ClientFence\Api\AbstractApi
         $session = $this->getDi()['session'];
         $session->set('client_id', $client->getId());
         // ClientFence core patch: authorized users. Staff sign in as the account owner.
-        \ClientFence\Mod\Client\Users::startSession($this->getDi(), null);
+        \ClientFence\Mod\Client\Users::startSession($this->getDi(), null, byStaff: true);
         $this->getDi()['logger']->info('Logged in as client #%s', $client->getId());
 
         if (Tools::normalizeBoolean($data['strip_admin_identity'] ?? false)) {

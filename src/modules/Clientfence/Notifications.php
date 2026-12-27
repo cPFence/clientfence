@@ -219,6 +219,8 @@ final class Notifications
             'ticket_new' => __trans('New ticket #:id: :subject', $v),
             'ticket_reply' => __trans('Client replied to ticket #:id: :subject', $v),
             'ticket_assigned' => __trans('Ticket #:id was assigned to you: :subject', $v),
+            'idea_new' => __trans('New idea: :title', $v),
+            'idea_comment' => __trans('New comment on the idea: :title', $v),
             'task_assigned' => __trans('A to-do task was assigned to you: :title', $v),
             'reminder_due' => __trans('Reminder: :title', $v),
             // Website and server checks (an extension sends them).
@@ -323,6 +325,8 @@ final class Notifications
                 'ticket_new' => __trans('New ticket'),
                 'ticket_reply' => __trans('Client reply on a ticket'),
                 'ticket_escalated' => __trans('Ticket escalated'),
+                'idea_new' => __trans('New idea'),
+                'idea_comment' => __trans('New comment on an idea'),
                 'rating_low' => __trans('Low reply rating'),
                 'feedback_low' => __trans('Low feedback score'),
                 'mail_import_failed' => __trans('Email import failed'),

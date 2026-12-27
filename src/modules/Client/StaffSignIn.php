@@ -76,7 +76,7 @@ final class StaffSignIn
         $session = $di['session'];
         $session->regenerateId();
         $session->set('client_id', $client->getId());
-        Users::startSession($di, null);
+        Users::startSession($di, null, byStaff: true);
         $di['logger']->info('Staff #%s logged in as client #%s on %s', (int) $kept['admin_id'], $client->getId(), $here->host);
 
         return (string) $kept['path'];

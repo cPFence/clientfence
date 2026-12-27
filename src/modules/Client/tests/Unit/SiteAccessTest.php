@@ -380,3 +380,15 @@ test('without a site module a client session stays signed in, and one from befor
     expect($state['ended'])->toBe(0)
         ->and($state[ClientFence\Mod\Client\Users::SITE])->toBe('');
 });
+
+test('a fresh client sign-in clears the staff session mark', function (): void {
+    [$di] = siteAccessWorld(true);
+    $di['session'] = siteSession([])['session'];
+    $di['session']->allows('delete')->andReturnUsing(function (string $key) use ($di): void {
+        $di['session']->set($key, null);
+    });
+    ClientFence\Mod\Client\Users::startSession($di, null, byStaff: true);
+    expect(ClientFence\Mod\Client\Users::byStaff($di))->toBeTrue();
+    ClientFence\Mod\Client\Users::startSession($di, null);
+    expect(ClientFence\Mod\Client\Users::byStaff($di))->toBeFalse();
+});

@@ -408,11 +408,16 @@ final class Users
      * Marks the session as the authorized user's (after FOSSBilling set `client_id`), or as the
      * owner's when $user is null.
      */
-    public static function startSession(\Pimple\Container $di, ?array $user, string $event = 'signed in'): void
+    public static function startSession(\Pimple\Container $di, ?array $user, string $event = 'signed in', bool $byStaff = false): void
     {
         $session = $di['session'];
         // A new sign-in (or staff "Login as client") starts without an earlier sign-in's two-factor requirement.
         $session->delete(TwoFactor::REQUIRED);
+        if ($byStaff) {
+            $session->set('client_by_staff', true);
+        } else {
+            $session->delete('client_by_staff');
+        }
         // Every client session starts here, on the request's site (checkSite()).
         $session->set(self::SITE, (string) \ClientFence\Site::ofRequest($di)->key);
         if ($user === null) {
@@ -427,6 +432,12 @@ final class Users
         $db->update('client_user_account', ['last_login_at' => $now], ['user_id' => $user['user_id'], 'client_id' => $user['client_id']]);
         $di['logger']->setChannel('security')->info('Authorized user #%s signed in to client #%s', $user['user_id'], $user['client_id']);
         self::activity($di, [$user['client_id']], sprintf('Authorized user %s %s', self::userEmail($db, $user['user_id']), $event));
+    }
+
+    // ClientFence core patch: whether staff opened this client session, also after it switched accounts.
+    public static function byStaff(\Pimple\Container $di): bool
+    {
+        return (bool) $di['session']->get('client_by_staff');
     }
 
     /**
@@ -485,7 +496,7 @@ final class Users
             $session->set('client_id', $clientId);
             $session->delete(self::SESSION);
             $session->regenerateId();
-            self::startSession($di, null);
+            self::startSession($di, null, byStaff: self::byStaff($di));
             TwoFactor::checkRequired($di, $clientId, null);
 
             return;
@@ -508,7 +519,7 @@ final class Users
         $session->regenerateId();
         $session->set('client_id', $clientId);
         $user = ['user_id' => $context['user_id'], 'client_id' => $clientId, 'version' => (int) $version, 'own' => $context['own']];
-        self::startSession($di, $user, 'switched to this account');
+        self::startSession($di, $user, 'switched to this account', self::byStaff($di));
         // The other account may require two-factor sign-in (Client settings, Sign-in tab).
         TwoFactor::checkRequired($di, $clientId, $user);
     }

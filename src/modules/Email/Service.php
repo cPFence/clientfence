@@ -316,7 +316,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     /**
      * ClientFence core patch: an email is built on its site (ClientFence\Site): a staff email on the primary site, where
-     * staff sign in; any other on the site of the invoice, order, ticket or quote it is about, else of its client
+     * staff sign in; any other on `site` when supplied (a site key or null for the primary site), otherwise
+     * on the site of the invoice, order, ticket or quote it is about, else of its client
      * (Site::forRecordStrict()); one with neither (a plain address) on the request's.
      * A staff email: to_staff or to_admin, or a staff template sent to a plain address (STAFF_TEMPLATES, mod_staff_*).
      * The record: `<type>` with an id (the API arrays), `<type>_id`, or the first of a `<type>s` list.
@@ -329,14 +330,17 @@ class Service implements \ClientFence\InjectionAwareInterface
             $site = \ClientFence\Site::primary();
         } elseif (is_array($data)) {
             $field = static fn (mixed $list, int|string $key): mixed => is_array($list) ? ($list[$key] ?? null) : null;
-            foreach (['invoice', 'order', 'ticket', 'quote', 'client'] as $type) {
+            $types = array_key_exists('site', $data) ? ['site'] : ['invoice', 'order', 'ticket', 'quote', 'client'];
+            foreach ($types as $type) {
                 $id = $type === 'client' ? ($data['to_client'] ?? null)
                     : $field($data[$type] ?? null, 'id') ?? $data[$type . '_id'] ?? $field($field($data[$type . 's'] ?? null, 0), 'id');
-                if (is_numeric($id) && (int) $id > 0) {
+                if ($type === 'site' || (is_numeric($id) && (int) $id > 0)) {
                     // ClientFence core patch: resolve the stored site before choosing an email template.
-                    $storedSite = null;
+                    $storedSite = $data['site'] ?? null;
                     try {
-                        $site = \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id, $storedSite);
+                        $site = $type === 'site'
+                            ? \ClientFence\Site::byKeyStrict($this->di, $storedSite)
+                            : \ClientFence\Site::forRecordStrict($this->di, $type, (int) $id, $storedSite);
                     } catch (\ClientFence\SiteUnavailableException $e) {
                         // ClientFence core patch: a sign-in email asked for on the primary site goes out from there, where an account of a down site signs in (Site::emailAccounts()).
                         if (in_array($data['code'], self::SIGN_IN_LINK_TEMPLATES, true) && \ClientFence\Site::ofRequest($this->di)->key === null) {
@@ -388,7 +392,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         $replyTo = isset($data['reply_to']) && is_string($data['reply_to']) ? $data['reply_to'] : null;
         unset($vars['reply_to']);
         // ClientFence core patch: `to_lang`, the language of a plain `to` address, is not a template variable.
-        unset($vars['to_lang']);
+        unset($vars['to_lang'], $vars['site']);
         // ClientFence core patch: keep the help desk recipient filter out of template data.
         unset($vars['to'], $vars['to_client'], $vars['to_staff'], $vars['to_staff_permission'], $vars['to_staff_record'], $vars['to_staff_helpdesk'], $vars['to_name'], $vars['from'], $vars['from_name'], $vars['to_admin'], $vars['client_billing_email']);
         unset($vars['default_description'], $vars['default_subject'], $vars['default_template'], $vars['code'], $vars['send_now'], $vars['throw_exceptions'], $vars['attachment']);
