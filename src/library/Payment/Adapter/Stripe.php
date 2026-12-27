@@ -1161,10 +1161,11 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         if ($isInitialPayment && $invoiceId) {
             $invoiceModel = $this->di['db']->getExistingModelById('Invoice', (int) $invoiceId);
 
-            if (isset($stripeSubscription->metadata->setup_intent_id)) {
+            $setupIntentId = $stripeSubscription->metadata->setup_intent_id ?? null;
+            if ($setupIntentId !== null) {
                 $tx->s_id = $subscriptionId;
                 $this->createOrUpdateSubscription($api_admin, $invoiceModel, $stripeSubscription, (int) $tx->gateway_id);
-                ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $stripeSubscription->metadata->setup_intent_id, Payment_Transaction::TXTYPE_PAYMENT, (int) $tx->id);
+                ClientFence\Mod\Invoice\PendingPayments::settle($this->di, $setupIntentId, Payment_Transaction::TXTYPE_PAYMENT, (int) $tx->id);
             }
 
             if ($invoiceModel->status !== Model_Invoice::STATUS_PAID && !$invoiceService->isInvoiceTypeDeposit($invoiceModel)) {

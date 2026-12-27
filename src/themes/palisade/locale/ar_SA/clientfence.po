@@ -19880,7 +19880,7 @@ msgstr "حذف البيانات السرية بعد"
 
 #: src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Encrypted at once, opened only by authorized support staff (each opening is listed here), and deleted when the ticket is closed or after :days days."
-msgstr "تُشفَّر فورًا، ولا يفتحها إلا موظفو الدعم المخوَّلون (يظهر كل فتح هنا)، وتُحذف عند إغلاق التذكرة أو بعد :days يومًا."
+msgstr "تُشفَّر فورًا، ولا يفتحها إلا موظفو الدعم المخوَّلون (يظهر كل فتح هنا)، وتُحذف عند إغلاق التذكرة أو عند انقضاء مدة الاحتفاظ (عدد الأيام: :days)."
 
 #: src/modules/Support/TicketSecrets.php
 msgid "Enter a label and a value for the secret."
@@ -37433,11 +37433,11 @@ msgstr "يجب أن يبدأ اسم المستخدم في OpenPanel بحرف و�
 
 #: src/library/Server/Manager/OpenPanel.php
 msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
-msgstr "سيتطابق البحث في OpenPanel أيضًا مع الحساب الموقوف :other. عالج تعارض الأسماء قبل حذف الحساب :username أو رفع الإيقاف عنه."
+msgstr "سيتطابق البحث في OpenPanel أيضًا مع الحساب المعلّق :other. عالج تعارض الأسماء قبل حذف الحساب :username أو إلغاء تعليقه."
 
 #: src/library/Server/Manager/OpenPanel.php
 msgid "Resume OpenPanel account :username before changing its password or plan."
-msgstr "ارفع الإيقاف عن حساب OpenPanel باسم :username قبل تغيير كلمة المرور أو الخطة."
+msgstr "ألغِ تعليق حساب OpenPanel باسم :username قبل تغيير كلمة المرور أو الخطة."
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Secrets and their history are deleted."
@@ -37445,7 +37445,7 @@ msgstr "تُحذف البيانات السرية وسجلها."
 
 #: src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
-msgstr "تُشفّر البيانات السرية وتُحذف عند إغلاق التذكرة أو بعد :days يومًا. تظهر هنا كل مرة تُعرض فيها."
+msgstr "تُشفّر البيانات السرية وتُحذف عند إغلاق التذكرة أو عند انقضاء مدة الاحتفاظ (عدد الأيام: :days). تظهر هنا كل مرة تُعرض فيها."
 
 #: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
 msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
