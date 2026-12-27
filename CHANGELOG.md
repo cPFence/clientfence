@@ -44,7 +44,7 @@ ClientFence Pro 1.0.37 is available. See the [Pro plans](https://clientfence.com
 - **Orders whose first invoice was canceled.** **Issue Invoice** no longer makes a new invoice without the setup fee and the discounts of the order. While the order is not set up yet, it asks you to set the first one back to **Unpaid**.
 - **Automatic promotions.** When several match, the client gets the one that really saves the most on the whole order.
 - **Company address in emails.** Emails sent by the cron job, such as reminders, have your company address in the footer, also while **Hide Some Company Information in the Guest API** is on.
-- **Typed date ranges.** A date range that you type into a filter or a promotion is kept when you leave the field.
+- **Typed date ranges.** A date range that you type into a filter or a promotion is kept when you leave the field. If a day does not exist, such as February 30, the field says so. Before, a promotion could be saved without its dates.
 - **"Available again" emails.** A client no longer gets one when the service is suspended again at once.
 
 ## 1.0.72-beta.1 (2026-12-26)
