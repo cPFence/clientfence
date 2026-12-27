@@ -2,7 +2,7 @@
 
 ## 1.0.72-beta.3 (2026-12-27)
 
-A beta with fixes only. Openprovider got a full review: due dates, late renewals, waiting registrations, automatic renewal, DNSSEC and transfer codes. With every registrar, a canceled domain is no longer deleted.
+**Fixes and security hardening.** This beta has no new features. Openprovider got a full review: due dates, late renewals, waiting registrations, automatic renewal, DNSSEC and transfer codes. With every registrar, a canceled domain is no longer deleted.
 
 ### Check after updating
 
