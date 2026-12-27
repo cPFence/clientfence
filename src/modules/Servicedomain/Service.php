@@ -1140,6 +1140,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             throw new \ClientFence\InformationException('Domain cannot be transferred', null, 403);
         }
 
+        if ($this->waitsAtRegistrar($model, (string) $sld)) {
+            return false;
+        }
+
         // @adapterAction
         $domain = new \Registrar_Domain();
         $domain->setTld($model->tld);
@@ -1150,6 +1154,16 @@ class Service implements \ClientFence\InjectionAwareInterface
         $adapter = $this->registrarGetRegistrarAdapter($tldRegistrar);
 
         return $adapter->isDomaincanBeTransferred($domain);
+    }
+
+    /** ClientFence: a registration or transfer of the name waits here; registrars still list the name as free (.it at Openprovider). */
+    private function waitsAtRegistrar(\Model_Tld $tld, string $sld): bool
+    {
+        $waiting = $this->di['dbal']->fetchFirstColumn("SELECT d.sld FROM service_domain d JOIN client_order o ON o.service_id = d.id AND o.service_type = 'domain'
+            WHERE d.sld = ? AND d.tld = ? AND d.action = ? AND o.status IN ('active', 'suspended')", [$sld, $tld->tld, DomainSync::PENDING]);
+
+        // The database reads "cafe" and "café" as one name.
+        return in_array(mb_strtolower($sld), array_map(mb_strtolower(...), $waiting), true);
     }
 
     public function isDomainAvailable(\Model_Tld $model, $sld)
@@ -1165,6 +1179,10 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         if (!$model->allow_register) {
             throw new \ClientFence\InformationException('Domain cannot be registered', null, 403);
+        }
+
+        if ($this->waitsAtRegistrar($model, (string) $sld)) {
+            return false;
         }
 
         // @adapterAction

@@ -19,7 +19,7 @@
 			<tr><td style="padding:16px 20px;">
 				<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:Arial, Helvetica, sans-serif; font-size:14px; line-height:22px; color:#334155;">
 					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Domain'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top; font-weight:bold;">{{ service.domain|default('') }}</td></tr>
-					<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Registration date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ order.created_at|default('')|format_date }}</td></tr>
+					{% if service.transfer_status|default('') != 'pending' %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Registration date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ order.created_at|default('')|format_date }}</td></tr>{% endif %}
 					{% if service.period|default(false) %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Registration period'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ '%period% year(s)'|trans({'%period%': service.period|default('')}) }}</td></tr>{% endif %}
 					{# ClientFence core patch: the order's date is the next due date, as in the renewal email, not the registrar expiry. #}
 					{% if order.expires_at|default(false) %}<tr><td style="padding:4px 6px; color:#64748b; vertical-align:top;">{{ 'Next due date'|trans }}</td><td align="right" style="padding:4px 6px; vertical-align:top;">{{ order.expires_at|default('')|format_date }}</td></tr>{% endif %}

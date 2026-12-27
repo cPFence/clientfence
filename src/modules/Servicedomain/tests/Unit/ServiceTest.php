@@ -1593,6 +1593,38 @@ test('checks if domain is available', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('a name that waits at the registrar is not sold again', function (string $method, string $action, string $status, bool $asks): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE service_domain (id INTEGER, sld TEXT, tld TEXT, action TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER, service_id INTEGER, service_type TEXT, status TEXT)');
+    $db->insert('service_domain', ['id' => 5, 'sld' => 'example', 'tld' => '.it', 'action' => $action]);
+    $db->insert('client_order', ['id' => 9, 'service_id' => 5, 'service_type' => 'domain', 'status' => $status]);
+
+    $adapter = Mockery::mock('Registrar_Adapter_Custom');
+    $adapter->shouldReceive($method === 'isDomainAvailable' ? $method : 'isDomaincanBeTransferred')->times($asks ? 1 : 0)->andReturn(true);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->allows('registrarValidateConfiguration');
+    $service->allows('registrarGetRegistrarAdapter')->andReturn($adapter);
+    $di = container();
+    $di['dbal'] = $db;
+    $di['db'] = Mockery::mock('ClientFence\Database');
+    $di['db']->allows('getExistingModelById')->andReturn(new Model_TldRegistrar());
+    $di['validator'] = Mockery::mock(ClientFence\Validate::class);
+    $di['validator']->allows('isSldValid')->andReturn(true);
+    $service->setDi($di);
+    $tld = new Model_Tld();
+    $tld->loadBean(new Tests\Helpers\DummyBean());
+    $tld->allow_register = $tld->allow_transfer = true;
+    $tld->tld = '.it';
+
+    expect($service->$method($tld, 'example'))->toBe($asks);
+})->with([
+    'registration waits' => ['isDomainAvailable', DomainSync::PENDING, 'active', false],
+    'transfer waits' => ['canBeTransferred', DomainSync::PENDING, 'active', false],
+    'the waiting order was canceled' => ['isDomainAvailable', DomainSync::PENDING, 'canceled', true],
+    'nothing waits' => ['isDomainAvailable', 'register', 'active', true],
+]);
+
 test('throws exception when checking availability with empty sld', function (): void {
     $service = new Service();
     $tldModel = new Model_Tld();
