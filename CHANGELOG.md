@@ -2,11 +2,12 @@
 
 ## 1.0.72-beta.4 (2026-12-27)
 
-One fix for stores that keep a copy of the emails they send. ClientFence Pro stays at 1.0.38.
+Two fixes for emails. ClientFence Pro stays at 1.0.38.
 
 ### Fixed
 
 - **Large emails sent again and again.** With **Log Sent Emails to Database** on, an email with more than 64 KB of content, such as a long list of TLD price changes, was sent again each time the cron job ran. This also happens in 1.0.71 and earlier. Now it is sent once, and the email history keeps its copy. An email that is still waiting when you update goes out one last time. If you turned the log off because of it, you can turn it on again.
+- **Approval email for a deleted order.** When an order waited for the client's ID document and staff deleted it, approving the document still sent the client "Your order is approved", with no order in it. Now that email is sent only when there is still an order to list.
 
 ## 1.0.72-beta.3 (2026-12-27)
 
