@@ -141,7 +141,7 @@
                                 </ol>
                                 {# ClientFence: plain-text instructions keep their line breaks (bank name, IBAN, reference). #}
                                 {% set details = client ? client.invoice_payment_details({ hash: invoice.hash, gateway_id: m.id }) : guest.invoice_payment_details({ hash: invoice.hash, gateway_id: m.id }) %}
-                                <div class="bf-details{{ '<' in details ? '' : ' bf-details-text' }}">{{ details|raw }}</div>
+                                <div class="bf-details{{ '<' in details ? '' : ' bf-details-text' }}" dir="auto">{{ details|raw }}</div>
                                 {% if not client and guest.support_tickets_enabled and m.receipt %}
                                 <a class="btn bf-btn-ghost bf-btn-lg bf-self-start" href="{{ 'login'|url({ back: '/invoice/' ~ invoice.hash }) }}">{{ 'Sign in to upload your transfer receipt'|trans }}</a>
                                 {% elseif not receipt_upload and guest.support_support_url %}

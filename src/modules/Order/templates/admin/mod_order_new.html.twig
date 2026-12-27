@@ -292,10 +292,10 @@
                 </div>
                 <div class="row g-3 p-3">
                     <div class="col-12 d-flex flex-wrap align-items-center gap-3">
-                        <div class="btn-group" role="group">
-                            <button type="button" class="btn${d.action === 'register' ? ' btn-primary' : ''}" data-act="register" aria-pressed="${d.action === 'register'}">${esc(text.register)}</button>
-                            <button type="button" class="btn${d.action === 'transfer' ? ' btn-primary' : ''}" data-act="transfer" aria-pressed="${d.action === 'transfer'}">${esc(text.transfer)}</button>
-                            <button type="button" class="btn${d.action === 'existing' ? ' btn-primary' : ''}" data-act="existing" aria-pressed="${d.action === 'existing'}">${esc(text.existing)}</button>
+                        <div class="btn-group mw-100" role="group">
+                            <button type="button" class="btn text-wrap${d.action === 'register' ? ' btn-primary' : ''}" data-act="register" aria-pressed="${d.action === 'register'}">${esc(text.register)}</button>
+                            <button type="button" class="btn text-wrap${d.action === 'transfer' ? ' btn-primary' : ''}" data-act="transfer" aria-pressed="${d.action === 'transfer'}">${esc(text.transfer)}</button>
+                            <button type="button" class="btn text-wrap${d.action === 'existing' ? ' btn-primary' : ''}" data-act="existing" aria-pressed="${d.action === 'existing'}">${esc(text.existing)}</button>
                         </div>
                         ${link >= 0 ? `<small class="text-secondary">${esc(fill(text.linked, { n: link + 1, title: product(state.products[link].productId).title }))}</small>` : ''}
                         ${d.action === 'existing' ? `<small class="text-secondary">${esc(text.existingHint)}</small>` : ''}
@@ -390,8 +390,13 @@
         const mine = ++seq;
         ClientFence.api.admin.post('order/quote', data, (q) => { if (mine === seq) showQuote(q); }, (e) => {
             if (mine !== seq) return;
-            $('cf-quote-error').textContent = e?.message || String(e);
-            $('cf-quote-error').hidden = false;
+            const message = e?.message || String(e);
+            {# ClientFence core patch (CF-895): what a card still asks for (its domain, the EPP code, a declared field) is said in grey while it is empty, not as an error. #}
+            const open = [...form.querySelectorAll('[data-f="domain"], [data-f="epp"], #cf-products [data-field], [data-order-field]')].some((el) => !el.value.trim());
+            $('cf-quote-error').textContent = message;
+            $('cf-quote-error').hidden = open;
+            $('cf-lines').innerHTML = open ? `<li><small class="text-secondary">${esc(message)}</small></li>` : '';
+            $('cf-totals').innerHTML = '';
             $('cf-total').textContent = '–';
         }, false);
     }

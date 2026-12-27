@@ -1528,6 +1528,15 @@ dd {
   --bs-btn-disabled-border-color: var(--pal-accent);
 }
 
+// Grey texts and buttons in dark mode take the lighter grey: Bootstrap's was 2.8:1 on the dark cards.
+[data-bs-theme="dark"] .text-secondary {
+  color: var(--bs-secondary-color) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: var(--bs-secondary-color);
+}
+
 // Secondary buttons hover in a soft accent tint instead of Bootstrap's flat grey fill.
 .btn-outline-secondary {
   --bs-btn-hover-bg: rgba(var(--pal-accent-rgb), .1);
@@ -1567,6 +1576,11 @@ a.list-group-item {
 .nav-tabs .nav-link,
 .nav-pills .nav-link {
   font-weight: 500;
+}
+
+// The chosen tab in dark mode: the brand navy was 2.2:1.
+[data-bs-theme="dark"] :is(.nav-tabs, .bf-card-tabs) .nav-link.active {
+  color: var(--pal-accent);
 }
 
 // The invoice tabs' count badges sit centred beside their labels.

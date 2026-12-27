@@ -52,9 +52,22 @@ export default function initDatepickers() {
         // still counts, and a date typed in a form the picker cannot read does not lose the old one.
         let emptied = false;
         let open = false;
+        let typed = false;
         picker.on('show', () => { open = true; });
-        element.addEventListener('input', () => { emptied = element.value.trim() === ''; });
-        picker.on('selected', () => { emptied = false; });
+        element.addEventListener('input', () => {
+          emptied = element.value.trim() === '';
+          typed = !emptied;
+        });
+        picker.on('selected', () => { emptied = typed = false; });
+        // ClientFence core patch (CF-895): a typed range counts as a chosen one, whatever stands between its days; one day alone is that day.
+        const readTyped = () => {
+          const days = isRanger(element) && typed ? element.value.match(/\d{4}-\d{2}-\d{2}/g) ?? [] : [];
+          typed = false;
+          if (days.length && days.every(day => !Number.isNaN(Date.parse(day)))) {
+            days.sort();
+            picker.setDateRange(days[0], days[days.length - 1]);
+          }
+        };
         picker.on('hide', () => {
           open = false;
           if (emptied) {
@@ -65,11 +78,13 @@ export default function initDatepickers() {
         // ClientFence core patch (CF-776): Tab leaves the field, so the calendar closes too and does not cover the button below it.
         element.addEventListener('keydown', event => {
           if (event.key === 'Tab') {
+            readTyped();
             picker.hide();
           }
         });
         // Reached with the keyboard: the calendar never opened, so it never closes.
         element.addEventListener('change', () => {
+          readTyped();
           if (emptied && !open) {
             emptied = false;
             picker.clearSelection();

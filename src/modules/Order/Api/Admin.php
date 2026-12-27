@@ -115,7 +115,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * @return int
      */
     #[RequiredParams([
-        'client_id' => 'Client ID was not passed',
+        'client_id' => 'Choose a client.',
         'product_id' => 'Product ID was not passed',
     ])]
     public function create($data)
@@ -153,7 +153,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @param array $data client_id, items (see create_many), promocode
      */
-    #[RequiredParams(['client_id' => 'Client ID was not passed'])]
+    #[RequiredParams(['client_id' => 'Choose a client.'])]
     public function quote($data): array
     {
         $this->checkPermissions('order', 'manage');
@@ -172,7 +172,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      *
      * @return array{order_ids: int[], invoice_id: int|null}
      */
-    #[RequiredParams(['client_id' => 'Client ID was not passed'])]
+    #[RequiredParams(['client_id' => 'Choose a client.'])]
     public function create_many($data): array
     {
         $this->checkPermissions('order', 'manage');

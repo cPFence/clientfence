@@ -48,7 +48,7 @@
                 {% set meters = meters|merge([{ 'label': 'Bandwidth this month'|trans, 'icon': 'activity', 'used': usage.bandwidth_used_mb, 'limit': usage.bandwidth_limit_mb }]) %}
             {% endif %}
             {% for meter in meters %}
-                <div class="col-md-6">
+                <div class="{{ meters|length > 1 ? 'col-md-6' : 'col-12' }}">
                     <div class="clientfence-hosting-meter card h-100">
                         <div class="card-body">
                             <div class="d-flex align-items-center gap-2 mb-3">
@@ -102,7 +102,7 @@
         </div>
 
         {# The websites of the account #}
-        {% if usage.websites is not empty %}
+        {% if usage.websites|default([]) is not empty %}
             <div class="card">
                 <div class="card-header">
                     <h2>{{ 'Websites'|trans }}</h2>

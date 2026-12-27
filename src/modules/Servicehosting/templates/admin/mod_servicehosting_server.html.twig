@@ -284,16 +284,22 @@
             const isSecret = secretFields.indexOf(field.name) !== -1;
             const isSet = isSecret && values[field.name + '_set'] === true;
 
-            const input = document.createElement('input');
-            input.className = 'form-control';
+            {# ClientFence core patch: a panel field with options is a list, its saved choice kept until another is chosen. #}
+            const input = document.createElement(field.options ? 'select' : 'input');
+            input.className = field.options ? 'form-select' : 'form-control';
             input.name = field.name;
+            Object.entries(field.options || {}).forEach(([value, name]) => input.add(new Option(name, value)));
 
             if (isSecret && isSet) {
-                input.type = 'password';
-                input.value = '';
-                input.placeholder = KEEP_PLACEHOLDER;
-                input.autocomplete = 'new-password';
-                input.dataset.credentialKeep = 'true';
+                if (field.options) {
+                    input.add(new Option(KEEP_PLACEHOLDER, KEEP_SENTINEL, true, true), 0);
+                } else {
+                    input.type = 'password';
+                    input.value = '';
+                    input.placeholder = KEEP_PLACEHOLDER;
+                    input.autocomplete = 'new-password';
+                    input.dataset.credentialKeep = 'true';
+                }
                 input.required = false;
 
                 const badge = document.createElement('span');
@@ -301,15 +307,17 @@
                 badge.textContent = CONFIGURED_BADGE;
                 label.appendChild(badge);
             } else {
-                input.type = field.type || 'text';
-                input.value = isSecret ? '' : (values[field.name] || '');
-                input.placeholder = field.placeholder || '';
+                if (!field.options) {
+                    input.type = field.type || 'text';
+                    input.value = isSecret ? '' : (values[field.name] || '');
+                    input.placeholder = field.placeholder || '';
+                }
                 input.required = !!field.required;
             }
 
             wrapper.appendChild(input);
 
-            if (isSecret && isSet) {
+            if (isSecret && isSet && !field.options) {
                 const hint = document.createElement('div');
                 hint.className = 'form-text';
                 hint.textContent = KEEP_PLACEHOLDER;

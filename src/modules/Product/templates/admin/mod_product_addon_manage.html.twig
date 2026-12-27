@@ -140,8 +140,8 @@
                     </div>
                     {# ClientFence core patch: empty or zero leaves orders unlimited. #}
                     <div class="col-lg-4">
-                        <label class="form-label">{{ 'Limit per client'|trans }}</label>
-                        <input class="form-control" type="number" min="0" name="client_limit" value="{{ product.client_limit }}">
+                        <label class="form-label">{{ 'Limit per service'|trans }}</label>
+                        <input class="form-control" type="number" min="0" name="client_limit" value="{{ product.client_limit }}" placeholder="{{ 'Unlimited'|trans }}">
                     </div>
                     {# ClientFence core patch (CF-567): the servers this add-on adds to its licence or API key (IpSeats::addon()). #}
                     <div class="col-lg-4">

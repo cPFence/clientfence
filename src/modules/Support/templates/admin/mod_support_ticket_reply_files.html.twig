@@ -34,7 +34,7 @@
                 return;
             }
             const item = document.createElement('li');
-            item.className = 'bf-file';
+            item.className = error ? 'bf-file flex-wrap' : 'bf-file';
             const name = document.createElement('span');
             name.className = 'bf-file-name';
             const label = document.createElement('span');
@@ -42,7 +42,7 @@
             label.textContent = file.name;
             name.append(label);
             const size = document.createElement('span');
-            size.className = error ? 'text-danger' : 'bf-file-size';
+            size.className = error ? 'text-danger w-100' : 'bf-file-size';
             size.textContent = error || file.size_label;
             if (error) {
                 item.dataset.error = error;
@@ -69,7 +69,8 @@
                 item.remove();
                 ClientFence.api.admin.post('support/ticket_file_discard', { id: file.id }, () => {}, () => {}, false);
             });
-            item.append(name, size, hidden, remove);
+            // A reason goes below the name, so the name stays readable on a phone.
+            item.append(name, ...(error ? [remove, size] : [size, remove]), hidden);
             list.append(item);
         };
         input.addEventListener('change', () => {

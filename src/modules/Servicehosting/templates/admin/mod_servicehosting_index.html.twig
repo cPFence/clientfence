@@ -75,6 +75,7 @@
                                 </thead>
                                 <tbody>
                                     {% set servers = admin.servicehosting_server_get_list({ 'per_page': 100 }) %}
+                                    {% set managers = admin.servicehosting_manager_get_pairs %}
                                     {% for server in servers.list %}
                                     <tr>
                                         <td>{{ server.id }}</td>
@@ -85,7 +86,7 @@
                                             </a>
                                         </td>
                                         <td><bdi class="font-monospace">{{ server.ip }}</bdi></td>
-                                        <td><span class="bf-chip">{{ mf.status_name(server.manager) }}</span></td>
+                                        <td><span class="bf-chip">{{ managers[server.manager].label|default(server.manager) }}</span></td>
                                         <td>{{ mf.boolean_badge(server.active, 'Yes'|trans, 'No'|trans, 'text-bg-success', 'text-bg-secondary') }}</td>
                                         <td>
                                             <a class="btn btn-icon" href="{{ server.cpanel_url }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ 'Log Into the Control Panel'|trans }}" target="_blank">
@@ -153,7 +154,7 @@
                                                 <span>{{ hp.name }}</span>
                                             </a>
                                         </td>
-                                        <td>{{ hp.max_addon }}</td>
+                                        <td>{{ hp.max_addon == 'unlimited' ? 'Unlimited'|trans : hp.max_addon }}</td>
                                         <td>{% if hp.quota == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.quota }} <span class="text-body-secondary">MB</span>{% endif %}</td>
                                         <td>{% if hp.bandwidth == '' %}—{% elseif hp.bandwidth == 'unlimited' %}{{ 'Unlimited'|trans }}{% else %}{{ hp.bandwidth }} <span class="text-body-secondary">MB</span>{% endif %}</td>
                                         <td>
@@ -577,13 +578,18 @@
             label.textContent = field.label;
             col.appendChild(label);
 
-            var input = document.createElement('input');
-            input.className = 'form-control';
+            {# ClientFence core patch: a panel field with options is a list. #}
+            var input = document.createElement(field.options ? 'select' : 'input');
+            input.className = field.options ? 'form-select' : 'form-control';
             input.id = fieldId;
-            input.type = field.type;
             input.name = field.name;
-            input.placeholder = field.placeholder;
             input.required = field.required;
+            if (field.options) {
+                Object.keys(field.options).forEach((value) => input.add(new Option(field.options[value], value)));
+            } else {
+                input.type = field.type;
+                input.placeholder = field.placeholder || '';
+            }
 
             if (field.type === 'password') {
                 input.autocomplete = 'new-password';

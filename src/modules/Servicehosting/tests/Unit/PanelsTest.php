@@ -196,3 +196,20 @@ test('activation checks the domain for the order\'s client', function (string $a
 
     expect(fn () => $service->{$action}($order))->toThrow(InformationException::class, 'This domain is already hosted with us.');
 })->with(['action_create', 'action_uncancel']);
+
+test('the usage page of a panel without websites or bandwidth shows its disk and inodes', function (): void {
+    $twig = new Twig\Environment(new Twig\Loader\FilesystemLoader(PATH_MODS . '/Servicehosting/templates/client'), ['strict_variables' => true]);
+    $twig->addFilter(new Twig\TwigFilter('trans', static fn (string $text, array $values = []): string => strtr($text, $values)));
+    $twig->addFilter(new Twig\TwigFilter('format_date', 'strval'));
+    $twig->addFunction(new Twig\TwigFunction('render_widgets', static fn (): string => ''));
+    $client = new class {
+        public function servicehosting_usage(): array
+        {
+            return ['suspended' => false, 'disk_used_mb' => 1280, 'disk_quota_mb' => 5000, 'counts' => ['inodes' => ['used' => 48211, 'limit' => 1000000]]];
+        }
+    };
+
+    expect($twig->render('mod_servicehosting_account_usage.html.twig', ['client' => $client, 'order_id' => 1]))
+        ->toContain('1.3 GB', 'of 5 GB', '48211', '1000000', 'Inodes')
+        ->not->toContain('Bandwidth');
+});

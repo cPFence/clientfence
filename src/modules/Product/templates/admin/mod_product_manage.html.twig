@@ -222,7 +222,7 @@
                                 {# ClientFence core patch: empty or zero leaves orders unlimited. #}
                                 <div class="col-lg-6">
                                     <label class="form-label">{{ 'Limit per client'|trans }}</label>
-                                    <input class="form-control" type="number" min="0" name="client_limit" value="{{ product.client_limit }}">
+                                    <input class="form-control" type="number" min="0" name="client_limit" value="{{ product.client_limit }}" placeholder="{{ 'Unlimited'|trans }}">
                                 </div>
                             </div>
 

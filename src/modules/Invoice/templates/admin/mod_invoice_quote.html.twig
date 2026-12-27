@@ -206,11 +206,11 @@
                             {% endfor %}
                         </tbody>
                         <tfoot>
-                            <tr><td colspan="5" class="text-end">{{ 'Subtotal'|trans }}</td><td class="text-end text-nowrap" data-bf-quote-subtotal>{{ quote ? quote.subtotal|format_currency(quote.currency) : '' }}</td><td></td></tr>
+                            <tr><td colspan="5" class="text-end">{{ 'Subtotal'|trans }}</td><td class="text-end text-nowrap" data-bf-quote-subtotal>{{ quote ? quote.subtotal|format_currency(quote.currency) : '' }}</td><td class="text-end"></td></tr>
                             {% if quote and quote.tax > 0 %}
-                                <tr><td colspan="5" class="text-end">{{ quote.taxname ?: 'Tax'|trans }} ({{ quote.taxrate }}%)</td><td class="text-end text-nowrap" data-bf-quote-tax>{{ quote.tax|format_currency(quote.currency) }}</td><td></td></tr>
+                                <tr><td colspan="5" class="text-end">{{ quote.taxname ?: 'Tax'|trans }} ({{ quote.taxrate }}%)</td><td class="text-end text-nowrap" data-bf-quote-tax>{{ quote.tax|format_currency(quote.currency) }}</td><td class="text-end"></td></tr>
                             {% endif %}
-                            <tr class="fw-bold"><td colspan="5" class="text-end">{{ 'Total'|trans }}</td><td class="text-end text-nowrap" data-bf-quote-total>{{ quote ? quote.total|format_currency(quote.currency) : '' }}</td><td></td></tr>
+                            <tr class="fw-bold"><td colspan="5" class="text-end">{{ 'Total'|trans }}</td><td class="text-end text-nowrap" data-bf-quote-total>{{ quote ? quote.total|format_currency(quote.currency) : '' }}</td><td class="text-end"></td></tr>
                         </tfoot>
                     </table>
                 </div>
