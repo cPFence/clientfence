@@ -65,7 +65,7 @@ export default function initDatepickers() {
           const match = isRanger(element) && typed ? /^(\d{4}-\d{2}-\d{2})(?:\D+(\d{4}-\d{2}-\d{2}))?$/.exec(element.value.trim()) : null;
           const days = match ? match.slice(1).filter(Boolean) : [];
           typed = false;
-          if (days.length && days.every(day => !Number.isNaN(Date.parse(day)))) {
+          if (days.length && days.every(isDay)) {
             days.sort();
             picker.setDateRange(days[0], days[days.length - 1]);
           }
@@ -102,6 +102,13 @@ export default function initDatepickers() {
       setDateToEl(element.dataset.nameTo, end.format('YYYY-MM-DD'), element);
     }
   });
+}
+
+// Chrome reads 2027-06-31 as 1 July: a real day reads back the same.
+function isDay(day: string): boolean {
+  const time = Date.parse(day);
+
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(day);
 }
 
 function isRanger(element: HTMLInputElement): element is DateRangeInput {
