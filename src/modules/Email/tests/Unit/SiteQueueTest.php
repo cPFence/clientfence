@@ -103,6 +103,29 @@ test('giving up an email without the table of the mailing recipients does not st
     expect($this->db->fetchAllKeyValue('SELECT subject, status FROM email_queue'))->toBe(['next' => 'sending']);
 });
 
+test('an email whose log copy cannot be saved leaves the queue, sent or given up', function (string $recipient, array $row): void {
+    $activity = Mockery::mock(ClientFence\Mod\Activity\Service::class);
+    $activity->shouldReceive('logEmail')->once()->andThrow(new RuntimeException("Data too long for column 'content_html'"));
+    $modules = $this->di['mod_service'];
+    $this->di['mod_service'] = $this->di->protect(fn (string $name, string $sub = ''): object => $name === 'activity' ? $activity : $modules($name, $sub));
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->allows('getConfig')->andReturn(['log_enabled' => 1, 'mailer' => 'custom', 'custom_dsn' => 'null://null']);
+    $this->di['mod'] = $this->di->protect(fn (): object => $module);
+    $this->email->sendMail($recipient, 'sender@example.test', 'large', 'Message');
+    $this->db->update('email_queue', $row, ['id' => 1]);
+    $this->em->clear();
+
+    withAppEnv('prod', function (): void {
+        $this->email->batchSend();
+        $this->email->batchSend();
+    });
+
+    expect((int) $this->db->fetchOne('SELECT COUNT(*) FROM email_queue'))->toBe(0);
+})->with([
+    'sent' => ['recipient@example.test', ['tries' => 0]],
+    'given up' => ['not an address', ['tries' => 5, 'created_at' => '2020-01-01 00:00:00']],
+]);
+
 test('queued ticket mail uses the help desk sender only while mailbox import is on', function (int $enabled, array $expected): void {
     $db = $this->db;
     (new SchemaTool($this->em))->createSchema([$this->em->getClassMetadata(EmailTemplate::class)]);

@@ -1654,6 +1654,21 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $addresses;
     }
 
+    /**
+     * ClientFence core patch (CF-914): the log copy of a queued email. A copy that cannot be saved is only reported: the
+     * email already went out, or is given up on, and would be sent again at every cron run.
+     *
+     * @param array{content: string, name: string, mime: string}|null $attachment
+     */
+    private function logCopy(QueuedEmail $queue, ?array $attachment, ?string $site): void
+    {
+        try {
+            $this->di['mod_service']('activity')->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
+        } catch (\Throwable $e) {
+            $this->di['logger']->setChannel('email')->error('The log copy of an email could not be saved: ' . $e->getMessage());
+        }
+    }
+
     private function _sendFromQueue(QueuedEmail $queue, bool $throw_exceptions = false, bool $sensitive = false): bool
     {
         $extensionService = $this->di['mod_service']('extension');
@@ -1775,8 +1790,7 @@ class Service implements \ClientFence\InjectionAwareInterface
 
             // It sent without causing an exception (error), so we are safe to log it now
             if ($log) {
-                $activityService = $this->di['mod_service']('activity');
-                $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
+                $this->logCopy($queue, $attachment, $site);
             }
 
             try {
@@ -1817,8 +1831,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             if ($queue->getTries() > $maxTries && ($created === null || $created->getTimestamp() < time() - 3 * 86400)) {
                 // The email failed to send after the max number of tries. This might be because of a server error, so let's be sure to log it which gives the client the ability to resend it.
                 if ($log) {
-                    $activityService = $this->di['mod_service']('activity');
-                    $activityService->logEmail($queue->getSubject(), $queue->getClientId(), $queue->getSender(), $queue->getRecipient(), $queue->getContent(), null, $attachment, $site);
+                    $this->logCopy($queue, $attachment, $site);
                 }
                 $goneId = $queue->getId();
                 $this->di['em']->remove($queue);

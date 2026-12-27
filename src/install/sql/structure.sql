@@ -50,7 +50,8 @@ CREATE TABLE `activity_client_email` (
   `sender` varchar(255) DEFAULT NULL,
   `recipients` text,
   `subject` varchar(255) DEFAULT NULL,
-  `content_html` text,
+  -- ClientFence core patch (CF-914): as large as email_queue.content.
+  `content_html` mediumtext,
   `content_text` text,
   `attachment_name` varchar(255) DEFAULT NULL,
   `attachment_content` longblob DEFAULT NULL,

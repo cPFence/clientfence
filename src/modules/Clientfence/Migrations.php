@@ -72,6 +72,7 @@ final class Migrations
         45 => 'm45PromoAddons',
         46 => 'm46ClientLimit',
         47 => 'm47TicketSecretAuthor',
+        48 => 'm48EmailLogSize',
     ];
 
     public static function latest(): int
@@ -755,6 +756,21 @@ final class Migrations
         $db = $di['dbal'];
         if (!isset($db->createSchemaManager()->listTableColumns('support_ticket_secret')['added_by_admin_id'])) {
             $db->executeStatement('ALTER TABLE support_ticket_secret ADD COLUMN added_by_admin_id bigint(20) DEFAULT NULL');
+        }
+    }
+
+    /** 48 (CF-914): the email log takes an email as large as the queue does (email_queue.content). */
+    private static function m48EmailLogSize(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        // SQLite does not limit TEXT.
+        if (!$db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
+            return;
+        }
+
+        $length = $db->createSchemaManager()->listTableColumns('activity_client_email')['content_html']->getLength();
+        if ($length !== null && $length < 16777215) {
+            $db->executeStatement('ALTER TABLE `activity_client_email` MODIFY COLUMN `content_html` mediumtext DEFAULT NULL');
         }
     }
 }
