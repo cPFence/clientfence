@@ -11,6 +11,7 @@ Zimbra, Axigen, PolarisMail and OpenSRS Hosted Email, Mercado Pago, and VPS syst
 - **Four domain emails changed: active, suspended, reactivated and transfer completed.** The first three name the domain itself instead of the name of the order. The active and the transfer email say what the domain renews at, or that it renews free with its hosting plan. The codes are `mod_servicedomain_activated`, `mod_servicedomain_suspended`, `mod_servicedomain_unsuspended` and `mod_servicedomain_transfer_completed`. If you customized one, it keeps your text: click **Reset** to use the new version.
 - **OpenPanel: older accounts may lack their domain.** Until now, ClientFence made the account in OpenPanel without the domain of the order. If it is still missing there, add it in OpenPanel: **Sync** and the client's **Overview** need it. New accounts get their domain by themselves. Also select **Test Connection** on each OpenPanel server once. A hosting plan you made by hand needs the same name as the plan in OpenPanel. [OpenPanel guide](https://clientfence.com/docs/hosting-and-domains/openpanel/)
 - **Stripe subscriptions: look for refused first charges.** Before, a subscription whose first charge was refused stayed in ClientFence, although no money came. If you use Stripe subscriptions, compare **Invoices > Subscriptions** with Stripe. Stores that charge saved cards are not affected.
+- **ClientFence Pro 1.0.37 needs ClientFence 1.0.72-beta.2.** Update ClientFence first, then the Pro modules.
 
 ### New in ClientFence Pro
 
@@ -43,6 +44,7 @@ ClientFence Pro 1.0.37 is available. See the [Pro plans](https://clientfence.com
 - **Orders whose first invoice was canceled.** **Issue Invoice** no longer makes a new invoice without the setup fee and the discounts of the order. While the order is not set up yet, it asks you to set the first one back to **Unpaid**.
 - **Automatic promotions.** When several match, the client gets the one that really saves the most on the whole order.
 - **Company address in emails.** Emails sent by the cron job, such as reminders, have your company address in the footer, also while **Hide Some Company Information in the Guest API** is on.
+- **Typed date ranges.** A date range that you type into a filter or a promotion is kept when you leave the field.
 - **"Available again" emails.** A client no longer gets one when the service is suspended again at once.
 
 ## 1.0.72-beta.1 (2026-12-26)
