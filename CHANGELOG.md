@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.72-beta.4 (2026-12-27)
+
+One fix for stores that keep a copy of the emails they send. ClientFence Pro stays at 1.0.38.
+
+### Fixed
+
+- **Large emails sent again and again.** With **Log Sent Emails to Database** on, an email with more than 64 KB of content, such as a long list of TLD price changes, was sent again each time the cron job ran. This also happens in 1.0.71 and earlier. Now it is sent once, and the email history keeps its copy. An email that is still waiting when you update goes out one last time. If you turned the log off because of it, you can turn it on again.
+
 ## 1.0.72-beta.3 (2026-12-27)
 
 **Fixes and security hardening.** This beta has no new features. Openprovider got a full review: due dates, late renewals, waiting registrations, automatic renewal, DNSSEC and transfer codes. With every registrar, a canceled domain is no longer deleted.
