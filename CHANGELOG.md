@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.0.72-beta.2 (2026-12-27)
+
+Zimbra, Axigen, PolarisMail and OpenSRS Hosted Email, Mercado Pago, and VPS systems that clients buy themselves in ClientFence Pro. In the free version: a purchase limit per client, tickets with files and secrets from your staff, and OpenPanel with the actions of the other panels.
+
+### Check after updating
+
+- **Your staff can now send secrets in tickets.** The two settings that let clients add server access details and other secrets now also let your staff do it. If they are on, staff who may reply see the new form at once. You find them under **Ticket Secrets** in the support settings. [Ticket secrets guide](https://clientfence.com/docs/support/ticket-secrets/)
+- **Email template changed: the staff reply to a ticket** (code `mod_support_ticket_staff_reply`). It now also has the notice that a secret is waiting on the ticket. If you customized it, it keeps your text, and that notice reads like a normal reply: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+- **Four domain emails changed: active, suspended, reactivated and transfer completed.** The first three name the domain itself instead of the name of the order. The active and the transfer email say what the domain renews at, or that it renews free with its hosting plan. The codes are `mod_servicedomain_activated`, `mod_servicedomain_suspended`, `mod_servicedomain_unsuspended` and `mod_servicedomain_transfer_completed`. If you customized one, it keeps your text: click **Reset** to use the new version.
+- **OpenPanel: older accounts may lack their domain.** Until now, ClientFence made the account in OpenPanel without the domain of the order. If it is still missing there, add it in OpenPanel: **Sync** and the client's **Overview** need it. New accounts get their domain by themselves. Also select **Test Connection** on each OpenPanel server once. A hosting plan you made by hand needs the same name as the plan in OpenPanel. [OpenPanel guide](https://clientfence.com/docs/hosting-and-domains/openpanel/)
+- **Stripe subscriptions: look for refused first charges.** Before, a subscription whose first charge was refused stayed in ClientFence, although no money came. If you use Stripe subscriptions, compare **Invoices > Subscriptions** with Stripe. Stores that charge saved cards are not affected.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.37 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Zimbra.** Email-only hosting now also works with your own Zimbra server. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/#zimbra)
+- **Axigen.** Email-only hosting now also works with your own Axigen server. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/#axigen)
+- **PolarisMail.** Sell PolarisMail mailboxes from your reseller account. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/#polarismail)
+- **OpenSRS Hosted Email.** Sell OpenSRS mailboxes from your reseller account. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/#opensrs-hosted-email)
+- **Mercado Pago.** Take invoice and order payments with Mercado Pago, and send refunds back from the invoice. [Payment Gateways guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-mercado-pago)
+- **VPS: clients buy a dearer system themselves.** A client who wants Windows instead of Linux, for example, buys the system on the page of the server, pays the difference, and reinstalls when it suits them. [VPS guide](https://clientfence.com/docs/pro/vps/#buy-a-dearer-system)
+- **Cloud storage: your own usernames.** An extension of yours can choose the username of a new Nextcloud or ownCloud account, for example for single sign-on. ([#185](https://github.com/cPFence/clientfence/issues/185)) [Cloud storage guide](https://clientfence.com/docs/pro/cloud-storage/#choose-the-usernames-with-your-own-extension)
+
+### Added in the free version
+
+- **Limit per client.** Set how many of a product one client may have, such as one free trial, and how many times one service may have an add-on. ([#198](https://github.com/cPFence/clientfence/issues/198)) [Products guide](https://clientfence.com/docs/products-and-orders/products/#limit-how-many-a-client-can-have)
+- **Files on a new ticket.** Staff can attach files when they open a ticket for a client. ([#192](https://github.com/cPFence/clientfence/issues/192)) [Tickets guide](https://clientfence.com/docs/support/tickets/)
+- **Secrets from your staff.** Staff can send a client a password or a key in a ticket. The email does not contain it: the client signs in and opens it there. ([#193](https://github.com/cPFence/clientfence/issues/193)) [Ticket secrets guide](https://clientfence.com/docs/support/ticket-secrets/)
+- **OpenPanel, complete.** New accounts get their domain, plans are loaded from the server, accounts that already exist can be linked, and clients see the disk space and inodes they use. [OpenPanel guide](https://clientfence.com/docs/hosting-and-domains/openpanel/)
+
+### Changed
+
+- **New Invoice.** The price of a product is filled in in the client's currency, and the currency is shown beside it.
+- **New Quote.** A quote for a prospect starts in your default currency.
+- **Plan changes of a VPS.** The server keeps its system when the new plan has a **System** option of its own.
+
+### Fixed
+
+- **Refused first charge of a Stripe subscription.** The client is told that the payment did not go through, and can pay the invoice again. Before, a subscription was recorded without a payment.
+- **Orders whose first invoice was canceled.** **Issue Invoice** no longer makes a new invoice without the setup fee and the discounts of the order. While the order is not set up yet, it asks you to set the first one back to **Unpaid**.
+- **Automatic promotions.** When several match, the client gets the one that really saves the most on the whole order.
+- **Company address in emails.** Emails sent by the cron job, such as reminders, have your company address in the footer, also while **Hide Some Company Information in the Guest API** is on.
+- **"Available again" emails.** A client no longer gets one when the service is suspended again at once.
+
 ## 1.0.72-beta.1 (2026-12-26)
 
 Live Chat, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages and License Reseller in ClientFence Pro, bank debits charged earlier than cards, and dates that show the same day to everyone.
