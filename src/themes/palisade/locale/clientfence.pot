@@ -1482,6 +1482,10 @@ msgstr ""
 msgid "A few more things you may want to look at:"
 msgstr ""
 
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
 msgid "A gradient of your color"
 msgstr ""
@@ -1728,6 +1732,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_settings_google.html.twig
 msgid "A secret is saved; it is never shown again. Leave this empty to keep it."
+msgstr ""
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -2034,7 +2042,7 @@ msgstr ""
 msgid "Access to other accounts"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Access type"
 msgstr ""
 
@@ -2594,11 +2602,11 @@ msgstr ""
 msgid "Add replies from any address to a ticket. Off: only the ticket's client, its authorized users with ticket access or the guest who opened it; other replies wait in the log."
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Add securely"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Add server access or a secret"
 msgstr ""
 
@@ -2704,10 +2712,6 @@ msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/modules/Staff/templates/admin/mod_staff_profile.html.twig
 msgid "Added %date%"
-msgstr ""
-
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
-msgid "Added by the client, encrypted. Opening one is recorded and shown to the client; all are deleted when the ticket closes."
 msgstr ""
 
 #: src/themes/palisade/html/partials/pay_methods.html.twig
@@ -5678,6 +5682,10 @@ msgstr ""
 msgid "Cannot create subscription. Subscription ID from payment gateway was not received"
 msgstr ""
 
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr ""
+
 #: src/modules/Invoice/ServiceTransaction.php
 msgid "Cannot handle transaction received from unknown payment gateway: :id"
 msgstr ""
@@ -6266,12 +6274,20 @@ msgstr ""
 msgid "Choose a category, set the article status, and draft the knowledge base content."
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "Choose a client to see the prices."
 msgstr ""
 
 #: src/modules/Invoice/Quotes.php
 msgid "Choose a client, or enter the first name and email of the prospect."
+msgstr ""
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
 msgstr ""
 
 #: src/modules/Clientfence/Branding.php
@@ -6298,7 +6314,7 @@ msgstr ""
 msgid "Choose a group"
 msgstr ""
 
-#: src/modules/Support/Api/Client.php
+#: src/modules/Support/Api/Admin.php src/modules/Support/Api/Client.php
 msgid "Choose a kind of secret"
 msgstr ""
 
@@ -8098,7 +8114,7 @@ msgstr ""
 msgid "Control inventory limits and configure how this product is priced and billed."
 msgstr ""
 
-#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig src/modules/Servicehosting/templates/email/mod_servicehosting_activated.html.twig src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig …
 msgid "Control panel"
 msgstr ""
 
@@ -8352,6 +8368,10 @@ msgstr ""
 
 #: src/modules/Extension/Service.php
 msgid "Could not find the extension files in the supposed path. Please remove them from the disk manually."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_ticket.html.twig
@@ -9622,7 +9642,7 @@ msgstr ""
 msgid "Default currency not found"
 msgstr ""
 
-#: src/modules/Cart/Service.php src/modules/Currency/Service.php
+#: src/modules/Cart/Service.php src/modules/Currency/Service.php src/modules/Invoice/Api/Admin.php
 msgid "Default currency not found."
 msgstr ""
 
@@ -11354,10 +11374,6 @@ msgstr ""
 msgid "Encrypt the copies with a passphrase"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secrets.html.twig
-msgid "Encrypted at once, opened only by authorized support staff (each opening is listed here), and deleted when the ticket is closed or after :days days."
-msgstr ""
-
 #: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
 msgid "Encryption"
 msgstr ""
@@ -11580,6 +11596,10 @@ msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_rate_limits.html.twig
 msgid "Enter a valid IPv4 or IPv6 address to filter rate-limited IP counters."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
 msgstr ""
 
 #: src/modules/Servicednshosting/Service.php
@@ -13052,7 +13072,7 @@ msgstr ""
 msgid "For example: Monthly support plan"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
 msgid "For example: WordPress admin login"
 msgstr ""
 
@@ -13073,7 +13093,7 @@ msgid "For renewal or any change to this domain, open a support ticket."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_move_services.html.twig
-msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On other panels, paste the account list of the server: each service whose domain is in the list moves with that server and username. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
 msgstr ""
 
 #: src/modules/Servicelicense/templates/admin/mod_servicelicense_config.html.twig
@@ -14142,7 +14162,7 @@ msgstr ""
 msgid "Hidden: not offered on new orders"
 msgstr ""
 
-#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig src/themes/palisade/html/mod_serviceapikey_manage.html.twig
+#: src/modules/Serviceapikey/templates/client/mod_serviceapikey_manage.html.twig src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig …
 msgid "Hide"
 msgstr ""
 
@@ -14238,7 +14258,7 @@ msgstr ""
 msgid "Host"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Host or IP address"
 msgstr ""
 
@@ -15244,6 +15264,10 @@ msgstr ""
 msgid "Initial group"
 msgstr ""
 
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr ""
+
 #: src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig
 msgid "Insert a placeholder"
 msgstr ""
@@ -15546,6 +15570,10 @@ msgstr ""
 
 #: src/modules/Api/Controller/Client.php
 msgid "Invalid request. Make sure request origin is :from"
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
 msgstr ""
 
 #: src/modules/Servicehosting/ServerGroups.php
@@ -16216,7 +16244,7 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
 msgid "Kind of secret"
 msgstr ""
 
@@ -16617,11 +16645,11 @@ msgid "Let clients add and remove the IP addresses of their licence within these
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
-msgid "Let clients add other secrets (API keys, logins)"
+msgid "Let clients and staff add other secrets (API keys, logins)"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
-msgid "Let clients add server access details"
+msgid "Let clients and staff add server access details"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -16774,6 +16802,18 @@ msgstr ""
 
 #: src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Limit Tracking"
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr ""
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr ""
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
@@ -18784,7 +18824,7 @@ msgstr ""
 msgid "Never miss a follow-up, a renewal call or a promised check again."
 msgstr ""
 
-#: src/themes/palisade/html/mod_support_tickets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/mod_support_tickets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Never put passwords in the message itself."
 msgstr ""
 
@@ -19290,6 +19330,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "No MX record"
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_transaction.html.twig
@@ -20128,6 +20172,10 @@ msgstr ""
 msgid "Note for the affiliate (optional)"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr ""
+
 #: src/modules/Support/Api/Admin.php
 msgid "Note is missing"
 msgstr ""
@@ -20517,7 +20565,7 @@ msgid "One account for your services, invoices and support tickets."
 msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_move_services.html.twig
-msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance, which is asked directly."
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
 msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
@@ -21056,12 +21104,56 @@ msgstr ""
 msgid "OpenPanel"
 msgstr ""
 
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr ""
+
 #: src/library/Server/Manager/OpenPanel.php
 msgid "OpenPanel refused the request: :message"
 msgstr ""
 
 #: src/library/Server/Manager/OpenPanel.php
 msgid "OpenPanel requires a hostname and OpenAdmin credentials."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr ""
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
 msgstr ""
 
 #: src/themes/palisade/html/mod_support_feedback.html.twig
@@ -23816,7 +23908,7 @@ msgstr ""
 msgid "Product File"
 msgstr ""
 
-#: src/modules/Servicehosting/Api/Guest.php
+#: src/modules/Invoice/Api/Admin.php src/modules/Servicehosting/Api/Guest.php
 msgid "Product ID is missing"
 msgstr ""
 
@@ -25884,6 +25976,10 @@ msgstr ""
 msgid "Results"
 msgstr ""
 
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr ""
+
 #: src/modules/Activity/templates/admin/mod_activity_settings.html.twig
 msgid "Retention Period"
 msgstr ""
@@ -26168,15 +26264,15 @@ msgstr ""
 msgid "SPF: says who may send for the domain"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "SSH / SFTP"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "SSH private key"
 msgstr ""
 
-#: src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
 msgid "SSH private key (instead of a password)"
 msgstr ""
 
@@ -26700,7 +26796,7 @@ msgstr ""
 msgid "Searching…"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "Secret"
 msgstr ""
 
@@ -26728,8 +26824,24 @@ msgstr ""
 msgid "Secrets (optional)"
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr ""
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr ""
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr ""
+
 #: src/modules/Support/TicketSecrets.php
 msgid "Secrets cannot be added to a closed ticket."
+msgstr ""
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Csv.php src/modules/News/templates/admin/mod_news_index.html.twig src/modules/News/templates/admin/mod_news_post.html.twig
@@ -28164,6 +28276,10 @@ msgstr ""
 msgid "Sign in with a passkey"
 msgstr ""
 
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr ""
+
 #: src/modules/Staff/templates/admin/mod_staff_profile.html.twig src/themes/palisade/html/partial_signins.html.twig
 msgid "Sign out"
 msgstr ""
@@ -28249,7 +28365,7 @@ msgid "Signed-in clients"
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
-msgid "Signed-in clients can add server access or other secrets to an open ticket, outside the messages. They are encrypted, only staff with the \"Open ticket secrets\" permission can open them, every opening is shown on the ticket, and they are deleted when the ticket closes."
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
 msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
@@ -29076,7 +29192,7 @@ msgstr ""
 msgid "Support tickets"
 msgstr ""
 
-#: src/modules/Support/Service.php
+#: src/modules/Support/Api/Admin.php src/modules/Support/Service.php
 msgid "Support tickets are turned off."
 msgstr ""
 
@@ -30140,6 +30256,10 @@ msgstr ""
 msgid "The OVHcloud region of your account."
 msgstr ""
 
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr ""
+
 #: src/library/ClientFence/Crypt.php
 msgid "The PHP OpenSSL extension must be enabled on your server"
 msgstr ""
@@ -30784,15 +30904,15 @@ msgstr ""
 msgid "The domain owner's name or company cannot be changed here: at :registrar that can be an owner change with a fee."
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_transfer_completed.html.twig …
 msgid "The domain renews at :amount a year."
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_transfer_completed.html.twig …
 msgid "The domain renews at :amount every :years years."
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/themes/palisade/html/mod_order_manage.html.twig src/themes/palisade/html/mod_order_product.html.twig
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_transfer_completed.html.twig …
 msgid "The domain renews free while this plan is active."
 msgstr ""
 
@@ -30890,6 +31010,10 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_receipts.html.twig
 msgid "The first help desk"
+msgstr ""
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_health_panel.html.twig
@@ -31805,6 +31929,10 @@ msgstr ""
 msgid "The secret shown with the new API key."
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr ""
+
 #: src/modules/Invoice/CardTrust.php
 msgid "The security page link must be a web address that starts with http:// or https://."
 msgstr ""
@@ -32450,6 +32578,10 @@ msgid "This category link is already in use."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr ""
+
+#: src/modules/Order/Upgrades.php
 msgid "This change is not available for this service."
 msgstr ""
 
@@ -32609,6 +32741,10 @@ msgstr ""
 msgid "This feedback link is not valid."
 msgstr ""
 
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr ""
+
 #: src/modules/Servicehosting/Service.php
 msgid "This free subdomain is already in use."
 msgstr ""
@@ -32625,7 +32761,7 @@ msgstr ""
 msgid "This group has no staff members."
 msgstr ""
 
-#: src/modules/Servicehosting/Api/Client.php src/modules/Servicehosting/Panel/Panels.php
+#: src/library/Server/Manager/OpenPanel.php src/modules/Servicehosting/Api/Admin.php src/modules/Servicehosting/Api/Client.php …
 msgid "This hosting account does not offer this feature."
 msgstr ""
 
@@ -33027,6 +33163,14 @@ msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_group.html.twig
 msgid "This protected system group cannot be modified."
+msgstr ""
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr ""
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
 msgstr ""
 
 #: src/modules/Invoice/Quotes.php
@@ -34617,7 +34761,7 @@ msgstr ""
 msgid "Unless this is fixed, the ClientFence Pro features stop on %date%."
 msgstr ""
 
-#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig src/modules/Product/templates/admin/mod_product_promo.html.twig …
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig src/modules/Product/templates/admin/mod_product_addon_manage.html.twig …
 msgid "Unlimited"
 msgstr ""
 
@@ -36333,7 +36477,7 @@ msgstr ""
 msgid "What each product becomes. Automatic keeps the result shown. A product made hosting imports its services as hosting accounts on that server, keeping their domain and username: nothing is created on the server. Its plan is the hosting plan with the name you enter, else a new plan of that package; leave it empty for the package shown. A plan entered next to Automatic applies when the import makes the product hosting."
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig src/themes/palisade/html/partials/ticket_secret_fields.html.twig src/themes/palisade/html/partials/ticket_secrets.html.twig
 msgid "What is it?"
 msgstr ""
 
@@ -37061,6 +37205,10 @@ msgstr ""
 
 #: src/modules/Invoice/Api/Client.php
 msgid "You have not set up automatic payments with PayPal."
+msgstr ""
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
 msgstr ""
 
 #: src/modules/Support/TicketLimit.php src/themes/palisade/html/partials/ticket_limit.html.twig
@@ -37903,7 +38051,7 @@ msgstr ""
 msgid "account credit"
 msgstr ""
 
-#: src/library/Server/Manager/CyberPanel.php src/library/Server/Manager/OpenPanel.php src/library/Server/Manager/Plesk.php
+#: src/library/Server/Manager/CyberPanel.php src/library/Server/Manager/Plesk.php
 msgid "account synchronization"
 msgstr ""
 

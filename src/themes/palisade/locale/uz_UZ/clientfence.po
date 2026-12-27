@@ -36433,3 +36433,184 @@ msgstr "Bu sozlama hech qanday mahsulot tanlanmaganda ishlaydi. Tanlangan qo'shi
 #: src/modules/Cart/Service.php
 msgid ":product setup"
 msgstr "O'rnatish: :product"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "Fayllardan biri bu mijoz uchun endi mavjud emas. Uni olib tashlab, qayta biriktiring."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "Murojaatingizda siz uchun maxfiy maʼlumot bor"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "OpenPanel hisobini (:username) o‘chirib bo‘lmaydi, chunki unda :domain yo‘q."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "Fayllarni biriktirishdan oldin mijozni tanlang."
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "Mijozni tanlang."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr ":domain uchun aynan qaysi OpenPanel hisobi tegishli ekanini aniqlab bo‘lmadi. Foydalanuvchi nomini kiriting."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "OpenPanel uchun to‘g‘ri foydalanuvchi nomini kiriting."
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "Maxsus mahsulot sifatida kelib tushgan xizmatlar uchun. Enhance har bir xizmatni serverda domeni bo‘yicha topadi. OpenPanel uchun ro‘yxatni joylang yoki tasdiqlangan elektron pochta manzili va domen bo‘yicha qidiring. Boshqa panellar uchun domenlar va foydalanuvchi nomlari ro‘yxati kerak. Serverda hech narsa yaratilmaydi. Buyurtmaning narxi, hisob-kitob davri, to‘lov muddati, hisob-fakturalari va holati saqlanadi."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "Inodlar"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPanel noto‘g‘ri javob qaytardi."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "Mijozlar va xodimlarga boshqa maxfiy maʼlumotlarni (API kalitlari, kirish maʼlumotlari) qo‘shishga ruxsat berish"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "Mijozlar va xodimlarga serverga kirish maʼlumotlarini qo‘shishga ruxsat berish"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "Har bir mijoz uchun limit"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "Har bir mijoz uchun limit 0 yoki undan katta butun son bo‘lishi kerak."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "Har bir xizmat uchun limit"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "OpenPanel tariflari orasida ko‘rsatilgan tarifga mos keladigani yo‘q (:plan)."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "Mijoz uchun izoh (ixtiyoriy)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "Har bir hisobni alohida qatorga yozing. Domen va foydalanuvchi nomini bo‘sh joy, tabulyatsiya, vergul yoki ikki nuqta bilan ajrating. cPanel uchun /etc/trueuserdomains, DirectAdmin uchun /etc/virtual/domainowners fayli mazmunini o‘zgartirmay joylang. Enhance uchun bo‘sh qoldiring. OpenPanel ro‘yxatdagi har bir foydalanuvchi nomini tegishli domen bilan solishtiradi va faqat ro‘yxat bo‘sh bo‘lsa avtomatik qidiradi."
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "OpenPanel hisobi (:username) domensiz yaratildi. Buyurtmani o‘chirishdan oldin uni yana faollashtirib ko‘ring."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel :username uchun :domain domenini qo‘sha olmadi. :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel :username hisobini tasdiqlay olmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel bu hisob qancha disk joyi va inod ishlatganini bildirmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel tariflar ro‘yxatini qaytarmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel hisoblar ro‘yxatini qaytarmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel hisob domenlarini qaytarmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel hisob haqida to‘liq maʼlumot qaytarmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel tarif haqida to‘liq maʼlumot qaytarmadi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "OpenPanel foydalanuvchi nomi harf bilan boshlanishi va 3 dan 20 tagacha harf yoki raqamdan iborat bo‘lishi kerak."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanel tizimida vaqtincha to‘xtatilgan :other hisobi ham shu nomga mos keladi. :username hisobini o‘chirish yoki qayta faollashtirishdan oldin nomlar to‘qnashuvini bartaraf eting."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "Parol yoki tarifni almashtirishdan oldin OpenPanel hisobini (:username) qayta faollashtiring."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "Maxfiy maʼlumotlar va ularning tarixi o‘chiriladi."
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "Maxfiy maʼlumotlar shifrlanadi va murojaat yopilganda yoki :days kundan keyin o‘chiriladi. Har safar ochilgani shu yerda ko‘rsatiladi."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "Maxfiy maʼlumotlar shifrlanadi. Har safar ochilgani qayd etilib, mijozga ko‘rsatiladi. Murojaat yopilganda maxfiy maʼlumotlar o‘chiriladi."
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "Maxfiy maʼlumotlar uchun mijoz hisobi kerak. Mehmonlar ularni ko‘rish uchun tizimga kira olmaydi."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "Maxfiy maʼlumotni ko‘rish uchun tizimga kiring, murojaatingizni oching va “Ko'rsatish” tugmasini bosing."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "Tizimga kirgan mijozlar ochiq murojaatlarda xodimlarga shifrlangan maxfiy maʼlumot yuborishi mumkin. Javob berish huquqiga ega xodimlar ham mijozlarga maxfiy maʼlumot yubora oladi. Ularni ko‘rish uchun xodimga “Chipta maxfiy ma'lumotlarini ochish” ruxsati kerak. Har safar ochilgani murojaatda qayd etiladi. Murojaat yopilganda maxfiy maʼlumotlar o‘chiriladi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "OpenPanel hisobida (:username) :domain domeni yo‘q."
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "Bu buyurtmaning birinchi hisob-fakturasi bekor qilingan. Uni ochib, holatini yana «To'lanmagan» qilib belgilang. Buyurtmaning chegirmalari va sozlash to‘lovi shu hisob-fakturada ko‘rsatilgan."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "Maxfiy maʼlumot saqlandi, lekin mijozga xat yuborilmadi."
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "Bu o‘zgarish yangi mahsulot uchun limitingizdan oshib ketadi."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "Bu fayl boshqa mijoz uchun yuklangan. Uni olib tashlab, qayta biriktiring."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "Bu miqdor xizmat uchun belgilangan qo‘shimchalar limitidan oshadi."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "Bu miqdor mahsulot uchun limitingizdan oshadi."
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "Bu mahsulot uchun limitingizga yetdingiz."
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "To‘lovingiz amalga oshmadi. Qayta urinib ko‘rishingiz mumkin."

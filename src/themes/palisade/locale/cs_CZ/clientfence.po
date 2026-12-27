@@ -38179,3 +38179,184 @@ msgstr "Platí, pokud není vybrán žádný produkt. Na vybraný doplněk se sl
 #: src/modules/Cart/Service.php
 msgid ":product setup"
 msgstr "Zřízení: :product"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "Jeden ze souborů už pro tohoto klienta není dostupný. Odeberte ho a znovu přiložte."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "V tiketu na vás čekají důvěrné údaje"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "Účet OpenPanel :username nelze odstranit, protože neobsahuje doménu :domain."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "Před přiložením souborů vyberte klienta."
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "Vyberte klienta."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr "Pro doménu :domain se nepodařilo jednoznačně určit účet OpenPanel. Zadejte uživatelské jméno účtu."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "Zadejte platné uživatelské jméno pro OpenPanel."
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "Pro služby původně objednané jako vlastní produkt. V Enhance se každá služba vyhledá na serveru podle domény. V OpenPanel vložte seznam nebo vyhledejte účty podle ověřené e-mailové adresy a domény. Ostatní panely vyžadují seznam domén a uživatelských jmen. Na serveru se nic nevytváří. Objednávce zůstane cena, fakturační období, datum splatnosti, faktury i stav."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "Inody"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "Neplatná odpověď z OpenPanel."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "Povolit klientům a zaměstnancům přidávat další důvěrné údaje (klíče API, přihlašovací údaje)"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "Povolit klientům a zaměstnancům přidávat přístupové údaje k serveru"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "Limit na klienta"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "Limit na klienta musí být celé číslo větší nebo rovné nule."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "Limit na službu"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "V OpenPanel nebyl nalezen odpovídající tarif pro :plan."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "Poznámka pro klienta (nepovinná)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "Na každý řádek zadejte jeden účet. Doménu a uživatelské jméno oddělte mezerou, tabulátorem, čárkou nebo dvojtečkou. Pro cPanel vložte obsah /etc/trueuserdomains beze změn. Pro DirectAdmin vložte obsah /etc/virtual/domainowners beze změn. Pro Enhance nechte pole prázdné. OpenPanel ověří každé uvedené uživatelské jméno podle příslušné domény. Automaticky vyhledává jen při prázdném seznamu."
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "Účet OpenPanel :username byl vytvořen bez domény. Před odstraněním objednávky zkuste aktivaci zopakovat."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel nemohl k účtu :username přidat doménu :domain. :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel nemohl ověřit účet :username."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel neposkytl údaje o využití disku a inodů u tohoto účtu."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel nevrátil seznam tarifů."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel nevrátil seznam účtů."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel nevrátil domény účtu."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel vrátil neúplné údaje o účtu."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel vrátil neúplné údaje o tarifu."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "Uživatelské jméno v OpenPanel musí začínat písmenem a obsahovat 3 až 20 písmen nebo číslic."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "V OpenPanel odpovídá zadání i pozastavený účet :other. Před odstraněním nebo obnovením účtu :username vyřešte konflikt jmen."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "Před změnou hesla nebo tarifu obnovte účet OpenPanel :username."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "Důvěrné údaje se odstraní včetně historie."
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "Důvěrné údaje se šifrují. Odstraní se při uzavření tiketu nebo za :days dní. Zde najdete přehled všech zobrazení."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "Důvěrné údaje se šifrují. Každé zobrazení se zaznamená a klient ho uvidí. Při uzavření tiketu se údaje odstraní."
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "K zobrazení důvěrných údajů je potřeba klientský účet. Hosté se nemohou přihlásit a údaje zobrazit."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "Přihlaste se, otevřete tiket a u důvěrných údajů vyberte možnost Zobrazit."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "Přihlášení klienti mohou v otevřených tiketech sdílet se zaměstnanci šifrované důvěrné údaje. Zaměstnanci s oprávněním odpovídat je mohou posílat klientům. K jejich zobrazení potřebují oprávnění „Otevírat důvěrné údaje tiketů“. Každé zobrazení se zaznamená v tiketu. Uzavřením tiketu se důvěrné údaje odstraní."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "Účet OpenPanel :username neobsahuje doménu :domain."
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "První faktura této objednávky byla zrušena. Otevřete ji a vraťte jí stav „Nezaplaceno“. Obsahuje slevy a zřizovací poplatek této objednávky."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "Důvěrné údaje byly uloženy, ale klientovi nebyl odeslán e-mail."
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "Touto změnou byste překročili svůj limit pro nový produkt."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "Tento soubor byl nahrán pro jiného klienta. Odeberte ho a znovu přiložte."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "Toto množství překračuje limit doplňků pro tuto službu."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "Toto množství překračuje váš limit pro tento produkt."
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "Dosáhli jste limitu pro tento produkt."
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "Platba se nezdařila. Můžete to zkusit znovu."

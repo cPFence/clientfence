@@ -38491,3 +38491,184 @@ msgstr "Πουλήστε εικονικές μηχανές από τη δική 
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "Η ρύθμιση εφαρμόζεται όταν δεν έχει επιλεγεί προϊόν. Η έκπτωση ισχύει πάντα για κάθε πρόσθετο που επιλέγετε."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "Ένα αρχείο δεν είναι πλέον διαθέσιμο για αυτόν τον πελάτη. Αφαιρέστε το και επισυνάψτε το ξανά."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "Σας περιμένει ένα εμπιστευτικό στοιχείο στο αίτημά σας"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "Δεν μπορείτε να διαγράψετε τον λογαριασμό OpenPanel :username γιατί δεν περιλαμβάνει το όνομα χώρου :domain."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "Επιλέξτε πελάτη πριν επισυνάψετε αρχεία."
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "Επιλέξτε πελάτη."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr "Δεν βρέθηκε μοναδικός λογαριασμός OpenPanel για το :domain. Εισαγάγετε το όνομα χρήστη του."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "Εισαγάγετε έγκυρο όνομα χρήστη OpenPanel."
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "Για υπηρεσίες που καταχωρίστηκαν ως προσαρμοσμένο προϊόν. Στο Enhance κάθε υπηρεσία εντοπίζεται στον διακομιστή με βάση το όνομα χώρου της. Στο OpenPanel επικολλήστε μια λίστα ή αναζητήστε με επιβεβαιωμένο email και όνομα χώρου. Οι άλλοι πίνακες απαιτούν λίστα με ονόματα χώρου και ονόματα χρηστών. Δεν δημιουργείται τίποτα στον διακομιστή. Η παραγγελία διατηρεί την τιμή, την περίοδο χρέωσης, την ημερομηνία λήξης, τα παραστατικά και την κατάστασή της."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "Inodes"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "Μη έγκυρη απόκριση από το OpenPanel."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "Να μπορούν οι πελάτες και το προσωπικό να προσθέτουν άλλα εμπιστευτικά στοιχεία (κλειδιά API, στοιχεία σύνδεσης)"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "Να μπορούν οι πελάτες και το προσωπικό να προσθέτουν στοιχεία πρόσβασης στον διακομιστή"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "Όριο ανά πελάτη"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "Το όριο ανά πελάτη πρέπει να είναι μη αρνητικός ακέραιος."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "Όριο ανά υπηρεσία"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "Κανένα πρόγραμμα στο OpenPanel δεν αντιστοιχεί στο :plan."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "Σημείωση για τον πελάτη (προαιρετική)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "Ένας λογαριασμός ανά γραμμή. Διαχωρίστε το όνομα χώρου από το όνομα χρήστη με κενό, tab, κόμμα ή άνω και κάτω τελεία. Στο cPanel επικολλήστε το /etc/trueuserdomains ως έχει. Στο DirectAdmin επικολλήστε το /etc/virtual/domainowners ως έχει. Για το Enhance αφήστε τη λίστα κενή. Το OpenPanel ελέγχει αν κάθε όνομα χρήστη της λίστας αντιστοιχεί στο όνομα χώρου του και κάνει αυτόματη αναζήτηση μόνο όταν η λίστα είναι κενή."
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "Ο λογαριασμός OpenPanel :username δημιουργήθηκε χωρίς το όνομα χώρου του. Δοκιμάστε ξανά να τον ενεργοποιήσετε πριν διαγράψετε αυτή την παραγγελία."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "Το OpenPanel δεν μπόρεσε να προσθέσει το :domain για τον χρήστη :username. :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "Το OpenPanel δεν μπόρεσε να επαληθεύσει τον λογαριασμό :username."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "Το OpenPanel δεν ανέφερε τη χρήση δίσκου και inodes για αυτόν τον λογαριασμό."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "Το OpenPanel δεν επέστρεψε λίστα προγραμμάτων."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "Το OpenPanel δεν επέστρεψε λίστα λογαριασμών."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "Το OpenPanel δεν επέστρεψε τα ονόματα χώρου του λογαριασμού."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "Το OpenPanel επέστρεψε ελλιπή στοιχεία λογαριασμού."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "Το OpenPanel επέστρεψε ελλιπή στοιχεία προγράμματος."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "Τα ονόματα χρηστών στο OpenPanel πρέπει να αρχίζουν με γράμμα και να αποτελούνται από 3 έως 20 γράμματα ή ψηφία."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "Στο OpenPanel ταιριάζει και ο λογαριασμός :other που είναι σε αναστολή. Επιλύστε τη σύγκρουση ονομάτων πριν διαγράψετε ή επανενεργοποιήσετε τον λογαριασμό :username."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "Επανενεργοποιήστε τον λογαριασμό OpenPanel :username πριν αλλάξετε τον κωδικό ή το πρόγραμμά του."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "Διαγράφονται τα εμπιστευτικά στοιχεία και το ιστορικό τους."
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "Τα εμπιστευτικά στοιχεία κρυπτογραφούνται και διαγράφονται όταν κλείσει το αίτημα ή μετά από :days ημέρες. Εδώ εμφανίζεται κάθε προβολή τους."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "Τα εμπιστευτικά στοιχεία κρυπτογραφούνται. Κάθε προβολή καταγράφεται και εμφανίζεται στον πελάτη. Τα στοιχεία διαγράφονται όταν κλείσει το αίτημα."
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "Για τα εμπιστευτικά στοιχεία απαιτείται λογαριασμός πελάτη. Οι επισκέπτες δεν μπορούν να συνδεθούν για να τα δουν."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "Συνδεθείτε, ανοίξτε το αίτημά σας και επιλέξτε «Εμφάνιση» για να δείτε το εμπιστευτικό στοιχείο."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "Οι συνδεδεμένοι πελάτες μπορούν να μοιράζονται κρυπτογραφημένα εμπιστευτικά στοιχεία με το προσωπικό σε ανοιχτά αιτήματα. Τα μέλη του προσωπικού με δικαίωμα απάντησης μπορούν να στέλνουν εμπιστευτικά στοιχεία στους πελάτες. Για την προβολή τους χρειάζονται το δικαίωμα «Άνοιγμα εμπιστευτικών στοιχείων αιτημάτων». Κάθε προβολή καταγράφεται στο αίτημα. Όταν κλείσει το αίτημα, τα στοιχεία διαγράφονται."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "Ο λογαριασμός OpenPanel :username δεν περιλαμβάνει το όνομα χώρου :domain."
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "Το πρώτο παραστατικό αυτής της παραγγελίας ακυρώθηκε. Ανοίξτε το και επαναφέρετε την κατάστασή του σε «Απλήρωτα». Περιλαμβάνει τις εκπτώσεις και το τέλος εγκατάστασης αυτής της παραγγελίας."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "Το εμπιστευτικό στοιχείο αποθηκεύτηκε, αλλά δεν στάλθηκε email στον πελάτη."
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "Αυτή η αλλαγή υπερβαίνει το όριό σας για το νέο προϊόν."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "Το αρχείο μεταφορτώθηκε για άλλον πελάτη. Αφαιρέστε το και επισυνάψτε το ξανά."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "Η ποσότητα υπερβαίνει το όριο πρόσθετων για αυτή την υπηρεσία."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "Η ποσότητα υπερβαίνει το όριό σας για αυτό το προϊόν."
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "Έχετε φτάσει το όριό σας για αυτό το προϊόν."
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "Η πληρωμή σας δεν ολοκληρώθηκε. Μπορείτε να δοκιμάσετε ξανά."

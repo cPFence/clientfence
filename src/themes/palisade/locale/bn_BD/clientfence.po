@@ -41985,3 +41985,184 @@ msgstr "আপনার নিজস্ব Proxmox VE, VMware vCenter, VirtFusio
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "কোনো প্রোডাক্ট বেছে না নিলে এই সেটিং প্রযোজ্য। কোনো অ্যাড-অন বেছে নিলে সেটিতে সব সময় ছাড় প্রযোজ্য হবে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "এই ফাইলটি আর এই ক্লায়েন্টের জন্য পাওয়া যাচ্ছে না। ফাইলটি সরিয়ে আবার সংযুক্ত করুন।"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "আপনার টিকিটে আপনার জন্য গোপন তথ্য রয়েছে"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "OpenPanel অ্যাকাউন্ট :username মুছে ফেলা যাচ্ছে না কারণ এতে :domain নেই।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "ফাইল সংযুক্ত করার আগে ক্লায়েন্ট বেছে নিন।"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "একজন ক্লায়েন্ট নির্বাচন করুন।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr ":domain এর জন্য নির্দিষ্ট একটি OpenPanel অ্যাকাউন্ট শনাক্ত করা যায়নি। অ্যাকাউন্টের ব্যবহারকারীর নাম লিখুন।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "সঠিক OpenPanel ব্যবহারকারীর নাম লিখুন।"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "কাস্টম পণ্যের আওতায় আসা সার্ভিসের জন্য। Enhance সার্ভারে ডোমেইন দিয়ে প্রতিটি সার্ভিস খুঁজে নেয়। OpenPanel ব্যবহার করলে তালিকা পেস্ট করুন অথবা যাচাই করা ইমেইল ও ডোমেইন দিয়ে খুঁজুন। অন্য প্যানেলের জন্য ডোমেইন ও ব্যবহারকারীর নামের তালিকা দিতে হবে। সার্ভারে কিছু তৈরি করা হয় না। অর্ডারের মূল্য, বিলের মেয়াদ, নির্ধারিত তারিখ, ইনভয়েস ও অবস্থা আগের মতোই থাকে।"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "আইনোড"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPanel থেকে সঠিক উত্তর পাওয়া যায়নি।"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "ক্লায়েন্ট ও স্টাফকে অন্যান্য গোপন তথ্য (API কী, লগইন তথ্য) যোগ করতে দিন"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "ক্লায়েন্ট ও স্টাফকে সার্ভারে প্রবেশের তথ্য যোগ করতে দিন"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "প্রতি ক্লায়েন্টের সীমা"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "প্রতি ক্লায়েন্টের সীমা 0 বা তার বেশি কোনো পূর্ণসংখ্যা হতে হবে।"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "প্রতি সার্ভিসের সীমা"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "OpenPanel এ :plan এর সঙ্গে মেলে এমন কোনো প্ল্যান নেই।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "ক্লায়েন্টের জন্য নোট (ঐচ্ছিক)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "প্রতি লাইনে একটি অ্যাকাউন্ট লিখুন। ডোমেইন ও ব্যবহারকারীর নামের মাঝে স্পেস, ট্যাব, কমা বা কোলন দিন। cPanel ব্যবহার করলে /etc/trueuserdomains আর DirectAdmin ব্যবহার করলে /etc/virtual/domainowners হুবহু পেস্ট করুন। Enhance এর জন্য খালি রাখুন। OpenPanel তালিকার প্রতিটি ব্যবহারকারীর নাম তার ডোমেইনের সঙ্গে মিলিয়ে দেখে। তালিকা খালি থাকলেই কেবল স্বয়ংক্রিয়ভাবে খোঁজে।"
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "ডোমেইন ছাড়াই OpenPanel অ্যাকাউন্ট :username তৈরি হয়েছে। এই অর্ডার মুছে ফেলার আগে আবার সক্রিয় করার চেষ্টা করুন।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel ব্যবহারকারী :username এর জন্য :domain যোগ করতে পারেনি। :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel অ্যাকাউন্ট :username যাচাই করতে পারেনি।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel এই অ্যাকাউন্টের ডিস্ক ও আইনোড ব্যবহারের তথ্য দেয়নি।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel প্ল্যানের তালিকা দেয়নি।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel অ্যাকাউন্টের তালিকা দেয়নি।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel অ্যাকাউন্টের ডোমেইনগুলো জানায়নি।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel অ্যাকাউন্টের অসম্পূর্ণ তথ্য দিয়েছে।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel প্ল্যানের অসম্পূর্ণ তথ্য দিয়েছে।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "OpenPanel ব্যবহারকারীর নাম বর্ণ দিয়ে শুরু হতে হবে। মোট 3 থেকে 20টি বর্ণ বা অঙ্ক ব্যবহার করুন।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanel এ স্থগিত অ্যাকাউন্ট :other এর সঙ্গেও নামটি মিলে যায়। :username মুছে ফেলার বা আবার চালু করার আগে নামের দ্বন্দ্ব মেটান।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "পাসওয়ার্ড বা প্ল্যান বদলানোর আগে OpenPanel অ্যাকাউন্ট :username আবার চালু করুন।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "গোপন তথ্য ও তার ইতিহাস মুছে ফেলা হয়।"
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "গোপন তথ্য এনক্রিপ্ট করে রাখা হয় এবং টিকিট বন্ধ হলে বা :days দিন পর মুছে ফেলা হয়। প্রতিবার তথ্য খোলার বিবরণ এখানে দেখা যায়।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "গোপন তথ্য এনক্রিপ্ট করে রাখা হয়। প্রতিবার তথ্য খোলার বিবরণ রেকর্ড করে ক্লায়েন্টকে দেখানো হয়। টিকিট বন্ধ হলে গোপন তথ্য মুছে ফেলা হয়।"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "গোপন তথ্যের জন্য ক্লায়েন্ট অ্যাকাউন্ট প্রয়োজন। অতিথিরা লগইন করে এ তথ্য দেখতে পারেন না।"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "গোপন তথ্য দেখতে লগইন করে টিকিট খুলুন এবং «দেখান» বেছে নিন।"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "লগইন করা ক্লায়েন্টরা খোলা টিকিটে স্টাফের সঙ্গে এনক্রিপ্ট করা গোপন তথ্য শেয়ার করতে পারেন। উত্তর দেওয়ার অনুমতি থাকলে স্টাফ ক্লায়েন্টকে গোপন তথ্য পাঠাতে পারেন। এ তথ্য দেখতে স্টাফের «টিকিটের গোপন তথ্য খুলুন» অনুমতি লাগে। প্রতিবার তথ্য খোলার বিবরণ টিকিটে রেকর্ড করা হয়। টিকিট বন্ধ করলে গোপন তথ্য মুছে যায়।"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "OpenPanel অ্যাকাউন্ট :username এ :domain নেই।"
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "এই অর্ডারের প্রথম ইনভয়েসটি বাতিল করা হয়েছে। সেই ইনভয়েস খুলে স্ট্যাটাস আবার «অপরিশোধিত» করুন। এই অর্ডারের ছাড় ও সেটআপ ফি ওই ইনভয়েসেই আছে।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "গোপন তথ্য সংরক্ষণ করা হয়েছে, তবে ক্লায়েন্টকে ইমেইল পাঠানো হয়নি।"
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "এই পরিবর্তন করলে নতুন পণ্যের জন্য আপনার সীমা ছাড়িয়ে যাবে।"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "ফাইলটি অন্য ক্লায়েন্টের জন্য আপলোড করা হয়েছিল। এটি সরিয়ে আবার সংযুক্ত করুন।"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "এই পরিমাণ সার্ভিসটির অ্যাড-অন সীমা ছাড়িয়ে গেছে।"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "এই পরিমাণ পণ্যটির জন্য আপনার সীমা ছাড়িয়ে গেছে।"
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "এই পণ্যের জন্য আপনার সীমা পূর্ণ হয়েছে।"
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "আপনার পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করতে পারেন।"

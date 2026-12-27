@@ -41956,3 +41956,184 @@ msgstr "자체 Proxmox VE, VMware vCenter, VirtFusion, Virtualizor 또는 SolusV
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "상품을 선택하지 않았을 때 이 설정이 적용됩니다. 직접 선택한 부가 서비스에는 항상 할인이 적용됩니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "이 고객에게 더 이상 제공할 수 없는 파일이 있습니다. 해당 파일을 제거한 후 다시 첨부하세요."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "지원 티켓에 확인할 비밀 정보가 있습니다"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "OpenPanel 계정에 :domain 도메인이 없어 삭제할 수 없습니다. 사용자 이름은 :username 입니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "파일을 첨부하기 전에 고객을 선택하세요."
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "고객을 선택하세요."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr ":domain 도메인에 해당하는 OpenPanel 계정을 하나로 특정할 수 없습니다. 계정의 사용자 이름을 입력하세요."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "유효한 OpenPanel 사용자 이름을 입력하세요."
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "맞춤 상품으로 등록된 서비스에 사용합니다. Enhance에서는 도메인으로 서버의 각 서비스를 찾습니다. OpenPanel에서는 목록을 붙여 넣거나 인증된 이메일과 도메인으로 검색하세요. 다른 패널에서는 도메인과 사용자 이름 목록이 필요합니다. 서버에 새로 생성되는 항목은 없습니다. 주문 가격, 청구 주기, 납부 기한, 청구서, 상태는 그대로 유지됩니다."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "아이노드"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPanel 응답이 올바르지 않습니다."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "고객과 직원이 기타 비밀 정보(API 키, 로그인 정보)를 추가할 수 있도록 허용"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "고객과 직원이 서버 접속 정보를 추가할 수 있도록 허용"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "고객별 한도"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "고객별 한도는 0 이상의 정수로 입력하세요."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "서비스당 한도"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "OpenPanel에 :plan 항목과 일치하는 요금제가 없습니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "고객에게 남길 메모(선택 사항)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "한 줄에 계정 하나씩 입력하세요. 도메인과 사용자 이름은 공백, 탭, 쉼표 또는 콜론으로 구분하세요. cPanel은 /etc/trueuserdomains 내용을, DirectAdmin은 /etc/virtual/domainowners 내용을 그대로 붙여 넣으세요. Enhance는 비워 두세요. OpenPanel은 목록의 각 사용자 이름이 해당 도메인과 일치하는지 확인하며 목록이 비어 있을 때만 자동으로 검색합니다."
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "OpenPanel 계정 :username 생성 시 도메인이 누락되었습니다. 이 주문을 삭제하기 전에 활성화를 다시 시도하세요."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel에서 사용자 :username 계정에 :domain 도메인을 추가하지 못했습니다. :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel에서 :username 계정을 확인하지 못했습니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel에서 이 계정의 디스크 및 아이노드 사용량을 제공하지 않았습니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel에서 요금제 목록을 반환하지 않았습니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel에서 계정 목록을 반환하지 않았습니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel에서 계정의 도메인을 반환하지 않았습니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel에서 반환한 계정 정보가 불완전합니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel에서 반환한 요금제 정보가 불완전합니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "OpenPanel 사용자 이름은 문자로 시작하고 문자와 숫자만 사용해 3~20자로 작성해야 합니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanel에서 정지된 계정 :other 항목도 일치합니다. :username 계정을 삭제하거나 정지를 해제하기 전에 이름 충돌을 해결하세요."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "OpenPanel 계정 :username 정지를 해제한 후 비밀번호나 요금제를 변경하세요."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "비밀 정보와 조회 기록이 삭제됩니다."
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "비밀 정보는 암호화되며 티켓이 닫히거나 :days 일 후에 삭제됩니다. 조회할 때마다 여기에 기록됩니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "비밀 정보는 암호화됩니다. 조회할 때마다 기록이 남고 고객도 확인할 수 있습니다. 티켓이 닫히면 비밀 정보가 삭제됩니다."
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "비밀 정보를 이용하려면 고객 계정이 필요합니다. 비회원은 로그인해서 비밀 정보를 볼 수 없습니다."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "로그인한 후 티켓을 열고 ‘보기’를 선택하면 비밀 정보를 볼 수 있습니다."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "로그인한 고객은 열린 티켓에서 직원과 암호화된 비밀 정보를 공유할 수 있습니다. 답변 권한이 있는 직원은 고객에게 비밀 정보를 보낼 수 있습니다. 직원이 비밀 정보를 보려면 ‘티켓 비밀 정보 열기’ 권한이 필요합니다. 조회할 때마다 티켓에 기록되며 티켓을 닫으면 비밀 정보가 삭제됩니다."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "OpenPanel 계정 :username 에 :domain 도메인이 없습니다."
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "이 주문의 첫 청구서가 취소되었습니다. 해당 청구서를 열고 상태를 ‘미결제’로 되돌리세요. 이 주문의 할인과 설치비가 해당 청구서에 포함되어 있습니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "비밀 정보를 저장했으나 고객에게 이메일을 보내지 못했습니다."
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "이렇게 변경하면 새 상품의 고객별 한도를 초과합니다."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "다른 고객을 위해 업로드한 파일입니다. 제거한 후 다시 첨부하세요."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "이 수량은 서비스의 부가 상품 한도를 초과합니다."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "이 수량은 이 상품의 고객별 한도를 초과합니다."
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "이 상품의 고객별 한도에 도달했습니다."
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "결제가 완료되지 않았습니다. 다시 시도할 수 있습니다."

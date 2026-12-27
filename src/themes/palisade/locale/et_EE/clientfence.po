@@ -41985,3 +41985,184 @@ msgstr "Müüge virtuaalmasinaid oma Proxmox VE, VMware vCenteri, VirtFusioni, V
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "Kehtib, kui ühtegi toodet pole valitud. Valitud lisateenusele kehtib soodustus alati."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "Üks fail pole selle kliendi jaoks enam saadaval. Eemaldage see ja lisage uuesti."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "Teie tugipiletis ootab teid salajane kirje"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "OpenPaneli kontot :username ei saa kustutada, sest sellel puudub domeen :domain."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "Enne failide lisamist valige klient."
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "Valige klient."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr "Domeeni :domain järgi ei õnnestunud üht kindlat OpenPaneli kontot leida. Sisestage konto kasutajanimi."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "Sisestage kehtiv OpenPaneli kasutajanimi."
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "Teenustele, mis imporditi kohandatud tootena. Enhance leiab iga teenuse serverist domeeni järgi. OpenPaneli puhul kleepige siia loend või otsige kinnitatud e-posti aadressi ja domeeni järgi. Teiste paneelide jaoks on vaja domeenide ja kasutajanimede loendit. Serverisse midagi ei looda. Tellimuse hind, arveldusperiood, maksetähtaeg, arved ja olek säilivad."
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "Inoodid"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPaneli vastus on vigane."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "Luba klientidel ja töötajatel lisada muid salajasi kirjeid (API võtmed, sisselogimisandmed)"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "Luba klientidel ja töötajatel lisada serveri juurdepääsuandmeid"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "Piirang kliendi kohta"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "Piirang kliendi kohta peab olema null või positiivne täisarv."
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "Piirang teenuse kohta"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "Ükski OpenPaneli pakett ei vasta paketile :plan."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "Märkus kliendile (valikuline)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "Üks konto rea kohta. Eraldage domeen ja kasutajanimi tühiku, tabeldusmärgi, koma või kooloniga. cPaneli puhul kleepige faili /etc/trueuserdomains ja DirectAdmini puhul faili /etc/virtual/domainowners sisu muutmata kujul. Enhance puhul jätke väli tühjaks. OpenPanel kontrollib iga kasutajanime vastavust domeenile ja otsib automaatselt vaid siis, kui loend on tühi."
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "OpenPaneli konto :username loodi ilma domeenita. Enne tellimuse kustutamist proovige seda uuesti aktiveerida."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel ei saanud domeeni :domain kontole :username lisada. :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel ei saanud kontot :username kontrollida."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel ei tagastanud selle konto kettaruumi ega inoodide kasutusandmeid."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel ei tagastanud pakettide loendit."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel ei tagastanud kontode loendit."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel ei tagastanud konto domeene."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel tagastas puudulikud kontoandmed."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel tagastas puudulikud paketiandmed."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "OpenPaneli kasutajanimi peab algama tähega ja koosnema 3 kuni 20 tähest või numbrist."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanelis sobiks ka peatatud konto :other. Lahendage nimekonflikt enne konto :username kustutamist või taasaktiveerimist."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "Enne parooli või paketi muutmist aktiveerige OpenPaneli konto :username uuesti."
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "Salajased kirjed ja nende ajalugu kustutatakse."
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "Salajased kirjed krüptitakse ja kustutatakse pileti sulgemisel või :days päeva pärast. Siin on näha kõik avamised."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "Salajased kirjed krüptitakse. Iga avamine registreeritakse ja kuvatakse kliendile. Pileti sulgemisel kirjed kustutatakse."
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "Salajaste kirjete vaatamiseks on vaja kliendikontot. Külalised ei saa nende vaatamiseks sisse logida."
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "Salajase kirje vaatamiseks logige sisse, avage oma tugipilet ja valige „Näita“."
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "Sisse loginud kliendid saavad avatud tugipiletites töötajatega krüptitud salajasi kirjeid jagada. Vastamisõigusega töötajad saavad klientidele salajasi kirjeid saata. Nende vaatamiseks vajavad töötajad õigust „Ava pileti salajased kirjed“. Iga avamine registreeritakse piletis. Pileti sulgemisel kirjed kustutatakse."
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "OpenPaneli kontol :username puudub domeen :domain."
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "Selle tellimuse esimene arve on tühistatud. Avage arve ja määrake selle olekuks uuesti „Maksmata“. Sellel arvel on tellimuse allahindlused ja seadistustasu."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "Salajane kirje salvestati, kuid kliendile ei saadetud e-kirja."
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "Selle muudatusega ületate uue toote piirangu."
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "See fail laaditi üles teise kliendi jaoks. Eemaldage see ja lisage uuesti."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "See kogus ületab teenuse lisadele seatud piirangu."
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "See kogus ületab teie jaoks sellele tootele seatud piirangu."
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "Olete selle toote piirangu saavutanud."
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "Makse ebaõnnestus. Võite uuesti proovida."

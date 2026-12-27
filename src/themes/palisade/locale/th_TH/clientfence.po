@@ -36103,3 +36103,184 @@ msgstr "ขายเครื่องเสมือนจาก Proxmox VE, VM
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "การตั้งค่านี้ใช้เมื่อไม่ได้เลือกผลิตภัณฑ์ ส่วนเสริมที่คุณเลือกจะได้รับส่วนลดเสมอ"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "ลูกค้ารายนี้ใช้ไฟล์หนึ่งไม่ได้แล้ว ให้นำไฟล์ออกแล้วแนบอีกครั้ง"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "มีข้อมูลลับรอคุณอยู่ในคำขอสนับสนุน"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "ลบบัญชี OpenPanel :username ไม่ได้เพราะไม่มีโดเมน :domain ในบัญชีนี้"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "เลือกลูกค้าก่อนแนบไฟล์"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "เลือกลูกค้า"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr "ระบุบัญชี OpenPanel เพียงบัญชีเดียวสำหรับ :domain ไม่ได้ กรอกชื่อผู้ใช้ของบัญชีนั้น"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "กรอกชื่อผู้ใช้ OpenPanel ที่ถูกต้อง"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "สำหรับบริการที่รับเข้ามาในรูปผลิตภัณฑ์แบบกำหนดเอง Enhance จะค้นหาแต่ละบริการบนเซิร์ฟเวอร์จากโดเมน ส่วน OpenPanel ให้วางรายการหรือค้นหาด้วยอีเมลที่ยืนยันแล้วและโดเมน แผงควบคุมอื่นต้องใช้รายการโดเมนและชื่อผู้ใช้ ระบบจะไม่สร้างอะไรบนเซิร์ฟเวอร์ ราคา รอบบิล วันครบกำหนด ใบแจ้งหนี้ และสถานะของคำสั่งซื้อจะคงเดิม"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "ไอโหนด"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPanel ตอบกลับไม่ถูกต้อง"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "อนุญาตให้ลูกค้าและพนักงานเพิ่มข้อมูลลับอื่น (คีย์ API, ข้อมูลเข้าสู่ระบบ)"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "อนุญาตให้ลูกค้าและพนักงานเพิ่มข้อมูลเข้าใช้เซิร์ฟเวอร์"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "ขีดจำกัดต่อลูกค้า"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "ขีดจำกัดต่อลูกค้าต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "จำนวนสูงสุดต่อบริการ"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "ไม่มีแพ็กเกจ OpenPanel ที่ตรงกับ :plan"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "หมายเหตุถึงลูกค้า (ไม่บังคับ)"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "หนึ่งบัญชีต่อบรรทัด คั่นโดเมนกับชื่อผู้ใช้ด้วยเว้นวรรค แท็บ จุลภาค หรือทวิภาค สำหรับ cPanel ให้วางเนื้อหา /etc/trueuserdomains ตามเดิม สำหรับ DirectAdmin ให้วางเนื้อหา /etc/virtual/domainowners ตามเดิม สำหรับ Enhance ให้เว้นว่าง OpenPanel จะตรวจสอบชื่อผู้ใช้แต่ละรายการกับโดเมนที่ระบุ และค้นหาอัตโนมัติเมื่อรายการว่างเท่านั้น"
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "สร้างบัญชี OpenPanel :username แล้วแต่ไม่มีโดเมนที่เกี่ยวข้อง ลองเปิดใช้งานอีกครั้งก่อนลบคำสั่งซื้อนี้"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel เพิ่ม :domain ให้ :username ไม่ได้ :reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel ตรวจสอบบัญชี :username ไม่ได้"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel ไม่ได้รายงานการใช้ดิสก์และไอโหนดของบัญชีนี้"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel ไม่ได้ส่งรายการแพ็กเกจกลับมา"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel ไม่ได้ส่งรายการบัญชีกลับมา"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel ไม่ได้ส่งโดเมนของบัญชีกลับมา"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel ส่งข้อมูลบัญชีกลับมาไม่ครบ"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel ส่งข้อมูลแพ็กเกจกลับมาไม่ครบ"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "ชื่อผู้ใช้ OpenPanel ต้องขึ้นต้นด้วยตัวอักษรและมีตัวอักษรหรือตัวเลขรวม 3 ถึง 20 ตัว"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanel จะพบบัญชี :other ที่ถูกระงับด้วย แก้ไขชื่อที่ซ้ำกันก่อนลบหรือเปิดใช้ :username อีกครั้ง"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "เปิดใช้บัญชี OpenPanel :username อีกครั้งก่อนเปลี่ยนรหัสผ่านหรือแพ็กเกจ"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "ข้อมูลลับและประวัติจะถูกลบ"
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "ระบบจะเข้ารหัสข้อมูลลับและลบเมื่อปิดคำขอสนับสนุนหรือเมื่อผ่านไป :days วัน การเปิดดูแต่ละครั้งจะแสดงที่นี่"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "ระบบเข้ารหัสข้อมูลลับ บันทึกการเปิดดูทุกครั้งให้ลูกค้าเห็น และลบข้อมูลลับเมื่อปิดคำขอสนับสนุน"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "ต้องมีบัญชีลูกค้าจึงจะใช้ข้อมูลลับได้ ผู้เยี่ยมชมเข้าสู่ระบบเพื่อดูข้อมูลลับไม่ได้"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "เข้าสู่ระบบ เปิดคำขอสนับสนุน แล้วเลือก “แสดง” เพื่อดูข้อมูลลับ"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "ลูกค้าที่เข้าสู่ระบบจะแชร์ข้อมูลลับที่เข้ารหัสกับพนักงานในคำขอสนับสนุนที่เปิดอยู่ได้ พนักงานที่มีสิทธิ์ตอบกลับส่งข้อมูลลับให้ลูกค้าได้ การดูข้อมูลลับต้องมีสิทธิ์ “เปิดข้อมูลลับของคำขอสนับสนุน” ระบบบันทึกการเปิดดูทุกครั้งในคำขอและลบข้อมูลลับเมื่อปิดคำขอ"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "บัญชี OpenPanel :username ไม่มีโดเมน :domain"
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "ใบแจ้งหนี้ฉบับแรกของคำสั่งซื้อนี้ถูกยกเลิกแล้ว ให้เปิดใบแจ้งหนี้ฉบับนั้นแล้วเปลี่ยนสถานะกลับเป็น “ยังไม่ได้ชำระ” เพราะมีส่วนลดและค่าติดตั้งของคำสั่งซื้อนี้อยู่"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "บันทึกข้อมูลลับแล้ว แต่ไม่ได้ส่งอีเมลให้ลูกค้า"
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "การเปลี่ยนแปลงนี้ทำให้เกินขีดจำกัดของคุณสำหรับผลิตภัณฑ์ใหม่"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "ไฟล์นี้อัปโหลดไว้สำหรับลูกค้ารายอื่น ให้นำออกแล้วแนบอีกครั้ง"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "จำนวนนี้เกินขีดจำกัดส่วนเสริมของบริการนี้"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "จำนวนนี้เกินขีดจำกัดของคุณสำหรับผลิตภัณฑ์นี้"
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "คุณใช้ผลิตภัณฑ์นี้ครบจำนวนที่กำหนดแล้ว"
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "ชำระเงินไม่สำเร็จ คุณลองอีกครั้งได้"

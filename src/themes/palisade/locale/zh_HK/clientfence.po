@@ -41956,3 +41956,184 @@ msgstr "透過自設的 Proxmox VE、VMware vCenter、VirtFusion、Virtualizor �
 #: src/modules/Product/templates/admin/mod_product_promo.html.twig src/modules/Product/templates/admin/mod_product_promos.html.twig
 msgid "Used when no product is chosen. An add-on you choose is always discounted."
 msgstr "此設定只在未選擇產品時生效。凡已選擇的附加服務，一律享有折扣。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Support/Service.php
+msgid "A file is no longer available for this client. Remove it and attach it again."
+msgstr "此客戶已無法使用其中一個檔案。請移除後重新附加。"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "A secret is waiting for you on your ticket"
+msgstr "您的工單有一項密鑰待查看"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Cannot delete OpenPanel account :username because it does not contain :domain."
+msgstr "無法刪除 OpenPanel 帳戶 :username，因為帳戶不包含 :domain。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "Choose a client before attaching files."
+msgstr "請先選擇客戶，再附加檔案。"
+
+#: src/modules/Order/Api/Admin.php
+msgid "Choose a client."
+msgstr "請選擇客戶。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Could not identify a single OpenPanel account for :domain. Enter its username."
+msgstr "無法確定 :domain 對應哪個 OpenPanel 帳戶。請輸入該帳戶的用戶名稱。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Enter a valid OpenPanel username."
+msgstr "請輸入有效的 OpenPanel 用戶名稱。"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "For services that came in under a custom product. On Enhance each service is found on the server by its domain. On OpenPanel, paste a list or search by confirmed email and domain. Other panels require a list of domains and usernames. Nothing is created on the server. The order keeps its price, billing period, due date, invoices and status."
+msgstr "適用於以自訂產品匯入的服務。Enhance 會按域名在伺服器上找出各項服務。使用 OpenPanel 時，您可以貼上清單，或按已確認的電郵地址及域名搜尋。其他控制台需要域名和用戶名稱清單。系統不會在伺服器上建立任何項目。訂單會保留原有價格、收費週期、到期日、發票及狀態。"
+
+#: src/modules/Servicehosting/templates/client/mod_servicehosting_account_usage.html.twig
+msgid "Inodes"
+msgstr "Inode 數目"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Invalid response from OpenPanel."
+msgstr "OpenPanel 的回應無效。"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add other secrets (API keys, logins)"
+msgstr "允許客戶和職員新增其他密鑰（API 金鑰、登入資料）"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Let clients and staff add server access details"
+msgstr "允許客戶和職員新增伺服器登入資料"
+
+#: src/modules/Product/templates/admin/mod_product_manage.html.twig
+msgid "Limit per client"
+msgstr "每位客戶的上限"
+
+#: src/modules/Product/Service.php
+msgid "Limit per client must be a non-negative whole number."
+msgstr "每位客戶的上限必須是 0 或以上的整數。"
+
+#: src/modules/Product/templates/admin/mod_product_addon_manage.html.twig
+msgid "Limit per service"
+msgstr "每項服務上限"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "No OpenPanel plan matches :plan."
+msgstr "OpenPanel 沒有符合 :plan 的計劃。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Note for the client (optional)"
+msgstr "給客戶的備註（選填）"
+
+#: src/modules/Order/templates/admin/mod_order_move_services.html.twig
+msgid "One account per line: domain and username, separated by a space, tab, comma or colon. cPanel: paste /etc/trueuserdomains as it is. DirectAdmin: paste /etc/virtual/domainowners as it is. Leave empty for Enhance. OpenPanel checks each listed username against its domain and searches automatically only when the list is empty."
+msgstr "每行一個帳戶，請以空格、定位字元、逗號或冒號分隔域名和用戶名稱。cPanel：原樣貼上 /etc/trueuserdomains 的內容。DirectAdmin：原樣貼上 /etc/virtual/domainowners 的內容。使用 Enhance 時請留空。OpenPanel 會逐一核對清單上的用戶名稱和域名，只有在清單空白時才會自動搜尋。"
+
+#: src/modules/Servicehosting/Service.php
+msgid "OpenPanel account :username was created without its domain. Retry activation before deleting this order."
+msgstr "已建立 OpenPanel 帳戶 :username，但未加入所屬域名。刪除此訂單前，請再次嘗試啟用帳戶。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not add :domain for :username. :reason"
+msgstr "OpenPanel 無法為 :username 加入 :domain。:reason"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel could not verify the account :username."
+msgstr "OpenPanel 無法驗證帳戶 :username。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not report disk and inode usage for this account."
+msgstr "OpenPanel 未提供此帳戶的磁碟空間及 inode 用量。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return a plan list."
+msgstr "OpenPanel 未傳回計劃清單。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return an account list."
+msgstr "OpenPanel 未傳回帳戶清單。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel did not return the account domains."
+msgstr "OpenPanel 未傳回帳戶的域名。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete account."
+msgstr "OpenPanel 傳回的帳戶資料不完整。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel returned an incomplete plan."
+msgstr "OpenPanel 傳回的計劃資料不完整。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel usernames must start with a letter and contain 3 to 20 letters or digits."
+msgstr "OpenPanel 用戶名稱必須以英文字母開頭，由 3 至 20 個英文字母或數字組成。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "OpenPanel would also match suspended account :other. Resolve the name conflict before deleting or resuming :username."
+msgstr "OpenPanel 亦會找到同名的已暫停帳戶 :other。請先解決名稱衝突，再刪除或恢復 :username。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "Resume OpenPanel account :username before changing its password or plan."
+msgstr "請先恢復 OpenPanel 帳戶 :username，再更改密碼或計劃。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets and their history are deleted."
+msgstr "密鑰及其歷史記錄會一併刪除。"
+
+#: src/themes/palisade/html/partials/ticket_secrets.html.twig
+msgid "Secrets are encrypted and deleted when the ticket is closed or after :days days. Each opening is listed here."
+msgstr "密鑰會經過加密，並於工單關閉時或 :days 天後刪除。每次開啟的記錄都會列在這裏。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "Secrets are encrypted. Each opening is recorded and shown to the client. Secrets are deleted when the ticket closes."
+msgstr "密鑰會經過加密。每次開啟都會留下記錄，客戶亦可查看。工單關閉時，系統會刪除密鑰。"
+
+#: src/modules/Support/Api/Admin.php src/modules/Support/templates/admin/mod_support_ticket.html.twig
+msgid "Secrets require a client account. Guests cannot sign in to view them."
+msgstr "查看密鑰需要客戶帳戶。訪客無法登入查看。"
+
+#: src/modules/Support/templates/email/mod_support_ticket_staff_reply.html.twig
+msgid "Sign in, open your ticket and select Show to view the secret."
+msgstr "請登入並開啟工單，選擇「顯示」即可查看密鑰。"
+
+#: src/modules/Support/templates/admin/mod_support_settings.html.twig
+msgid "Signed-in clients can share encrypted secrets with staff on open tickets. Staff with permission to reply can send secrets to clients. Staff need the \"Open ticket secrets\" permission to view secrets. Each opening is recorded on the ticket. Closing the ticket deletes the secrets."
+msgstr "已登入的客戶可在尚未關閉的工單內與職員分享加密密鑰。有回覆權限的職員可向客戶傳送密鑰。職員須有「開啟工單密鑰」權限才可查看密鑰。每次開啟都會記錄在工單內。工單關閉時，系統會刪除密鑰。"
+
+#: src/library/Server/Manager/OpenPanel.php
+msgid "The OpenPanel account :username does not contain :domain."
+msgstr "OpenPanel 帳戶 :username 不包含 :domain。"
+
+#: src/modules/Invoice/Service.php
+msgid "The first invoice of this order was canceled. Open that invoice and set it back to Unpaid: it has the discounts and the setup fee of this order."
+msgstr "此訂單的首張發票已取消。請開啟該發票，將狀態改回「未付款」。發票上列有此訂單的折扣及設定費。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_secrets.html.twig
+msgid "The secret was saved, but no email was sent to the client."
+msgstr "密鑰已儲存，但未有向客戶發送電郵。"
+
+#: src/modules/Order/Upgrades.php
+msgid "This change exceeds your limit for the new product."
+msgstr "此項更改會超出您購買新產品的上限。"
+
+#: src/modules/Support/templates/admin/mod_support_ticket_reply_files.html.twig
+msgid "This file was uploaded for another client. Remove it and attach it again."
+msgstr "此檔案是為另一位客戶上載的。請移除後重新附加。"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds the add-on limit for this service."
+msgstr "此數量超出這項服務的附加服務上限。"
+
+#: src/modules/Cart/Service.php
+msgid "This quantity exceeds your limit for this product."
+msgstr "此數量超出您購買這項產品的上限。"
+
+#: src/modules/Product/Api/Guest.php
+msgid "You have reached the limit for this product."
+msgstr "您已達到這項產品的購買上限。"
+
+#: src/ipn.php
+msgid "Your payment did not go through. You can try again."
+msgstr "付款未能完成，您可以再試。"
