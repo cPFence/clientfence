@@ -61,7 +61,9 @@ export default function initDatepickers() {
         picker.on('selected', () => { emptied = typed = false; });
         // ClientFence core patch (CF-895): a typed range counts as a chosen one, whatever stands between its days; one day alone is that day.
         const readTyped = () => {
-          const days = isRanger(element) && typed ? element.value.match(/\d{4}-\d{2}-\d{2}/g) ?? [] : [];
+          // The whole text must be dates: with one of two misspelt, the other alone would be taken as a single day.
+          const match = isRanger(element) && typed ? /^(\d{4}-\d{2}-\d{2})(?:\D+(\d{4}-\d{2}-\d{2}))?$/.exec(element.value.trim()) : null;
+          const days = match ? match.slice(1).filter(Boolean) : [];
           typed = false;
           if (days.length && days.every(day => !Number.isNaN(Date.parse(day)))) {
             days.sort();

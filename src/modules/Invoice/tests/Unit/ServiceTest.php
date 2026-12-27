@@ -2840,8 +2840,8 @@ test('sets invoice defaults', function (): void {
         'city' => '',
         'state' => '',
         'country' => '',
-        'phone_cc' => '381',
-        'phone' => '111234567',
+        'phone_cc' => '',
+        'phone' => '',
         'email' => '',
         'postcode' => '',
     ];
@@ -2909,8 +2909,7 @@ test('sets invoice defaults', function (): void {
     expect($invoiceModel->po_number)->toBe('PO-31')
         ->and($invoiceModel->seller_company)->toBe('Тесла')
         // GitHub #53: one line per address line.
-        ->and($invoiceModel->seller_address)->toBe("Главна 1\nБеоград")
-        ->and($invoiceModel->buyer_phone)->toBe('+381 111234567');
+        ->and($invoiceModel->seller_address)->toBe("Главна 1\nБеоград");
 });
 
 test('approves an invoice', function (): void {

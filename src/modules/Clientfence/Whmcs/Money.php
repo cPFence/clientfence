@@ -775,7 +775,7 @@ final class Money
             'buyer_state' => $client['state'] ?? null,
             'buyer_country' => $client['country'] ?? null,
             'buyer_zip' => $client['postcode'] ?? null,
-            'buyer_phone' => trim((empty($client['phone']) || empty($client['phone_cc']) ? '' : '+' . ltrim((string) $client['phone_cc'], '+') . ' ') . ($client['phone'] ?? '')) ?: null,
+            'buyer_phone' => trim(($client['phone_cc'] ?? '') . ' ' . ($client['phone'] ?? '')) ?: null,
             'buyer_email' => $client['email'] ?? null,
         ];
     }

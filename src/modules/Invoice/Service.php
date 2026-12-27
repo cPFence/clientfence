@@ -1657,8 +1657,7 @@ class Service implements InjectionAwareInterface
         $model->buyer_city = $buyer['city'] ?? null;
         $model->buyer_state = $buyer['state'] ?? null;
         $model->buyer_country = $buyer['country'] ?? null;
-        // ClientFence core patch: the client's phone with the plus of its country code, as the seller's.
-        $model->buyer_phone = trim((empty($buyer['phone']) || empty($buyer['phone_cc']) ? '' : '+' . ltrim((string) $buyer['phone_cc'], '+') . ' ') . ($buyer['phone'] ?? ''));
+        $model->buyer_phone = trim(($buyer['phone_cc'] ?? '') . ' ' . ($buyer['phone'] ?? ''));
         $model->buyer_email = $buyer['email'] ?? null;
         $model->buyer_zip = $buyer['postcode'] ?? null;
         // ClientFence core patch (GitHub #31): the client's purchase order number, which staff can change per invoice.
