@@ -1683,6 +1683,45 @@ test('a server keeps the system it was sold with on a product with a System opti
     'without the system: its first one' => [['debian', 'rocky'], 'debian', 45.0],
 ]);
 
+test('VPS changes keep a System choice only when the order has one', function (bool $sold): void {
+    $db = upgradesDb();
+    $di = upgradesContainer($db);
+    $di['request_cache'] = new ArrayObject(['service_type_changeable' => ['vps']]);
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name, string $sub = '') => str_starts_with($name, 'service') ? new stdClass() : $services($name, $sub));
+    $o = upgradesWithOptions($di);
+    $db->executeStatement("UPDATE product SET type = 'vps' WHERE id IN (1, 2)");
+    $db->update('client_order', ['service_type' => 'vps'], ['id' => 1]);
+    $image = Options::saveOption($di, ['group_id' => Options::productGroups($di, 1)[0], 'title' => 'System', 'code' => 'image', 'type' => 'select', 'values' => [['title' => 'Debian', 'code' => 'debian', 'm_price' => '3', 'a_price' => '30']]]);
+    $value = $sold ? (int) $db->fetchOne('SELECT id FROM product_option_value WHERE option_id = ?', [$image]) : null;
+    if ($sold) {
+        $own = Upgrades::orderOptions(upgradesOrder($di, 1));
+        $stored = Options::resolve($di, 1, $own['choice'] + [$image => $value], '1M');
+        $db->update('client_order', ['price' => 16, 'config' => json_encode(['options' => $stored['choice'], 'option_lines' => $stored['lines']])], ['id' => 1]);
+        $db->update('invoice_item', ['price' => 16], ['invoice_id' => 9001]);
+    }
+
+    $order = upgradesOrder($di, 1);
+    $listed = Upgrades::options($di, $order, UPGRADES_NOW);
+    expect(in_array('image', array_column($listed['product_options'], 'code'), true))->toBe($sold);
+    $entries = [];
+    foreach ($listed['options'] as $entry) {
+        $entries[$entry['product_id'] . '/' . $entry['period']] = $entry;
+    }
+    $quote = Upgrades::optionsQuote($di, $order, [$o['ram'] => $o['2gb']], UPGRADES_NOW);
+    foreach ([[$quote, $sold ? 11.0 : 8.0], [$entries['1/1Y'], $sold ? 158.0 : 128.0], [$entries['2/1M'], $sold ? 56.0 : 53.0]] as [$entry, $price]) {
+        expect($entry['price'])->toBe($price)
+            ->and($entry['options'][$image] ?? null)->toBe($value)
+            ->and(in_array('image', array_column($entry['option_lines'], 'code'), true))->toBe($sold);
+    }
+
+    Upgrades::staffMove($di, 1, 2, true, false);
+    $moved = Upgrades::orderOptions(upgradesOrder($di, 1));
+    expect($moved['choice'])->toBe($entries['2/1M']['options'])
+        ->and(in_array('image', array_column($moved['lines'], 'code'), true))->toBe($sold)
+        ->and((float) $db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe($entries['2/1M']['price']);
+})->with(['no system chosen' => [false], 'system chosen' => [true]]);
+
 test('a region option whose code was renamed is followed by its option ID', function (string $soldCode, string $code, bool $refused, bool $kept): void {
     $db = upgradesDb();
     $di = upgradesContainer($db);
@@ -2090,6 +2129,30 @@ test('a recurring promotion credits the days left at the discounted recurring am
 
     // 45 less the 9 off each renewal, 36 x 31/31, less 5 x 31/31 for Starter.
     expect(Upgrades::request($di, upgradesOrder($di, 3), 1, '1M', '2027-01-31 13:00:00'))->toMatchArray(['status' => 'applied', 'amount' => -31.0]);
+});
+
+test('an options quote shows the discounted renewal and stores the full order price', function (): void {
+    $db = upgradesDb();
+    $db->executeStatement('ALTER TABLE client_order ADD COLUMN promo_id INTEGER');
+    $db->executeStatement('ALTER TABLE client_order ADD COLUMN promo_recurring INTEGER');
+    $di = upgradesContainer($db);
+    $o = upgradesWithOptions($di);
+    $db->update('currency', ['conversion_rate' => 1], ['code' => 'EUR']);
+    $db->update('client_order', ['currency' => 'EUR', 'price' => 82, 'discount' => 23, 'promo_id' => 4, 'promo_recurring' => 1], ['id' => 1]);
+    $db->update('client', ['currency' => 'EUR'], ['id' => 5]);
+    $db->update('invoice_item', ['price' => 82], ['invoice_id' => 9001]);
+    $products = $di['mod_service']('product');
+    $products->shouldReceive('getRenewalPromoAdjustment')->with(Mockery::type(Model_ClientOrder::class), 82.0, 1.0, false)->twice()->andReturn(['discount_amount' => 23.0]);
+    $products->shouldReceive('getRenewalPromoAdjustment')->with(Mockery::type(Model_ClientOrder::class), 92.0, 1.0)->twice()->andReturn(['discount_amount' => 23.0]);
+    $order = upgradesOrder($di, 1);
+    $choice = [$o['support'] => $o['priority']];
+
+    expect(Upgrades::optionsQuote($di, $order, $choice, UPGRADES_NOW)['price'])->toBe(69.0);
+    $result = Upgrades::request($di, $order, 1, '1M', UPGRADES_NOW, $choice);
+    upgradesPay($db, $result['id']);
+    Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
+    expect((float) $db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe(92.0)
+        ->and((float) $db->fetchOne('SELECT price - discount FROM client_order WHERE id = 1'))->toBe(69.0);
 });
 
 test('a disabled promotion counts as paid only when the last paid invoice took it off', function (bool $discountLine): void {
