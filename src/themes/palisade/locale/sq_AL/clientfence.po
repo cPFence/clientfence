@@ -38930,3 +38930,72 @@ msgstr "Keni arritur kufirin për këtë produkt."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Pagesa juaj nuk u krye. Mund të provoni sërish."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Një domen i anuluar nuk mund të rikthehet nga këtu. Kontrolloni statusin te regjistrari ose porositeni përsëri (regjistrim ose transferim)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Regjistrimi ose transferimi i domenit përfundoi"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Regjistrimi ose transferimi i domenit përfundoi: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Regjistrimi në proces"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Regjistrimi është në proces. Nëse pronari i domenit merr një email nga regjistrari për të konfirmuar regjistrimin, ndiqni udhëzimet në atë email. Do t'ju njoftojmë me email kur regjistrimi të përfundojë."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Regjistrimi nuk përfundoi: ekipi ynë po e shqyrton."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Regjistrimi nuk përfundoi: shihni Porositë > Veprimet e dështuara"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Regjistrimi i %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Regjistrim ose transferim"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Riktheni domenin :domain te :registrar dhe shtoni atje vitet e mbetura. Pastaj klikoni «Riprovo»."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Faleminderit për porosinë. Regjistrimi i %title% ka filluar. Nëse pronari i domenit merr një email nga regjistrari për të konfirmuar regjistrimin, ndiqni udhëzimet në atë email. Do t'ju njoftojmë me email kur regjistrimi të përfundojë."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Regjistrari njofton se regjistrimi dështoi."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Regjistrimi dështoi. Fshini kërkesën e dështuar te :registrar, pastaj klikoni «Riprovo»."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Regjistrimi është ende në pritje pas :days ditësh: kontrollojeni te regjistrari."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Kërkesa për rikthimin e domenit :domain po përpunohet te :registrar. Provoni përsëri më vonë."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Çaktivizoni rinovimin automatik të domenit :domain te regjistrari"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Regjistrimi i domenit tuaj ka filluar"

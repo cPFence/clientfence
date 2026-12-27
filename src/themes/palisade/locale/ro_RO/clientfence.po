@@ -38453,3 +38453,72 @@ msgstr "Ați atins limita pentru acest produs."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Plata nu a reușit. Puteți încerca din nou."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Un domeniu anulat nu poate fi restaurat de aici. Verificați-i starea la registrar sau comandați-l din nou (prin înregistrare sau transfer)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Înregistrarea sau transferul domeniului s-a finalizat"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Înregistrarea sau transferul domeniului s-a finalizat: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Înregistrare în curs"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Înregistrarea este în curs. Dacă titularul domeniului primește un e-mail de la registrar pentru a confirma înregistrarea, urmați instrucțiunile din acel e-mail. Vă vom trimite un e-mail când se finalizează înregistrarea."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Înregistrare nefinalizată: echipa noastră verifică situația."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Înregistrare nefinalizată: vedeți Comenzi > Acțiuni eșuate"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Înregistrarea domeniului %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Înregistrare sau transfer"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Restaurați domeniul :domain la :registrar și adăugați acolo anii rămași. Apoi apăsați pe „Reîncearcă”."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Vă mulțumim pentru comandă. Înregistrarea domeniului %title% a început. Dacă titularul domeniului primește un e-mail de la registrar pentru a confirma înregistrarea, urmați instrucțiunile din acel e-mail. Vă vom trimite un e-mail când se finalizează înregistrarea."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Registrarul raportează că înregistrarea a eșuat."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Înregistrarea a eșuat. Ștergeți cererea eșuată la :registrar, apoi apăsați pe „Reîncearcă”."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Înregistrarea este încă în așteptare după :days zile: verificați-i starea la registrar."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Cererea de restaurare a domeniului :domain este în curs de procesare la :registrar. Reîncercați mai târziu."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Dezactivați reînnoirea automată a domeniului :domain la registrar"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Înregistrarea domeniului dvs. a început"

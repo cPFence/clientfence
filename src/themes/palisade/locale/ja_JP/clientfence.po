@@ -38901,3 +38901,72 @@ msgstr "この商品の購入上限に達しました。"
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "お支払いが完了しませんでした。もう一度お試しいただけます。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "キャンセルされたドメインはここでは復旧できません。レジストラで状態を確認するか、再度注文（登録または移管）してください。"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "ドメインの登録または移管が完了しました"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "ドメインの登録または移管が完了しました：:domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "登録中"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "登録中です。ドメインの所有者にレジストラから登録確認のメールが届いた場合は、メールの案内に従ってください。登録が完了したらメールでお知らせします。"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "登録は完了していません：担当チームが調査しています。"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "登録未完了：注文 > 失敗した操作 を参照"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "%title% の登録"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "登録または移管"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr ":registrar でドメイン :domain を復旧し、残りの年数分を延長してください。その後、「再試行」をクリックしてください。"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "ご注文ありがとうございます。%title% の登録を開始しました。ドメインの所有者にレジストラから登録確認のメールが届いた場合は、メールの案内に従ってください。登録が完了したらメールでお知らせします。"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "レジストラから登録失敗の報告がありました。"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "登録に失敗しました。:registrar で失敗した申請を削除し、「再試行」をクリックしてください。"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr ":days 日たっても登録が保留中です。レジストラで確認してください。"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr ":registrar でドメイン :domain を復旧中です。時間をおいて再試行してください。"
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "レジストラで :domain の自動更新をオフにする"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "ドメインの登録を開始しました"

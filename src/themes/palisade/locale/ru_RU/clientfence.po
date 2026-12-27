@@ -36439,3 +36439,72 @@ msgstr "Вы достигли лимита для этого продукта."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Платеж не прошел. Вы можете повторить попытку."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Отменённый домен нельзя восстановить здесь. Проверьте его у регистратора или закажите заново (регистрация или перенос)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Регистрация или перенос домена завершены"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Регистрация или перенос домена завершены: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Идёт регистрация"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Идёт регистрация. Если владелец домена получит от регистратора письмо с просьбой подтвердить регистрацию, следуйте инструкциям в письме. Мы отправим вам письмо, когда регистрация завершится."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Регистрация не завершена: наша команда разбирается."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Регистрация не завершена: см. Заказы > Неудавшиеся действия"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Регистрация %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Регистрация или перенос"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Восстановите домен :domain и добавьте оставшиеся годы у регистратора :registrar, затем нажмите «Повторить»."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Спасибо за заказ. Регистрация %title% началась. Если владелец домена получит от регистратора письмо с просьбой подтвердить регистрацию, следуйте инструкциям в письме. Мы отправим вам письмо, когда регистрация завершится."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Регистратор сообщает, что регистрация не удалась."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Регистрация не удалась. Удалите неудавшуюся заявку у регистратора :registrar, затем нажмите «Повторить»."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Регистрация всё ещё не завершена спустя :days дней: проверьте её у регистратора."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Регистратор :registrar обрабатывает запрос на восстановление домена :domain. Попробуйте позже."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Отключите автоматическое продление домена :domain у регистратора"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Регистрация вашего домена началась"

@@ -43013,3 +43013,72 @@ msgstr "הגעתם למגבלה למוצר הזה."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "התשלום לא עבר. אפשר לנסות שוב."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "אי אפשר לשחזר מכאן דומיין שבוטל. בדקו את מצבו אצל הרשם או הזמינו אותו מחדש (רישום או העברה)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "רישום או העברת הדומיין הושלמו"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "רישום או העברת הדומיין הושלמו: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "רישום בתהליך"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "הרישום בתהליך. אם בעלי הדומיין מקבלים מהרשם אימייל לאישור הרישום, פעלו לפי ההוראות באימייל. נשלח לכם אימייל כשהרישום יושלם."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "הרישום לא הושלם: הצוות שלנו בודק את העניין."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "הרישום לא הושלם: ראו הזמנות > פעולות שנכשלו"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "רישום הדומיין %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "רישום או העברה"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "שחזרו את :domain אצל :registrar והוסיפו שם את השנים שנותרו. לאחר מכן לחצו על ״ניסיון חוזר״."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "תודה על ההזמנה. רישום הדומיין %title% החל. אם בעלי הדומיין מקבלים מהרשם אימייל לאישור הרישום, פעלו לפי ההוראות באימייל. נשלח לכם אימייל כשהרישום יושלם."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "הרשם דיווח שהרישום נכשל."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "הרישום נכשל. מחקו את הבקשה שנכשלה אצל :registrar ולחצו על ״ניסיון חוזר״."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "הרישום עדיין ממתין לאחר :days ימים: בדקו את מצבו אצל הרשם."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "שחזור הדומיין :domain נמצא בטיפול אצל :registrar. נסו שוב מאוחר יותר."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "כבו את החידוש האוטומטי של :domain אצל הרשם"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "רישום הדומיין שלכם החל"

@@ -38930,3 +38930,72 @@ msgstr "Naabot mo na ang limit para sa produktong ito."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Hindi natuloy ang bayad mo. Puwede mong subukan ulit."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Hindi na maibabalik dito ang nakanselang domain. Suriin ito sa registrar o i-order ulit ito (i-register o i-transfer)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Tapos na ang registration o transfer ng domain"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Tapos na ang registration o transfer ng domain: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Isinasagawa ang registration"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Isinasagawa ang registration. Kung makatanggap ang may-ari ng domain ng email mula sa registrar para kumpirmahin ang registration, sundin ang mga tagubilin sa email. Mag-e-email kami sa iyo kapag tapos na ang registration."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Hindi natapos ang registration: tinitingnan ito ng aming team."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Hindi natapos ang registration: tingnan ang Mga order > Mga nabigong aksiyon"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Registration ng %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Registration o transfer"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "I-restore ang :domain at idagdag ang mga natitirang taon sa :registrar. Pagkatapos, i-click ang “Subukan muli”."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Salamat sa iyong order. Nagsimula na ang registration ng %title%. Kung makatanggap ang may-ari ng domain ng email mula sa registrar para kumpirmahin ang registration, sundin ang mga tagubilin sa email. Mag-e-email kami sa iyo kapag tapos na ang registration."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Ayon sa registrar, nabigo ang registration."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Nabigo ang registration. I-delete ang nabigong request sa :registrar, pagkatapos ay i-click ang “Subukan muli”."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Pending pa rin ang registration pagkalipas ng :days araw: suriin ito sa registrar."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Kasalukuyang nire-restore ang :domain sa :registrar. Subukan muli mamaya."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "I-off ang awtomatikong renewal ng :domain sa registrar"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Nagsimula na ang registration ng iyong domain"

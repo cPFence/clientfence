@@ -42166,3 +42166,72 @@ msgstr "এই পণ্যের জন্য আপনার সীমা প�
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "আপনার পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করতে পারেন।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "বাতিল করা ডোমেইন এখান থেকে পুনরুদ্ধার করা যায় না। রেজিস্ট্রারের কাছে এর অবস্থা দেখুন অথবা আবার অর্ডার দিন (নিবন্ধন বা ট্রান্সফার)।"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "ডোমেইন নিবন্ধন বা ট্রান্সফার সম্পন্ন হয়েছে"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "ডোমেইন নিবন্ধন বা ট্রান্সফার সম্পন্ন হয়েছে: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "নিবন্ধন চলছে"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "নিবন্ধন চলছে। ডোমেইনের মালিক নিবন্ধন নিশ্চিত করার জন্য রেজিস্ট্রারের কাছ থেকে ইমেইল পেলে, সেই ইমেইলের নির্দেশনা অনুসরণ করুন। নিবন্ধন সম্পন্ন হলে আমরা আপনাকে ইমেইল করব।"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "নিবন্ধন সম্পন্ন হয়নি: আমাদের টিম বিষয়টি দেখছে।"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "নিবন্ধন সম্পন্ন হয়নি: অর্ডার > ব্যর্থ কাজ দেখুন"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "ডোমেইন নিবন্ধন: %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "নিবন্ধন বা ট্রান্সফার"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr ":registrar থেকে :domain পুনরুদ্ধার করে বাকি বছরগুলো যোগ করুন। তারপর ‘আবার চেষ্টা করুন’ বোতামে ক্লিক করুন।"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "আপনার অর্ডারের জন্য ধন্যবাদ। ডোমেইন %title% নিবন্ধনের প্রক্রিয়া শুরু হয়েছে। ডোমেইনের মালিক নিবন্ধন নিশ্চিত করার জন্য রেজিস্ট্রারের কাছ থেকে ইমেইল পেলে, সেই ইমেইলের নির্দেশনা অনুসরণ করুন। নিবন্ধন সম্পন্ন হলে আমরা আপনাকে ইমেইল করব।"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "রেজিস্ট্রার জানিয়েছে যে নিবন্ধন ব্যর্থ হয়েছে।"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "নিবন্ধন ব্যর্থ হয়েছে। ব্যর্থ অনুরোধটি :registrar থেকে মুছে দিন। তারপর ‘আবার চেষ্টা করুন’ বোতামে ক্লিক করুন।"
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr ":days দিন পরেও নিবন্ধন অপেক্ষমাণ: রেজিস্ট্রারের কাছে দেখুন।"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr ":registrar এখন :domain পুনরুদ্ধারের অনুরোধটি প্রক্রিয়া করছে। পরে আবার চেষ্টা করুন।"
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "রেজিস্ট্রারের কাছে :domain ডোমেইনের স্বয়ংক্রিয় নবায়ন বন্ধ করুন"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "আপনার ডোমেইন নিবন্ধন শুরু হয়েছে"

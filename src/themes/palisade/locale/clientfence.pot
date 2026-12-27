@@ -166,7 +166,7 @@ msgstr ""
 msgid "%title% cancelled"
 msgstr ""
 
-#: src/modules/Serviceapikey/templates/email/mod_serviceapikey_activated.html.twig src/modules/Servicecustom/templates/email/mod_servicecustom_activated.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig …
+#: src/modules/Serviceapikey/templates/email/mod_serviceapikey_activated.html.twig src/modules/Servicecustom/templates/email/mod_servicecustom_activated.html.twig src/modules/Servicelicense/templates/email/mod_servicelicense_activated.html.twig
 msgid "%title% is now active"
 msgstr ""
 
@@ -1234,7 +1234,7 @@ msgstr ""
 msgid ":tld domains have no registrar lock."
 msgstr ""
 
-#: src/library/Registrar/Adapter/Opensrs.php src/library/Registrar/Adapter/Realtimeregister.php
+#: src/library/Registrar/Adapter/Openprovider.php src/library/Registrar/Adapter/Opensrs.php src/library/Registrar/Adapter/Realtimeregister.php
 msgid ":tld domains need registry details ClientFence does not ask for: register them at :registrar directly."
 msgstr ""
 
@@ -1250,7 +1250,7 @@ msgstr ""
 msgid ":type API call :method does not exist in module :module"
 msgstr ""
 
-#: src/library/Registrar/Adapter/Internetbs.php src/library/Registrar/Adapter/Namecheap.php src/library/Server/Manager/CWP.php …
+#: src/library/Registrar/Adapter/Namecheap.php src/library/Server/Manager/CWP.php src/library/Server/Manager/CyberPanel.php …
 msgid ":type: does not support :action:"
 msgstr ""
 
@@ -1379,7 +1379,7 @@ msgid "A big drop in the reported units of order #:id waits for approval: :title
 msgstr ""
 
 #: src/modules/Servicedomain/Service.php
-msgid "A cancelled domain was deleted at the registrar and cannot be brought back here. Order it again (register or transfer)."
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
 msgstr ""
 
 #: src/modules/Product/Translations.php
@@ -9710,10 +9710,6 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/modules/Servicedomain/DomainTickets.php
-msgid "Delete :domain at the registrar"
-msgstr ""
-
 #: src/modules/Invoice/templates/admin/mod_invoice_gateways.html.twig
 msgid "Delete :name?"
 msgstr ""
@@ -10390,6 +10386,14 @@ msgstr ""
 msgid "Domain registration is not available for this product."
 msgstr ""
 
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr ""
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr ""
+
 #: src/modules/Servicedomain/Service.php
 msgid "Domain registration period is missing. Please check domain availability before proceeding."
 msgstr ""
@@ -10438,10 +10442,6 @@ msgstr ""
 msgid "Domain synchronized with registrar"
 msgstr ""
 
-#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
-msgid "Domain transfer"
-msgstr ""
-
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_order.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig src/themes/palisade/html/mod_order_product.html.twig
 msgid "Domain transfer code"
 msgstr ""
@@ -10452,14 +10452,6 @@ msgstr ""
 
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
 msgid "Domain transfer code is: :code"
-msgstr ""
-
-#: src/modules/Clientfence/Notifications.php
-msgid "Domain transfer completed"
-msgstr ""
-
-#: src/modules/Clientfence/Notifications.php
-msgid "Domain transfer completed: :domain"
 msgstr ""
 
 #: src/modules/Servicehosting/Service.php
@@ -25216,6 +25208,30 @@ msgstr ""
 msgid "Registration failed."
 msgstr ""
 
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig src/modules/Servicehosting/templates/client/mod_servicehosting_order_form.html.twig
 msgid "Registration period"
 msgstr ""
@@ -25926,6 +25942,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_backups.html.twig
 msgid "Restore"
+msgstr ""
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
 msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
@@ -29889,6 +29909,10 @@ msgid "Thank you for your interest. Please find our quote for %subject% below; t
 msgstr ""
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr ""
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Thank you for your order. The transfer of %title% to us has started. It usually takes a few days; we will email you when it is complete."
 msgstr ""
 
@@ -31874,11 +31898,23 @@ msgid "The registrar of this domain does not support this action. Please contact
 msgstr ""
 
 #: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr ""
+
+#: src/modules/Servicedomain/DomainSync.php
 msgid "The registrar reports that the transfer failed."
 msgstr ""
 
 #: src/modules/Servicedomain/PriceSync.php
 msgid "The registrar returned no prices. Nothing was changed; try again later."
+msgstr ""
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr ""
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
 msgstr ""
 
 #: src/library/Registrar/Adapter/Openprovider.php
@@ -31923,6 +31959,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig
 msgid "The restore has started. It can take a few minutes; check your website afterwards."
+msgstr ""
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
 msgstr ""
 
 #: src/library/Registrar/Adapter/Spaceship.php
@@ -34255,6 +34295,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/DomainTickets.php
 msgid "Turn off privacy protection for :domain"
+msgstr ""
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
 msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_manage.html.twig
@@ -37720,6 +37764,10 @@ msgid "Your domain names in one place. Select one to manage its nameservers, con
 msgstr ""
 
 #: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr ""
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
 msgid "Your domain transfer has started"
 msgstr ""
 
@@ -38205,10 +38253,6 @@ msgstr ""
 
 #: src/library/Server/Manager/Hestia.php
 msgid "delete domain"
-msgstr ""
-
-#: src/library/Registrar/Adapter/Internetbs.php src/library/Registrar/Adapter/Namecheap.php
-msgid "deleting domains"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalAutoPay.php

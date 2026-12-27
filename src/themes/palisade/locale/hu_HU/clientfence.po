@@ -38581,3 +38581,72 @@ msgstr "Elérte a termékre vonatkozó korlátot."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "A fizetés sikertelen volt. Újra megpróbálhatja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "A lemondott domain itt nem állítható vissza. Ellenőrizze az állapotát a regisztrátornál, vagy rendelje meg újra (regisztráció vagy átvitel)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "A domain regisztrációja vagy átvitele befejeződött"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "A domain regisztrációja vagy átvitele befejeződött: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Regisztráció folyamatban"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "A regisztráció folyamatban van. Ha a domain tulajdonosa megerősítést kérő e-mailt kap a regisztrátortól, kövesse az abban szereplő utasításokat. A regisztráció befejezésekor e-mailt küldünk."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "A regisztráció nem fejeződött be: csapatunk foglalkozik vele."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "A regisztráció nem fejeződött be: lásd Megrendelések > Sikertelen műveletek"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "A(z) %title% regisztrációja"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Regisztráció vagy átvitel"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "A(z) :registrar felületén állítsa vissza a következő domaint: :domain. Adja hozzá a hátralévő éveket, majd kattintson az „Újrapróbálás” gombra."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Köszönjük a megrendelését. A(z) %title% regisztrációja elindult. Ha a domain tulajdonosa megerősítést kérő e-mailt kap a regisztrátortól, kövesse az abban szereplő utasításokat. A regisztráció befejezésekor e-mailt küldünk."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "A regisztrátor jelzése szerint a regisztráció sikertelen."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "A regisztráció sikertelen. Törölje a sikertelen kérelmet a(z) :registrar felületén, majd kattintson az „Újrapróbálás” gombra."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "A regisztráció :days nap után is függőben van: ellenőrizze a regisztrátornál."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "A(z) :domain visszaállítása folyamatban van a(z) :registrar rendszerében. Próbálja újra később."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Kapcsolja ki a(z) :domain automatikus megújítását a regisztrátornál"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Az Ön domainjének regisztrációja elindult"

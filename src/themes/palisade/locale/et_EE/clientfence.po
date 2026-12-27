@@ -42166,3 +42166,72 @@ msgstr "Olete selle toote piirangu saavutanud."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Makse ebaõnnestus. Võite uuesti proovida."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Tühistatud domeeni ei saa siin taastada. Kontrollige domeeni registripidaja juures või tellige see uuesti (registreerige või kandke üle)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Domeeni registreerimine või ülekanne on lõpetatud"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Domeeni registreerimine või ülekanne on lõpetatud: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Registreerimine käib"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Registreerimine käib. Kui domeeni omanik saab registripidajalt e-kirja palvega registreerimine kinnitada, järgige selles olevaid juhiseid. Saadame teile e-kirja, kui registreerimine on lõpule viidud."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Registreerimine ei ole lõpetatud: meie meeskond uurib seda."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Registreerimine ei ole lõpetatud: vaadake jaotist Tellimused > Ebaõnnestunud toimingud"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Domeeni %title% registreerimine"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Registreerimine või ülekanne"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Taastage domeen :domain registripidaja :registrar juures ja lisage seal ülejäänud aastad. Seejärel klõpsake nuppu „Proovi uuesti“."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Aitäh tellimuse eest. Domeeni %title% registreerimine on alanud. Kui domeeni omanik saab registripidajalt e-kirja palvega registreerimine kinnitada, järgige selles olevaid juhiseid. Saadame teile e-kirja, kui registreerimine on lõpule viidud."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Registripidaja teatel registreerimine ebaõnnestus."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Registreerimine ebaõnnestus. Kustutage registripidaja :registrar juures ebaõnnestunud taotlus ja klõpsake nuppu „Proovi uuesti“."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Registreerimine on :days päeva järel endiselt ootel: kontrollige seda registripidaja juures."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Registripidaja :registrar töötleb domeeni :domain taastamise taotlust. Proovige hiljem uuesti."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Lülitage domeeni :domain automaatne pikendamine registripidaja juures välja"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Teie domeeni registreerimine on alanud"

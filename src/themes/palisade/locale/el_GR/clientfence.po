@@ -38672,3 +38672,72 @@ msgstr "Έχετε φτάσει το όριό σας για αυτό το προ
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Η πληρωμή σας δεν ολοκληρώθηκε. Μπορείτε να δοκιμάσετε ξανά."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Ένα ακυρωμένο όνομα χώρου δεν μπορεί να επανέλθει από εδώ. Ελέγξτε το στον καταχωρητή ή παραγγείλτε το ξανά (καταχώριση ή μεταφορά)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Ολοκληρώθηκε η καταχώριση ή η μεταφορά ονόματος χώρου"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Ολοκληρώθηκε η καταχώριση ή η μεταφορά ονόματος χώρου: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Καταχώριση σε εξέλιξη"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Καταχώριση σε εξέλιξη. Αν ο κάτοχος του ονόματος χώρου λάβει email επιβεβαίωσης από τον καταχωρητή, ακολουθήστε τις οδηγίες του email. Θα σας στείλουμε email όταν ολοκληρωθεί η καταχώριση."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Η καταχώριση δεν ολοκληρώθηκε: η ομάδα μας το διερευνά."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Η καταχώριση δεν ολοκληρώθηκε: δείτε Παραγγελίες > Αποτυχημένες ενέργειες"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Καταχώριση του %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Καταχώριση ή μεταφορά"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Επαναφέρετε το :domain και προσθέστε τα υπόλοιπα έτη στον καταχωρητή :registrar. Έπειτα πατήστε «Επανάληψη»."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Σας ευχαριστούμε για την παραγγελία σας. Η καταχώριση του %title% ξεκίνησε. Αν ο κάτοχος του ονόματος χώρου λάβει email επιβεβαίωσης από τον καταχωρητή, ακολουθήστε τις οδηγίες του email. Θα σας στείλουμε email όταν ολοκληρωθεί η καταχώριση."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Ο καταχωρητής αναφέρει ότι η καταχώριση απέτυχε."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Η καταχώριση απέτυχε. Διαγράψτε το αποτυχημένο αίτημα στον καταχωρητή :registrar και πατήστε «Επανάληψη»."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Η καταχώριση εκκρεμεί ακόμη μετά από :days ημέρες: ελέγξτε την στον καταχωρητή."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Ο καταχωρητής :registrar επεξεργάζεται το αίτημα επαναφοράς για το :domain. Δοκιμάστε ξανά αργότερα."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Απενεργοποιήστε την αυτόματη ανανέωση του :domain στον καταχωρητή"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Η καταχώριση του ονόματος χώρου σας ξεκίνησε"

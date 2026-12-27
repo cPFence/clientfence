@@ -37966,3 +37966,72 @@ msgstr "Vous avez atteint la limite pour ce produit."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Votre paiement a échoué. Vous pouvez réessayer."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Un domaine annulé ne peut pas être rétabli ici. Vérifiez son statut auprès du bureau d’enregistrement ou commandez-le à nouveau (enregistrement ou transfert)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Enregistrement ou transfert de domaine terminé"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Enregistrement ou transfert de domaine terminé : :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Enregistrement en cours"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Enregistrement en cours. Si le titulaire du domaine reçoit un e-mail du bureau d’enregistrement lui demandant de confirmer l’enregistrement, suivez les instructions de cet e-mail. Nous vous enverrons un e-mail une fois l’enregistrement terminé."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Enregistrement non terminé : notre équipe s’en occupe."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Enregistrement non terminé : voir Commandes > Actions en échec"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Enregistrement de %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Enregistrement ou transfert"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Restaurez :domain et ajoutez les années restantes auprès de :registrar, puis cliquez sur « Réessayer »."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Merci pour votre commande. L’enregistrement de %title% a commencé. Si le titulaire du domaine reçoit un e-mail du bureau d’enregistrement lui demandant de confirmer l’enregistrement, suivez les instructions de cet e-mail. Nous vous enverrons un e-mail une fois l’enregistrement terminé."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Le bureau d’enregistrement signale que l’enregistrement a échoué."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "L’enregistrement a échoué. Supprimez la demande en échec auprès de :registrar, puis cliquez sur « Réessayer »."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "L’enregistrement est toujours en attente après :days jours : vérifiez son statut auprès du bureau d’enregistrement."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "La restauration de :domain est en cours chez :registrar. Réessayez plus tard."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Désactiver le renouvellement automatique de :domain auprès du bureau d’enregistrement"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "L’enregistrement de votre domaine a commencé"

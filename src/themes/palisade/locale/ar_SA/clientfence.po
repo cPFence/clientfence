@@ -37498,3 +37498,72 @@ msgstr "بلغت الحد المسموح لك به لهذا المنتج."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "لم تتم عملية الدفع. يمكنك المحاولة مجددًا."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "لا يمكن استعادة النطاق الملغى هنا. تحقق من حالته لدى مسجّل النطاقات أو اطلبه من جديد (تسجيل أو نقل)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "اكتمل تسجيل النطاق أو نقله"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "اكتمل تسجيل النطاق أو نقله: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "التسجيل قيد التنفيذ"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "التسجيل قيد التنفيذ. إذا تلقّى مالك النطاق رسالة من مسجّل النطاقات لتأكيد التسجيل، فاتّبع التعليمات الواردة فيها. سنرسل لك رسالة بريد إلكتروني عند اكتمال التسجيل."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "لم يكتمل التسجيل: فريقنا يبحث في الأمر."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "لم يكتمل التسجيل: راجع الطلبات > الإجراءات الفاشلة"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "تسجيل %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "التسجيل أو النقل"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "استعد النطاق :domain وأضف السنوات المتبقية لدى :registrar، ثم انقر على «إعادة المحاولة»."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "شكرًا لطلبك. بدأ تسجيل %title%. إذا تلقّى مالك النطاق رسالة من مسجّل النطاقات لتأكيد التسجيل، فاتّبع التعليمات الواردة فيها. سنرسل لك رسالة بريد إلكتروني عند اكتمال التسجيل."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "أفاد مسجّل النطاقات بفشل التسجيل."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "فشل التسجيل. احذف الطلب الفاشل لدى :registrar، ثم انقر على «إعادة المحاولة»."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "لا يزال التسجيل معلّقًا بعد :days يومًا: تحقق منه لدى مسجّل النطاقات."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "تجري استعادة النطاق :domain لدى :registrar. حاول مرة أخرى لاحقًا."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "أوقف التجديد التلقائي للنطاق :domain لدى مسجّل النطاقات"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "بدأ تسجيل نطاقك"

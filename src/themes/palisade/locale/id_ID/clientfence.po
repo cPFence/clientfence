@@ -38731,3 +38731,72 @@ msgstr "Anda telah mencapai batas untuk produk ini."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Pembayaran Anda gagal. Anda bisa mencoba lagi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Domain yang dibatalkan tidak bisa dipulihkan dari sini. Periksa statusnya di registrar atau pesan ulang (daftarkan atau pindahkan)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Pendaftaran atau pemindahan domain selesai"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Pendaftaran atau pemindahan domain selesai: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Pendaftaran sedang berlangsung"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Pendaftaran sedang berlangsung. Jika pemilik domain menerima email konfirmasi pendaftaran dari registrar, ikuti petunjuk di email tersebut. Kami akan mengirim email kepada Anda saat pendaftaran selesai."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Pendaftaran belum selesai: tim kami sedang menanganinya."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Pendaftaran belum selesai: lihat Pesanan > Tindakan gagal"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Pendaftaran %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Pendaftaran atau pemindahan"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Pulihkan :domain dan tambahkan sisa tahun masa aktif di :registrar, lalu klik “Coba lagi”."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Terima kasih atas pesanan Anda. Pendaftaran %title% telah dimulai. Jika pemilik domain menerima email konfirmasi pendaftaran dari registrar, ikuti petunjuk di email tersebut. Kami akan mengirim email kepada Anda saat pendaftaran selesai."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Registrar melaporkan bahwa pendaftaran gagal."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Pendaftaran gagal. Hapus permintaan yang gagal di :registrar, lalu klik “Coba lagi”."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Pendaftaran masih tertunda setelah :days hari: periksa di registrar."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Pemulihan :domain sedang diproses di :registrar. Coba lagi nanti."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Nonaktifkan perpanjangan otomatis :domain di registrar"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Pendaftaran domain Anda telah dimulai"

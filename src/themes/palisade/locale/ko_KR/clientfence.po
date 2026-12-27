@@ -42137,3 +42137,72 @@ msgstr "이 상품의 고객별 한도에 도달했습니다."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "결제가 완료되지 않았습니다. 다시 시도할 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "취소된 도메인은 여기서 복원할 수 없습니다. 등록 대행업체에서 상태를 확인하거나 다시 주문하세요(등록 또는 이전)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "도메인 등록 또는 이전 완료"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "도메인 등록 또는 이전 완료: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "등록 진행 중"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "등록 진행 중입니다. 도메인 소유자가 등록 대행업체에서 등록 확인 이메일을 받으면 이메일의 안내를 따르세요. 등록이 완료되면 이메일로 알려 드립니다."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "등록 미완료: 저희 팀이 확인하고 있습니다."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "등록 미완료: 주문 > 실패한 작업을 확인하세요"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "%title% 등록"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "등록 또는 이전"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "등록 대행업체 :registrar 측에서 :domain 도메인을 복원하고 남은 연수를 추가하세요. 그런 다음 ‘다시 시도’를 클릭하세요."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "주문해 주셔서 감사합니다. %title% 도메인 등록이 시작되었습니다. 도메인 소유자가 등록 대행업체에서 등록 확인 이메일을 받으면 이메일의 안내를 따르세요. 등록이 완료되면 이메일로 알려 드립니다."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "등록 대행업체에서 도메인 등록에 실패했다고 알려 왔습니다."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "등록에 실패했습니다. 등록 대행업체 :registrar 측에서 실패한 요청을 삭제한 후 ‘다시 시도’를 클릭하세요."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "등록이 아직 대기 중입니다(경과 일수: :days). 등록 대행업체에서 확인하세요."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr ":registrar 측에서 :domain 도메인 복원을 처리하고 있습니다. 나중에 다시 시도하세요."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "등록 대행업체에서 :domain 도메인의 자동 갱신 끄기"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "도메인 등록이 시작되었습니다"

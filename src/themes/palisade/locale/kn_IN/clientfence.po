@@ -42166,3 +42166,72 @@ msgstr "ಈ ಉತ್ಪನ್ನಕ್ಕೆ ನಿಮ್ಮ ಮಿತಿ ತ�
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "ನಿಮ್ಮ ಪಾವತಿ ಯಶಸ್ವಿಯಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "ರದ್ದಾದ ಡೊಮೇನ್ ಅನ್ನು ಇಲ್ಲಿ ಮರುಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದರ ಸ್ಥಿತಿಯನ್ನು ರಿಜಿಸ್ಟ್ರಾರ್ ಬಳಿ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಮತ್ತೆ ಆರ್ಡರ್ ಮಾಡಿ (ನೋಂದಾಯಿಸಿ ಅಥವಾ ವರ್ಗಾಯಿಸಿ)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "ಡೊಮೇನ್ ನೋಂದಣಿ ಅಥವಾ ವರ್ಗಾವಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "ಡೊಮೇನ್ ನೋಂದಣಿ ಅಥವಾ ವರ್ಗಾವಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "ನೋಂದಣಿ ಪ್ರಗತಿಯಲ್ಲಿದೆ"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "ನೋಂದಣಿ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ನೋಂದಣಿಯನ್ನು ದೃಢೀಕರಿಸಲು ರಿಜಿಸ್ಟ್ರಾರ್ ಕಡೆಯಿಂದ ಡೊಮೇನ್ ಮಾಲೀಕರಿಗೆ ಇಮೇಲ್ ಬಂದರೆ, ಅದರಲ್ಲಿರುವ ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಿ. ನೋಂದಣಿ ಪೂರ್ಣಗೊಂಡಾಗ ನಾವು ನಿಮಗೆ ಇಮೇಲ್ ಮಾಡುತ್ತೇವೆ."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "ನೋಂದಣಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ: ನಮ್ಮ ತಂಡ ಅದನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದೆ."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "ನೋಂದಣಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ: ಆರ್ಡರ್‌ಗಳು > ವಿಫಲ ಕ್ರಿಯೆಗಳು ನೋಡಿ"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "ಡೊಮೇನ್ ನೋಂದಣಿ: %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "ನೋಂದಣಿ ಅಥವಾ ವರ್ಗಾವಣೆ"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr ":registrar ಮೂಲಕ :domain ಡೊಮೇನ್ ಅನ್ನು ಮರುಸ್ಥಾಪಿಸಿ, ಉಳಿದ ವರ್ಷಗಳನ್ನು ಸೇರಿಸಿ. ನಂತರ ‘ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ’ ಕ್ಲಿಕ್ ಮಾಡಿ."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "ನಿಮ್ಮ ಆರ್ಡರ್‌ಗೆ ಧನ್ಯವಾದಗಳು. %title% ಡೊಮೇನ್ ನೋಂದಣಿ ಆರಂಭವಾಗಿದೆ. ನೋಂದಣಿಯನ್ನು ದೃಢೀಕರಿಸಲು ರಿಜಿಸ್ಟ್ರಾರ್ ಕಡೆಯಿಂದ ಡೊಮೇನ್ ಮಾಲೀಕರಿಗೆ ಇಮೇಲ್ ಬಂದರೆ, ಅದರಲ್ಲಿರುವ ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಿ. ನೋಂದಣಿ ಪೂರ್ಣಗೊಂಡಾಗ ನಾವು ನಿಮಗೆ ಇಮೇಲ್ ಮಾಡುತ್ತೇವೆ."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ ಎಂದು ರಿಜಿಸ್ಟ್ರಾರ್ ತಿಳಿಸಿದ್ದಾರೆ."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ. :registrar ಬಳಿ ವಿಫಲವಾದ ವಿನಂತಿಯನ್ನು ಅಳಿಸಿ. ನಂತರ ‘ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ’ ಕ್ಲಿಕ್ ಮಾಡಿ."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr ":days ದಿನಗಳ ನಂತರವೂ ನೋಂದಣಿ ಬಾಕಿ ಇದೆ: ಅದರ ಸ್ಥಿತಿಯನ್ನು ರಿಜಿಸ್ಟ್ರಾರ್ ಬಳಿ ಪರಿಶೀಲಿಸಿ."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr ":registrar ಬಳಿ :domain ಡೊಮೇನ್ ಮರುಸ್ಥಾಪನೆ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "ರಿಜಿಸ್ಟ್ರಾರ್ ಬಳಿ :domain ಡೊಮೇನ್‌ನ ಸ್ವಯಂ ನವೀಕರಣವನ್ನು ಆಫ್ ಮಾಡಿ"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "ನಿಮ್ಮ ಡೊಮೇನ್ ನೋಂದಣಿ ಆರಂಭವಾಗಿದೆ"

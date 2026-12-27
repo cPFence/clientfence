@@ -42166,3 +42166,72 @@ msgstr "Du har nådd grensen for dette produktet."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Betalingen gikk ikke gjennom. Du kan prøve igjen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Et kansellert domene kan ikke gjenopprettes her. Sjekk domenet hos registraren, eller bestill det på nytt (registrering eller overføring)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Domeneregistrering eller -overføring fullført"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Domeneregistrering eller -overføring fullført: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Registrering pågår"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Registreringen pågår. Hvis domeneeieren får en e-post fra registraren om å bekrefte registreringen, følger du instruksjonene i e-posten. Vi sender deg en e-post når registreringen er fullført."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Registreringen er ikke fullført: teamet vårt ser på det."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Registreringen er ikke fullført: se Ordrer > Mislykkede handlinger"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Registrering av %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Registrering eller overføring"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Gjenopprett :domain og legg til de gjenværende årene hos :registrar. Klikk deretter på «Prøv igjen»."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Takk for bestillingen. Registreringen av %title% har startet. Hvis domeneeieren får en e-post fra registraren om å bekrefte registreringen, følger du instruksjonene i e-posten. Vi sender deg en e-post når registreringen er fullført."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Registraren melder at registreringen mislyktes."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Registreringen mislyktes. Slett den mislykkede forespørselen hos :registrar, og klikk deretter på «Prøv igjen»."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Registreringen venter fortsatt etter :days dager. Sjekk den hos registraren."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Gjenopprettingen av :domain behandles hos :registrar. Prøv igjen senere."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Slå av automatisk fornyelse av :domain hos registraren"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Domeneregistreringen din har startet"

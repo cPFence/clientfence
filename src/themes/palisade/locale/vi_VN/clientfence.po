@@ -38609,3 +38609,72 @@ msgstr "Bạn đã đạt giới hạn cho sản phẩm này."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Thanh toán không thành công. Bạn có thể thử lại."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Không thể khôi phục tên miền đã hủy tại đây. Hãy kiểm tra tại nhà đăng ký hoặc đặt hàng lại (đăng ký hoặc chuyển tên miền)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Đã hoàn tất đăng ký hoặc chuyển tên miền"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Đã hoàn tất đăng ký hoặc chuyển tên miền: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Đang đăng ký tên miền"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Đang đăng ký tên miền. Nếu chủ sở hữu nhận được email yêu cầu xác nhận đăng ký từ nhà đăng ký, hãy làm theo hướng dẫn trong email. Chúng tôi sẽ gửi email cho bạn khi đăng ký hoàn tất."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Đăng ký chưa hoàn tất: nhóm của chúng tôi đang xem xét."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Đăng ký chưa hoàn tất: xem Đơn hàng > Thao tác thất bại"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Đăng ký tên miền %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Đăng ký hoặc chuyển tên miền"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Khôi phục tên miền :domain và bổ sung số năm còn lại tại :registrar, rồi nhấp vào “Thử lại”."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Cảm ơn bạn đã đặt hàng. Việc đăng ký tên miền %title% đã bắt đầu. Nếu chủ sở hữu nhận được email yêu cầu xác nhận đăng ký từ nhà đăng ký, hãy làm theo hướng dẫn trong email. Chúng tôi sẽ gửi email cho bạn khi đăng ký hoàn tất."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Nhà đăng ký báo rằng việc đăng ký tên miền đã thất bại."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Đăng ký thất bại. Xóa yêu cầu thất bại tại :registrar, rồi nhấp vào “Thử lại”."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Việc đăng ký tên miền vẫn đang chờ sau :days ngày: hãy kiểm tra tại nhà đăng ký."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Yêu cầu khôi phục tên miền :domain đang được xử lý tại :registrar. Hãy thử lại sau."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Tắt tự động gia hạn tên miền :domain tại nhà đăng ký"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Việc đăng ký tên miền của bạn đã bắt đầu"

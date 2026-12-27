@@ -36614,3 +36614,72 @@ msgstr "Bu mahsulot uchun limitingizga yetdingiz."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "To‘lovingiz amalga oshmadi. Qayta urinib ko‘rishingiz mumkin."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Bekor qilingan domenni bu yerda tiklab bo'lmaydi. Holatini registratorda tekshiring yoki qayta buyurtma bering (ro'yxatdan o'tkazish yoki ko'chirish)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Domenni ro'yxatdan o'tkazish yoki ko'chirish yakunlandi"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Domenni ro'yxatdan o'tkazish yoki ko'chirish yakunlandi: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Ro'yxatdan o'tkazish davom etmoqda"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Ro'yxatdan o'tkazish davom etmoqda. Domen egasiga registratordan ro'yxatdan o'tkazishni tasdiqlash uchun email kelsa, xatdagi ko'rsatmalarga amal qiling. Ro'yxatdan o'tkazish yakunlanganda sizga email yuboramiz."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Ro'yxatdan o'tkazish yakunlanmadi: jamoamiz ko'rib chiqmoqda."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Ro'yxatdan o'tkazish yakunlanmadi: Buyurtmalar > Muvaffaqiyatsiz amallar bo'limiga qarang"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "%title% domenini ro'yxatdan o'tkazish"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Ro'yxatdan o'tkazish yoki ko'chirish"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr ":registrar orqali :domain domenini tiklang va qolgan yillarni qo'shing. Keyin «Qayta urinish» tugmasini bosing."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Buyurtmangiz uchun rahmat. %title% domenini ro'yxatdan o'tkazish boshlandi. Domen egasiga registratordan ro'yxatdan o'tkazishni tasdiqlash uchun email kelsa, xatdagi ko'rsatmalarga amal qiling. Ro'yxatdan o'tkazish yakunlanganda sizga email yuboramiz."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Registrator ro'yxatdan o'tkazish muvaffaqiyatsiz bo'lganini bildirdi."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Ro'yxatdan o'tkazish muvaffaqiyatsiz bo'ldi. :registrar tizimida muvaffaqiyatsiz so'rovni o'chiring, keyin «Qayta urinish» tugmasini bosing."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Ro'yxatdan o'tkazish :days kundan keyin ham kutilmoqda: holatini registratorda tekshiring."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr ":registrar tizimida :domain domenini tiklash so'rovi ko'rib chiqilmoqda. Keyinroq qayta urinib ko'ring."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr ":domain domenining avtomatik yangilanishini registratorda o'chiring"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Domeningizni ro'yxatdan o'tkazish boshlandi"

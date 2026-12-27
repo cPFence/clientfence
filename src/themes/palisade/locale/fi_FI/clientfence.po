@@ -38989,3 +38989,72 @@ msgstr "Olet saavuttanut tämän tuotteen tilausrajan."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Maksu ei onnistunut. Voit yrittää uudelleen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "Peruutettua verkkotunnusta ei voi palauttaa tässä. Tarkista sen tila rekisterinpitäjältä tai tilaa se uudelleen (rekisteröinti tai siirto)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Verkkotunnuksen rekisteröinti tai siirto valmis"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Verkkotunnuksen rekisteröinti tai siirto valmis: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Rekisteröinti käynnissä"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Rekisteröinti käynnissä. Jos verkkotunnuksen omistaja saa rekisterinpitäjältä vahvistusviestin, noudata viestin ohjeita. Lähetämme sinulle sähköpostin, kun rekisteröinti on valmis."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Rekisteröinti ei valmistunut: tiimimme selvittää asiaa."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Rekisteröinti ei valmistunut: katso Tilaukset > Epäonnistuneet toiminnot"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Verkkotunnuksen %title% rekisteröinti"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Rekisteröinti tai siirto"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Palauta verkkotunnus :domain ja lisää jäljellä olevat vuodet palvelussa :registrar. Valitse sitten ”Yritä uudelleen”."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Kiitos tilauksestasi. Verkkotunnuksen %title% rekisteröinti on alkanut. Jos verkkotunnuksen omistaja saa rekisterinpitäjältä vahvistusviestin, noudata viestin ohjeita. Lähetämme sinulle sähköpostin, kun rekisteröinti on valmis."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "Rekisterinpitäjän mukaan rekisteröinti epäonnistui."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "Rekisteröinti epäonnistui. Poista epäonnistunut pyyntö palvelussa :registrar ja valitse sitten ”Yritä uudelleen”."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "Rekisteröinti odottaa edelleen, vaikka on kulunut :days päivää: tarkista se rekisterinpitäjältä."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Verkkotunnuksen :domain palautus on käsittelyssä palvelussa :registrar. Yritä myöhemmin uudelleen."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Poista verkkotunnuksen :domain automaattinen uusinta käytöstä rekisterinpitäjän palvelussa"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Verkkotunnuksesi rekisteröinti on alkanut"

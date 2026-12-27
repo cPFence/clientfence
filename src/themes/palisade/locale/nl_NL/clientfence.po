@@ -38069,3 +38069,72 @@ msgstr "U hebt de limiet voor dit product bereikt."
 #: src/ipn.php
 msgid "Your payment did not go through. You can try again."
 msgstr "Uw betaling is mislukt. U kunt het opnieuw proberen."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicedomain/Service.php
+msgid "A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer)."
+msgstr "U kunt een geannuleerd domein hier niet herstellen. Controleer de status bij de registrator of bestel het domein opnieuw (registratie of transfer)."
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed"
+msgstr "Domeinregistratie of -transfer voltooid"
+
+#: src/modules/Clientfence/Notifications.php
+msgid "Domain registration or transfer completed: :domain"
+msgstr "Domeinregistratie of -transfer voltooid: :domain"
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration in progress"
+msgstr "Registratie bezig"
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "De registratie is bezig. Als de domeinhouder van de registrator een e-mail krijgt om de registratie te bevestigen, volg dan de instructies in die e-mail. We sturen u een e-mail zodra de registratie is voltooid."
+
+#: src/modules/Servicedomain/templates/client/mod_servicedomain_manage.html.twig src/themes/palisade/html/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: our team is looking into it."
+msgstr "Registratie niet voltooid: ons team zoekt het uit."
+
+#: src/modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig
+msgid "Registration not completed: see Orders > Failed actions"
+msgstr "Registratie niet voltooid: zie Bestellingen > Mislukte acties"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Registration of %title%"
+msgstr "Registratie van %title%"
+
+#: src/modules/Order/templates/admin/mod_order_failed_actions.html.twig src/modules/Order/templates/admin/mod_order_failed_notice.html.twig
+msgid "Registration or transfer"
+msgstr "Registratie of transfer"
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "Restore :domain and add the remaining years at :registrar, then click Retry."
+msgstr "Herstel :domain bij :registrar en voeg daar de resterende jaren toe. Klik daarna op ‘Opnieuw proberen’."
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Thank you for your order. The registration of %title% has started. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete."
+msgstr "Bedankt voor uw bestelling. De registratie van %title% is gestart. Als de domeinhouder van de registrator een e-mail krijgt om de registratie te bevestigen, volg dan de instructies in die e-mail. We sturen u een e-mail zodra de registratie is voltooid."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registrar reports that the registration failed."
+msgstr "De registrator meldt dat de registratie is mislukt."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The registration failed. Delete the failed request at :registrar, then click Retry."
+msgstr "De registratie is mislukt. Verwijder de mislukte aanvraag bij :registrar en klik daarna op ‘Opnieuw proberen’."
+
+#: src/modules/Servicedomain/DomainSync.php
+msgid "The registration is still pending after :days days: check it at the registrar."
+msgstr "De registratie is na :days dagen nog steeds in behandeling: controleer dit bij de registrator."
+
+#: src/library/Registrar/Adapter/Openprovider.php
+msgid "The restore of :domain is being processed at :registrar. Try again later."
+msgstr "Het herstel van :domain is in behandeling bij :registrar. Probeer het later opnieuw."
+
+#: src/modules/Servicedomain/DomainTickets.php
+msgid "Turn off the automatic renewal of :domain at the registrar"
+msgstr "Automatische verlenging van :domain uitschakelen bij de registrator"
+
+#: src/modules/Servicedomain/templates/email/mod_servicedomain_activated.html.twig
+msgid "Your domain registration has started"
+msgstr "Uw domeinregistratie is gestart"
