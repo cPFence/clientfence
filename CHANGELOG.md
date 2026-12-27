@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.0.72-beta.3 (2026-12-27)
+
+A beta with fixes only. Openprovider got a full review: due dates, late renewals, waiting registrations, automatic renewal, DNSSEC and transfer codes. With every registrar, a canceled domain is no longer deleted.
+
+### Check after updating
+
+- **Canceled domains are not deleted at the registrar anymore.** With some registrars, canceling or deleting a domain order deleted the domain there at once. Now it stays registered until it expires, and ClientFence turns its automatic renewal off where the registrar's API can do that. For the few registrars where it cannot, check the setting in their panel. [Registrars guide](https://clientfence.com/docs/hosting-and-domains/registrars/#cancelled-domains)
+- **Openprovider: check the due dates of domains you already sold.** For some extensions, Openprovider wants the renewal some days before the domain expires. New registrations are now due on that day. For older orders, turn on **Sync expiry dates every day** and **Sync Next Due Date** in the domain settings. [Domains guide](https://clientfence.com/docs/hosting-and-domains/domains/#set-the-next-due-date-from-domain-expiry)
+- **Email template changed: the domain is active** (code `mod_servicedomain_activated`). It now also has a text for a registration that still waits at the registrar. If you customized it, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+
+### Fixed in ClientFence Pro
+
+ClientFence Pro 1.0.38 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Registrars.** Canceling a domain order turns automatic renewal off and lets the domain expire. Before, the domain was deleted at some registrars, and at others the cancellation ended in an error. [Pro registrars guide](https://clientfence.com/docs/pro/domain-registrars/)
+- **SMS and WhatsApp.** A message that is still waiting is not sent to a client's old number. Staff of one brand only see and resend the messages of their brand. [SMS and WhatsApp guide](https://clientfence.com/docs/pro/sms-whatsapp/)
+- **Live Chat.** A chat closes for an authorized user when the account owner removes them.
+- **VPS.** If the **System** option of a product has a price, **Reinstall** offers only the systems on it, and the one the server has now. [VPS guide](https://clientfence.com/docs/pro/vps/#systems-and-isos-clients-may-use)
+- **License Reseller.** A slow license provider no longer holds up the cron job.
+- **Stalwart.** A domain that holds an administrator account of the mail server cannot be imported for a client. [Email-only hosting guide](https://clientfence.com/docs/pro/email-hosting/#1-prepare-the-mail-server-and-add-it)
+
+### Fixed in the free version
+
+- **Openprovider: first due date.** A new domain is due on Openprovider's own deadline when that is earlier than its expiry date. Before, a client who paid on the due date could be too late. [Registrars guide](https://clientfence.com/docs/hosting-and-domains/registrars/)
+- **Openprovider: late renewals.** A renewal for one year that is paid in the free period after the deadline restores the domain. ([#205](https://github.com/cPFence/clientfence/issues/205))
+- **Openprovider: registrations that wait.** A `.it` domain shows **Registration in progress** until the owner has confirmed it, and the "domain is active" email is sent after that. ([#200](https://github.com/cPFence/clientfence/issues/200))
+- **Openprovider: automatic renewal.** Canceling an order turns it off at Openprovider, and a domain sync turns it off where it was left on. ([#204](https://github.com/cPFence/clientfence/issues/204))
+- **Openprovider: DNSSEC.** When the name servers change, the old DNSSEC keys are turned off, so the domain keeps working. ([#203](https://github.com/cPFence/clientfence/issues/203))
+- **Openprovider: transfer codes.** More extensions give their code, such as `.ch`. If Openprovider emails it to the owner, the domain page says so.
+- **Openprovider: `.dk`, `.se`, `.nu`, `.pt` and `.com.pt`.** They need registry details that the order form does not ask, so a new registration is refused before the client pays. Domains you already have there renew as before.
+- **ClouDNS.** A new DNS zone gets the name servers of your product. ([#202](https://github.com/cPFence/clientfence/issues/202))
+- **VPS without a System option.** For a server sold before its product got a **System** option with a price, a change of its size or plan no longer adds the price of a system.
+- **Change of options.** The price shown for the next renewals includes a recurring promotion of the order.
+- **Promotions.** When you set a canceled invoice back to **Unpaid** or **Paid**, the use of its promotion is counted again.
+- **Email templates.** The versions of a template in other languages stay visible when only one language is turned on.
+- **Staff of one brand.** They can no longer list the accounts of a whole OpenPanel server.
+
 ## 1.0.72-beta.2 (2026-12-27)
 
 Zimbra, Axigen, PolarisMail and OpenSRS Hosted Email, Mercado Pago, and VPS systems that clients buy themselves in ClientFence Pro. In the free version: a purchase limit per client, tickets with files and secrets from your staff, and OpenPanel with the actions of the other panels.
