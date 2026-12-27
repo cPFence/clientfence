@@ -2374,6 +2374,26 @@ class Service implements InjectionAwareInterface
         $this->releasePromoRedemptions($redemptions, $reason);
     }
 
+    public function restoreReservedPromoRedemptionsForInvoice(\Model_Invoice $invoice): void
+    {
+        $repository = $this->getPromoRedemptionRepository();
+        $redemptions = $repository->findBy([
+            'invoiceId' => (int) $invoice->id,
+            'status' => PromoRedemption::STATUS_RELEASED,
+            'releaseReason' => 'invoice_canceled',
+        ]);
+        foreach ($redemptions as $redemption) {
+            $promoId = $redemption->getPromoId();
+            if ($redemption->getPhase() === PromoRedemption::PHASE_CHECKOUT && $promoId !== null
+                && !$repository->sharesUse($promoId, (int) $redemption->getClientId(), (int) $redemption->getClientOrderId(), $redemption->getInvoiceId())) {
+                // The invoice already has the discount, so restoring its use is allowed at the limit.
+                $this->di['em']->getConnection()->executeStatement('UPDATE promo SET used = COALESCE(used, 0) + 1, updated_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $promoId]);
+            }
+            $redemption->setStatus(PromoRedemption::STATUS_RESERVED)->setReleasedAt(null)->setReleaseReason(null);
+            $this->di['em']->flush();
+        }
+    }
+
     /** ClientFence core patch: the reserved uses of a deleted discount line (Invoice\ServiceInvoiceItem::remove()); true when one was the order's first use. */
     public function releaseReservedPromoRedemptionsForInvoiceLine(int $invoiceId, int $orderId, string $reason): bool
     {

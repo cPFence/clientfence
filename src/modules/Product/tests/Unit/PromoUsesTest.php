@@ -85,14 +85,23 @@ test('a use is given back once, with the last order that shares it', function (a
     'orders without a group' => [[1 => ['', 'hosting'], 2 => ['', 'custom']], 5, [9, 8]],
 ]);
 
-test('a cancelled invoice gives back one use for a product with its add-ons, one more for another product', function (): void {
+test('a cancelled invoice gives back its promotion uses and reopening counts each use again', function (): void {
     ['service' => $service, 'used' => $used] = promoUses([1 => ['3_1', 'hosting'], 2 => ['3_1', 'custom'], 3 => ['3_1', 'custom'], 4 => ['3_2', 'hosting']]);
     $invoice = new Model_Invoice();
     $invoice->loadBean(new Tests\Helpers\DummyBean());
     $invoice->id = 5;
+    $client = createEntity(Client::class, ['id' => 7]);
+    $promo = $service->findPromoById(1)->setActive(true)->setOncePerClient(true);
     $service->releaseReservedPromoRedemptionsForInvoice($invoice, 'invoice_canceled');
 
-    expect($used())->toBe(8);
+    expect($used())->toBe(8)
+        ->and($service->canClientUsePromo($client, $promo))->toBeTrue();
+
+    $service->restoreReservedPromoRedemptionsForInvoice($invoice);
+    $service->restoreReservedPromoRedemptionsForInvoice($invoice);
+
+    expect($used())->toBe(10)
+        ->and($service->canClientUsePromo($client, $promo))->toBeFalse();
 });
 
 test('after the product is deleted its add-ons, then in no group of their own, still give back one use', function (): void {

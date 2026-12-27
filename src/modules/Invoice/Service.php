@@ -939,6 +939,9 @@ class Service implements InjectionAwareInterface
         if ($invoice->status == \Model_Invoice::STATUS_PAID) {
             return true;
         }
+        if ($invoice->status == \Model_Invoice::STATUS_CANCELED) {
+            $this->di['mod_service']('Product')->restoreReservedPromoRedemptionsForInvoice($invoice);
+        }
 
         $invoiceItems = $this->di['db']->find('InvoiceItem', 'invoice_id = ?', [$invoice->id]);
         $massPay = MassPay::inItems($invoiceItems ?? []);
@@ -2871,6 +2874,7 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: cancelling an invoice gave its applied credit back; a reopened one starts without it.
         if ($previousStatus === \Model_Invoice::STATUS_CANCELED && $model->status === \Model_Invoice::STATUS_UNPAID) {
             $this->di['dbal']->delete('invoice_credit', ['invoice_id' => $model->id]);
+            $this->di['mod_service']('Product')->restoreReservedPromoRedemptionsForInvoice($model);
         }
 
         if ($previousStatus === \Model_Invoice::STATUS_UNPAID && $model->status === \Model_Invoice::STATUS_CANCELED) {
