@@ -249,6 +249,10 @@ final class Holds
     {
         try {
             $orders = self::db($di)->fetchAllAssociative('SELECT id, title FROM client_order WHERE id IN (?) ORDER BY id', [$orderIds], [ArrayParameterType::INTEGER]);
+            // Staff deleted them while they waited: there is nothing to tell the client.
+            if ($orders === []) {
+                return;
+            }
             $di['mod_service']('email')->sendTemplate(['to_client' => (int) $hold['client_id'], 'code' => $code, 'orders' => $orders]);
         } catch (\Throwable $e) {
             $di['logger']->warning('Held order #%s: client email %s not sent: %s', $hold['client_order_id'], $code, $e->getMessage());

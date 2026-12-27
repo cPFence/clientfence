@@ -45,10 +45,14 @@ function holdsContainer(Connection $db, array &$calls): Pimple\Container
     $di['em'] = $em;
     $di['dbal'] = $db;
     $legacy = Mockery::mock(ClientFence\Database::class);
-    $legacy->shouldReceive('load')->andReturnUsing(function (string $type, int $id) use ($db): object {
+    $legacy->shouldReceive('load')->andReturnUsing(function (string $type, int $id) use ($db): ?object {
+        $row = $db->fetchAssociative('SELECT * FROM ' . ($type === 'Invoice' ? 'invoice' : 'client_order') . ' WHERE id = ?', [$id]);
+        if ($row === false) {
+            return null;
+        }
         $model = $type === 'Invoice' ? new Model_Invoice() : new Model_ClientOrder();
         $model->loadBean(new Tests\Helpers\DummyBean());
-        foreach ($db->fetchAssociative('SELECT * FROM ' . ($type === 'Invoice' ? 'invoice' : 'client_order') . ' WHERE id = ?', [$id]) as $key => $value) {
+        foreach ($row as $key => $value) {
             $model->{$key} = $value;
         }
 
@@ -127,6 +131,18 @@ test('approving issues the draft invoice, sets the checkout up and decides its o
         ->and($db->fetchFirstColumn('SELECT admin_id FROM client_order_hold ORDER BY id'))->toBe([3, 3])
         ->and($calls['email'])->toBe([['mod_order_hold_approved', 9, [1, 2]]])
         ->and(fn () => Holds::approve($di, $holdOfOrder2, 3))->toThrow(InformationException::class, 'no longer waiting');
+});
+
+test('approving a checkout whose orders staff deleted sends the client no email', function (): void {
+    $db = holdsDb();
+    $calls = [];
+    $db->executeStatement('DELETE FROM client_order');
+    $db->executeStatement("UPDATE invoice SET status = 'canceled'");
+
+    Holds::approve(holdsContainer($db, $calls), 1, 7);
+
+    expect($calls)->toBe([])
+        ->and($db->fetchFirstColumn('SELECT DISTINCT status FROM client_order_hold'))->toBe(['approved']);
 });
 
 test('refusing cancels the orders and the draft invoice, and may ban the email', function (): void {
