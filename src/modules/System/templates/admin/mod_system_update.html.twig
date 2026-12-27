@@ -3,17 +3,6 @@
 {% block meta_title %}{{ 'Update ClientFence'|trans }}{% endblock %}
 {% set active_menu = 'system' %}
 
-{# ClientFence core patch: the one Support ClientFence button, beside the breadcrumb of the update page only. #}
-{% block breadcrumbs %}
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-        {{ parent() }}
-        <a class="cf-sponsor-btn" href="https://clientfence.com/sponsor" target="_blank" rel="noopener">
-            <svg class="cf-sponsor-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.57z"/></svg>
-            <span>{{ 'Support ClientFence'|trans }}</span>
-        </a>
-    </div>
-{% endblock %}
-
 {% block content %}
     {% set update_info = admin.system_update_info %}
     {% set isPreviewBranch = update_info['branch'] == 'preview' %}
