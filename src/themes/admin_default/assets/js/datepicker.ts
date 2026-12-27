@@ -43,32 +43,49 @@ export default function initDatepickers() {
         });
         // ClientFence core patch (CF-765): an emptied range sends empty dates, so the old ones are cleared.
         picker.on('clear:selection', () => {
+          setUnreadable('');
           if (isRanger(element)) {
             setDateToEl(element.dataset.nameFrom, '', element);
             setDateToEl(element.dataset.nameTo, '', element);
           }
         });
         // Emptied by hand: the picker puts the old date back when it closes, so the clearing waits for that. A click on a day
-        // still counts, and a date typed in a form the picker cannot read does not lose the old one.
+        // still counts.
         let emptied = false;
         let open = false;
         let typed = false;
+        // ClientFence core patch (CF-895): a typed range that cannot be read stays in the field, marked, and stops the form.
+        let unreadable = '';
+        const setUnreadable = (text: string) => {
+          unreadable = text;
+          element.setCustomValidity(text && (document.body.dataset.cfBadDate || 'Enter a valid date.'));
+          if (!text) element.classList.remove('is-invalid');
+        };
+        // On leaving the field, not while typing. The picker puts the old range back when it closes, so the text is set again.
+        const markUnreadable = () => {
+          if (unreadable) {
+            element.value = unreadable;
+            element.classList.add('is-invalid');
+          }
+        };
         picker.on('show', () => { open = true; });
         element.addEventListener('input', () => {
           emptied = element.value.trim() === '';
           typed = !emptied;
+          setUnreadable(typed && isRanger(element) && !typedDays(element.value).length ? element.value : '');
         });
-        picker.on('selected', () => { emptied = typed = false; });
+        picker.on('selected', () => {
+          emptied = typed = false;
+          setUnreadable('');
+        });
         // ClientFence core patch (CF-895): a typed range counts as a chosen one, whatever stands between its days; one day alone is that day.
         const readTyped = () => {
-          // The whole text must be dates: with one of two misspelt, the other alone would be taken as a single day.
-          const match = isRanger(element) && typed ? /^(\d{4}-\d{2}-\d{2})(?:\D+(\d{4}-\d{2}-\d{2}))?$/.exec(element.value.trim()) : null;
-          const days = match ? match.slice(1).filter(Boolean) : [];
+          const days = isRanger(element) && typed ? typedDays(element.value) : [];
           typed = false;
-          if (days.length && days.every(isDay)) {
-            days.sort();
+          if (days.length) {
             picker.setDateRange(days[0], days[days.length - 1]);
           }
+          markUnreadable();
         };
         picker.on('hide', () => {
           open = false;
@@ -76,6 +93,7 @@ export default function initDatepickers() {
             emptied = false;
             picker.clearSelection();
           }
+          markUnreadable();
         });
         // ClientFence core patch (CF-776): Tab leaves the field, so the calendar closes too and does not cover the button below it.
         element.addEventListener('keydown', event => {
@@ -102,6 +120,15 @@ export default function initDatepickers() {
       setDateToEl(element.dataset.nameTo, end.format('YYYY-MM-DD'), element);
     }
   });
+}
+
+// The one or two days of a typed range, in order. The whole text must be dates: with one of two misspelt, the other alone
+// would be taken as a single day.
+function typedDays(text: string): string[] {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:\D+(\d{4}-\d{2}-\d{2}))?$/.exec(text.trim());
+  const days = match ? match.slice(1).filter(Boolean) : [];
+
+  return days.every(isDay) ? days.sort() : [];
 }
 
 // Chrome reads 2027-06-31 as 1 July: a real day reads back the same.

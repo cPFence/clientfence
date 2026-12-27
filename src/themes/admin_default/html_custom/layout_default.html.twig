@@ -40,7 +40,7 @@
 </head>
 
 {# ClientFence core patch (CF-366): ticket reply drafts are kept per staff member (frontend/core/clientfence.ts). #}
-<body data-cf-store-zone="{{ 'today'|date('e', false) }}" data-bf-saved="{{ 'Changes saved'|trans }}" data-bf-done="{{ 'Done'|trans }}" data-cf-signed-out="{{ 'Your session has ended. Copy anything you typed, then sign in again.'|trans }}" data-cf-draft-user="admin:{{ profile.id }}" data-cf-draft-restored="{{ 'Draft restored.'|trans }}" data-cf-draft-discard="{{ 'Discard'|trans }}">
+<body data-cf-store-zone="{{ 'today'|date('e', false) }}" data-bf-saved="{{ 'Changes saved'|trans }}" data-bf-done="{{ 'Done'|trans }}" data-cf-signed-out="{{ 'Your session has ended. Copy anything you typed, then sign in again.'|trans }}" data-cf-bad-date="{{ 'Enter a valid date.'|trans }}" data-cf-draft-user="admin:{{ profile.id }}" data-cf-draft-restored="{{ 'Draft restored.'|trans }}" data-cf-draft-discard="{{ 'Discard'|trans }}">
 {# ClientFence core patch: Cloudflare leaves emails alone here; its email decode script has no CSP nonce, so obfuscated emails would never show. #}
 <!--email_off-->
     <script nonce="{{ csp_nonce }}">
