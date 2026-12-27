@@ -124,6 +124,21 @@ test('Servicednshosting provider sends the expected zone and record requests and
     expect($requests)->toBe([]);
 })->with('DNS providers');
 
+test('ClouDNS registers a zone with the product nameservers (CF-905)', function (): void {
+    $nameservers = ['ns1.example.net', 'ns2.example.net'];
+    $http = new MockHttpClient(static function (string $method, string $url, array $options) use ($nameservers): MockResponse {
+        parse_str($options['body'], $body);
+        expect($method)->toBe('POST')
+            ->and($url)->toBe('https://api.cloudns.net/dns/register.json')
+            ->and($body)->toMatchArray(['zone-type' => 'master', 'ns' => $nameservers]);
+
+        return new MockResponse('{"status":"Success"}');
+    });
+    $provider = new ClouDNS($http, ['auth_id' => '12', 'password' => 'test-token', 'nameservers' => $nameservers]);
+
+    expect($provider->createZone('example.com')['id'])->toBe('example.com');
+});
+
 test('Servicednshosting sends a long TXT value as 255-byte strings and reads several strings as one value', function (): void {
     $sent = null;
     $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {

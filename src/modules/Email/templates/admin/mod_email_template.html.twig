@@ -63,13 +63,13 @@
                                 subtitle: 'Email templates can receive variables from ClientFence. Available variables are listed under the Variables tab, and preview will render the current content using example values.'|trans
                             } %}
                                 {% block form_content %}
-                                    {# ClientFence: language versions of the template (Email/Translations.php), shown when more than one language is turned on. #}
+                                    {# ClientFence: language versions of the template (Email/Translations.php), shown when more than one language is turned on. Or when a version is saved. #}
                                     {% set language_names = {} %}
                                     {% for l in guest.extension_languages(true) %}
                                         {% set language_names = language_names|merge({(l.locale): l.title}) %}
                                     {% endfor %}
                                     {% set default_locale = template.default_locale %}
-                                    {% set show_languages = language_names|length > 1 %}
+                                    {% set show_languages = language_names|length > 1 or template.translations is not empty %}
                                     {% set sent_in %}{% if show_languages %} <span class="text-secondary">{{ 'Sent in:'|trans }}</span> {{ (['Default'|trans]|merge(template.translations|keys|filter(l => language_names[l] is defined)|map(l => language_names[l])))|join(', ') }}.{% endif %}{% endset %}
                                     {% if not can_manage_templates %}
                                         <div class="alert alert-warning" role="alert">

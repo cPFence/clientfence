@@ -36,7 +36,8 @@ final class ClouDNS extends Provider
 
     public function createZone(string $domain): array
     {
-        $this->write('register', $domain, ['zone-type' => 'master']);
+        $nameservers = $this->config['nameservers'] ?? [];
+        $this->write('register', $domain, ['zone-type' => 'master'] + ($nameservers === [] ? [] : ['ns' => $nameservers]));
 
         return ['id' => $domain, 'nameservers' => []];
     }

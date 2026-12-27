@@ -88,7 +88,7 @@ final class StaffSiteCheck
         'order_bulk_price_preview', 'order_bulk_price_apply', 'order_move_services_preview', 'order_move_services',
         'order_failed_action_get_list', 'client_balance_get_list',
         'client_affiliate_payout_get_list', 'client_affiliate_get_pairs', 'support_mail_log_get_list',
-        'support_mail_log_import', 'product_promo_redemption_get_list', 'servicehosting_account_get_list', 'invoice_get_failed_items',
+        'support_mail_log_import', 'product_promo_redemption_get_list', 'servicehosting_account_get_list', 'servicehosting_panel_accounts', 'invoice_get_failed_items',
         'email_get_queue', 'email_queue_move_to_main_site', 'invoice_move_to_main_site', 'activity_api_log_get_list', 'cart_get_list', 'cart_get', 'cart_batch_expire'];
 
     /** Only these otherwise global calls constrain their operation to the named record. */
