@@ -133,16 +133,17 @@ function subregOwnerAnswers(array $owner): array
     ];
 }
 
-test('name servers, contacts and a delete are their own orders', function (): void {
+test('name servers and contacts are orders, while cancellation sets the domain to expire', function (): void {
     $adapter = subregAdapter(subregOwnerAnswers(['name' => 'Jana', 'surname' => 'Novakova', 'org' => 'Acme s.r.o.']));
     $adapter->modifyNs(subregDomain()->setNs3('ns3.example.net'));
     $adapter->modifyContact(subregDomain());
-    $adapter->deleteDomain(subregDomain());
+    expect($adapter->deleteDomain(subregDomain()))->toBeTrue();
 
     expect(subregOrders($adapter))->toBe([
         ['ModifyNS_Domain', ['ns' => ['hosts' => [['hostname' => 'ns1.example.net'], ['hostname' => 'ns2.example.net'], ['hostname' => 'ns3.example.net']]]]],
         ['Modify_Domain', ['contacts' => ['admin' => subregContact(), 'tech' => subregContact(), 'billing' => subregContact()]]],
-        ['Delete_Domain', ['reason' => 'Order cancelled']],
+    ])->and(array_slice($adapter->calls[array_key_last($adapter->calls)], 1))->toBe([
+        'Set_Autorenew', ['ssid' => 'sess-1', 'domain' => 'example.com', 'autorenew' => 'EXPIRE'],
     ]);
 });
 

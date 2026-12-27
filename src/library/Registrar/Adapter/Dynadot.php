@@ -261,8 +261,11 @@ class Registrar_Adapter_Dynadot extends Registrar_AdapterAbstract implements Reg
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // Dynadot only deletes registrations that are still in the add grace period.
-        $this->request('delete', ['domain' => $domain->getName()]);
+        try {
+            $this->request('set_renew_option', ['domain' => $domain->getName(), 'renew_option' => 'donot']);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('Dynadot did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

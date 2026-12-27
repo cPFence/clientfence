@@ -177,7 +177,7 @@ abstract class Registrar_AdapterAbstract
      *
      * @param Registrar_Domain $domain domain object containing the details of the domain to register
      *
-     * @return bool True if the domain was registered successfully, otherwise the adapter should throw an exception
+     * @return bool|null true for a completed registration, null while it is pending
      *
      * @throws Registrar_Exception if there was an error while registering the domain
      */

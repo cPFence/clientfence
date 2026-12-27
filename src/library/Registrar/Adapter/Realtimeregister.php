@@ -268,8 +268,11 @@ class Registrar_Adapter_Realtimeregister extends Registrar_AdapterAbstract imple
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // A cancelled domain is left to expire unrenewed (as WHMCS), never deleted from the registry.
-        $this->getLog()->info(sprintf('%s was cancelled; Realtime Register keeps it until it expires.', $domain->getName()));
+        try {
+            $this->request('POST', $this->domainPath($domain) . '/update', ['autoRenew' => false]);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('Realtime Register did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

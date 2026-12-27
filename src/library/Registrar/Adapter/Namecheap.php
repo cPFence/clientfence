@@ -581,14 +581,11 @@ class Registrar_Adapter_Namecheap extends Registrar_AdapterAbstract implements R
             && ($result->CommandResponse->DomainRenewResult['Renew'] == 'true');
     }
 
-    /**
-     * TODO: Implement this correctly.
-     *
-     * @throws Registrar_Exception
-     */
-    public function deleteDomain(Registrar_Domain $domain): never
+    public function deleteDomain(Registrar_Domain $domain): bool
     {
-        throw new Registrar_Exception(':type: does not support :action:', [':type:' => 'Namecheap', ':action:' => __trans('deleting domains')]);
+        $this->getLog()->info(sprintf('%s was cancelled; Namecheap keeps it until it expires.', $domain->getName()));
+
+        return true;
     }
 
     /**

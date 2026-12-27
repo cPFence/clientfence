@@ -145,14 +145,16 @@ test('domain details and the transfer code come from domain.info', function (): 
         ->and($adapter->getEpp(inwxDomain()))->toBe('Xy9#k');
 });
 
-test('test mode uses OT&E; a cancel sends nothing', function (): void {
+test('test mode uses OT&E; a cancel sets the domain to expire', function (): void {
     $adapter = inwxAdapter();
     $adapter->enableTestMode();
     $adapter->unlock(inwxDomain());
     expect($GLOBALS['inwx_calls'][0][2])->toBe('https://api.ote.domrobot.com/jsonrpc/');
 
     $GLOBALS['inwx_calls'] = [];
-    expect($adapter->deleteDomain(inwxDomain()))->toBeTrue()->and($GLOBALS['inwx_calls'])->toBe([]);
+    expect($adapter->deleteDomain(inwxDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['inwx_calls'], 0))->toBe(['domain.update'])
+        ->and(inwxCall('domain.update')[1])->toBe(['domain' => 'example.com', 'renewalMode' => 'AUTOEXPIRE']);
 });
 
 test('the order form asks the .us and .eu questions only', function (): void {

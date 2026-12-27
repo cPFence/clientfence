@@ -67,7 +67,7 @@ function domainSyncFixture(array $rows, array $params = []): array
 {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, sld TEXT, tld TEXT, action TEXT, expires_at TEXT, synced_at TEXT, sync_error TEXT, transfer_since TEXT)');
-    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, service_id INTEGER, service_type TEXT, expires_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, service_id INTEGER, service_type TEXT, expires_at TEXT, config TEXT)');
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)');
     $db->executeStatement('CREATE TABLE ' . ActionFailures::TABLE . " (id INTEGER PRIMARY KEY AUTOINCREMENT, client_order_id INTEGER NOT NULL, action TEXT NOT NULL, message TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'open', first_failed_at TEXT NOT NULL, last_failed_at TEXT NOT NULL, resolved_at TEXT, resolved_by INTEGER)");
     $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT)');
@@ -102,6 +102,7 @@ function domainSyncFixture(array $rows, array $params = []): array
     $orders = Mockery::mock();
     $orders->shouldReceive('getServiceOrder')->andReturnUsing(static fn (Model_ServiceDomain $m) => $order((int) $m->id));
     $orders->shouldReceive('getOrderService')->andReturnUsing(static fn (Model_ClientOrder $o) => $domain((int) $o->service_id));
+    $orders->shouldReceive('getConfig')->andReturnUsing(static fn (Model_ClientOrder $o) => json_decode($o->config ?? '', true) ?? []);
     $orders->shouldReceive('saveStatusChange')->andReturnUsing(static function (Model_ClientOrder $o, string $note) use ($log): void {
         $log['notes'] = [...$log['notes'], $note];
     });
@@ -228,8 +229,9 @@ test('a registrar sync adjusts the billing day once and respects existing commit
     'suspended' => [0, 'suspended', '2028-01-01'],
 ]);
 
-test('a completed transfer leaves pending once: history, client email, earlier due date, failure closed', function (): void {
+test('a completed registration or transfer leaves pending once: history, client email, earlier due date, failure closed', function (string $action, string $kind, string $code): void {
     [$di, $db, $registrar, $log] = domainSyncFixture([[1, DomainSync::PENDING, 'active', '2027-09-01 10:00:00', null, date('Y-m-d H:i:s', time() - 86400)]]);
+    $db->update('client_order', ['config' => json_encode(['action' => $action])], ['id' => 1]);
     ActionFailures::record($db, 1, DomainSync::ACTION, 'stuck', '2026-11-05 10:00:00');
     $registrar->transfer = ['status' => Registrar_TransferStatus::COMPLETED, 'message' => ''];
     $registrar->expiry[1] = '2027-06-30 00:00:00';
@@ -238,8 +240,8 @@ test('a completed transfer leaves pending once: history, client email, earlier d
         ->and($db->fetchAssociative('SELECT action, transfer_since FROM service_domain WHERE id = 1'))->toBe(['action' => null, 'transfer_since' => null])
         ->and($db->fetchOne('SELECT expires_at FROM client_order WHERE id = 1'))->toBe('2027-06-30 10:00:00')
         ->and($log['notes'])->toHaveCount(1)
-        ->and($log['notes'][0])->toContain('2027-06-30')->toContain('moved from 2027-09-01')
-        ->and(array_column($log['emails'], 'code'))->toContain('mod_servicedomain_transfer_completed')
+        ->and($log['notes'][0])->toContain('Domain ' . $kind . ' completed')->toContain('2027-06-30')->toContain('moved from 2027-09-01')
+        ->and(array_column($log['emails'], 'code'))->toContain($code)
         ->and(array_column($log['emails'], 'order')[0]['domain_renewal']['amount'])->toBe(19.38)
         ->and(domainSyncFailures($db)[0]['status'])->toBe(ActionFailures::STATUS_RESOLVED)
         ->and(domainSyncNotices($db, 'transfer_completed'))->toHaveCount(1);
@@ -250,7 +252,7 @@ test('a completed transfer leaves pending once: history, client email, earlier d
     DomainSync::checkOne($di, $stale);
     expect($log['notes'])->toHaveCount(1)
         ->and(array_column($log['emails'], 'code'))->toHaveCount(1);
-});
+})->with([['transfer', 'transfer', 'mod_servicedomain_transfer_completed'], ['register', 'registration', 'mod_servicedomain_activated']]);
 
 test('the transfer completed email omits the renewal price while the hosting that renews it free awaits setup', function (): void {
     [$di, , $registrar, $log] = domainSyncFixture([[1, DomainSync::PENDING, 'active', '2027-03-01 10:00:00', null, date('Y-m-d H:i:s')]]);
@@ -406,18 +408,19 @@ function domainSyncActivation(bool $track, ?string $action = 'transfer', bool $c
     $model->action = $action;
     $orders = Mockery::mock(ClientFence\Mod\Order\Service::class);
     $orders->shouldReceive('getOrderService')->andReturn($model);
-    $orders->shouldReceive('getConfig')->andReturn([]);
+    $orders->shouldReceive('getConfig')->andReturn(['action' => $action]);
     $system = Mockery::mock();
-    $system->shouldReceive('getParamValue')->andReturn($track ? '1' : '0');
-    $adapter = $canTell ? Mockery::mock('Registrar_Adapter_Custom, Registrar_TransferStatus') : Mockery::mock(Registrar_Adapter_Custom::class);
+    $system->shouldReceive('getParamValue')->atMost()->times($action === 'register' ? 0 : 1)->andReturn($track ? '1' : '0');
+    $adapter = $action === 'register' ? Mockery::mock(Registrar_Adapter_Openprovider::class)
+        : ($canTell ? Mockery::mock('Registrar_Adapter_Custom, Registrar_TransferStatus') : Mockery::mock(Registrar_Adapter_Custom::class));
     $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
-    $service->shouldReceive('_getD')->andReturn([new Registrar_Domain(), $adapter]);
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $service->shouldReceive('_getD')->andReturn([new Registrar_Domain(), $adapter, $order]);
     $di = container();
     $di['mod_service'] = $di->protect(fn (string $name) => $name === 'system' ? $system : $orders);
     $di['db']->shouldReceive('store')->andReturn(1);
     $service->setDi($di);
-    $order = new Model_ClientOrder();
-    $order->loadBean(new Tests\Helpers\DummyBean());
 
     return [$service, $adapter, $model, $order];
 }
@@ -428,6 +431,17 @@ test('with tracking on, an accepted transfer waits as pending without the full s
     $service->shouldNotReceive('syncWhois');
 
     $service->action_activate($order);
+    expect($model->action)->toBe(DomainSync::PENDING)
+        ->and($model->transfer_since)->not->toBeEmpty();
+});
+
+test('a pending registration waits with transfer tracking off and can be sent again (CF-903)', function (): void {
+    [$service, $adapter, $model, $order] = domainSyncActivation(false, 'register');
+    $adapter->shouldReceive('registerDomain')->twice()->andReturnNull();
+    $service->shouldNotReceive('syncWhois');
+
+    $service->action_activate($order);
+    $service->transferAgain($model);
     expect($model->action)->toBe(DomainSync::PENDING)
         ->and($model->transfer_since)->not->toBeEmpty();
 });

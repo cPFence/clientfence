@@ -216,8 +216,11 @@ class Registrar_Adapter_Enom extends Registrar_AdapterAbstract implements Regist
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // A cancelled domain is left to expire unrenewed (as WHMCS), never deleted from the registry.
-        $this->getLog()->info(sprintf('%s was cancelled; Enom keeps it until it expires.', $domain->getName()));
+        try {
+            $this->request('SetRenew', $this->name($domain) + ['RenewFlag' => 0]);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('Enom did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

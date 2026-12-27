@@ -269,9 +269,7 @@ class Registrar_Adapter_Webhosting4u extends Registrar_AdapterAbstract implement
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // No test-mode refusal: the core cancels and deletes domain orders through this call, and refusing it would leave
-        // staff unable to remove the order (or the registrar).
-        $this->request('POST', $this->path($domain, 'delete'), ['domain' => $domain->getName()]);
+        $this->getLog()->info(sprintf('%s was cancelled; WebHosting|4U keeps it until it expires.', $domain->getName()));
 
         return true;
     }

@@ -579,7 +579,8 @@ class Service implements \ClientFence\InjectionAwareInterface
             return $model;
         }
         // ClientFence core patch: rejected registrar requests must remain retryable.
-        if ($model->action == 'register' && $adapter->registerDomain($domain) === false) {
+        $registered = $model->action === 'register' ? $adapter->registerDomain($domain) : true;
+        if ($registered === false) {
             throw new \Registrar_Exception('The registrar did not accept the domain request.');
         }
 
@@ -588,7 +589,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         }
 
         // ClientFence core patch: with tracking on, an accepted transfer waits for the registrar's result (DomainSync.php).
-        if ($model->action == 'transfer' && $adapter instanceof \Registrar_TransferStatus && DomainSync::on($this->di, DomainSync::TRACK)) {
+        // A registration that the registrar still has to confirm always waits (CF-903).
+        if ($registered === null || ($model->action == 'transfer' && $adapter instanceof \Registrar_TransferStatus && DomainSync::on($this->di, DomainSync::TRACK))) {
             $model->action = DomainSync::PENDING;
             $model->transfer_since = date('Y-m-d H:i:s');
             $model->updated_at = date('Y-m-d H:i:s');
@@ -744,9 +746,9 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function action_uncancel(\Model_ClientOrder $order): bool
     {
-        // ClientFence core patch: the cancel asked the registrar to delete the domain, and activating again sends
-        // nothing (the register or transfer action is spent), so an uncancel showed a deleted domain as active.
-        throw new \ClientFence\InformationException('A cancelled domain was deleted at the registrar and cannot be brought back here. Order it again (register or transfer).');
+        // ClientFence core patch: activating again sends nothing (the register or transfer action is spent), so an
+        // uncancel would show a domain as active that may have expired or gone.
+        throw new \ClientFence\InformationException('A cancelled domain cannot be brought back here. Check it at the registrar, or order it again (register or transfer).');
     }
 
     public function action_delete(\Model_ClientOrder $order): void
@@ -867,11 +869,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         return $adapter instanceof \Registrar_TransferStatus ? $adapter->getTransferStatus($domain) : null;
     }
 
-    /** ClientFence core patch: sends a failed or stuck transfer again (DomainSync::retryTransfer()). */
+    /** ClientFence core patch: sends a failed or stuck transfer again (DomainSync::retryTransfer()). A registration too (CF-903). */
     public function transferAgain(\Model_ServiceDomain $model): void
     {
-        [$domain, $adapter] = $this->_getD($model);
-        if ($adapter->transferDomain($domain) === false) {
+        [$domain, $adapter, $order] = $this->_getD($model);
+        $registration = ($this->di['mod_service']('order')->getConfig($order)['action'] ?? '') === 'register';
+        if (($registration ? $adapter->registerDomain($domain) : $adapter->transferDomain($domain)) === false) {
             throw new \Registrar_Exception('The registrar did not accept the domain request.');
         }
     }
@@ -1209,6 +1212,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function toApiArray(\Model_ServiceDomain $model, $deep = false, $identity = null): array
     {
+        $orderService = $this->di['mod_service']('order');
+        $order = $orderService->getServiceOrder($model);
         $data = [
             'domain' => $model->sld . $model->tld,
             'sld' => $model->sld,
@@ -1232,6 +1237,7 @@ class Service implements \ClientFence\InjectionAwareInterface
                 DomainSync::FAILED => 'failed',
                 default => null,
             },
+            'registration' => $order instanceof \Model_ClientOrder && ($orderService->getConfig($order)['action'] ?? '') === 'register',
             'contact' => [
                 'first_name' => $model->contact_first_name,
                 'last_name' => $model->contact_last_name,
@@ -1395,7 +1401,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $d->setExpirationTime(strtotime($model->expires_at));
         }
 
-        return [$d, $adapter];
+        return [$d, $adapter, $order];
     }
 
     /**

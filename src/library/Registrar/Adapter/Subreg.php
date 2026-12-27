@@ -219,8 +219,11 @@ class Registrar_Adapter_Subreg extends Registrar_AdapterAbstract implements Regi
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // Subreg requires a reason.
-        $this->order($domain, 'Delete_Domain', ['reason' => 'Order cancelled']);
+        try {
+            $this->request('Set_Autorenew', ['domain' => $domain->getName(), 'autorenew' => 'EXPIRE']);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('Subreg did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

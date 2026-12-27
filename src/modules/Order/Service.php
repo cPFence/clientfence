@@ -1692,6 +1692,12 @@ class Service implements InjectionAwareInterface
                 $domainDue = $expiresAt === null && $result instanceof \Model_ServiceDomain && !empty($this->getConfig($order)['import']) ? (string) $result->expires_at : '';
                 // ClientFence core patch (CF-145): a prorata product's first due date is its addon_due (Cart\Service).
                 $newExpires = $addonDue !== '' ? $addonDue : ($domainDue !== '' ? $domainDue : date('Y-m-d H:i:s', $this->periodEnd($period, (int) $from_time, $this->orderActivatedAt($order), 1, $this->prorataDay($order))));
+                if ($expiresAt === null && !$activatedBefore && $result instanceof \Model_ServiceDomain && ($this->getConfig($order)['action'] ?? '') === 'register') {
+                    $deadline = substr((string) $result->expires_at, 0, 10);
+                    if ($deadline > date('Y-m-d') && $deadline < substr($newExpires, 0, 10)) {
+                        $newExpires = $deadline . substr($newExpires, 10);
+                    }
+                }
                 if ($order instanceof Order) {
                     $order->setExpiresAt(new \DateTime($newExpires));
                 } else {

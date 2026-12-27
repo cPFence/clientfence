@@ -225,8 +225,11 @@ class Registrar_Adapter_Namesilo extends Registrar_AdapterAbstract implements Re
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // The API cannot delete a name: a cancelled domain stays at NameSilo until it expires unrenewed (as WHMCS).
-        $this->getLog()->info(sprintf('%s was cancelled; NameSilo keeps it until it expires.', $domain->getName()));
+        try {
+            $this->request('removeAutoRenewal', ['domain' => $domain->getName()]);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('NameSilo did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

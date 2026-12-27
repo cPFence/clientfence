@@ -258,7 +258,7 @@ final class Notifications
             'domain_expiring' => __trans('Domain :domain expires on :date', $v),
             // ClientFence: the daily domain sync and tracked transfers (Servicedomain/DomainSync.php).
             'domain_expires_early' => __trans('Domain :domain expires at the registrar on :date, before its next due date :due', $v),
-            'transfer_completed' => __trans('Domain transfer completed: :domain', $v),
+            'transfer_completed' => __trans('Domain registration or transfer completed: :domain', $v),
             // ClientFence: the accounting sync (Invoice/Accounting/Sync.php).
             'accounting_stopped' => __trans(':program: :number could not be sent after 10 tries; see the accounting log', $v),
             'accounting_paused' => __trans(':program cannot be reached or refused the connection; the accounting sync waits and tries again', $v),
@@ -309,7 +309,7 @@ final class Notifications
                 'usage_missing' => __trans('Missing usage report'),
                 'domain_expiring' => __trans('Domain expiring'),
                 'domain_expires_early' => __trans('Domain expires at the registrar before its due date'),
-                'transfer_completed' => __trans('Domain transfer completed'),
+                'transfer_completed' => __trans('Domain registration or transfer completed'),
             ],
             __trans('Billing') => [
                 'payment_received' => __trans('Invoice paid'),

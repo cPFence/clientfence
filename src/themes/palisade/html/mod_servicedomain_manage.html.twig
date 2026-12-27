@@ -2,9 +2,9 @@
    privacy) and Transfer. Dates are in the page's summary card; Sync Now and Renew Now are in mod_servicedomain_head. #}
 {# A tracked incoming transfer (Servicedomain/DomainSync.php). #}
 {% if service.transfer_status == 'pending' %}
-<div class="alert alert-info">{{ 'Transfer in progress: we will email you when the registrar completes it.'|trans }}</div>
+<div class="alert alert-info">{{ service.registration ? 'Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete.'|trans : 'Transfer in progress: we will email you when the registrar completes it.'|trans }}</div>
 {% elseif service.transfer_status == 'failed' %}
-<div class="alert alert-warning">{{ 'Transfer not completed: our team is looking into it.'|trans }}</div>
+<div class="alert alert-warning">{{ service.registration ? 'Registration not completed: our team is looking into it.'|trans : 'Transfer not completed: our team is looking into it.'|trans }}</div>
 {% endif %}
 {# The Email registrar's requests waiting for our team (Servicedomain/DomainTickets.php). #}
 {% if service.requests|default(null) %}

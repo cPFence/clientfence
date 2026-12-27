@@ -20,7 +20,7 @@
                         {% endif %}
                     {% endif %}
                     {% if service.transfer_status %}
-                        {% if service.transfer_status == 'pending' %}<span class="badge bg-azure-lt">{{ 'Transfer in progress'|trans }}</span>{% else %}<span class="badge bg-danger-lt">{{ 'Transfer not completed: see Orders > Failed actions'|trans }}</span>{% endif %}
+                        {% if service.transfer_status == 'pending' %}<span class="badge bg-azure-lt">{{ service.registration ? 'Registration in progress'|trans : 'Transfer in progress'|trans }}</span>{% else %}<span class="badge bg-danger-lt">{{ service.registration ? 'Registration not completed: see Orders > Failed actions'|trans : 'Transfer not completed: see Orders > Failed actions'|trans }}</span>{% endif %}
                     {% endif %}
                 </div>
             </div>

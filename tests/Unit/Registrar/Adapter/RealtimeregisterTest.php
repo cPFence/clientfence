@@ -222,7 +222,7 @@ test('the transfer status maps the latest transfer: completed, cancelled, reject
     'pending FOA' => ['pendingfoa', Registrar_TransferStatus::PENDING],
 ]);
 
-test('the order form asks the registry properties of .us, .eu, .ca, .uk and .fr only; a cancel sends nothing', function (): void {
+test('the order form asks the registry properties of .us, .eu, .ca, .uk and .fr only; a cancel turns auto-renewal off', function (): void {
     expect(array_keys(Registrar_Adapter_Realtimeregister::getDomainFields('.us')))->toBe(['nexus_category', 'app_purpose'])
         ->and(Registrar_Adapter_Realtimeregister::getDomainFields('.eu')['eu_citizenship']['options'])->toHaveKeys(['DE', 'NO'])
         ->and(Registrar_Adapter_Realtimeregister::getDomainFields('.ca', 'transfer')['ca_presence']['required'])->toBeTrue()
@@ -231,7 +231,9 @@ test('the order form asks the registry properties of .us, .eu, .ca, .uk and .fr 
         ->and(Registrar_Adapter_Realtimeregister::getDomainFields('.com'))->toBe([]);
 
     $adapter = realtimeregisterAdapter();
-    expect($adapter->deleteDomain(realtimeregisterDomain()))->toBeTrue()->and($GLOBALS['realtimeregister_calls'])->toBe([]);
+    expect($adapter->deleteDomain(realtimeregisterDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['realtimeregister_calls'], 0))->toBe(['POST /domains/example.com/update'])
+        ->and($GLOBALS['realtimeregister_calls'][0][1])->toBe(['autoRenew' => false]);
 });
 
 test('with a default contact, the admin, billing and tech contacts are made from it and the registrant from the client (CF-240)', function (): void {

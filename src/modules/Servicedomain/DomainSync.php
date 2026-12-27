@@ -247,6 +247,9 @@ final class DomainSync
 
         if ($answer['status'] === \Registrar_TransferStatus::FAILED) {
             if ($db->executeStatement('UPDATE service_domain SET action = ? WHERE id = ? AND action = ?', [self::FAILED, (int) $model->id, self::PENDING]) === 1) {
+                if (($di['mod_service']('order')->getConfig($order)['action'] ?? '') === 'register') {
+                    $message = trim(__trans('The registrar reports that the registration failed.') . ' ' . $message);
+                }
                 ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException($message !== '' ? $message : __trans('The registrar reports that the transfer failed.')));
             }
 
@@ -264,7 +267,11 @@ final class DomainSync
         $since = (string) $model->transfer_since;
         if ($since !== '' && strtotime($since) < time() - self::STUCK_DAYS * 86400
             && self::db($di)->fetchOne('SELECT 1 FROM ' . ActionFailures::TABLE . ' WHERE client_order_id = ? AND action = ? AND first_failed_at >= ?', [(int) $order->id, self::ACTION, $since]) === false) {
-            ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException(trim(__trans('The transfer is still pending after :days days: check it at the registrar.', [':days' => self::STUCK_DAYS]) . ' ' . trim($message))));
+            $days = [':days' => self::STUCK_DAYS];
+            $note = ($di['mod_service']('order')->getConfig($order)['action'] ?? '') === 'register'
+                ? __trans('The registration is still pending after :days days: check it at the registrar.', $days)
+                : __trans('The transfer is still pending after :days days: check it at the registrar.', $days);
+            ActionFailures::failed($di, (int) $order->id, self::ACTION, new \RuntimeException(trim($note . ' ' . trim($message))));
         }
     }
 
@@ -272,13 +279,15 @@ final class DomainSync
     public static function retryTransfer(\Pimple\Container $di, int $orderId): bool
     {
         $order = $di['db']->getExistingModelById('ClientOrder', $orderId, 'Order not found');
-        $model = $di['mod_service']('order')->getOrderService($order);
+        $orderService = $di['mod_service']('order');
+        $model = $orderService->getOrderService($order);
+        $registration = ($orderService->getConfig($order)['action'] ?? '') === 'register';
         if (!$model instanceof \Model_ServiceDomain || !in_array($model->action, [self::PENDING, self::FAILED], true)) {
             throw new \ClientFence\InformationException('This domain has no transfer to retry.');
         }
         $di['mod_service']('servicedomain')->transferAgain($model);
         self::db($di)->update('service_domain', ['action' => self::PENDING, 'transfer_since' => date('Y-m-d H:i:s')], ['id' => (int) $model->id]);
-        $di['mod_service']('order')->saveStatusChange($order, 'Domain transfer sent to the registrar again.');
+        $orderService->saveStatusChange($order, $registration ? 'Domain registration sent to the registrar again.' : 'Domain transfer sent to the registrar again.');
 
         return true;
     }
@@ -287,8 +296,9 @@ final class DomainSync
     private static function completed(\Pimple\Container $di, \Model_ServiceDomain $model, \Model_ClientOrder $order): void
     {
         $orderService = $di['mod_service']('order');
+        $registration = ($orderService->getConfig($order)['action'] ?? '') === 'register';
         $expires = substr((string) $model->expires_at, 0, 10);
-        $note = sprintf('Domain transfer completed: expires at the registrar on %s.', $expires);
+        $note = sprintf('Domain %s completed: expires at the registrar on %s.', $registration ? 'registration' : 'transfer', $expires);
         // Some extensions add no year on transfer: the renewal must not come after the registrar's expiry.
         $due = (string) $order->expires_at;
         if ($due !== '' && $expires < substr($due, 0, 10)) {
@@ -305,12 +315,12 @@ final class DomainSync
             $model->action = null;
             $di['mod_service']('email')->sendTemplate([
                 'to_client' => (int) $order->client_id,
-                'code' => 'mod_servicedomain_transfer_completed',
+                'code' => $registration ? 'mod_servicedomain_activated' : 'mod_servicedomain_transfer_completed',
                 'order' => ['domain_renewal' => OrderService::domainRenewalForEmail($di, $order)] + $orderService->toApiArray($order, false),
                 'service' => $di['mod_service']('servicedomain')->toApiArray($model),
             ]);
         } catch (\Throwable $e) {
-            $di['logger']->error('Transfer completed email for order #%s not sent: %s', $order->id, $e->getMessage());
+            $di['logger']->error('Domain %s completion email for order #%s not sent: %s', $registration ? 'registration' : 'transfer', $order->id, $e->getMessage());
         }
     }
 

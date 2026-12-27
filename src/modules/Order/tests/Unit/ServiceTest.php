@@ -5073,6 +5073,27 @@ test('createFromOrder gives an existing domain the expiry its registrar reported
     expect($order->getExpiresAt()->format('Y-m-d H:i:s'))->toBe('2027-08-01 10:00:00');
 });
 
+test('a first registration takes the earlier registrar day and keeps the due time', function (string $action, bool $earlier): void {
+    $start = new DateTimeImmutable('first day of this month 10:11:12');
+    $deadline = date('Y-m-d', strtotime('+3 days'));
+    $order = createEntity(Order::class, ['id' => 1, 'productId' => 7, 'quantity' => 1, 'period' => '1Y', 'serviceType' => 'domain', 'config' => json_encode(['action' => $action])]);
+    $domain = new Model_ServiceDomain();
+    $domain->loadBean(new Tests\Helpers\DummyBean());
+    $domain->expires_at = $deadline . ' 00:00:00';
+
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('getOrderService')->andReturn($domain);
+    $service->shouldReceive('startTime')->once()->with($order)->andReturn($start->getTimestamp());
+    $service->shouldReceive('_callOnService')->once()->with($order, Order::ACTION_ACTIVATE)->andReturn($domain);
+    $service->shouldReceive('saveStatusChange')->once();
+    $di = container();
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => Mockery::mock()->shouldIgnoreMissing());
+    $service->setDi($di);
+
+    $service->createFromOrder($order);
+    expect($order->getExpiresAt()->format('Y-m-d H:i:s'))->toBe($earlier ? $deadline . ' 10:11:12' : $start->modify('+1 year')->format('Y-m-d H:i:s'));
+})->with([['register', true], ['transfer', false]]);
+
 test('updateOrder changes the activation day and keeps its time when the day is the same', function (string $day, string $expected): void {
     $order = createEntity(Order::class, ['activatedAt' => new DateTime('2026-01-05 14:30:00')]);
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

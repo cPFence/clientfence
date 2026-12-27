@@ -26,9 +26,9 @@
                     <h5 class="mb-3 mt-1">{{ 'Domain Details'|trans }}</h5>
                     {# ClientFence core patch: a tracked incoming transfer (Servicedomain/DomainSync.php). #}
 {% if service.transfer_status == 'pending' %}
-<div class="alert alert-info">{{ 'Transfer in progress: we will email you when the registrar completes it.'|trans }}</div>
+<div class="alert alert-info">{{ service.registration ? 'Registration in progress. If the domain owner gets an email from the registrar to confirm it, follow its instructions. We will email you when the registration is complete.'|trans : 'Transfer in progress: we will email you when the registrar completes it.'|trans }}</div>
 {% elseif service.transfer_status == 'failed' %}
-<div class="alert alert-warning">{{ 'Transfer not completed: our team is looking into it.'|trans }}</div>
+<div class="alert alert-warning">{{ service.registration ? 'Registration not completed: our team is looking into it.'|trans : 'Transfer not completed: our team is looking into it.'|trans }}</div>
 {% endif %}
                     <div class="d-flex flex-column flex-sm-row justify-content-around gap-3 py-3">
                         <div class="d-flex flex-column">

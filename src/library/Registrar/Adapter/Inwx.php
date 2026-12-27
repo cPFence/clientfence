@@ -206,8 +206,11 @@ class Registrar_Adapter_Inwx extends Registrar_AdapterAbstract implements Regist
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // A cancelled domain is left to expire unrenewed (as WHMCS), never deleted from the registry.
-        $this->getLog()->info(sprintf('%s was cancelled; INWX keeps it until it expires.', $domain->getName()));
+        try {
+            $this->request('domain.update', ['domain' => $domain->getName(), 'renewalMode' => $this->renewalMode($domain)]);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('INWX did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }

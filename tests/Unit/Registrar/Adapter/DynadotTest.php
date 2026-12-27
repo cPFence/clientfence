@@ -24,6 +24,19 @@ function createDynadotAdapter(HttpClientInterface $httpClient): Registrar_Adapte
     return $adapter;
 }
 
+test('a refused switch to do not renew still allows a Dynadot cancellation (CF-908)', function (): void {
+    $httpClient = new MockHttpClient(function (string $method, string $url): MockResponse {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        expect($query)->toMatchArray(['command' => 'set_renew_option', 'domain' => 'example.com', 'renew_option' => 'donot']);
+
+        return new MockResponse('{"SetRenewOptionResponse":{"ResponseCode":-1,"Error":"Domain not found"}}');
+    });
+    $adapter = createDynadotAdapter($httpClient);
+    expect($adapter->deleteDomain((new Registrar_Domain())->setSld('example')->setTld('.com')))->toBeTrue()
+        ->and($httpClient->getRequestsCount())->toBe(1)
+        ->and(array_column($adapter->getLog()->calls, 'method'))->toContain('warn');
+});
+
 test('the price list reads the one-year price per action from tld_price, without logging the reply', function (): void {
     $httpClient = new MockHttpClient(function (string $method, string $url): MockResponse {
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);

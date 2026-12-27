@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 
 class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements Registrar_TldPrices, Registrar_TransferStatus
@@ -191,9 +192,15 @@ class Registrar_Adapter_Internetbs extends Registrar_AdapterAbstract implements 
         throw new Registrar_Exception('Failed to :action: with :type:, check the error logs for further details', $placeholders);
     }
 
-    public function deleteDomain(Registrar_Domain $domain): never
+    public function deleteDomain(Registrar_Domain $domain): bool
     {
-        throw new Registrar_Exception(':type: does not support :action:', [':type:' => 'Internet.bs', ':action:' => __trans('deleting domains')]);
+        try {
+            $this->_process('/Domain/Update', ['domain' => $domain->getName(), 'AutoRenew' => 'NO']);
+        } catch (Registrar_Exception|ExceptionInterface $e) {
+            $this->getLog()->warn(sprintf('Internet.bs did not confirm auto-renewal is off for %s: %s', $domain->getName(), $e->getMessage()));
+        }
+
+        return true;
     }
 
     public function registerDomain(Registrar_Domain $domain): bool

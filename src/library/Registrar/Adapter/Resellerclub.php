@@ -302,12 +302,9 @@ class Registrar_Adapter_Resellerclub extends Registrar_AdapterAbstract implement
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        $required_params = [
-            'order-id' => $this->_getDomainOrderId($domain),
-        ];
-        $result = $this->_makeRequest('domains/delete', $required_params, 'POST');
+        $this->getLog()->info(sprintf('%s was cancelled; the registrar keeps it until it expires.', $domain->getName()));
 
-        return strtolower((string) $result['status']) == 'success';
+        return true;
     }
 
     public function registerDomain(Registrar_Domain $domain)

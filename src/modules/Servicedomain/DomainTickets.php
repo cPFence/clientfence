@@ -182,7 +182,7 @@ final class DomainTickets
             'register' => __trans('Register :domain', $p),
             'transfer' => __trans('Transfer :domain to us', $p),
             'renew' => __trans('Renew :domain', $p),
-            'delete' => __trans('Delete :domain at the registrar', $p),
+            'delete' => __trans('Turn off the automatic renewal of :domain at the registrar', $p),
             'nameservers' => __trans('Change the nameservers of :domain', $p),
             'contacts' => __trans('Update the contact details of :domain', $p),
             'lock' => empty($values['locked']) ? __trans('Unlock :domain', $p) : __trans('Lock :domain', $p),

@@ -128,7 +128,7 @@ test('reports that the transfer code was emailed', function (): void {
     expect(namesiloAdapter([])->getEpp(namesiloDomain('.com')))->toBe(Registrar_AdapterAbstract::EPP_EMAILED);
 });
 
-test('test mode uses the sandbox with its own key; a cancel sends nothing', function (): void {
+test('test mode uses the sandbox with its own key; a cancel turns auto-renewal off', function (): void {
     $adapter = namesiloAdapter([]);
     $adapter->enableTestMode();
     $adapter->lock(namesiloDomain('.com'));
@@ -136,7 +136,9 @@ test('test mode uses the sandbox with its own key; a cancel sends nothing', func
         ->and($GLOBALS['namesilo_calls'][0][1]['key'])->toBe('sandbox-secret');
 
     $GLOBALS['namesilo_calls'] = [];
-    expect($adapter->deleteDomain(namesiloDomain('.com')))->toBeTrue()->and($GLOBALS['namesilo_calls'])->toBe([]);
+    expect($adapter->deleteDomain(namesiloDomain('.com')))->toBeTrue()
+        ->and(array_column($GLOBALS['namesilo_calls'], 0))->toBe(['removeAutoRenewal'])
+        ->and($GLOBALS['namesilo_calls'][0][1]['domain'])->toBe('example.com');
 });
 
 test('the order form asks the .us and .eu questions only', function (): void {

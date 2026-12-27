@@ -75,7 +75,7 @@ test('a registration logs in, makes the contact handle and registers with the cl
         ->and(openproviderCall('POST /customers')[1]['phone'])->toBe(['country_code' => '+44', 'area_code' => '207', 'subscriber_number' => '9460000'])
         ->and(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Main St', 'number' => '12', 'country' => 'GB'])
         ->and(openproviderCall('POST /domains')[1])->toMatchArray([
-            'domain' => ['name' => 'example', 'extension' => 'com'], 'period' => 2, 'autorenew' => 'off', 'owner_handle' => 'AL000001-GB', 'billing_handle' => 'AL000001-GB',
+            'domain' => ['name' => 'example', 'extension' => 'com'], 'period' => 2, 'autorenew' => 'off', 'is_dnssec_enabled' => false, 'owner_handle' => 'AL000001-GB', 'billing_handle' => 'AL000001-GB',
             'name_servers' => [['name' => 'ns1.example.net', 'seq_nr' => 1], ['name' => 'ns2.example.net', 'seq_nr' => 2]],
         ]);
 });
@@ -84,7 +84,7 @@ test('.us answers go on the handle, without a country for C31 (CF-824); the tran
     $adapter = openproviderAdapter();
     $adapter->transferDomain(openproviderDomain('.us')->setEpp('abc')->setFields(['nexus_category' => 'C31', 'nexus_country' => 'de', 'app_purpose' => 'P1']));
     expect(openproviderCall('POST /customers')[1]['extension_additional_data'])->toBe([['name' => 'us', 'data' => ['nexus_category' => 'C31', 'applicant_purpose' => 'P1']]])
-        ->and(openproviderCall('POST /domains/transfer')[1])->toMatchArray(['auth_code' => 'abc', 'domain' => ['name' => 'example', 'extension' => 'us']]);
+        ->and(openproviderCall('POST /domains/transfer')[1])->toMatchArray(['auth_code' => 'abc', 'is_dnssec_enabled' => false, 'domain' => ['name' => 'example', 'extension' => 'us']]);
 
     $GLOBALS['openprovider_calls'] = [];
     $adapter->transferDomain(openproviderDomain('.uk'));
@@ -141,6 +141,16 @@ test('a final dot of a name server is not sent (CF-824)', function (): void {
 
     expect(openproviderCall('PUT /domains/42')[1])->toBe(['name_servers' => [['name' => 'ns1.example.net', 'seq_nr' => 1], ['name' => 'ns2.example.net', 'seq_nr' => 2]]]);
 });
+
+test('changing the nameserver set turns DNSSEC off in the same request (CF-904)', function (string $old, bool $changed): void {
+    $adapter = openproviderAdapter(['GET /domains/42' => [
+        'is_dnssec_enabled' => true, 'name_servers' => [['name' => $old], ['name' => 'NS1.EXAMPLE.NET.']],
+    ]]);
+
+    expect($adapter->modifyNs(openproviderDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42', 'PUT /domains/42'])
+        ->and(openproviderCall('PUT /domains/42')[1]['is_dnssec_enabled'] ?? null)->toBe($changed ? false : null);
+})->with([['NS2.EXAMPLE.NET', false], ['ns2.old.example.net', true]]);
 
 test('a failed login stops before any other call', function (): void {
     $adapter = openproviderAdapter(['POST /auth/login' => ['code' => 196, 'desc' => 'Authentication/Authorization Failed']]);
@@ -207,25 +217,35 @@ test('a house number with a slash or hyphen part is the house number (CF-381, Gi
     'letter' => ['12A Main St', 'Main St', '12A'],
 ]);
 
-test('a lost registration reply or a duplicate checks the account: only a domain of this order is registered (CF-382, CF-824, GitHub #119)', function (MockResponse|array $reply, string $error): void {
+test('a lost registration reply or a duplicate checks the status of the registration for this order (CF-382, CF-903)', function (MockResponse|array $reply, string $error): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->id = 15;
     $row = ['id' => 42, 'status' => 'REQ', 'comments' => 'ClientFence order 15', 'domain' => ['name' => 'example', 'extension' => 'com']];
     $adapter = fn (array $rows) => openproviderAdapter(['POST /domains' => $reply, 'GET /domains' => ['results' => $rows]])->setOrder($order);
 
-    expect($adapter([$row])->registerDomain(openproviderDomain()))->toBeTrue()
+    expect($adapter([$row])->registerDomain(openproviderDomain()))->toBeNull()
         ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'POST /customers', 'POST /domains', 'GET /domains'])
         ->and(openproviderCall('POST /domains')[1])->toMatchArray(['comments' => 'ClientFence order 15']);
 
-    // Not there, another order's or an older one, a failed (FAI) or deleted (DEL) request, a longer name: not this registration.
-    foreach ([null, ['comments' => 'ClientFence order 1'], ['comments' => ''], ['status' => 'FAI'], ['status' => 'DEL'], ['domain' => ['name' => 'my-example', 'extension' => 'com']]] as $other) {
+    expect(fn () => $adapter([array_replace($row, ['status' => 'FAI'])])->registerDomain(openproviderDomain()))
+        ->toThrow(Registrar_Exception::class, 'Delete the failed request at Openprovider');
+    foreach ([null, ['comments' => 'ClientFence order 1'], ['comments' => ''], ['status' => 'DEL'], ['domain' => ['name' => 'my-example', 'extension' => 'com']]] as $other) {
         expect(fn () => $adapter($other === null ? [] : [array_replace($row, $other)])->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, $error);
     }
 })->with([
     'lost' => [new MockResponse('', ['error' => 'Idle timeout reached']), 'Could not reach Openprovider'],
     'duplicate' => [['code' => 346, 'desc' => 'Reseller cannot add duplicate domain'], 'duplicate domain'],
 ]);
+
+test('a registration returns the status of the accepted request (CF-903)', function (string $status, ?bool $expected): void {
+    $adapter = openproviderAdapter(['POST /domains' => ['status' => $status]]);
+    if ($status === 'FAI') {
+        expect(fn () => $adapter->registerDomain(openproviderDomain()))->toThrow(Registrar_Exception::class, 'Delete the failed request at Openprovider');
+    } else {
+        expect($adapter->registerDomain(openproviderDomain()))->toBe($expected);
+    }
+})->with([['REQ', null], ['SCH', null], ['PEN', null], ['ACT', true], ['FAI', null]]);
 
 test('a refused registration is an error without an account lookup (CF-382)', function (): void {
     $adapter = openproviderAdapter(['POST /domains' => ['code' => 399, 'desc' => 'Insufficient balance']]);
@@ -351,12 +371,20 @@ test('the transfer code asks for the external code; an empty one is reset once a
         ->and(openproviderCall('POST /domains/42/authcode/reset')[1])->toBe(['id' => 42, 'auth_code_type' => 'external']);
 });
 
-test('a refused reset leaves the code empty, as for an extension without codes (CF-385)', function (): void {
-    $adapter = openproviderAdapter(['GET /domains/42/authcode' => ['auth_code' => ''], 'POST /domains/42/authcode/reset' => ['code' => 399, 'desc' => 'Not supported']]);
+test('the transfer code distinguishes emails from unsupported reads and resets', function (array $read, array $reset, bool $resetSent, string $expected): void {
+    $adapter = openproviderAdapter(['GET /domains/42/authcode' => $read, 'POST /domains/42/authcode/reset' => $reset,
+        'GET /domains' => ['results' => [['id' => 42, 'domain' => ['name' => 'example', 'extension' => 'uk']]]]]);
 
-    expect($adapter->getEpp(openproviderDomain()))->toBe('')
-        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['POST /auth/login', 'GET /domains', 'GET /domains/42/authcode', 'POST /domains/42/authcode/reset']);
-});
+    expect($adapter->getEpp(openproviderDomain('.uk')))->toBe($expected)
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(array_merge(
+            ['POST /auth/login', 'GET /domains', 'GET /domains/42/authcode'], $resetSent ? ['POST /domains/42/authcode/reset'] : [], isset($reset['success']) ? ['GET /domains/42/authcode'] : []
+        ));
+})->with([
+    'cannot reset' => [['auth_code' => ''], ['code' => 338, 'desc' => 'Not supported'], true, ''],
+    'read sent email' => [['code' => 393, 'desc' => 'Sent to owner'], [], false, Registrar_AdapterAbstract::EPP_EMAILED],
+    'reset sent email' => [['code' => 319, 'desc' => 'Cannot be requested'], ['success' => true], true, Registrar_AdapterAbstract::EPP_EMAILED],
+    'reset reports sent' => [['auth_code' => ''], ['code' => 393, 'desc' => 'Sent to owner'], true, Registrar_AdapterAbstract::EPP_EMAILED],
+]);
 
 test('a failed transfer code read is an error without a reset (CF-385)', function (): void {
     $adapter = openproviderAdapter(['GET /domains/42/authcode' => ['code' => 320, 'desc' => 'Domain is locked']]);
@@ -365,16 +393,35 @@ test('a failed transfer code read is an error without a reset (CF-385)', functio
         ->and(array_column($GLOBALS['openprovider_calls'], 0))->not->toContain('POST /domains/42/authcode/reset');
 });
 
-test('test mode uses the sandbox; a cancel sends nothing', function (): void {
-    $adapter = openproviderAdapter();
+test('test mode uses the sandbox; a cancel requests auto-renewal off even if refused (CF-902)', function (): void {
+    $adapter = openproviderAdapter(['PUT /domains/42' => fn () => count($GLOBALS['openprovider_calls']) === 2 ? ['code' => 327, 'desc' => 'Not active'] : []]);
     $adapter->enableTestMode();
     $adapter->enablePrivacyProtection(openproviderDomain());
     expect($GLOBALS['openprovider_calls'][0][2])->toStartWith('https://api.sandbox.openprovider.nl/v1/auth/login')
         ->and(openproviderCall('PUT /domains/42')[1])->toBe(['is_private_whois_enabled' => true]);
 
     $GLOBALS['openprovider_calls'] = [];
-    expect($adapter->deleteDomain(openproviderDomain()))->toBeTrue()->and($GLOBALS['openprovider_calls'])->toBe([]);
+    expect($adapter->deleteDomain(openproviderDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['openprovider_calls'], 0))->toBe(['GET /domains', 'PUT /domains/42'])
+        ->and(openproviderCall('PUT /domains/42')[1])->toBe(['autorenew' => 'off']);
 });
+
+test('sync turns auto-renewal off only when the order is due by the registrar deadline (CF-902)', function (?string $due, string $autoRenew, bool $off): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->expires_at = $due;
+    $renewal = '2027-01-02 10:00:00';
+    $adapter = openproviderAdapter(['GET /domains/42' => ['autorenew' => $autoRenew, 'renewal_date' => $renewal]])->setOrder($order);
+
+    expect($adapter->getDomainDetails(openproviderDomain())->getExpirationTime())->toBe(strtotime($renewal))
+        ->and(in_array('PUT /domains/42', array_column($GLOBALS['openprovider_calls'], 0), true))->toBe($off);
+})->with([
+    ['2027-01-02 10:00:00', 'default', true],
+    ['2027-01-02 23:00:00', 'default', true],
+    ['2027-01-03 09:00:00', 'on', false],
+    ['2027-01-02 09:00:00', 'off', false],
+    [null, 'default', false],
+]);
 
 test('the order form asks what the registry of .it, .es, .ca and .eu needs, for registrations and transfers (CF-828, GitHub #122)', function (string $tld, string $field, bool $required): void {
     foreach (['register', 'transfer'] as $action) {
@@ -424,6 +471,41 @@ test('the renewal of an expired domain says that it must be restored and until w
     'expired, no date' => [['status' => 'DEL', 'restorable_until' => ''], 'NOT active'],
     'not registered yet' => [['status' => 'REQ', 'restorable_until' => ''], 'NOT active'],
 ]);
+
+test('an unpaid registrar deadline allows one soft-quarantine restore or tells staff what to do (CF-901)', function (string $status, int $years, ?string $error): void {
+    $adapter = openproviderAdapter(['POST /domains/42/renew' => ['code' => 327, 'desc' => 'NOT active'], 'GET /domains/42' => [
+        'status' => $status, 'soft_quarantine_expiry_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
+    ]]);
+    $renew = fn () => $adapter->renewDomain(openproviderDomain()->setRegistrationPeriod($years));
+    if ($error === null) {
+        expect($renew())->toBeTrue()
+            ->and(openproviderCall('POST /domains/42/restore')[1])->toBe(['id' => 42]);
+    } else {
+        expect($renew)->toThrow(Registrar_Exception::class, $error);
+    }
+    expect(array_slice(array_column($GLOBALS['openprovider_calls'], 0), 2))->toBe(
+        $error === null ? ['POST /domains/42/renew', 'GET /domains/42', 'POST /domains/42/restore'] : ['POST /domains/42/renew', 'GET /domains/42']
+    );
+})->with([
+    ['DEL', 1, null],
+    ['DEL', 2, 'add the remaining years'],
+    ['RRQ', 1, 'is being processed'],
+]);
+
+test('extensions that need registry answers are refused and not offered in the price list', function (): void {
+    $extensions = ['dk', 'se', 'nu', 'pt', 'com.pt', 'com'];
+    $price = ['create_price' => ['reseller' => ['price' => '10.00', 'currency' => 'EUR']]];
+    $adapter = openproviderAdapter(['GET /tlds' => ['results' => array_map(fn (string $name) => ['name' => $name, 'prices' => $price], $extensions)]]);
+    $tlds = array_map(fn (string $name) => '.' . $name, $extensions);
+
+    foreach (array_slice($tlds, 0, -1) as $tld) {
+        expect(fn () => $adapter->isDomainAvailable(openproviderDomain($tld)))->toThrow(Registrar_Exception::class, 'need registry details');
+    }
+    expect($GLOBALS['openprovider_calls'])->toBe([])
+        ->and(array_keys($adapter->getTldPrices($tlds)['prices']))->toBe($tlds)
+        ->and($adapter->getTldPrices()['prices'])->not->toBeEmpty()
+        ->and(end($GLOBALS['openprovider_calls'])[2])->toContain('extensions=com&')->not->toContain('extensions=com.pt')->not->toContain('extensions=dk');
+});
 
 test('a TLD that Openprovider does not transfer has no transfer price', function (): void {
     $price = ['reseller' => ['currency' => 'USD', 'price' => 88]];

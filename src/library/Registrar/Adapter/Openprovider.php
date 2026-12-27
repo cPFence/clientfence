@@ -31,6 +31,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     public const TOO_EARLY = 19307;
     public const RENEW_DAYS = 28;
     private const NUMBER_TLDS = ['.it', '.es', '.com.es', '.nom.es', '.org.es'];
+    private const UNASKED = ['.dk', '.se', '.nu', '.pt', '.com.pt'];
 
     public $config = [
         'username' => null,
@@ -82,6 +83,10 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function isDomainAvailable(Registrar_Domain $domain): bool
     {
+        if (in_array(strtolower((string) $domain->getTld()), self::UNASKED, true)) {
+            throw new Registrar_Exception(':tld domains need registry details ClientFence does not ask for: register them at :registrar directly.', [':tld' => $domain->getTld(), ':registrar' => 'Openprovider']);
+        }
+
         $result = $this->check($domain);
         if ($result['status'] === 'free' && !empty($result['is_premium'])) {
             throw new Registrar_Exception('Premium domains cannot be registered.');
@@ -108,7 +113,17 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function modifyNs(Registrar_Domain $domain): bool
     {
-        $this->request('PUT', '/domains/' . $this->domainId($domain), ['name_servers' => $this->nameservers($domain)]);
+        $path = '/domains/' . $this->domainId($domain);
+        $info = $this->request('GET', $path);
+        $body = ['name_servers' => $this->nameservers($domain)];
+        $names = static fn (array $servers): array => array_map(static fn (string $name): string => strtolower(rtrim($name, '.')), array_column($servers, 'name'));
+        $old = $names($info['name_servers'] ?? []);
+        $new = $names($body['name_servers']);
+        if (!empty($info['is_dnssec_enabled']) && (array_diff($old, $new) || array_diff($new, $old))) {
+            $body['is_dnssec_enabled'] = false;
+            $this->getLog()->info(sprintf('Turning off DNSSEC at Openprovider for the nameserver change on %s.', $domain->getName()));
+        }
+        $this->request('PUT', $path, $body);
 
         return true;
     }
@@ -143,6 +158,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         // The code is optional: .uk transfers before 11 May 2027 have none (the owner changes the IPS tag instead).
         $this->request('POST', '/domains/transfer', ['domain' => $this->name($domain)] + array_filter(['auth_code' => trim((string) $domain->getEpp())]) + [
             'autorenew' => 'off',
+            'is_dnssec_enabled' => false,
             'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
             'name_servers' => $this->nameservers($domain),
         ] + $this->caData($domain) + $this->handles($domain));
@@ -164,13 +180,23 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function getDomainDetails(Registrar_Domain $domain): Registrar_Domain
     {
-        $info = $this->request('GET', '/domains/' . $this->domainId($domain));
+        $path = '/domains/' . $this->domainId($domain);
+        $info = $this->request('GET', $path);
+        $renewal = strtotime((string) ($info['renewal_date'] ?? ''));
+        if (isset($info['autorenew']) && $info['autorenew'] !== 'off' && $renewal && !empty($this->_order->expires_at)
+            && substr((string) $this->_order->expires_at, 0, 10) <= date('Y-m-d', $renewal)) {
+            try {
+                $this->request('PUT', $path, ['autorenew' => 'off']);
+            } catch (Registrar_Exception $e) {
+                $this->getLog()->warn(sprintf('Openprovider auto-renewal of %s is still on: %s', $domain->getName(), $e->getMessage()));
+            }
+        }
 
         $details = new Registrar_Domain();
         $details->setSld($domain->getSld());
         $details->setTld($domain->getTld());
         $details->setRegistrationTime(strtotime((string) ($info['creation_date'] ?? '')) ?: null);
-        $details->setExpirationTime(strtotime((string) ($info['renewal_date'] ?? '')) ?: strtotime((string) ($info['expiration_date'] ?? '')) ?: $domain->getExpirationTime());
+        $details->setExpirationTime($renewal ?: strtotime((string) ($info['expiration_date'] ?? '')) ?: $domain->getExpirationTime());
         $details->setLocked(!empty($info['is_locked']));
         $details->setPrivacyEnabled(!empty($info['is_private_whois_enabled']));
         $details->setEpp($domain->getEpp());
@@ -193,23 +219,34 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
     public function getEpp(Registrar_Domain $domain): string
     {
         $id = $this->domainId($domain);
-        $read = fn (): string => (string) ($this->request('GET', '/domains/' . $id . '/authcode', ['auth_code_type' => 'external'])['auth_code'] ?? '');
-        $code = $read();
-        // An empty code means none is set yet: a reset makes one (GitHub #124). Extensions without codes (.uk) refuse
-        // the reset: the empty code then stands, as before.
-        if ($code === '') {
+        $read = function () use ($id): string {
             try {
-                $this->request('POST', '/domains/' . $id . '/authcode/reset', ['id' => $id, 'auth_code_type' => 'external']);
-            } catch (Registrar_Exception) {
-                return '';
+                return (string) ($this->request('GET', '/domains/' . $id . '/authcode', ['auth_code_type' => 'external'])['auth_code'] ?? '');
+            } catch (Registrar_Exception $e) {
+                return match ($e->getCode()) {
+                    319 => '',
+                    393 => self::EPP_EMAILED,
+                    default => throw $e,
+                };
             }
-            $code = $read();
+        };
+        $code = $read();
+        if ($code !== '') {
+            return $code;
         }
+        // An empty code means none is set yet: a reset makes one (GitHub #124). Extensions without codes (.uk) refuse
+        // the reset: the empty code then stands.
+        try {
+            $reset = $this->request('POST', '/domains/' . $id . '/authcode/reset', ['id' => $id, 'auth_code_type' => 'external']);
+        } catch (Registrar_Exception $e) {
+            return $e->getCode() === 393 ? self::EPP_EMAILED : '';
+        }
+        $code = (string) ($reset['auth_code'] ?? '') ?: $read();
 
-        return $code;
+        return $code === '' && !empty($reset['success']) ? self::EPP_EMAILED : $code;
     }
 
-    public function registerDomain(Registrar_Domain $domain): bool
+    public function registerDomain(Registrar_Domain $domain): ?bool
     {
         // Openprovider keeps the comment with the domain: it tells this order's registration from any other domain in the account.
         $comment = 'ClientFence order ' . ($this->_order->id ?? '');
@@ -219,13 +256,14 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             'period' => min(10, max(1, (int) $domain->getRegistrationPeriod())),
             'unit' => 'y',
             'autorenew' => 'off',
+            'is_dnssec_enabled' => false,
             'is_private_whois_enabled' => (bool) $domain->getPrivacyEnabled(),
             'name_servers' => $this->nameservers($domain),
             'comments' => $comment,
         ] + ($script === null ? $this->caData($domain) : ['additional_data' => ['idn_script' => $script]]) + $this->handles($domain);
 
         try {
-            $this->request('POST', '/domains', $body);
+            $result = $this->request('POST', '/domains', $body);
         } catch (Registrar_Exception $e) {
             // A lost reply can hide a registration that went through, now or on an earlier try (then "duplicate"): the account says (GitHub #119).
             if (!in_array($e->getCode(), [self::NO_REPLY, self::DUPLICATE], true)) {
@@ -233,14 +271,19 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             }
 
             try {
-                $this->domainId($domain, $comment);
+                $result = $this->domainRow($domain, $comment);
             } catch (Registrar_Exception) {
                 throw $e;
             }
-            $this->getLog()->warn(sprintf('The Openprovider reply to the registration of %s was lost; the account has the domain for this order, so it is registered.', $domain->getName()));
+            $this->getLog()->warn(sprintf('Openprovider has a registration request for %s matching this order.', $domain->getName()));
         }
 
-        return true;
+        return match ($result['status'] ?? '') {
+            'REQ', 'SCH', 'PEN' => null,
+            // Openprovider takes no second request while the failed one is there.
+            'FAI' => throw new Registrar_Exception('The registration failed. Delete the failed request at :registrar, then click Retry.', [':registrar' => 'Openprovider']),
+            default => true,
+        };
     }
 
     public function renewDomain(Registrar_Domain $domain): bool
@@ -250,9 +293,19 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         try {
             $this->request('POST', '/domains/' . $id . '/renew', ['period' => max(1, (int) $domain->getRegistrationPeriod())]);
         } catch (Registrar_Exception $e) {
-            // An expired domain is not renewed but restored, for an extra fee: staff decide and do it at Openprovider (CF-829).
-            // Other domains that are not active yet are refused with the same code.
             $info = $e->getCode() === self::NOT_ACTIVE ? $this->request('GET', '/domains/' . $id) : [];
+            if (($info['status'] ?? '') === 'RRQ') {
+                throw new Registrar_Exception('The restore of :domain is being processed at :registrar. Try again later.', [':domain' => $domain->getName(), ':registrar' => 'Openprovider']);
+            }
+            // In the soft quarantine a restore costs one renewal and adds that year; after it, staff decide on the extra fee (CF-829, CF-901).
+            if (($info['status'] ?? '') === 'DEL' && strtotime((string) ($info['soft_quarantine_expiry_date'] ?? '')) > time()) {
+                if ((int) $domain->getRegistrationPeriod() > 1) {
+                    throw new Registrar_Exception('Restore :domain and add the remaining years at :registrar, then click Retry.', [':domain' => $domain->getName(), ':registrar' => 'Openprovider']);
+                }
+                $this->request('POST', '/domains/' . $id . '/restore', ['id' => $id]);
+
+                return true;
+            }
             if (($info['status'] ?? '') !== 'DEL' || !($until = strtotime((string) ($info['restorable_until'] ?? '')))) {
                 throw $e;
             }
@@ -265,8 +318,11 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
 
     public function deleteDomain(Registrar_Domain $domain): bool
     {
-        // A cancelled domain is left to expire unrenewed (as WHMCS), never deleted from the registry.
-        $this->getLog()->info(sprintf('%s was cancelled; Openprovider keeps it until it expires.', $domain->getName()));
+        try {
+            $this->request('PUT', '/domains/' . $this->domainId($domain), ['autorenew' => 'off']);
+        } catch (Registrar_Exception $e) {
+            $this->getLog()->warn(sprintf('Openprovider did not turn off the auto-renewal of %s: %s', $domain->getName(), $e->getMessage()));
+        }
 
         return true;
     }
@@ -313,6 +369,8 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
                 }
                 $offset += count($rows);
             } while ($rows !== [] && $offset < (int) ($page['total'] ?? 0));
+            // Not offered for sale; a shop that has them on sale asks for them by name and keeps their prices.
+            $tlds = array_diff($tlds, self::UNASKED);
         }
 
         $now = array_slice($tlds, 0, self::PRICE_SLICE);
@@ -383,7 +441,7 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
             // 399 is a registry's refusal: its reason is in data, desc only points to a help page.
             $reason = (int) $reply['code'] === 399 && is_string($reply['data'] ?? null) && trim($reply['data']) !== '' ? $reply['data'] : ($reply['desc'] ?? $reply['code']);
 
-            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Openprovider', ':error' => (string) $reason], in_array((int) $reply['code'], [self::DUPLICATE, self::NOT_ACTIVE, self::TOO_EARLY], true) ? (int) $reply['code'] : 0);
+            throw new Registrar_Exception(':registrar refused the request: :error', [':registrar' => 'Openprovider', ':error' => (string) $reason], in_array((int) $reply['code'], [319, 393, self::DUPLICATE, self::NOT_ACTIVE, self::TOO_EARLY], true) ? (int) $reply['code'] : 0);
         }
         if ($login && empty($reply['data']['token'])) {
             throw new Registrar_Exception(':registrar returned an unreadable response for :command', [':registrar' => 'Openprovider', ':command' => 'auth/login']);
@@ -452,14 +510,18 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         return $result;
     }
 
-    /** The domain's id in the account; with $comment only of a registration with that comment that did not fail (FAI) and is not deleted (DEL). */
-    private function domainId(Registrar_Domain $domain, ?string $comment = null): int
+    private function domainId(Registrar_Domain $domain): int
+    {
+        return (int) $this->domainRow($domain)['id'];
+    }
+
+    private function domainRow(Registrar_Domain $domain, ?string $comment = null): array
     {
         $name = implode('.', $this->name($domain));
         foreach ($this->request('GET', '/domains', ['full_name' => $name, 'limit' => 10])['results'] ?? [] as $found) {
             if (strcasecmp(($found['domain']['name'] ?? '') . '.' . ($found['domain']['extension'] ?? ''), $name) === 0
-                && ($comment === null || (($found['comments'] ?? '') === $comment && !in_array($found['status'] ?? '', ['FAI', 'DEL'], true)))) {
-                return (int) $found['id'];
+                && ($comment === null || (($found['comments'] ?? '') === $comment && ($found['status'] ?? '') !== 'DEL'))) {
+                return $found;
             }
         }
 

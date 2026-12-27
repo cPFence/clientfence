@@ -1097,7 +1097,7 @@ test('throws exception when canceling without order service', function (): void 
         ->toThrow(ClientFence\Exception::class);
 });
 
-// ClientFence: the cancel deleted the domain at the registrar, so an uncancel is refused, never shown as active.
+// ClientFence: activating again sends nothing to the registrar, so an uncancel is refused, never shown as active.
 test('refuses to uncancel a domain', function (): void {
     $serviceMock = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
     $serviceMock->shouldNotReceive('action_activate');
@@ -1989,16 +1989,26 @@ test('converts to api array', function (?Model_Admin $identity, string $dbLoadCa
     // "Use the client's details" off: the client's Contact tab says the form is the owner (registrant) contact.
     $system = Mockery::mock(ClientFence\Mod\System\Service::class);
     $system->shouldReceive('getParamValue')->with(Service::USE_CLIENT_DETAILS, '1')->andReturn('0');
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->config = '{"action":"register"}';
+    $orders = Mockery::mock(ClientFence\Mod\Order\Service::class)->makePartial();
+    $orders->shouldReceive('getServiceOrder')->with($model)->andReturn($order);
     $di = container();
     $di['db'] = $dbMock;
     $services = $di['mod_service'];
-    $di['mod_service'] = $di->protect(fn (string $name): object => strtolower($name) === 'system' ? $system : $services($name));
+    $di['mod_service'] = $di->protect(fn (string $name): object => match (strtolower($name)) {
+        'system' => $system,
+        'order' => $orders,
+        default => $services($name),
+    });
     $service->setDi($di);
 
     $result = $service->toApiArray($model, true, $identity);
 
     expect($result)->toBeArray();
     expect($result['company_contact'])->toBeTrue();
+    expect($result['registration'])->toBeTrue();
     // The registrar's unsupported actions drive the disabled buttons.
     expect($result['unsupported_actions'])->toBe(Registrar_Adapter_Porkbun::getUnsupportedActions());
     expect($result)->toHaveKey('domain');

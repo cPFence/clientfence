@@ -213,10 +213,11 @@ test('a failed protected contact lookup keeps the stored contact without a secon
         ->and(array_column($adapter->calls, 0))->toBe(['domainInfo', 'listProtectedContacts']);
 });
 
-test('a cancelled domain is left to expire: the API cannot delete it', function (): void {
+test('a cancelled domain is left to expire with auto-renewal off', function (): void {
     $adapter = synergyAdapter([]);
 
-    expect($adapter->deleteDomain(synergyDomain('.com')))->toBeTrue()->and($adapter->calls)->toBe([]);
+    expect($adapter->deleteDomain(synergyDomain('.com')))->toBeTrue()
+        ->and($adapter->calls)->toBe([['disableAutoRenewal', ['resellerID' => '1234', 'apiKey' => 'secret', 'domainName' => 'example.com']]]);
 });
 
 test('test mode refuses every call', function (): void {

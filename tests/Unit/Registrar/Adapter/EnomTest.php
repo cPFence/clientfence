@@ -154,14 +154,16 @@ test('domain details from GetDomainInfo, and the transfer code or a contact-supp
         ->toThrow(Registrar_Exception::class, 'contact support');
 });
 
-test('test mode uses the Enom test system; a cancel sends nothing', function (): void {
+test('test mode uses the Enom test system; a cancel turns auto-renewal off', function (): void {
     $adapter = enomAdapter();
     $adapter->enableTestMode();
     $adapter->lock(enomDomain());
     expect($GLOBALS['enom_calls'][0][2])->toBe('https://resellertest.enom.com/interface.asp');
 
     $GLOBALS['enom_calls'] = [];
-    expect($adapter->deleteDomain(enomDomain()))->toBeTrue()->and($GLOBALS['enom_calls'])->toBe([]);
+    expect($adapter->deleteDomain(enomDomain()))->toBeTrue()
+        ->and(array_column($GLOBALS['enom_calls'], 0))->toBe(['SetRenew'])
+        ->and($GLOBALS['enom_calls'][0][1])->toMatchArray(['SLD' => 'example', 'TLD' => 'com', 'RenewFlag' => '0']);
 });
 
 test('the order form asks the .us questions only, for registrations and transfers', function (): void {

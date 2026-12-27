@@ -308,15 +308,11 @@ test('privacy is refused on the Greek registry and sent for the other TLDs', fun
         ->and($GLOBALS['wh4u_calls'][1][1]['status'])->toBe('0');
 });
 
-test('a delete is sent once, in test mode too, and never signed again', function (): void {
+test('cancellation leaves the domain to expire without sending a request', function (): void {
     $adapter = wh4uAdapter();
     $adapter->enableTestMode();
     expect($adapter->deleteDomain(wh4uDomain()))->toBeTrue()
-        ->and(wh4uRoutes())->toBe(['POST domains/example.com/delete']);
-
-    $refused = wh4uAdapter(['POST domains/example.com/delete' => [401, '']]);
-    expect(fn () => $refused->deleteDomain(wh4uDomain()))->toThrow(Registrar_Exception::class, 'rejected the credentials')
-        ->and($GLOBALS['wh4u_calls'])->toHaveCount(1);
+        ->and(wh4uRoutes())->toBe([]);
 });
 
 test('prices are per year, free transfers keep their zero price, and both .ελ spellings match the asked TLDs', function (): void {
