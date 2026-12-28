@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.72-beta.5 (2026-12-28)
+
+Two fixes for the text editor. ClientFence Pro stays at 1.0.38.
+
+### Fixed
+
+- **News: where the preview ends.** The editor keeps the `<!--more-->` marker, which ends the preview of a post in the list early. Before, the marker was lost when staff switched to another view or saved the post. ([#215](https://github.com/cPFence/clientfence/issues/215))
+- **News and custom pages: the source view.** What you write in the source view of the editor is stored when you save there. Before, a new News post written there was stored empty, and a new custom page was not saved.
+
 ## 1.0.72-beta.4 (2026-12-27)
 
 Two fixes for emails. ClientFence Pro stays at 1.0.38.
