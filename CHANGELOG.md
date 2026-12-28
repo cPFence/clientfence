@@ -2,12 +2,29 @@
 
 ## 1.0.72-beta.5 (2026-12-28)
 
-Two fixes for the text editor. ClientFence Pro stays at 1.0.38.
+Two new features in ClientFence Pro, and small fixes.
+
+### Check after updating
+
+- **Five "... is ready" emails changed: hosting account, license, API key, download and custom service.** The **Billing** row shows the renewal price with the promotion, when the promotion also counts at renewals. The codes are `mod_servicehosting_activated`, `mod_servicelicense_activated`, `mod_serviceapikey_activated`, `mod_servicedownloadable_activated` and `mod_servicecustom_activated`. If you customized one, it keeps your text: open it in Settings > Email > Email Templates and click **Reset** to use the new version. In ClientFence Pro, the emails for a VPS and a dedicated server changed in the same way.
+- **Email template changed: the domain is active** (code `mod_servicedomain_activated`). It shows the registration date the registrar reports. If you customized it, it keeps your text: click **Reset** to use the new version.
+- **ClientFence Pro 1.0.39 needs this beta.** Update ClientFence first, then the Pro modules.
+
+### New in ClientFence Pro
+
+ClientFence Pro 1.0.39 is available. See the [Pro plans](https://clientfence.com/docs/pro/clientfence-pro/).
+
+- **Ideas & Roadmap.** Clients suggest ideas and vote in your client area. You answer them, see what the voters pay you each month, link a ticket to an idea and show a roadmap of what is planned, in progress and done. [Ideas & Roadmap guide](https://clientfence.com/docs/pro/ideas-roadmap/)
+- **Flarum forum.** Clients sign in to your Flarum forum with their client area account, and their active services put them in the forum groups you choose. When no service for a group is active anymore, the group goes. [Flarum guide](https://clientfence.com/docs/pro/flarum-forum/)
 
 ### Fixed
 
 - **News: where the preview ends.** The editor keeps the `<!--more-->` marker, which ends the preview of a post in the list early. Before, the marker was lost when staff switched to another view or saved the post. ([#215](https://github.com/cPFence/clientfence/issues/215))
 - **News and custom pages: the source view.** What you write in the source view of the editor is stored when you save there. Before, a new News post written there was stored empty, and a new custom page was not saved.
+- **Renewal price in emails.** When a promotion also counts at renewals, the emails about a new service show the price with it, and so does the client's page of a license that is billed per unit. Before, they showed the full price.
+- **Domain contacts: the second address line.** A domain contact with an empty second address line goes to the registrar like that. Before, the line from the client's profile was added.
+- **"Your domain is active" email.** It shows the registration date the registrar reports, not the day of the order.
+- **PolarisMail: upgrades.** In ClientFence Pro, when a client moves to a plan with bigger mailboxes, full-size mailboxes grow to the new size. Before, they kept the old one.
 
 ## 1.0.72-beta.4 (2026-12-27)
 
