@@ -344,9 +344,10 @@ final class TicketFiles
      * Attachments of an imported email (MailImport) given to a ticket message, under the same
      * rules as an upload: at most MAX_FILES files of MAX_BYTES, types from TYPES whose content
      * fits the name. Guest tickets keep theirs under client 0 (staff see them). Returns the names
-     * of the files that were not kept.
+     * of the files that were not kept. Regular attachments come first, and small or previously
+     * seen inline images are omitted silently (guests share client 0, so only the size counts there).
      *
-     * @param array<int, array{name: string, mime: string, content: string}> $attachments
+     * @param array<int, array{name: string, mime: string, content: string, inline: bool}> $attachments
      *
      * @return string[]
      */
@@ -357,11 +358,19 @@ final class TicketFiles
         $db = $di['em']->getConnection();
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $extensions = self::extensions($di);
+        usort($attachments, static fn (array $a, array $b): int => $a['inline'] <=> $b['inline']);
         foreach ($attachments as $attachment) {
             $name = self::cleanName($attachment['name']);
             $size = strlen($attachment['content']);
             $extension = strtolower((string) pathinfo($name, PATHINFO_EXTENSION));
             $mime = (string) $finfo->buffer($attachment['content']);
+            if ($attachment['inline']) {
+                $dimensions = @getimagesizefromstring($attachment['content']);
+                if (($dimensions !== false && $dimensions[0] <= 200 && $dimensions[1] <= 200)
+                    || ($clientId > 0 && $db->fetchOne("SELECT 1 FROM support_ticket_file WHERE client_id = ? AND mime = ? AND size = ? AND uploader_kind IN ('mail', 'whmcs') LIMIT 1", [$clientId, $mime, $size]) !== false)) {
+                    continue;
+                }
+            }
             if ($kept >= self::MAX_FILES || $size === 0 || $size > self::MAX_BYTES || !self::typeFits($extension, $mime, $extensions)) {
                 $skipped[] = $name;
 

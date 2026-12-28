@@ -31,7 +31,7 @@ final class MimeMessage
     public string $subject = '';
     public string $text = '';
     public string $html = '';
-    /** @var array<int, array{name: string, mime: string, content: string}> */
+    /** @var array<int, array{name: string, mime: string, content: string, inline: bool}> */
     public array $attachments = [];
 
     private int $parts = 0;
@@ -50,6 +50,13 @@ final class MimeMessage
         $message->walk($headers, $body, 0);
         if ($message->text === '' && $message->html !== '') {
             $message->text = self::htmlToText($message->html);
+        }
+        preg_match_all('~\bcid:([^\s"\'<>()]+)~i', $message->html, $matches);
+        $inlineIds = array_map('rawurldecode', $matches[1]);
+        foreach ($message->attachments as &$attachment) {
+            /** @var array{name: string, mime: string, content: string, inline: bool, content_id: string} $attachment */
+            $attachment['inline'] = str_starts_with($attachment['mime'], 'image/') && in_array($attachment['content_id'], $inlineIds, true);
+            unset($attachment['content_id']);
         }
 
         return $message;
@@ -332,7 +339,10 @@ final class MimeMessage
         if ($name === '') {
             $name = $type === 'message/rfc822' ? 'message.eml' : 'attachment';
         }
-        $this->attachments[] = ['name' => $name, 'mime' => $type, 'content' => $content];
+        $this->attachments[] = [
+            'name' => $name, 'mime' => $type, 'content' => $content, 'inline' => false,
+            'content_id' => trim($headers['content-id'][0] ?? '', '<>'),
+        ];
     }
 
     /** @return string[] */

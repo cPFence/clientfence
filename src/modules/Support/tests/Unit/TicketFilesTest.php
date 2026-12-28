@@ -138,6 +138,59 @@ test('no files are attached to a ticket id of 0', function (): void {
     expect(TicketFiles::attachFromRequest(container(), 0, false))->toBe(0);
 });
 
+test('email attachments come first and small or repeated inline pictures are omitted silently', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE support_ticket_file (id INTEGER PRIMARY KEY, token TEXT, ticket_id INTEGER, message_id INTEGER, client_id INTEGER, uploader_kind TEXT, uploader_id INTEGER, session_hash TEXT, name TEXT, mime TEXT, size INTEGER, created_at TEXT, attached_at TEXT, removed_at TEXT)');
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di = container();
+    $di['em'] = $em;
+    $di['mod_config'] = $di->protect(fn (string $name): array => []);
+    $png = static function (int $width): string {
+        ob_start();
+        imagepng(imagecreatetruecolor($width, 200));
+
+        return (string) ob_get_clean();
+    };
+    $small = ['name' => 'icon.png', 'mime' => 'image/png', 'content' => $png(200), 'inline' => true];
+    $screenshot = ['name' => 'screenshot.png', 'mime' => 'image/png', 'content' => $png(640), 'inline' => true];
+    $attached = ['name' => 'attached.png', 'mime' => 'image/png', 'content' => $png(32), 'inline' => false];
+
+    $dir = sys_get_temp_dir() . '/ticket-mail-' . bin2hex(random_bytes(8));
+    $previous = getenv('CLIENTFENCE_TICKET_FILES_DIR');
+    putenv('CLIENTFENCE_TICKET_FILES_DIR=' . $dir);
+    try {
+        $attachments = [...array_fill(0, 5, $small), $screenshot, $attached];
+        expect(TicketFiles::attachFromMail($di, 5, 12, 1, $attachments))->toBe([])
+            ->and($db->fetchFirstColumn('SELECT name FROM support_ticket_file ORDER BY id'))->toBe(['attached.png', 'screenshot.png']);
+
+        expect(TicketFiles::attachFromMail($di, 5, 13, 2, [$screenshot]))->toBe([]);
+        $db->update('support_ticket_file', ['removed_at' => '2026-01-01 00:00:00'], ['id' => 2]);
+        unlink(TicketFiles::path(5, $db->fetchOne('SELECT token FROM support_ticket_file WHERE id = 2')));
+        expect(TicketFiles::attachFromMail($di, 5, 13, 3, [$screenshot]))->toBe([])
+            ->and($db->fetchFirstColumn('SELECT name FROM support_ticket_file ORDER BY id'))->toBe(['attached.png', 'screenshot.png']);
+        expect(TicketFiles::attachFromMail($di, 6, 14, 4, [$screenshot]))->toBe([])
+            ->and($db->fetchFirstColumn('SELECT name FROM support_ticket_file WHERE message_id = 4'))->toBe(['screenshot.png']);
+
+        // A picture that staff uploaded is not one the client sent.
+        $db->executeStatement('UPDATE support_ticket_file SET client_id = 7, uploader_kind = ? WHERE id = 2', ['admin']);
+        TicketFiles::attachFromMail($di, 7, 17, 8, [$screenshot]);
+        expect($db->fetchFirstColumn("SELECT message_id FROM support_ticket_file WHERE client_id = 7 AND uploader_kind = 'mail'"))->toBe([8]);
+
+        // Guests share client 0: one guest's picture is not "sent before" by another.
+        TicketFiles::attachFromMail($di, 0, 15, 6, [$small, $screenshot]);
+        TicketFiles::attachFromMail($di, 0, 16, 7, [$screenshot]);
+        expect($db->fetchFirstColumn('SELECT message_id FROM support_ticket_file WHERE client_id = 0'))->toBe([6, 7]);
+
+        $screenshot['inline'] = false;
+        expect(TicketFiles::attachFromMail($di, 5, 13, 5, [$screenshot]))->toBe([])
+            ->and($db->fetchFirstColumn('SELECT name FROM support_ticket_file WHERE message_id = 5'))->toBe(['screenshot.png']);
+    } finally {
+        putenv($previous === false ? 'CLIENTFENCE_TICKET_FILES_DIR' : 'CLIENTFENCE_TICKET_FILES_DIR=' . $previous);
+        $di['filesystem']->remove($dir);
+    }
+});
+
 test('staff uploads are saved with the first message or the entire ticket rolls back', function (bool $refused): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $config = Doctrine\ORM\ORMSetup::createAttributeMetadataConfig([__DIR__ . '/../../Entity'], true);

@@ -96,7 +96,7 @@ test('the reader decodes headers, parameters, parts and HTML', function (): void
         ->and($message->to)->toBe([['email' => 'support@clientfence.test', 'name' => 'Support, Team'], ['email' => 'other@x.test', 'name' => '']])
         ->and($message->subject)->toBe('Größe [Ticket #12]')
         ->and($message->text)->toBe('Héllo')
-        ->and($message->attachments)->toBe([['name' => 'résumé.pdf', 'mime' => 'application/pdf', 'content' => '%PDF-1.4']])
+        ->and($message->attachments)->toBe([['name' => 'résumé.pdf', 'mime' => 'application/pdf', 'content' => '%PDF-1.4', 'inline' => false]])
         ->and(MimeMessage::htmlToText('<style>p{}</style><div>One<br>Two</div><p>A &amp; B</p><script>x()</script>'))->toBe("One\nTwo\nA & B");
 
     // An HTML-only email gives its text; nesting is limited.
@@ -107,6 +107,25 @@ test('the reader decodes headers, parameters, parts and HTML', function (): void
         $deep .= "Content-Type: multipart/mixed; boundary=x{$i}\r\n\r\n--x{$i}\r\n";
     }
     expect(MimeMessage::parse($deep . "Content-Type: text/plain\r\n\r\ndeep")->text)->toBe('');
+});
+
+test('only images referenced by Content-ID in the body are inline', function (): void {
+    ob_start();
+    imagepng(imagecreatetruecolor(16, 16));
+    $png = (string) ob_get_clean();
+    $encoded = base64_encode($png);
+    $raw = "Content-Type: multipart/related; boundary=related\r\n\r\n"
+        . "--related\r\nContent-Type: text/html\r\n\r\n<img src=\"cid:logo@example.test.preview\"><img src=\"cid:icon%40example.test\">\r\n"
+        . "--related\r\nContent-Type: image/png; name=logo.png\r\nContent-ID: <logo@example.test.preview>\r\nContent-Transfer-Encoding: base64\r\n\r\n$encoded\r\n"
+        . "--related\r\nContent-Type: image/png; name=icon.png\r\nContent-ID: <icon@example.test>\r\nContent-Transfer-Encoding: base64\r\n\r\n$encoded\r\n"
+        . "--related\r\nContent-Type: image/png\r\nContent-Disposition: inline; filename=photo.png\r\nContent-ID: <logo@example.test>\r\nContent-Transfer-Encoding: base64\r\n\r\n$encoded\r\n"
+        . "--related--\r\n";
+
+    expect(MimeMessage::parse($raw)->attachments)->toBe([
+        ['name' => 'logo.png', 'mime' => 'image/png', 'content' => $png, 'inline' => true],
+        ['name' => 'icon.png', 'mime' => 'image/png', 'content' => $png, 'inline' => true],
+        ['name' => 'photo.png', 'mime' => 'image/png', 'content' => $png, 'inline' => false],
+    ]);
 });
 
 test('the reader preserves text after unclosed HTML tags and removes closed blocks', function (): void {
