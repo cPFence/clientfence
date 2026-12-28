@@ -77,6 +77,8 @@
                     <div class="mb-3">
                         <label class="form-label" for="news-section">{{ 'Section'|trans }}</label>
                         <input class="form-control" type="text" id="news-section" name="section" value="{{ post.section|default('') }}" maxlength="255">
+                        {# ClientFence core patch (CF-928): clients see the section now. #}
+                        <div class="form-text">{{ 'Clients see the section and can filter the news by it.'|trans }}</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="news-image">{{ 'Image URL'|trans }}</label>

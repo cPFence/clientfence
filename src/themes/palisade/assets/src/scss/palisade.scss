@@ -5501,6 +5501,27 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
 // News: the post title links to the post.
 .cf-news-item h2 a { color: var(--bs-emphasis-color); text-decoration: none; overflow-wrap: anywhere; }
 .cf-news-item h2 a:hover { color: var(--bs-link-hover-color); }
+// The sections (CF-928): the store's category pills as links; on a phone one row that scrolls sideways, the chosen one
+// moved next to All so it is always in view. The padding leaves room for the shadow and the focus ring, which the scrolling would cut.
+.cf-news-sections {
+  margin-bottom: 1.5rem;
+  .bf-tab {
+    flex: none; max-width: 100%; overflow: hidden; line-height: 42px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap;
+    transition: border-color .25s, color .25s;
+    &:not(.is-on):hover { border-color: rgba(var(--pal-accent-rgb), .55); color: var(--bs-emphasis-color); }
+  }
+  @include media-breakpoint-down(md) {
+    flex-wrap: nowrap; margin: -.5rem -1rem .5rem; padding: .5rem 1rem; overflow-x: auto; scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    .bf-tab { max-width: 70%; }
+    :is(:first-child, .is-on) { order: -1; }
+  }
+}
+.cf-news-section {
+  align-self: flex-start; max-width: 100%; padding: .25rem .625rem; border: 1px solid var(--bf-line-strong); color: var(--bs-link-color); overflow-wrap: anywhere; text-decoration: none; transition: border-color .25s, color .25s;
+  &:hover { border-color: rgba(var(--pal-accent-rgb), .55); color: var(--bs-link-hover-color); }
+}
+:is(.cf-news-sections .bf-tab, .cf-news-section):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
 
 // Contact: the company's details as a quiet list beside the form.
 .cf-contact-list {

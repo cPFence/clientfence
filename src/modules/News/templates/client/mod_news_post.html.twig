@@ -31,6 +31,11 @@
 <a class="bf-linkbtn" href="{{ 'news'|url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
 {# ClientFence core patch: the title and date in a short hero, the post in a glass card (CF-135 redesign). #}
 <header class="bf-store-head cf-pub-head mt-2 mb-4">
+    {# ClientFence core patch (CF-928): the section as a chip over the title, as the category of a knowledge base article. #}
+    {% set section = (post.section ?? '')|trim %}
+    {% if section is not empty %}
+        <a class="bf-chip bf-chip-muted cf-news-section" href="{{ 'news'|url(query: {section: section}) }}" dir="auto">{{ section }}</a>
+    {% endif %}
     <h1 dir="auto">{{ post.title }}</h1>
     <p>{{ (post.publish_at ?? post.created_at)|format_datetime }}{% if post.author.name is defined %} {{ 'by'|trans }} {{ post.author.name }}{% endif %}</p>
 </header>

@@ -35,6 +35,16 @@ class Guest extends \ClientFence\Api\AbstractApi
     }
 
     /**
+     * ClientFence core patch (CF-928): Get the sorted sections of news posts a visitor can see.
+     *
+     * @return list<string>
+     */
+    public function get_sections(): array
+    {
+        return $this->getService()->getPostRepository()->findVisibleSections(\ClientFence\Site::visible($this->getDi(), 'post'));
+    }
+
+    /**
      * Get a single news item by ID or slug.
      *
      * @param array $data ['id' => int|null, 'slug' => string|null]
