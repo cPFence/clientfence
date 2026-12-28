@@ -49,7 +49,7 @@ function defaultContactService(array &$params, ?object $adapter = null): Service
     $orders->shouldReceive('getServiceOrder')->andReturnNull();
     $clients = Mockery::mock(ClientFence\Mod\Client\Service::class);
     $clients->shouldReceive('resolveDocumentNumber')->andReturnNull();
-    $ann = client(['id' => 7, 'first_name' => 'Ann', 'last_name' => 'Lee', 'email' => 'ann@client.example', 'address_1' => '12 Main St',
+    $ann = client(['id' => 7, 'first_name' => 'Ann', 'last_name' => 'Lee', 'email' => 'ann@client.example', 'address_1' => '12 Main St', 'address_2' => 'Flat 2',
         'city' => 'London', 'postcode' => 'N1 1AA', 'country' => 'GB', 'phone_cc' => '44', 'phone' => '2079460000', 'company_vat' => 'GB123456789']);
     $db = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('load')->andReturnUsing(static fn (string $type) => $type === 'Client' ? $ann : model(Model_TldRegistrar::class));
@@ -88,6 +88,19 @@ test('with Use the client\'s details on, the default, all four roles are the cli
 })->with([
     'nothing saved' => [[]],
     'on, with a default contact saved' => [['servicedomain_use_client_details' => '1'] + defaultContactParams()],
+]);
+
+test('line 2 of the address comes from where line 1 comes from', function (array $contact, string $line1, string $line2): void {
+    $params = [];
+    $service = defaultContactService($params);
+    $model = model(Model_ServiceDomain::class, $contact + ['id' => 3, 'client_id' => 7, 'tld_registrar_id' => 1, 'sld' => 'example', 'tld' => '.com', 'period' => 1]);
+    [$domain] = (fn () => $this->_getD($model))->call($service);
+
+    expect([$domain->getContactRegistrar()->getAddress1(), $domain->getContactRegistrar()->getAddress2()])->toBe([$line1, $line2]);
+})->with([
+    'the profile, nothing saved on the domain' => [[], '12 Main St', 'Flat 2'],
+    'the domain, line 2 cleared' => [['contact_address1' => '9 High St', 'contact_address2' => ''], '9 High St', ''],
+    'the domain, both lines' => [['contact_address1' => '9 High St', 'contact_address2' => 'Floor 3'], '9 High St', 'Floor 3'],
 ]);
 
 test('with it off, admin, tech and billing are the default contact and the registrant stays the client', function (): void {

@@ -1373,7 +1373,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $phone_cc = (string) (empty($model->contact_phone_cc) ? $client->phone_cc : $model->contact_phone_cc);
         $company = (string) (empty($model->contact_company) ? $client->company : $model->contact_company);
         $address1 = (string) (empty($model->contact_address1) ? $client->address_1 : $model->contact_address1);
-        $address2 = (string) (empty($model->contact_address2) ? $client->address_2 : $model->contact_address2);
+        // ClientFence core patch (CF-918): line 2 goes with line 1, so a line 2 the client cleared stays empty.
+        $address2 = (string) (empty($model->contact_address1) ? $client->address_2 : $model->contact_address2);
         $birthday = !empty($client->birthday) ? $client->birthday : '';
         $company_number = !empty($client->company_number) ? $client->company_number : '';
         // ClientFence core patch (CF-383): the client's VAT number goes with the company (Openprovider sends it for a company owner).

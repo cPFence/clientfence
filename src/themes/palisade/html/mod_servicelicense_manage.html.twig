@@ -39,7 +39,7 @@
                 {# ClientFence: per-unit billing (Servicelicense/Units.php): the reported count and the next price. #}
                 {% if service.units.billing|default(false) and service.units.priced %}
                     <div class="bf-fact"><dt>{{ service.units.unit ?: 'Units'|trans }}</dt><dd>{{ service.units.count ?? '-' }}{% if service.units.at %} ({{ 'reported on :date'|trans({':date': service.units.at|format_date}) }}){% endif %}</dd></div>
-                    <div class="bf-fact"><dt>{{ 'Next renewal price'|trans }}</dt><dd>{{ order.total|format_currency(order.currency) }}</dd></div>
+                    <div class="bf-fact"><dt>{{ 'Next renewal price'|trans }}</dt><dd>{{ (order.promo_renews ? order.total - order.discount : order.total)|format_currency(order.currency) }}</dd></div>
                 {% endif %}
             </dl>
             {% if service.units.billing|default(false) and service.units.priced %}
