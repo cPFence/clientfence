@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.72-beta.6 (2026-12-28)
+
+**Security review and hardening.** Before this release, ClientFence and its Pro modules went through in-depth security reviews, and we strengthened the code where it was needed. Your portal holds your clients' data, so we put a lot of time and money into these reviews and will keep doing so.
+
+News sections for your clients, picture previews in tickets, fewer signature pictures in tickets, and a CAPTCHA box that fits on phones.
+
+### Check after updating
+
+- **Clients now see the section of a news post.** It shows on the news page and on the post. If you used the **Section** field for internal notes, open those posts in **Support > Announcements** and change or empty it.
+
+### Added
+
+- **News: sections.** Clients can show only the news of one section, with a button for each section on the news page. A post with a section shows its name. ([#216](https://github.com/cPFence/clientfence/issues/216), [#217](https://github.com/cPFence/clientfence/pull/217))
+- **Tickets: picture previews.** JPG, PNG and GIF files show as small pictures in the ticket, for staff and clients. Select one to see it large. Other files stay as links.
+
+### Changed
+
+- **Tickets by email: signature pictures.** Small logos and icons inside an email, and pictures the same client already sent by email, no longer become attachments of the ticket. Attached files are kept, and so are normal screenshots pasted into the email. [Email to ticket guide](https://clientfence.com/docs/support/email-to-ticket/)
+
+### Fixed
+
+- **CAPTCHA on phones.** The CAPTCHA box fits the form on small screens. Before, it was wider than the form on the sign-in page and other pages.
+- **hCaptcha after an error.** After a wrong password or another error, the hCaptcha box is ready for a new try. Before, the next try was refused until the page was loaded again.
+- **Tickets by email: missing files.** Attached files now come first in the limit of 5 files, so signature pictures no longer push them out.
+- **Embedded forms on phones.** A form embedded in your own website is no longer wider than its column on a phone. Copy the code again in **Extensions > Embed and Integrate** to use it.
+
 ## 1.0.72-beta.5 (2026-12-28)
 
 Two new features in ClientFence Pro, and small fixes.
