@@ -231,10 +231,16 @@ final class BulkPrices
             ++$counts[$state];
             $unpaid = $order['unpaid_invoice'] !== null ? (int) $order['unpaid_invoice'] : null;
             $subscription = isset($subscribed[(int) $order['id']]);
+            $oldDiscount = (int) $order['promo_recurring'] === 1 ? round((float) $order['discount'], 2) : 0.0;
+            $discount = $oldDiscount;
             if ($state === 'change') {
                 $clients[(int) $order['client_id']] = true;
                 $counts['unpaid_invoices'] += $unpaid !== null ? 1 : 0;
                 $counts['subscriptions'] += $subscription ? 1 : 0;
+                if ((int) $order['promo_recurring'] === 1) {
+                    $model = $di['db']->getExistingModelById('ClientOrder', (int) $order['id']);
+                    $discount = $di['mod_service']('product')->repricedDiscount($model, (float) $new);
+                }
             }
             $rows[] = [
                 'id' => (int) $order['id'],
@@ -253,7 +259,8 @@ final class BulkPrices
                 'skip' => $skip,
                 'unpaid_invoice_id' => $unpaid,
                 'subscription' => $subscription,
-                'recurring_discount' => (int) $order['promo_recurring'] === 1 ? round((float) $order['discount'], 2) : 0.0,
+                'old_discount' => $oldDiscount,
+                'recurring_discount' => $discount,
             ];
         }
 
@@ -299,9 +306,14 @@ final class BulkPrices
             }
             $changed = array_values(array_filter($preview['rows'], static fn (array $r): bool => $r['state'] === 'change'));
             foreach ($changed as $row) {
+                $newDiscount = $row['recurring_discount'] !== $row['old_discount'];
+                $params = [number_format((float) $row['new_price'], 2, '.', ''), $now, $row['id'], number_format($row['old_price'], 2, '.', '')];
+                if ($newDiscount) {
+                    array_unshift($params, number_format($row['recurring_discount'], 2, '.', ''));
+                }
                 $updated = $db->executeStatement(
-                    'UPDATE client_order SET price = ?, updated_at = ? WHERE id = ? AND ABS(price - ?) < 0.005',
-                    [number_format((float) $row['new_price'], 2, '.', ''), $now, $row['id'], number_format($row['old_price'], 2, '.', '')]
+                    'UPDATE client_order SET ' . ($newDiscount ? 'discount = ?, ' : '') . 'price = ?, updated_at = ? WHERE id = ? AND ABS(price - ?) < 0.005',
+                    $params
                 );
                 if ($updated !== 1) {
                     throw new InformationException('Order #:id changed while applying. Nothing was changed; preview again.', [':id' => $row['id']]);
@@ -350,9 +362,8 @@ final class BulkPrices
                 'currency' => $row['currency'],
                 'old_price' => $row['old_price'],
                 'new_price' => $row['new_price'],
-                // What the client pays: a recurring promo's fixed discount still comes off each
-                // renewal, capped at the total (Product\Service::getRenewalPromoAdjustment()).
-                'old_total' => max(0.0, round($row['old_price'] * $row['quantity'] - $row['recurring_discount'], 2)),
+                // Renewal totals use the discount for each price, capped at the amount due.
+                'old_total' => max(0.0, round($row['old_price'] * $row['quantity'] - $row['old_discount'], 2)),
                 'new_total' => max(0.0, round((float) $row['new_price'] * $row['quantity'] - $row['recurring_discount'], 2)),
                 'discount' => $row['recurring_discount'],
                 'next_invoice' => $row['unpaid_invoice_id'] === null ? $row['expires_at'] : null,

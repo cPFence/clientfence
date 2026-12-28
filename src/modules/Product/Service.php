@@ -1992,7 +1992,7 @@ class Service implements InjectionAwareInterface
         $config = json_decode((string) ($order instanceof Order ? $order->getConfig() : $order->config), true) ?: [];
         $period = $order instanceof Order ? $order->getPeriod() : $order->period;
         if ($product->getType() !== self::DOMAIN && $period) {
-            $config['period'] = $period;
+            $config['period'] = strtoupper($period);
         }
         $currency = (string) ($order instanceof Order ? $order->getCurrency() : $order->currency);
         $rate = (float) $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);

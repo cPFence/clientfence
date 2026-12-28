@@ -25,6 +25,7 @@ declare(strict_types=1);
 use ClientFence\Mod\Currency\Repository\CurrencyRepository;
 use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\ActionFailures;
+use ClientFence\Mod\Order\Entity\Order;
 use ClientFence\Mod\Order\Upgrades;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Entity\Promo;
@@ -33,6 +34,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use ClientFence\InformationException;
 
+use function Tests\Helpers\createEntity;
 use function Tests\Helpers\sitePrices;
 
 const UPGRADES_NOW = '2026-10-16 09:00:00';
@@ -2892,6 +2894,27 @@ test('Edit Order keeps the subscription of an order stored with a lower-case cyc
     $db->update('client_order', ['period' => '1m'], ['id' => 1]);
     upgradesOrderService($di, $notes)->updateOrder(upgradesOrder($di, 1), ['title' => 'Renamed again']);
     expect($notes)->toBe([]);
+});
+
+test('Edit Order reprices a recurring percentage discount when staff change the typed price', function (): void {
+    $di = upgradesContainer(upgradesDb());
+    $order = createEntity(Order::class, [
+        'id' => 1, 'product_id' => 1, 'period' => '1M', 'currency' => 'USD', 'price' => 32.0,
+        'promo_id' => 7, 'promo_recurring' => true, 'discount' => 6.0,
+    ]);
+    $products = $di['services']['product'];
+    $products->allows('findPromoById')->with(7)->andReturn((new Promo())->setType(Promo::PERCENTAGE)->setValue(25));
+    $products->allows('findProductById')->with(1)->andReturn((new Product())->setType('custom'));
+    $di['em']->shouldReceive('persist')->with($order)->twice();
+    $di['em']->shouldReceive('flush')->twice();
+    $notes = [];
+    $service = upgradesOrderService($di, $notes);
+
+    $service->updateOrder($order, ['price' => '32.00']);
+    expect($order->getDiscount())->toBe(6.0);
+
+    $service->updateOrder($order, ['price' => '28.00']);
+    expect($order->getDiscount())->toBe(7.0);
 });
 
 test('Edit Order with Recalculate on Save and a changed cycle notes both, with one stopped subscription and one email', function (): void {

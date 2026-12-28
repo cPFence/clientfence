@@ -21,10 +21,18 @@ declare(strict_types=1);
  * - 10 Extra 1M 3 active x2 (client 6), recurring promo discount 7.50
  */
 
+use ClientFence\Database;
 use ClientFence\InformationException;
+use ClientFence\Mod\Currency\Repository\CurrencyRepository;
+use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\BulkPrices;
+use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Product\Entity\Promo;
+use ClientFence\Mod\Product\Service as ProductService;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+
+use function Tests\Helpers\model;
 
 function bulkDb(): Connection
 {
@@ -39,7 +47,7 @@ function bulkDb(): Connection
             . ' discount REAL, promo_id INTEGER, promo_recurring INTEGER, currency TEXT, expires_at TEXT, unpaid_invoice_id INTEGER, config TEXT, updated_at TEXT)',
         'CREATE TABLE client_order_status (id INTEGER PRIMARY KEY, client_order_id INTEGER, status TEXT, notes TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)',
-        'CREATE TABLE promo (id INTEGER PRIMARY KEY, active INTEGER)',
+        'CREATE TABLE promo (id INTEGER PRIMARY KEY, active INTEGER, type TEXT, value REAL)',
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY, invoice_id INTEGER, type TEXT, rel_id TEXT)',
         'CREATE TABLE subscription (id INTEGER PRIMARY KEY, rel_type TEXT, rel_id INTEGER, status TEXT)',
     ] as $sql) {
@@ -79,7 +87,7 @@ function bulkDb(): Connection
     $order(8, ['product_id' => 1, 'title' => 'Starter once', 'period' => null, 'price' => 0]);
     $order(9, ['product_id' => 1, 'title' => 'Starter quarterly', 'period' => '3M', 'price' => 14, 'status' => 'pending_setup', 'expires_at' => null]);
     $order(10, ['client_id' => 6, 'product_id' => 4, 'title' => 'Extra', 'period' => '1M', 'price' => 3, 'quantity' => 2, 'promo_id' => 3, 'promo_recurring' => 1, 'discount' => 7.5]);
-    $db->insert('promo', ['id' => 3, 'active' => 1]);
+    $db->insert('promo', ['id' => 3, 'active' => 1, 'type' => Promo::ABSOLUTE, 'value' => 7.5]);
 
     $db->insert('invoice', ['id' => 50, 'status' => 'unpaid']);
     $db->insert('invoice', ['id' => 40, 'status' => 'paid']);
@@ -112,6 +120,22 @@ function bulkContainer(Connection $db, ?BulkPricesTestMail $mail = null): Pimple
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->shouldReceive('getConnection')->andReturn($db);
     $di['em'] = $em;
+    $models = Mockery::mock(Database::class);
+    $models->allows('getExistingModelById')->with('ClientOrder', Mockery::type('int'))->andReturnUsing(
+        fn (string $type, int $id) => model(Model_ClientOrder::class, $db->fetchAssociative('SELECT * FROM client_order WHERE id = ?', [$id]))
+    );
+    $di['db'] = $models;
+    $products = Mockery::mock(ProductService::class)->makePartial();
+    $products->setDi($di);
+    $products->allows('findPromoById')->andReturnUsing(function (int $id) use ($db): Promo {
+        $promo = $db->fetchAssociative('SELECT type, value FROM promo WHERE id = ?', [$id]);
+
+        return (new Promo())->setType($promo['type'])->setValue($promo['value']);
+    });
+    $rates = Mockery::mock(CurrencyRepository::class);
+    $rates->allows('getRateByCode')->with('USD')->andReturn(1.0);
+    $currency = Mockery::mock(CurrencyService::class);
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
     $di['logger'] = new class {
         public array $lines = [];
 
@@ -121,7 +145,12 @@ function bulkContainer(Connection $db, ?BulkPricesTestMail $mail = null): Pimple
         }
     };
     $mail ??= new BulkPricesTestMail();
-    $di['mod_service'] = $di->protect(fn (string $name) => strtolower($name) === 'email' ? $mail : throw new RuntimeException("no service {$name}"));
+    $di['mod_service'] = $di->protect(fn (string $name) => match (strtolower($name)) {
+        'currency' => $currency,
+        'email' => $mail,
+        'product' => $products,
+        default => throw new RuntimeException("no service {$name}"),
+    });
 
     return $di;
 }
@@ -275,6 +304,27 @@ test('applying without the email sends nothing, and a failed email is counted ou
     $filters = bulkFilters($di, ['product_ids' => [1, 2], 'mode' => 'price', 'amount' => '8']);
     expect(BulkPrices::apply($di, $filters, BulkPrices::preview($di, $filters)['fingerprint'], true, null)['emailed'])->toBe(1);
 });
+
+test('a bulk price change reprices the percentage discount in the preview, order and email', function (float $price, float $discount): void {
+    $db = bulkDb();
+    $db->update('client_order', ['price' => $price, 'promo_id' => 3, 'promo_recurring' => 1, 'discount' => $discount], ['id' => 1]);
+    $db->update('promo', ['type' => Promo::PERCENTAGE, 'value' => 25], ['id' => 3]);
+    $mail = new BulkPricesTestMail();
+    $di = bulkContainer($db, $mail);
+    $di['mod_service']('product')->allows('findProductById')->with(1)->andReturn((new Product())->setType('custom'));
+    $filters = bulkFilters($di, ['product_ids' => [1], 'current_price' => (string) $price, 'mode' => 'price', 'amount' => '28']);
+    $preview = BulkPrices::preview($di, $filters);
+
+    expect(bulkRows($preview)[1])->toMatchArray(['old_discount' => $discount, 'recurring_discount' => 7.0]);
+
+    BulkPrices::apply($di, $filters, $preview['fingerprint'], true, null);
+
+    expect((float) $db->fetchOne('SELECT discount FROM client_order WHERE id = 1'))->toBe(7.0)
+        ->and($mail->sent[0]['services'][0])->toMatchArray(['old_total' => $price - $discount, 'new_total' => 21.0, 'discount' => 7.0]);
+})->with([
+    'a price before' => [32.0, 8.0],
+    'free before' => [0.0, 0.0],
+]);
 
 test('nothing is applied when the services changed since the preview', function (): void {
     $db = bulkDb();

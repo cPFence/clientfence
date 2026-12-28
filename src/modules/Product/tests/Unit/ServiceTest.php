@@ -2286,6 +2286,7 @@ test('repricing an order updates only its recurring percentage discount', functi
     expect($service->repricedDiscount($order, 24.0))->toBe($expected);
 })->with([
     'recurring percentage' => [Promo::PERCENTAGE, true, '1M', 12.0],
+    'an order stored with a lower-case cycle' => [Promo::PERCENTAGE, true, '1m', 12.0],
     'now a cycle the promotion does not cover' => [Promo::PERCENTAGE, true, '1Y', 0.0],
     'recurring fixed amount' => [Promo::ABSOLUTE, true, '1M', 6.0],
     'no recurring promotion' => [Promo::PERCENTAGE, false, '1M', 6.0],
