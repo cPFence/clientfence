@@ -8,7 +8,12 @@ declare(strict_types=1);
  * one licence (IP 203.0.113.5 bound) of order 7 (product 90, monthly, quantity 1, USD).
  */
 
+use ClientFence\Mod\Currency\Repository\CurrencyRepository;
+use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\Entity\Order;
+use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Product\Entity\Promo;
+use ClientFence\Mod\Product\Service as ProductService;
 use ClientFence\Mod\Servicelicense\Entity\ServiceLicense;
 use ClientFence\Mod\Servicelicense\Units;
 use ClientFence\Mod\Servicelicense\WhmcsCheck;
@@ -70,9 +75,17 @@ function unitsFixture(array $product = UNITS_PRODUCT, array $units = ['billing' 
     $orders->shouldReceive('getServiceOrder')->andReturn($order);
     $email = Mockery::mock();
     $email->shouldReceive('sendTemplate')->byDefault();
-    $di['mod_service'] = $di->protect(static fn (string $name): object => match ($name) {
+    $products = Mockery::mock(ProductService::class)->makePartial();
+    $products->setDi($di);
+    $rates = Mockery::mock(CurrencyRepository::class);
+    $rates->allows('getRateByCode')->with('USD')->andReturn(1.0);
+    $currency = Mockery::mock(CurrencyService::class);
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
+    $di['mod_service'] = $di->protect(static fn (string $name): object => match (strtolower($name)) {
         'order' => $orders,
         'email' => $email,
+        'product' => $products,
+        'currency' => $currency,
         default => $service,
     });
 
@@ -103,6 +116,23 @@ test('a report sets the count, the price and the reported servers as the licence
     $di['em']->clear();
     expect(unitsReport($di, ['units' => '100']))->toBe([200, 'success'])->and(unitsPrice($di))->toBe(27.0);
 });
+
+test('a report that changes the price moves the recurring percentage discount with it', function (int $count, float $price, float $discount): void {
+    [$di] = unitsFixture(UNITS_PRODUCT, ['billing' => true, 'count' => $count]);
+    $db = $di['dbal'];
+    $db->update('client_order', ['price' => $price, 'promo_id' => 4, 'promo_recurring' => 1, 'discount' => 6], ['id' => 7]);
+    $di['em']->clear();
+    $products = $di['mod_service']('product');
+    $products->allows('findPromoById')->with(4)->andReturn((new Promo())->setType(Promo::PERCENTAGE)->setValue(25));
+    $products->allows('findProductById')->with(90)->andReturn((new Product())->setType(ProductService::LICENSE));
+
+    expect(unitsReport($di, ['units' => '480']))->toBe([200, 'success'])
+        ->and(unitsPrice($di))->toBe(48.0)
+        ->and((float) $db->fetchOne('SELECT discount FROM client_order WHERE id = 7'))->toBe($discount);
+})->with([
+    'count increased' => [240, 24.0, 12.0],
+    'same count: nothing changes, also when the promotion was edited since' => [480, 48.0, 6.0],
+]);
 
 test('a report is refused without the secret, with bad fields, for another product or from a server not on the licence', function (): void {
     [$di] = unitsFixture();

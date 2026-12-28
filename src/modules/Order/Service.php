@@ -2017,6 +2017,15 @@ class Service implements InjectionAwareInterface
             } else {
                 $order->price = $price;
             }
+            // ClientFence core patch (CF-927): a recurring percentage discount follows the catalog price on staff recalculation.
+            if ($recalculated !== null) {
+                $discount = $this->di['mod_service']('Product')->repricedDiscount($order, $price);
+                if ($order instanceof Order) {
+                    $order->setDiscount($discount);
+                } else {
+                    $order->discount = $discount;
+                }
+            }
         }
 
         $currentStatus = $this->orderStatus($order);

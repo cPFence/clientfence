@@ -14986,5 +14986,17 @@
     {
         "file": "modules/Client/Users.php",
         "done": "ClientFence core patch: whether staff opened this client session, also after it switched accounts."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-927): keep a recurring percentage discount tied to the order's price."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch (CF-927): use the new product when repricing the recurring percentage discount."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-927): a recurring percentage discount follows the catalog price on staff recalculation."
     }
 ]

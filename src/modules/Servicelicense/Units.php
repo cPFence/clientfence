@@ -329,7 +329,8 @@ final class Units
         if (abs($current - $price) < 0.005) {
             return;
         }
-        $db->update('client_order', ['price' => $price, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $order->getId()]);
+        $discount = $di['mod_service']('product')->repricedDiscount($order, $price);
+        $db->update('client_order', ['price' => $price, 'discount' => $discount, 'updated_at' => date('Y-m-d H:i:s')], ['id' => $order->getId()]);
         $di['logger']->info('Order #%s: %s units reported, price %s', $order->getId(), $count, $price);
     }
 

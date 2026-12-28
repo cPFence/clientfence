@@ -1877,6 +1877,10 @@ final class Upgrades
             $order->title = self::newTitle((string) $order->title, $from['title'], $toName, $fromName);
             $order->price = $price;
             $order->config = json_encode($config);
+            // ClientFence core patch (CF-927): use the new product when repricing the recurring percentage discount.
+            if ($reprice) {
+                $order->discount = $productService->repricedDiscount($order, $price);
+            }
             $order->updated_at = date('Y-m-d H:i:s');
             $di['db']->store($order);
             if ($changePackage) {

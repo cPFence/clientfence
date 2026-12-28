@@ -2266,6 +2266,31 @@ test('a promotion on an existing order takes its share of the order\'s own price
     'not for this product or period' => [Promo::PERCENTAGE, 50, 10.0, false, 0.0],
 ]);
 
+test('repricing an order updates only its recurring percentage discount', function (string $type, bool $recurring, string $period, float $expected): void {
+    $order = createEntity(ClientFence\Mod\Order\Entity\Order::class, [
+        'product_id' => 17, 'promo_id' => 4, 'promo_recurring' => $recurring,
+        'discount' => 6.0, 'period' => $period, 'config' => '{"period":"1M"}', 'quantity' => 2, 'currency' => 'EUR',
+    ]);
+    $promo = productTestCreatePromoEntity(4)->setType($type)->setValue(25)->setPeriods('["1M"]');
+    $rates = Mockery::mock(ClientFence\Mod\Currency\Repository\CurrencyRepository::class);
+    $rates->allows('getRateByCode')->with('EUR')->andReturn(2.0);
+    $currency = Mockery::mock(ClientFence\Mod\Currency\Service::class);
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
+    $di = container();
+    $di['mod_service'] = $di->protect(moduleService(['currency' => $currency]));
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->setDi($di);
+    $service->allows('findPromoById')->with(4)->andReturn($promo);
+    $service->allows('findProductById')->with(17)->andReturn(productTestCreateProductEntity(17)->setType(Service::CUSTOM));
+
+    expect($service->repricedDiscount($order, 24.0))->toBe($expected);
+})->with([
+    'recurring percentage' => [Promo::PERCENTAGE, true, '1M', 12.0],
+    'now a cycle the promotion does not cover' => [Promo::PERCENTAGE, true, '1Y', 0.0],
+    'recurring fixed amount' => [Promo::ABSOLUTE, true, '1M', 6.0],
+    'no recurring promotion' => [Promo::PERCENTAGE, false, '1M', 6.0],
+]);
+
 test('a promotion on an existing order leaves the order\'s options out unless it covers them', function (bool $covers, float $expected): void {
     // Product 10 + an option of 5 in the default currency (10 at rate 2): the order is 20, quantity 2.
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

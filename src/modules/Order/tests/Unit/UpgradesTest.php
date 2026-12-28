@@ -22,8 +22,12 @@ declare(strict_types=1);
  * - 23 Host R   1Y 300 hosting, server 1, reseller
  */
 
+use ClientFence\Mod\Currency\Repository\CurrencyRepository;
+use ClientFence\Mod\Currency\Service as CurrencyService;
 use ClientFence\Mod\Order\ActionFailures;
 use ClientFence\Mod\Order\Upgrades;
+use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Product\Entity\Promo;
 use ClientFence\Mod\Product\Options;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -209,13 +213,19 @@ function upgradesContainer(Connection $db, array $orderConfig = [], array $fail 
         }
     };
     $di['status_notes'] = new ArrayObject();
-    $productService = Mockery::mock(ClientFence\Mod\Product\Service::class);
+    $productService = Mockery::mock(ClientFence\Mod\Product\Service::class)->makePartial();
+    $productService->setDi($di);
     $productService->shouldReceive('remainingClientLimits')->byDefault()->andReturn([]);
     $productService->shouldReceive('isStockAvailable')->byDefault()->andReturn(true);
     $productService->shouldReceive('reduceStock')->byDefault()->andReturn(true);
     $productService->shouldReceive('returnStock')->byDefault()->andReturnNull();
+    $rates = Mockery::mock(CurrencyRepository::class);
+    $rates->allows('getRateByCode')->with('USD')->andReturn(1.0);
+    $currency = Mockery::mock(CurrencyService::class);
+    $currency->allows('getCurrencyRepository')->andReturn($rates);
     $services = [
         'product' => $productService,
+        'currency' => $currency,
         'invoice_subscription' => Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class),
         'invoice' => new class($db, $di, $fail['tax_rate'] ?? 14.0, $fail['inclusive'] ?? false) {
             public function __construct(private readonly Connection $db, private readonly Pimple\Container $di, private readonly float $taxRate, private readonly bool $inclusive)
@@ -2407,14 +2417,22 @@ test('a change takes the client money lock that refunds take (D-09)', function (
 
 test('staff move a service to a compatible product, as WHMCS', function (bool $recalculate, bool $changePackage, float $price, array $planChanges): void {
     $db = upgradesDb();
+    foreach (['promo_id INTEGER', 'promo_recurring INTEGER'] as $column) {
+        $db->executeStatement('ALTER TABLE client_order ADD COLUMN ' . $column);
+    }
+    $db->update('client_order', ['promo_id' => 7, 'promo_recurring' => 1, 'discount' => 25], ['id' => 5]);
     $di = upgradesContainer($db);
+    $products = $di['services']['product'];
+    $products->allows('findPromoById')->with(7)->andReturn((new Promo())->setType(Promo::PERCENTAGE)->setValue(25));
+    $products->allows('findProductById')->with(21)->andReturn((new Product())->setType('hosting'));
     $di['services']['invoice_subscription']->shouldReceive('cancelForOrder')->times($recalculate ? 1 : 0)->andReturn(0);
 
     expect(Upgrades::moveTargets($di, upgradesOrder($di, 5)))->toBe([21 => 'Host M']);
     Upgrades::staffMove($di, 5, 21, $recalculate, $changePackage);
 
-    $row = $db->fetchAssociative('SELECT product_id, title, price, period, expires_at, config FROM client_order WHERE id = 5');
+    $row = $db->fetchAssociative('SELECT product_id, title, price, period, expires_at, config, discount FROM client_order WHERE id = 5');
     expect($row)->toMatchArray(['product_id' => 21, 'title' => 'Host M example.com', 'price' => $price, 'period' => '1Y', 'expires_at' => '2027-01-01 00:00:00'])
+        ->and($row['discount'])->toBe($recalculate ? 50.0 : 25.0)
         ->and(json_decode((string) $row['config'], true))->toMatchArray(['product_id' => 21, 'hosting_plan_id' => 8, 'domain' => 'example.com'])
         ->and($di['db']->planChanges)->toBe($planChanges)
         ->and((int) $db->fetchOne('SELECT COUNT(*) FROM invoice WHERE id < 9000'))->toBe(0);
@@ -2878,14 +2896,21 @@ test('Edit Order keeps the subscription of an order stored with a lower-case cyc
 
 test('Edit Order with Recalculate on Save and a changed cycle notes both, with one stopped subscription and one email', function (): void {
     $db = upgradesDb();
-    $db->update('client_order', ['price' => 7.5], ['id' => 1]);
+    foreach (['promo_id INTEGER', 'promo_recurring INTEGER'] as $column) {
+        $db->executeStatement('ALTER TABLE client_order ADD COLUMN ' . $column);
+    }
+    $db->update('client_order', ['price' => 7.5, 'promo_id' => 7, 'promo_recurring' => 1, 'discount' => 1.88], ['id' => 1]);
     $di = upgradesContainer($db);
+    $products = $di['services']['product'];
+    $products->allows('findPromoById')->with(7)->andReturn((new Promo())->setType(Promo::PERCENTAGE)->setValue(25)->setPeriods('["1Y"]'));
+    $products->allows('findProductById')->with(1)->andReturn((new Product())->setType('custom'));
     $di['services']['invoice_subscription']->shouldReceive('cancelForOrder')->twice()->andReturn(1, 0);
     $di['services']['invoice_subscription']->shouldReceive('hasGatewaySubscriptionForOrder')->twice()->andReturn(false);
     $notes = [];
 
     upgradesOrderService($di, $notes)->updateOrder(upgradesOrder($di, 1), ['recalculate' => 1, 'period' => '1Y']);
     expect($notes)->toBe(['Price recalculated by staff: 7.50 to 48.00 USD; Billing cycle changed by staff: 1M to 1Y (automatic payment by subscription at the old price stopped; client emailed)'])
+        ->and((float) $db->fetchOne('SELECT discount FROM client_order WHERE id = 1'))->toBe(12.0)
         ->and($di['services']['email']->sent)->toHaveCount(1);
 });
 

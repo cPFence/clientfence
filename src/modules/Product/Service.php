@@ -1967,6 +1967,40 @@ class Service implements InjectionAwareInterface
         return min($discount, $total);
     }
 
+    /**
+     * ClientFence core patch (CF-927): keep a recurring percentage discount tied to the order's price.
+     * As on a client's own plan change: today's percentage, none where the promotion does not cover the product or cycle.
+     */
+    public function repricedDiscount(Order|\Model_ClientOrder $order, float $price): float
+    {
+        $stored = (float) ($order instanceof Order ? $order->getDiscount() : $order->discount);
+        $promoId = $order instanceof Order ? $order->getPromoId() : $order->promo_id;
+        $recurring = $order instanceof Order ? $order->isPromoRecurring() : (bool) $order->promo_recurring;
+        if (!$promoId || !$recurring) {
+            return $stored;
+        }
+        try {
+            $promo = $this->findPromoById((int) $promoId);
+        } catch (\ClientFence\Exception) {
+            return $stored;
+        }
+        if ($promo->getType() !== Promo::PERCENTAGE) {
+            return $stored;
+        }
+
+        $product = $this->findProductById((int) ($order instanceof Order ? $order->getProductId() : $order->product_id));
+        $config = json_decode((string) ($order instanceof Order ? $order->getConfig() : $order->config), true) ?: [];
+        $period = $order instanceof Order ? $order->getPeriod() : $order->period;
+        if ($product->getType() !== self::DOMAIN && $period) {
+            $config['period'] = $period;
+        }
+        $currency = (string) ($order instanceof Order ? $order->getCurrency() : $order->currency);
+        $rate = (float) $this->di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);
+        $quantity = (float) ($order instanceof Order ? $order->getQuantity() : $order->quantity);
+
+        return $this->getOrderPromoDiscount($product, $promo, $config, $price, $quantity, $rate);
+    }
+
     public function canClientUsePromo(Client|\Model_Client $client, Promo $promo): bool
     {
         if (!$this->promoCanBeApplied($promo)) {
