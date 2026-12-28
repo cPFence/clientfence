@@ -15006,5 +15006,45 @@
     {
         "file": "modules/News/templates/client/mod_news_post.html.twig",
         "done": "ClientFence core patch (CF-928): the section as a chip over the title,"
+    },
+    {
+        "file": "modules/News/Api/Guest.php",
+        "done": "ClientFence core patch (CF-928): Get the sorted sections of news posts a visitor can see."
+    },
+    {
+        "file": "modules/News/Repository/PostRepository.php",
+        "done": "ClientFence core patch (CF-928): Use public post visibility for the section list."
+    },
+    {
+        "file": "modules/News/templates/admin/mod_news_post.html.twig",
+        "done": "ClientFence core patch (CF-928): clients see the section now."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_ticket_message_files.html.twig",
+        "done": "ClientFence core patch (CF-930): staff see a picture as a preview that opens large"
+    },
+    {
+        "file": "themes/palisade/html/partials/ticket_files.html.twig",
+        "done": "ClientFence core patch (CF-930): the client sees a picture as a preview that opens large"
+    },
+    {
+        "file": "modules/Embed/templates/client/partial_embed_styles.html.twig",
+        "done": "ClientFence core patch (CF-931): the CAPTCHA box is 300 to 304px wide"
+    },
+    {
+        "file": "themes/admin_default/assets/js/clientfence.ts",
+        "done": "ClientFence core patch (CF-932): a CAPTCHA answer works once, so an error on a sign-in page brings a fresh box."
+    },
+    {
+        "file": "modules/Embed/templates/client/mod_embed_contact.html.twig",
+        "done": "ClientFence core patch (CF-932): a CAPTCHA answer works once, so the next try needs a fresh box."
+    },
+    {
+        "file": "themes/palisade/html/macro_functions.html.twig",
+        "done": "ClientFence core patch (CF-932): loaded once: on the order page a second copy"
+    },
+    {
+        "file": "modules/Embed/templates/admin/mod_embed_index.html.twig",
+        "done": "ClientFence core patch (CF-931): the set width, but never wider than the page's column on a phone."
     }
 ]

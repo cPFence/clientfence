@@ -13,8 +13,21 @@
                         <span class="bf-file-size">{{ file.removed_reason == 'expired' ? 'Removed after the keep period'|trans : 'Removed by staff'|trans }}</span>
                     </li>
                 {% else %}
-                    <li class="bf-file">
-                        <a class="bf-file-name" href="{{ ('support/ticket-file/' ~ file.id)|url }}" target="_blank" rel="noopener" title="{{ file.name }}"><svg class="icon" aria-hidden="true"><use href="#download" /></svg><span dir="auto">{{ file.name }}</span></a>
+                    <li class="bf-file{{ file.image ? ' cf-pic' }}">
+                        {# ClientFence core patch (CF-930): staff see a picture as a preview that opens large (a popover: Esc or a click beside it closes it). #}
+                        {% if file.image %}
+                            {% set picture = ('support/ticket-file/' ~ file.id)|url %}
+                            <button type="button" class="cf-pic-open" popovertarget="ticket-picture-{{ file.id }}"><img src="{{ picture }}" alt="{{ file.name }}" loading="lazy" decoding="async"></button>
+                            <div class="cf-pic-large" id="ticket-picture-{{ file.id }}" popover role="dialog" aria-labelledby="ticket-picture-name-{{ file.id }}">
+                                <div class="cf-pic-bar">
+                                    <span id="ticket-picture-name-{{ file.id }}" dir="auto">{{ file.name }}</span>
+                                    <a href="{{ picture }}" download="{{ file.name }}">{{ 'Download'|trans }}</a>
+                                    <button type="button" class="btn-close" popovertarget="ticket-picture-{{ file.id }}" popovertargetaction="hide" aria-label="{{ 'Close'|trans }}" autofocus></button>
+                                </div>
+                                <img src="{{ picture }}" alt="{{ file.name }}" loading="lazy" decoding="async">
+                            </div>
+                        {% endif %}
+                        <a class="bf-file-name" href="{{ ('support/ticket-file/' ~ file.id)|url }}" target="_blank" rel="noopener" title="{{ file.name }}">{% if not file.image %}<svg class="icon" aria-hidden="true"><use href="#download" /></svg>{% endif %}<span dir="auto">{{ file.name }}</span></a>
                         <span class="bf-file-size">{{ file.size_label }}</span>
                         {% if can_remove %}
                             <a class="bf-file-remove" role="button" title="{{ 'Remove'|trans }}" aria-label="{{ 'Remove'|trans }} {{ file.name }}" {{ fb_api_link({ href: 'support/ticket_file_remove'|api_url(query: { id: file.id }), modal: { type: 'confirm', title: 'Remove this file? It is deleted for good; the message shows that staff removed it.'|trans }, reload: true }) }}><svg class="icon" aria-hidden="true"><use href="#trash" /></svg></a>

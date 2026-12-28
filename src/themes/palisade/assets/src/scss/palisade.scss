@@ -5165,6 +5165,21 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
     &.is-staff { margin-inline-end: 3rem; }
   }
 }
+// Pictures sent with a message (CF-930, partials/ticket_files): a cropped preview over the name, opened large in a popover.
+:has(> .cf-pic) { align-items: flex-end; }
+.cf-pic { display: flex; flex-wrap: wrap; align-items: center; gap: .125rem .5rem; width: 10rem; max-width: calc(50% - .25rem); padding: .25rem; }
+.cf-pic > a:not([role]) { flex: 0 0 100%; overflow: hidden; padding-inline: .25rem; text-overflow: ellipsis; white-space: nowrap; }
+.cf-pic > a:not([role]) + span { flex: 1 1 auto; padding-inline: .25rem; }
+.cf-pic-open { flex: 0 0 100%; overflow: hidden; height: 8rem; padding: 0; border: 0; border-radius: var(--bs-border-radius-sm); background: var(--bs-tertiary-bg); color: inherit; font-size: .75rem; cursor: zoom-in; }
+.cf-pic-open img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cf-pic-large { min-width: min(20rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); padding: .75rem; border: 1px solid var(--bs-border-color); border-radius: 12px; background: var(--bs-body-bg); color: inherit; }
+.cf-pic-large::backdrop { background: rgba(0, 0, 0, .6); }
+.cf-pic-large > img { display: block; max-width: 100%; max-height: calc(100vh - 7rem); margin-inline: auto; }
+.cf-pic-bar { display: flex; align-items: center; gap: .75rem; width: 0; min-width: 100%; margin-bottom: .75rem; }
+.cf-pic-bar > span { flex: 1 1 auto; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cf-pic-bar > .btn-close { flex: none; margin: 0; }
+// A browser without popovers (Safari before 17): no large view; the name under the preview opens the picture.
+@supports not selector(:popover-open) { .cf-pic-large { display: none; } .cf-pic-open { pointer-events: none; } }
 .cf-tk-reply {
   border-color: rgba(var(--pal-accent-rgb), .35);
   box-shadow: 0 18px 40px -28px rgba(var(--pal-brand-rgb), .7);
@@ -5435,6 +5450,13 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
   &:focus-within { box-shadow: 0 0 0 .25rem rgba(var(--pal-accent-rgb), .25); }
   &.active { background-image: linear-gradient(135deg, var(--pal-brand), color-mix(in srgb, var(--pal-accent) 80%, var(--pal-brand))); border-color: transparent; color: #fff; }
 }
+// The CAPTCHA box (CF-931) is 300 to 304px wide: in a narrower place it is scaled down to fit, and its height with it.
+.g-recaptcha, .h-captcha, .cf-turnstile { container-type: inline-size; }
+@container (max-width: 303px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .9; display: block; width: 304px; transform: scale(var(--cf-captcha)); transform-origin: top left; margin-bottom: calc(78px * (var(--cf-captcha) - 1)); } }
+@container (max-width: 273px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .8; } }
+@container (max-width: 243px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .7; } }
+@container (max-width: 212px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .6; } }
+
 // Sign-in steps (two-factor code, email PIN): the code spaced out like the digits of a code.
 .auth-card [autocomplete="one-time-code"] { font-weight: 600; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
 // Google sign-in buttons on the frosted sign-in card.

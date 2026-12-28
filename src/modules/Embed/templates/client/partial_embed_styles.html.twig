@@ -191,6 +191,14 @@
         color: var(--embed-muted);
     }
 
+    {# ClientFence core patch (CF-931): the CAPTCHA box is 300 to 304px wide: in a narrower embed it is scaled down to fit, and its height with it. #}
+    .g-recaptcha, .h-captcha, .cf-turnstile { container-type: inline-size; }
+    @container (max-width: 303px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .9; display: block; width: 304px; transform: scale(var(--cf-captcha)); transform-origin: top left; margin-bottom: calc(78px * (var(--cf-captcha) - 1)); } }
+    @container (max-width: 273px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .8; } }
+    @container (max-width: 243px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .7; } }
+    @container (max-width: 212px) { :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { --cf-captcha: .6; } }
+    [dir="rtl"] :is(.g-recaptcha, .h-captcha, .cf-turnstile) > * { transform-origin: top right; }
+
     @media (max-width: 420px) {
         .embed-grid {
             grid-template-columns: 1fr;

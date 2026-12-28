@@ -102,6 +102,8 @@
             .then(json => {
                 if(json.error) {
                     alert(json.error.message);
+                    // ClientFence core patch (CF-932): a CAPTCHA answer works once, so the next try needs a fresh box.
+                    (window.turnstile || window.hcaptcha || window.grecaptcha)?.reset?.();
                 } else {
                     parent.window.location = "{{ 'support/ticket'|url }}" + '/' + json.result;
                 }

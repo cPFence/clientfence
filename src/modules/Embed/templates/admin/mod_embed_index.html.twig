@@ -85,7 +85,8 @@
             const src = chosen.url + (dark ? '?theme=dark' : '');
             const w = parseInt(width.value, 10) || chosen.width;
             const h = parseInt(height.value, 10) || chosen.height;
-            code.value = '<iframe src="' + attr(src) + '" width="' + w + '" height="' + h + '" title="' + attr(chosen.title) + '" style="border: 0"></iframe>';
+            // ClientFence core patch (CF-931): the set width, but never wider than the page's column on a phone.
+            code.value = '<iframe src="' + attr(src) + '" width="' + w + '" height="' + h + '" title="' + attr(chosen.title) + '" style="border: 0; max-width: 100%"></iframe>';
             if (preview.getAttribute('src') !== src) {
                 preview.src = src;
             }

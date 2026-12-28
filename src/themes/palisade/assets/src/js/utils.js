@@ -27,10 +27,12 @@ window.ClientFence = Object.assign(window.ClientFence || {}, {
     }
     // A CAPTCHA answer works once: after a failed request (wrong password, expired check)
     // give the visitor a fresh widget, or the next try fails verification.
+    // ClientFence core patch (CF-932): every widget (an order page can have two), and hCaptcha too.
     if (type === 'error') {
       try {
-        if (document.querySelector('.g-recaptcha')) window.grecaptcha?.reset?.();
-        if (document.querySelector('.cf-turnstile')) window.turnstile?.reset?.();
+        document.querySelectorAll('.g-recaptcha').forEach((box, index) => window.grecaptcha?.reset?.(index));
+        document.querySelectorAll('.cf-turnstile').forEach((box) => window.turnstile?.reset?.(box));
+        document.querySelectorAll('.h-captcha [data-hcaptcha-widget-id]').forEach((frame) => window.hcaptcha?.reset?.(frame.dataset.hcaptchaWidgetId));
       } catch {
         // The widget script may not have loaded yet.
       }

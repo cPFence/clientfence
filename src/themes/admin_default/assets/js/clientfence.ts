@@ -14,6 +14,14 @@ globalThis.ClientFence = Object.assign(globalThis.ClientFence || {}, {
       const messages = JSON.parse(document.getElementById("clientfence-i18n")?.textContent || "{}").messages || {};
       message = Object.hasOwn(messages, message) ? messages[message] : message;
     } catch { /* shown as given */ }
+    // ClientFence core patch (CF-932): a CAPTCHA answer works once, so an error on a sign-in page brings a fresh box.
+    if (type === "error") {
+      try {
+        if (document.querySelector(".g-recaptcha")) window.grecaptcha?.reset?.();
+        if (document.querySelector(".cf-turnstile")) window.turnstile?.reset?.();
+        if (document.querySelector(".h-captcha")) window.hcaptcha?.reset?.();
+      } catch { /* the widget script may not have loaded yet */ }
+    }
     const kind = ["error", "warning", "success"].includes(type) ? type : "info";
     const icons = { error: "alert-circle", warning: "alert-triangle", success: "circle-check", info: "info-circle" };
     const fallback = { error: "Error", warning: "Warning", success: "Success", info: "Info" };
