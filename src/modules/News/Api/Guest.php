@@ -34,6 +34,12 @@ class Guest extends \ClientFence\Api\AbstractApi
         return $this->getDi()['pager']->paginateDoctrineQuery($qb, PaginationOptions::fromArray($data));
     }
 
+    /** @return list<string> */
+    public function get_sections(): array
+    {
+        return $this->getService()->getPostRepository()->findVisibleSections(\ClientFence\Site::visible($this->getDi(), 'post'));
+    }
+
     /**
      * Get a single news item by ID or slug.
      *
