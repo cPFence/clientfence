@@ -74,7 +74,8 @@ class Admin extends \ClientFence\Api\AbstractApi
 
         $post->setAdminData($admin);
 
-        return $post->toApiArray();
+        // ClientFence core patch (CF-926): with the <!--more--> marker, or the next save of the edit page would lose it.
+        return ['content' => $post->getContent() ?? ''] + $post->toApiArray();
     }
 
     /**

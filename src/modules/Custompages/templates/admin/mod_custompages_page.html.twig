@@ -179,7 +179,8 @@
             const data = {
                 title: title.value,
                 slug: slug.value,
-                content: content.value,
+                // The box itself does not have what was typed in the source view yet.
+                content: content.editor ? content.editor.getData() : content.value,
                 description: form.elements.description.value,
                 keywords: form.elements.keywords.value,
                 status: form.elements.status.value,

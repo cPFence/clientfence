@@ -133,3 +133,23 @@ test('a site that limits its announcements lists and opens only its own; without
         ->and($api->get(['id' => 2])['slug'])->toBe('site-b')
         ->and(fn () => $api->get(['slug' => 'site-a']))->toThrow(ClientFence\InformationException::class, 'News item not found.');
 });
+
+test('staff get a post with its more marker, clients without it', function (): void {
+    $di = Tests\Helpers\container();
+    $di['em'] = newsEntityManager();
+    $di['em']->persist((new Post('Post', 'post'))->setContent("Intro\n\n<!--more-->\n\nRest"));
+    $di['em']->flush();
+    $service = new Service();
+    $service->setDi($di);
+    $get = static function (ClientFence\Api\AbstractApi $api) use ($di, $service): array {
+        $api->setDi($di);
+        $api->setService($service);
+
+        return $api->get(['id' => 1]);
+    };
+    $staff = $get(new ClientFence\Mod\News\Api\Admin());
+
+    expect($staff['content'])->toBe("Intro\n\n<!--more-->\n\nRest")
+        ->and($staff['excerpt'])->toBe("Intro\n\n")
+        ->and($get(new ClientFence\Mod\News\Api\Guest())['content'])->toBe("Intro\n\n\n\nRest");
+});

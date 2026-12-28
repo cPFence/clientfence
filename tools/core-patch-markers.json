@@ -14978,5 +14978,13 @@
     {
         "file": "install/sql/structure.sql",
         "done": "-- ClientFence core patch (CF-914): as large as email_queue.content."
+    },
+    {
+        "file": "modules/News/Api/Admin.php",
+        "done": "ClientFence core patch (CF-926): with the <!--more--> marker, or the next save of the edit page would lose it."
+    },
+    {
+        "file": "modules/News/templates/admin/mod_news_post.html.twig",
+        "done": "ClientFence core patch (CF-926): the box itself does not have what was typed in the source view yet."
     }
 ]

@@ -19,3 +19,9 @@ export function escapeTags(markdown: string): string {
     ),
   );
 }
+
+/** The <!--more--> marker of a News post as text (in Markdown and in HTML) for an editor, which drops HTML comments. */
+export const showMoreMarker = (markdown: string): string => markdown.replace(/\\?<!--more-->/g, '&lt;!--more-->');
+
+/** The marker typed or kept as text, which the editor writes with an escaped "<", saved as the comment the News list looks for. */
+export const saveMoreMarker = (markdown: string): string => markdown.replaceAll('\\<!--more-->', '<!--more-->');

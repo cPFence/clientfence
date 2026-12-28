@@ -55,7 +55,7 @@ import '@ckeditor/ckeditor5-paste-from-office/dist/index.css';
 import '@ckeditor/ckeditor5-source-editing/dist/index.css';
 import '@ckeditor/ckeditor5-table/dist/index.css';
 import './ckeditor.css';
-import { escapeTags } from '../core/markdown-tags.mts';
+import { escapeTags, saveMoreMarker, showMoreMarker } from '../core/markdown-tags.mts';
 import { editorLanguage } from './languages.mts';
 import { findCodeFences } from '../core/code-fence.mts';
 import { looksLikeMarkdown } from '../core/markdown-paste.mts';
@@ -126,6 +126,18 @@ function PlainLinks(editor) {
   const { processor } = editor.data;
   const toData = processor.toData.bind(processor);
   processor.toData = (fragment) => unescapeLinks(toData(fragment));
+}
+
+// ClientFence (CF-926): the <!--more--> marker stays in the text as staff typed it; only on a page that turns it on (News).
+function MoreMarker(editor) {
+  if (!editor.config.get('moreMarker')) return;
+  // Typing the marker's "->" would make an arrow of it.
+  editor.config.set('typing.transformations.remove', [ 'arrowRight' ]);
+  const { processor } = editor.data;
+  const toView = processor.toView.bind(processor);
+  const toData = processor.toData.bind(processor);
+  processor.toView = (markdown) => toView(showMoreMarker(markdown));
+  processor.toData = (fragment) => saveMoreMarker(toData(fragment));
 }
 
 // ClientFence (CF-473): paragraphs between ``` lines become a code block however they arrived (a phone keyboard or a paste
@@ -202,6 +214,7 @@ class ClientFenceCKEditor extends ClassicEditor {
     List,
     Markdown,
     PlainLinks,
+    MoreMarker,
     Paragraph,
     PasteFromOffice,
     PasteMarkdown,
