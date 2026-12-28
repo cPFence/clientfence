@@ -18,6 +18,7 @@ News sections for your clients, picture previews in tickets, fewer signature pic
 ### Changed
 
 - **Tickets by email: signature pictures.** Small logos and icons inside an email, and pictures the same client already sent by email, no longer become attachments of the ticket. Attached files are kept, and so are normal screenshots pasted into the email. [Email to ticket guide](https://clientfence.com/docs/support/email-to-ticket/)
+- **Dashboard on phones.** **Arrange cards** is now a small icon beside the greeting, so your cards start higher on the screen.
 
 ### Fixed
 
