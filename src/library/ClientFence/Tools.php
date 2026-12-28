@@ -13,6 +13,8 @@ namespace ClientFence;
 
 use Egulias\EmailValidator\EmailValidator;
 use Egulias\EmailValidator\Validation\DNSCheckValidation;
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
+use Egulias\EmailValidator\Validation\DNSRecords;
 use Egulias\EmailValidator\Validation\MultipleValidationWithAnd;
 use Egulias\EmailValidator\Validation\RFCValidation;
 use Symfony\Component\Filesystem\Filesystem;
@@ -200,17 +202,11 @@ class Tools
     {
         // Validated and returned raw: `&` is legal in an address, so encoding
         // here would corrupt stored addresses and wrongly reject valid ones.
-        $validator = new EmailValidator();
-        if (Environment::isProduction() && $checkDNS) {
-            $validations = new MultipleValidationWithAnd([
-                new RFCValidation(),
-                new DNSCheckValidation(),
-            ]);
-        } else {
-            $validations = new RFCValidation();
-        }
+        $valid = Environment::isProduction() && $checkDNS
+            ? self::validateEmailWithDns($email, new DNSGetRecordWrapper())
+            : (new EmailValidator())->isValid($email, new RFCValidation());
 
-        if (!$validator->isValid($email, $validations)) {
+        if (!$valid) {
             if ($throw) {
                 $friendlyName = ucfirst(__trans('Email address'));
 
@@ -221,6 +217,29 @@ class Tools
         }
 
         return $email;
+    }
+
+    private static function validateEmailWithDns(string $email, DNSGetRecordWrapper $resolver): bool
+    {
+        // ClientFence core patch (CF-935): only the submitted domain needs a DNS lookup.
+        $domain = substr((string) strrchr($email, '@'), 1);
+        $ascii = $domain === '' ? false : idn_to_ascii($domain, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+        if ($ascii === false) {
+            return false;
+        }
+
+        $records = new class(rtrim($ascii, '.'), $resolver) extends DNSGetRecordWrapper {
+            public function __construct(private string $domain, private DNSGetRecordWrapper $resolver)
+            {
+            }
+
+            public function getRecords(string $host, int $type): DNSRecords
+            {
+                return $host === $this->domain ? $this->resolver->getRecords($host, $type) : new DNSRecords([]);
+            }
+        };
+
+        return (new EmailValidator())->isValid($email, new MultipleValidationWithAnd([new RFCValidation(), new DNSCheckValidation($records)]));
     }
 
     /**

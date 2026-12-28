@@ -451,6 +451,22 @@ test('resetPassword returns true with new flow', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('resetPassword skips email validation when the IP limit is reached', function (): void {
+    $guestClient = apiEndpoint(new ClientFence\Mod\Client\Api\Guest());
+    $guestClient->setIp('192.0.2.1');
+    $di = container();
+    $di['rate_limiter'] = $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consume')->once()->with('client_password_reset_ip', '192.0.2.1')
+        ->andReturn(new ClientFence\Security\RateLimitResult('client_password_reset_ip', true, 10, 0));
+    $di['tools'] = $tools = Mockery::mock(ClientFence\Tools::class);
+    $tools->shouldNotReceive('validateAndSanitizeEmail');
+    $di['logger'] = $logger = new Tests\Helpers\TestLogger();
+    $guestClient->setDi($di);
+
+    expect($guestClient->reset_password(['email' => 'user@example.com']))->toBeTrue()
+        ->and($logger->calls[0]['params'])->toBe(['Client password reset rate limited from IP %s', '192.0.2.1']);
+});
+
 test('resetPassword returns true when email not found', function (): void {
     $guestClient = apiEndpoint(new ClientFence\Mod\Client\Api\Guest());
     $data['email'] = 'joghn@example.eu';

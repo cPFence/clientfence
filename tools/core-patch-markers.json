@@ -15046,5 +15046,21 @@
     {
         "file": "modules/Embed/templates/admin/mod_embed_index.html.twig",
         "done": "ClientFence core patch (CF-931): the set width, but never wider than the page's column on a phone."
+    },
+    {
+        "file": "library/ClientFence/Tools.php",
+        "done": "ClientFence core patch (CF-935): only the submitted domain needs a DNS lookup."
+    },
+    {
+        "file": "modules/Client/Api/Guest.php",
+        "done": "ClientFence core patch (CF-935): count password reset requests before the email DNS check."
+    },
+    {
+        "file": "modules/Staff/Api/Guest.php",
+        "done": "ClientFence core patch (CF-935): count password reset requests before the email DNS check."
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch (CF-935): an email that arrived is never refused for the DNS records of its sender."
     }
 ]

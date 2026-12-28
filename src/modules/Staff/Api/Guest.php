@@ -302,14 +302,16 @@ class Guest extends \ClientFence\Api\AbstractApi
             ];
             $validator = $this->getDi()['validator'];
             $validator->checkRequiredParamsForArray($required, $data);
-            $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
 
+            // ClientFence core patch (CF-935): count password reset requests before the email DNS check.
             $ipLimit = $this->getDi()['rate_limiter']->consume('staff_password_reset_ip', (string) $this->getIp());
             if ($ipLimit->isLimited()) {
-                $this->getDi()['logger']->setChannel('security')->info('Staff password reset rate limited from IP %s: email %s', $this->getIp(), $data['email']);
+                $this->getDi()['logger']->setChannel('security')->info('Staff password reset rate limited from IP %s', $this->getIp());
 
                 return true;
             }
+
+            $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
 
             $this->checkPasswordResetCaptcha($data);
 

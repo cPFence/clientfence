@@ -10,6 +10,8 @@
 
 declare(strict_types=1);
 
+use Egulias\EmailValidator\Validation\DNSGetRecordWrapper;
+use Egulias\EmailValidator\Validation\DNSRecords;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
@@ -224,6 +226,30 @@ test('validate and sanitize email returns the address unescaped', function (): v
     $tools = new ClientFence\Tools();
 
     expect($tools->validateAndSanitizeEmail('foo&bar@example.com', true, false))->toBe('foo&bar@example.com');
+});
+
+test('email DNS validation looks up only the submitted domain', function (string $domain, string $host, bool $hasMail): void {
+    $resolver = Mockery::mock(DNSGetRecordWrapper::class);
+    $resolver->shouldReceive('getRecords')->once()->with($host, DNS_A + DNS_MX)
+        ->andReturn(new DNSRecords($hasMail ? [['type' => 'MX', 'target' => 'mail.example.com']] : []));
+    $resolver->shouldReceive('getRecords')->once()->with($host, DNS_AAAA)->andReturn(new DNSRecords([]));
+
+    $validate = new ReflectionMethod(ClientFence\Tools::class, 'validateEmailWithDns');
+    expect($validate->invoke(null, 'user@' . $domain, $resolver))->toBe($hasMail);
+})->with(function (): array {
+    $longDomain = str_repeat('a.', 98) . 'example.com';
+
+    return [
+        '100 labels' => [$longDomain, $longDomain, true],
+        'mail record on an international domain' => ['BÜCHER.example.com', 'xn--bcher-kva.example.com', true],
+        'no records' => ['missing.example.com', 'missing.example.com', false],
+    ];
+});
+
+test('email validation refuses a domain that cannot be converted to ASCII', function (): void {
+    $tools = new ClientFence\Tools();
+
+    expect(withAppEnv('prod', fn () => $tools->validateAndSanitizeEmail('user@-invalid.example.com', false)))->toBeFalse();
 });
 
 test('Arabic and Persian digits are read as digits in phone numbers', function (): void {

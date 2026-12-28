@@ -818,6 +818,23 @@ test('a module may open a guest ticket without the CAPTCHA and while only guest 
         ->and($asked)->toHaveCount(2);
 });
 
+test('an imported email opens a guest ticket without a DNS check of its sender, a form does not', function (bool $imported): void {
+    $di = container();
+    $di['tools'] = $tools = Mockery::mock(ClientFence\Tools::class);
+    $tools->shouldReceive('validateAndSanitizeEmail')->once()->with('noreply@updates.example.com', true, !$imported)
+        ->andThrow(new RuntimeException('from here on'));
+    $service = new Service();
+    $service->setDi($di);
+    $flag = new ReflectionProperty(ClientFence\Mod\Support\MailImport::class, 'creatingGuestTicket');
+    $flag->setValue(null, $imported);
+
+    try {
+        expect(fn () => $service->ticketCreateForGuest(['email' => 'noreply@updates.example.com'], withdrawal: true))->toThrow(RuntimeException::class, 'from here on');
+    } finally {
+        $flag->setValue(null, false);
+    }
+})->with(['imported' => [true], 'form' => [false]]);
+
 test('auto closes a ticket', function (): void {
     $service = new Service();
     $emMock = Mockery::mock(EntityManagerInterface::class);

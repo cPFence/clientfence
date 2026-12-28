@@ -108,6 +108,23 @@ test('login check ip exception', function (): void {
         ->toThrow(ClientFence\Exception::class, 'You are not allowed to login to admin area from this IP address.');
 });
 
+test('passwordreset skips email validation when the IP limit is reached', function (): void {
+    $guestApi = apiEndpoint(new ClientFence\Mod\Staff\Api\Guest());
+    $guestApi->setIp('192.0.2.1');
+    $di = container();
+    $di['rate_limiter'] = $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consume')->once()->with('staff_password_reset_ip', '192.0.2.1')
+        ->andReturn(new ClientFence\Security\RateLimitResult('staff_password_reset_ip', true, 5, 0));
+    $di['tools'] = $tools = Mockery::mock(ClientFence\Tools::class);
+    $tools->shouldNotReceive('validateAndSanitizeEmail');
+    $di['logger'] = $logger = new Tests\Helpers\TestLogger();
+    $guestApi->setDi($di);
+    $guestApi->setMod(($di['mod'])('staff'));
+
+    expect($guestApi->passwordreset(['email' => 'user@example.com']))->toBeTrue()
+        ->and($logger->calls[0]['params'])->toBe(['Staff password reset rate limited from IP %s', '192.0.2.1']);
+});
+
 test('updatePassword invalidates existing sessions', function (): void {
     $guestApi = apiEndpoint(new ClientFence\Mod\Staff\Api\Guest());
 

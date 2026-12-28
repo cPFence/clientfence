@@ -1346,7 +1346,8 @@ class Service implements \ClientFence\InjectionAwareInterface
             throw new InformationException("We currently aren't accepting support tickets from unregistered users. Please use another contact method.");
         }
 
-        $data['email'] = $this->di['tools']->validateAndSanitizeEmail($data['email']);
+        // ClientFence core patch (CF-935): an email that arrived is never refused for the DNS records of its sender.
+        $data['email'] = $this->di['tools']->validateAndSanitizeEmail($data['email'], true, !MailImport::isCreatingGuestTicket());
         $data['content'] ??= $data['message'] ?? null;
 
         SupportTicketValidator::validateTicketCreation($data);

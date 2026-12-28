@@ -352,15 +352,15 @@ class Guest extends \ClientFence\Api\AbstractApi
             $this->getDi()['events_manager']->fire(['event' => 'onBeforePasswordResetClient']);
             $service = $this->getDi()['mod_service']('client');
 
-            // Sanitize email
-            $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
-
+            // ClientFence core patch (CF-935): count password reset requests before the email DNS check.
             $ipLimit = $this->getDi()['rate_limiter']->consume('client_password_reset_ip', (string) $this->getIp());
             if ($ipLimit->isLimited()) {
-                $this->getDi()['logger']->setChannel('security')->info('Client password reset rate limited from IP %s: email %s', $this->getIp(), $data['email']);
+                $this->getDi()['logger']->setChannel('security')->info('Client password reset rate limited from IP %s', $this->getIp());
 
                 return true;
             }
+
+            $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
 
             $emailLimit = $this->getDi()['rate_limiter']->consume('client_password_reset_email', (string) $data['email']);
             if ($emailLimit->isLimited()) {
