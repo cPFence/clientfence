@@ -22,6 +22,7 @@ News sections for your clients, picture previews in tickets, fewer signature pic
 
 ### Fixed
 
+- **Forms with an email address.** Checking the address is faster, and the limits of the password reset forms count sooner.
 - **CAPTCHA on phones.** The CAPTCHA box fits the form on small screens. Before, it was wider than the form on the sign-in page and other pages.
 - **hCaptcha after an error.** After a wrong password or another error, the hCaptcha box is ready for a new try. Before, the next try was refused until the page was loaded again.
 - **Tickets by email: missing files.** Attached files now come first in the limit of 5 files, so signature pictures no longer push them out.
