@@ -33,6 +33,10 @@
 <header class="bf-store-head cf-pub-head mt-2 mb-4">
     <h1 dir="auto">{{ post.title }}</h1>
     <p>{{ (post.publish_at ?? post.created_at)|format_datetime }}{% if post.author.name is defined %} {{ 'by'|trans }} {{ post.author.name }}{% endif %}</p>
+    {% set section = (post.section ?? '')|trim %}
+    {% if section is not empty %}
+        <a class="bf-linkbtn" href="{{ 'news'|url(query: {section: section}) }}" dir="auto">{{ section }}</a>
+    {% endif %}
 </header>
 <article class="card bf-card">
     <div class="card-body news-post-body p-4 p-lg-5" dir="auto">

@@ -12,11 +12,26 @@
     <header class="bf-store-head cf-pub-head mb-4">
         <h1>{{ 'News & Announcements'|trans }}</h1>
     </header>
-    {% set posts = guest.news_get_list({ "page": request.page, "per_page": 5 }) %}
+    {% set selected = request.section is iterable ? '' : (request.section ?? '')|trim %}
+    {% set sections = guest.news_get_sections() %}
+    {% if sections or selected is not empty %}
+        <nav class="nav nav-pills flex-wrap gap-2 mb-4" aria-label="{{ 'News sections'|trans }}">
+            <a class="nav-link{% if selected is empty %} active{% endif %}" href="{{ 'news'|url }}"{% if selected is empty %} aria-current="page"{% endif %}>{{ 'All'|trans }}</a>
+            {% for section in sections %}
+                {% set current = selected is same as(section) %}
+                <a class="nav-link{% if current %} active{% endif %}" href="{{ 'news'|url(query: {section: section}) }}"{% if current %} aria-current="page"{% endif %} dir="auto">{{ section }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    {% set posts = guest.news_get_list({ "page": request.page, "per_page": 5, "section_exact": selected }) %}
     {% for i, post in posts.list %}
         <article class="card bf-card bf-section cf-news-item mb-3">
             <div class="cf-pub-meta">
                 <span>{{ (post.publish_at ?? post.created_at)|format_datetime }}</span>
+                {% set section = (post.section ?? '')|trim %}
+                {% if section is not empty %}
+                    <a class="bf-linkbtn" href="{{ 'news'|url(query: {section: section}) }}" dir="auto">{{ section }}</a>
+                {% endif %}
                 {# ClientFence core patch (ext news): pinned posts come first and say so; the date is the publish date. #}
                 {% if post.pinned %}<span class="badge text-bg-primary">{{ 'Pinned'|trans }}</span>{% endif %}
             </div>

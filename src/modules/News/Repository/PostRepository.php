@@ -80,7 +80,23 @@ class PostRepository extends EntityRepository
             ->andWhere('p.expiresAt IS NULL OR p.expiresAt > :now')
             ->setParameter('now', new \DateTime());
 
+        // Public section links select a whole label. Keep the existing section search partial.
+        $section = is_string($data['section_exact'] ?? null) ? trim($data['section_exact']) : '';
+        if ($section !== '') {
+            $qb->andWhere('TRIM(p.section) = :sectionExact')->setParameter('sectionExact', $section);
+        }
+
         return $ids === null ? $qb : $qb->andWhere('p.id IN (:siteIds)')->setParameter('siteIds', $ids ?: [0]);
+    }
+
+    /** @return list<string> */
+    public function findVisibleSections(?array $ids = null): array
+    {
+        return $this->getVisibleQueryBuilder([], $ids)
+            ->select('DISTINCT TRIM(p.section) AS section')
+            ->andWhere("TRIM(p.section) <> ''")
+            ->orderBy('section', 'ASC')
+            ->getQuery()->getSingleColumnResult();
     }
 
     public function findOneVisible(string $field, int|string $value, ?array $ids = null): ?Post
