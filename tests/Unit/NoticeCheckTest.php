@@ -466,3 +466,25 @@ test('a payment PayPal did not confirm at first is asked for again and credited 
             ->and($world->api->paid)->toBe([5]);
     });
 });
+
+test('a large notice is recorded only when the gateway proves that it sent it', function (): void {
+    $large = json_encode(['id' => 'evt_1', 'object' => 'event', 'type' => 'other', 'pad' => str_repeat('x', ServiceTransaction::MAX_UNPROVEN_SIZE)]);
+    $world = world('Payment_Adapter_Stripe', STRIPE);
+    expect(($world->deliver)(json($large, stripeSignature($large, STRIPE['webhook_secret'])))->getStatusCode())->toBe(200)
+        ->and((int) $world->db->fetchOne('SELECT COUNT(*) FROM `transaction`'))->toBe(1);
+
+    // Without a payment method nothing can prove it.
+    foreach (['/ipn.php', '/ipn.php?gateway_id=3'] as $address) {
+        $request = Request::create($address, 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $large);
+        expect(($world->deliver)($request)->getStatusCode())->toBe(413)
+            ->and((int) $world->db->fetchOne('SELECT COUNT(*) FROM `transaction`'))->toBe(1);
+    }
+    // Nor a form its gateway proved: the proof does not cover every field.
+    $form = world('Payment_Adapter_PayU', ['merchant_key' => 'K', 'merchant_salt' => 'S']);
+    $signed = ['status' => 'failure', 'txnid' => 'cf5-0a1b2c3d', 'amount' => '10.00', 'hash' => hash('sha512', 'S|failure||||||||||||||10.00|cf5-0a1b2c3d|K')];
+    expect(($form->deliver)(Request::create('/ipn.php?gateway_id=3&invoice_id=5', 'POST', $signed + ['pad' => $large]))->getStatusCode())->toBe(413)
+        ->and(NoticeCheck::$genuine)->toBeTrue()
+        ->and(rows($form))->toBe(0);
+    expect(($world->deliver)(Request::create('/ipn.php', 'POST', ['pad' => $large]))->getStatusCode())->toBe(413)
+        ->and(($world->deliver)(Request::create('/ipn.php', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: '{"id":1}'))->getStatusCode())->toBe(200);
+});

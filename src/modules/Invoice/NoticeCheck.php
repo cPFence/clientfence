@@ -24,11 +24,13 @@ final class NoticeCheck
     private static ?array $answer = null;
     /** Whether the provider did not answer about the notice of this request: ipn.php then asks for it again (503). */
     public static bool $unanswered = false;
+    /** Whether the gateway proved that it sent the notice of this request. */
+    public static bool $genuine = false;
 
     /** Whether ipn.php refuses this notice: its gateway did not send it. */
     public static function refused(\Pimple\Container $di, int $gatewayId, object $adapter, array $ipn): bool
     {
-        self::$unanswered = false;
+        self::$unanswered = self::$genuine = false;
         if (!is_callable([$adapter, 'noticeGenuine'])) {
             return false;
         }
@@ -40,6 +42,7 @@ final class NoticeCheck
 
             return false;
         }
+        self::$genuine = $genuine === true;
         // Someone who opens the callback address in a browser sent no notice.
         $empty = ($ipn['server']['REQUEST_METHOD'] ?? '') !== 'POST' && empty($ipn['post']) && ($ipn['http_raw_post_data'] ?? '') === '' && array_diff_key($ipn['get'] ?? [], ['gateway_id' => true]) === [];
         if ($genuine !== null && !$empty) {

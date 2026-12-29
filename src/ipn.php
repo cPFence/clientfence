@@ -95,6 +95,10 @@ if ($isJsonWebhook) {
 
 // ClientFence core patch (CF-807): a notice the gateway did not send is never recorded (Invoice/NoticeCheck.php); a browser still goes back to its invoice.
 $refused = $adapter !== null && ClientFence\Mod\Invoice\NoticeCheck::refused($di, $gatewayID, $adapter, $ipn);
+// ClientFence core patch (CF-939): a form's signature covers only some of its fields, and they are not in $rawBody when it is multipart.
+if (($adapter === null || $ipn['post'] !== [] || !ClientFence\Mod\Invoice\NoticeCheck::$genuine) && max(strlen($rawBody), strlen(http_build_query($ipn['post']))) > ClientFence\Mod\Invoice\ServiceTransaction::MAX_UNPROVEN_SIZE) {
+    emitResponse(new JsonResponse(['result' => null, 'error' => ['message' => 'Callback body is too large']], 413));
+}
 
 try {
     if ($refused) {

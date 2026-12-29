@@ -778,6 +778,7 @@ class Service implements InjectionAwareInterface
         // processTransaction, not preProcessTransaction: a failed read (gateway down) leaves the row waiting instead of
         // marking it failed, so the next run tries again. A minute per run, longest unchecked first.
         // A received row that is Completed was confirmed, but crediting it failed half way (CF-685); not once staff settled its invoice by hand.
+        // Nobody has paid an "unpaid" checkout yet (CF-939); it is read while its invoice is open.
         $deadline = microtime(true) + 60;
         $gatewayFilter = "type IN ('payu', 'ccavenue')";
         $params = [\Model_Transaction::STATUS_RECEIVED];
@@ -789,7 +790,7 @@ class Service implements InjectionAwareInterface
             $types[1] = \Doctrine\DBAL\ArrayParameterType::STRING;
         }
         $params[] = PendingPayments::since();
-        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND (txn_status = 'processing' OR (txn_status = 'Completed' AND invoice_id IN (SELECT id FROM invoice WHERE status = 'unpaid'))) AND $gatewayFilter AND created_at > ? ORDER BY updated_at", $params, $types) as $id) {
+        foreach ($di['dbal']->fetchFirstColumn("SELECT id FROM `transaction` WHERE status = ? AND (txn_status = 'processing' OR (txn_status IN ('Completed', 'unpaid') AND invoice_id IN (SELECT id FROM invoice WHERE status = 'unpaid'))) AND $gatewayFilter AND created_at > ? ORDER BY updated_at", $params, $types) as $id) {
             try {
                 $di['mod_service']('Invoice', 'Transaction')->processTransaction((int) $id);
             } catch (\Throwable $e) {

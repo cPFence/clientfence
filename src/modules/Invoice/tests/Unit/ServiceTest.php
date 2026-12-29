@@ -1443,7 +1443,8 @@ test('the cron reads waiting PayU, CCAvenue and module-provided payments back fr
         [3, 'received', 'paytabs', 11, $now, $now, 'processing', 1],
         [4, 'received', 'payu', null, date('Y-m-d H:i:s', strtotime('-30 days')), $now, 'processing', 1],
         [5, 'error', 'payu', null, $now, $now, 'processing', 1],
-        [6, 'received', 'zzpay', 10, $now, $now, 'processing', 1],
+        [6, 'received', 'zzpay', 10, $now, $now, 'unpaid', 1],
+        [10, 'received', 'zzpay', 10, $now, $now, 'unpaid', 2],
         // Confirmed, but crediting it failed half way (CF-685); not a recorded one, nor one whose invoice staff settled by hand.
         [7, 'received', 'payu', null, $now, date('Y-m-d H:i:s', time() - 60), 'Completed', 1],
         [8, 'processed', 'payu', null, $now, $now, 'Completed', 1],

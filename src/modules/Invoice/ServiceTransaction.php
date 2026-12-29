@@ -19,6 +19,8 @@ class ServiceTransaction implements InjectionAwareInterface
 {
     // ClientFence core patch (0.8.9 port): callback input must be bounded before unauthenticated allocation.
     public const int MAX_CALLBACK_BODY_SIZE = 1048576;
+    // ClientFence core patch (CF-939): of a notice its gateway did not prove, as anyone can send one.
+    public const int MAX_UNPROVEN_SIZE = 65536;
 
     // ClientFence core patch (CF-291): public, so a gateway's duplicate check lets a claim this old be taken again too.
     public const int PROCESSING_RECOVERY_TIMEOUT = 300;
@@ -705,7 +707,9 @@ class ServiceTransaction implements InjectionAwareInterface
         $result = $recorded ? null : $adapter->processTransaction($this->di['api_system'], (int) $id, $ipn, (int) $tx->gateway_id);
         // ClientFence core patch (CF-171): a part-paid invoice gets the fee on what is left, as after credit (GatewayFees.php); not while a payment is clearing.
         $invoice = $tx->invoice_id ? $this->di['db']->load('Invoice', (int) $tx->invoice_id) : null;
-        if ($invoice instanceof \Model_Invoice && $invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null) {
+        if ($invoice instanceof \Model_Invoice && $invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null
+            // A checkout nobody has paid yet settles nothing (CF-939).
+            && $this->di['dbal']->fetchOne('SELECT txn_status FROM `transaction` WHERE id = ?', [(int) $id]) !== 'unpaid') {
             try {
                 // ClientFence core patch: the processed payment may now pay the invoice with its fee (an old debt kept the adapter from it); the fee changes only if not.
                 if (!$this->di['mod_service']('Invoice')->tryPayWithCredits($invoice)) {
