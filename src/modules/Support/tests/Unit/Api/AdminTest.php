@@ -454,14 +454,8 @@ test('batch ticket auto close not closed', function (): void {
 
 test('ticket get statuses', function (): void {
     $api = apiEndpoint(new ClientFence\Mod\Support\Api\Admin());
-    $statuses = [
-        SupportTicket::STATUS_OPEN => 'Open',
-        SupportTicket::STATUS_ONHOLD => 'On hold',
-        SupportTicket::STATUS_CLOSED => 'Closed',
-    ];
+    $statuses = ['total' => 1, 'open' => 0, 'on_hold' => 0, 'in_progress' => 1, 'closed' => 0];
     $serviceMock = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
-    $serviceMock->shouldReceive('getStatuses')
-        ->andReturn($statuses);
     $serviceMock->shouldReceive('counter')->atLeast()->once()
         ->andReturn($statuses);
 
@@ -476,23 +470,18 @@ test('ticket get statuses titles set', function (): void {
     $api = apiEndpoint(new ClientFence\Mod\Support\Api\Admin());
     $statuses = [
         SupportTicket::STATUS_OPEN => 'Open',
-        SupportTicket::STATUS_ONHOLD => 'On hold',
+        SupportTicket::STATUS_ONHOLD => 'On Hold',
+        SupportTicket::STATUS_INPROGRESS => 'In Progress',
         SupportTicket::STATUS_CLOSED => 'Closed',
     ];
-    $serviceMock = Mockery::mock(ClientFence\Mod\Support\Service::class)->makePartial();
-    $serviceMock->shouldReceive('getStatuses')->atLeast()->once()
-        ->andReturn($statuses);
-    $serviceMock->shouldReceive('counter')
-        ->andReturn($statuses);
-
-    $api->setService($serviceMock);
+    $api->setService(new ClientFence\Mod\Support\Service());
 
     $data = [
         'titles' => true,
     ];
     $result = $api->ticket_get_statuses($data);
 
-    expect($result)->toEqual($statuses);
+    expect($result)->toBe($statuses);
 });
 
 test('helpdesk get list', function (): void {

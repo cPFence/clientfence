@@ -7081,7 +7081,7 @@
     },
     {
         "file": "themes/palisade/html/mod_support_tickets.html.twig",
-        "done": "ClientFence core patch: the status cards filter the list (open, answered, closed); a second click shows every ticket again."
+        "done": "ClientFence core patch: the status cards filter the list (open, answered, in progress, closed); a second click shows every ticket again."
     },
     {
         "file": "themes/palisade/html/mod_support_tickets.html.twig",
@@ -8913,7 +8913,39 @@
     },
     {
         "file": "modules/Support/Service.php",
-        "done": "ClientFence core patch: only Open, On Hold or Closed (getStatuses)."
+        "done": "ClientFence core patch (CF-948): the API accepts the same statuses as the ticket form."
+    },
+    {
+        "file": "modules/Support/Api/Admin.php",
+        "done": "@optional string $status - Ticket status. Default - open"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch (CF-947): opening a ticket for a client is not an answer."
+    },
+    {
+        "file": "modules/Support/Entity/SupportTicket.php",
+        "done": "public const STATUS_INPROGRESS = 'in_progress';"
+    },
+    {
+        "file": "modules/Support/Service.php",
+        "done": "ClientFence core patch (CF-948): a staff update during work must not start the auto-close timer."
+    },
+    {
+        "file": "modules/Support/Repository/SupportTicketRepository.php",
+        "done": "ClientFence core patch (CF-948): count Open, On Hold and In Progress tickets for the order."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-948): match countActiveTicketsForOrder() for individual orders."
+    },
+    {
+        "file": "modules/Index/Service.php",
+        "done": "'in_progress' => 0, // ClientFence core patch (CF-948)"
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "COMMENT 'open, closed, on_hold, in_progress'"
     },
     {
         "file": "modules/Support/Api/Admin.php",

@@ -9,10 +9,11 @@
     {% set ticketCards = [
         { status: 'open', label: 'Waiting for Staff Reply'|trans, icon: 'headset', tone: 'bf-tone-warn' },
         { status: 'on_hold', label: 'On Hold'|trans, icon: 'player-pause', tone: 'cf-tile-blue' },
+        { status: 'in_progress', label: 'In Progress'|trans, icon: 'player-play', tone: 'cf-tile-violet' },
         { status: 'closed', label: 'Closed'|trans, icon: 'circle-check', tone: 'bf-tone-ok' },
     ] %}
     {% for card in ticketCards %}
-        <div class="col-sm-6 col-lg-4">
+        <div class="col-sm-6 col-lg-3">
             <a href="{{ 'support'|url(query: { 'status': card.status }) }}" class="bf-card bf-kpi cf-support-kpi">
                 <span class="bf-kpi-head">
                     <span class="bf-muted bf-small">{{ card.label }}</span>

@@ -33,7 +33,7 @@ use Doctrine\DBAL\Connection;
  * Tickets keep their WHMCS id. A merged ticket is not a ticket here (as after a ClientFence merge):
  * its id opens the ticket it was merged into (support_ticket_merge). Statuses: Closed and custom
  * statuses WHMCS does not count as active are closed, Answered and On Hold wait for the client
- * (on_hold, which the help desk's close-after closes, as WHMCS's inactive ticket closing), the rest
+ * (on_hold, subject to the help desk's automatic close), In Progress stays in progress and the rest
  * are open. Replies keep their author (client, authorized user, staff or guest), their date and
  * their star rating; a reply WHMCS took from an address that is not the client's is marked
  * unverified.
@@ -1123,7 +1123,8 @@ final class Support
         return match (true) {
             $key === 'closed' => 'closed',
             $key === 'answered', $key === 'on hold' => 'on_hold',
-            in_array($key, ['open', 'customer-reply', 'in progress'], true) => 'open',
+            $key === 'in progress' => 'in_progress',
+            $key === 'open', $key === 'customer-reply' => 'open',
             isset($this->statuses[$key]) && (int) $this->statuses[$key]['showactive'] === 0 => 'closed',
             isset($this->statuses[$key]) && (int) $this->statuses[$key]['showawaiting'] === 0 => 'on_hold',
             default => 'open',

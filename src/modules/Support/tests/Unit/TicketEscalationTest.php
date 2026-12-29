@@ -143,9 +143,9 @@ test('a rule is saved, read back, changed and deleted', function (): void {
         'minutes' => 60, 'new_helpdesk_id' => null, 'new_status' => '', 'new_priority' => 'high', 'assign_to' => 3, 'notify' => [1, 3],
     ]);
 
-    expect(TicketEscalation::save($di, ['id' => $id, 'name' => 'Renamed', 'minutes' => 30, 'new_status' => 'on_hold']))->toBe($id)
+    expect(TicketEscalation::save($di, ['id' => $id, 'name' => 'Renamed', 'minutes' => 30, 'new_status' => 'in_progress']))->toBe($id)
         ->and(TicketEscalation::rules($di))->toHaveCount(1)
-        ->and(TicketEscalation::get($di, $id))->toMatchArray(['name' => 'Renamed', 'active' => true, 'helpdesks' => [], 'reply' => '', 'new_status' => 'on_hold']);
+        ->and(TicketEscalation::get($di, $id))->toMatchArray(['name' => 'Renamed', 'active' => true, 'helpdesks' => [], 'reply' => '', 'new_status' => 'in_progress']);
 
     TicketEscalation::delete($di, $id);
     expect(TicketEscalation::rules($di))->toBe([]);
@@ -205,6 +205,18 @@ test('a rule acts once per reply on the tickets it matches whose time ran out af
     expect(TicketEscalation::run($di, $made + 250 * 60))->toBe(0)
         ->and(TicketEscalation::run($di, $made + 271 * 60))->toBe(1)
         ->and(array_column($calls, 1))->toBe([10, 10]);
+});
+
+test('a rule matches tickets in progress and both staff emails show the status', function (): void {
+    $mails = $calls = [];
+    $db = ticketEscalationDb();
+    $di = ticketEscalationContainer($db, $mails, $calls);
+    $id = TicketEscalation::save($di, ticketEscalationRule(['statuses' => ['in_progress'], 'reply' => '', 'assign_to' => 3, 'notify' => [1]]));
+    $made = strtotime((string) TicketEscalation::get($di, $id)['created_at']);
+    ticketEscalationTicket($db, 10, $made, 30, ['status' => 'in_progress']);
+
+    TicketEscalation::run($di, $made + 31 * 60);
+    expect(array_column(array_column($mails, 'ticket'), 'status_title'))->toBe(['In Progress', 'In Progress']);
 });
 
 test('a paused rule does nothing, and a failing ticket does not stop the others', function (): void {

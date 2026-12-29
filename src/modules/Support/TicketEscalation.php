@@ -28,7 +28,7 @@ final class TicketEscalation
     public const RULES = 'support_escalation_rule';
     public const APPLIED = 'support_escalation_applied';
 
-    public const STATUSES = ['open', 'on_hold', 'closed'];
+    public const STATUSES = ['open', 'on_hold', 'in_progress', 'closed'];
     /** A year. */
     public const MAX_MINUTES = 525600;
     public const MAX_REPLY = 10000;
@@ -347,7 +347,7 @@ final class TicketEscalation
                     'id' => (int) $ticket['id'],
                     'subject' => (string) $ticket['subject'],
                     'helpdesk' => (string) $ticket['helpdesk'],
-                    'status_title' => ['open' => 'Open', 'on_hold' => 'Answered', 'closed' => 'Closed'][(string) $ticket['status']] ?? (string) $ticket['status'],
+                    'status_title' => ['open' => 'Open', 'on_hold' => 'Answered', 'in_progress' => 'In Progress', 'closed' => 'Closed'][(string) $ticket['status']] ?? (string) $ticket['status'],
                     'priority_title' => ucfirst(TicketPriority::level($ticket['priority'])),
                     // Staff emails link to the primary site, where staff sign in (ClientFence\Site).
                     'url' => \ClientFence\Site::within($di, \ClientFence\Site::primary(), static fn (): string => $di['url']->adminLink('support/ticket/' . $ticketId)),

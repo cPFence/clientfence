@@ -36,6 +36,7 @@ class SupportTicket implements ApiArrayInterface, TimestampInterface
 
     public const STATUS_OPEN = 'open';
     public const STATUS_ONHOLD = 'on_hold';
+    public const STATUS_INPROGRESS = 'in_progress'; // ClientFence core patch (CF-948)
     public const STATUS_CLOSED = 'closed';
 
     public const REL_TYPE_ORDER = 'order';

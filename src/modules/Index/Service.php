@@ -84,6 +84,7 @@ class Service implements InjectionAwareInterface
             'total' => 0,
             'open' => 0,
             'on_hold' => 0,
+            'in_progress' => 0, // ClientFence core patch (CF-948)
             'closed' => 0,
         ];
 

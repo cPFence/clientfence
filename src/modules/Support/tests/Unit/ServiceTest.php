@@ -534,6 +534,7 @@ test('counts tickets', function (): void {
     $arr = [
         SupportTicket::STATUS_OPEN => 1,
         SupportTicket::STATUS_ONHOLD => 1,
+        SupportTicket::STATUS_INPROGRESS => 2,
         SupportTicket::STATUS_CLOSED => 1,
     ];
 
@@ -550,9 +551,7 @@ test('counts tickets', function (): void {
     $service->setDi($di);
 
     $result = $service->counter();
-    expect($result)->toBeArray();
-    expect($result)->toHaveKey('total');
-    expect($result['total'])->toBe(array_sum($arr));
+    expect($result)->toEqual(['total' => array_sum($arr)] + $arr);
 });
 
 test('gets latest tickets', function (): void {
@@ -2000,10 +1999,10 @@ test('guest ticket reply', function (): void {
 
     $ticket = new SupportTicket();
     setEntityId($ticket, 1);
-    $ticket->setAccessHash('test-hash-123');
+    $ticket->setAccessHash('test-hash-123')->setStatus(SupportTicket::STATUS_INPROGRESS);
 
     $result = $service->ticketReply($ticket, new ClientFence\Identity\Guest(), 'Content');
-    expect($result)->toBeInt();
+    expect($result)->toBeInt()->and($ticket->getStatus())->toBe(SupportTicket::STATUS_OPEN);
 });
 
 /*
@@ -2171,12 +2170,13 @@ dataset('ticketReplyProvider', function () {
     $client->id = 1;
 
     return [
-        'with admin' => [$admin],
-        'with client' => [$client],
+        'with admin' => [$admin, 'open', 'on_hold'],
+        'with admin while in progress' => [$admin, 'in_progress', 'in_progress'],
+        'with client while in progress' => [$client, 'in_progress', 'open'],
     ];
 });
 
-test('ticket reply', function (Model_Admin|Model_Client $identity): void {
+test('ticket reply', function (Model_Admin|Model_Client $identity, string $status, string $expected): void {
     $service = new Service();
     $message = new SupportTicketMessage();
     setEntityId($message, 1);
@@ -2210,13 +2210,15 @@ test('ticket reply', function (Model_Admin|Model_Client $identity): void {
 
     $ticket = new SupportTicket();
     setEntityId($ticket, 1);
+    $ticket->setStatus($status);
 
     $result = $service->ticketReply($ticket, $identity, 'Content');
     expect($result)->toBeInt();
     expect($result)->toEqual($randId);
+    expect($ticket->getStatus())->toBe($expected);
 })->with('ticketReplyProvider');
 
-test('ticket create for admin', function (): void {
+test('ticket create for admin', function (array $input, string $expected): void {
     $service = new Service();
     $message = new SupportTicketMessage();
     setEntityId($message, 1);
@@ -2226,7 +2228,10 @@ test('ticket create for admin', function (): void {
     $emMock->shouldReceive('wrapInTransaction')->andReturnUsing(fn (callable $callback) => $callback());
     supportWireKbRepositories($emMock);
     $emMock->shouldReceive('persist')->atLeast()->once()
-        ->andReturnUsing(function ($entity): void {
+        ->andReturnUsing(function ($entity) use ($expected): void {
+            if ($entity instanceof SupportTicket) {
+                expect($entity->getStatus())->toBe($expected);
+            }
             if ($entity->getId() === null) {
                 \Tests\Helpers\setEntityId($entity, 1);
             }
@@ -2260,10 +2265,13 @@ test('ticket create for admin', function (): void {
         'content' => 'Content',
     ];
 
-    $result = $service->ticketCreateForAdmin(1, $helpdesk, $data, $admin);
+    $result = $service->ticketCreateForAdmin(1, $helpdesk, $data + $input, $admin);
     expect($result)->toBeInt();
     expect($result)->toEqual($randId);
-});
+})->with([
+    'default' => [[], 'open'],
+    'explicit status' => [['status' => 'in_progress'], 'in_progress'],
+]);
 
 test('open forms save a CC list in the ticket transaction', function (bool $staff): void {
     $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

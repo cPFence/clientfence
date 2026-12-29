@@ -10,6 +10,7 @@
     {% set ticket_counts = {
         open: admin.support_ticket_get_list(ticket_query|merge({ 'status': 'open' })).total,
         on_hold: admin.support_ticket_get_list(ticket_query|merge({ 'status': 'on_hold' })).total,
+        in_progress: admin.support_ticket_get_list(ticket_query|merge({ 'status': 'in_progress' })).total,
         recent: admin.support_ticket_get_list(ticket_query|merge({ 'date_from': '-3 months'|date('Y-m-d') })).total,
         total: admin.support_ticket_get_list(ticket_query).total,
     } %}
@@ -223,6 +224,7 @@
             </div>
             <div class="cf-row"><span>{{ 'Open'|trans }}</span><b>{{ ticket_counts.open }}</b></div>
             <div class="cf-row"><span>{{ 'On Hold'|trans }}</span><b>{{ ticket_counts.on_hold }}</b></div>
+            <div class="cf-row"><span>{{ 'In Progress'|trans }}</span><b>{{ ticket_counts.in_progress }}</b></div>
             <div class="cf-row"><span>{{ 'Opened in the last 3 months'|trans }}</span><b>{{ ticket_counts.recent }}</b></div>
             <div class="cf-row"><span>{{ 'Total'|trans }}</span><b>{{ ticket_counts.total }}</b></div>
             <div class="card-footer d-flex flex-wrap gap-2">

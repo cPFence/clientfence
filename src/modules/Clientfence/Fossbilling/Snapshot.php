@@ -55,7 +55,7 @@ final class Snapshot extends Base
     private const INVOICE_STATUSES = ['paid' => 'Paid', 'unpaid' => 'Unpaid', 'refunded' => 'Refunded', 'canceled' => 'Cancelled'];
 
     /** on_hold waits on the client: staff answered. */
-    private const TICKET_STATUSES = ['open' => 'Open', 'on_hold' => 'Answered', 'closed' => 'Closed'];
+    private const TICKET_STATUSES = ['open' => 'Open', 'on_hold' => 'Answered', 'in_progress' => 'In Progress', 'closed' => 'Closed'];
 
     /**
      * Reads FOSSBilling for up to $seconds (0: until done); $restart starts again from nothing.

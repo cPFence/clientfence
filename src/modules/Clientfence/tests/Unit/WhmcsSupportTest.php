@@ -326,6 +326,7 @@ test('tickets keep their ids, authors, relations and statuses; merged ones point
     $source = whmcsSupportSource();
     $addresses = array_map(fn (int $i): string => sprintf('cc%02d@client.test', $i), range(1, 21));
     $source->update('tbltickets', ['cc' => 'CC01@client.test,invalid, ' . implode(',', $addresses)], ['id' => 5]);
+    $source->insert('tbltickets', ['id' => 10, 'tid' => '10', 'did' => 1, 'userid' => 1, 'title' => 'Migration', 'message' => 'Please move my site.', 'status' => 'In Progress']);
     $support = whmcsSupportAll($source, $target, '', whmcsSupportFolder('files'));
     $map = new Map($target);
     $sam = $map->get('staff', 2);
@@ -340,7 +341,8 @@ test('tickets keep their ids, authors, relations and statuses; merged ones point
         ->and($target->fetchFirstColumn('SELECT email FROM support_ticket_cc WHERE ticket_id = 6'))->toBe([]);
     // Opened by staff for client 2: the first message is Sam's; a custom status WHMCS does not count as active is closed.
     expect($target->fetchAssociative('SELECT client_id, admin_id FROM support_ticket_message WHERE support_ticket_id = 7'))->toBe(['client_id' => null, 'admin_id' => $sam])
-        ->and($target->fetchOne('SELECT status FROM support_ticket WHERE id = 7'))->toBe('closed');
+        ->and($target->fetchOne('SELECT status FROM support_ticket WHERE id = 7'))->toBe('closed')
+        ->and($target->fetchOne('SELECT status FROM support_ticket WHERE id = 10'))->toBe('in_progress');
 
     // 8 and 15 open ticket 5; 15's leftover message is on 5; 9 and 12 are out with their reply.
     expect($target->fetchAllKeyValue('SELECT ticket_id, merged_into FROM support_ticket_merge ORDER BY ticket_id'))->toBe([8 => 5, 15 => 5])

@@ -390,7 +390,7 @@ class SupportTicketRepository extends EntityRepository
     }
 
     /**
-     * Count how many active (open / on_hold) tickets reference a given order id.
+     * ClientFence core patch (CF-948): count Open, On Hold and In Progress tickets for the order.
      */
     public function countActiveTicketsForOrder(int $orderId): int
     {
@@ -401,7 +401,7 @@ class SupportTicketRepository extends EntityRepository
             ->andWhere('t.status IN (:statuses)')
             ->setParameter('type', SupportTicket::REL_TYPE_ORDER)
             ->setParameter('rid', $orderId)
-            ->setParameter('statuses', [SupportTicket::STATUS_OPEN, SupportTicket::STATUS_ONHOLD])
+            ->setParameter('statuses', [SupportTicket::STATUS_OPEN, SupportTicket::STATUS_ONHOLD, SupportTicket::STATUS_INPROGRESS])
             ->getQuery()
             ->getSingleScalarResult();
     }

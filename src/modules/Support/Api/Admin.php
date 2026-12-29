@@ -373,7 +373,7 @@ class Admin extends \ClientFence\Api\AbstractApi
      * Method to create open new ticket. Tickets can have tasks assigned to them
      * via optional parameters.
      *
-     * @optional string $status - Ticket status. Default - on hold
+     * @optional string $status - Ticket status. Default - open
      *
      * @return int $id - ticket id
      */

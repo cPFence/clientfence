@@ -142,6 +142,13 @@ test('ticket emails translate the ticket status', function (string $file): void 
     'Staff/templates/email/mod_staff_ticket_reply.html.twig',
 ]);
 
+test('emails of a staff ticket and a staff reply name In Progress', function (string $code): void {
+    $twig = emailSandboxEnvironment(static fn (mixed $value, mixed ...$options): string => '[' . $value . ']');
+    $template = $twig->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Support/templates/email/' . $code . '.html.twig'), $code);
+
+    expect($template->render(['ticket' => ['status' => 'in_progress']]))->toContain('[In Progress]');
+})->with(['mod_support_ticket_staff_open', 'mod_support_ticket_staff_reply']);
+
 test('ticket emails carry no link to a ticket page that is closed to the guest', function (string $code): void {
     $template = emailSandboxEnvironment()->createTemplate((string) file_get_contents(dirname(__DIR__, 4) . '/src/modules/Support/templates/email/' . $code . '.html.twig'), $code);
     $ticket = ['id' => 7, 'hash' => 'a1b2c3', 'author' => ['name' => 'Guest', 'role' => 'guest']];

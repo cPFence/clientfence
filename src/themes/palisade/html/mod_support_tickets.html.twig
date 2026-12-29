@@ -16,8 +16,8 @@
 
 
 {% block content %}
-{# ClientFence core patch: the status cards filter the list (open, answered, closed); a second click shows every ticket again. #}
-{% set statuses = { 'open': 'Open'|trans, 'on_hold': 'Answered'|trans, 'closed': 'Closed'|trans } %}
+{# ClientFence core patch: the status cards filter the list (open, answered, in progress, closed); a second click shows every ticket again. #}
+{% set statuses = { 'open': 'Open'|trans, 'on_hold': 'Answered'|trans, 'in_progress': 'In Progress'|trans, 'closed': 'Closed'|trans } %}
 {% set status = statuses[request.status|default('')] is defined ? request.status : null %}
 {% set counts = {} %}
 {% for key, label in statuses %}{% set counts = counts|merge({ (key): client.support_ticket_get_list({ 'status': key, 'per_page': 1 }).total }) %}{% endfor %}
@@ -39,7 +39,7 @@
         </div>
         {{ include('partials/ticket_limit.html.twig') }}
         {% if counts|reduce((sum, n) => sum + n, 0) %}
-            <div class="cf-filter-cards cf-filter-cards-3 mb-3">
+            <div class="cf-filter-cards mb-3">
                 {% for key, label in statuses %}
                     <a class="card cf-filter-card cf-filter-tk-{{ key }}{{ key == status ? ' active' }}" href="{{ 'support'|url(query: key == status ? {} : { 'status': key }) }}"{% if key == status %} aria-current="true"{% endif %}>
                         <span class="cf-filter-label">{{ label }}</span>

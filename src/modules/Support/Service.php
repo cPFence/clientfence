@@ -373,11 +373,12 @@ class Service implements \ClientFence\InjectionAwareInterface
         return [
             SupportTicket::STATUS_OPEN => 'Open',
             SupportTicket::STATUS_ONHOLD => 'On Hold',
+            SupportTicket::STATUS_INPROGRESS => 'In Progress',
             SupportTicket::STATUS_CLOSED => 'Closed',
         ];
     }
 
-    /** ClientFence core patch: only Open, On Hold or Closed (getStatuses). */
+    /** ClientFence core patch (CF-948): the API accepts the same statuses as the ticket form. */
     private function checkStatus(mixed $status): string
     {
         if (!is_string($status) || !array_key_exists($status, $this->getStatuses())) {
@@ -410,6 +411,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             SupportTicket::STATUS_OPEN => $data[SupportTicket::STATUS_OPEN] ?? 0,
             SupportTicket::STATUS_CLOSED => $data[SupportTicket::STATUS_CLOSED] ?? 0,
             SupportTicket::STATUS_ONHOLD => $data[SupportTicket::STATUS_ONHOLD] ?? 0,
+            SupportTicket::STATUS_INPROGRESS => $data[SupportTicket::STATUS_INPROGRESS] ?? 0,
         ];
     }
 
@@ -1265,10 +1267,11 @@ class Service implements \ClientFence\InjectionAwareInterface
         $em->persist($msg);
         $em->flush();
 
-        if ($identity instanceof \Model_Admin) {
-            $ticket->setStatus(SupportTicket::STATUS_ONHOLD);
-        } else {
+        // ClientFence core patch (CF-948): a staff update during work must not start the auto-close timer.
+        if (!$identity instanceof \Model_Admin) {
             $ticket->setStatus(SupportTicket::STATUS_OPEN);
+        } elseif ($ticket->getStatus() !== SupportTicket::STATUS_INPROGRESS) {
+            $ticket->setStatus(SupportTicket::STATUS_ONHOLD);
         }
         $ticket->setUpdatedAt(new \DateTime());
         $em->flush();
@@ -1286,7 +1289,8 @@ class Service implements \ClientFence\InjectionAwareInterface
 
     public function ticketCreateForAdmin(int $clientId, Helpdesk $helpdesk, array $data, \Model_Admin $identity): int
     {
-        $status = $this->checkStatus($data['status'] ?? SupportTicket::STATUS_ONHOLD);
+        // ClientFence core patch (CF-947): opening a ticket for a client is not an answer.
+        $status = $this->checkStatus($data['status'] ?? SupportTicket::STATUS_OPEN);
 
         SupportTicketValidator::validateContent($data['content'] ?? null);
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminOpenTicket', 'params' => $data]);

@@ -158,6 +158,7 @@
 {% elseif type == 'ticket' %}
     {% if status == 'open' %}{% set badge_class = 'bg-success' %}
     {% elseif status == 'on_hold' %}{% set badge_class = 'bg-warning' %}
+    {% elseif status == 'in_progress' %}{% set badge_class = 'bg-info' %}
     {% elseif status == 'closed' %}{% set badge_class = 'bg-secondary' %}
     {% else %}{% set badge_class = 'bg-primary' %}
     {% endif %}

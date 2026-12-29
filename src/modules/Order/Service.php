@@ -977,11 +977,12 @@ class Service implements InjectionAwareInterface
         $activeTickets = [];
         if (!empty($orderIds)) {
             $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
+            // ClientFence core patch (CF-948): match countActiveTicketsForOrder() for individual orders.
             $rows = $this->di['em']->getConnection()->fetchAllAssociative(
                 "SELECT rel_id, COUNT(id) as counter FROM support_ticket
                 WHERE rel_type = 'order'
                 AND rel_id IN ($placeholders)
-                AND (status = 'open' OR status = 'on_hold')
+                AND status IN ('open', 'on_hold', 'in_progress')
                 GROUP BY rel_id",
                 $orderIds
             );

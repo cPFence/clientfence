@@ -155,7 +155,7 @@
             <a class="stat-card d-block" href="{{ 'support'|url }}">
                 <span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#headset"/></svg></span>
                 <div class="stat-label">{{ 'Open tickets'|trans }}</div>
-                <div class="stat-value">{{ dashboard.tickets.open + dashboard.tickets.on_hold }}</div>
+                <div class="stat-value">{{ dashboard.tickets.open + dashboard.tickets.on_hold + dashboard.tickets.in_progress }}</div>
                 <div class="stat-meta">{{ ':count in total'|trans({ ':count': dashboard.tickets.total }) }}</div>
             </a>
         </div>

@@ -1459,7 +1459,7 @@ CREATE TABLE `support_ticket` (
   `author_email` varchar(255) DEFAULT NULL,
   `priority` int(11) DEFAULT '100',
   `subject` varchar(255) DEFAULT NULL,
-  `status` varchar(30) DEFAULT 'open' COMMENT 'open, closed, on_hold',
+  `status` varchar(30) DEFAULT 'open' COMMENT 'open, closed, on_hold, in_progress',
   `rel_type` varchar(100) DEFAULT NULL,
   `rel_id` bigint(20) DEFAULT NULL,
   `rel_task` varchar(100) DEFAULT NULL,
