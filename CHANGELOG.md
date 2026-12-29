@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.72-beta.8 (2026-12-29)
+
+**Another round of quality control reviews for ClientFence, plus a new In Progress status for tickets.**
+
+### Check after updating
+
+- **New tickets you open for a client.** They now wait for a staff reply like any other open ticket. They do not close by themselves while they are open, and your escalation rules for open tickets apply to them. The same goes for tickets opened through the API without a status. Tickets that are already On Hold stay On Hold.
+- **Two email templates changed: the staff reply to a ticket and the ticket opened by staff** (codes `mod_support_ticket_staff_reply` and `mod_support_ticket_staff_open`). They now show the In Progress status. If you customized one, it keeps your text and shows "in_progress" instead: open it in Settings > Email > Email Templates and click **Reset** to use the new version. If you added a version in another language, update or remove that one yourself.
+
+### Added
+
+- **Tickets: In Progress.** Choose this status while your team works on a ticket, and the client sees it too. Your replies keep it, a client's reply makes the ticket Open again, and the help desk's automatic closing leaves it alone. [Ticket statuses](https://clientfence.com/docs/support/tickets/#ticket-statuses)
+
+### Fixed
+
+- **New Client Ticket.** A ticket staff open for a client starts as **Open**. Before, it started as **On Hold**, and the client saw it as **Answered**.
+
 ## 1.0.72-beta.7 (2026-12-29)
 
 **Another round of security reviews, hardening and quality assurance for ClientFence and ClientFence Pro.**
