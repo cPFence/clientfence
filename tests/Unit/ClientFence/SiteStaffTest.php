@@ -937,6 +937,11 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
     $world->db->insert('client_order_hold', ['client_order_id' => 5, 'status' => 'held']);
     $world->db->insert('client_order_hold', ['client_order_id' => 3, 'status' => 'held']);
     $world->db->insert('client_order_hold', ['client_order_id' => 1, 'status' => 'approved']);
+    // Order 6 of site B waits to be cancelled (counted), order 7 was stopped, order 3 is on the primary site.
+    $world->db->executeStatement('CREATE TABLE client_order_cancel_request (id INTEGER PRIMARY KEY, client_order_id INTEGER, status TEXT)');
+    foreach ([6 => 'pending', 7 => 'stopped', 3 => 'pending'] as $id => $status) {
+        $world->db->insert('client_order_cancel_request', ['client_order_id' => $id, 'status' => $status]);
+    }
     $world->shop->staff = fn (?string $key): bool => $key === 'shop/b';
     staffSignedIn($world);
     $queries = [];
@@ -945,7 +950,7 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
     $connection->allows('fetchOne')->andReturnUsing(function (string $sql) use (&$queries, $world): int {
         $queries[] = $sql;
 
-        return str_contains($sql, 'client_order_hold') ? (int) $world->db->fetchOne($sql) : 0;
+        return str_contains($sql, 'client_order_hold') || str_contains($sql, 'client_order_cancel_request') ? (int) $world->db->fetchOne($sql) : 0;
     });
     $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $em->allows('getConnection')->andReturn($connection);
@@ -959,14 +964,15 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
 
     $out = $api->dashboard_get();
 
-    // Expiring domains, orders to set up, orders waiting for review and overdue invoices; the email queue count is the install's.
-    expect($queries)->toHaveCount(5)
+    // Expiring domains, orders to set up, orders waiting for review, cancellation requests and overdue invoices; the email queue count is the install's.
+    expect($queries)->toHaveCount(6)
         ->and($queries[0])->toContain("IN ('shop/b')")
         ->and($queries[1])->toContain("IN ('shop/b')")
         ->and($queries[2])->toContain("IN ('shop/b')")
         ->and($queries[3])->toContain("IN ('shop/b')")
         ->and($out['orders_to_setup'])->toBe(2)
-        ->and($out['orders_held'])->toBe(1);
+        ->and($out['orders_held'])->toBe(1)
+        ->and($out['orders_cancel_requests'])->toBe(1);
 });
 
 test('the Orders page can list holds on the staff member’s sites only', function (): void {

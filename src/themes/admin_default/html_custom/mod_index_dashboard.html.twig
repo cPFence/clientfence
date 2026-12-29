@@ -101,6 +101,7 @@
         {% set failed_renew = order_statuses.failed_renew|default(0) %}
         {% set to_setup = extra.orders_to_setup|default(0) %}
         {% set held = extra.orders_held|default(0) %}
+        {% set cancel_requests = extra.orders_cancel_requests|default(0) %}
         {% if failed_setup > 0 %}
             {% set items = items|merge([{ 'tone': 'bad', 'icon': 'alert-triangle', 'title': 'Failed setup'|trans, 'detail': failed_setup == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': failed_setup }), 'url': 'order'|url(query: { 'status': 'failed_setup' }), 'action': 'View'|trans }]) %}
         {% endif %}
@@ -112,6 +113,9 @@
         {% endif %}
         {% if held > 0 %}
             {% set items = items|merge([{ 'tone': 'warn', 'icon': 'eye', 'title': 'Orders waiting for review'|trans, 'detail': held == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': held }), 'url': 'order'|url ~ '#tab-holds', 'action': 'Review'|trans }]) %}
+        {% endif %}
+        {% if cancel_requests > 0 %}
+            {% set items = items|merge([{ 'tone': 'warn', 'icon': 'ban', 'title': 'Cancellation Requests'|trans, 'detail': cancel_requests == 1 ? '1 order'|trans : ':count orders'|trans({ ':count': cancel_requests }), 'url': 'order'|url ~ '#tab-cancel-requests', 'action': 'Review'|trans }]) %}
         {% endif %}
     {% endif %}
     {% if can.order and order_statuses.suspended|default(0) > 0 %}
