@@ -252,7 +252,7 @@
                             <td>
                                 <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{{ invoice.buyer.first_name }} {{ invoice.buyer.last_name }}</a>
                             </td>
-                            <td class="text-end">{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</td>
+                            <td class="text-end" data-sort="{{ invoice.total }}">{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</td>
                             {# ClientFence core patch (CF-403): the invoice dates in the site's date format when one is chosen, else Y-m-d as before; the table sorts by the dates, not their shown text (data-sort). #}
                             <td class="text-center" data-sort="{{ invoice.created_at|date('Y-m-d H:i:s') }}">{{ date_pattern ? invoice.created_at|format_date : invoice.created_at|date('Y-m-d') }}</td>
                             <td class="text-center"{% if invoice.due_at %} data-sort="{{ invoice.due_at|date('Y-m-d H:i:s') }}"{% endif %}>{% if invoice.due_at %}{{ date_pattern ? invoice.due_at|format_date : invoice.due_at|date('Y-m-d') }}{% else %}-{% endif %}</td>

@@ -107,9 +107,9 @@
                                             <a class="fw-semibold" href='{{ "servicedomain/id/#{tld.id}"|url }}'><bdi>{{ tld.tld }}</bdi></a>
                                             {% if tld.price_locked %}<span class="badge bg-secondary-lt ms-1" title="{{ 'The price import and the scheduled sync leave this extension\'s prices alone.'|trans }}">{{ 'Keep my price'|trans }}</span>{% endif %}
                                         </td>
-                                        <td>{{ tld.price_registration|format_currency(currency.code) }}</td>
-                                        <td>{{ tld.price_renew|format_currency(currency.code) }}</td>
-                                        <td>{{ tld.price_transfer|format_currency(currency.code) }}</td>
+                                        <td data-sort="{{ tld.price_registration }}">{{ tld.price_registration|format_currency(currency.code) }}</td>
+                                        <td data-sort="{{ tld.price_renew }}">{{ tld.price_renew|format_currency(currency.code) }}</td>
+                                        <td data-sort="{{ tld.price_transfer }}">{{ tld.price_transfer|format_currency(currency.code) }}</td>
                                         <td>
                                             <div class="cf-tld-ops">
                                                 <span class="bf-chip{% if tld.allow_register %} bf-tone-ok{% endif %}">{{ 'Allow register:'|trans }} {% if tld.allow_register %}{{ 'Yes'|trans }}{% else %}{{ 'No'|trans }}{% endif %}</span>

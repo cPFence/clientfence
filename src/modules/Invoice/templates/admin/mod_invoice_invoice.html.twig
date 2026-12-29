@@ -498,7 +498,7 @@
                             </tr>
                             <tr>
                                 <td colspan="{{ show_tax ? 5 : 4 }}" class="currency">
-                                    {{ invoice.taxname }} {{ invoice.taxrate }}%: {{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}
+                                    {{ invoice.taxname ?: 'Tax'|trans }} {{ invoice.taxrate ?: 0 }}%: {{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}
                                 </td>
                             </tr>
                             <tr>
@@ -565,7 +565,7 @@
                         </tr>
                         <tr>
                             <td colspan="5" class="text-end fw-bold">
-                                {{ invoice.taxname }} {{ invoice.taxrate }}%: {{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}
+                                {{ invoice.taxname ?: 'Tax'|trans }} {{ invoice.taxrate ?: 0 }}%: {{ invoice.tax|format_currency(invoice.currency ?? default_currency) }}
                             </td>
                         </tr>
                         <tr>

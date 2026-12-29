@@ -207,6 +207,11 @@ dd {
   text-align: start;
 }
 
+// An address reads in its own direction ("100 Main Street" showed as "Main Street 100"); an empty field keeps the page's side, which dir="auto" does not.
+[dir="rtl"] input:is([name^="address_"], [name^="contact[address"]) {
+  unicode-bidi: plaintext;
+}
+
 // A left-to-right value (an email, an IP address, an English title) on its own line or alone in a table cell starts
 // under its label on a right-to-left page. :dir() also reads what a dir="auto" became. Running text keeps its own side.
 [dir="rtl"] {
@@ -4760,7 +4765,8 @@ body::before {
   .form-select { flex: 0 0 auto; width: auto; --bs-form-select-bg-img: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='#fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/></svg>"))}; }
   .form-select option { background-color: var(--bs-body-bg); color: var(--bs-body-color); }
   .btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 46px; padding-inline: 1.25rem; border-radius: .75rem; }
-  @include media-breakpoint-down(sm) { .btn { flex-grow: 1; justify-content: center; } }
+  // The field on a line of its own: beside the extension its hint was cut off.
+  @include media-breakpoint-down(sm) { .form-control:has(+ .form-select) { flex-basis: 100%; } .btn { flex-grow: 1; justify-content: center; } }
 }
 .bf-tlds {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .375rem;

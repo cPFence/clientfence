@@ -268,7 +268,7 @@
                                     {% if order.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ order.site_name }}</span>{% endif %}
                                 </td>
                                 <td class="text-center">{{ order.period|period_title }}</td>
-                                <td class="text-end">{{ order.total|format_currency(order.currency ?? default_currency) }}</td>
+                                <td class="text-end" data-sort="{{ order.total }}">{{ order.total|format_currency(order.currency ?? default_currency) }}</td>
                                 <td>{{ mf.status_badge(order.status, 'order') }}{% if order.auto_suspend_off|default(false) %} <span class="badge text-bg-warning">{{ 'Auto-suspend off'|trans }}{% if order.meta.auto_suspend_until|default('') %} {{ 'until'|trans }} {{ order.meta.auto_suspend_until|format_date }}{% endif %}</span>{% endif %}</td>
                                 <td>
                                     <a class="btn btn-icon" href='{{ "order/manage/#{order.id}"|url }}'>

@@ -34,7 +34,7 @@
             <form method="get" action="{{ ('invoice/reports/' ~ report.key)|url }}" class="row g-2 align-items-end">
                 {% for field in report.fields %}
                     {% set value = report.filters[field.name]|default('') %}
-                    <div class="col-sm-6 col-lg-2">
+                    <div class="col-sm-6 col-lg-{{ field.type == 'month' ? 'auto' : 2 }}">
                         <label class="form-label" for="report-{{ field.name }}">{{ field.label }}{% if field.optional|default(false) %} <span class="text-secondary">({{ 'optional'|trans }})</span>{% endif %}</label>
                         {% if field.type == 'currency' %}
                             <select class="form-select" id="report-{{ field.name }}" name="{{ field.name }}">

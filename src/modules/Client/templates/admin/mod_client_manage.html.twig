@@ -175,7 +175,7 @@
                 <div class="tab-content">
                     {% if can_edit_profile %}
                     <div class="tab-pane fade show active" id="cf-profile-general" role="tabpanel">
-                <form method="post" action="{{ 'client/update'|api_url }}" {{ fb_api_form({ message: 'Client Profile Updated'|trans}) }}>
+                <form method="post" action="{{ 'client/update'|api_url }}" {{ fb_api_form({ message: 'Client Profile Updated'|trans, reload: true }) }}>
                     {% embed 'partial_admin_form_card.html.twig' with {
                         title: 'Client Profile Details'|trans,
                         subtitle: 'Update the client account, contact information, and internal settings.'|trans
