@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.72-beta.9 (2026-12-30)
+
+**Security updates for 14 of the libraries ClientFence is built on, such as Symfony and Twig.**
+
+### Fixed
+
+- **Email history.** Arabic and Hebrew emails now show right to left, as your clients received them.
+
 ## 1.0.72-beta.8 (2026-12-29)
 
 **Another round of quality control reviews for ClientFence, plus a new In Progress status for tickets.**
