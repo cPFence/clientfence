@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.72-beta.7 (2026-12-29)
+
+**Another round of security reviews, hardening and quality assurance for ClientFence and ClientFence Pro.**
+
 ## 1.0.72-beta.6 (2026-12-28)
 
 **Security review and hardening.** Before this release, ClientFence and its Pro modules went through in-depth security reviews, and we strengthened the code where it was needed. Your portal holds your clients' data, so we put a lot of time and money into these reviews and will keep doing so.
