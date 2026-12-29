@@ -609,12 +609,12 @@ a.bf-row:hover { background: var(--bf-surface-2); color: var(--bf-ink); text-dec
 .bf-btn-sm .icon { width: 16px; height: 16px; }
 /* On a phone (CF-934) the button is an icon beside the greeting; the tools and the saved note get their own rows under it. */
 @media (max-width: 575.98px) {
-  .bf-hero:has(> .bf-board-bar) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .bf-hero:has(> .bf-board-bar) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .bf-hero > .bf-board-bar { display: contents; }
   .bf-hero:has(> .bf-board-bar) > form, .bf-board-bar > * { grid-column: 1 / -1; width: 100%; }
   .bf-hero:has(> .bf-board-bar) > form { display: flex; align-items: center; gap: 12px; }
   .bf-hero:has(> .bf-board-bar) > form > .form-select { min-width: 0; }
-  .bf-board-bar > [data-bf-arrange] { grid-area: 1 / 2; justify-content: center; width: 40px; min-height: 40px; padding: 0; }
+  .bf-board-bar > [data-bf-arrange] { grid-area: 1 / 2; justify-content: center; width: 36px; min-height: 36px; padding: 0; }
   .bf-board-bar > [data-bf-arrange] > span { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
   .bf-board-bar > [data-bf-arrange-status]:empty { position: absolute; }
 }
