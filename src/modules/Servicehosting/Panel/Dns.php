@@ -31,6 +31,10 @@ final class Dns
 
     private static ?array $ranges = null;
 
+    /** Slow name servers of one domain must not hold up the portal: the call ends with an error, so nothing wrong is shown or kept. */
+    private const int MAX_SECONDS = 15;
+    private static float $until = 0;
+
     /**
      * @param array{domains: list<array{domain: string, kind: string}>, web_ips: list<string>, mail_ips: list<string>, mail_host: string} $site
      *
@@ -38,6 +42,7 @@ final class Dns
      */
     public static function check(array $site): array
     {
+        self::$until = microtime(true) + self::MAX_SECONDS;
         $results = [];
         foreach ($site['domains'] as $domain) {
             $results[] = [
@@ -65,6 +70,7 @@ final class Dns
      */
     public static function records(array $records): array
     {
+        self::$until = microtime(true) + self::MAX_SECONDS;
         $types = ['MX' => [DNS_MX, 'target'], 'CNAME' => [DNS_CNAME, 'target'], 'TXT' => [DNS_TXT, 'txt']];
         $mx = array_column(array_filter($records, static fn (array $r): bool => $r['type'] === 'MX'), 'match');
         foreach ($records as &$record) {
@@ -197,11 +203,11 @@ final class Dns
 
     private static function lookup(string $name, int $type): array
     {
-        if (self::$resolver !== null) {
-            return (self::$resolver)($name, $type);
-        }
         // A name that does not resolve gives a warning and false.
-        $records = @dns_get_record($name, $type);
+        $records = self::$resolver !== null ? (self::$resolver)($name, $type) : @dns_get_record($name, $type);
+        if (microtime(true) > self::$until) {
+            throw new \RuntimeException('DNS did not answer within ' . self::MAX_SECONDS . ' seconds');
+        }
 
         return is_array($records) ? $records : [];
     }

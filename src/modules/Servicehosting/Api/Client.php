@@ -532,7 +532,8 @@ class Client extends \ClientFence\Api\AbstractApi
             throw new InformationException('The mailbox size is a whole number of MB (empty for no limit).');
         }
 
-        return (int) $raw;
+        // "00" too: a mail server takes 0 as no limit.
+        return (int) $raw ?: null;
     }
 
     private static function checkPassword(string $password): void

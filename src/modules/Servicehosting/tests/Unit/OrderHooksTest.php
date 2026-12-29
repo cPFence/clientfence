@@ -100,6 +100,10 @@ test('a listener sets or refuses the size of a new mailbox', function (): void {
     expect($api->email_create($data))->toBe(['address' => 'info@example.com'])
         ->and(end($seen))->toBe(['order_id' => 7, 'action' => 'create', 'quota_mb' => null]);
 
+    // "00" is no size either: the mail server would take 0 as no limit.
+    $mailboxes->shouldReceive('create')->once()->with('d1', 'info', 'Aa1!aaaaaaaa', Mockery::on(static fn (?int $size): bool => $size === null), [])->andReturn('info@example.com');
+    hostingHooksApi(hostingHooksDi(fn (): mixed => null, $mailboxes))->email_create($data + ['quota_mb' => '00']);
+
     $api = hostingHooksApi(hostingHooksDi(fn (string $event): ?int => $event === 'onBeforeServicehostingMailboxWrite' ? throw new InformationException('Mailbox sizes are set by staff.') : null, $mailboxes));
 
     expect(fn () => $api->email_create($data))->toThrow(InformationException::class, 'Mailbox sizes are set by staff.');

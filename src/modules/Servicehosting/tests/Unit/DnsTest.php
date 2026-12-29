@@ -73,3 +73,21 @@ test('the mail comes here only while no other host has the same or a lower MX pr
     'only another' => [['old.example.org' => 10], 'elsewhere', ['old.example.org']],
     'none' => [['.' => 0], 'none', []],
 ]);
+
+// ClientFence (CF-940): name servers that answer slowly cannot hold up the portal.
+test('lookups stop when a call has taken too long, and the next call starts anew', function (): void {
+    $asked = 0;
+    Dns::$resolver = static function () use (&$asked): array {
+        ++$asked;
+        (new ReflectionProperty(Dns::class, 'until'))->setValue(null, 0.0);
+
+        return [];
+    };
+    $site = ['domains' => [['domain' => 'a.example', 'kind' => 'main'], ['domain' => 'b.example', 'kind' => 'alias']], 'web_ips' => [], 'mail_ips' => [], 'mail_host' => ''];
+    foreach ([1, 2] as $calls) {
+        expect(fn () => Dns::check($site))->toThrow(RuntimeException::class, 'DNS did not answer')
+            ->and($asked)->toBe($calls);
+    }
+    // Also when the only lookup is the slow one.
+    expect(fn () => Dns::records([['type' => 'TXT', 'name' => 'a.example', 'value' => 'x', 'priority' => null, 'purpose' => 'dkim', 'required' => true, 'match' => '/^x$/']]))->toThrow(RuntimeException::class, 'DNS did not answer');
+});
