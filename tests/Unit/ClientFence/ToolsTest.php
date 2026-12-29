@@ -39,6 +39,15 @@ test('sanitize content keeps inline styles only when asked (CF-143)', function (
         ->not->toContain('script>');
 });
 
+test('a stored right-to-left email keeps its direction (CF-951)', function (): void {
+    $email = '<!DOCTYPE html><html lang="ar" dir="rtl"><body><p style="color:red">a</p></body></html>';
+
+    expect(ClientFence\Tools::sanitizeContent($email, true, true))->toBe('<div dir="rtl"><p style="color:red">a</p></div>')
+        ->and(ClientFence\Tools::sanitizeContent("<html><body class='x' dir='rtl'><p>a</p></body></html>", true, true))->toBe('<div dir="rtl"><p>a</p></div>')
+        ->and(ClientFence\Tools::sanitizeContent(str_replace('rtl', 'ltr', $email), true, true))->toBe('<p style="color:red">a</p>')
+        ->and(ClientFence\Tools::sanitizeContent($email))->toBe('<p>a</p>');
+});
+
 test('sanitize content removes null bytes', function (): void {
     $input = "Hello\0World";
     $result = ClientFence\Tools::sanitizeContent($input, false);

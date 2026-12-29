@@ -480,8 +480,10 @@ class Tools
         }
 
         $sanitizer = new \Symfony\Component\HtmlSanitizer\HtmlSanitizer($config);
+        $clean = trim($sanitizer->sanitize($content));
 
-        return trim($sanitizer->sanitize($content));
+        // ClientFence core patch (CF-951): the html and body tags go, and with them the direction of an Arabic or Hebrew email in the history.
+        return $keepStyles && preg_match('/<(?:html|body)\b[^>]*\bdir\s*=\s*["\']?rtl\b/i', $content) === 1 ? '<div dir="rtl">' . $clean . '</div>' : $clean;
     }
 
     /**
