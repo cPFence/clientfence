@@ -1959,7 +1959,10 @@ test('batchSend processes email queue', function (): void {
     $queueRepo->shouldReceive('findDueBatch')
         ->once()
         ->with(0)
-        ->andReturn([$queueModel]);
+        ->andReturn([1, 2]);
+    $queueRepo->shouldReceive('find')->with(1)->once()->andReturn($queueModel);
+    // Sent by another run meanwhile.
+    $queueRepo->shouldReceive('find')->with(2)->once()->andReturnNull();
 
     $em = emailBuildEm(null, null, $queueRepo);
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class)->shouldIgnoreMissing();

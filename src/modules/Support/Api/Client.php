@@ -102,6 +102,8 @@ class Client extends \ClientFence\Api\AbstractApi
         $client = $this->getIdentity();
         // ClientFence core patch: the ticket limit per client counts only here, not for staff, email or system tickets (TicketLimit).
         \ClientFence\Mod\Support\TicketLimit::check($this->getDi(), $client);
+        // ClientFence core patch (CF-943): each new ticket also emails the client's contacts and CC addresses.
+        $this->getDi()['rate_limiter']->consumeOrThrow('client_ticket_create', 'client:' . $client->id);
 
         return $this->getService()->ticketCreateForClient($client, $helpdesk, $data);
     }
@@ -260,6 +262,7 @@ class Client extends \ClientFence\Api\AbstractApi
         if (!$order instanceof \Model_ClientOrder) {
             throw new \ClientFence\InformationException('Order not found', [], 404);
         }
+        $this->getDi()['rate_limiter']->consumeOrThrow('client_ticket_create', 'client:' . $client->id);
         $ticket = $this->getService()->withdrawalTicket(trim($client->first_name . ' ' . $client->last_name), (string) $client->email, $order->title . ' #' . $order->id, is_string($data['message'] ?? null) ? $data['message'] : '');
         $ticket += ['rel_type' => SupportTicket::REL_TYPE_ORDER, 'rel_id' => (int) $order->id];
 

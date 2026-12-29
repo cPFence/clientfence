@@ -52,7 +52,7 @@ test('a closed brand gives the next limited mail batch to another brand', functi
 
     $closed = $this->db->fetchAssociative("SELECT status, tries FROM email_queue WHERE subject = 'closed'");
     expect($closed)->toBe(['status' => QueuedEmail::STATUS_SITE_WAIT, 'tries' => 0])
-        ->and($this->email->getQueuedEmailRepository()->findDueBatch(1)[0]->getSubject())->toBe('open');
+        ->and($this->email->getQueuedEmailRepository()->findDueBatch(1))->toBe([2]);
 });
 
 test('mail whose site wait is over still goes after newer due mail', function (): void {
@@ -61,7 +61,7 @@ test('mail whose site wait is over still goes after newer due mail', function ()
     }
     $this->db->update('email_queue', ['status' => QueuedEmail::STATUS_SITE_WAIT, 'updated_at' => '2000-01-01 00:00:00'], ['subject' => 'closed']);
 
-    expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(2)))->toBe(['open', 'closed']);
+    expect($this->email->getQueuedEmailRepository()->findDueBatch(2))->toBe([2, 1]);
 });
 
 test('a mailing goes after all other mail, also mail queued later and mail that failed once', function (): void {
@@ -70,7 +70,22 @@ test('a mailing goes after all other mail, also mail queued later and mail that 
     $this->email->sendMail('recipient@example.test', 'sender@example.test', 'invoice', 'Message');
     $this->db->update('email_queue', ['status' => QueuedEmail::STATUS_FAILED, 'priority' => 0], ['subject' => 'failed']);
 
-    expect(array_map(fn (QueuedEmail $queue): string => $queue->getSubject(), $this->email->getQueuedEmailRepository()->findDueBatch(3)))->toBe(['invoice', 'failed', 'mailing']);
+    expect($this->email->getQueuedEmailRepository()->findDueBatch(3))->toBe([3, 2, 1]);
+});
+
+test('a run keeps no email in memory once it is handled, also one that failed', function (): void {
+    $module = Mockery::mock(ClientFence\Module::class);
+    $module->allows('getConfig')->andReturn(['queue_once' => 0]);
+    $this->di['mod'] = $this->di->protect(fn (): object => $module);
+    foreach (['not an address', 'recipient@example.test', 'not an address'] as $recipient) {
+        $this->email->sendMail($recipient, 'sender@example.test', 'mailing', 'Message');
+    }
+    $this->em->clear();
+
+    $this->email->batchSend();
+
+    expect($this->db->fetchFirstColumn('SELECT status FROM email_queue ORDER BY id'))->toBe(['failed', 'sending', 'failed'])
+        ->and($this->em->getUnitOfWork()->size())->toBe(0);
 });
 
 test('a mailing email that is given up is a failed recipient, one that is tried again is not', function (string $queuedAt, string $status, int $left): void {

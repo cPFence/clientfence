@@ -79,8 +79,8 @@ final class MailImport
     private const NO_COPY = [self::DUPLICATE, self::BLOCKED_OWN, self::BLOCKED_AUTO];
     /** The largest compressed copy kept of an email (well under MariaDB's 16 MB packet). */
     private const MAX_COPY = 8 * 1024 * 1024;
-    /** Memory the import may use: a 10 MB email is parsed and decoded in memory. */
-    private const MEMORY = 256 * 1024 * 1024;
+    /** Memory the import may use: a 10 MB email is parsed and decoded in memory, over 300 MB with many nested parts. */
+    private const MEMORY = 512 * 1024 * 1024;
 
     /** WHMCS's default break lines; text from the first one on is an earlier, quoted message. */
     public const BREAK_LINES = [

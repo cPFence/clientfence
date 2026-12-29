@@ -153,7 +153,7 @@ class Admin extends \ClientFence\Api\AbstractApi
                 . $sum('YEAR(paid_at) = YEAR(CURDATE())') . ' AS this_year, '
                 . $sum('TRUE') . " AS total
                FROM invoice
-              WHERE approved = 1 AND (status = 'paid' OR status = 'refunded')"
+              WHERE approved = 1 AND (status = 'paid' OR status = 'refunded')" . self::staffSites($this->getDi())('invoice', 'invoice')
         ) ?: [];
 
         return array_map(static fn ($v): float => round((float) $v, 2), [

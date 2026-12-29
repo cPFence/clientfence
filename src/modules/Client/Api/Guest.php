@@ -360,6 +360,9 @@ class Guest extends \ClientFence\Api\AbstractApi
                 return true;
             }
 
+            // ClientFence core patch (CF-943): before the count of the address, which others could use up.
+            $this->checkCaptchaIfEnabled($data);
+
             $data['email'] = $this->getDi()['tools']->validateAndSanitizeEmail($data['email']);
 
             $emailLimit = $this->getDi()['rate_limiter']->consume('client_password_reset_email', (string) $data['email']);
@@ -368,8 +371,6 @@ class Guest extends \ClientFence\Api\AbstractApi
 
                 return true;
             }
-
-            $this->checkCaptchaIfEnabled($data);
 
             $this->getDi()['events_manager']->fire(['event' => 'onBeforeGuestPasswordResetRequest', 'params' => $data]);
 

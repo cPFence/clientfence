@@ -1609,10 +1609,14 @@ class Service implements \ClientFence\InjectionAwareInterface
 
         $start = time();
 
-        $mailQueue = $this->getQueuedEmailRepository()->findDueBatch((int) $sendPerCron);
-
-        foreach ($mailQueue as $email) {
+        // ClientFence core patch (CF-943): one email in memory at a time; thousands of waiting ones at once ended the whole cron run.
+        foreach ($this->getQueuedEmailRepository()->findDueBatch((int) $sendPerCron) as $id) {
+            $email = $this->getQueuedEmailRepository()->find($id);
+            if (!$email instanceof QueuedEmail) {
+                continue;
+            }
             $this->_sendFromQueue($email);
+            $this->di['em']->detach($email);
             if ($time_limit && time() - $start > $time_limit) {
                 break;
             }

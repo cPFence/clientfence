@@ -973,6 +973,13 @@ test('the dashboard alerts count the staff member\'s sites only', function (): v
         ->and($out['orders_to_setup'])->toBe(2)
         ->and($out['orders_held'])->toBe(1)
         ->and($out['orders_cancel_requests'])->toBe(1);
+
+    // The Billing card adds up site B's invoices only, and the PayPal balance, one for all sites, is not shown.
+    $connection->shouldReceive('fetchAssociative')->once()->with(Mockery::pattern("/FROM invoice\b.*IN \('shop\/b'\)/s"))->andReturn([]);
+    $invoices = new ClientFence\Mod\Invoice\Api\Admin();
+    $invoices->setDi($world->di);
+    expect($api->dashboard_billing()['total'])->toBe(0.0)
+        ->and($invoices->paypal_balances())->toBe([]);
 });
 
 test('the Orders page can list holds on the staff member’s sites only', function (): void {

@@ -1817,6 +1817,10 @@ class Admin extends \ClientFence\Api\AbstractApi
     {
         $this->checkPermissions('invoice', 'view');
         $di = $this->getDi();
+        // The balance is of all sites together: not for staff who work on some of them only (CF-943).
+        if (\ClientFence\Site::staffSites($di, 'view') !== null) {
+            return [];
+        }
         $result = [];
         foreach ($di['db']->find('PayGateway', "enabled = 1 AND gateway IN ('PayPalEmail', 'PayPalAutoPay') ORDER BY id") as $gateway) {
             if ((string) ((json_decode((string) $gateway->config, true) ?? [])['balance'] ?? '1') === '0') {

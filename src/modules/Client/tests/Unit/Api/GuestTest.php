@@ -467,6 +467,21 @@ test('resetPassword skips email validation when the IP limit is reached', functi
         ->and($logger->calls[0]['params'])->toBe(['Client password reset rate limited from IP %s', '192.0.2.1']);
 });
 
+test('resetPassword checks the CAPTCHA before it counts the address', function (): void {
+    $guestClient = apiEndpoint(new ClientFence\Mod\Client\Api\Guest());
+    $guestClient->setIp('192.0.2.1');
+    $di = container();
+    $di['rate_limiter'] = $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consume')->once()->with('client_password_reset_ip', '192.0.2.1')
+        ->andReturn(new ClientFence\Security\RateLimitResult('client_password_reset_ip', false, 10, 9));
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->shouldReceive('isExtensionActive')->once()->with('mod', 'antispam')->andThrow(new ClientFence\InformationException('CAPTCHA'));
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'extension' ? $extension : Mockery::mock());
+    $guestClient->setDi($di);
+
+    expect(fn (): bool => $guestClient->reset_password(['email' => 'user@example.com']))->toThrow(ClientFence\InformationException::class, 'CAPTCHA');
+});
+
 test('resetPassword returns true when email not found', function (): void {
     $guestClient = apiEndpoint(new ClientFence\Mod\Client\Api\Guest());
     $data['email'] = 'joghn@example.eu';

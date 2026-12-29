@@ -112,8 +112,11 @@ test('ticket create', function (): void {
         ->andReturn($repoMock);
     $serviceMock->shouldReceive('ticketCreateForClient')->atLeast()->once()
         ->andReturn(1);
+    $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consumeOrThrow')->once()->with('client_ticket_create', 'client:1');
 
     $di = container();
+    $di['rate_limiter'] = $limiter;
     $clientApi->setDi($di);
 
     $client = new Model_Client();
@@ -312,6 +315,9 @@ test('withdrawal submit opens a client ticket about the order, also while ticket
     $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
     $orderService->shouldReceive('findForClientById')->once()->with($client, 7)->andReturn($order);
     $di = container();
+    $limiter = Mockery::mock(ClientFence\Security\RateLimiter::class);
+    $limiter->shouldReceive('consumeOrThrow')->once()->with('client_ticket_create', Mockery::any());
+    $di['rate_limiter'] = $limiter;
     $di['mod_service'] = $di->protect(fn (): ClientFence\Mod\Order\Service => $orderService);
     $helpdesk = new Helpdesk();
     $repo = Mockery::mock(HelpdeskRepository::class);

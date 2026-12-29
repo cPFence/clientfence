@@ -43,17 +43,18 @@ class QueuedEmailRepository extends EntityRepository
     }
 
     /**
-     * Return the batch of pending queue items the cron should attempt to send.
+     * Return the ids of the pending queue items the cron should attempt to send.
      *
      * Items are ordered by priority (highest first) and by ID (FIFO within a
      * priority bucket). Includes legacy `unsent`, `pending`, and `failed`
      * status so that transient failures and pre-migration rows get attempted.
      *
-     * @return QueuedEmail[]
+     * @return int[]
      */
     public function findDueBatch(int $limit = 50): array
     {
         $qb = $this->createQueryBuilder('q')
+            ->select('q.id')
             // ClientFence core patch: an email left 'sending' by a process that died is retried (a rare duplicate beats a lost email).
             ->andWhere("q.status IN (:statuses) OR (q.status = 'sending' AND q.updatedAt < :stale)")
             // ClientFence core patch: unavailable sites must give other mail a turn in limited batches.
@@ -71,6 +72,6 @@ class QueuedEmailRepository extends EntityRepository
             $qb->setMaxResults($limit);
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb->getQuery()->getSingleColumnResult();
     }
 }
