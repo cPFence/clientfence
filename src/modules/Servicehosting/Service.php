@@ -318,6 +318,11 @@ class Service implements InjectionAwareInterface
             // ClientFence core patch: a listener may refuse (throw) a new account before the server is asked; the set-up then fails with its reason.
             $this->di['events_manager']->fire(['event' => 'onBeforeServicehostingAccountCreate', 'params' => ['order_id' => (int) $order->id, 'service_id' => (int) $model->id]]);
             [$adapter, $account] = $this->_getAM($model, null, false);
+            // ClientFence core patch: a panel that keeps a client's services under one customer (ONE_CUSTOMER_PER_CLIENT) gets the customer of the client's earlier account on this server.
+            if ($account->getPanelOrgId() === null && defined($adapter::class . '::ONE_CUSTOMER_PER_CLIENT')) {
+                $customer = $this->di['dbal']->fetchOne('SELECT panel_org_id FROM service_hosting WHERE client_id = ? AND service_hosting_server_id = ? AND panel_org_id IS NOT NULL ORDER BY id DESC LIMIT 1', [$model->client_id, $model->service_hosting_server_id]);
+                $account->setPanelOrgId($customer ?: null);
+            }
 
             try {
                 $this->provisionAccount($order, $model, $adapter, $account);
@@ -364,6 +369,8 @@ class Service implements InjectionAwareInterface
     {
         if (!$adapter instanceof \Server_Manager_OpenPanel) {
             $adapter->createAccount($account);
+            // The login the panel gave, when it is not the username asked for (an email address).
+            $model->username = $account->getUsername() ?: $model->username;
 
             return;
         }

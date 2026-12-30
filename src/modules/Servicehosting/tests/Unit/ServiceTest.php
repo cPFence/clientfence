@@ -580,6 +580,60 @@ test('a listener refuses a new hosting account before the server is asked', func
     expect(fn () => $service->action_activate($order))->toThrow(ClientFence\InformationException::class, 'Not now.');
 });
 
+abstract class OneCustomerManager extends Server_Manager
+{
+    public const true ONE_CUSTOMER_PER_CLIENT = true;
+}
+
+test('a panel with one customer per client gets the customer of the client\'s earlier account on the server', function (string $class, ?string $given): void {
+    $order = new Model_ClientOrder();
+    $order->loadBean(new Tests\Helpers\DummyBean());
+    $order->id = 12;
+    $model = new Model_ServiceHosting();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->id = 5;
+    $model->client_id = 7;
+    $model->service_hosting_server_id = 2;
+    $server = new Model_ServiceHostingServer();
+    $server->loadBean(new Tests\Helpers\DummyBean());
+
+    $di = container();
+    $di['dbal'] = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $di['dbal']->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, client_id INTEGER, service_hosting_server_id INTEGER, panel_org_id TEXT)');
+    // This client's two accounts, one on another server, another client's account, and the new order.
+    foreach ([[1, 7, 2, '31'], [2, 7, 3, '32'], [3, 8, 2, '33'], [5, 7, 2, null]] as $row) {
+        $di['dbal']->insert('service_hosting', array_combine(['id', 'client_id', 'service_hosting_server_id', 'panel_org_id'], $row));
+    }
+    $di['db'] = Mockery::mock(ClientFence\Database::class);
+    $di['db']->shouldReceive('getExistingModelById')->andReturn($server);
+    $di['db']->shouldReceive('store')->once();
+    $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
+    $orderService->shouldReceive('getOrderService')->andReturn($model);
+    $orderService->shouldReceive('getConfig')->andReturn([]);
+    $di['mod_service'] = $di->protect(fn (): Mockery\MockInterface => $orderService);
+    $di['events_manager'] = Mockery::mock(ClientFence\EventManager::class);
+    $di['events_manager']->shouldReceive('fire')->once();
+    $manager = Mockery::mock($class);
+    $manager->shouldReceive('getPasswordLength')->andReturn(12);
+    $manager->shouldReceive('generateUsername')->andReturn('example');
+    $manager->shouldReceive('createAccount')->once()->andReturnUsing(function (Server_Account $account) use ($given): bool {
+        expect($account->getPanelOrgId())->toBe($given);
+        $account->setUsername('billing@example.test');
+
+        return true;
+    });
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getServerManager')->andReturn($manager);
+    $service->shouldReceive('_getAM')->andReturn([$manager, (new Server_Account())->setUsername('example')]);
+    $service->setDi($di);
+
+    expect($service->action_activate($order))->toBe(['username' => 'billing@example.test'])
+        ->and($model->panel_org_id)->toBe($given);
+})->with([
+    'one customer per client' => [OneCustomerManager::class, '31'],
+    'one customer per account' => [Server_Manager_Custom::class, null],
+]);
+
 test('action activate does not recreate an account that was already provisioned', function (): void {
     // Regression test: if a previous activation attempt already created the
     // account on the server (its username was persisted), retrying must not
