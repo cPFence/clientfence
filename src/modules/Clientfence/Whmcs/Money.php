@@ -803,7 +803,7 @@ final class Money
             return $known === 0 ? null : $known;
         }
         $names = match ($module) {
-            'paypal', 'paypalcheckout' => ['paypalemail', 'paypal'],
+            'paypal', 'paypalcheckout', 'paypal_ppcpv' => ['paypalemail', 'paypal'],
             self::AGREEMENT_GATEWAY => ['paypalautopay'],
             default => [$module],
         };

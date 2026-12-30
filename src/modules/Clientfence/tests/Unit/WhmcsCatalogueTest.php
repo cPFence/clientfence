@@ -1414,7 +1414,8 @@ test('WHMCS Prorata Billing is imported as the product\'s prorata day (CF-145)',
 
 test('a service keeps its WHMCS payment method; Bank Transfer is the one enabled manual gateway, on invoices too', function (bool $second): void {
     $source = whmcsMoneySource();
-    $source->update('tblhosting', ['paymentmethod' => 'paypal'], ['id' => 1]);
+    // PayPal, and WHMCS's newer PayPal Payments module (CF-992).
+    $source->update('tblhosting', ['paymentmethod' => $second ? 'paypal_ppcpv' : 'paypal'], ['id' => 1]);
     $source->update('tblhosting', ['paymentmethod' => 'banktransfer'], ['id' => 2]);
     $target = whmcsMoneyTarget();
     $target->update('pay_gateway', ['enabled' => 1], ['gateway' => 'Custom']);

@@ -15,6 +15,10 @@
 - **Payment Gateways: 16 more.** Barion, Billplz, Blockonomics, Checkout.com, CoinPayments, Duitku, Nexi Checkout, PayMongo, Payrexx, Paysera, PayTR, Pesapal, Przelewy24, Webpay Plus (Transbank), Viva.com and wallee with PostFinance Checkout. [Payment gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
 - **MXroute accounts with several domains.** When you import an MXroute account that has more than one domain, the client can choose each of them on the **Email** and **Mail DNS** tabs. [Email hosting guide](https://clientfence.com/docs/pro/email-hosting/#mxroute) ([#220](https://github.com/cPFence/clientfence/issues/220))
 
+### Changed
+
+- **WHMCS import and PayPal Payments.** Services, invoices and payments of WHMCS's **PayPal Payments** gateway now go to your PayPal gateway by themselves. The PayPal accounts saved in WHMCS are not imported: when you turn on **Saved PayPal accounts**, your clients can [save theirs again](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts) on their **Payment methods** page.
+
 ### Fixed
 
 - **Account credit and unfinished payments.** When a client left the payment page, or the payment was still pending, that attempt could make ClientFence pay the invoice from the client's account credit. An unfinished payment no longer does that.
