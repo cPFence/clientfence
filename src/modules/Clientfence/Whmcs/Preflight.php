@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Clientfence\Whmcs;
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Invoice\SavedCards;
 
 /**
  * ClientFence: what the WHMCS import needs from this server, checked before it writes anything
@@ -35,6 +36,12 @@ final class Preflight
      * @return list<array{check: string, ok: bool, detail: string, fix: string, params: array<string, mixed>}>
      */
     public static function checks(\Pimple\Container $di, ?Source $source = null, bool $starting = true): array
+    {
+        return self::inspect($di, $source, $starting, false);
+    }
+
+    /** @return list<array{check: string, ok: bool, detail: string, fix: string, params: array<string, mixed>}> */
+    private static function inspect(\Pimple\Container $di, ?Source $source, bool $starting, bool $verifySavedMethods): array
     {
         $settings = Import::settings($di);
         $checks = [self::memory((string) ini_get('memory_limit'), PHP_SAPI === 'cli')];
@@ -68,6 +75,59 @@ final class Preflight
 
         if ($source !== null) {
             array_push($checks, ...self::data($source, $starting));
+            if ($settings['saved_methods'] === 1 && Money::savedMethodCount($source) > 0) {
+                $cipher = Cipher::fromSettings($di, $settings);
+                $keyFix = self::msg('Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”.');
+                if ($cipher === null) {
+                    $checks[] = self::fail(self::msg('Saved payment methods'), self::msg('The WHMCS encryption key is missing.'), $keyFix);
+                }
+                foreach (['paypal_ppcpv' => 'PayPal', 'stripe' => 'Stripe'] as $gateway => $name) {
+                    if (Money::savedMethodCount($source, $gateway) === 0) {
+                        continue;
+                    }
+                    try {
+                        $adapter = $gateway === 'paypal_ppcpv' ? SavedCards::paypal($di) : SavedCards::stripe($di);
+                    } catch (\Payment_Exception|\InvalidArgumentException) {
+                        $adapter = null;
+                    }
+                    $label = self::msg(':gateway for saved payment methods');
+                    $params = [':gateway' => $name];
+                    if ($adapter === null || $adapter->testMode()) {
+                        $checks[] = self::fail($label, self::msg('The live gateway is not ready.'), $gateway === 'paypal_ppcpv'
+                            ? self::msg('Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”.')
+                            : self::msg('Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”.'), $params);
+                        continue;
+                    }
+                    if (!$verifySavedMethods || $cipher === null) {
+                        $checks[] = self::pass($label, self::msg('Ready in live mode.'), $params);
+                        continue;
+                    }
+                    $read = false;
+                    foreach (Money::newestSavedMethods($source, $gateway) as $row) {
+                        $ids = Money::readSavedMethod($row, $cipher);
+                        if ($ids === null) {
+                            continue;
+                        }
+                        $read = true;
+                        try {
+                            $accepted = $adapter instanceof \Payment_Adapter_PayPalEmail
+                                ? $adapter->savedMethodAccepted($ids[1])
+                                : $adapter->savedMethodAccepted(...$ids);
+                        } catch (InformationException) {
+                            continue;
+                        }
+                        if ($accepted) {
+                            $checks[] = self::pass($label, self::msg('Ready in live mode.'), $params);
+                            continue 2;
+                        }
+                    }
+                    $checks[] = match (true) {
+                        !$read => self::fail($label, self::msg('The WHMCS encryption key does not fit.'), $keyFix, $params),
+                        $gateway === 'paypal_ppcpv' => self::fail($label, self::msg('PayPal did not accept the accounts saved in WHMCS.'), self::msg('Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”.'), $params),
+                        default => self::fail($label, self::msg('Stripe did not accept the cards saved in WHMCS.'), self::msg('Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”.'), $params),
+                    };
+                }
+            }
         }
 
         $checks[] = self::folder(self::msg('Ticket files folder'), \ClientFence\Mod\Support\TicketFiles::dir(), $starting ? $attachmentBytes : null);
@@ -162,7 +222,7 @@ final class Preflight
     /** Throws, naming each failed check and its fix, unless every check passes. */
     public static function assert(\Pimple\Container $di, ?Source $source = null, bool $starting = true): void
     {
-        $failed = array_filter(self::localize(self::checks($di, $source, $starting)), static fn (array $check): bool => !$check['ok']);
+        $failed = array_filter(self::localize(self::inspect($di, $source, $starting, verifySavedMethods: $starting)), static fn (array $check): bool => !$check['ok']);
         if ($failed === []) {
             return;
         }

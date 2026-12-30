@@ -38702,3 +38702,85 @@ msgstr "Tárhelypanelek"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Értékesítsen tárhelyet az ingyenes ClientFence-ben nem elérhető vezérlőpultokkal, például az ispmanager, InterWorx, Virtualmin, Webuzo, 20i és a SolidCP segítségével."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway a mentett fizetési módokhoz"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Engedélyezze a PayPal használatát éles módban, állítsa be a REST API-kulcsokat, és kapcsolja be a „Mentett PayPal-fiókok” beállítást. Vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Engedélyezze a Stripe használatát éles módban, és állítsa be az API-kulcsait. Vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "A mentett fizetési módok importálása előtt engedélyezze a(z) :gateway fizetési átjárót éles módban."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Adja meg a WHMCS titkosítási kulcsát, vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "A PayPal nem tudta ellenőrizni a mentett fizetési módot (HTTP :status). Próbálja újra az importálást."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "A PayPal nem tudta ellenőrizni a mentett fizetési módot. Próbálja újra az importálást."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Éles módban használatra kész."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Mentett PayPal-fiókok és Stripe-kártyák"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Mentett fizetési módok"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Átálláskor kapcsolja ki az automatikus terheléseket a WHMCS-ben, különben az ügyfelektől kétszer is levonhatják az összeget. Tesztoldalon ne használja ezt a beállítást. Az ottani kifizetetlen számlák miatt valódi ügyfeleket terhelne meg a rendszer."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "A Stripe nem tudta ellenőrizni a mentett fizetési módot. Próbálja újra az importálást."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Ügyfelenként átkerül az a PayPal-fiók (a WHMCS PayPal Payments moduljából) és Stripe-kártya, amelyet a WHMCS a terhelésekhez használ. Az ügyfeleknek így nem kell újra menteniük ezeket. Először engedélyezze itt a PayPal és a Stripe használatát éles módban. Használja ugyanannak a PayPal-fióknak a REST API-kulcsait, kapcsolja be a „Mentett PayPal-fiókok” beállítást, és használja ugyanazt a Stripe-fiókot. Minden fizetési módot ellenőrzünk a PayPal vagy a Stripe rendszerében. Az importálás során nincs terhelés."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "Hiányzik a WHMCS titkosítási kulcsa."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "A fizetési átjáró éles módban még nem használható."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "A PayPal nem fogadta el a WHMCS-ben mentett fiókokat."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "A Stripe nem fogadta el a WHMCS-ben mentett kártyákat."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "A WHMCS titkosítási kulcsa nem megfelelő."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Használja a WHMCS által használt Stripe-fiók API-kulcsait, vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Használja a WHMCS által használt PayPal-alkalmazás REST API-jához tartozó ügyfélazonosítót (Client ID) és ügyféltitkot (Client secret). Ellenőrizze, hogy az alkalmazásban be van kapcsolva a fizetési módok mentése (Vault), vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."

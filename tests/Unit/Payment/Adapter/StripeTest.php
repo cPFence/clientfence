@@ -3583,6 +3583,29 @@ describe('saved cards', function (): void {
             ->and(fn () => $this->adapter->cardDefault(9, 'pm_2'))->toThrow(ClientFence\InformationException::class, 'Payment method not found.');
     });
 
+    test('importing a Stripe card links the customer only after Stripe confirms ownership', function (): void {
+        $this->cards->update('pay_gateway_customer', ['external_customer_id' => 'cus_subscription', 'saved_cards' => 0], ['client_id' => 9]);
+        $methods = Mockery::mock();
+        $methods->shouldReceive('retrieve')->once()->with('pm_wrong', [])->andReturn((object) ['customer' => 'cus_other']);
+        $methods->shouldReceive('retrieve')->once()->with('pm_refused', [])->andThrow(new Stripe\Exception\InvalidRequestException('Unknown pm_refused'));
+        $methods->shouldReceive('retrieve')->once()->with('pm_failed', [])->andThrow(new Stripe\Exception\ApiConnectionException('Could not fetch pm_failed for cus_9'));
+        $methods->shouldReceive('retrieve')->twice()->with('pm_imported', [])->andReturn((object) [
+            'id' => 'pm_imported', 'customer' => 'cus_9', 'type' => 'card',
+            'card' => (object) ['brand' => 'visa', 'last4' => '4242', 'exp_month' => 3, 'exp_year' => 2030],
+        ]);
+        $this->stripe->paymentMethods = $methods;
+
+        expect($this->adapter->importSavedMethod(9, 'cus_9', 'pm_wrong'))->toBeFalse()
+            ->and($this->adapter->importSavedMethod(9, 'cus_9', 'pm_refused'))->toBeFalse()
+            ->and(fn () => $this->adapter->importSavedMethod(9, 'cus_9', 'pm_failed'))
+            ->toThrow(ClientFence\InformationException::class, 'Stripe could not verify the saved payment method. Try the import again.')
+            ->and($this->adapter->savedMethodAccepted('cus_9', 'pm_imported'))->toBeTrue()
+            ->and($this->cards->fetchOne('SELECT external_customer_id FROM pay_gateway_customer'))->toBe('cus_subscription')
+            ->and($this->adapter->importSavedMethod(9, 'cus_9', 'pm_imported'))->toBeTrue()
+            ->and($this->cards->fetchOne('SELECT external_customer_id FROM pay_gateway_customer'))->toBe('cus_9')
+            ->and($this->adapter->savedCard(9))->toMatchArray(['payment_method' => 'pm_imported', 'card' => 'Visa •••• 4242 (03/2030)']);
+    });
+
     test('the payment form lists every saved card of the client (GitHub #6) and saves the card unless unticked; staff tick it themselves (GitHub #7)', function (?array $admin, ?string $usage, string $box, ?string $autoCard = null): void {
         if ($autoCard !== null) {
             $this->cards->update('pay_gateway_customer', ['default_payment_method' => 'pm_1', 'default_card' => $autoCard], ['client_id' => 9]);

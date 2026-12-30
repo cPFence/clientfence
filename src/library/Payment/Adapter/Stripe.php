@@ -1996,6 +1996,36 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         return ClientFence\Mod\Invoice\SavedCards::saved($this->di, (int) $this->config['gateway_id'], (bool) $this->config['test_mode'], $clientId);
     }
 
+    /** ClientFence core patch: verify the Stripe payment method belongs to the customer named by the import before linking it. */
+    public function importSavedMethod(int $clientId, #[\SensitiveParameter] string $customerId, #[\SensitiveParameter] string $methodId): bool
+    {
+        $method = $this->importablePaymentMethod($customerId, $methodId);
+        if ($method === null) {
+            return false;
+        }
+        $this->linkCustomer($clientId, $customerId);
+
+        return $this->rememberCard($clientId, $method, true);
+    }
+
+    public function savedMethodAccepted(#[\SensitiveParameter] string $customerId, #[\SensitiveParameter] string $methodId): bool
+    {
+        return $this->importablePaymentMethod($customerId, $methodId) !== null;
+    }
+
+    private function importablePaymentMethod(#[\SensitiveParameter] string $customerId, #[\SensitiveParameter] string $methodId): ?object
+    {
+        try {
+            $method = $this->stripe->paymentMethods->retrieve($methodId, []);
+        } catch (Stripe\Exception\InvalidRequestException) {
+            return null;
+        } catch (Throwable) {
+            throw new ClientFence\InformationException('Stripe could not verify the saved payment method. Try the import again.', protected: true);
+        }
+
+        return $method->customer === $customerId ? $method : null;
+    }
+
     public function gatewayId(): int
     {
         return (int) $this->config['gateway_id'];
@@ -2239,12 +2269,12 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
     }
 
     /** Keeps a card as the client's default: always with $makeDefault, else only when there is none. */
-    private function rememberCard(int $clientId, string $paymentMethodId, bool $makeDefault): void
+    private function rememberCard(int $clientId, string|object $method, bool $makeDefault): bool
     {
-        $method = $this->stripe->paymentMethods->retrieve($paymentMethodId, []);
+        $method = is_string($method) ? $this->stripe->paymentMethods->retrieve($method, []) : $method;
         // A method Stripe did not save (paid with another way than the card the client chose to save) cannot be charged later.
         if ($method->customer !== $this->ownedCustomer($clientId)) {
-            return;
+            return false;
         }
         $this->di['dbal']->executeStatement(
             // auto_pay_at: the card a client saved or chose last pays, also over a saved PayPal account (SavedCards::method()).
@@ -2252,6 +2282,8 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
                 . ($makeDefault ? '' : ' AND (default_payment_method IS NULL OR default_payment_method = \'\')'),
             [$method->id, $this->cardLabel($method), date('Y-m-d H:i:s'), (int) $this->config['gateway_id'], $clientId, (int) (bool) $this->config['test_mode']]
         );
+
+        return true;
     }
 
     /** The client's payment method, or an error when it is not on the client's Stripe customer. */

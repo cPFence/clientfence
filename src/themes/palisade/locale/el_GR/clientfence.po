@@ -38793,3 +38793,85 @@ msgstr "Πάνελ φιλοξενίας"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Πουλήστε υπηρεσίες φιλοξενίας μέσω πάνελ ελέγχου που δεν περιλαμβάνονται στο δωρεάν ClientFence, όπως τα ispmanager, InterWorx, Virtualmin, Webuzo, 20i και SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway για αποθηκευμένους τρόπους πληρωμής"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Ενεργοποιήστε το PayPal σε λειτουργία παραγωγής, ρυθμίστε τα κλειδιά REST API και ενεργοποιήστε την επιλογή «Αποθηκευμένοι λογαριασμοί PayPal» ή ορίστε την επιλογή «Αποθηκευμένοι τρόποι πληρωμής» σε «Να μην γίνει εισαγωγή»."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Ενεργοποιήστε το Stripe σε λειτουργία παραγωγής και ρυθμίστε τα κλειδιά API ή ορίστε την επιλογή «Αποθηκευμένοι τρόποι πληρωμής» σε «Να μην γίνει εισαγωγή»."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Ενεργοποιήστε την πύλη πληρωμών :gateway σε λειτουργία παραγωγής πριν εισαγάγετε αποθηκευμένους τρόπους πληρωμής."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Εισαγάγετε το κλειδί κρυπτογράφησης του WHMCS ή ορίστε την επιλογή «Αποθηκευμένοι τρόποι πληρωμής» σε «Να μην γίνει εισαγωγή»."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "Το PayPal δεν μπόρεσε να επαληθεύσει τον αποθηκευμένο τρόπο πληρωμής (HTTP :status). Δοκιμάστε ξανά την εισαγωγή."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "Το PayPal δεν μπόρεσε να επαληθεύσει τον αποθηκευμένο τρόπο πληρωμής. Δοκιμάστε ξανά την εισαγωγή."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Έτοιμη σε λειτουργία παραγωγής."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Αποθηκευμένοι λογαριασμοί PayPal και κάρτες Stripe"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Αποθηκευμένοι τρόποι πληρωμής"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Σταματήστε τις αυτόματες χρεώσεις του WHMCS κατά τη μετάβαση, για να μη χρεωθούν οι πελάτες δύο φορές. Μη χρησιμοποιείτε αυτή την επιλογή σε δοκιμαστικό ιστότοπο. Τα ανεξόφλητα παραστατικά του θα προκαλούσαν χρεώσεις σε πραγματικούς πελάτες."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Το Stripe δεν μπόρεσε να επαληθεύσει τον αποθηκευμένο τρόπο πληρωμής. Δοκιμάστε ξανά την εισαγωγή."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Για κάθε πελάτη μεταφέρονται ο λογαριασμός PayPal (PayPal Payments στο WHMCS) και η κάρτα Stripe που χρησιμοποιεί το WHMCS για χρεώσεις. Έτσι οι πελάτες δεν χρειάζεται να τα αποθηκεύσουν ξανά. Ενεργοποιήστε πρώτα εδώ το PayPal (με τα κλειδιά REST API του ίδιου λογαριασμού PayPal και την επιλογή «Αποθηκευμένοι λογαριασμοί PayPal») και το Stripe (με τον ίδιο λογαριασμό Stripe) σε λειτουργία παραγωγής. Κάθε τρόπος πληρωμής επαληθεύεται μέσω PayPal ή Stripe. Δεν γίνεται καμία χρέωση κατά την εισαγωγή."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "Λείπει το κλειδί κρυπτογράφησης του WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Η πύλη πληρωμών δεν είναι έτοιμη σε λειτουργία παραγωγής."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "Το PayPal δεν αποδέχτηκε τους λογαριασμούς που έχουν αποθηκευτεί στο WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Το Stripe δεν αποδέχτηκε τις κάρτες που έχουν αποθηκευτεί στο WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "Το κλειδί κρυπτογράφησης του WHMCS δεν είναι σωστό."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Χρησιμοποιήστε τα κλειδιά API του λογαριασμού Stripe που χρησιμοποιεί το WHMCS ή ορίστε την επιλογή «Αποθηκευμένοι τρόποι πληρωμής» σε «Να μην γίνει εισαγωγή»."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Χρησιμοποιήστε το αναγνωριστικό πελάτη (Client ID) και το μυστικό πελάτη (Client secret) του REST API της εφαρμογής PayPal που χρησιμοποιεί το WHMCS. Βεβαιωθείτε ότι η αποθήκευση τρόπων πληρωμής (Vault) είναι ενεργοποιημένη στην εφαρμογή ή ορίστε την επιλογή «Αποθηκευμένοι τρόποι πληρωμής» σε «Να μην γίνει εισαγωγή»."

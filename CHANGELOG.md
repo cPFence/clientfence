@@ -17,7 +17,7 @@
 
 ### Changed
 
-- **WHMCS import and PayPal Payments.** Services, invoices and payments of WHMCS's **PayPal Payments** gateway now go to your PayPal gateway by themselves. The PayPal accounts saved in WHMCS are not imported: when you turn on **Saved PayPal accounts**, your clients can [save theirs again](https://clientfence.com/docs/clients-and-billing/stripe-and-paypal/#saved-cards-and-paypal-accounts) on their **Payment methods** page.
+- **WHMCS import: PayPal Payments and saved payment methods.** Services, invoices and payments of WHMCS's **PayPal Payments** and **Stripe Dynamic Payments** gateways now go to your PayPal and Stripe gateways by themselves. With the new option **Saved payment methods**, the PayPal accounts and Stripe cards your clients saved in WHMCS come over too, so their renewals are paid without saving them again. [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/)
 
 ### Fixed
 

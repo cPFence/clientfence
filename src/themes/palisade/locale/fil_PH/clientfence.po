@@ -39051,3 +39051,85 @@ msgstr "Mga panel ng hosting"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Magbenta ng hosting gamit ang mga control panel na wala sa libreng ClientFence, gaya ng ispmanager, InterWorx, Virtualmin, Webuzo, 20i at SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway para sa mga naka-save na paraan ng pagbabayad"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "I-enable ang PayPal sa live mode, i-set up ang mga REST API key nito, at i-on ang “Mga naka-save na PayPal account”. O piliin ang “Huwag i-import” sa “Mga naka-save na paraan ng pagbabayad”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "I-enable ang Stripe sa live mode at i-set up ang mga API key nito. O piliin ang “Huwag i-import” sa “Mga naka-save na paraan ng pagbabayad”."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "I-enable ang payment gateway na :gateway sa live mode bago i-import ang mga naka-save na paraan ng pagbabayad."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Ilagay ang encryption key ng WHMCS o piliin ang “Huwag i-import” sa “Mga naka-save na paraan ng pagbabayad”."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "Hindi ma-verify ng PayPal ang naka-save na paraan ng pagbabayad (HTTP :status). Subukang mag-import muli."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "Hindi ma-verify ng PayPal ang naka-save na paraan ng pagbabayad. Subukang mag-import muli."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Handa na sa live mode."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Mga naka-save na PayPal account at Stripe card"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Mga naka-save na paraan ng pagbabayad"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "I-off ang awtomatikong pagsingil sa WHMCS sa paglipat sa shop na ito, para hindi masingil nang dalawang beses ang mga kliyente. Huwag gamitin ito sa test site. Masisingil ang mga totoong kliyente para sa mga hindi pa bayad na invoice doon."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Hindi ma-verify ng Stripe ang naka-save na paraan ng pagbabayad. Subukang mag-import muli."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Ililipat dito ang PayPal account (PayPal Payments sa WHMCS) at Stripe card na ginagamit ng WHMCS sa pagsingil sa bawat kliyente. Hindi na kailangang i-save ulit ng mga kliyente ang mga ito. I-on muna rito ang PayPal at Stripe sa live mode. Gamitin ang mga REST API key ng parehong PayPal account at i-on ang “Mga naka-save na PayPal account”. Gamitin din ang parehong Stripe account. Bine-verify sa PayPal o Stripe ang bawat paraan ng pagbabayad. Walang sisingilin habang nag-i-import."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "Walang encryption key ng WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Hindi pa handa ang payment gateway sa live mode."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "Hindi tinanggap ng PayPal ang mga account na naka-save sa WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Hindi tinanggap ng Stripe ang mga card na naka-save sa WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "Hindi tugma ang encryption key ng WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Gamitin ang mga API key ng Stripe account na ginagamit ng WHMCS o piliin ang “Huwag i-import” sa “Mga naka-save na paraan ng pagbabayad”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Gamitin ang REST API client ID at secret ng PayPal app na ginagamit ng WHMCS. Tiyaking naka-on ang pag-save ng mga paraan ng pagbabayad (Vault) sa app na iyon. O piliin ang “Huwag i-import” sa “Mga naka-save na paraan ng pagbabayad”."

@@ -38574,3 +38574,85 @@ msgstr "Panouri de găzduire"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Vindeți servicii de găzduire prin panouri de control indisponibile în versiunea gratuită ClientFence, precum ispmanager, InterWorx, Virtualmin, Webuzo, 20i și SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway pentru metodele de plată salvate"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Activați PayPal în modul live, configurați cheile REST API și activați „Conturi PayPal salvate” sau selectați „Nu importa” la „Metode de plată salvate”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Activați Stripe în modul live și configurați cheile API sau selectați „Nu importa” la „Metode de plată salvate”."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Activați gateway-ul de plată :gateway în modul live înainte de a importa metodele de plată salvate."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Introduceți cheia de criptare WHMCS sau selectați „Nu importa” la „Metode de plată salvate”."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal nu a putut verifica metoda de plată salvată (HTTP :status). Încercați din nou importul."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal nu a putut verifica metoda de plată salvată. Încercați din nou importul."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Pregătit în modul live."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Conturi PayPal salvate și carduri Stripe"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Metode de plată salvate"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Opriți încasările automate în WHMCS când treceți la acest magazin, ca să evitați debitarea clienților de două ori. Nu folosiți această opțiune pe un site de test. Facturile neplătite de acolo ar declanșa încasări de la clienți reali."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe nu a putut verifica metoda de plată salvată. Încercați din nou importul."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Contul PayPal (PayPal Payments în WHMCS) și cardul Stripe pe care WHMCS le folosește pentru a încasa plățile fiecărui client sunt transferate în acest magazin. Clienții nu trebuie să le salveze din nou. Activați mai întâi aici PayPal și Stripe în modul live. Folosiți cheile REST API ale aceluiași cont PayPal și activați „Conturi PayPal salvate”. Pentru Stripe, folosiți același cont Stripe. Fiecare metodă de plată este verificată prin PayPal sau Stripe. În timpul importului nu se încasează nicio sumă."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "Lipsește cheia de criptare WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Gateway-ul de plată nu este pregătit pentru modul live."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal nu a acceptat conturile salvate în WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe nu a acceptat cardurile salvate în WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "Cheia de criptare WHMCS nu corespunde."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Folosiți cheile API ale contului Stripe pe care îl folosește WHMCS sau selectați „Nu importa” la „Metode de plată salvate”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Folosiți ID-ul clientului (Client ID) și cheia secretă (Secret) pentru REST API din aplicația PayPal pe care o folosește WHMCS. Verificați dacă opțiunea de salvare a metodelor de plată (Vault) este activată în aplicație. Sau selectați „Nu importa” la „Metode de plată salvate”."

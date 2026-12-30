@@ -565,6 +565,15 @@
                     </select>
                     <div class="form-hint">{{ 'Clients\' billing agreements of WHMCS\'s PayPal Billing Agreements gateway (PayPal Auto-Pay) become their saved PayPal Auto-Pay method, so renewals are charged without them agreeing again. Install PayPal Auto-Pay with the same PayPal API details first, and stop WHMCS from charging them.'|trans }}</div>
                 </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="wi-saved-methods">{{ 'Saved payment methods'|trans }}</label>
+                    <select class="form-select" id="wi-saved-methods" name="saved_methods">
+                        <option value="0"{% if not settings.saved_methods %} selected{% endif %}>{{ 'Do not import'|trans }}</option>
+                        <option value="1"{% if settings.saved_methods %} selected{% endif %}>{{ 'Import'|trans }}</option>
+                    </select>
+                    <div class="form-hint">{{ 'The PayPal account (WHMCS\'s PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import.'|trans }}</div>
+                    <div class="form-hint text-warning">{{ 'Stop WHMCS\'s automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients.'|trans }}</div>
+                </div>
             </div>
         </div>
         <div class="card-footer d-flex justify-content-end">
@@ -883,6 +892,7 @@
             servers: 'Hosting servers (switched off)'|trans, products: 'Products and prices'|trans, tlds: 'Domain prices'|trans,
             taxes: 'Tax rules'|trans, bundles: 'Bundles (not imported)'|trans, licencebans: 'Licence bans'|trans,
             balances: 'Client credit balances'|trans, agreements: 'PayPal Auto-Pay billing agreements'|trans,
+            savedmethods: 'Saved PayPal accounts and Stripe cards'|trans,
             affiliates: 'Affiliates'|trans, affiliatebalances: 'Affiliates whose available balance matches'|trans, affiliatereferrals: 'Affiliate referrals'|trans,
             feedback: 'Ticket feedback'|trans, networkissues: 'Network issues'|trans, emails: 'Email log'|trans, emailtemplates: 'Custom email templates'|trans,
             archive: 'Add-on module archive'|trans

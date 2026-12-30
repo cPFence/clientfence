@@ -42287,3 +42287,85 @@ msgstr "Majutuspaneelid"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Müüge veebimajutust juhtpaneelide kaudu, mida ClientFence’i tasuta versioonis pole, näiteks ispmanager, InterWorx, Virtualmin, Webuzo, 20i ja SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway salvestatud makseviiside jaoks"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Lülitage PayPal töörežiimis sisse, seadistage REST API võtmed ja lubage valik „Salvestatud PayPali kontod“. Teise võimalusena valige seades „Salvestatud makseviisid“ „Ära impordi“."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Lülitage Stripe töörežiimis sisse ja seadistage API-võtmed. Teise võimalusena valige seades „Salvestatud makseviisid“ „Ära impordi“."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Enne salvestatud makseviiside importimist lülitage makselüüs :gateway töörežiimis sisse."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Sisestage WHMCS-i krüpteerimisvõti või valige seades „Salvestatud makseviisid“ „Ära impordi“."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal ei saanud salvestatud makseviisi kontrollida (HTTP :status). Proovige uuesti importida."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal ei saanud salvestatud makseviisi kontrollida. Proovige uuesti importida."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Töörežiimis valmis."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Salvestatud PayPali kontod ja Stripe’i kaardid"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Salvestatud makseviisid"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Üleminekul peatage WHMCS-is automaatsed maksed, muidu võidakse klientidelt tasu võtta kaks korda. Ärge kasutage seda funktsiooni testsaidil. Seal võetaks maksmata arvete eest tasu päris klientidelt."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe ei saanud salvestatud makseviisi kontrollida. Proovige uuesti importida."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Sellesse poodi tuuakse üle iga kliendi PayPali konto (PayPal Payments WHMCS-is) ja Stripe’i kaart, mida WHMCS kasutab maksete võtmiseks. Kliendid ei pea neid uuesti salvestama. Lülitage siin esmalt PayPal ja Stripe töörežiimis sisse. Kasutage sama PayPali konto REST API võtmeid ja lubage valik „Salvestatud PayPali kontod“. Stripe’i puhul kasutage sama Stripe’i kontot. Iga makseviisi kontrollitakse PayPali või Stripe’i kaudu. Importimisel raha ei võeta."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "WHMCS-i krüpteerimisvõti puudub."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Makselüüs ei ole töörežiimis valmis."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal ei aktsepteerinud WHMCS-is salvestatud kontosid."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe ei aktsepteerinud WHMCS-is salvestatud kaarte."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "WHMCS-i krüpteerimisvõti ei sobi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Kasutage selle Stripe’i konto API-võtmeid, mida WHMCS kasutab, või valige seades „Salvestatud makseviisid“ „Ära impordi“."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Kasutage WHMCS-is kasutatava PayPali rakenduse REST API kliendi ID-d (Client ID) ja salavõtit (Client secret). Kontrollige, et rakenduses oleks makseviiside salvestamine (Vault) sisse lülitatud, või valige seades „Salvestatud makseviisid“ „Ära impordi“."

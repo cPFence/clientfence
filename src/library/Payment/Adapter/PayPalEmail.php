@@ -971,7 +971,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /** [HTTP status, decoded body] of a REST call; network errors throw. */
-    private function rest(string $method, string $path, ?array $json = null, array $headers = []): array
+    private function rest(string $method, #[\SensitiveParameter] string $path, ?array $json = null, array $headers = [], bool $readError = true): array
     {
         // PayPal refuses a POST without a JSON content type, also one without a body (an order capture).
         $options = ['auth_bearer' => $this->restToken(), 'timeout' => 60, 'headers' => $headers + ['Content-Type' => 'application/json']];
@@ -981,7 +981,7 @@ document.addEventListener('DOMContentLoaded', function() {
         $response = $this->di['http_client']->request($method, $this->restUrl($path), $options);
         $status = $response->getStatusCode();
 
-        return [$status, $status === 204 ? [] : $response->toArray(false)];
+        return [$status, $status === 204 || (!$readError && $status !== 200) ? [] : $response->toArray(false)];
     }
 
     private function restError(array $body, int $status): string
@@ -1032,6 +1032,41 @@ document.addEventListener('DOMContentLoaded', function() {
     public function savedCard(int $clientId): ?array
     {
         return ClientFence\Mod\Invoice\SavedCards::saved($this->di, $this->gatewayId(), $this->testMode(), $clientId);
+    }
+
+    /** ClientFence core patch: importing a vaulted PayPal account leaves existing tokens at PayPal. */
+    public function importSavedMethod(int $clientId, #[\SensitiveParameter] string $customerId, #[\SensitiveParameter] string $methodId): bool
+    {
+        $paypal = $this->importablePaypalAccount($methodId);
+        if ($paypal === null) {
+            return false;
+        }
+        ClientFence\Mod\Invoice\SavedCards::remember($this->di, $this->gatewayId(), $this->testMode(), $clientId, $customerId, $methodId, trim('PayPal ' . ($paypal['email_address'] ?? '')));
+
+        return true;
+    }
+
+    public function savedMethodAccepted(#[\SensitiveParameter] string $methodId): bool
+    {
+        return $this->importablePaypalAccount($methodId) !== null;
+    }
+
+    private function importablePaypalAccount(#[\SensitiveParameter] string $methodId): ?array
+    {
+        try {
+            [$status, $body] = $this->rest('GET', '/v3/vault/payment-tokens/' . rawurlencode($methodId), readError: false);
+        } catch (Throwable) {
+            throw new ClientFence\InformationException('PayPal could not verify the saved payment method. Try the import again.', protected: true);
+        }
+        if (in_array($status, [403, 404, 422], true)) {
+            return null;
+        }
+        if ($status !== 200) {
+            throw new ClientFence\InformationException('PayPal could not verify the saved payment method (HTTP :status). Try the import again.', [':status' => $status], protected: true);
+        }
+        $paypal = $body['payment_source']['paypal'] ?? null;
+
+        return is_array($paypal) ? $paypal : null;
     }
 
     /** Starts saving a PayPal account on the Payment methods page: {id, url}, the setup token and its approval page. */

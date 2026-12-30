@@ -36735,3 +36735,85 @@ msgstr "Hosting panellari"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "ispmanager, InterWorx, Virtualmin, Webuzo, 20i va SolidCP kabi bepul ClientFence tarkibida bo'lmagan boshqaruv panellari orqali xosting soting."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr "Saqlangan to'lov usullari uchun :gateway"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "PayPal'ni jonli rejimda yoqing, REST API kalitlarini sozlang va «Saqlangan PayPal hisoblari» parametrini yoqing. Yoki «Saqlangan to'lov usullari» sozlamasida «Import qilinmasin» bandini tanlang."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Stripe'ni jonli rejimda yoqing va API kalitlarini sozlang. Yoki «Saqlangan to'lov usullari» sozlamasida «Import qilinmasin» bandini tanlang."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Saqlangan to'lov usullarini import qilishdan oldin :gateway to'lov shlyuzini jonli rejimda yoqing."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS shifrlash kalitini kiriting yoki «Saqlangan to'lov usullari» sozlamasida «Import qilinmasin» bandini tanlang."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal saqlangan to'lov usulini tekshira olmadi (HTTP :status). Yana import qilib ko'ring."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal saqlangan to'lov usulini tekshira olmadi. Yana import qilib ko'ring."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Jonli rejimda tayyor."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Saqlangan PayPal hisoblari va Stripe kartalari"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Saqlangan to'lov usullari"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Bu do'konga o'tishda WHMCS orqali avtomatik pul yechishni to'xtating, aks holda mijozlardan ikki marta pul yechilishi mumkin. Bu funksiyani sinov saytida ishlatmang. U yerdagi to'lanmagan hisob-fakturalar uchun haqiqiy mijozlardan pul yechiladi."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe saqlangan to'lov usulini tekshira olmadi. Yana import qilib ko'ring."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "WHMCS har bir mijozdan to'lov olish uchun ishlatadigan PayPal hisobi (WHMCS'dagi PayPal Payments) va Stripe kartasi bu do'konga ko'chiriladi. Mijozlar ularni qayta saqlashi shart emas. Avval bu yerda PayPal va Stripe'ni jonli rejimda yoqing. Xuddi shu PayPal hisobining REST API kalitlarini ishlating va «Saqlangan PayPal hisoblari» parametrini yoqing. Xuddi shu Stripe hisobidan ham foydalaning. Har bir to'lov usuli PayPal yoki Stripe orqali tekshiriladi. Import paytida pul yechilmaydi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "WHMCS shifrlash kaliti kiritilmagan."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "To'lov shlyuzi jonli rejimda ishlashga tayyor emas."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal WHMCS'da saqlangan hisoblarni qabul qilmadi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe WHMCS'da saqlangan kartalarni qabul qilmadi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "WHMCS shifrlash kaliti mos kelmaydi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS ishlatadigan Stripe hisobining API kalitlaridan foydalaning yoki «Saqlangan to'lov usullari» sozlamasida «Import qilinmasin» bandini tanlang."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS ishlatadigan PayPal ilovasining REST API mijoz identifikatori (Client ID) va maxfiy kalitidan (Secret) foydalaning. O'sha ilovada to'lov usullarini saqlash (Vault) yoqilganini tekshiring. Yoki «Saqlangan to'lov usullari» sozlamasida «Import qilinmasin» bandini tanlang."

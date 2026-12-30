@@ -42258,3 +42258,85 @@ msgstr "寄存控制台"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "透過 ispmanager、InterWorx、Virtualmin、Webuzo、20i、SolidCP 等免費版 ClientFence 未有提供的控制台銷售寄存服務。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr "已儲存的付款方式所用的 :gateway"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "請在正式模式下啟用 PayPal，設定 REST API 金鑰，並開啟「已儲存的 PayPal 帳戶」。或者，在「已儲存的付款方式」中選擇「不匯入」。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "請在正式模式下啟用 Stripe 並設定 API 金鑰。或者，在「已儲存的付款方式」中選擇「不匯入」。"
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "請先在正式模式下啟用 :gateway 付款網關，再匯入已儲存的付款方式。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "請輸入 WHMCS 的加密金鑰，或在「已儲存的付款方式」中選擇「不匯入」。"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal 無法驗證已儲存的付款方式（HTTP :status）。請重新匯入。"
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal 無法驗證已儲存的付款方式。請重新匯入。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "已在正式模式下就緒。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "已儲存的 PayPal 帳戶及 Stripe 卡"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "已儲存的付款方式"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "轉移時請停止 WHMCS 自動扣款，否則客戶可能會被扣款兩次。請勿在測試網站使用此功能。系統會就該網站的未付款發票向真實客戶扣款。"
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe 無法驗證已儲存的付款方式。請重新匯入。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "WHMCS 用來向每位客戶扣款的 PayPal 帳戶（WHMCS 的 PayPal Payments）和 Stripe 卡會轉移至此商店，客戶毋須再次儲存。請先在此商店以正式模式啟用 PayPal 和 Stripe。請使用同一 PayPal 帳戶的 REST API 金鑰，並開啟「已儲存的 PayPal 帳戶」。Stripe 也須使用同一個 Stripe 帳戶。每種付款方式均會透過 PayPal 或 Stripe 驗證。匯入期間不會扣款。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "缺少 WHMCS 的加密金鑰。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "付款網關尚未在正式模式下就緒。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal 未有接受在 WHMCS 儲存的帳戶。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe 未有接受在 WHMCS 儲存的卡。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "WHMCS 的加密金鑰不正確。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "請使用 WHMCS 所用 Stripe 帳戶的 API 金鑰，或在「已儲存的付款方式」中選擇「不匯入」。"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "請使用 WHMCS 所用 PayPal 應用程式的 REST API 用戶端 ID（Client ID）及密鑰（Client secret）。請確認該應用程式已啟用儲存付款方式（Vault），或在「已儲存的付款方式」中選擇「不匯入」。"

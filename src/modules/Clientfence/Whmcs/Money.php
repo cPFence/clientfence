@@ -9,8 +9,7 @@ use Doctrine\DBAL\Connection;
 /**
  * ClientFence: the WHMCS import's money steps (Run.php runs them in batches, after the service
  * steps): invoices with their lines, transactions, the credit log, each client's credit balance and
- * WHMCS 9's credit and debit notes. Rows are written directly, as in Accounts.php; nothing is
- * charged, emailed or sent to a gateway.
+ * WHMCS 9's credit and debit notes. Saved payment methods are checked with their providers.
  *
  * Invoices keep their WHMCS id (the address clients know) and their number: WHMCS's invoice number
  * when it gave one (paid invoices, with sequential numbering). An unpaid invoice WHMCS had not
@@ -44,10 +43,13 @@ final class Money
         'balances' => ['Client credit balances', 'tblclients'],
         'notes' => ['Credit and debit notes', 'tblbillingnotes'],
         'agreements' => ['PayPal Auto-Pay billing agreements', 'tblpaymethods'],
+        'savedmethods' => ['Saved PayPal accounts and Stripe cards', 'tblpaymethods'],
     ];
 
     /** WHMCS's PayPal billing agreement gateway (LCWSoft PayPal Billing Agreements, "PayPal Auto-Pay"). */
     public const AGREEMENT_GATEWAY = 'lcwsoftpaypalbillingagreements';
+
+    private const SAVED_METHOD_ROWS = " FROM tblpaymethods p JOIN tblcreditcards c ON c.pay_method_id = p.id WHERE p.deleted_at IS NULL AND p.gateway_name IN ('paypal_ppcpv', 'stripe')";
 
     /**
      * The unit of a line for money received before the invoice came here (a partly paid WHMCS
@@ -83,6 +85,7 @@ final class Money
 
     private ?bool $inclusive = null;
 
+    /** @param (\Closure(string, int, string, string): ?int)|null $importSavedMethod returns the accepting gateway ID */
     public function __construct(
         private readonly Source $source,
         private readonly Connection $db,
@@ -94,6 +97,7 @@ final class Money
         private readonly ?Cipher $cipher = null,
         // Merges settings into a module's (Run::mergeConfig()); null: WHMCS's settings are not carried (Settings.php).
         private readonly ?\Closure $config = null,
+        private readonly ?\Closure $importSavedMethod = null,
     ) {
     }
 
@@ -108,6 +112,9 @@ final class Money
         $table = self::STEPS[$step][1];
         if ($step === 'agreements') {
             return $this->agreements && $this->source->hasTable($table) ? $this->source->count($table, self::agreementRows()) : 0;
+        }
+        if ($step === 'savedmethods') {
+            return $this->importSavedMethod === null ? 0 : self::savedMethodCount($this->source);
         }
 
         return $this->source->hasTable($table) ? $this->source->count($table) : 0;
@@ -131,6 +138,11 @@ final class Money
         }
         if (!$this->source->hasTable($table)) {
             return [null, 0];
+        }
+        if ($step === 'savedmethods') {
+            return $this->importSavedMethod === null || !$this->source->hasTable('tblcreditcards')
+                ? [null, 0]
+                : $this->savedMethods($after, min($limit, 20), $this->importSavedMethod);
         }
         if ($step === 'agreements' && (!$this->agreements || $this->gateway(self::AGREEMENT_GATEWAY) === null)) {
             return [null, 0];
@@ -162,6 +174,89 @@ final class Money
     private static function agreementRows(): string
     {
         return "gateway_name = '" . self::AGREEMENT_GATEWAY . "' AND deleted_at IS NULL";
+    }
+
+    public static function savedMethodCount(Source $source, ?string $gateway = null): int
+    {
+        if (!$source->hasTable('tblpaymethods') || !$source->hasTable('tblcreditcards')) {
+            return 0;
+        }
+
+        return (int) $source->value('SELECT COUNT(*)' . self::SAVED_METHOD_ROWS . ($gateway === null ? '' : ' AND p.gateway_name = ?'), $gateway === null ? [] : [$gateway]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public static function newestSavedMethods(Source $source, string $gateway): array
+    {
+        return $source->rows('SELECT p.userid, p.gateway_name, c.card_data' . self::SAVED_METHOD_ROWS . ' AND p.gateway_name = ? ORDER BY p.id DESC LIMIT 3', [$gateway]);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @return array{string, string}|null
+     */
+    public static function readSavedMethod(array $row, ?Cipher $cipher): ?array
+    {
+        $paypal = $row['gateway_name'] === 'paypal_ppcpv';
+        $data = json_decode($cipher?->decryptSavedMethod((string) $row['card_data'], (int) $row['userid']) ?? '', true);
+        $remote = $data['remoteToken'] ?? null;
+        $token = is_string($remote) ? json_decode($remote, true) : null;
+        $methodId = $token[$paypal ? 'vaultId' : 'method'] ?? null;
+        $customerId = $token[$paypal ? 'customerId' : 'customer'] ?? null;
+
+        return is_string($methodId) && $methodId !== '' && is_string($customerId) && $customerId !== '' ? [$customerId, $methodId] : null;
+    }
+
+    /**
+     * @param \Closure(string, int, string, string): ?int $import
+     *
+     * @return array{?int, int}
+     */
+    private function savedMethods(int $after, int $limit, \Closure $import): array
+    {
+        $rows = $this->source->rows('SELECT p.id, p.userid, p.gateway_name, c.card_data' . self::SAVED_METHOD_ROWS . ' AND p.id > ? ORDER BY p.id LIMIT ' . $limit, [$after]);
+        $done = 0;
+        foreach ($rows as $row) {
+            $id = (int) $row['id'];
+            if ($this->map->has('savedmethod', $id)) {
+                continue;
+            }
+            $userId = (int) $row['userid'];
+            $gateway = (string) $row['gateway_name'];
+            $paypal = $gateway === 'paypal_ppcpv';
+            $methods = $this->source->rows('SELECT p.id, p.gateway_name' . self::SAVED_METHOD_ROWS . ' AND p.userid = ? ORDER BY p.order_preference, p.id DESC', [$userId]);
+            $sameGateway = array_values(array_filter($methods, static fn (array $method): bool => $method['gateway_name'] === $gateway));
+            if ($id !== (int) $sameGateway[0]['id']) {
+                continue;
+            }
+            $name = $paypal ? 'PayPal' : 'Stripe';
+            if (count($sameGateway) > 1) {
+                $this->warn(sprintf('Client #%d had %d saved payment methods for %s in WHMCS: only the preferred one was taken.', $userId, count($sameGateway), $name));
+            }
+            $clientId = $this->map->get('client', $userId);
+            if ($clientId === null) {
+                $this->warn(sprintf('The saved %s payment method of client #%d was not imported: its client was not imported.', $name, $userId));
+                continue;
+            }
+            $method = self::readSavedMethod($row, $this->cipher);
+            if ($method === null) {
+                $this->warn(sprintf('The saved %s payment method of client #%d was not imported: it could not be read. Check the WHMCS encryption key.', $name, $userId));
+                continue;
+            }
+            $gatewayId = $import($gateway, $clientId, ...$method);
+            if ($gatewayId === null) {
+                $this->warn(sprintf('%s did not accept the saved payment method of client #%d: the client has to save it again.', $name, $userId));
+                continue;
+            }
+            $savedId = (int) $this->db->fetchOne('SELECT id FROM pay_gateway_customer WHERE pay_gateway_id = ? AND client_id = ? AND test_mode = 0', [$gatewayId, $clientId]);
+            // Batches can run at different times, so the secondary method always gets a fixed earlier time.
+            $this->db->update('pay_gateway_customer', ['auto_pay_at' => $id === (int) $methods[0]['id'] ? $this->now : '2000-01-01 00:00:00'], ['id' => $savedId]);
+            $this->map->put('savedmethod', $id, $savedId);
+            ++$done;
+        }
+
+        return [$rows === [] ? null : (int) end($rows)['id'], $done];
     }
 
     /**
@@ -804,6 +899,8 @@ final class Money
         }
         $names = match ($module) {
             'paypal', 'paypalcheckout', 'paypal_ppcpv' => ['paypalemail', 'paypal'],
+            // WHMCS's Stripe Dynamic Payments (its docs use both names) and its older bank debit modules.
+            'stripe_dynamic', 'stripe_dynamic_payments', 'stripe_ach', 'stripe_sepa' => ['stripe'],
             self::AGREEMENT_GATEWAY => ['paypalautopay'],
             default => [$module],
         };

@@ -38190,3 +38190,85 @@ msgstr "Hostingpanelen"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Verkoop hosting via controlepanelen die de gratis versie van ClientFence niet biedt, zoals ispmanager, InterWorx, Virtualmin, Webuzo, 20i en SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway voor opgeslagen betaalmethodes"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Schakel PayPal in livemodus in, stel de REST API-sleutels in en schakel “Opgeslagen PayPal-accounts” in. Of kies “Niet importeren” bij “Opgeslagen betaalmethodes”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Schakel Stripe in livemodus in en stel de API-sleutels in. Of kies “Niet importeren” bij “Opgeslagen betaalmethodes”."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Schakel de betaalgateway :gateway in livemodus in voordat u opgeslagen betaalmethodes importeert."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Voer de versleutelingssleutel van WHMCS in of kies “Niet importeren” bij “Opgeslagen betaalmethodes”."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal kon de opgeslagen betaalmethode niet verifiëren (HTTP :status). Probeer opnieuw te importeren."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal kon de opgeslagen betaalmethode niet verifiëren. Probeer opnieuw te importeren."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Klaar voor gebruik in livemodus."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Opgeslagen PayPal-accounts en Stripe-kaarten"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Opgeslagen betaalmethodes"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Stop bij de overstap de automatische incasso’s in WHMCS, anders kan er bij klanten twee keer een bedrag worden afgeschreven. Gebruik deze optie niet op een testsite. Onbetaalde facturen op die site leiden tot afschrijvingen bij echte klanten."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe kon de opgeslagen betaalmethode niet verifiëren. Probeer opnieuw te importeren."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Het PayPal-account (uit PayPal Payments in WHMCS) en de Stripe-kaart die WHMCS voor de automatische afschrijvingen van elke klant gebruikt, worden overgezet. Klanten hoeven die niet opnieuw op te slaan. Schakel hier eerst PayPal en Stripe in livemodus in. Gebruik de REST API-sleutels van hetzelfde PayPal-account, schakel “Opgeslagen PayPal-accounts” in en gebruik hetzelfde Stripe-account. Elke betaalmethode wordt bij PayPal of Stripe gecontroleerd. Tijdens het importeren wordt er niets afgeschreven."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "De versleutelingssleutel van WHMCS ontbreekt."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "De betaalgateway is niet klaar voor gebruik in livemodus."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal heeft de in WHMCS opgeslagen accounts niet geaccepteerd."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe heeft de in WHMCS opgeslagen kaarten niet geaccepteerd."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "De versleutelingssleutel van WHMCS komt niet overeen."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Gebruik de API-sleutels van het Stripe-account dat WHMCS gebruikt of kies “Niet importeren” bij “Opgeslagen betaalmethodes”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Gebruik de client-ID (Client ID) en de geheime sleutel (Secret) voor de REST API van de PayPal-app die WHMCS gebruikt. Controleer of het opslaan van betaalmethodes (Vault) in die app is ingeschakeld. Of kies “Niet importeren” bij “Opgeslagen betaalmethodes”."

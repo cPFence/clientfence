@@ -1142,6 +1142,32 @@ test('saved PayPal accounts need the setting and the REST API keys', function ()
         ->and((new Payment_Adapter_PayPalEmail(['email' => 'merchant@example.com', 'vault' => '1']))->canVault())->toBeFalse();
 });
 
+test('importing a PayPal account checks the vault without deleting the previously saved token', function (): void {
+    $db = paypalVaultDb();
+    $db->insert('pay_gateway_customer', ['pay_gateway_id' => 2, 'client_id' => 9, 'test_mode' => 1, 'external_customer_id' => 'OLD-CUSTOMER', 'saved_cards' => 1, 'default_payment_method' => 'OLD-TOKEN']);
+    $path = 'GET /v3/vault/payment-tokens/';
+    $adapter = paypalVaultAdapter(PAYPAL_TOKEN + [
+        $path . 'NEW-TOKEN' => [200, ['payment_source' => ['paypal' => ['email_address' => 'buyer@example.com']]]],
+        $path . 'CARD-TOKEN' => [200, ['payment_source' => ['card' => []]]],
+        $path . 'FORBIDDEN-TOKEN' => [403, []],
+        $path . 'MISSING-TOKEN' => [404, []],
+        $path . 'REFUSED-TOKEN' => [422, []],
+        $path . 'FAILED-TOKEN' => [500, ['message' => 'FAILED-TOKEN belongs to NEW-CUSTOMER']],
+    ], $calls, $db);
+
+    expect($adapter->savedMethodAccepted('NEW-TOKEN'))->toBeTrue()
+        ->and($adapter->savedCard(9)['payment_method'])->toBe('OLD-TOKEN')
+        ->and($adapter->importSavedMethod(9, 'NEW-CUSTOMER', 'NEW-TOKEN'))->toBeTrue();
+    foreach (['CARD-TOKEN', 'FORBIDDEN-TOKEN', 'MISSING-TOKEN', 'REFUSED-TOKEN'] as $token) {
+        expect($adapter->importSavedMethod(9, 'NEW-CUSTOMER', $token))->toBeFalse();
+    }
+    expect(fn () => $adapter->importSavedMethod(9, 'NEW-CUSTOMER', 'FAILED-TOKEN'))
+        ->toThrow(ClientFence\InformationException::class, 'PayPal could not verify the saved payment method (HTTP 500). Try the import again.')
+        ->and($adapter->savedCard(9))->toMatchArray(['payment_method' => 'NEW-TOKEN', 'card' => 'PayPal buyer@example.com'])
+        ->and($db->fetchOne('SELECT external_customer_id FROM pay_gateway_customer'))->toBe('NEW-CUSTOMER')
+        ->and(array_column($calls, 0))->toBe(['POST', 'GET', 'GET', 'GET', 'GET', 'GET', 'GET', 'GET']);
+});
+
 test('a saved PayPal account is kept from an approved setup, and a newer one replaces it at PayPal too', function (): void {
     $db = paypalVaultDb();
     $token = fn (string $id): array => [200, ['id' => $id, 'customer' => ['id' => 'CUST-9'], 'payment_source' => ['paypal' => ['email_address' => 'buyer@example.com']]]];

@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Clientfence\Whmcs\Import;
 use ClientFence\Mod\Clientfence\Whmcs\Preflight;
 use ClientFence\Mod\Clientfence\Whmcs\Source;
 use Doctrine\DBAL\DriverManager;
@@ -147,6 +148,89 @@ test('a WHMCS currency without a three-letter code stops it', function (): void 
     expect($checks['WHMCS currency codes'])->toMatchArray(['ok' => false, 'detail' => 'Not a three-letter code: #2 "CA$".'])
         ->and($checks)->not->toHaveKey('WHMCS table encoding')->not->toHaveKey('WHMCS text encoding');
 });
+
+test('saved payment methods need a WHMCS key and live gateways for the providers in the source', function (): void {
+    $di = whmcsPreflightDi(whmcsPreflightRoot());
+    $target = $di['em']->getConnection();
+    $target->update('mod_clientfence_state', ['value' => json_encode(['saved_methods' => 1])], ['name' => Import::SETTINGS]);
+    $whmcs = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    Preflight::assert($di, new Source($whmcs));
+
+    $whmcs->executeStatement('CREATE TABLE tblpaymethods (id INTEGER PRIMARY KEY, gateway_name TEXT, deleted_at TEXT)');
+    $whmcs->executeStatement('CREATE TABLE tblcreditcards (pay_method_id INTEGER PRIMARY KEY)');
+    $whmcs->executeStatement("INSERT INTO tblpaymethods (id, gateway_name) VALUES (1, 'paypal_ppcpv'), (2, 'stripe')");
+    $whmcs->executeStatement('INSERT INTO tblcreditcards (pay_method_id) VALUES (1), (2)');
+    $source = new Source($whmcs);
+    $db = Mockery::mock();
+    $db->allows('findOne')->with('PayGateway', Mockery::any(), ['PayPalEmail'])->andReturnNull();
+    $db->allows('findOne')->with('PayGateway', Mockery::any(), ['Stripe'])->andReturn(Tests\Helpers\model(Model_PayGateway::class, ['id' => 2]));
+    $di['db'] = $db;
+    $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+    $stripe->allows('testMode')->andReturn(true, false);
+    $stripe->shouldReceive('savedMethodAccepted')->never();
+    $service = Mockery::mock();
+    $service->allows('getPaymentAdapter')->andReturn($stripe);
+    $di['mod_service'] = $di->protect(static fn () => $service);
+
+    expect(fn () => Preflight::assert($di, $source))->toThrow(InformationException::class,
+        'The WHMCS encryption key is missing. Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”. | PayPal for saved payment methods: The live gateway is not ready. Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”. | Stripe for saved payment methods: The live gateway is not ready.');
+
+    $whmcs->update('tblpaymethods', ['deleted_at' => '2026-10-19'], ['id' => 1]);
+    $target->update('mod_clientfence_state', ['value' => json_encode(['saved_methods' => 1, 'encryption_key' => 'encrypted-key'])], ['name' => Import::SETTINGS]);
+    $di['crypt'] = Mockery::mock()->allows('decrypt')->with('encrypted-key')->andReturn('test-whmcs-key')->getMock();
+    $checks = array_column(whmcsPreflightChecks($di, $source), null, 'check');
+    expect($checks)->not->toHaveKey('Saved payment methods')->not->toHaveKey('PayPal for saved payment methods')
+        ->and($checks['Stripe for saved payment methods']['ok'])->toBeTrue();
+    Preflight::assert($di, $source, starting: false);
+});
+
+test('preflight verifies up to three of the newest eligible saved methods before starting', function (string $code, array $answers, ?string $problem): void {
+    $paypal = $code === 'PayPalEmail';
+    $di = whmcsPreflightDi(whmcsPreflightRoot());
+    $di['em']->getConnection()->update('mod_clientfence_state', ['value' => json_encode(['saved_methods' => 1, 'encryption_key' => 'encrypted-key'])], ['name' => Import::SETTINGS]);
+    $key = 'test-whmcs-key';
+    $di['crypt'] = Mockery::mock()->allows('decrypt')->with('encrypted-key')->andReturn($answers === [] ? 'wrong-key' : $key)->getMock();
+
+    $whmcs = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $whmcs->executeStatement('CREATE TABLE tblpaymethods (id INTEGER PRIMARY KEY, userid INTEGER, gateway_name TEXT, deleted_at TEXT)');
+    $whmcs->executeStatement('CREATE TABLE tblcreditcards (pay_method_id INTEGER PRIMARY KEY, card_data TEXT)');
+    foreach (range(1, 5) as $id) {
+        $whmcs->insert('tblpaymethods', ['id' => $id, 'userid' => 12, 'gateway_name' => $paypal ? 'paypal_ppcpv' : 'stripe', 'deleted_at' => $id === 5 ? '2026-10-19' : null]);
+        $token = $paypal ? ['customerId' => 'remote-customer', 'vaultId' => 'remote-' . $id] : ['customer' => 'remote-customer', 'method' => 'remote-' . $id];
+        $encrypted = openssl_encrypt(json_encode(['remoteToken' => json_encode($token)]), 'aes-256-cbc', md5($key . '12'), OPENSSL_RAW_DATA, str_repeat("\0", 16));
+        $whmcs->insert('tblcreditcards', ['pay_method_id' => $id, 'card_data' => bin2hex($encrypted)]);
+    }
+
+    $di['db'] = Mockery::mock()->allows('findOne')->with('PayGateway', Mockery::any(), [$code])->andReturn(Tests\Helpers\model(Model_PayGateway::class, ['id' => 1]))->getMock();
+    $adapter = Mockery::mock($paypal ? Payment_Adapter_PayPalEmail::class : Payment_Adapter_Stripe::class);
+    $adapter->allows('testMode')->andReturn(false);
+    if ($paypal) {
+        $adapter->allows('canVault')->andReturn(true);
+    }
+    $service = Mockery::mock()->allows('getPaymentAdapter')->andReturn($adapter)->getMock();
+    $di['mod_service'] = $di->protect(static fn () => $service);
+    foreach ($answers as $index => $answer) {
+        $method = 'remote-' . (4 - $index);
+        $ask = $adapter->shouldReceive('savedMethodAccepted')->once()->ordered()->withArgs($paypal ? [$method] : ['remote-customer', $method]);
+        if ($answer === null) {
+            $ask->andThrow(new InformationException('Could not verify the saved payment method.'));
+        } else {
+            $ask->andReturn($answer);
+        }
+    }
+
+    $start = fn () => Preflight::assert($di, new Source($whmcs));
+    if ($problem === null) {
+        expect($start)->not->toThrow(InformationException::class);
+    } else {
+        expect($start)->toThrow(InformationException::class, $problem . ', or set “Saved payment methods” to “Do not import”.');
+    }
+})->with([
+    'all PayPal accounts refused' => ['PayPalEmail', [false, false, false], 'PayPal did not accept the accounts saved in WHMCS. Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it'],
+    'unclear Stripe response' => ['Stripe', [false, null, false], 'Stripe did not accept the cards saved in WHMCS. Use the API keys of the Stripe account WHMCS uses'],
+    'one Stripe card accepted' => ['Stripe', [false, false, true], null],
+    'wrong key' => ['Stripe', [], 'The WHMCS encryption key does not fit. Enter the WHMCS encryption key'],
+]);
 
 test('a Blesta import checks the attachments its read copied, not the folder setting', function (): void {
     $root = whmcsPreflightRoot();

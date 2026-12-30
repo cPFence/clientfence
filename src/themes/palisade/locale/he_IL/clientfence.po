@@ -43134,3 +43134,85 @@ msgstr "לוחות אחסון"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "מכרו שירותי אחסון דרך לוחות בקרה שאינם כלולים בגרסה החינמית של ClientFence, כגון ispmanager, InterWorx, Virtualmin, Webuzo, 20i ו־SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway לאמצעי תשלום שמורים"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "הפעילו את PayPal במצב חי, הגדירו את מפתחות ה-REST API שלו והפעילו את \"חשבונות PayPal שמורים\", או בחרו \"אל תייבאו\" בהגדרה \"אמצעי תשלום שמורים\"."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "הפעילו את Stripe במצב חי והגדירו את מפתחות ה-API שלו, או בחרו \"אל תייבאו\" בהגדרה \"אמצעי תשלום שמורים\"."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "הפעילו את שער התשלום :gateway במצב חי לפני ייבוא אמצעי תשלום שמורים."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "הזינו את מפתח ההצפנה של WHMCS, או בחרו \"אל תייבאו\" בהגדרה \"אמצעי תשלום שמורים\"."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal לא הצליח לאמת את אמצעי התשלום השמור (HTTP :status). נסו לייבא שוב."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal לא הצליח לאמת את אמצעי התשלום השמור. נסו לייבא שוב."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "מוכן במצב חי."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "חשבונות PayPal שמורים וכרטיסי Stripe"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "אמצעי תשלום שמורים"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "בעת המעבר, כבו את החיובים האוטומטיים ב-WHMCS כדי למנוע חיוב כפול של לקוחות. אל תשתמשו באפשרות הזו באתר בדיקה. חשבוניות שלא שולמו באתר כזה יגרמו לחיוב לקוחות אמיתיים."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe לא הצליח לאמת את אמצעי התשלום השמור. נסו לייבא שוב."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "חשבון PayPal (דרך PayPal Payments ב-WHMCS) וכרטיס Stripe המשמשים לחיוב כל לקוח ב-WHMCS יועברו לכאן, כך שהלקוחות לא יצטרכו לשמור אותם שוב. תחילה הפעילו כאן את PayPal ואת Stripe במצב חי. השתמשו במפתחות REST API של אותו חשבון PayPal, הפעילו את \"חשבונות PayPal שמורים\" והשתמשו באותו חשבון Stripe. כל אמצעי תשלום נבדק מול PayPal או Stripe. לא מתבצעים חיובים במהלך הייבוא."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "מפתח ההצפנה של WHMCS חסר."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "שער התשלום אינו מוכן במצב חי."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal לא קיבל את החשבונות שנשמרו ב-WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe לא קיבל את הכרטיסים שנשמרו ב-WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "מפתח ההצפנה של WHMCS אינו תואם."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "השתמשו במפתחות ה-API של חשבון Stripe שבו משתמש WHMCS, או בחרו \"אל תייבאו\" בהגדרה \"אמצעי תשלום שמורים\"."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "השתמשו במזהה הלקוח (Client ID) ובמפתח הסודי (Secret) של REST API באפליקציית PayPal שבה משתמש WHMCS. ודאו ששמירת אמצעי תשלום (Vault) מופעלת באפליקציה. לחלופין, בחרו \"אל תייבאו\" בהגדרה \"אמצעי תשלום שמורים\"."

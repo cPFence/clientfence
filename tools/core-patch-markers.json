@@ -15118,5 +15118,13 @@
     {
         "file": "modules/Servicehosting/Service.php",
         "done": "Only Enhance logins count: other panels keep an email as the login without a check."
+    },
+    {
+        "file": "library/Payment/Adapter/PayPalEmail.php",
+        "done": "importing a vaulted PayPal account leaves existing tokens at PayPal"
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "verify the Stripe payment method belongs to the customer named by the import before linking it"
     }
 ]

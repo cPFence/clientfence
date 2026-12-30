@@ -76,11 +76,21 @@ final class Cipher
      */
     public function decryptModel(string $value): ?string
     {
+        return self::decryptAes($value, substr(hash('sha256', $this->key), 0, 32));
+    }
+
+    public function decryptSavedMethod(string $value, int $userId): ?string
+    {
+        return self::decryptAes($value, md5($this->key . $userId));
+    }
+
+    private static function decryptAes(string $value, #[\SensitiveParameter] string $key): ?string
+    {
         [$iv, $data] = str_contains($value = trim($value), '.') ? explode('.', $value, 2) : [str_repeat('0', 32), $value];
         if (strlen($iv) !== 32 || !ctype_xdigit($iv) || $data === '' || strlen($data) % 32 !== 0 || !ctype_xdigit($data)) {
             return null;
         }
-        $out = openssl_decrypt((string) hex2bin($data), 'aes-256-cbc', substr(hash('sha256', $this->key), 0, 32), OPENSSL_RAW_DATA, (string) hex2bin($iv));
+        $out = openssl_decrypt((string) hex2bin($data), 'aes-256-cbc', $key, OPENSSL_RAW_DATA, (string) hex2bin($iv));
 
         return $out === false ? null : self::text($out);
     }

@@ -38730,3 +38730,85 @@ msgstr "Bảng điều khiển hosting"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "Bán dịch vụ hosting qua các bảng điều khiển không có trong bản ClientFence miễn phí, chẳng hạn như ispmanager, InterWorx, Virtualmin, Webuzo, 20i và SolidCP."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ":gateway cho phương thức thanh toán đã lưu"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "Hãy bật PayPal ở chế độ chính thức, cấu hình các khóa REST API và bật “Tài khoản PayPal đã lưu”, hoặc đặt “Phương thức thanh toán đã lưu” thành “Không nhập”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Hãy bật Stripe ở chế độ chính thức và cấu hình các khóa API, hoặc đặt “Phương thức thanh toán đã lưu” thành “Không nhập”."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Hãy bật cổng thanh toán :gateway ở chế độ chính thức trước khi nhập các phương thức thanh toán đã lưu."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "Hãy nhập khóa mã hóa WHMCS hoặc đặt “Phương thức thanh toán đã lưu” thành “Không nhập”."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal không xác minh được phương thức thanh toán đã lưu (HTTP :status). Hãy thử nhập lại."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal không xác minh được phương thức thanh toán đã lưu. Hãy thử nhập lại."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "Sẵn sàng ở chế độ chính thức."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Tài khoản PayPal đã lưu và thẻ Stripe"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Phương thức thanh toán đã lưu"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Hãy dừng việc thu tiền tự động trong WHMCS khi chuyển sang hệ thống này để tránh thu tiền khách hàng hai lần. Đừng dùng tùy chọn này trên trang thử nghiệm. Hóa đơn chưa thanh toán trên trang đó sẽ khiến khách hàng thật bị trừ tiền."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe không xác minh được phương thức thanh toán đã lưu. Hãy thử nhập lại."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "Tài khoản PayPal (PayPal Payments trong WHMCS) và thẻ Stripe mà WHMCS dùng để thu tiền của từng khách hàng sẽ được chuyển sang đây. Khách hàng không cần lưu lại. Trước tiên, hãy bật PayPal (dùng các khóa REST API của cùng tài khoản PayPal và bật “Tài khoản PayPal đã lưu”) và Stripe (dùng cùng tài khoản Stripe) tại đây ở chế độ chính thức. Mỗi phương thức được xác minh qua PayPal hoặc Stripe. Không có khoản tiền nào bị trừ trong quá trình nhập."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "Thiếu khóa mã hóa WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Cổng thanh toán chưa sẵn sàng ở chế độ chính thức."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal không chấp nhận các tài khoản đã lưu trong WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe không chấp nhận các thẻ đã lưu trong WHMCS."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "Khóa mã hóa WHMCS không đúng."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "Hãy dùng các khóa API của tài khoản Stripe mà WHMCS sử dụng, hoặc đặt “Phương thức thanh toán đã lưu” thành “Không nhập”."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "Hãy dùng ID khách hàng (Client ID) và khóa bí mật khách hàng (Client secret) của REST API cho ứng dụng PayPal mà WHMCS sử dụng. Hãy kiểm tra xem tính năng lưu phương thức thanh toán (Vault) đã được bật trong ứng dụng chưa, hoặc đặt “Phương thức thanh toán đã lưu” thành “Không nhập”."

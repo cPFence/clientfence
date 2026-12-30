@@ -1412,6 +1412,17 @@ test('WHMCS Prorata Billing is imported as the product\'s prorata day (CF-145)',
         ->toContain('Product "Setup service": prorata billing is not imported.');
 });
 
+test('WHMCS\'s Stripe modules all go to the Stripe gateway', function (string $module): void {
+    $target = whmcsMoneyTarget();
+    $target->delete('pay_gateway', ['gateway' => 'Stripe']);
+    $target->insert('pay_gateway', ['name' => 'Card', 'gateway' => 'Stripe', 'enabled' => 1]);
+    $stripe = (int) $target->lastInsertId();
+    $warnings = [];
+
+    expect(Money::gatewayId($target, new Map($target), $module, function (string $text) use (&$warnings): void { $warnings[] = $text; }))->toBe($stripe)
+        ->and($warnings)->toBe([]);
+})->with(['stripe', 'stripe_dynamic', 'stripe_dynamic_payments', 'stripe_ach', 'stripe_sepa']);
+
 test('a service keeps its WHMCS payment method; Bank Transfer is the one enabled manual gateway, on invoices too', function (bool $second): void {
     $source = whmcsMoneySource();
     // PayPal, and WHMCS's newer PayPal Payments module (CF-992).

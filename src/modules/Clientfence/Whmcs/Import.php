@@ -45,6 +45,7 @@ final class Import
         // PayPal Auto-Pay billing agreements of WHMCS's lcwsoftpaypalbillingagreements gateway (Money.php): 1 brings
         // them; off unless chosen (owner decision 2026-11-08).
         'paypal_agreements' => 0,
+        'saved_methods' => 0,
         // 1: import from Upmind instead (Upmind/Snapshot.php, read with this API token, encrypted).
         'upmind' => 0,
         'upmind_token' => '',
@@ -66,7 +67,7 @@ final class Import
     /** ClientFence tables that must be empty: the import keeps WHMCS's ids and numbers. */
     private const TARGET_TABLES = ['client' => 'clients', 'client_order' => 'orders', 'invoice' => 'invoices', 'support_ticket' => 'tickets'];
 
-    /** @return array{host: string, port: int, database: string, username: string, password: string, encryption_key: string, attachments_dir: string, paypal_agreements: int, upmind: int, upmind_token: string, blesta: int, blesta_key: string, clientexec: int, fossbilling: int, paymenter: int, hostfact: int, hostfact_url: string, hostfact_key: string} */
+    /** @return array{host: string, port: int, database: string, username: string, password: string, encryption_key: string, attachments_dir: string, paypal_agreements: int, saved_methods: int, upmind: int, upmind_token: string, blesta: int, blesta_key: string, clientexec: int, fossbilling: int, paymenter: int, hostfact: int, hostfact_url: string, hostfact_key: string} */
     public static function settings(\Pimple\Container $di): array
     {
         $saved = self::state($di, self::SETTINGS) ?? [];
@@ -125,6 +126,7 @@ final class Import
         $new = self::database($di, $data, $old, 'WHMCS') + [
             'encryption_key' => (string) ($data['encryption_key'] ?? '') !== '' ? (string) $di['crypt']->encrypt(trim((string) $data['encryption_key'])) : $old['encryption_key'],
             'paypal_agreements' => (string) ($data['paypal_agreements'] ?? '0') === '1' ? 1 : 0,
+            'saved_methods' => (string) ($data['saved_methods'] ?? '0') === '1' ? 1 : 0,
             'upmind' => 0,
             'blesta' => 0,
             'clientexec' => 0,

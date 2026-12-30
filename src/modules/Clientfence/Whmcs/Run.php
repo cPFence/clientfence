@@ -6,6 +6,7 @@ namespace ClientFence\Mod\Clientfence\Whmcs;
 
 use ClientFence\Config;
 use ClientFence\InformationException;
+use ClientFence\Mod\Invoice\SavedCards;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -40,7 +41,7 @@ final class Run
         'categories' => 'category', 'servers' => 'server', 'products' => 'product', 'addons' => 'addon', 'options' => 'optiongroup',
         'upgrades' => 'upgrade', 'promotions' => 'promo', 'tlds' => 'tld', 'taxes' => 'tax', 'bundles' => 'bundle',
         'services' => 'service', 'serviceaddons' => 'serviceaddon', 'domains' => 'domain',
-        'invoices' => 'invoice', 'transactions' => 'transaction', 'credits' => 'credit', 'balances' => 'balance', 'notes' => 'note', 'agreements' => 'agreement',
+        'invoices' => 'invoice', 'transactions' => 'transaction', 'credits' => 'credit', 'balances' => 'balance', 'notes' => 'note', 'agreements' => 'agreement', 'savedmethods' => 'savedmethod',
         'affiliates' => 'affiliate',
         'staff' => 'staff', 'departments' => 'helpdesk', 'predefined' => 'predefined', 'emailtemplates' => 'emailtemplate', 'tickets' => 'ticket', 'replies' => 'reply',
         'ticketnotes' => 'ticketnote', 'feedback' => 'feedback', 'kbcategories' => 'kbcategory', 'kbarticles' => 'kbarticle',
@@ -92,7 +93,7 @@ final class Run
             // Free space only before a run starts: a started run has used some for its files.
             Preflight::assert($di, $source, $state === null);
             if ($state === null) {
-                $state = self::start($source, $settings['paypal_agreements'] === 1);
+                $state = self::start($source, $settings['paypal_agreements'] === 1, $settings['saved_methods'] === 1);
                 $state['products_source'] = Import::sourceKey($settings);
             }
             $state = self::work($di, $db, $source, $state, $seconds, $batch);
@@ -114,13 +115,24 @@ final class Run
     public static function work(\Pimple\Container $di, Connection $db, Source $source, array $state, float $seconds, int $batch): array
     {
         $started = microtime(true);
-        $cipher = Cipher::fromSettings($di, Import::settings($di));
+        $settings = Import::settings($di);
+        $cipher = Cipher::fromSettings($di, $settings);
         $encrypt = static fn (string $text): string => (string) $di['crypt']->encrypt($text);
         $config = static fn (string $ext, array $changes) => self::mergeConfig($di, $ext, $changes);
         $seal = static fn (string $value): string => (string) \ClientFence\Mod\Servicehosting\ServerSecrets::seal($di, $value);
         $secretFields = static fn (string $manager): array => $di['mod_service']('servicehosting')->getServerManagerSecretFields($manager);
         $registrars = self::registrars($di);
-        $settings = Import::settings($di);
+        $importSavedMethod = $settings['saved_methods'] === 1
+            ? static function (string $gateway, int $clientId, #[\SensitiveParameter] string $customerId, #[\SensitiveParameter] string $methodId) use ($di): ?int {
+                static $adapters = [];
+                $adapter = $adapters[$gateway] ??= $gateway === 'paypal_ppcpv' ? SavedCards::paypal($di) : SavedCards::stripe($di);
+                if ($adapter === null || $adapter->testMode()) {
+                    throw new InformationException('Enable the live :gateway gateway before importing saved payment methods.', [':gateway' => $gateway === 'paypal_ppcpv' ? 'PayPal' : 'Stripe'], protected: true);
+                }
+
+                return $adapter->importSavedMethod($clientId, $customerId, $methodId) ? $adapter->gatewayId() : null;
+            }
+            : null;
         // A Blesta import reads the attachments its snapshot copied (Blesta/Snapshot.php).
         $attachments = $settings['blesta'] === 1 ? \ClientFence\Mod\Clientfence\Blesta\Snapshot::files() : $settings['attachments_dir'];
         // The steps word their warnings for WHMCS; a snapshot import's data came from the other system.
@@ -150,7 +162,7 @@ final class Run
                 $runner = match (true) {
                     isset(Accounts::STEPS[$step]) => new Accounts($source, $db, $map, $cipher, $encrypt, $config, $now),
                     isset(Services::STEPS[$step]) => new Services($source, $db, $map, $catalogue, $now, $system),
-                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1, $system, $cipher, $config),
+                    isset(Money::STEPS[$step]) => new Money($source, $db, $map, $now, $settings['paypal_agreements'] === 1, $system, $cipher, $config, $importSavedMethod),
                     isset(Support::STEPS[$step]) => new Support($source, $db, $map, $cipher, $encrypt, $config, $attachments, \ClientFence\Mod\Support\TicketFiles::dir(), $keepDays(), $now, $system),
                     isset(Licensing::STEPS[$step]) => new Licensing($source, $db, $map, $now),
                     isset(Affiliates::STEPS[$step]) => new Affiliates($source, $db, $map, $now),
@@ -221,11 +233,11 @@ final class Run
      *
      * @return array<string, mixed>
      */
-    public static function start(Source $source, bool $agreements = false): array
+    public static function start(Source $source, bool $agreements = false, bool $savedMethods = false): array
     {
         $steps = [];
         foreach (self::steps() as $step => [$label]) {
-            $steps[$step] = ['label' => $label, 'total' => self::stepTotal($source, $step, $agreements), 'done' => 0, 'after' => 0, 'finished' => false];
+            $steps[$step] = ['label' => $label, 'total' => self::stepTotal($source, $step, $agreements, $savedMethods), 'done' => 0, 'after' => 0, 'finished' => false];
         }
 
         $now = date('Y-m-d H:i:s');
@@ -280,8 +292,8 @@ final class Run
                 $step === 'fields' => $source->count('tblcustomfields', "type = 'client'"),
                 $step === 'contacts' => $source->hasTable('tblusers') ? $source->count('tblcontacts') : $source->count('tblcontacts', 'subaccount = 0'),
                 // Feedback of tickets WHMCS no longer has is not imported (a warning says so).
-                // Billing agreements count only when the run imported them (an import setting).
-                $step === 'agreements' => (int) ($state['steps']['agreements']['total'] ?? 0),
+                // Optional payment methods count only when selected for the run.
+                $step === 'agreements', $step === 'savedmethods' => (int) ($state['steps'][$step]['total'] ?? 0),
                 $step === 'feedback' => $source->hasTable('tbltickets') ? $source->count('tblticketfeedback', 'ticketid IN (SELECT id FROM tbltickets)') : 0,
                 isset(Catalogue::STEPS[$step]), isset(Services::STEPS[$step]), isset(Money::STEPS[$step]), isset(Support::STEPS[$step]), isset(Licensing::STEPS[$step]), isset(Affiliates::STEPS[$step]), isset(Archive::STEPS[$step]) => self::stepTotal($source, $step),
                 default => $source->count($table),
@@ -361,7 +373,7 @@ final class Run
     }
 
     /** A step's WHMCS row count (nothing is written). */
-    private static function stepTotal(Source $source, string $step, bool $agreements = false): int
+    private static function stepTotal(Source $source, string $step, bool $agreements = false, bool $savedMethods = false): int
     {
         $map = new Map($source->connection());
         if (isset(Accounts::STEPS[$step])) {
@@ -372,6 +384,7 @@ final class Run
 
         return match (true) {
             isset(Services::STEPS[$step]) => (new Services($source, $source->connection(), $map, $catalogue, ''))->total($step),
+            $step === 'savedmethods' => $savedMethods ? Money::savedMethodCount($source) : 0,
             isset(Money::STEPS[$step]) => (new Money($source, $source->connection(), $map, '', $agreements))->total($step),
             isset(Support::STEPS[$step]) => self::support($source)->total($step),
             isset(Licensing::STEPS[$step]) => (new Licensing($source, $source->connection(), $map, ''))->total($step),

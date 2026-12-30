@@ -818,6 +818,10 @@ msgstr ""
 msgid ":gateway fee"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr ""
+
 #: src/modules/Clientfence/Notifications.php
 msgid ":gateway refuses payment notices as not genuine: check its settings"
 msgstr ""
@@ -11314,6 +11318,10 @@ msgstr ""
 msgid "Enable Knowledge Base"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr ""
+
 #: src/modules/Servicedomain/templates/admin/mod_servicedomain_commands.html.twig
 msgid "Enable Privacy"
 msgstr ""
@@ -11328,6 +11336,10 @@ msgstr ""
 
 #: src/modules/Antispam/templates/admin/mod_antispam_settings.html.twig
 msgid "Enable Stop Forum Spam"
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_tax.html.twig
@@ -11348,6 +11360,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_template.html.twig
 msgid "Enable or disable this email template and group it under a category."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
@@ -11792,6 +11808,10 @@ msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Import.php
 msgid "Enter the Upmind API token."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
 msgstr ""
 
 #: src/modules/Clientfence/CloudBackups.php
@@ -22505,7 +22525,19 @@ msgid "PayPal callback signature is invalid"
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr ""
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr ""
+
+#: src/library/Payment/Adapter/PayPalEmail.php
 msgid "PayPal did not accept the REST API keys: :error"
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
 msgstr ""
 
 #: src/library/Payment/Adapter/PayPalAutoPay.php src/library/Payment/Adapter/PayPalEmail.php
@@ -24644,6 +24676,10 @@ msgstr ""
 msgid "Reading the global webmail domain from Enhance…"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr ""
+
 #: src/modules/Invoice/Reports.php src/modules/Order/templates/admin/mod_order_index.html.twig src/modules/Order/templates/admin/mod_order_ip_seats.html.twig …
 msgid "Reason"
 msgstr ""
@@ -26640,6 +26676,10 @@ msgstr ""
 msgid "Saved (:hint); leave empty to keep it"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr ""
+
 #: src/modules/Invoice/Api/Client.php src/modules/Invoice/Controller/Client.php
 msgid "Saved PayPal accounts are not available."
 msgstr ""
@@ -26686,6 +26726,10 @@ msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_manage.html.twig
 msgid "Saved in ClientFence only, nothing changes on the server. Use it for accounts that already exist, for example after an import or a move."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
 msgstr ""
 
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
@@ -28928,6 +28972,10 @@ msgstr ""
 msgid "Stop Forum Spam"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr ""
+
 #: src/modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig
 msgid "Stop automatic payments with PayPal?"
 msgstr ""
@@ -29010,6 +29058,14 @@ msgstr ""
 
 #: src/modules/Clientfence/Health.php
 msgid "Strict security mode"
+msgstr ""
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
 msgstr ""
 
 #: src/library/Payment/Adapter/Stripe.php
@@ -30336,6 +30392,10 @@ msgstr ""
 msgid "The PIN is not correct."
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr ""
+
 #: src/modules/Cookieconsent/Service.php
 msgid "The Privacy Policy address must start with https:// or http://."
 msgstr ""
@@ -30382,6 +30442,14 @@ msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_tax.html.twig
 msgid "The VAT number a client in an EU country saves is checked with the EU VIES service, and a wrong number is refused. When VIES does not answer, the number is saved and checked again the next day."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
 msgstr ""
 
 #: src/modules/Clientfence/Whmcs/Inventory.php
@@ -31411,6 +31479,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "The list is empty. Built-in templates are discovered from active modules, while custom templates are stored only in the database."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
 msgstr ""
 
 #: src/modules/Support/Mail/ImapClient.php
@@ -35503,6 +35575,14 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_network.html.twig
 msgid "Use network status"
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr ""
 
 #: src/modules/Staff/templates/admin/mod_staff_login_pin.html.twig

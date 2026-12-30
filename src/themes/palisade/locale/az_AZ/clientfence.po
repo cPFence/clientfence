@@ -42287,3 +42287,85 @@ msgstr "Hostinq panelləri"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Sell hosting on control panels the free ClientFence does not have, such as ispmanager, InterWorx, Virtualmin, Webuzo, 20i and SolidCP."
 msgstr "ClientFence-in pulsuz versiyasında olmayan ispmanager, InterWorx, Virtualmin, Webuzo, 20i və SolidCP kimi idarəetmə panelləri ilə hostinq satın."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid ":gateway for saved payment methods"
+msgstr "Yadda saxlanmış ödəniş üsulları üçün :gateway"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable PayPal in live mode, configure its REST API keys and turn on Saved PayPal accounts, or set “Saved payment methods” to “Do not import”."
+msgstr "PayPal-ı işlək rejimdə aktivləşdirin, REST API açarlarını konfiqurasiya edin və «Yadda saxlanmış PayPal hesabları» seçimini aktivləşdirin. Ya da «Yadda saxlanmış ödəniş üsulları» üçün «İdxal etmə» seçin."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enable Stripe in live mode and configure its API keys, or set “Saved payment methods” to “Do not import”."
+msgstr "Stripe-ı işlək rejimdə aktivləşdirin və API açarlarını konfiqurasiya edin. Ya da «Yadda saxlanmış ödəniş üsulları» üçün «İdxal etmə» seçin."
+
+#: src/modules/Clientfence/Whmcs/Run.php
+msgid "Enable the live :gateway gateway before importing saved payment methods."
+msgstr "Yadda saxlanmış ödəniş üsullarını idxal etməzdən əvvəl :gateway ödəniş sistemini işlək rejimdə aktivləşdirin."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Enter the WHMCS encryption key, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS şifrələmə açarını daxil edin və ya «Yadda saxlanmış ödəniş üsulları» üçün «İdxal etmə» seçin."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method (HTTP :status). Try the import again."
+msgstr "PayPal yadda saxlanmış ödəniş üsulunu yoxlaya bilmədi (HTTP :status). Yenidən idxal etməyə cəhd edin."
+
+#: src/library/Payment/Adapter/PayPalEmail.php
+msgid "PayPal could not verify the saved payment method. Try the import again."
+msgstr "PayPal yadda saxlanmış ödəniş üsulunu yoxlaya bilmədi. Yenidən idxal etməyə cəhd edin."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Ready in live mode."
+msgstr "İşlək rejimdə hazırdır."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved PayPal accounts and Stripe cards"
+msgstr "Yadda saxlanmış PayPal hesabları və Stripe kartları"
+
+#: src/modules/Clientfence/Whmcs/Preflight.php src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Saved payment methods"
+msgstr "Yadda saxlanmış ödəniş üsulları"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "Stop WHMCS's automatic charges when you move over, or clients can be charged twice. Do not use this on a test site: unpaid invoices there would charge real clients."
+msgstr "Köçürmə zamanı WHMCS-də avtomatik ödənişləri dayandırın, əks halda müştərilərdən iki dəfə ödəniş tutula bilər. Bu funksiyanı test saytında istifadə etməyin. Oradakı ödənilməmiş hesab-fakturalar üzrə real müştərilərdən ödəniş tutulacaq."
+
+#: src/library/Payment/Adapter/Stripe.php
+msgid "Stripe could not verify the saved payment method. Try the import again."
+msgstr "Stripe yadda saxlanmış ödəniş üsulunu yoxlaya bilmədi. Yenidən idxal etməyə cəhd edin."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
+msgid "The PayPal account (WHMCS's PayPal Payments) and the Stripe card WHMCS charges for each client come over, so clients do not save them again. First turn on PayPal (REST API keys of the same PayPal account, and Saved PayPal accounts) and Stripe (same Stripe account) here, in live mode. Each one is checked with PayPal or Stripe; nothing is charged during the import."
+msgstr "WHMCS-in hər müştəridən ödəniş almaq üçün istifadə etdiyi PayPal hesabı (WHMCS-də PayPal Payments) və Stripe kartı bu mağazaya köçürülür. Müştərilərin onları yenidən yadda saxlamasına ehtiyac qalmır. Əvvəlcə burada PayPal və Stripe-ı işlək rejimdə aktivləşdirin. PayPal üçün eyni PayPal hesabının REST API açarlarından istifadə edin və «Yadda saxlanmış PayPal hesabları» seçimini aktivləşdirin. Stripe üçün eyni Stripe hesabından istifadə edin. Hər ödəniş üsulu PayPal və ya Stripe vasitəsilə yoxlanılır. İdxal zamanı ödəniş tutulmur."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key is missing."
+msgstr "WHMCS şifrələmə açarı yoxdur."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The live gateway is not ready."
+msgstr "Ödəniş sistemi işlək rejimdə hazır deyil."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "PayPal did not accept the accounts saved in WHMCS."
+msgstr "PayPal WHMCS-də yadda saxlanmış hesabları qəbul etmədi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Stripe did not accept the cards saved in WHMCS."
+msgstr "Stripe WHMCS-də yadda saxlanmış kartları qəbul etmədi."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "The WHMCS encryption key does not fit."
+msgstr "WHMCS şifrələmə açarı uyğun gəlmir."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the API keys of the Stripe account WHMCS uses, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS-in istifadə etdiyi Stripe hesabının API açarlarından istifadə edin və ya «Yadda saxlanmış ödəniş üsulları» üçün «İdxal etmə» seçin."
+
+#: src/modules/Clientfence/Whmcs/Preflight.php
+msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
+msgstr "WHMCS-in istifadə etdiyi PayPal tətbiqinin REST API müştəri identifikatorundan (Client ID) və məxfi açarından (Secret) istifadə edin. Bu tətbiqdə ödəniş üsullarını yadda saxlama funksiyasının (Vault) aktiv olduğunu yoxlayın. Ya da «Yadda saxlanmış ödəniş üsulları» üçün «İdxal etmə» seçin."
