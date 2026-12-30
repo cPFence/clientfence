@@ -725,17 +725,17 @@ class ServiceTransaction implements InjectionAwareInterface
     }
 
     /**
-     * ClientFence core patch (CF-939, CF-987): a checkout nobody has paid settles nothing: open, declined or given up (no amount).
+     * ClientFence core patch (CF-939, CF-987): a checkout nobody has paid settles nothing: open, still pending, declined or given up (no amount).
      * Unless its payment was recorded on another row: the adapter closes this one, and what it paid may still settle the invoice.
      */
     private function paidNothing(int $id): bool
     {
         return (bool) $this->di['dbal']->fetchOne(
             "SELECT 1 FROM `transaction` t WHERE t.id = ? AND (t.txn_status = 'unpaid'
-                OR ((t.status = ? OR (t.status = ? AND t.amount IS NULL)) AND COALESCE(t.txn_status, '') <> 'Completed' AND NOT EXISTS (
+                OR ((t.status IN (?, ?) OR (t.status = ? AND t.amount IS NULL)) AND COALESCE(t.txn_status, '') <> 'Completed' AND NOT EXISTS (
                     SELECT 1 FROM `transaction` paid WHERE paid.invoice_id = t.invoice_id AND paid.gateway_id = t.gateway_id
                         AND paid.txn_id = t.txn_id AND paid.status = ? AND paid.txn_status = 'Completed')))",
-            [$id, \Model_Transaction::STATUS_ERROR, \Model_Transaction::STATUS_PROCESSED, \Model_Transaction::STATUS_PROCESSED],
+            [$id, \Model_Transaction::STATUS_RECEIVED, \Model_Transaction::STATUS_ERROR, \Model_Transaction::STATUS_PROCESSED, \Model_Transaction::STATUS_PROCESSED],
         );
     }
 

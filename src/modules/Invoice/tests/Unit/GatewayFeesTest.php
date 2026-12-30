@@ -378,6 +378,7 @@ test('a payment that leaves the invoice part-paid puts the fee on what is left, 
     'a payment still clearing' => [true, false, 2.95],
     // CF-987: a payment that brought nothing takes no account credit.
     'open checkout' => [false, false, 2.95, [['received', 'unpaid', null]], false],
+    'pending at PayPal' => [false, false, 2.95, [['received', 'Pending', 103.25]], false],
     'given up' => [false, false, 2.95, [['processed', null, null]], false],
     'expired' => [false, false, 2.95, [['processed', 'Expired', null]], false],
     'declined' => [false, false, 2.95, [['error', 'declined', 103.25]], false],
