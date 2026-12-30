@@ -708,8 +708,7 @@ class ServiceTransaction implements InjectionAwareInterface
         // ClientFence core patch (CF-171): a part-paid invoice gets the fee on what is left, as after credit (GatewayFees.php); not while a payment is clearing.
         $invoice = $tx->invoice_id ? $this->di['db']->load('Invoice', (int) $tx->invoice_id) : null;
         if ($invoice instanceof \Model_Invoice && $invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null
-            // A checkout nobody has paid settles nothing, open or given up (no status and no amount).
-            && $this->di['dbal']->fetchOne("SELECT COALESCE(txn_status, CASE WHEN amount IS NULL THEN 'unpaid' ELSE '' END) FROM `transaction` WHERE id = ?", [(int) $id]) !== 'unpaid') {
+            && !$this->paidNothing((int) $id)) {
             try {
                 // ClientFence core patch: the processed payment may now pay the invoice with its fee (an old debt kept the adapter from it); the fee changes only if not.
                 if (!$this->di['mod_service']('Invoice')->tryPayWithCredits($invoice)) {
@@ -723,6 +722,21 @@ class ServiceTransaction implements InjectionAwareInterface
         }
 
         return $result;
+    }
+
+    /**
+     * ClientFence core patch (CF-939, CF-987): a checkout nobody has paid settles nothing: open, declined or given up (no amount).
+     * Unless its payment was recorded on another row: the adapter closes this one, and what it paid may still settle the invoice.
+     */
+    private function paidNothing(int $id): bool
+    {
+        return (bool) $this->di['dbal']->fetchOne(
+            "SELECT 1 FROM `transaction` t WHERE t.id = ? AND (t.txn_status = 'unpaid'
+                OR ((t.status = ? OR (t.status = ? AND t.amount IS NULL)) AND COALESCE(t.txn_status, '') <> 'Completed' AND NOT EXISTS (
+                    SELECT 1 FROM `transaction` paid WHERE paid.invoice_id = t.invoice_id AND paid.gateway_id = t.gateway_id
+                        AND paid.txn_id = t.txn_id AND paid.status = ? AND paid.txn_status = 'Completed')))",
+            [$id, \Model_Transaction::STATUS_ERROR, \Model_Transaction::STATUS_PROCESSED, \Model_Transaction::STATUS_PROCESSED],
+        );
     }
 
     public function process(\Model_Transaction $tx): \Model_Transaction
