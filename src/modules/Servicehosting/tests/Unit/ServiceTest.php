@@ -1251,13 +1251,30 @@ test('updating a username refuses one already used on the server', function (): 
     $model->id = 4;
     $model->service_hosting_server_id = 2;
     $di = container();
-    $di['dbal']->expects('fetchOne')->with(Mockery::type('string'), [2, 'taken', 4])->andReturn(7);
+    $di['dbal']->expects('fetchOne')->with(Mockery::type('string'), [2, 'taken', 4, 4])->andReturn(7);
     $service = new Service();
     $service->setDi($di);
 
     expect(fn () => $service->update($model, ['username' => 'taken']))
         ->toThrow(ClientFence\InformationException::class, 'Username taken is already used by order #7.');
 });
+
+test('only a client\'s services under one panel customer share a login', function (int $client, ?string $customer, bool $free): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, client_id INTEGER, service_hosting_server_id INTEGER, username TEXT, panel_org_id TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, service_type TEXT, service_id INTEGER, status TEXT)');
+    foreach ([[1, 7, '31'], [2, $client, $customer]] as [$id, $owner, $org]) {
+        $db->insert('service_hosting', ['id' => $id, 'client_id' => $owner, 'service_hosting_server_id' => 2, 'username' => 'billing@example.test', 'panel_org_id' => $org]);
+        $db->insert('client_order', ['id' => 10 + $id, 'service_type' => 'hosting', 'service_id' => $id, 'status' => 'active']);
+    }
+    $check = expect(fn () => Service::assertUsernameAvailable($db, 2, 'billing@example.test', 2));
+    $free ? $check->not->toThrow(ClientFence\InformationException::class) : $check->toThrow(ClientFence\InformationException::class, 'already used by order #11');
+})->with([
+    'the same customer' => [7, '31', true],
+    'another customer' => [7, '32', false],
+    'no customer' => [7, null, false],
+    'another client' => [8, '31', false],
+]);
 
 test('updating an Enhance login skips the username uniqueness check', function (): void {
     $model = new Model_ServiceHosting();

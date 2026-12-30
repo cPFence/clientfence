@@ -1202,12 +1202,15 @@ class Service implements InjectionAwareInterface
         return $ascii === false ? $name : strtolower($ascii);
     }
 
+    /** One login, one order; only a client's services under one panel customer (ONE_CUSTOMER_PER_CLIENT) share theirs. */
     public static function assertUsernameAvailable(\Doctrine\DBAL\Connection $db, int $serverId, string $username, int $serviceId): void
     {
         $used = $db->fetchOne(
             "SELECT co.id FROM service_hosting sh JOIN client_order co ON co.service_type = 'hosting' AND co.service_id = sh.id
-             WHERE sh.service_hosting_server_id = ? AND sh.username = ? AND co.status <> 'canceled' AND sh.id <> ?",
-            [$serverId, $username, $serviceId],
+             WHERE sh.service_hosting_server_id = ? AND sh.username = ? AND co.status <> 'canceled' AND sh.id <> ?
+               AND NOT EXISTS (SELECT 1 FROM service_hosting me WHERE me.id = ? AND me.client_id = sh.client_id
+                   AND me.service_hosting_server_id = sh.service_hosting_server_id AND me.panel_org_id = sh.panel_org_id)",
+            [$serverId, $username, $serviceId, $serviceId],
         );
         if ($used !== false) {
             throw new InformationException('Username :username is already used by order #:id.', [':username' => $username, ':id' => $used]);
