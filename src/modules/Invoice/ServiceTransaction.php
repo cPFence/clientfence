@@ -708,8 +708,8 @@ class ServiceTransaction implements InjectionAwareInterface
         // ClientFence core patch (CF-171): a part-paid invoice gets the fee on what is left, as after credit (GatewayFees.php); not while a payment is clearing.
         $invoice = $tx->invoice_id ? $this->di['db']->load('Invoice', (int) $tx->invoice_id) : null;
         if ($invoice instanceof \Model_Invoice && $invoice->gateway_id && PendingPayments::forInvoice($this->di, (int) $invoice->id) === null
-            // A checkout nobody has paid yet settles nothing (CF-939).
-            && $this->di['dbal']->fetchOne('SELECT txn_status FROM `transaction` WHERE id = ?', [(int) $id]) !== 'unpaid') {
+            // A checkout nobody has paid settles nothing, open or given up (no status and no amount).
+            && $this->di['dbal']->fetchOne("SELECT COALESCE(txn_status, CASE WHEN amount IS NULL THEN 'unpaid' ELSE '' END) FROM `transaction` WHERE id = ?", [(int) $id]) !== 'unpaid') {
             try {
                 // ClientFence core patch: the processed payment may now pay the invoice with its fee (an old debt kept the adapter from it); the fee changes only if not.
                 if (!$this->di['mod_service']('Invoice')->tryPayWithCredits($invoice)) {

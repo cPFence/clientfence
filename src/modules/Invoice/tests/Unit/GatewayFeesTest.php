@@ -337,11 +337,14 @@ test('the fee tax before the invoice exists is the same as the invoice adds, rou
         ->and(GatewayFees::taxOn(20.0, 0, 1.16))->toBe(0.0);
 });
 
-test('a payment that leaves the invoice part-paid puts the fee on what is left, not while one is clearing (CF-171)', function (bool $clearing, bool $paysFirst, float $fee): void {
+test('a payment that leaves the invoice part-paid puts the fee on what is left, not while one is clearing (CF-171) nor when it was given up', function (bool $clearing, bool $paysFirst, float $fee, bool $givenUp = false): void {
     $world = feeWorld();
     $world->db->executeStatement('CREATE TABLE "transaction" (id INTEGER PRIMARY KEY, invoice_id INTEGER, amount REAL, currency TEXT, status TEXT, txn_status TEXT, created_at TEXT)');
     if ($clearing) {
         $world->db->executeStatement('INSERT INTO "transaction" (invoice_id, amount, currency, status, txn_status, created_at) VALUES (5, 50, ?, ?, ?, ?)', ['AUD', 'received', 'processing', date('Y-m-d H:i:s')]);
+    }
+    if ($givenUp) {
+        $world->db->executeStatement('INSERT INTO "transaction" (id, invoice_id, status) VALUES (1, 5, ?)', ['processed']);
     }
     $world->di['dbal'] = $world->db;
     GatewayFees::apply($world->di, $world->invoice, 3);
@@ -362,7 +365,7 @@ test('a payment that leaves the invoice part-paid puts the fee on what is left, 
     $world->di['api_system'] = new stdClass();
     // The processed payment may pay the invoice with its fee (an old debt kept the adapter from it): the fee stays.
     // Otherwise what it left due is settled again once the fee changed (a payment of the amount without the fee pays it).
-    $world->invoices->shouldReceive('tryPayWithCredits')->times($clearing ? 0 : ($paysFirst ? 1 : 2))->andReturn($paysFirst);
+    $world->invoices->shouldReceive('tryPayWithCredits')->times($clearing || $givenUp ? 0 : ($paysFirst ? 1 : 2))->andReturn($paysFirst);
     $service = new ClientFence\Mod\Invoice\ServiceTransaction();
     $service->setDi($world->di);
 
@@ -373,6 +376,7 @@ test('a payment that leaves the invoice part-paid puts the fee on what is left, 
     'part-paid' => [false, false, 2.45],
     'paid with its fee' => [false, true, 2.95],
     'a payment still clearing' => [true, false, 2.95],
+    'a payment the client gave up takes no credit' => [false, false, 2.95, true],
 ]);
 
 test('an invoice\'s payment methods are those its site offers, wherever the payer is; choosing another is refused', function (): void {
