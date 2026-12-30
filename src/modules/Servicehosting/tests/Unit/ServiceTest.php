@@ -2404,7 +2404,7 @@ test('_getAM trusts the client email by confirmation or a stored hosting login o
     $db = Mockery::mock('ClientFence\Database');
     $db->shouldReceive('getExistingModelById')->andReturn($hp, $server, $client);
     $db->shouldReceive('getCell')
-        ->with(Mockery::on(fn (string $sql): bool => !str_contains($sql, 'id !=')), [':client' => 9, ':email' => 'b@example.test', ':service' => 4, ':meta' => Service::META_PANEL_LOGIN])
+        ->with(Mockery::on(fn (string $sql): bool => !str_contains($sql, 'id !=') && str_contains($sql, "s.manager = 'Enhance'")), [':client' => 9, ':email' => 'b@example.test', ':service' => 4, ':meta' => Service::META_PANEL_LOGIN])
         ->andReturn($logins);
     $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
     $orderService->shouldReceive('getServiceOrder')->andReturn(null);

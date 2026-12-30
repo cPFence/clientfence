@@ -829,8 +829,10 @@ class Service implements InjectionAwareInterface
             // ClientFence core patch: an unconfirmed email changed to another customer's old address took over
             // that customer's panel login. A username is stored only after a create succeeded (this service's own
             // counts: an uncancel creates it again), or a login this service's failed create made (META_PANEL_LOGIN).
+            // Only Enhance logins count: other panels keep an email as the login without a check.
             ->setEmailTrusted((int) $client->email_approved === 1 || (int) $this->di['db']->getCell(
-                'SELECT (SELECT COUNT(*) FROM service_hosting WHERE client_id = :client AND LOWER(username) = LOWER(:email))
+                'SELECT (SELECT COUNT(*) FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id AND s.manager = \'Enhance\'
+                        WHERE h.client_id = :client AND LOWER(h.username) = LOWER(:email))
                     + (SELECT COUNT(*) FROM client_order o JOIN client_order_meta m ON m.client_order_id = o.id
                         WHERE o.service_type = \'hosting\' AND o.service_id = :service AND m.name = :meta AND m.value = LOWER(:email))',
                 [':client' => $model->client_id, ':email' => (string) $client->email, ':service' => $model->id, ':meta' => self::META_PANEL_LOGIN],
