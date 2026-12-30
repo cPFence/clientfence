@@ -1415,18 +1415,6 @@ dd {
   }
 }
 
-.guest-card-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: .875rem;
-  border-radius: $border-radius;
-  background: rgba(var(--bs-primary-rgb), .1);
-  color: var(--bs-primary);
-}
-
 // ---- Components used by the module templates
 .card {
   box-shadow: $box-shadow-sm;
@@ -5544,6 +5532,65 @@ main .row > :nth-child(n+5) > :is(.card, .stat-card) { animation-delay: 200ms; }
   &:hover { border-color: rgba(var(--pal-accent-rgb), .55); color: var(--bs-link-hover-color); }
 }
 :is(.cf-news-sections .bf-tab, .cf-news-section):focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+
+// The dashboard for signed-out visitors (partials/guest_dashboard): the public pages' hero with the sign-in buttons at
+// its end, a card per open part and the latest news as list rows, two columns on a wide page.
+.cf-guest-head {
+  flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding: 1.5rem;
+  > div:first-child { flex: 1 1 20rem; min-width: 0; }
+  p { margin: .25rem 0 0; color: var(--bs-secondary-color); }
+  @include media-breakpoint-down(md) { padding: 1rem; }
+}
+.cf-guest-signin {
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  @include media-breakpoint-down(md) { flex: 1 1 100%; .btn { flex: 1 1 0; } }
+}
+// The cards: one row on a wide page, two per row below (a last odd one takes the whole row), so there is never a hole.
+.cf-guest-cards { container-type: inline-size; }
+.cf-guest-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.cf-guest-card {
+  flex-direction: row; gap: .875rem; padding: 1rem 1.25rem; color: inherit; text-decoration: none;
+  &:hover, &:focus-visible {
+    border-color: rgba(var(--pal-accent-rgb), .45); box-shadow: 0 14px 32px -14px rgba(var(--pal-brand-rgb), .45);
+    @media (prefers-reduced-motion: no-preference) { transform: translateY(-2px); }
+  }
+  &:focus-visible { outline: 2px solid var(--bs-link-color); outline-offset: 2px; }
+  &:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .list-row-title { color: var(--bs-emphasis-color); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .list-row-meta { display: block; margin-top: .125rem; color: var(--bs-secondary-color); font-size: .85rem; line-height: 1.4; }
+}
+.guest-card-icon {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: $border-radius; background: rgba(var(--bs-primary-rgb), .1); color: var(--bs-primary);
+  [data-bs-theme="dark"] & { background: rgba(var(--pal-accent-rgb), .16); color: color-mix(in srgb, var(--pal-accent) 70%, #fff); }
+}
+@container (min-width: 960px) {
+  .cf-guest-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .cf-guest-card:last-child:nth-child(odd) { grid-column: auto; }
+}
+@container (max-width: 559.98px) {
+  .cf-guest-grid { gap: .625rem; }
+  .cf-guest-card {
+    padding: .75rem .875rem;
+    &:not(:last-child:nth-child(odd)) { flex-direction: column; gap: .5rem; .list-row-meta { display: none; } }
+    .guest-card-icon { width: 36px; height: 36px; }
+  }
+}
+.cf-guest-news {
+  .list-row { align-items: flex-start; }
+  .cf-pub-meta { font-size: .8rem; }
+  .list-row-title { margin-top: .125rem; color: var(--bs-emphasis-color); font-weight: 600; overflow-wrap: anywhere; }
+  .list-row-meta {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin: .125rem 0 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  @include media-breakpoint-up(lg) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    .list-row:nth-child(odd):not(:last-child) { border-inline-end: 1px solid var(--bs-border-color); }
+    .list-row:nth-child(odd):nth-last-child(2) { border-bottom: 0; }
+    .list-row:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+}
 
 // Contact: the company's details as a quiet list beside the form.
 .cf-contact-list {

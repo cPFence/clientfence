@@ -247,7 +247,8 @@
         {% endif %}
     </div>
 
-    {# ClientFence core patch (ext news): the latest visible posts, pinned first, as WHMCS's Recent News. #}
+    {# ClientFence core patch (ext news): the latest visible posts, pinned first, as WHMCS's Recent News. The text is
+       the News page's excerpt; not the description, which is raw Markdown cut at 125 characters unless staff typed one. #}
     {% set news = guest.extension_is_on({ mod: 'news' }) ? guest.news_get_list({ per_page: 3 }).list : [] %}
     {% if news %}
         <div class="card mt-4">
@@ -260,7 +261,7 @@
                     <a class="list-row" href="{{ ('news/' ~ post.slug)|url }}">
                         <div class="min-w-0">
                             <div class="list-row-title text-truncate" dir="auto">{{ post.title }}</div>
-                            <div class="list-row-meta text-truncate" dir="auto">{{ (post.publish_at ?? post.created_at)|format_date }} · {{ (post.description ?: post.excerpt ?: post.content)|striptags|truncate(160) }}</div>
+                            <div class="list-row-meta text-truncate" dir="auto">{{ (post.publish_at ?? post.created_at)|format_date }} · {{ ((post.excerpt ?: post.content ?? '')|markdown_to_html|striptags|trim)|truncate(160)|raw }}</div>
                         </div>
                         {% if post.pinned %}<span class="badge text-bg-primary">{{ 'Pinned'|trans }}</span>{% endif %}
                     </a>

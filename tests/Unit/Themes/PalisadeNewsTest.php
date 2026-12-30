@@ -57,7 +57,7 @@ function renderPalisadeNews(string $template, PalisadeNewsStub $guest, array $se
 
 test('the dashboard shows the visible posts in a Recent News card while the extension is on', function (): void {
     $posts = [
-        ['title' => 'Maintenance', 'slug' => 'maintenance', 'pinned' => true, 'publish_at' => '2026-10-20 09:00:00', 'created_at' => '2026-10-19 09:00:00', 'description' => 'Short downtime', 'excerpt' => null, 'content' => ''],
+        ['title' => 'Maintenance', 'slug' => 'maintenance', 'pinned' => true, 'publish_at' => '2026-10-20 09:00:00', 'created_at' => '2026-10-19 09:00:00', 'description' => 'Raw **text**', 'excerpt' => null, 'content' => 'Short downtime'],
         ['title' => 'New plans', 'slug' => 'new-plans', 'pinned' => false, 'publish_at' => null, 'created_at' => '2026-10-18 09:00:00', 'description' => null, 'excerpt' => null, 'content' => '**Faster** disks'],
     ];
     $html = renderPalisadeNews('mod_index_dashboard.html.twig', new PalisadeNewsStub(true, $posts));

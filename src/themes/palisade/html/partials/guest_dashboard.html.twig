@@ -1,36 +1,72 @@
-{# The dashboard for signed-out visitors (theme setting "Enable Dashboard for Guests"): sign in or
-   register, the store while it is open to them, news and the knowledge base while they are on. #}
+{# The dashboard for signed-out visitors (theme setting "Enable Dashboard for Guests"): a welcome band to sign in or
+   register (while sign-up is open), a card each for the store, a new ticket, the knowledge base and the network status
+   while that part is open to visitors (a new ticket goes to the outside help desk while tickets are off), then the
+   latest news, pinned first. #}
 {{ render_widgets('client.index.dashboard.guest.before') }}
-<div class="page-heading">
-    <h1>{{ 'Welcome'|trans }}</h1>
-    <p>{{ 'Sign in to manage your services, invoices and support tickets.'|trans }}</p>
-</div>
-{% set cards = [{ icon: 'user', title: 'Your account'|trans, text: 'You are not signed in.'|trans, links: [{ url: 'login'|url, label: 'Sign in'|trans, primary: true }]|merge(guest.clientfence_signup_info.open ? [{ url: 'signup'|url, label: 'Register'|trans }] : []) }] %}
+{% set company = guest.system_company %}
+<header class="bf-store-head cf-pub-head cf-guest-head mb-4">
+    <div>
+        <h1>{{ 'Welcome to %company%'|trans({ '%company%': company.brand_name|default(company.name|default('ClientFence')) }) }}</h1>
+        <p>{{ 'Sign in to manage your services, invoices and support tickets.'|trans }}</p>
+    </div>
+    <div class="cf-guest-signin">
+        <a class="btn btn-primary" href="{{ 'login'|url }}">{{ 'Sign in'|trans }}</a>
+        {% if guest.clientfence_signup_info.open %}
+            <a class="btn btn-outline-secondary" href="{{ 'signup'|url }}">{{ 'Register'|trans }}</a>
+        {% endif %}
+    </div>
+</header>
+{% set cards = [] %}
 {% if guest.clientfence_store_open %}
-    {% set cards = cards|merge([{ icon: 'shopping-cart', title: 'Store'|trans, text: 'Order new products and services'|trans, links: [{ url: 'order'|url, label: 'Store'|trans }] }]) %}
+    {% set cards = cards|merge([{ url: 'order'|url, icon: 'shopping-cart', title: 'Store'|trans, text: 'Order new products and services'|trans }]) %}
 {% endif %}
-{% if guest.extension_is_on({ mod: 'news' }) %}
-    {% set cards = cards|merge([{ icon: 'news', title: 'News'|trans, text: 'Latest news and announcements'|trans, links: [{ url: 'news'|url, label: 'Announcements'|trans }] }]) %}
+{% set ticket_url = guest.support_guest_tickets_enabled ? 'support/contact-us'|url : guest.support_support_url %}
+{% if ticket_url %}
+    {% set cards = cards|merge([{ url: ticket_url, icon: 'headset', title: 'Open Ticket'|trans, text: 'Ask our support team a question'|trans }]) %}
 {% endif %}
 {% if guest.support_kb_enabled %}
-    {% set cards = cards|merge([{ icon: 'book', title: 'Knowledge Base'|trans, text: 'Find answers to frequent questions'|trans, links: [{ url: 'support/kb'|url, label: 'Knowledge Base'|trans }] }]) %}
+    {% set cards = cards|merge([{ url: 'support/kb'|url, icon: 'book', title: 'Knowledge Base'|trans, text: 'Find answers to frequent questions'|trans }]) %}
 {% endif %}
-<div class="row g-3">
-    {% for card in cards %}
-        <div class="col-md-6">
-            <div class="card h-100">
-                <div class="card-body">
+{% if (guest.support_network_status_settings ?: {}).public|default(false) %}
+    {% set cards = cards|merge([{ url: 'network-status'|url, icon: 'activity', title: 'Network Status'|trans, text: 'Current outages and planned work'|trans }]) %}
+{% endif %}
+{% if cards %}
+    <div class="cf-guest-cards mb-4">
+        <div class="cf-guest-grid">
+            {% for card in cards %}
+                <a class="card cf-guest-card" href="{{ card.url }}">
                     <span class="guest-card-icon"><svg class="icon" aria-hidden="true"><use href="#{{ card.icon }}"/></svg></span>
-                    <h2 class="h5">{{ card.title }}</h2>
-                    <p class="text-body-secondary">{{ card.text }}</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        {% for link in card.links %}
-                            <a class="btn btn-sm {{ link.primary|default(false) ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ link.url }}">{{ link.label }}</a>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
+                    <span class="min-w-0">
+                        <span class="list-row-title d-block">{{ card.title }}</span>
+                        <span class="list-row-meta">{{ card.text }}</span>
+                    </span>
+                </a>
+            {% endfor %}
         </div>
-    {% endfor %}
-</div>
+    </div>
+{% endif %}
+{% set news = guest.extension_is_on({ mod: 'news' }) ? guest.news_get_list({ per_page: 4 }).list : [] %}
+{% if news %}
+    <section class="card">
+        <div class="card-header justify-content-between">
+            <h2>{{ 'Recent News'|trans }}</h2>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ 'news'|url }}">{{ 'View all'|trans }}</a>
+        </div>
+        <div class="cf-guest-news">
+            {% for post in news %}
+                <a class="list-row" href="{{ ('news/' ~ post.slug)|url }}">
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="cf-pub-meta">
+                            <span>{{ (post.publish_at ?? post.created_at)|format_date }}</span>
+                            {% if post.pinned %}<span class="badge text-bg-primary">{{ 'Pinned'|trans }}</span>{% endif %}
+                        </div>
+                        <div class="list-row-title" dir="auto">{{ post.title }}</div>
+                        {# The News page's excerpt: plain text; raw: striptags leaves Markdown's escaped entities, no tags. #}
+                        <p class="list-row-meta" dir="auto">{{ ((post.excerpt ?: post.content ?? '')|markdown_to_html|striptags|trim)|truncate(200)|raw }}</p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
 {{ render_widgets('client.index.dashboard.guest.after') }}
