@@ -123,6 +123,7 @@ final class Import
                 'gateways' => array_column($plan['gateways'], 'gateway'),
                 'registrars' => array_column($plan['registrars'] ?? [], 'registrar'),
             ] as $list => $codes) {
+                $codes = array_map(static fn (string $code): string => (Money::GATEWAY_CODES + Catalogue::REGISTRAR_CODES)[strtolower($code)] ?? $code, $codes);
                 $matches = array_intersect_ukey(ProChoices::missing($di, $pro, $list), array_fill_keys($codes, true), strcasecmp(...));
                 $names = array_merge($names, array_values($matches));
             }

@@ -49,6 +49,9 @@ final class Money
     /** WHMCS's PayPal billing agreement gateway (LCWSoft PayPal Billing Agreements, "PayPal Auto-Pay"). */
     public const AGREEMENT_GATEWAY = 'lcwsoftpaypalbillingagreements';
 
+    /** Gateways WHMCS ships under another code than this install's (lower case). */
+    public const GATEWAY_CODES = ['acceptjs' => 'authorizenet', 'authorize' => 'authorizenet', 'authorizecim' => 'authorizenet', 'monerisvault' => 'moneris', 'tco' => 'twocheckout'];
+
     private const SAVED_METHOD_ROWS = " FROM tblpaymethods p JOIN tblcreditcards c ON c.pay_method_id = p.id WHERE p.deleted_at IS NULL AND p.gateway_name IN ('paypal_ppcpv', 'stripe')";
 
     /**
@@ -902,7 +905,7 @@ final class Money
             // WHMCS's Stripe Dynamic Payments (its docs use both names) and its older bank debit modules.
             'stripe_dynamic', 'stripe_dynamic_payments', 'stripe_ach', 'stripe_sepa' => ['stripe'],
             self::AGREEMENT_GATEWAY => ['paypalautopay'],
-            default => [$module],
+            default => [$module, self::GATEWAY_CODES[$module] ?? $module],
         };
         $id = false;
         foreach ($names as $name) {

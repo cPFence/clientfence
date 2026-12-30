@@ -1423,6 +1423,20 @@ test('WHMCS\'s Stripe modules all go to the Stripe gateway', function (string $m
         ->and($warnings)->toBe([]);
 })->with(['stripe', 'stripe_dynamic', 'stripe_dynamic_payments', 'stripe_ach', 'stripe_sepa']);
 
+test('a gateway WHMCS ships under another code goes to this install\'s gateway', function (string $module, string $gateway): void {
+    $target = whmcsMoneyTarget();
+    $target->insert('pay_gateway', ['name' => 'Card', 'gateway' => $gateway, 'enabled' => 1]);
+
+    expect(Money::gatewayId($target, new Map($target), $module, static fn (string $text) => throw new LogicException($text)))->toBe((int) $target->lastInsertId());
+})->with([['acceptjs', 'AuthorizeNet'], ['authorize', 'AuthorizeNet'], ['authorizecim', 'AuthorizeNet'], ['monerisvault', 'Moneris'], ['tco', 'TwoCheckout']]);
+
+test('WHMCS\'s TPP Wholesale domains use this install\'s TPP Wholesale registrar', function (): void {
+    $target = whmcsCatalogueTarget();
+    $catalogue = new Catalogue(new Source(whmcsCatalogueSource()), $target, new Map($target), null, static fn (string $v): string => $v, static fn (string $m): array => [], ['Custom', 'Tppwholesale'], '2026-10-19 00:00:00');
+
+    expect($target->fetchOne('SELECT registrar FROM tld_registrar WHERE id = ?', [$catalogue->registrar('tppwregistrar')]))->toBe('Tppwholesale');
+});
+
 test('a service keeps its WHMCS payment method; Bank Transfer is the one enabled manual gateway, on invoices too', function (bool $second): void {
     $source = whmcsMoneySource();
     // PayPal, and WHMCS's newer PayPal Payments module (CF-992).

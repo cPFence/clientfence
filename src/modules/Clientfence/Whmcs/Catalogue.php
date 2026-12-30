@@ -65,6 +65,9 @@ final class Catalogue
         'hestiacp' => 'Hestia', 'hestia' => 'Hestia', 'enhance' => 'Enhance',
     ];
 
+    /** Registrars WHMCS ships under another code than this install's (lower case). */
+    public const REGISTRAR_CODES = ['tppwregistrar' => 'tppwholesale'];
+
     /** WHMCS billing cycles (tblpricing columns) => [product_payment key, period, setup fee column]. */
     public const CYCLES = [
         'monthly' => ['m', '1M', 'msetupfee'],
@@ -1271,10 +1274,11 @@ final class Catalogue
         if ($known !== null) {
             return $known;
         }
-        $id = $this->db->fetchOne('SELECT id FROM tld_registrar WHERE LOWER(registrar) = ? ORDER BY id', [$module]);
+        $code = self::REGISTRAR_CODES[$module] ?? $module;
+        $id = $this->db->fetchOne('SELECT id FROM tld_registrar WHERE LOWER(registrar) = ? ORDER BY id', [$code]);
         $adapter = null;
         foreach ($this->registrars as $name) {
-            if (strtolower($name) === $module) {
+            if (strtolower($name) === $code) {
                 $adapter = $name;
                 break;
             }

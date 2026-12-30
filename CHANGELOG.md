@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- **WHMCS import: Authorize.net, 2Checkout and TPP Wholesale.** WHMCS has other names for them, so the import did not match them with the ones in ClientFence Pro. It now does, for services, invoices, payments and domains.
 - **Import page in other languages.** The warning about existing data and the step names are now translated, and the numbers read correctly in Arabic.
 - **News on the client dashboard.** The preview no longer shows formatting marks such as `**`.
 

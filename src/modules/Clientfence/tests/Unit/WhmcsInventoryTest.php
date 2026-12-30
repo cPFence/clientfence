@@ -115,12 +115,13 @@ test('gateways and server modules are listed with what uses them', function (): 
 test('the page adds one Pro warning for the missing adapters used by the source', function (): void {
     $db = whmcsFixture();
     $db->executeStatement('CREATE TABLE tbldomains (registrar TEXT)');
-    foreach (['GoDaddy', 'GoDaddy', 'other', '', null] as $registrar) {
+    foreach (['GoDaddy', 'GoDaddy', 'tppwregistrar', '', null] as $registrar) {
         $db->insert('tbldomains', ['registrar' => $registrar]);
     }
     foreach (['virtualmin', 'VIRTUALMIN', 'virtualmin_extra'] as $module) {
         $db->insert('tblproducts', ['type' => 'hostingaccount', 'servertype' => $module]);
     }
+    $db->insert('tblpaymentgateways', ['gateway' => 'tco', 'setting' => 'name', 'value' => '2CheckOut']);
     $db->insert('tblpaymentgateways', ['gateway' => 'RAZORPAY', 'setting' => 'name', 'value' => 'Razorpay']);
     $plan = Inventory::plan(new Source($db));
 
@@ -139,9 +140,9 @@ test('the page adds one Pro warning for the missing adapters used by the source'
 
     expect($plan['registrars'])->toBe([
         ['registrar' => 'GoDaddy', 'domains' => 2],
-        ['registrar' => 'other', 'domains' => 1],
+        ['registrar' => 'tppwregistrar', 'domains' => 1],
     ])->and(Import::forStaff($di)['plan']['warnings'])->toBe([
-        'Your Blesta uses these, which ClientFence Pro adds: Virtualmin, Razorpay, GoDaddy. Install Pro and set them up before the import: ' . Pro::SALES_URL,
+        'Your Blesta uses these, which ClientFence Pro adds: Virtualmin, 2Checkout, Razorpay, GoDaddy, TPP Wholesale. Install Pro and set them up before the import: ' . Pro::SALES_URL,
     ])->and(Import::state($di, Import::PLAN)['warnings'])->toBe([]);
 
     unset($plan['registrars']);
