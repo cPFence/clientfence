@@ -607,6 +607,8 @@ if (summary) {
       card.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     document.querySelectorAll('.bf-body input[type="radio"][name="status"]').forEach((radio) => { radio.checked = radio.value === status; });
+    // Only the filter panel's box; a status it does not list leaves it on "All", as the server shows it.
+    document.querySelectorAll('#page-search-filters select[name="status"] option').forEach((option) => { option.selected = option.value === status; });
   };
 
   // Rows put in place: what FOSSBilling binds to rows once at page load is bound again here.
