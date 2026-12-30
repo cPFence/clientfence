@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.73-beta.2 (2026-12-30)
+
+**A new start page for your visitors.** People who are not signed in get quick links to your store and support, and your latest news.
+
+### New
+
+- **Start page for visitors.** A welcome box with **Sign in** and **Register**, small cards for the store, a new ticket, the knowledge base and the network status, and your four latest posts. Each card shows only while that part is open to visitors. To use it, set **Enable Dashboard for Guests** to **Yes** in the theme settings. [Client theme guide](https://clientfence.com/docs/getting-started/client-theme/#the-start-page-for-visitors)
+
+### Changed
+
+- **Pro choices in the staff lists.** Without a Pro licence, Super Administrators also see the control panels, payment gateways, registrars, product types and DNS providers of ClientFence Pro, greyed out. Clients and visitors never see them. [ClientFence Pro guide](https://clientfence.com/docs/pro/clientfence-pro/#pro-choices-in-the-usual-lists)
+- **WHMCS import.** The plan now names the panels, gateways and registrars you use that need ClientFence Pro. [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/)
+
+### Fixed
+
+- **Import page in other languages.** The warning about existing data and the step names are now translated, and the numbers read correctly in Arabic.
+- **News on the client dashboard.** The preview no longer shows formatting marks such as `**`.
+
 ## 1.0.73-beta.1 (2026-12-30)
 
 **15 more control panels and 16 more payment gateways in ClientFence Pro.** Sell hosting on Virtualmin, ISPConfig, Webuzo, aaPanel, ispmanager and 10 more, and take payments with Checkout.com, Viva.com, Przelewy24, PayTR, CoinPayments and 11 more. Your clients can also manage several domains in one MXroute account.
