@@ -680,6 +680,10 @@ $di['server_manager'] = $di->protect(function ($manager, $config) use ($di) {
 
     $s = new $class($config);
     $s->setLog($di['logger']);
+    // ClientFence core patch: a server manager of a module may need the container.
+    if ($s instanceof ClientFence\InjectionAwareInterface) {
+        $s->setDi($di);
+    }
 
     return $s;
 });

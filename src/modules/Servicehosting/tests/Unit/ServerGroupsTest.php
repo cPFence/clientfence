@@ -7,6 +7,17 @@ use ClientFence\Mod\Servicehosting\ServerGroups;
 use Doctrine\DBAL\DriverManager;
 use RedBeanPHP\Facade;
 
+final class Server_Manager_ContainerTest extends Server_Manager_Custom implements ClientFence\InjectionAwareInterface
+{
+    public ?Pimple\Container $di = null;
+
+    public function setDi(Pimple\Container $di): void
+    {
+        expect($this->getLog())->toBe($di['logger']);
+        $this->di = $di;
+    }
+}
+
 beforeEach(function (): void {
     $this->previousToolboxes = Facade::$toolboxes;
     $this->previousDatabase = Facade::$currentDB;
@@ -39,6 +50,12 @@ afterEach(function (): void {
     if ($this->previousDatabase !== '') {
         Facade::selectDatabase($this->previousDatabase);
     }
+});
+
+test('the server manager factory injects the container after setting the logger', function (): void {
+    $this->di['logger'] = new ClientFence\Log();
+
+    expect($this->di['server_manager']('ContainerTest', [])->di)->toBe($this->di);
 });
 
 test('a server group picks an eligible server for the plan', function (string $fillType, array $servers, ?int $boundTo, ?int $expected): void {
