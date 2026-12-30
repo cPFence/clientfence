@@ -349,12 +349,17 @@
                             </div>
                             <div class="row g-3">
                                 <div class="col-md-6">
+                                    {# ClientFence core patch (CF-995): the panels ClientFence Pro adds, greyed out at the end. #}
+                                    {% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+                                    {% set pro_panels = admin.clientfence_pro_choices({ 'list': 'panels' }) %}
                                     <label class="form-label" for="new-server-manager">{{ 'Server Manager'|trans }}</label>
                                     <select class="form-select" id="new-server-manager" name="manager" data-cf-manager>
                                         {% for code, manager in admin.servicehosting_manager_get_pairs %}
                                         <option value="{{ code }}">{{ manager.label }}</option>
                                         {% endfor %}
+                                        {{ pro.options(pro_panels) }}
                                     </select>
+                                    {{ pro.hint(pro_panels, ':count more control panel with ClientFence Pro'|trans_plural(':count more control panels with ClientFence Pro', pro_panels|length)) }}
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="new-server-port">{{ 'Connection Port'|trans }}</label>

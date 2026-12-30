@@ -584,6 +584,9 @@
                             {% else %}
                                 <p class="text-body-secondary mb-0">{{ 'All Domain Registrars Installed'|trans }}</p>
                             {% endif %}
+                            {# ClientFence core patch (CF-995): the registrars ClientFence Pro adds. #}
+                            {% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+                            {{ pro.fold(admin.clientfence_pro_choices({ 'list': 'registrars' })) }}
                         </section>
                     </div>
                     <div class="modal-footer">

@@ -223,8 +223,17 @@
                     </div>
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">{{ 'Type'|trans }}</label>
-                            {{ mf.selectbox('type', admin.product_get_types, request.type, 1) }}
+                            {# ClientFence core patch (CF-995): the types ClientFence Pro adds, greyed out at the end. #}
+                            {% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+                            {% set pro_types = admin.clientfence_pro_choices({ 'list': 'product_types' }) %}
+                            <label class="form-label" for="type">{{ 'Type'|trans }}</label>
+                            <select class="form-select" name="type" id="type" required>
+                                {% for val, label in admin.product_get_types %}
+                                    <option value="{{ val }}"{% if request.type == val %} selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                                {{ pro.options(pro_types) }}
+                            </select>
+                            {{ pro.hint(pro_types, ':count more product type with ClientFence Pro'|trans_plural(':count more product types with ClientFence Pro', pro_types|length)) }}
                         </div>
                         <div class="mb-3">
                             <label class="form-label">{{ 'Category'|trans }}</label>

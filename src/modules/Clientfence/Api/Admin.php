@@ -14,6 +14,7 @@ use ClientFence\Mod\Clientfence\Customized;
 use ClientFence\Mod\Clientfence\Health;
 use ClientFence\Mod\Clientfence\Notifications;
 use ClientFence\Mod\Clientfence\Pro;
+use ClientFence\Mod\Clientfence\ProChoices;
 use ClientFence\Mod\Clientfence\SecuritySettings;
 use ClientFence\Mod\Clientfence\Service;
 use ClientFence\Mod\Clientfence\SettingsIndex;
@@ -1368,6 +1369,12 @@ class Admin extends \ClientFence\Api\AbstractApi
     public function pro_version(): ?string
     {
         return (new Pro($this->getDi()))->activeVersion();
+    }
+
+    /** What Pro adds to a staff `list` (panels, gateways, registrars, product_types or dns_providers), see ProChoices::missing(). */
+    public function pro_choices($data): array
+    {
+        return ProChoices::missing($this->getDi(), new Pro($this->getDi()), (string) ($data['list'] ?? ''));
     }
 
     /** Saves a licence `key` once the licensing server answers Active for it (Save and install, Change key). */

@@ -1,0 +1,31 @@
+{# What ClientFence Pro adds to a staff list (ProChoices.php), greyed out: names is admin.clientfence_pro_choices(...),
+   empty for other staff and once a Pro key is saved. #}
+
+{# The end of a select; the mark after the bracket keeps it in place in a right-to-left list. #}
+{% macro options(names) %}
+    {% if names %}
+        <optgroup label="ClientFence Pro">
+            {% for name in names %}<option value="" disabled>{{ name }} (Pro)&lrm;</option>{% endfor %}
+        </optgroup>
+    {% endif %}
+{% endmacro %}
+
+{# The line under that select. #}
+{% macro hint(names, text) %}
+    {% if names %}
+        <div class="form-text"><a href="{{ 'clientfence/pro'|url }}" target="_blank">{{ text }}</a></div>
+    {% endif %}
+{% endmacro %}
+
+{# The fold under a table of adapters. #}
+{% macro fold(names) %}
+    {% if names %}
+        <details class="cf-fold mt-3 p-3">
+            <summary class="fw-medium">{{ ':count more with ClientFence Pro'|trans_plural(':count more with ClientFence Pro', names|length) }}</summary>
+            <ul class="list-unstyled row g-2 mt-2 mb-3 text-secondary">
+                {% for name in names %}<li class="col-6"><bdi>{{ name }}</bdi> <span class="cf-mod-badge">Pro</span></li>{% endfor %}
+            </ul>
+            <a href="{{ 'clientfence/pro'|url }}" target="_blank">{{ 'Open Pro'|trans }}</a>
+        </details>
+    {% endif %}
+{% endmacro %}

@@ -14,6 +14,8 @@ SPDX-License-Identifier: Apache-2.0
 {% set dns = product.config.dns|default({}) %}
 {# The built-in providers and those an installed module adds (Service::providers()). #}
 {% set providers = admin.servicednshosting_providers %}
+{% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+{% set pro_providers = admin.clientfence_pro_choices({ 'list': 'dns_providers' }) %}
 {% set current = dns.provider|default('') %}
 {% set can_save = has_permission('product', 'manage_products') %}
 {% macro shown_for(keys, current) %} data-dns-for="{{ keys|join(' ') }}"{% if current not in keys %} hidden disabled{% endif %}{% endmacro %}
@@ -34,10 +36,9 @@ SPDX-License-Identifier: Apache-2.0
                             {% for key, label in providers %}
                                 <option value="{{ key }}"{% if current == key %} selected{% endif %}>{{ label }}</option>
                             {% endfor %}
-                            {% if providers.bunny is not defined %}
-                                <option disabled>{{ 'Bunny DNS (Pro)'|trans }}</option>
-                            {% endif %}
+                            {{ pro.options(pro_providers) }}
                         </select>
+                        {{ pro.hint(pro_providers, ':count more DNS provider with ClientFence Pro'|trans_plural(':count more DNS providers with ClientFence Pro', pro_providers|length)) }}
                     </div>
                     <fieldset class="col-lg-6"{{ _self.shown_for(providers|keys|filter(key => key != 'cloudns'), current) }}>
                         <label class="form-label" for="dns-token">{{ 'API token or key'|trans }}</label>
