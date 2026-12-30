@@ -2776,6 +2776,11 @@ class Service implements InjectionAwareInterface
             return true;
         }
 
+        // ClientFence core patch (CF-1006): nor hosting on an imported server not switched on yet (a failed action and a staff email for each).
+        if ($order->getServiceType() === 'hosting' && (int) $this->di['dbal']->fetchOne('SELECT s.held FROM service_hosting h JOIN service_hosting_server s ON s.id = h.service_hosting_server_id WHERE h.id = ?', [$order->getServiceId()]) === 1) {
+            return true;
+        }
+
         return self::autoSuspendOverrideActive($this->getOrderMetaRepository()->getPairsForOrder((int) $order->getId()));
     }
 

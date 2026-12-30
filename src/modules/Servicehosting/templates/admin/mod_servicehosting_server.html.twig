@@ -60,7 +60,7 @@
 </div>
 <div class="card">
     <div class="card-body">
-        <form method="post" action="{{ 'servicehosting/server_update'|api_url }}" id="server-update" {{ fb_api_form({message: 'Server Updated'|trans}) }}>
+        <form method="post" action="{{ 'servicehosting/server_update'|api_url }}" id="server-update" {{ fb_api_form({message: 'Server Updated'|trans, reload: true}) }}>
             <div class="mb-5">
                 <div class="mb-3 cf-section-head border-0 pt-0">
                     <h4 class="card-title mb-1">{{ 'Server Details'|trans }}</h4>
@@ -365,9 +365,7 @@
                 formElement.getAttribute('method'),
                 ClientFence.tools.getBaseURL('admin/servicehosting/server_test_connection'),
                 { id: {{ server.id }} },
-                () => {
-                    ClientFence.message(`{{ 'Server connected'|trans }}`, 'message');
-                },
+                () => window.clientfenceReloadWith({{ 'Server connected'|trans|json_encode|raw }}),
                 (error) => {
                     ClientFence.message(error.message, 'error');
                 }
@@ -377,8 +375,8 @@
                 formElement.getAttribute('method'),
                 ClientFence.tools.getBaseURL(formElement.getAttribute('action')),
                 data,
-                (result) => {
-                    ClientFence.api._afterComplete(formElement, result);
+                () => {
+                    ClientFence.message({{ 'Server Updated'|trans|json_encode|raw }}, 'message');
                     test();
                 },
                 (error) => {

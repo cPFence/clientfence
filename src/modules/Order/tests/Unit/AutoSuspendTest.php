@@ -100,6 +100,15 @@ test('exempt from automatic suspension: domains, and orders whose override is on
     'notes are not read' => ['hosting', ['notes' => '[clientfence:no-auto-suspend]'], false],
 ]);
 
+test('exempt from automatic suspension: hosting on an imported server that is not switched on yet (CF-1006)', function (int|false $held, bool $exempt): void {
+    $service = autoSuspendService([], Mockery::mock(OrderRepository::class), [1 => []]);
+    $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
+    $dbal->shouldReceive('fetchOne')->once()->with(Mockery::pattern('/s\.held/'), [7])->andReturn($held);
+    $service->getDi()['dbal'] = $dbal;
+
+    expect($service->isExemptFromAutoSuspension(createEntity(Order::class, ['id' => 1, 'serviceType' => 'hosting', 'serviceId' => 7])))->toBe($exempt);
+})->with(['held' => [1, true], 'in use, or switched off by staff' => [0, false], 'no hosting account' => [false, false]]);
+
 test('batchSuspendExpired waits the configured days past the expiry and skips exempt orders', function (mixed $setting, int $days): void {
     $orders = [
         createEntity(Order::class, ['id' => 1, 'serviceType' => 'hosting', 'status' => Order::STATUS_ACTIVE, 'expiresAt' => new DateTime('-1 year')]),
@@ -149,6 +158,8 @@ test('a cancellation scheduled at the period end ends the service on its expiry 
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT, expires_at TEXT)');
     $dbal->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $dbal->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER)');
+    $dbal->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, held INTEGER)');
     $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT)');
     $dbal->executeStatement('CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, status TEXT)');
     $dbal->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, created_at TEXT)');
@@ -176,6 +187,8 @@ test('batchSuspendExpired waits while the renewal invoice is a draft', function 
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT, expires_at TEXT)');
     $dbal->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $dbal->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER)');
+    $dbal->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, held INTEGER)');
     $dbal->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, approved INTEGER)');
     $dbal->executeStatement('CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, status TEXT)');
     $dbal->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, created_at TEXT)');
@@ -261,6 +274,8 @@ test('automatic order actions leave paid lines awaiting execution and renewals p
     $dbal->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, status TEXT, txn_status TEXT, created_at TEXT)');
     $dbal->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT, expires_at TEXT)');
     $dbal->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)');
+    $dbal->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER)');
+    $dbal->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, held INTEGER)');
     $dbal->insert('invoice', ['id' => 40, 'status' => 'paid']);
     $dbal->insert('invoice_item', ['invoice_id' => 40, 'type' => 'order', 'rel_id' => '1', 'task' => 'renew', 'status' => 'pending_setup']);
     // A failed first activation never runs again and must not protect the service.
