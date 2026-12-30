@@ -7,6 +7,7 @@
 ### New
 
 - **Start page for visitors.** A welcome box with **Sign in** and **Register**, small cards for the store, a new ticket, the knowledge base and the network status, and your four latest posts. Each card shows only while that part is open to visitors. To use it, set **Enable Dashboard for Guests** to **Yes** in the theme settings. [Client theme guide](https://clientfence.com/docs/getting-started/client-theme/#the-start-page-for-visitors)
+- **Add-ons on Add New Order.** Staff can choose a product's add-ons while they create an order for a client, with the billing cycle and quantity. [Add-ons guide](https://clientfence.com/docs/products-and-orders/addons-and-promotions/#add-ons-on-a-new-order-staff-create)
 
 ### Changed
 

@@ -1858,7 +1858,15 @@ class Service implements InjectionAwareInterface
             throw new \ClientFence\InformationException('The start date cannot be in the future.');
         }
 
-        return $date < date('Y-m-d') ? $config + ['_start_date' => $date] : $config;
+        if ($date === date('Y-m-d')) {
+            return $config;
+        }
+        // ClientFence core patch (CF-1005): the add-ons ordered with a service start on its day, so they renew together.
+        if (is_array($config['addons'] ?? null)) {
+            $config['addons'] = array_map(static fn (mixed $addon): array => ['_start_date' => $date] + (array) $addon, $config['addons']);
+        }
+
+        return $config + ['_start_date' => $date];
     }
 
     public function usePromo(Promo $promo): void

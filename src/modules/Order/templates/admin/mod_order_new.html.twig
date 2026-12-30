@@ -29,7 +29,13 @@
     {% set imports = p.type != 'hosting' and (service_type(p.type).import ?? false) is same as(true) %}
     {% set import_fields = imports ? (service_type(p.type).import_fields ?? [])|map(f => { 'key': f.key, 'label': f.label|trans, 'hint': f.hint is defined ? f.hint|trans : '' }) : [] %}
     {% set order_fields = p.type == 'hosting' ? [] : (service_type(p.type).order_fields ?? [])|map(f => { 'key': f.key, 'label': f.label|trans, 'hint': f.hint is defined ? f.hint|trans : '' }) %}
-    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields, 'order_fields': order_fields }]) %}
+    {# ClientFence core patch (CF-1005): staff choose a product's enabled add-ons with the order, under the rules of the client order form. #}
+    {% set addons = []|merge(p.addons|default([])|filter(a => a.status == 'enabled')|map(a => {
+        'id': a.id, 'title': a.title, 'recurrent': a.pricing.type|default('') == 'recurrent', 'quantity': a.allow_quantity_select,
+        'periods': a.pricing.recurrent|default({})|filter(price => price.enabled)|keys,
+        'servers': p.type in ['license', 'apikey'] ? a.config.addon_ip_seats|default(0) : 0,
+    })) %}
+    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields, 'order_fields': order_fields, 'addons': addons }]) %}
 {% endfor %}
 {% set tlds = [] %}
 {% for t in guest.serviceDomain_tlds %}
@@ -183,7 +189,8 @@
         noClient: 'Choose a client to see the prices.'|trans, newDomain: 'New domain'|trans, optional: '(optional)'|trans,
         setup: 'Setup fee'|trans, subtotal: 'Subtotal'|trans, discount: 'Promotion (:code)'|trans, tax: 'Tax'|trans,
         taxIncluded: 'Prices include :tax'|trans, credit: 'Client credit'|trans, creditLabel: 'Apply client credit (:amount)'|trans,
-        to: 'to :date'|trans, then: 'then'|trans
+        to: 'to :date'|trans, then: 'then'|trans,
+        addons: 'Addons'|trans, ips: 'IP addresses'|trans, ipsHint: 'One per line, up to :count for each one ordered. You can also add them later.'|trans
     }|json_encode|raw }};
 
     const form = document.getElementById('cf-new-order');
@@ -208,7 +215,7 @@
     function addProduct(id) {
         const p = product(id);
         if (!p) return;
-        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, orderFields: {}, start: TODAY });
+        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, orderFields: {}, addons: {}, start: TODAY });
         render();
     }
     function addDomain(data = {}) {
@@ -220,6 +227,27 @@
     const startHtml = (it) => `<div class="col-md-6"><label class="form-label" for="s${it.key}">${esc(text.start)}</label>
         <input class="form-control" type="date" id="s${it.key}" data-f="start" value="${esc(it.start)}" max="${esc(TODAY)}">
         <small class="form-hint">${esc(text.startHint)}</small></div>`;
+
+    // The add-ons on offer: a recurring one follows the service's cycle, or has its own when the service has none; none for a service that is already set up.
+    const addonsFor = (it) => {
+        const p = product(it.productId);
+        return it.import ? [] : p.addons.filter((a) => !a.recurrent || (p.periods.length ? a.periods.includes(it.period) : a.periods.length));
+    };
+    function addonsHtml(it) {
+        const list = addonsFor(it), ownCycle = !product(it.productId).periods.length;
+        return list.length ? `<div class="col-12" role="group" aria-labelledby="a${it.key}"><div class="form-label" id="a${it.key}">${esc(text.addons)}</div><div class="d-grid gap-2">${list.map((a) => {
+            const c = it.addons[a.id] || {}, id = `a${it.key}-${a.id}`;
+            const fields = !c.on ? '' : (a.recurrent && ownCycle && a.periods.length > 1 ? `<div class="input-group"><label class="input-group-text" for="${id}-c">${esc(text.period)}</label>
+                    <select class="form-select" id="${id}-c" data-addon="${a.id}" data-f="period">${a.periods.map((code) => `<option value="${esc(code)}"${code === c.period ? ' selected' : ''}>${esc(PERIODS[code] || code)}</option>`).join('')}</select></div>` : '')
+                + (a.quantity ? `<div class="input-group"><label class="input-group-text" for="${id}-q">${esc(text.quantity)}</label>
+                    <input class="form-control" type="number" min="1" id="${id}-q" data-addon="${a.id}" data-f="qty" value="${esc(c.qty ?? 1)}"></div>` : '')
+                + (a.servers > 0 ? `<div><label class="form-label" for="${id}-i">${esc(text.ips)}</label>
+                    <textarea class="form-control" rows="2" id="${id}-i" data-addon="${a.id}" data-f="ips">${esc(c.ips)}</textarea>
+                    <small class="form-hint">${esc(fill(text.ipsHint, { count: a.servers }))}</small></div>` : '');
+            return `<div class="row g-3 mt-0"><div class="col-md-6 mt-0"><label class="form-check mb-0${fields ? ' py-2' : ''}"><input class="form-check-input" type="checkbox" id="${id}" data-addon="${a.id}" data-f="on"${c.on ? ' checked' : ''}>
+                <span class="form-check-label">${esc(a.title)}</span></label></div>${fields ? `<div class="col-md-6 mt-0 d-grid gap-2">${fields}</div>` : ''}</div>`;
+        }).join('')}</div></div>` : '';
+    }
 
     function fieldsHtml(d, t) {
         const fields = t ? (d.action === 'transfer' ? t.transfer_fields : t.domain_fields) || {} : {};
@@ -277,6 +305,7 @@
                     ${it.import ? '' : p.order_fields.map((f) => `<div class="col-md-6"><label class="form-label" for="k${it.key}-${esc(f.key)}">${esc(f.label)}</label>
                         <input class="form-control" type="text" id="k${it.key}-${esc(f.key)}" data-order-field="${esc(f.key)}" value="${esc(Object.hasOwn(it.orderFields, f.key) ? it.orderFields[f.key] : '')}" autocomplete="off">
                         ${f.hint ? `<small class="form-hint">${esc(f.hint)}</small>` : ''}</div>`).join('')}
+                    ${addonsHtml(it)}
                 </div></div>`;
         }).join('') : `<p class="text-secondary text-center mb-0">${esc(text.noProducts)}</p>`;
 
@@ -334,6 +363,14 @@
             if (it.import && p.import_fields.length) item.config._import_fields = Object.fromEntries(p.import_fields.map((f) => [f.key, Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '']));
             // As the client order form sends them: trimmed, and only when filled in.
             if (!it.import) p.order_fields.forEach((f) => { const v = Object.hasOwn(it.orderFields, f.key) ? it.orderFields[f.key].trim() : ''; if (v) item.config[f.key] = v; });
+            const chosen = addonsFor(it).filter((a) => it.addons[a.id]?.on);
+            if (chosen.length) item.config.addons = Object.fromEntries(chosen.map((a) => {
+                const c = it.addons[a.id], addon = { selected: 1 };
+                if (a.recurrent) addon.period = p.periods.length ? it.period : c.period || a.periods[0];
+                if (a.quantity) addon.quantity = Math.max(1, parseInt(c.qty, 10) || 1);
+                if (a.servers > 0 && c.ips?.trim()) addon.server_ips = c.ips.trim();
+                return [a.id, addon];
+            }));
             if (p.type === 'hosting') {
                 const linked = domains.find((d) => d.linkedTo === it.key);
                 // A subdomain is an own domain too: split at the TLD (shop.example + .com), not at the first dot.
@@ -424,20 +461,23 @@
         const it = state.products.find((x) => x.key === key) || state.domains.find((x) => x.key === key);
         if (e.target.dataset.field) { it.fields[e.target.dataset.field] = e.target.value; schedule(); return; }
         if (e.target.dataset.orderField) { it.orderFields[e.target.dataset.orderField] = e.target.value; schedule(); return; }
-        const f = e.target.dataset.f;
+        const f = e.target.dataset.f, addon = e.target.dataset.addon;
         if (!f) return;
-        it[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+        (addon ? it.addons[addon] ??= {} : it)[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
         if (f === 'productId') {
             const p = product(it.productId);
             if (!p.periods.some((c) => c.code === it.period)) it.period = p.periods[0]?.code || '';
             // A value entered for one product's type is never sent for another's.
             it.fields = {};
             it.orderFields = {};
+            it.addons = {};
             if (p.type !== 'hosting') state.domains.forEach((d) => { if (d.linkedTo === key) d.linkedTo = null; });
         }
         if (f === 'domain') state.domains.forEach((d) => { if (d.linkedTo === key) d.name = it.domain; });
-        // Selects, domain names and "Already set up" change the cards; other typing only needs a new quote and keeps the focus.
-        if (e.target.tagName === 'SELECT' || f === 'domain' || f === 'name' || f === 'import') {
+        // An add-on the new cycle does not offer is no longer chosen, as on the client order form.
+        if (f === 'period' && !addon) it.addons = Object.fromEntries(addonsFor(it).map((a) => [a.id, it.addons[a.id]]));
+        // Selects, domain names, add-ons and "Already set up" change the cards; other typing only needs a new quote and keeps the focus.
+        if (e.target.tagName === 'SELECT' || f === 'domain' || f === 'name' || f === 'import' || f === 'on') {
             const id = e.target.id, pos = e.target.selectionStart;
             render();
             const el = $(id);

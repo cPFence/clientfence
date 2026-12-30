@@ -2964,6 +2964,14 @@ test('a staff order line keeps a past start date, drops today and refuses a futu
     'not a day' => ['2025-02-30', null, 'is not a valid date'],
 ]);
 
+test('the add-ons of a backdated staff order start on its day (CF-1005)', function (): void {
+    $addons = [5 => ['selected' => 1, 'period' => '1M'], 6 => ['selected' => 1, '_start_date' => '2020-01-01']];
+
+    expect(Service::staffStartDate(['_start_date' => '2025-03-10', 'addons' => $addons])['addons'])
+        ->toBe([5 => ['_start_date' => '2025-03-10', 'selected' => 1, 'period' => '1M'], 6 => ['_start_date' => '2025-03-10', 'selected' => 1]])
+        ->and(Service::staffStartDate(['_start_date' => date('Y-m-d'), 'addons' => $addons])['addons'])->toBe($addons);
+});
+
 test('createFromCart dates a backdated staff order\'s invoice today, as WHMCS does (accounting sync sends it)', function (): void {
     $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);
     $client = createEntity(Client::class, ['id' => 9, 'currency' => 'USD']);

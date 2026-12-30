@@ -1662,13 +1662,15 @@ class Service implements InjectionAwareInterface
             'created_at' => $this->formatDateTimeValue($model->getCreatedAt()),
             'updated_at' => $this->formatDateTimeValue($model->getUpdatedAt()),
             'icon_url' => $model->getIconUrl(),
+            // ClientFence core patch (CF-1005): staff are offered enabled add-ons only (Add New Order).
+            'status' => $model->getStatus(),
 
             'pricing' => $isAdmin ? $pricing : $this->getPublicPricing($pricing),
             'config' => $isAdmin ? $config : $this->getPublicConfig($config),
         ];
 
         if (!$isAdmin) {
-            unset($result['plugin'], $result['created_at'], $result['updated_at']);
+            unset($result['status'], $result['plugin'], $result['created_at'], $result['updated_at']);
             // ClientFence core patch: the add-on's name and description in the page language (Product/Translations.php).
             $result = Translations::overlay($this->di, 'product', $result);
         }
