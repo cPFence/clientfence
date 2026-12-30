@@ -492,6 +492,12 @@ msgstr ""
 msgid ":count addresses submitted"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/modules/Clientfence/Health.php
 msgid ":count core patches applied."
 msgstr ""
@@ -548,6 +554,12 @@ msgstr[1] ""
 msgid ":count in total"
 msgstr ""
 
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count invoices"
 msgstr ""
@@ -596,6 +608,30 @@ msgid_plural ":count module settings were saved with another encryption key and 
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid ":count need attention"
 msgstr ""
@@ -611,6 +647,12 @@ msgstr ""
 #: src/themes/palisade/html/mod_support_network_status.html.twig
 msgid ":count open issue"
 msgid_plural ":count open issues"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -642,7 +684,7 @@ msgstr[1] ""
 msgid ":count rule blocks in place."
 msgstr ""
 
-#: src/modules/Support/TicketLimit.php
+#: src/modules/Clientfence/Whmcs/Import.php src/modules/Support/TicketLimit.php
 msgid ":count ticket"
 msgid_plural ":count tickets"
 msgstr[0] ""
@@ -5292,10 +5334,6 @@ msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig
 msgid "Bundles (not imported)"
-msgstr ""
-
-#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
-msgid "Bunny DNS (Pro)"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig
@@ -16720,7 +16758,7 @@ msgstr ""
 msgid "Licence bans"
 msgstr ""
 
-#: src/modules/Servicelicense/templates/admin/mod_servicelicense_settings_panel.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig src/modules/Servicelicense/templates/admin/mod_servicelicense_settings_panel.html.twig
 msgid "Licence check log"
 msgstr ""
 
@@ -21048,7 +21086,7 @@ msgstr ""
 msgid "Open New Ticket"
 msgstr ""
 
-#: src/modules/System/templates/admin/mod_system_index.html.twig
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
 msgid "Open Pro"
 msgstr ""
 
@@ -29188,11 +29226,11 @@ msgstr ""
 msgid "Subscription Settings"
 msgstr ""
 
-#: src/modules/Invoice/ServiceTransaction.php
+#: src/modules/Invoice/ServiceTransaction.php src/themes/admin_default/html/macro_functions.html.twig
 msgid "Subscription cancel"
 msgstr ""
 
-#: src/modules/Invoice/ServiceTransaction.php
+#: src/modules/Invoice/ServiceTransaction.php src/themes/admin_default/html/macro_functions.html.twig
 msgid "Subscription create"
 msgstr ""
 
@@ -37557,6 +37595,10 @@ msgstr ""
 
 #: src/modules/Servicedownloadable/templates/email/mod_servicedownloadable_activated.html.twig
 msgid "Your %title% is ready to download."
+msgstr ""
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_profile.html.twig

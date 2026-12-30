@@ -42340,3 +42340,44 @@ msgstr "WHMCS에서 사용하는 Stripe 계정의 API 키를 사용하거나 “
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr "WHMCS에서 사용하는 PayPal 앱의 REST API 클라이언트 ID(Client ID)와 클라이언트 시크릿(Client secret)을 사용하세요. 해당 앱에서 결제 수단 저장(Vault)이 켜져 있는지 확인하거나 “저장된 결제 수단”에서 “가져오지 않음”을 선택하세요."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] "고객 :count명"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] "청구서 :count건"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] "ClientFence Pro에서 DNS 제공업체 :count개 추가"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] "ClientFence Pro에서 제어판 :count개 추가"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] "ClientFence Pro에서 상품 유형 :count개 추가"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] "ClientFence Pro에서 :count개 추가"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
+msgstr[0] "주문 :count건"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
+msgstr "사용 중인 :source 시스템은 ClientFence Pro에서 추가되는 다음 연동 기능을 사용합니다: :names. 가져오기 전에 Pro를 설치하고 해당 연동 기능을 설정하세요: :url"

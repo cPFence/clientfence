@@ -133,6 +133,11 @@
         {{ 'Success'|trans }}
     {% elseif status == 'Failed' %}
         {{ 'Failed'|trans }}
+    {# ClientFence core patch (CF-994): a transaction's type, in the words the catalogue has. #}
+    {% elseif status == 'Subscription Create' %}
+        {{ 'Subscription create'|trans }}
+    {% elseif status == 'Subscription Cancel' %}
+        {{ 'Subscription cancel'|trans }}
     {% else %}
         {{ status|trans }}
     {% endif %}

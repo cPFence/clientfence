@@ -38784,3 +38784,51 @@ msgstr "Használja a WHMCS által használt Stripe-fiók API-kulcsait, vagy vál
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr "Használja a WHMCS által használt PayPal-alkalmazás REST API-jához tartozó ügyfélazonosítót (Client ID) és ügyféltitkot (Client secret). Ellenőrizze, hogy az alkalmazásban be van kapcsolva a fizetési módok mentése (Vault), vagy válassza a „Ne importálja” lehetőséget a „Mentett fizetési módok” beállításnál."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] ":count ügyfél"
+msgstr[1] ":count ügyfél"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] ":count számla"
+msgstr[1] ":count számla"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] "Még :count DNS-szolgáltató a ClientFence Pro csomagban"
+msgstr[1] "Még :count DNS-szolgáltató a ClientFence Pro csomagban"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] "Még :count vezérlőpult a ClientFence Pro csomagban"
+msgstr[1] "Még :count vezérlőpult a ClientFence Pro csomagban"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] "Még :count terméktípus a ClientFence Pro csomagban"
+msgstr[1] "Még :count terméktípus a ClientFence Pro csomagban"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] "Még :count lehetőség a ClientFence Pro csomagban"
+msgstr[1] "Még :count lehetőség a ClientFence Pro csomagban"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
+msgstr[0] ":count megrendelés"
+msgstr[1] ":count megrendelés"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
+msgstr "Az Ön :source rendszere ezeket az integrációkat használja, amelyeket a ClientFence Pro ad hozzá: :names. Az importálás előtt telepítse a Pro verziót, és állítsa be benne ezeket: :url"

@@ -239,7 +239,7 @@ final class Options
                 'id' => $valueId,
                 'title' => in_array($type, ['yesno', 'quantity'], true) && trim((string) ($value['title'] ?? '')) === ''
                     ? $row['title']
-                    : self::text($value['title'] ?? '', 'Value name', true),
+                    : self::text($value['title'] ?? '', 'Value', true),
                 'code' => self::code($value['code'] ?? ''),
                 'hidden' => self::bool($value['hidden'] ?? false) ? 1 : 0,
                 'position' => $position,

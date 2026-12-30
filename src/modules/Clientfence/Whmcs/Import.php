@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Clientfence\Whmcs;
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Clientfence\Pro;
+use ClientFence\Mod\Clientfence\ProChoices;
 use ClientFence\Mod\Clientfence\Service;
 
 /**
@@ -109,7 +111,31 @@ final class Import
             $archive = ['name' => $name, 'dir' => dirname($path), 'bytes' => (int) filesize($path)];
         }
 
-        return ['settings' => $settings, 'plan' => ($plan = self::state($di, self::PLAN)) === null ? null : self::shown($plan), 'target' => self::target($di), 'run' => $run, 'archive' => $archive, 'warnings' => Run::warnings($di['em']->getConnection(), 500), 'upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::state($di), 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::state($di), 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::state($di), 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::state($di), 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::state($di), 'hostfact' => \ClientFence\Mod\Clientfence\Hostfact\Snapshot::state($di)];
+        $target = self::target($di);
+
+        $plan = self::state($di, self::PLAN);
+        if ($plan !== null) {
+            $plan = self::shown($plan);
+            $pro = new Pro($di);
+            $names = [];
+            foreach ([
+                'panels' => array_column($plan['server_modules'], 'module'),
+                'gateways' => array_column($plan['gateways'], 'gateway'),
+                'registrars' => array_column($plan['registrars'] ?? [], 'registrar'),
+            ] as $list => $codes) {
+                $matches = array_intersect_ukey(ProChoices::missing($di, $pro, $list), array_fill_keys($codes, true), strcasecmp(...));
+                $names = array_merge($names, array_values($matches));
+            }
+            if ($names !== []) {
+                $plan['warnings'][] = __trans('Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url', [
+                    ':source' => self::system($settings),
+                    ':names' => implode(', ', array_unique($names)),
+                    ':url' => Pro::SALES_URL,
+                ]);
+            }
+        }
+
+        return ['settings' => $settings, 'plan' => $plan, 'target' => $target + ['text' => self::countsText($target['counts'])], 'run' => $run, 'archive' => $archive, 'warnings' => Run::warnings($di['em']->getConnection(), 500), 'upmind' => \ClientFence\Mod\Clientfence\Upmind\Snapshot::state($di), 'blesta' => \ClientFence\Mod\Clientfence\Blesta\Snapshot::state($di), 'clientexec' => \ClientFence\Mod\Clientfence\Clientexec\Snapshot::state($di), 'fossbilling' => \ClientFence\Mod\Clientfence\Fossbilling\Snapshot::state($di), 'paymenter' => \ClientFence\Mod\Clientfence\Paymenter\Snapshot::state($di), 'hostfact' => \ClientFence\Mod\Clientfence\Hostfact\Snapshot::state($di)];
     }
 
     /**
@@ -517,6 +543,9 @@ final class Import
         $plan['made_at'] = date('Y-m-d H:i:s');
         self::saveState($di, self::PLAN, $plan);
 
+        // Keep the plan command's JSON output stable.
+        unset($plan['registrars']);
+
         return self::shown($plan);
     }
 
@@ -728,6 +757,21 @@ final class Import
         }
 
         return ['fresh' => array_sum($counts) === 0, 'counts' => $counts];
+    }
+
+    /**
+     * The counts of target() in the reader's language; each is isolated (U+2068 … U+2069), so it stays with its word in right-to-left text.
+     *
+     * @param array<string, int> $counts
+     */
+    private static function countsText(array $counts): string
+    {
+        return implode(', ', array_map(static fn (string $text): string => "\u{2068}" . $text . "\u{2069}", [
+            __pluralTrans(':count client', ':count clients', $counts['clients'], [':count' => $counts['clients']]),
+            __pluralTrans(':count order', ':count orders', $counts['orders'], [':count' => $counts['orders']]),
+            __pluralTrans(':count invoice', ':count invoices', $counts['invoices'], [':count' => $counts['invoices']]),
+            __pluralTrans(':count ticket', ':count tickets', $counts['tickets'], [':count' => $counts['tickets']]),
+        ]));
     }
 
     /**

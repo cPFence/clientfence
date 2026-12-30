@@ -39192,3 +39192,51 @@ msgstr "Käytä WHMCS-järjestelmän käyttämän Stripe-tilin API-avaimia tai v
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr "Käytä WHMCS-järjestelmän käyttämän PayPal-sovelluksen REST API -asiakastunnusta (Client ID) ja -asiakassalaisuutta (Client secret). Tarkista, että maksutapojen tallennus (Vault) on käytössä sovelluksessa, tai valitse kohdassa \"Tallennetut maksutavat\" vaihtoehto \"Älä tuo\"."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] ":count asiakas"
+msgstr[1] ":count asiakasta"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] ":count lasku"
+msgstr[1] ":count laskua"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] "ClientFence Pro -versiossa :count DNS-palveluntarjoaja lisää"
+msgstr[1] "ClientFence Pro -versiossa :count DNS-palveluntarjoajaa lisää"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] "ClientFence Pro -versiossa :count hallintapaneeli lisää"
+msgstr[1] "ClientFence Pro -versiossa :count hallintapaneelia lisää"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] "ClientFence Pro -versiossa :count tuotetyyppi lisää"
+msgstr[1] "ClientFence Pro -versiossa :count tuotetyyppiä lisää"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] "ClientFence Pro -versiossa :count vaihtoehto lisää"
+msgstr[1] "ClientFence Pro -versiossa :count vaihtoehtoa lisää"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
+msgstr[0] ":count tilaus"
+msgstr[1] ":count tilausta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
+msgstr "Teillä on :source-järjestelmässä käytössä seuraavat ClientFence Pro -version lisäämät integraatiot: :names. Asentakaa Pro ja määrittäkää integraatiot siinä ennen tuontia: :url"

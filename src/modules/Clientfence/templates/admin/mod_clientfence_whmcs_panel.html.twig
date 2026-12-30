@@ -602,7 +602,7 @@
     </div>
     <div class="card-body">
         {% if not target.fresh %}
-            <div class="alert alert-warning">{{ 'This install already has data (%counts%). The import keeps the ids and invoice numbers of :source, so it needs a fresh install.'|trans({ ':source': source, '%counts%': target.counts|map((n, what) => n ~ ' ' ~ what|trans)|join(', ') }) }}</div>
+            <div class="alert alert-warning">{{ 'This install already has data (%counts%). The import keeps the ids and invoice numbers of :source, so it needs a fresh install.'|trans({ ':source': source, '%counts%': target.text }) }}</div>
         {% endif %}
         {% if not plan %}
             <p class="text-secondary mb-0">{{ chosen != 'whmcs' and not (snapshot and snapshot.finished_at) ? 'Read :name first.'|trans({ ':name': source }) : (chosen != 'whmcs' or settings.has_password ? 'No plan yet. Make one to see what :source holds.'|trans({ ':source': source }) : 'Save the WHMCS database details first.'|trans) }}</p>
@@ -893,6 +893,13 @@
             taxes: 'Tax rules'|trans, bundles: 'Bundles (not imported)'|trans, licencebans: 'Licence bans'|trans,
             balances: 'Client credit balances'|trans, agreements: 'PayPal Auto-Pay billing agreements'|trans,
             savedmethods: 'Saved PayPal accounts and Stripe cards'|trans,
+            categories: 'Product groups'|trans, addons: 'Product add-ons'|trans, options: 'Configurable option groups'|trans,
+            upgrades: 'Upgrade paths'|trans, promotions: 'Promotions'|trans, services: 'Services'|trans, serviceaddons: 'Service add-ons'|trans,
+            domains: 'Domains'|trans, invoices: 'Invoices'|trans, transactions: 'Transactions'|trans, credits: 'Credit log'|trans,
+            notes: 'Credit and debit notes'|trans, staff: 'Staff'|trans, departments: 'Support departments'|trans,
+            predefined: 'Predefined replies'|trans, tickets: 'Tickets'|trans, replies: 'Ticket replies'|trans, ticketnotes: 'Ticket notes'|trans,
+            kbcategories: 'Knowledge base categories'|trans, kbarticles: 'Knowledge base articles'|trans, announcements: 'Announcements'|trans,
+            licencelog: 'Licence check log'|trans,
             affiliates: 'Affiliates'|trans, affiliatebalances: 'Affiliates whose available balance matches'|trans, affiliatereferrals: 'Affiliate referrals'|trans,
             feedback: 'Ticket feedback'|trans, networkissues: 'Network issues'|trans, emails: 'Email log'|trans, emailtemplates: 'Custom email templates'|trans,
             archive: 'Add-on module archive'|trans

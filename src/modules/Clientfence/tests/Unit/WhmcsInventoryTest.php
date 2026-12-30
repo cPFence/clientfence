@@ -7,6 +7,7 @@ declare(strict_types=1);
  * SQLite: WHMCS's column names only, no WHMCS code or data.
  */
 
+use ClientFence\Mod\Clientfence\Pro;
 use ClientFence\Mod\Clientfence\Whmcs\Import;
 use ClientFence\Mod\Clientfence\Whmcs\Inventory;
 use ClientFence\Mod\Clientfence\Whmcs\Source;
@@ -111,6 +112,45 @@ test('gateways and server modules are listed with what uses them', function (): 
     ]);
 });
 
+test('the page adds one Pro warning for the missing adapters used by the source', function (): void {
+    $db = whmcsFixture();
+    $db->executeStatement('CREATE TABLE tbldomains (registrar TEXT)');
+    foreach (['GoDaddy', 'GoDaddy', 'other', '', null] as $registrar) {
+        $db->insert('tbldomains', ['registrar' => $registrar]);
+    }
+    foreach (['virtualmin', 'VIRTUALMIN', 'virtualmin_extra'] as $module) {
+        $db->insert('tblproducts', ['type' => 'hostingaccount', 'servertype' => $module]);
+    }
+    $db->insert('tblpaymentgateways', ['gateway' => 'RAZORPAY', 'setting' => 'name', 'value' => 'Razorpay']);
+    $plan = Inventory::plan(new Source($db));
+
+    $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT)');
+    $db->insert('mod_clientfence_state', ['name' => Import::PLAN, 'value' => json_encode($plan)]);
+    $db->insert('mod_clientfence_state', ['name' => Import::SETTINGS, 'value' => json_encode(['blesta' => 1])]);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+    $di['loggedin_admin'] = (object) ['id' => 1];
+    $services = Mockery::mock();
+    $services->shouldReceive('isSuperAdministrator')->with(1)->andReturn(true);
+    $services->shouldReceive('getModuleAdapterFiles')->andReturn([]);
+    $di['mod_service'] = $di->protect(fn (string $name) => $services);
+
+    expect($plan['registrars'])->toBe([
+        ['registrar' => 'GoDaddy', 'domains' => 2],
+        ['registrar' => 'other', 'domains' => 1],
+    ])->and(Import::forStaff($di)['plan']['warnings'])->toBe([
+        'Your Blesta uses these, which ClientFence Pro adds: Virtualmin, Razorpay, GoDaddy. Install Pro and set them up before the import: ' . Pro::SALES_URL,
+    ])->and(Import::state($di, Import::PLAN)['warnings'])->toBe([]);
+
+    unset($plan['registrars']);
+    $plan['server_modules'] = [['module' => 'virtualmin_extra', 'products' => 1, 'services' => 0]];
+    $plan['gateways'] = [];
+    $db->update('mod_clientfence_state', ['value' => json_encode($plan)], ['name' => Import::PLAN]);
+    expect(Import::forStaff($di)['plan']['warnings'])->toBe([]);
+});
+
 test('old WHMCS versions are warned about or refused', function (string $version, bool $supported, string $warning): void {
     $plan = Inventory::plan(new Source(whmcsFixture($version)));
 
@@ -143,6 +183,35 @@ test('an import needs a fresh install', function (): void {
     expect(Import::target($di))->toBe(['fresh' => true, 'counts' => ['clients' => 0, 'orders' => 0, 'invoices' => 0, 'tickets' => 0]]);
     $db->insert('invoice', ['id' => 1]);
     expect(Import::target($di))->toBe(['fresh' => false, 'counts' => ['clients' => 0, 'orders' => 0, 'invoices' => 1, 'tickets' => 0]]);
+});
+
+test('the page names what the install has in texts the catalogue holds, each count kept with its word', function (): void {
+    $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    foreach (['client', 'client_order', 'invoice', 'support_ticket'] as $table) {
+        $db->executeStatement("CREATE TABLE {$table} (id INTEGER PRIMARY KEY)");
+    }
+    $db->insert('client', ['id' => 1]);
+    $db->insert('invoice', ['id' => 1]);
+    $db->insert('invoice', ['id' => 2]);
+    $di = new Pimple\Container();
+    $em = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
+    $em->shouldReceive('getConnection')->andReturn($db);
+    $di['em'] = $em;
+
+    expect(Import::forStaff($di)['target']['text'])->toBe("\u{2068}1 client\u{2069}, \u{2068}0 orders\u{2069}, \u{2068}2 invoices\u{2069}, \u{2068}0 tickets\u{2069}");
+    $catalogue = (string) file_get_contents(PATH_THEMES . '/palisade/locale/clientfence.pot');
+    foreach (['client', 'order', 'invoice', 'ticket'] as $word) {
+        expect($catalogue)->toContain("msgid \":count {$word}\"\nmsgid_plural \":count {$word}s\"");
+    }
+});
+
+test('the page has a translated name for every step, also for the rows its script adds', function (): void {
+    $panel = (string) file_get_contents(PATH_MODS . '/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig');
+    $labels = substr($panel, (int) strpos($panel, '{% set step_labels = {'));
+    $labels = substr($labels, 0, (int) strpos($labels, '} %}'));
+    foreach (ClientFence\Mod\Clientfence\Whmcs\Run::steps() as $step => [$label]) {
+        expect($labels)->toContain(" {$step}: '{$label}'|trans");
+    }
 });
 
 test('settings for the page never carry the password or the encryption key', function (): void {

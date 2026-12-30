@@ -39104,3 +39104,44 @@ msgstr "WHMCS が使用している Stripe アカウントの API キーを使�
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr "WHMCS が使用している PayPal アプリの REST API のクライアント ID（Client ID）とシークレット（Secret）を使用し、そのアプリで支払い方法の保存（Vault）が有効になっていることを確認してください。または、「保存済みの支払い方法」で「インポートしない」を選択してください。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] ":count 件の顧客"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] ":count 件の請求書"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] "ClientFence Pro でさらに :count 件の DNS プロバイダー"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] "ClientFence Pro でさらに :count 件のコントロールパネル"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] "ClientFence Pro でさらに :count 種類の商品"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] "ClientFence Pro でさらに :count 件"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
+msgstr[0] ":count 件の注文"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
+msgstr "お使いの :source では、ClientFence Pro で追加される次の連携機能を使用しています：:names。インポートの前に Pro をインストールし、これらの連携機能を設定してください：:url"

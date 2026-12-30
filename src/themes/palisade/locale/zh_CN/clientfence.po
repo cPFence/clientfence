@@ -38190,3 +38190,44 @@ msgstr "请使用 WHMCS 所用 Stripe 账户的 API 密钥，或在“已保存�
 #: src/modules/Clientfence/Whmcs/Preflight.php
 msgid "Use the REST API client ID and secret of the PayPal app WHMCS uses, and check that saving payment methods (Vault) is on for it, or set “Saved payment methods” to “Do not import”."
 msgstr "请使用 WHMCS 所用 PayPal 应用的 REST API 客户端 ID（Client ID）和密钥（Secret），并确认该应用已开启保存付款方式（Vault）功能。或者在“已保存的付款方式”中选择“不导入”。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count client"
+msgid_plural ":count clients"
+msgstr[0] ":count 位客户"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count invoice"
+msgid_plural ":count invoices"
+msgstr[0] ":count 张发票"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid ":count more DNS provider with ClientFence Pro"
+msgid_plural ":count more DNS providers with ClientFence Pro"
+msgstr[0] "ClientFence Pro 另有 :count 家 DNS 提供商"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_index.html.twig
+msgid ":count more control panel with ClientFence Pro"
+msgid_plural ":count more control panels with ClientFence Pro"
+msgstr[0] "ClientFence Pro 另有 :count 个控制面板"
+
+#: src/modules/Product/templates/admin/mod_product_index.html.twig
+msgid ":count more product type with ClientFence Pro"
+msgid_plural ":count more product types with ClientFence Pro"
+msgstr[0] "ClientFence Pro 另有 :count 种产品类型"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro_choices.html.twig
+msgid ":count more with ClientFence Pro"
+msgid_plural ":count more with ClientFence Pro"
+msgstr[0] "ClientFence Pro 另有 :count 项"
+
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid ":count order"
+msgid_plural ":count orders"
+msgstr[0] ":count 个订单"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Clientfence/Whmcs/Import.php
+msgid "Your :source uses these, which ClientFence Pro adds: :names. Install Pro and set them up before the import: :url"
+msgstr "您的 :source 系统使用以下集成，ClientFence Pro 可添加这些集成：:names。请在导入前安装 Pro 并设置这些集成：:url"

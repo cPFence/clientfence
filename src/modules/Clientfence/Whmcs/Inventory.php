@@ -82,7 +82,7 @@ final class Inventory
     private const SKIP = ['/^tbl/', '/cache/i', '/^sessions?$/i', '/^sqlite_/'];
 
     /**
-     * @return array{version: string, major: int, supported: bool, areas: array<string, array{group: string, label: string, table: string, rows: int, by_status: array<string, int>}>, money: list<array{currency: string, unpaid_invoices: float, client_credit: float, paid_invoices: float}>, credit_clients: list<array{id: int, name: string, email: string, currency: string, credit: float}>, modules: list<array{module: string, label: string, handling: string, active: bool, tables: list<array{table: string, rows: int}>, rows: int}>, gateways: list<array{gateway: string, label: string, services: int, invoices: int}>, server_modules: list<array{module: string, products: int, services: int}>, warnings: list<string>}
+     * @return array{version: string, major: int, supported: bool, areas: array<string, array{group: string, label: string, table: string, rows: int, by_status: array<string, int>}>, money: list<array{currency: string, unpaid_invoices: float, client_credit: float, paid_invoices: float}>, credit_clients: list<array{id: int, name: string, email: string, currency: string, credit: float}>, modules: list<array{module: string, label: string, handling: string, active: bool, tables: list<array{table: string, rows: int}>, rows: int}>, gateways: list<array{gateway: string, label: string, services: int, invoices: int}>, server_modules: list<array{module: string, products: int, services: int}>, registrars: list<array{registrar: string, domains: int}>, warnings: list<string>}
      */
     public static function plan(Source $source): array
     {
@@ -108,6 +108,13 @@ final class Inventory
             $warnings[] = self::msg('WHMCS :version imports on a best effort basis: check the result carefully, or update WHMCS to 8 or later first.');
         }
 
+        $registrars = [];
+        if ($source->hasTable('tbldomains') && in_array('registrar', $source->columns('tbldomains'), true)) {
+            foreach ($source->rows("SELECT registrar, COUNT(*) AS domains FROM tbldomains WHERE registrar <> '' GROUP BY registrar ORDER BY domains DESC, registrar") as $row) {
+                $registrars[] = ['registrar' => (string) $row['registrar'], 'domains' => (int) $row['domains']];
+            }
+        }
+
         return [
             'version' => $source->version(),
             'major' => $major,
@@ -118,6 +125,7 @@ final class Inventory
             'modules' => self::modules($source),
             'gateways' => self::gateways($source),
             'server_modules' => self::serverModules($source),
+            'registrars' => $registrars,
             'warnings' => $warnings,
         ];
     }
