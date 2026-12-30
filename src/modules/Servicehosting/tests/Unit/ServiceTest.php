@@ -1888,6 +1888,18 @@ test('to hosting server api array masks secrets for an admin', function (): void
     expect($result['secret_fields'])->toContain('accesshash');
 });
 
+test('the panel of a module offers Sync when its form says so', function (array $form, bool $sync): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldReceive('getServerManagerConfig')->with('ZzPanel')->andReturn($form);
+    $service->shouldReceive('getManagerUrls')->andReturn([false, false]);
+    $service->setDi(container());
+    $server = new Model_ServiceHostingServer();
+    $server->loadBean(new Tests\Helpers\DummyBean());
+    $server->manager = 'ZzPanel';
+
+    expect($service->toHostingServerApiArray($server, true, new Model_Admin())['can_sync'])->toBe($sync);
+})->with([[['label' => 'Zz', 'sync' => true], true], [['label' => 'Zz'], false]]);
+
 test('to hosting server api array does not leak secrets to non-admin callers', function (): void {
     $service = new Service();
 

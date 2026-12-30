@@ -81,10 +81,15 @@ test('the client\'s service page shows the username, but not of an account on a 
     'a theme without its own page' => PATH_MODS . '/Servicehosting/templates/client/mod_servicehosting_manage.html.twig',
 ])->with([true, false]);
 
-test('sync requires permission to manage hosting accounts', function (bool $allowed): void {
+test('sync requires permission to manage hosting accounts', function (array $server, bool $allowed, bool $shown): void {
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Servicehosting/templates/admin/mod_servicehosting_commands.html.twig', [
-        'service' => ['server' => ['manager' => 'OpenPanel'], 'has_password' => false], 'order' => ['id' => 7], 'part' => 'more',
+        'service' => ['server' => $server, 'has_password' => false], 'order' => ['id' => 7], 'part' => 'more',
     ], hasPermission: static fn (string $module, ?string $permission): bool => $allowed && $module === 'servicehosting' && $permission === 'manage_accounts');
 
-    expect(str_contains($html, '>Sync</a>'))->toBe($allowed);
-})->with([true, false]);
+    expect(str_contains($html, '>Sync</a>'))->toBe($shown);
+})->with([
+    'allowed' => [['manager' => 'OpenPanel'], true, true],
+    'not allowed' => [['manager' => 'OpenPanel'], false, false],
+    'the panel of a module' => [['manager' => 'ZzPanel', 'can_sync' => true], true, true],
+    'one that reads nothing back' => [['manager' => 'ZzPanel', 'can_sync' => false], true, false],
+]);

@@ -13,8 +13,8 @@
     {% set can_package = has_permission('servicehosting', 'manage_plans') %}
     {# Dashmox has no password change in its API (Server_Manager_Dashmox); a mail server has one only with the control panel sign-in. #}
     {% set can_password = service.has_password and (not server or server.manager != 'Dashmox') %}
-    {# Only for panels that can read the account back (DirectAdmin, Plesk and CyberPanel refuse; HestiaCP, Dashmox and Custom change nothing). #}
-    {% set can_sync = server and server.manager in ['Whm', 'CWP', 'Enhance', 'Novapanel', 'OpenPanel'] and has_permission('servicehosting', 'manage_accounts') %}
+    {# Only for panels that can read the account back (DirectAdmin, Plesk and CyberPanel refuse; HestiaCP, Dashmox and Custom change nothing). A module's panel says so in its form (can_sync, CF-970). #}
+    {% set can_sync = server and (server.can_sync|default(false) or server.manager in ['Whm', 'CWP', 'Enhance', 'Novapanel', 'OpenPanel']) and has_permission('servicehosting', 'manage_accounts') %}
     {# The control panel commands come first under their own heading; the order's own items follow the divider. Nothing at all when none applies, so an empty More menu is not shown. #}
     {% if can_package or can_password or can_sync %}
     <h6 class="dropdown-header">{{ 'Hosting account'|trans }}</h6>

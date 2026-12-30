@@ -1003,6 +1003,8 @@ class Service implements InjectionAwareInterface
                 $result[$field . '_set'] = $raw !== null && $raw !== '';
             }
             $result['secret_fields'] = $secretFields;
+            // ClientFence core patch (CF-970): a module's panel says in its form that Sync reads the account back.
+            $result['can_sync'] = !empty($this->getServerManagerConfig((string) $model->manager)['sync']);
         }
 
         return $result;
