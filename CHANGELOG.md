@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.73-beta.1 (2026-12-30)
+
+**15 more control panels and 16 more payment gateways in ClientFence Pro.** Sell hosting on Virtualmin, ISPConfig, Webuzo, aaPanel, ispmanager and 10 more, and take payments with Checkout.com, Viva.com, Przelewy24, PayTR, CoinPayments and 11 more. Your clients can also manage several domains in one MXroute account.
+
+### Check after updating
+
+- **ClientFence Pro 1.0.44 needs ClientFence 1.0.73.** Update ClientFence first, then the Pro modules.
+- **MXroute accounts you imported earlier.** If the MXroute account has more domains, the client now sees all of them, with their mailboxes. Check that they all belong to this client.
+
+### New in ClientFence Pro
+
+- **Hosting Panels: 15 more control panels.** Sell hosting on 20i, aaPanel, AdminBolt, ApisCP, Froxlor, InterWorx, ISPConfig, ispmanager, KeyHelp, LiveConfig, PanelAlpha, SolidCP, SPanel, Virtualmin and Webuzo. ClientFence creates, suspends, upgrades and cancels the accounts from the order. [Hosting panels guide](https://clientfence.com/docs/pro/hosting-panels/)
+- **Payment Gateways: 16 more.** Barion, Billplz, Blockonomics, Checkout.com, CoinPayments, Duitku, Nexi Checkout, PayMongo, Payrexx, Paysera, PayTR, Pesapal, Przelewy24, Webpay Plus (Transbank), Viva.com and wallee with PostFinance Checkout. [Payment gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
+- **MXroute accounts with several domains.** When you import an MXroute account that has more than one domain, the client can choose each of them on the **Email** and **Mail DNS** tabs. [Email hosting guide](https://clientfence.com/docs/pro/email-hosting/#mxroute) ([#220](https://github.com/cPFence/clientfence/issues/220))
+
+### Fixed
+
+- **Account credit and unfinished payments.** When a client left the payment page, or the payment was still pending, that attempt could make ClientFence pay the invoice from the client's account credit. An unfinished payment no longer does that.
+- **Generated hosting passwords.** They no longer contain a hyphen, which some control panels misread.
+- **Ticket, order and transaction lists.** After you click one of the numbers at the top, the status in the filter panel now matches the list.
+- **Live Chat (Pro).** When you answer from the Live Chat page, a ticket that is **In Progress** stays In Progress.
+
 ## 1.0.72 (2026-12-30)
 
 Live Chat, Ideas & Roadmap, a Flarum forum connection, Automatic KYC, Dedicated Server Manager, SMS and WhatsApp messages, License Reseller, six more mail servers and services, VirtFusion, Virtualizor, SolusVM, Netistrar, Kashier and Mercado Pago in ClientFence Pro. In the free version: a purchase limit per client, an In Progress status, picture previews, files and secrets from your staff in tickets, news sections, OpenPanel with plan imports, linked accounts and disk usage, bank debits charged earlier than cards if you want, and a full review of Openprovider.
