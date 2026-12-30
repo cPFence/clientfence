@@ -222,7 +222,7 @@ final class Import
     /**
      * The system the import reads: WHMCS, or the one read into its snapshot (Snapshot.php).
      *
-     * @param array<string, int|string> $settings Import::settings()
+     * @param array<string, bool|int|string> $settings Import::settings()
      */
     public static function system(array $settings): string
     {
