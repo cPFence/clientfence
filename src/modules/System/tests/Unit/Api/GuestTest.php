@@ -210,6 +210,27 @@ test('countries returns full list when none are configured', function (): void {
     expect($result)->toHaveKey('US');
 });
 
+test('countries shows a usual name in the visitor\'s language and a name staff wrote as it is (#222)', function (string $locale, string $saved, array $expected): void {
+    $api = apiEndpoint(new ClientFence\Mod\System\Api\Guest());
+    $modMock = Mockery::mock(ClientFence\Module::class);
+    $modMock->shouldReceive('getConfig')->andReturn(['countries' => $saved]);
+    $di = container();
+    $di['mod'] = $di->protect(fn (): Mockery\MockInterface => $modMock);
+    $api->setDi($di);
+    $before = Locale::getDefault();
+
+    try {
+        Locale::setDefault($locale);
+        expect($api->countries())->toBe($expected);
+    } finally {
+        Locale::setDefault($before);
+    }
+})->with([
+    'an own name' => ['it_IT', "DE=Germany\r\nGB=Great Britain", ['DE' => 'Germania', 'GB' => 'Great Britain']],
+    'usual names go in the visitor\'s order' => ['de_DE', "AU=Australia\nAT=Austria\nAZ=Azerbaijan", ['AZ' => 'Aserbaidschan', 'AU' => 'Australien', 'AT' => 'Österreich']],
+    'staff put their own country first' => ['de_DE', "AT=Austria\nAU=Australia\nAZ=Azerbaijan", ['AT' => 'Österreich', 'AU' => 'Australien', 'AZ' => 'Aserbaidschan']],
+]);
+
 test('countries correctly splits multi-byte UTF-8 country names', function (): void {
     // Regression test for a bug where preg_split('/\R/', ...) (without the
     // 'u' modifier) matched \R against raw bytes, splitting mid-character on

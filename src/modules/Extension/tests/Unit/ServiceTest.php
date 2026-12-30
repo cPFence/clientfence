@@ -1072,6 +1072,48 @@ test('setConfig keeps the ClientFence settings a module page saves with their ow
     ],
 ]);
 
+test('setConfig keeps the usual country names in English, whatever language staff save them in, and the whole list as none (#222)', function (?string $sent, string $expected): void {
+    $serviceMock = Mockery::mock(Service::class)->makePartial();
+    $serviceMock->shouldAllowMockingProtectedMethods();
+    $serviceMock->shouldReceive('hasManagePermission')->andReturn(null);
+    $serviceMock->shouldReceive('getConfig')->andReturn([]);
+    $saved = null;
+    $cryptMock = Mockery::mock(\ClientFence\Crypt::class);
+    $cryptMock->shouldReceive('encrypt')->once()->andReturnUsing(function (string $config) use (&$saved): string {
+        $saved = json_decode($config, true);
+
+        return 'encryptedConfig';
+    });
+    $metaRepo = Mockery::mock(ExtensionMetaRepository::class);
+    $metaRepo->shouldReceive('findOneByExtensionAndScope')->andReturn(null);
+    $em = extensionBuildEm(null, $metaRepo);
+    $em->shouldReceive('persist');
+    $em->shouldReceive('flush');
+    $eventMock = Mockery::mock(\ClientFence\EventManager::class);
+    $eventMock->shouldReceive('fire');
+    $di = container();
+    $di['em'] = $em;
+    $di['crypt'] = $cryptMock;
+    $di['events_manager'] = $eventMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $di['cache'] = new Symfony\Component\Cache\Adapter\ArrayAdapter();
+    $serviceMock->setDi($di);
+    $locale = Locale::getDefault();
+
+    try {
+        Locale::setDefault('it_IT');
+        $names = Symfony\Component\Intl\Countries::getNames();
+        $serviceMock->setConfig(['ext' => 'mod_system', 'countries' => $sent ?? implode("\r\n", array_map(fn (string $code): string => $code . '=' . $names[$code], array_keys($names)))]);
+    } finally {
+        Locale::setDefault($locale);
+    }
+
+    expect($saved['countries'])->toBe($expected);
+})->with([
+    'a short list' => ["DE=Germania\r\nGB=Gran Bretagna\r\nFR=Francia", "DE=Germany\r\nGB=Gran Bretagna\r\nFR=France"],
+    'the whole list' => [null, ''],
+]);
+
 test('setConfig reserves mail transport and email layout changes for super administrators', function (bool $isSuperAdministrator, array $stored, array $sentTransport, array $expectedTransport): void {
     $service = Mockery::mock(Service::class)->makePartial();
     $service->shouldReceive('hasManagePermission')->once()->with('mod_email')->andReturnNull();

@@ -355,7 +355,8 @@
                     <form method="post" action="{{ 'extension/config_save'|api_url }}" {{ fb_api_form({ message: 'Countries Updated'|trans}) }}>
                         <input type="hidden" name="ext" value="mod_system">
                         <div class="card-body cf-sys-sec">
-{% set default_countries = country_names()|map((name, code) => code ~ '=' ~ name)|join('\n') %}
+{# ClientFence core patch (#222): the list as visitors get it, here in the staff member's language. #}
+{% set countries = guest.system_countries|map((name, code) => code ~ '=' ~ name)|join('\n') %}
                             <div class="alert alert-info" role="alert">
                                 <strong class="me-1">{{ 'Information:'|trans }}</strong>{{ 'This list controls which countries appear in signup and profile forms, and which one is preselected for new users.'|trans }}
                             </div>
@@ -367,7 +368,7 @@
                                         <option value="" {% if new_params.default_country is not defined or new_params.default_country == '' %}selected{% endif %}>
                                             {{ 'No Default Country'|trans }}
                                         </option>
-                                        {% for line in (new_params.countries|default(default_countries))|split('\n') %}
+                                        {% for line in countries|split('\n') %}
                                             {% set parts = line|split('=') %}
                                             {% if parts|length == 2 %}
                                                 <option value="{{ parts[0] }}" {% if new_params.default_country is defined and new_params.default_country == parts[0] %}selected{% endif %}>
@@ -379,7 +380,7 @@
                                 </div>
                                 <div class="col-12">
                                     <label class="form-label" for="countries">{{ 'List of Countries'|trans }}</label>
-                                    <textarea class="form-control" id="countries" name="countries" rows="25" placeholder="US=United States">{{ new_params.countries|default(default_countries) }}</textarea>
+                                    <textarea class="form-control" id="countries" name="countries" rows="25" placeholder="US=United States">{{ countries }}</textarea>
                                 </div>
                             </div>
                         </div>

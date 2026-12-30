@@ -78,6 +78,9 @@ class Guest extends \ClientFence\Api\AbstractApi
             return Countries::getNames();
         }
 
+        // ClientFence core patch (#222): a country's usual name is shown in the visitor's language, a name staff wrote as it is.
+        $names = Countries::getNames();
+        $english = Countries::getNames('en');
         $countries = [];
         foreach (preg_split('/\R/u', $configuredCountries) as $line) {
             $parts = explode('=', trim($line), 2);
@@ -94,7 +97,12 @@ class Guest extends \ClientFence\Api\AbstractApi
             $countries[$code] = $name;
         }
 
-        return $countries;
+        // Usual names in their usual order: in the visitor's language and order. Any other list keeps the order staff gave it.
+        if ($countries === array_intersect_key($english, $countries)) {
+            return array_intersect_key($names, $countries);
+        }
+
+        return array_replace($countries, array_intersect_key($names, array_intersect_assoc($countries, $english)));
     }
 
     /**

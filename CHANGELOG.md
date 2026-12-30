@@ -17,6 +17,7 @@
 
 - **WHMCS import: Authorize.net, 2Checkout and TPP Wholesale.** WHMCS has other names for them, so the import did not match them with the ones in ClientFence Pro. It now does, for services, invoices, payments and domains.
 - **Import page in other languages.** The warning about existing data and the step names are now translated, and the numbers read correctly in Arabic.
+- **Country names.** Visitors see the country names in their own language again, also after staff save the **Countries** tab in the system settings. If yours are in the wrong language now, open that tab in that same language and save it once. ([#222](https://github.com/cPFence/clientfence/issues/222))
 - **News on the client dashboard.** The preview no longer shows formatting marks such as `**`.
 
 ## 1.0.73-beta.1 (2026-12-30)

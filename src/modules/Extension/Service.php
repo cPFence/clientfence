@@ -22,6 +22,7 @@ use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
+use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Cache\ItemInterface;
 
 class Service implements InjectionAwareInterface
@@ -908,6 +909,20 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: WHMCS custom client fields, their types and Validation checked before they are saved (Client/CustomFields.php).
         if ($ext === 'mod_client' && array_key_exists('custom_fields', $data)) {
             $data['custom_fields'] = \ClientFence\Mod\Client\CustomFields::clean($data['custom_fields']);
+        }
+        // ClientFence core patch (#222): a country's usual name in the staff member's language is kept in English, which System's guest countries() shows in each visitor's language.
+        if ($ext === 'mod_system' && is_string($data['countries'] ?? null)) {
+            $shown = Countries::getNames();
+            $english = Countries::getNames('en');
+            $data['countries'] = preg_replace_callback(
+                '/^([A-Z]{2})=(.*\S)/mu',
+                static fn (array $line): string => ($shown[$line[1]] ?? null) === $line[2] ? $line[1] . '=' . $english[$line[1]] : $line[0],
+                $data['countries'],
+            ) ?? $data['countries'];
+            // The whole list, unchanged, is no choice: each visitor gets it in their own order too.
+            if (preg_split('/\R/u', trim($data['countries'])) === array_map(static fn (string $code): string => $code . '=' . $english[$code], array_keys($shown))) {
+                $data['countries'] = '';
+            }
         }
 
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminExtensionConfigSave', 'params' => $data]);
