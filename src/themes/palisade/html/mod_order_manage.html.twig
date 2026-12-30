@@ -217,7 +217,7 @@
                     <a class="list-row" href="{{ "order/service/manage/#{addon.id}"|url }}">
                         <div class="min-w-0">
                             <div class="list-row-title text-truncate">{{ addon.title }}</div>
-                            <div class="list-row-meta">{{ addon.total|format_currency(addon.currency ?? default_currency) }} · {{ addon.period|period_title }}{% if addon.expires_at %} · {{ 'Expires'|trans }} {{ addon.expires_at|format_date }}{% endif %}</div>
+                            <div class="list-row-meta">{{ addon.total|format_currency(addon.currency ?? default_currency) }} · {{ addon.period ? addon.period|period_title : 'One-time payment'|trans }}{% if addon.expires_at %} · {{ 'Expires'|trans }} {{ addon.expires_at|format_date }}{% endif %}</div>
                         </div>
                         {{ mf.status_badge(addon.status, 'order') }}
                     </a>

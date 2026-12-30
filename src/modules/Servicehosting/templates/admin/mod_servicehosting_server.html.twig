@@ -91,6 +91,8 @@
                                 <span class="form-check-label">{{ 'No'|trans }}</span>
                             </label>
                         </div>
+                        {# ClientFence core patch (CF-1006): a server from a WHMCS import is not contacted until staff switch it on. #}
+                        {% if server.held|default(false) %}<div class="form-text">{{ 'This server came from an import. ClientFence does not contact it for any account until you switch it on.'|trans }}</div>{% endif %}
                     </div>
                     <div class="col-12">
                         <label class="form-label">{{ 'Assigned IP Addresses'|trans }}</label>

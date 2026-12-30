@@ -38862,3 +38862,12 @@ msgstr "Đặt câu hỏi cho đội ngũ hỗ trợ của chúng tôi"
 #: src/themes/palisade/html/partials/guest_dashboard.html.twig
 msgid "Current outages and planned work"
 msgstr "Sự cố gián đoạn hiện tại và công việc theo kế hoạch"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/Service.php
+msgid "This hosting server was imported and has not been switched on yet, so nothing was sent to it."
+msgstr "Máy chủ hosting này đã được nhập và chưa được bật trong ClientFence, nên không có lệnh nào được gửi tới máy chủ."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
+msgstr "Máy chủ này được thêm qua thao tác nhập. ClientFence sẽ không gửi lệnh nào đến máy chủ này cho bất kỳ tài khoản nào cho đến khi quý vị bật máy chủ."

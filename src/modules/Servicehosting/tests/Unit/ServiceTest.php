@@ -799,7 +799,7 @@ test('action cancel', function (): void {
     expect($result)->toBeTrue();
 });
 
-test('suspend and cancel reach the manager for a service without a username', function (): void {
+test('suspend, unsuspend and cancel on an inactive server reach the manager unless the server is held', function (bool $held): void {
     $order = new Model_ClientOrder();
     $order->loadBean(new Tests\Helpers\DummyBean());
     $order->status = Model_ClientOrder::STATUS_ACTIVE;
@@ -814,26 +814,51 @@ test('suspend and cancel reach the manager for a service without a username', fu
     $plan->loadBean(new Tests\Helpers\DummyBean());
     $server = new Model_ServiceHostingServer();
     $server->loadBean(new Tests\Helpers\DummyBean());
+    $server->active = '0';
+    $server->held = $held ? '1' : '0';
 
     $manager = Mockery::mock(Server_Manager_Custom::class);
-    $manager->expects('suspendAccount')->with(Mockery::type(Server_Account::class))->andReturn(true);
-    $manager->expects('cancelAccount')->with(Mockery::type(Server_Account::class))->andReturn(true);
     $di = container();
     $db = $di['db'] = Mockery::mock(ClientFence\Database::class);
     $db->shouldReceive('getExistingModelById')->with('ServiceHostingHp', Mockery::any(), Mockery::any())->andReturn($plan);
     $db->shouldReceive('getExistingModelById')->with('ServiceHostingServer', Mockery::any(), Mockery::any())->andReturn($server);
     $db->shouldReceive('getExistingModelById')->with('Client', Mockery::any(), Mockery::any())->andReturn($client);
-    $db->shouldReceive('store')->twice()->with($model);
+    $db->shouldReceive('store')->times($held ? 0 : 3)->with($model);
     $orderService = Mockery::mock(ClientFence\Mod\Order\Service::class);
     $orderService->shouldReceive('getOrderService')->with($order)->andReturn($model);
     $orderService->shouldReceive('getServiceOrder')->with($model)->andReturnNull();
     $di['mod_service'] = $di->protect(fn () => $orderService);
     $service = Mockery::mock(Service::class)->makePartial();
-    $service->shouldReceive('getServerManager')->with($server)->andReturn($manager);
+    $service->shouldReceive('getServerManager')->with($server)->times($held ? 0 : 3)->andReturn($manager);
     $service->setDi($di);
 
-    expect($service->action_suspend($order))->toBeTrue()
-        ->and($service->action_cancel($order))->toBeTrue();
+    foreach (['suspend', 'unsuspend', 'cancel'] as $action) {
+        $method = 'action_' . $action;
+        if ($held) {
+            expect(fn () => $service->{$method}($order))->toThrow(Server_Exception::class, 'This hosting server was imported and has not been switched on yet, so nothing was sent to it.');
+        } else {
+            $manager->expects($action . 'Account')->with(Mockery::type(Server_Account::class))->andReturn(true);
+            expect($service->{$method}($order))->toBeTrue();
+        }
+    }
+})->with(['held' => true, 'switched off by staff' => false]);
+
+test('saving an OpenPanel username does not look up the account on a held server', function (): void {
+    $model = new Model_ServiceHosting();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->service_hosting_server_id = 1;
+    $server = new Model_ServiceHostingServer();
+    $server->loadBean(new Tests\Helpers\DummyBean());
+    $server->manager = 'OpenPanel';
+    $server->held = 1;
+
+    $di = container();
+    $di['db']->expects('load')->with('ServiceHostingServer', 1)->andReturn($server);
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->shouldNotReceive('getServerManager');
+    $service->setDi($di);
+
+    expect(fn () => $service->update($model, ['username' => 'example']))->toThrow(Server_Exception::class, 'This hosting server was imported and has not been switched on yet, so nothing was sent to it.');
 });
 
 test('action cancel keeps the panel account id the server manager looked up', function (): void {
@@ -1497,6 +1522,24 @@ test('update server', function (): void {
         ->and($hostingServerModel->username)->toBe('testingJohn');
 });
 
+test('switching a held server on releases it even after staff switch it off again', function (): void {
+    $model = new Model_ServiceHostingServer();
+    $model->loadBean(new Tests\Helpers\DummyBean());
+    $model->manager = 'Custom';
+    $model->active = 0;
+    $model->held = 1;
+    $di = container();
+    $di['logger'] = new \ClientFence\Log();
+    $di['db']->shouldReceive('store')->twice()->with($model);
+    $service = new Service();
+    $service->setDi($di);
+
+    expect($service->updateServer($model, ['active' => '1']))->toBeTrue()
+        ->and($model->held)->toBe(0)
+        ->and($service->updateServer($model, ['active' => '0']))->toBeTrue()
+        ->and($model->held)->toBe(0);
+});
+
 test('update server refuses an invalid maximum account count', function (string $value): void {
     $model = new Model_ServiceHostingServer();
     $model->loadBean(new Tests\Helpers\DummyBean());
@@ -1940,6 +1983,7 @@ test('to hosting server api array masks secrets for an admin', function (): void
     $hostingServerModel->ns5 = 'ns5.example.com';
     $hostingServerModel->ip = '127.0.0.1';
     $hostingServerModel->manager = 'Whm';
+    $hostingServerModel->held = '1';
     $hostingServerModel->username = 'real-admin';
     $hostingServerModel->accesshash = 'super-secret-hash';
 
@@ -1949,6 +1993,7 @@ test('to hosting server api array masks secrets for an admin', function (): void
     $result = $service->toHostingServerApiArray($hostingServerModel, true, $identity);
 
     expect($result['ns5'])->toBe($hostingServerModel->ns5);
+    expect($result['held'])->toBeTrue();
     expect($result['username'])->toBeNull();
     expect($result['accesshash'])->toBeNull();
     expect($result['password'])->toBeNull();
@@ -1983,6 +2028,7 @@ test('to hosting server api array does not leak secrets to non-admin callers', f
     $hostingServerModel->name = 'Test';
     $hostingServerModel->ip = '127.0.0.1';
     $hostingServerModel->manager = 'Whm';
+    $hostingServerModel->held = 1;
     $hostingServerModel->accesshash = 'super-secret-hash';
 
     $di = container();
@@ -1994,6 +2040,7 @@ test('to hosting server api array does not leak secrets to non-admin callers', f
     expect($result)->not->toHaveKey('password');
     expect($result)->not->toHaveKey('accesshash');
     expect($result)->not->toHaveKey('secret_fields');
+    expect($result)->not->toHaveKey('held');
 });
 
 test('updateServer keeps the existing secret when the incoming value is blank', function (): void {

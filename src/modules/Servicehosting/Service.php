@@ -809,6 +809,10 @@ class Service implements InjectionAwareInterface
         }
 
         $server = $this->di['db']->getExistingModelById('ServiceHostingServer', $model->service_hosting_server_id, 'Server not found');
+        // ClientFence core patch (CF-1006): an import holds account actions until the server is first enabled.
+        if ((int) $server->held === 1) {
+            throw new \Server_Exception('This hosting server was imported and has not been switched on yet, so nothing was sent to it.');
+        }
         $client = $this->di['db']->getExistingModelById('Client', $model->client_id, 'Client not found');
 
         $hp_config = $hp->config;
@@ -994,6 +998,7 @@ class Service implements InjectionAwareInterface
         if ($identity instanceof \Model_Admin) {
             $result['id'] = $model->id;
             $result['active'] = $model->active;
+            $result['held'] = (bool) $model->held;
             $result['secure'] = $model->secure;
             $result['assigned_ips'] = json_decode($model->assigned_ips ?? '[]', true) ?? [];
             $result['status_url'] = $model->status_url;
@@ -1242,7 +1247,8 @@ class Service implements InjectionAwareInterface
             // Enhance subscriptions can share the customer's login.
             $target = $server ?? $db->load('ServiceHostingServer', $serverId);
             if ($target?->manager === 'OpenPanel') {
-                $username = $this->getServerManager($target)->linkAccount((new \Server_Account())->setUsername($username)->setDomain($model->sld . $model->tld))['username'];
+                $adapter = (int) $target->held === 1 ? throw new \Server_Exception('This hosting server was imported and has not been switched on yet, so nothing was sent to it.') : $this->getServerManager($target);
+                $username = $adapter->linkAccount((new \Server_Account())->setUsername($username)->setDomain($model->sld . $model->tld))['username'];
             }
             if ($target?->manager !== 'Enhance') {
                 self::assertUsernameAvailable($this->di['dbal'], $serverId, $username, (int) $model->id);
@@ -1632,6 +1638,9 @@ class Service implements InjectionAwareInterface
         }
 
         $model->active = $data['active'] ?? $model->active;
+        if ((int) $model->active === 1) {
+            $model->held = 0;
+        }
         $model->status_url = $data['status_url'] ?? $model->status_url;
         $model->ns1 = $data['ns1'] ?? $model->ns1;
         $model->ns2 = $data['ns2'] ?? $model->ns2;

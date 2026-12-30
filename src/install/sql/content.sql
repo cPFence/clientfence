@@ -346,7 +346,8 @@ VALUES
 	-- ClientFence core patch: fresh installs include the separate accounts email migration.
 	-- ClientFence core patch: fresh installs include product limits per client.
 	-- ClientFence core patch: fresh installs include staff ticket secrets.
-	(33,'clientfence_patch','48',0,NULL,NULL,NOW(),NOW()),
+	-- ClientFence core patch (CF-1006): fresh installs include the imported server hold.
+	(33,'clientfence_patch','49',0,NULL,NULL,NOW(),NOW()),
 	(34,'clientfence_setup','pending',0,NULL,NULL,NOW(),NOW()),
 	(35,'invoice_series_paid','CF',0,NULL,NULL,NOW(),NOW()),
 	(36,'migrations_servicednshosting','1',0,NULL,NULL,NOW(),NOW());

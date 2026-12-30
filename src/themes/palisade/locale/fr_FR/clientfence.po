@@ -38226,3 +38226,12 @@ msgstr "Poser une question à notre équipe d'assistance"
 #: src/themes/palisade/html/partials/guest_dashboard.html.twig
 msgid "Current outages and planned work"
 msgstr "Pannes en cours et travaux planifiés"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/Service.php
+msgid "This hosting server was imported and has not been switched on yet, so nothing was sent to it."
+msgstr "Ce serveur d’hébergement a été importé et n’a pas encore été activé. Aucune commande ne lui a donc été envoyée."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
+msgstr "Ce serveur a été importé. Tant que vous ne l’aurez pas activé, ClientFence ne lui enverra aucune commande, quel que soit le compte."

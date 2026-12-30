@@ -13177,7 +13177,7 @@
     },
     {
         "file": "install/sql/content.sql",
-        "done": "(33,'clientfence_patch','48'"
+        "done": "(33,'clientfence_patch','49'"
     },
     {
         "file": "install/sql/structure.sql",
@@ -15170,5 +15170,21 @@
     {
         "file": "modules/Product/Service.php",
         "done": "ClientFence core patch (CF-1005): staff are offered enabled add-ons only (Add New Order)."
+    },
+    {
+        "file": "install/sql/structure.sql",
+        "done": "ClientFence core patch (CF-1006): imported servers wait for their first activation."
+    },
+    {
+        "file": "install/sql/content.sql",
+        "done": "ClientFence core patch (CF-1006): fresh installs include the imported server hold."
+    },
+    {
+        "file": "modules/Servicehosting/Service.php",
+        "done": "ClientFence core patch (CF-1006): an import holds account actions until the server is first enabled."
+    },
+    {
+        "file": "modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig",
+        "done": "ClientFence core patch (CF-1006): a server from a WHMCS import is not contacted until staff switch it on."
     }
 ]

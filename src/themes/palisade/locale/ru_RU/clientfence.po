@@ -36713,3 +36713,12 @@ msgstr "Задайте вопрос нашей службе поддержки"
 #: src/themes/palisade/html/partials/guest_dashboard.html.twig
 msgid "Current outages and planned work"
 msgstr "Текущие сбои и плановые работы"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/Service.php
+msgid "This hosting server was imported and has not been switched on yet, so nothing was sent to it."
+msgstr "Этот сервер хостинга был импортирован и ещё не включён в ClientFence, поэтому на него не отправлялись команды."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
+msgstr "Этот сервер был импортирован. Пока вы его не включите, ClientFence не будет отправлять на него команды ни для одного аккаунта."

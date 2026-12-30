@@ -122,7 +122,7 @@ function whmcsCatalogueTarget(): Connection
         'CREATE TABLE product_category (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT, icon_url TEXT, hidden INTEGER NOT NULL DEFAULT 0, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE product (id INTEGER PRIMARY KEY AUTOINCREMENT, product_category_id INTEGER, product_payment_id INTEGER, form_id INTEGER, title TEXT, slug TEXT UNIQUE, description TEXT, unit TEXT, active INTEGER, status TEXT, hidden INTEGER, is_addon INTEGER, setup TEXT, addons TEXT, icon_url TEXT, allow_quantity_select INTEGER, stock_control INTEGER, quantity_in_stock INTEGER, plugin TEXT, plugin_config TEXT, upgrades TEXT, priority INTEGER, config TEXT, created_at TEXT, updated_at TEXT, type TEXT)',
         "CREATE TABLE product_payment (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, once_price REAL DEFAULT 0, once_setup_price REAL DEFAULT 0, {$payment})",
-        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ip TEXT, hostname TEXT, assigned_ips TEXT, status_url TEXT, active INTEGER, held INTEGER NOT NULL DEFAULT 0, max_accounts INTEGER, ns1 TEXT, ns2 TEXT, ns3 TEXT, ns4 TEXT, ns5 TEXT, manager TEXT, username TEXT, password TEXT, accesshash TEXT, password_length INTEGER, port TEXT, config TEXT, secure INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting_server_group (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, fill_type TEXT, servers TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, quota TEXT, bandwidth TEXT, max_ftp TEXT, max_sql TEXT, max_pop TEXT, max_sub TEXT, max_park TEXT, max_addon TEXT, config TEXT, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE form (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, style TEXT, created_at TEXT, updated_at TEXT)',
@@ -216,7 +216,7 @@ test('groups, servers (switched off, keys kept encrypted) and hosting products',
     $servers = $target->fetchAllAssociative('SELECT * FROM service_hosting_server');
     expect($servers)->toHaveCount(1)
         ->and($servers[0])->toMatchArray([
-            'name' => 'cp1', 'ip' => '203.0.113.5', 'hostname' => 'cp1.host.test', 'manager' => 'Whm', 'active' => 0, 'secure' => 1, 'port' => null,
+            'name' => 'cp1', 'ip' => '203.0.113.5', 'hostname' => 'cp1.host.test', 'manager' => 'Whm', 'active' => 0, 'held' => 1, 'secure' => 1, 'port' => null,
             'username' => 'sealed:root', 'password' => 'sealed:server-pass', 'accesshash' => 'sealed:whm-token', 'ns1' => 'ns1.host.test', 'ns5' => 'ns5.host.test', 'max_accounts' => 200,
         ])
         ->and(json_decode((string) $servers[0]['assigned_ips'], true))->toBe(['203.0.113.6']);

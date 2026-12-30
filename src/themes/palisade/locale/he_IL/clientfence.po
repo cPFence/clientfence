@@ -43273,3 +43273,12 @@ msgstr "הפנו שאלה לצוות התמיכה שלנו"
 #: src/themes/palisade/html/partials/guest_dashboard.html.twig
 msgid "Current outages and planned work"
 msgstr "השבתות נוכחיות ועבודות מתוכננות"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/Service.php
+msgid "This hosting server was imported and has not been switched on yet, so nothing was sent to it."
+msgstr "שרת האחסון הזה יובא וטרם הופעל ב־ClientFence, ולכן לא נשלחו אליו פקודות."
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
+msgstr "השרת הזה יובא. עד שתפעילו אותו, ClientFence לא ישלח אליו פקודות עבור אף חשבון."

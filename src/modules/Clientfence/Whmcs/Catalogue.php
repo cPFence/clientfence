@@ -244,6 +244,7 @@ final class Catalogue
             'status_url' => self::cut($row['statusaddress'] ?? '', 255) ?: null,
             // Owner decision: switched off until the cutover.
             'active' => 0,
+            'held' => 1,
             'max_accounts' => (int) ($row['maxaccounts'] ?? 0) ?: null,
             'ns1' => self::cut($row['nameserver1'] ?? '', 100) ?: null,
             'ns2' => self::cut($row['nameserver2'] ?? '', 100) ?: null,

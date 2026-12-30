@@ -73,6 +73,7 @@ final class Migrations
         46 => 'm46ClientLimit',
         47 => 'm47TicketSecretAuthor',
         48 => 'm48EmailLogSize',
+        49 => 'm49HostingServerHold',
     ];
 
     public static function latest(): int
@@ -771,6 +772,31 @@ final class Migrations
         $length = $db->createSchemaManager()->listTableColumns('activity_client_email')['content_html']->getLength();
         if ($length !== null && $length < 16777215) {
             $db->executeStatement('ALTER TABLE `activity_client_email` MODIFY COLUMN `content_html` mediumtext DEFAULT NULL');
+        }
+    }
+
+    private static function m49HostingServerHold(\Pimple\Container $di): void
+    {
+        $db = $di['dbal'];
+        $schema = $db->createSchemaManager();
+        if (!isset($schema->listTableColumns('service_hosting_server')['held'])) {
+            $column = $db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform
+                ? 'tinyint(1) NOT NULL DEFAULT 0 AFTER active'
+                : 'integer NOT NULL DEFAULT 0';
+            $db->executeStatement('ALTER TABLE service_hosting_server ADD COLUMN held ' . $column);
+        }
+        if ($schema->tablesExist(['mod_clientfence_import_map'])) {
+            // An account of an order made here shows that the server was already in use; any other imported one waits.
+            // Compared in PHP: one query over both lists takes minutes on a large shop (client_order.service_id has no index).
+            $imported = $db->fetchFirstColumn("SELECT o.service_id FROM client_order o JOIN mod_clientfence_import_map m ON m.target_id = o.id
+                WHERE o.service_type = 'hosting' AND o.service_id IS NOT NULL AND m.source = 'whmcs' AND m.entity = 'service'");
+            $servers = $db->fetchFirstColumn("SELECT s.id FROM service_hosting_server s JOIN mod_clientfence_import_map m ON m.target_id = s.id
+                WHERE s.active = 0 AND s.held = 0 AND m.source = 'whmcs' AND m.entity = 'server'");
+            foreach ($servers as $id) {
+                if (array_diff($db->fetchFirstColumn('SELECT id FROM service_hosting WHERE service_hosting_server_id = ?', [$id]), $imported) === []) {
+                    $db->executeStatement('UPDATE service_hosting_server SET held = 1 WHERE id = ?', [$id]);
+                }
+            }
         }
     }
 }

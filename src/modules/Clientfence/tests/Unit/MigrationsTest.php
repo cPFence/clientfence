@@ -33,7 +33,7 @@ function migration40Tables(Doctrine\DBAL\Connection $db, bool $invoice = true): 
     $db->executeStatement('CREATE TABLE client_balance (id INTEGER PRIMARY KEY, client_id INTEGER, type TEXT, rel_id TEXT, amount REAL, description TEXT)');
     // With 38's client_id (its MySQL DDL then finds it there).
     $db->executeStatement('CREATE TABLE `transaction` (id INTEGER PRIMARY KEY, invoice_id INTEGER, txn_id TEXT, client_id INTEGER)');
-    $db->executeStatement('CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER)');
+    $db->executeStatement('CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, source_id TEXT, target_id INTEGER, created_at TEXT)');
 }
 
 test('pending migrations run in order and the level is recorded after each', function (): void {
@@ -172,11 +172,12 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
     // 40 reads the invoices, their lines, balance rows and payments, and the import's map.
     migration40Tables($db, false);
-    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT, active INTEGER)');
+    $db->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, created_at TEXT)');
     // 19 adds the client profile switches and checks the import's state.
     $db->executeStatement('CREATE TABLE mod_clientfence_state (name TEXT PRIMARY KEY, value TEXT, updated_at TEXT)');
     // 20 adds the service's payment method.
-    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, service_type TEXT, service_id INTEGER)');
     $db->executeStatement('CREATE TABLE activity_client_history (id INTEGER PRIMARY KEY, client_id INTEGER, ip TEXT, created_at TEXT)');
     $db->executeStatement('CREATE TABLE activity_admin_history (id INTEGER PRIMARY KEY, admin_id INTEGER, ip TEXT, created_at TEXT)');
     $db->insert('activity_client_history', ['client_id' => 7, 'ip' => '203.0.113.7', 'created_at' => '2026-11-01 10:00:00']);
@@ -195,10 +196,11 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     // 21 adds the invoice's copy of the custom client fields shown on it; 24 (and 25) the RP ID each passkey was made for;
     // 26 the site of each record (the tables this database lacks are left out); 27 the counters of the number series;
     // 28 the site of each notice and logged email; 29 finds no email column on this client table.
-    expect(Migrations::apply($di))->toBe([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48])
+    expect(Migrations::apply($di))->toBe(range(12, 49))
         ->and($columns('product'))->toBe(['id', 'client_limit'])
         ->and($columns('support_ticket_secret'))->toBe(['id', 'added_by_admin_id'])
-        ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site'])
+        ->and($columns('service_hosting_server'))->toBe(['id', 'ns4', 'ns5', 'active', 'held'])
+        ->and($columns('client_order'))->toBe(['id', 'service_type', 'service_id', 'gateway_id', 'site'])
         ->and($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and([$columns('pay_gateway'), $columns('client'), $columns('invoice')])->toBe([['id', 'gateway', 'position'], ['id', 'po_number', 'overdue_notices', 'separate_invoices', 'auto_charge', 'allow_sso', 'status_update', 'site'], ['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site']])
         ->and($columns('activity_client_history'))->toBe(['id', 'client_id', 'ip', 'created_at', 'user_id', ...$details])
@@ -216,7 +218,7 @@ test('migration 12 adds the sign-in details to both login histories, once', func
     expect($columns('client_passkey'))->toBe(['id', 'rp_id'])
         ->and($columns('activity_client_history'))->toBe(['id', 'client_id', 'ip', 'created_at', 'user_id', ...$details])
         ->and($columns('invoice'))->toBe(['id', 'client_id', 'status', 'refund', 'notes', 'base_income', 'po_number', 'buyer_custom', 'site'])
-        ->and($columns('client_order'))->toBe(['id', 'gateway_id', 'site']);
+        ->and($columns('client_order'))->toBe(['id', 'service_type', 'service_id', 'gateway_id', 'site']);
 });
 
 test('migration 26 adds the site of each record as an empty column, once', function (): void {
@@ -341,7 +343,9 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $db->insert('client_passkey', ['id' => 2, 'name' => 'other host', 'site' => 'shop/shop']);
     $db->executeStatement('CREATE TABLE invoice_number_counter (prefix TEXT PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE service_domain (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
-    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT)');
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, ns4 TEXT, ns5 TEXT, active INTEGER)');
+    $db->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, created_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, service_type TEXT, service_id INTEGER)');
     $db->executeStatement('CREATE TABLE support_ticket_cc (ticket_id INTEGER, email TEXT)');
     $db->executeStatement('CREATE TABLE support_ticket_secret (id INTEGER PRIMARY KEY)');
     $db->executeStatement('CREATE TABLE product_category (id INTEGER PRIMARY KEY, title TEXT)');
@@ -357,7 +361,7 @@ test('a database at level 24 that ran its first form gets the RP ID from step 25
     $steps = array_map(static fn (string $method): Closure => static fn () => (new ReflectionMethod(Migrations::class, $method))->invoke(null, $di), (new ReflectionClassConstant(Migrations::class, 'LIST'))->getValue());
 
     // (26, 28 and 29 then find none of their tables here, 27 its counter table, and 34 no brand color.)
-    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48])
+    expect(Migrations::run($db->getNativeConnection(), $steps))->toBe([25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49])
         ->and($columns())->toBe(['id', 'name', 'rp_id'])
         // The other host's passkey stays (it still counts for two-factor sign-in) with an RP ID no host has.
         ->and($db->fetchAllAssociative('SELECT * FROM client_passkey'))->toBe([['id' => 1, 'name' => 'primary', 'rp_id' => null], ['id' => 2, 'name' => 'other host', 'rp_id' => '']])
@@ -608,4 +612,47 @@ test('migration 45 adds the add-ons switch to the promotions, off (CF-845)', fun
         (new ReflectionMethod(Migrations::class, 'm45PromoAddons'))->invoke(null, $di);
         expect($db->fetchAllAssociative('SELECT * FROM promo_option'))->toBe([['promo_id' => 3, 'include_options' => 1, 'include_addons' => 0]]);
     }
+});
+
+test('migration 49 holds inactive WHMCS servers with no locally created hosting accounts', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE setting (id INTEGER PRIMARY KEY, param TEXT, value TEXT, updated_at TEXT)');
+    $db->insert('setting', ['param' => Migrations::SETTING, 'value' => '48']);
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, active INTEGER)');
+    $db->executeStatement('CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, created_at TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, service_type TEXT, service_id INTEGER)');
+    $db->executeStatement("CREATE TABLE mod_clientfence_import_map (source TEXT, entity TEXT, target_id INTEGER, created_at TEXT DEFAULT '2026-12-01 12:00:00')");
+    $db->executeStatement('INSERT INTO service_hosting_server VALUES (1, 0), (2, 0), (3, 0), (4, 1), (5, 0), (6, 0)');
+    $db->executeStatement("INSERT INTO service_hosting VALUES (10, 1, '2026-12-01 12:00:00'), (11, 3, '2026-12-01 11:59:59'), (12, 3, '2026-12-02 12:00:00'), (13, 6, '2026-12-02 12:00:00')");
+    $db->executeStatement("INSERT INTO client_order VALUES (20, 'hosting', 10), (21, 'hosting', 11), (22, 'hosting', 12), (23, 'hosting', 13)");
+    $db->executeStatement("INSERT INTO mod_clientfence_import_map (source, entity, target_id) VALUES
+        ('whmcs', 'server', 1), ('whmcs', 'server', 3), ('whmcs', 'server', 4), ('whmcs', 'server', 5), ('whmcs', 'server', 6),
+        ('whmcs', 'service', 20), ('whmcs', 'service', 21), ('whmcs', 'service', 23)");
+
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+    $di['pdo'] = $db->getNativeConnection();
+    $holds = 'SELECT held FROM service_hosting_server ORDER BY id';
+
+    expect(Migrations::apply($di))->toBe([49])
+        ->and($db->fetchFirstColumn($holds))->toBe([1, 0, 0, 0, 1, 1]);
+
+    (new ReflectionMethod(Migrations::class, 'm49HostingServerHold'))->invoke(null, $di);
+    expect($db->fetchFirstColumn($holds))->toBe([1, 0, 0, 0, 1, 1]);
+
+    // Staff switched server 1 on to release it, then off again.
+    $db->update('service_hosting_server', ['held' => 0], ['id' => 1]);
+    expect(Migrations::apply($di))->toBe([])
+        ->and($db->fetchFirstColumn($holds))->toBe([0, 0, 0, 0, 1, 1]);
+});
+
+test('migration 49 adds the hold column when there is no import map', function (): void {
+    $db = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $db->executeStatement('CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, active INTEGER)');
+    $db->executeStatement('INSERT INTO service_hosting_server VALUES (1, 0)');
+    $di = Tests\Helpers\container();
+    $di['dbal'] = $db;
+
+    (new ReflectionMethod(Migrations::class, 'm49HostingServerHold'))->invoke(null, $di);
+    expect($db->fetchOne('SELECT held FROM service_hosting_server WHERE id = 1'))->toBe(0);
 });

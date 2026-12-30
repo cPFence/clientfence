@@ -1264,6 +1264,8 @@ CREATE TABLE `service_hosting_server` (
   `assigned_ips` mediumtext,
   `status_url` varchar(255) DEFAULT NULL,
   `active` tinyint(1) DEFAULT NULL,
+  -- ClientFence core patch (CF-1006): imported servers wait for their first activation.
+  `held` tinyint(1) NOT NULL DEFAULT 0,
   `max_accounts` bigint(20) DEFAULT NULL,
   `ns1` varchar(100) DEFAULT NULL,
   `ns2` varchar(100) DEFAULT NULL,

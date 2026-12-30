@@ -38240,3 +38240,12 @@ msgstr "向我们的支持团队提问"
 #: src/themes/palisade/html/partials/guest_dashboard.html.twig
 msgid "Current outages and planned work"
 msgstr "当前故障及计划内工作"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicehosting/Service.php
+msgid "This hosting server was imported and has not been switched on yet, so nothing was sent to it."
+msgstr "此主机服务器已导入，但尚未在 ClientFence 中启用，因此未向它发送任何命令。"
+
+#: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
+msgstr "此服务器是通过导入添加的。在您启用它之前，ClientFence 不会为任何账户向此服务器发送命令。"
