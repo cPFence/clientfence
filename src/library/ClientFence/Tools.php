@@ -69,7 +69,8 @@ class Tools
     {
         $characters = 'abcdefghijklmnopqrstuvwxyz';
         $numbers = '0123456789';
-        $specialCharacters = '!@#$%&?()+-_';
+        // ClientFence core patch: no hyphen in generated passwords, a leading one reads as an option on command-line panels.
+        $specialCharacters = '!@#$%&?()+_';
 
         // Backwards compatibility with previous behavior
         if (is_int($includeSpecial)) {

@@ -314,3 +314,10 @@ test('withLock refuses when the lock is busy and runs without MySQL', function (
         ->and($ran)->toBeFalse()
         ->and(ClientFence\Tools::withLock(new Pimple\Container(), 'fb:x', fn (): int => 7))->toBe(7);
 });
+
+test('a generated password mixes all kinds of characters and has no hyphen', function (): void {
+    $password = (new ClientFence\Tools())->generatePassword(5000, true);
+
+    expect($password)->toHaveLength(5000)->toMatch('/[a-z]/')->toMatch('/[A-Z]/')->toMatch('/[0-9]/')
+        ->toMatch('/^[a-zA-Z0-9!@#$%&?()+_]+$/')->toMatch('/[^a-zA-Z0-9]/');
+});
