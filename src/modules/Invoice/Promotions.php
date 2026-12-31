@@ -64,11 +64,9 @@ final class Promotions
                 throw new InformationException('This promotion does not apply to the product or billing period of this order.');
             }
 
-            // From the order's own price, in its currency (Product\Service::getOrderPromoDiscount()).
             $currency = (string) $order->currency;
             $rate = $di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency)
                 ?? throw new \ClientFence\Exception("Currency conversion rate cannot be determined for code {$currency}");
-            $full = $productService->getOrderPromoDiscount($product, $promo, $config, (float) $order->price, (float) $order->quantity, (float) $rate);
 
             // Invoice lines are net when prices include tax (Service::applyInclusiveTax()): so is the discount line.
             $invoiceService = $di['mod_service']('Invoice');
@@ -76,9 +74,15 @@ final class Promotions
             $taxRate = \ClientFence\Site::on($di, 'invoice', (int) $invoice->id, static fn (): float => $invoiceService->pricesIncludeTax((int) $invoice->client_id)
                 ? ((float) $invoice->taxrate ?: (float) $di['mod_service']('Invoice', 'Tax')->getLocationTaxRate($client)) : 0.0);
             $lines = round(array_sum(array_map(static fn (array $l): float => (float) $l['price'] * (float) $l['quantity'], $orderLines)), 2);
+            // ClientFence core patch (CF-1050): the domain order holds the registration price, even on a renewal.
+            $line = reset($orderLines);
+            $renewal = $product->getType() === \ClientFence\Mod\Product\Service::DOMAIN && $line['task'] === \Model_InvoiceItem::TASK_RENEW;
+            $price = $renewal ? (float) $line['price'] * (100 + $taxRate) / 100 : (float) $order->price;
+            $quantity = (float) ($renewal ? $line['quantity'] : $order->quantity);
+            $full = $productService->getOrderPromoDiscount($product, $promo, $config, $price, $quantity, (float) $rate);
             // A prorated line (an add-on to its parent's due date) takes the same share of the discount, as at checkout;
             // a renewal line is the full price. The options keep their own share (getOrderPromoDiscount()).
-            $orderTotal = (float) $order->price * (float) $order->quantity;
+            $orderTotal = $price * $quantity;
             $share = $orderTotal > 0 ? min(1.0, ($taxRate > 0 ? $lines * (100 + $taxRate) / 100 : $lines) / $orderTotal) : 1.0;
             $gross = round($full * $share, 2);
             $net = $taxRate > 0 ? round($gross * 100 / (100 + $taxRate), 2) : $gross;
@@ -98,7 +102,7 @@ final class Promotions
             }
             $grossTaken = ($amount === $net ? $gross : round($amount * (100 + $taxRate) / 100, 2)) + round($setup * (100 + $taxRate) / 100, 2);
             $amount += $setup;
-            $taxed = (bool) reset($orderLines)['taxed'];
+            $taxed = (bool) $line['taxed'];
 
             // CF-845: no second use beside the order's product or add-on of the same checkout.
             if (!$productService->getPromoRedemptionRepository()->sharesUse((int) $promo->getId(), (int) $invoice->client_id, $orderId, (int) $invoice->id)) {
@@ -166,7 +170,15 @@ final class Promotions
             }
             $currency = (string) $order->currency;
             $rate = (float) $di['mod_service']('Currency')->getCurrencyRepository()->getRateByCode($currency);
-            $discount = $productService->getOrderPromoDiscount($product, $promo, $config, (float) $order->price, (float) $order->quantity, $rate);
+            // ClientFence core patch (CF-1050): without an invoice, use the renewal rate for the order's site and currency.
+            $price = (float) $order->price;
+            $quantity = (float) $order->quantity;
+            if ($product->getType() === \ClientFence\Mod\Product\Service::DOMAIN) {
+                $line = $productService->inCurrency($currency, \ClientFence\Mod\Product\CurrencyPrices::orderSite($di, (int) $order->id))->getProductRenewalLineConfig($product, $config);
+                $price = $line['price'] * $rate;
+                $quantity = (float) $line['quantity'];
+            }
+            $discount = $productService->getOrderPromoDiscount($product, $promo, $config, $price, $quantity, $rate);
             if ($discount <= 0) {
                 throw new InformationException('This promotion does not apply to the product or billing period of this order.');
             }

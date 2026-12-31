@@ -15502,10 +15502,6 @@ msgstr ""
 msgid "Instant payment notification (IPN) did not pass gateway :id validation"
 msgstr ""
 
-#: src/modules/Client/ServiceBalance.php
-msgid "Insufficient credit balance"
-msgstr ""
-
 #: src/modules/Currency/templates/admin/mod_currency_settings.html.twig
 msgid "Integrations / Automation"
 msgstr ""
@@ -30870,7 +30866,7 @@ msgstr ""
 msgid "The client group that can order was not found."
 msgstr ""
 
-#: src/modules/Client/Api/Admin.php
+#: src/modules/Client/Api/Admin.php src/modules/Client/ServiceBalance.php
 msgid "The client has :amount :currency credit. You cannot remove more than that."
 msgstr ""
 
@@ -31236,6 +31232,10 @@ msgstr ""
 
 #: src/modules/Support/NetworkIssues.php
 msgid "The end must be a date and time after the start."
+msgstr ""
+
+#: src/modules/Formbuilder/Service.php
+msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig

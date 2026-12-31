@@ -421,9 +421,10 @@ class Service implements InjectionAwareInterface
 
             $addon = $this->getAddonById((int) $addonId);
             // ClientFence core patch: selected add-ons bypass the active product finders.
-            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
+            // ClientFence core patch (CF-1040): add-ons are created without a category, so only their product restriction applies.
             if (!$addon instanceof Product || $addon->getStatus() !== 'enabled' || !in_array((int) $addonId, $validAddons)
-                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId())) {
+                || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', (int) $addonId)
+                || ($addon->getProductCategoryId() !== null && !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId()))) {
                 throw new \ClientFence\InformationException('One or more of your selected add-ons are invalid for the associated product.');
             }
 
@@ -1519,8 +1520,9 @@ class Service implements InjectionAwareInterface
         $addons = [];
         foreach ($this->getProductAddons($model, $isAdmin) as $addon) {
             // ClientFence core patch: the store offers no add-on its cart would refuse (a switched-off or paused type).
-            // ClientFence core patch: nor one the site does not offer (ClientFence\Site::visible()).
-            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId()) || !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId()))) {
+            // ClientFence core patch (CF-1040): the store and cart must agree on add-ons without a category.
+            if (!$isAdmin && (\ClientFence\ServiceTypes::isSwitchedOff($this->di, $addon->getType()) || !\ClientFence\Site::shows($this->di, 'product', $addon->getId())
+                || ($addon->getProductCategoryId() !== null && !\ClientFence\Site::shows($this->di, 'product_category', $addon->getProductCategoryId())))) {
                 continue;
             }
             $d = $this->toAddonArray($addon, true, $isAdmin);

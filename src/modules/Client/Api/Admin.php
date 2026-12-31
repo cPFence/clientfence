@@ -685,6 +685,15 @@ class Admin extends \ClientFence\Api\AbstractApi
         $client_id = $model->getClientId();
         $amount = $model->getAmount();
 
+        // ClientFence core patch (CF-1039): deleting a credit must leave unpaid invoices' payments intact.
+        if ($amount > 0) {
+            $balance = $this->getDi()['mod_service']('Invoice')->getFreeCredit((int) $client_id);
+            if ($amount > $balance) {
+                $client = $this->getDi()['em']->getRepository(Client::class)->find($client_id);
+                throw new InformationException('The client has :amount :currency credit. You cannot remove more than that.', [':amount' => number_format(max($balance, 0), 2, '.', ''), ':currency' => (string) $client->getCurrency()]);
+            }
+        }
+
         $this->getDi()['em']->remove($model);
         $this->getDi()['em']->flush();
 

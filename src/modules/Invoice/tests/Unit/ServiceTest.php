@@ -4260,6 +4260,7 @@ test('removing a client also removes the client\'s invoices and subscriptions', 
     $subscriptionService = Mockery::mock(ServiceSubscription::class);
     $subscriptionService->shouldReceive('cancel')->once()->with($subscription);
     $subscriptionService->shouldReceive('cancel')->once()->with($refused)->andThrow(new ClientFence\InformationException('Cancel it in PayPal'));
+    $subscriptionService->shouldReceive('unsubscribe')->once()->with($refused);
     $subscriptionService->shouldReceive('cancel')->never()->with($canceled);
     $subscriptionService->shouldReceive('delete')->times(3);
     $di = container();

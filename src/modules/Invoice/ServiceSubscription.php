@@ -117,6 +117,13 @@ class ServiceSubscription implements InjectionAwareInterface
 
     public function delete(\Model_Subscription $model): bool
     {
+        // ClientFence core patch (CF-1028): stop recurring charges before removing the gateway reference.
+        if ($model->status !== 'canceled' && $model->sid
+            && ($gateway = $this->di['db']->load('PayGateway', (int) $model->pay_gateway_id))
+            && method_exists($this->di['mod_service']('Invoice', 'PayGateway')->getAdapterClassName($gateway), 'cancelSubscription')) {
+            $this->cancelAtGateway($model);
+        }
+
         $id = $model->id;
         $this->di['db']->trash($model);
 
@@ -210,7 +217,9 @@ class ServiceSubscription implements InjectionAwareInterface
 
     public function isSubscribable($invoice_id): bool
     {
-        return $this->getSubscriptionPeriodByInvoiceId((int) $invoice_id) !== null;
+        // ClientFence core patch (CF-1035): a subscription would charge the full period again after a part payment.
+        return $this->getSubscriptionPeriodByInvoiceId((int) $invoice_id) !== null
+            && $this->di['mod_service']('Invoice')->getAmountPaid((int) $invoice_id) <= 0;
     }
 
     public function getSubscriptionPeriod(\Model_Invoice $invoice): ?string

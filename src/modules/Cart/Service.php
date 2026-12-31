@@ -722,8 +722,10 @@ class Service implements InjectionAwareInterface
             foreach ($allCartProducts as $cProduct) {
                 $config = json_decode($this->cartProductConfig($cProduct) ?? '', true);
                 if (isset($config['parent_id']) && $config['parent_id'] == $this->cartProductProductId($cartProduct)) {
-                    $domain_name_addon = $config['domain_name'] ?? '';
-                    if ($domain_name && $domain_name != $domain_name_addon) {
+                    // ClientFence core patch (CF-1042): two lines of the same plan can have no domain name.
+                    if (isset($config_main[self::CART_FAMILY_KEY], $config[self::CART_FAMILY_KEY])
+                        ? $config_main[self::CART_FAMILY_KEY] !== $config[self::CART_FAMILY_KEY]
+                        : $domain_name && $domain_name != ($config['domain_name'] ?? '')) {
                         continue;
                     }
                     if ($cProduct instanceof CartProduct) {
@@ -1369,10 +1371,11 @@ class Service implements InjectionAwareInterface
                     }
 
                     // ClientFence core patch: a client's saved cart may predate a product or service module switch-off.
-                    // ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\Site::visible()).
+                    // ClientFence core patch (CF-1040): only add-ons can be offered without a category on a restricted site.
                     if ($staff === null && ($product->getStatus() !== 'enabled'
                         || \ClientFence\ServiceTypes::isSwitchedOff($this->di, $product->getType()) || !\ClientFence\Site::shows($this->di, 'product', $product->getId())
-                        || !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId()))) {
+                        || (($product->getProductCategoryId() !== null || !$product->isAddon())
+                            && !\ClientFence\Site::shows($this->di, 'product_category', $product->getProductCategoryId())))) {
                         throw new \ClientFence\InformationException('Unable to complete order. One or more of the selected products are invalid.');
                     }
 

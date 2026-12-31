@@ -137,7 +137,7 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
     // form field with one of these names is not kept, so a client cannot set them.
     public const ORDER_KEYS = [
         'id', 'product_id', 'client_id', 'form_id', 'parent_id', 'promo_id', 'order_id', 'client_order_id',
-        'period', 'quantity', 'multiple', 'addons', 'price', 'setup_price', 'total', 'discount',
+        'period', 'quantity', 'multiple', 'addons', 'options', 'option_lines', 'price', 'setup_price', 'total', 'discount',
         'discount_price', 'discount_setup', 'currency', 'title', 'type', 'unit', 'plugin', 'config',
         'notes', 'status', 'action', 'meta', 'invoice_option', 'skip_validation', 'group_id',
         'created_at', 'updated_at', 'activated_at', 'expires_at',

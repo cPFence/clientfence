@@ -272,9 +272,9 @@ test('download headers preserve the original name and supply an ASCII fallback',
     'percent sign' => ['sendProductFile', '100%.pdf', '100_.pdf'],
 ]);
 
-test('replacing a product file updates active and pending orders and saves the product', function (): void {
+test('replacing a product file updates active and pending orders and saves the product', function (array $settings): void {
     $oldConfig = ['filename' => 'old.pdf', 'stored_filename' => str_repeat('a', 64)];
-    $product = serviceDownloadableCreateProductEntity(1, json_encode($oldConfig + ['update_orders' => true]));
+    $product = serviceDownloadableCreateProductEntity(1, json_encode($oldConfig + $settings));
     $active = new Model_ClientOrder();
     $active->loadBean(new Tests\Helpers\DummyBean());
     $active->id = 1;
@@ -335,4 +335,4 @@ test('replacing a product file updates active and pending orders and saves the p
         ->and(json_decode($pending->config, true))->toBe($expected)
         ->and($download->filename)->toBe('new.pdf')
         ->and($download->stored_filename)->toBe($newConfig['stored_filename']);
-});
+})->with(['enabled' => [['update_orders' => true]], 'default' => [[]]]);

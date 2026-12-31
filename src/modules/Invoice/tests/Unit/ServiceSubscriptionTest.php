@@ -498,28 +498,51 @@ test('converts to api array', function (): void {
     expect($result['gateway'])->toBeArray();
 });
 
-test('deletes a subscription', function (): void {
+test('deleting a subscription stops an active gateway charge before removing the record', function (string $status, ?string $sid, ?string $adapter): void {
     $service = new ServiceSubscription();
     $subscriptionModel = new Model_Subscription();
     $subscriptionModel->loadBean(new Tests\Helpers\DummyBean());
+    $subscriptionModel->status = $status;
+    $subscriptionModel->sid = $sid;
+    $subscriptionModel->pay_gateway_id = 2;
 
     $dbMock = Mockery::mock('ClientFence\Database');
-    $dbMock->shouldReceive('trash')
-        ->atLeast()->once();
+    $gateway = $adapter ? new Model_PayGateway() : null;
+    $dbMock->allows('load')->with('PayGateway', 2)->andReturn($gateway);
+    $dbMock->allows('getExistingModelById')->with('PayGateway', 2, 'Payment gateway not found')->andReturn($gateway);
+    $gateways = Mockery::mock(ServicePayGateway::class);
+    $gateways->allows('getAdapterClassName')->andReturn($adapter);
+    if ($adapter === Payment_Adapter_Stripe::class && $status === 'active' && $sid) {
+        $stripe = Mockery::mock(Payment_Adapter_Stripe::class);
+        $stripe->expects('cancelSubscription')->with($sid)->globally()->ordered();
+        $gateways->expects('getPaymentAdapter')->with($gateway)->andReturn($stripe);
+    }
 
     $eventsMock = Mockery::mock('ClientFence\EventManager');
-    $eventsMock->shouldReceive('fire')
-        ->atLeast()->once();
-
     $di = container();
     $di['db'] = $dbMock;
+    $di['mod_service'] = $di->protect(fn () => $gateways);
     $di['logger'] = new Tests\Helpers\TestLogger();
     $di['events_manager'] = $eventsMock;
     $service->setDi($di);
 
-    $result = $service->delete($subscriptionModel);
-    expect($result)->toBeTrue();
-});
+    if ($adapter === Payment_Adapter_PayPalEmail::class) {
+        $gateways->expects('getPaymentAdapter')->andReturn(new Payment_Adapter_PayPalEmail(['email' => 'merchant@example.com']));
+        expect(fn () => $service->delete($subscriptionModel))->toThrow(ClientFence\InformationException::class, 'Cancel subscription I-PAYPAL in PayPal');
+
+        return;
+    }
+    $dbMock->expects('trash')->with($subscriptionModel)->globally()->ordered();
+    $eventsMock->expects('fire');
+    expect($service->delete($subscriptionModel))->toBeTrue();
+})->with([
+    'active' => ['active', 'sub_1', Payment_Adapter_Stripe::class],
+    'already canceled' => ['canceled', 'sub_1', Payment_Adapter_Stripe::class],
+    'no subscription ID' => ['active', null, Payment_Adapter_Stripe::class],
+    'removed gateway' => ['active', 'sub_1', null],
+    'no cancellation method' => ['active', 'sub_1', Payment_Adapter_Custom::class],
+    'PayPal without keys' => ['active', 'I-PAYPAL', Payment_Adapter_PayPalEmail::class],
+]);
 
 test('gets search query with various parameters', function (array $data, string $expectedSqlPart, array $expectedParams): void {
     $service = new ServiceSubscription();
@@ -583,7 +606,7 @@ test('returns false when invoice is not subscribable', function (): void {
     expect($result)->toBeBool()->toBeFalse();
 });
 
-test('checks if invoice is subscribable', function (): void {
+test('only an invoice without a part payment can start a subscription', function (float $paid, bool $subscribable): void {
     $service = new ServiceSubscription();
     $dbMock = Mockery::mock('ClientFence\Database');
 
@@ -598,12 +621,13 @@ test('checks if invoice is subscribable', function (): void {
 
     $di = container();
     $di['db'] = $dbMock;
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->expects('getAmountPaid')->with(2)->andReturn($paid);
+    $di['mod_service'] = $di->protect(fn () => $invoices);
     $service->setDi($di);
 
-    $invoice_id = 2;
-    $result = $service->isSubscribable($invoice_id);
-    expect($result)->toBeBool()->toBeTrue();
-});
+    expect($service->isSubscribable(2))->toBe($subscribable);
+})->with([[0.0, true], [2.5, false]]);
 
 test('a renewal invoice cannot subscribe an order that already has another active subscription', function (int $relId, bool $subscribable): void {
     $order = new Model_ClientOrder();
@@ -671,6 +695,7 @@ test('a domain invoice can subscribe only at its renewal price in the order curr
     $di['dbal']->update('invoice_item', ['invoice_id' => 26], ['invoice_id' => 25]);
     $invoice = Mockery::mock(\ClientFence\Mod\Invoice\Service::class);
     $invoice->allows('pricesIncludeTax')->andReturn($inclusive);
+    $invoice->allows('getAmountPaid')->andReturn(0.0);
     $tax = Mockery::mock(\ClientFence\Mod\Invoice\ServiceTax::class);
     if ($inclusive) {
         $db->shouldReceive('load')->once()->with('Client', 0)->andReturn(new Model_Client());

@@ -243,11 +243,18 @@ class Pro
     private function removeLocked(): void
     {
         $extension = $this->di['mod_service']('extension');
+        $modules = [];
         foreach ($this->state()['installed']['modules'] ?? [] as $name) {
             if (!$this->isModuleName($name)) {
                 continue;
             }
-            if ($extension->isExtensionActive('mod', strtolower($name))) {
+            $modules[$name] = $extension->isExtensionActive('mod', strtolower($name));
+            if ($modules[$name]) {
+                $extension->assertModuleAdaptersUnused(strtolower($name));
+            }
+        }
+        foreach ($modules as $name => $active) {
+            if ($active) {
                 $this->di['api_admin']->extension_deactivate(['type' => 'mod', 'id' => strtolower($name)]);
             }
             $this->fs->remove($this->root . '/modules/' . $name);

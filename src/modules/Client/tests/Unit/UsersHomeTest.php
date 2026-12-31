@@ -201,6 +201,17 @@ function googleSignupWorld(string $ask): array
     return [$di, $db, $values];
 }
 
+test('cancelling Google sign-in carries the guest cart to the new session', function (): void {
+    [$di, , $values] = googleSignupWorld('0');
+    Google::startSignIn($di, []);
+    $di['session']->expects('regenerateId')->globally()->ordered();
+    $cart = Mockery::mock(ClientFence\Mod\Cart\Service::class);
+    $cart->expects('transferFromOtherSession')->with('session')->globally()->ordered()->andReturnTrue();
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['cart' => $cart]));
+
+    expect(Google::callback($di, ['state' => $values[Google::SESSION]['state'], 'error' => 'access_denied'], '192.0.2.1'))->toBe('login');
+});
+
 test('Google sign-up takes the answer of the sign-up form along; without one the profile page asks, once', function (string $ask, array $query, array $answers, array $asked): void {
     [$di, $db, $values] = googleSignupWorld($ask);
     Google::startSignIn($di, $query);

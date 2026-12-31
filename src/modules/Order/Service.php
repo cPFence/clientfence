@@ -1979,7 +1979,9 @@ class Service implements InjectionAwareInterface
         }
 
         $expires_at = $data['expires_at'] ?? null;
-        if (!empty($expires_at)) {
+        // ClientFence core patch (CF-1036): the staff form omits the time when it sends the expiry day.
+        $expiresDay = $order instanceof Order ? $order->getExpiresAt()?->format('Y-m-d') : substr((string) $order->expires_at, 0, 10);
+        if (!empty($expires_at) && $expires_at !== $expiresDay) {
             $expiresAtDate = date('Y-m-d H:i:s', (strtotime((string) $expires_at) ?: throw new \ClientFence\InformationException('Enter a valid date.')));
             if ($order instanceof Order) {
                 $order->setExpiresAt(new \DateTime($expiresAtDate));
@@ -2602,11 +2604,10 @@ class Service implements InjectionAwareInterface
                         AND COALESCE(other.rel_id, :none) IN (:' . implode(', :', array_keys($in)) . '))))',
             ['canceled' => \Model_Invoice::STATUS_CANCELED, 'now' => date('Y-m-d H:i:s'), 'unpaid' => \Model_Invoice::STATUS_UNPAID, 'type' => \Model_InvoiceItem::TYPE_ORDER, 'order_id' => (string) $orderId, 'renew' => \Model_InvoiceItem::TASK_RENEW, 'activate' => $firstInvoice ? \Model_InvoiceItem::TASK_ACTIVATE : \Model_InvoiceItem::TASK_RENEW, 'fee' => \ClientFence\Mod\Invoice\GatewayFees::TASK, 'discount' => 'discount', 'setup' => 'service', 'usage' => 'usage', 'none' => ''] + $in,
         );
-        // ClientFence core patch: a renewal invoice shared with other services (one invoice per due date) loses this order's lines instead, as in WHMCS.
+        // ClientFence core patch (CF-1037): any renewal still unpaid also bills another order or a separate charge.
         $db = $this->di['dbal'];
         $shared = $db->fetchFirstColumn('SELECT DISTINCT ii.invoice_id FROM invoice_item ii JOIN invoice i ON i.id = ii.invoice_id
-            WHERE i.status = :unpaid AND ii.type = :type AND ii.rel_id = :order_id AND ii.task = :renew AND ii.status = :pending
-            AND EXISTS (SELECT 1 FROM invoice_item other WHERE other.invoice_id = ii.invoice_id AND other.type = :type AND other.rel_id <> :order_id)', [
+            WHERE i.status = :unpaid AND ii.type = :type AND ii.rel_id = :order_id AND ii.task = :renew AND ii.status = :pending', [
             'unpaid' => \Model_Invoice::STATUS_UNPAID, 'type' => \Model_InvoiceItem::TYPE_ORDER, 'order_id' => (string) $orderId, 'renew' => \Model_InvoiceItem::TASK_RENEW, 'pending' => \Model_InvoiceItem::STATUS_PENDING_PAYMENT,
         ]);
         foreach ($shared as $invoiceId) {

@@ -486,7 +486,8 @@ class Service implements InjectionAwareInterface
         $result['credit'] = $row['credit'] ?? 0;
 
         $subscriptionService = $this->di['mod_service']('Invoice', 'Subscription');
-        $subscriptionPeriod = $subscriptionService->getSubscriptionPeriod($invoice);
+        // ClientFence core patch (CF-1035): offer only a one-time payment for the remaining balance.
+        $subscriptionPeriod = $unpaid && $result['amount_paid'] > 0 ? null : $subscriptionService->getSubscriptionPeriod($invoice);
         $result['subscribable'] = $subscriptionPeriod !== null;
         if ($deep && $result['subscribable']) {
             $period = $this->di['period']($subscriptionPeriod);
@@ -1907,9 +1908,9 @@ class Service implements InjectionAwareInterface
      * ClientFence core patch: what an invoice has received (WHMCS "amount paid"). Payments and applied credit wait in
      * the client's balance, set aside for the invoice, until it is paid.
      */
-    public function getAmountPaid(\Model_Invoice $invoice): float
+    public function getAmountPaid(\Model_Invoice|int $invoice): float
     {
-        return round((float) $this->di['dbal']->fetchOne('SELECT ' . self::PAID_SQL . ' FROM invoice m WHERE m.id = ?', [$invoice->id]), 2);
+        return round((float) $this->di['dbal']->fetchOne('SELECT ' . self::PAID_SQL . ' FROM invoice m WHERE m.id = ?', [is_int($invoice) ? $invoice : $invoice->id]), 2);
     }
 
     public function getBalanceDue(\Model_Invoice $invoice): float
@@ -4533,6 +4534,8 @@ class Service implements InjectionAwareInterface
                     $subscriptionService->cancel($subscription);
                 } catch (\Exception $e) {
                     $this->di['logger']->warning(sprintf('Client #%s removed: cancel subscription %s (%s) at the gateway by hand. %s', $client->id, $subscription->sid, $subscription->gateway_id, $e->getMessage()));
+                    // delete() refuses one that still runs at its gateway; the client goes all the same.
+                    $subscriptionService->unsubscribe($subscription);
                 }
             }
             $subscriptionService->delete($subscription);

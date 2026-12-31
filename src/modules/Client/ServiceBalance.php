@@ -161,8 +161,10 @@ class ServiceBalance implements InjectionAwareInterface
         }
         $amount = round((float) $amount, 2);
         \ClientFence\Tools::withLock($this->di, 'fb:credit_payment:client:' . $client->getId(), function () use ($client, $amount, $description): void {
-            if ($amount > $this->clientTotal($client)) {
-                throw new \ClientFence\InformationException('Insufficient credit balance');
+            // ClientFence core patch (CF-1039): part payments belong to their unpaid invoices.
+            $balance = $this->di['mod_service']('Invoice')->getFreeCredit((int) $client->getId());
+            if ($amount > $balance) {
+                throw new \ClientFence\InformationException('The client has :amount :currency credit. You cannot remove more than that.', [':amount' => number_format(max($balance, 0), 2, '.', ''), ':currency' => (string) $client->getCurrency()]);
             }
             $this->deductFunds($client, $amount, $description);
         });

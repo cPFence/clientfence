@@ -22,7 +22,7 @@ function addonOrdersDi(bool $parentIsAddon = false, array $siteMonthly = []): Pi
     $di = container();
     $product = fn (int $id, bool $addon = false): Product => Mockery::mock(Product::class, [
         'getId' => $id,
-        'getProductCategoryId' => 1,
+        'getProductCategoryId' => $id === 4 ? null : 1,
         'isAddon' => $addon,
         'getType' => $id === 4 ? 'example' : 'custom',
     ]);
@@ -119,12 +119,15 @@ test('a service excludes an add-on with a switched-off service module', function
     expect(array_keys(AddonOrders::products($di, addonOrdersService())))->toBe([2]);
 });
 
-test('a service offers only the add-ons its client\'s site offers (ClientFence\\Site::visible())', function (): void {
+test('a service offers only the add-ons its client\'s site offers (ClientFence\\Site::visible())', function (array $offers): void {
     $di = addonOrdersDi();
-    Tests\Helpers\offeringSite($di, ['product' => [1, 4]]);
+    Tests\Helpers\offeringSite($di, $offers);
 
     expect(array_keys(AddonOrders::products($di, addonOrdersService())))->toBe([4]);
-});
+})->with([
+    'product restriction' => [['product' => [1, 4]]],
+    'only the uncategorized add-on is visible' => [['product' => [1, 2, 4], 'product_category' => [3]]],
+]);
 
 test('the first invoice charges the days left to the service due date', function (): void {
     $order = addonOrdersService();

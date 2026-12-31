@@ -3366,7 +3366,7 @@ test('cancelOpenInvoices cancels discounted renewals with usage and a gateway fe
     $connection = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $connection->executeStatement('CREATE TABLE invoice (id INTEGER PRIMARY KEY, status TEXT, updated_at TEXT, tax_adjust REAL)');
     $connection->executeStatement("CREATE TABLE invoice_item (invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, unit TEXT, title TEXT, status TEXT DEFAULT 'pending_payment')");
-    foreach ([40, 41] as $id) {
+    foreach ([40, 41, 46] as $id) {
         $connection->insert('invoice', ['id' => $id, 'status' => 'unpaid']);
         $connection->insert('invoice_item', ['invoice_id' => $id, 'type' => 'order', 'rel_id' => '1', 'task' => 'renew', 'unit' => 'service']);
         $connection->insert('invoice_item', ['invoice_id' => $id, 'type' => 'custom', 'rel_id' => '1', 'unit' => 'discount']);
@@ -3392,6 +3392,7 @@ test('cancelOpenInvoices cancels discounted renewals with usage and a gateway fe
     $connection->insert('invoice', ['id' => 45, 'status' => 'unpaid']);
     $connection->insert('invoice_item', ['invoice_id' => 45, 'type' => 'order', 'rel_id' => '1', 'task' => 'activate', 'unit' => 'service']);
     $connection->insert('invoice_item', ['invoice_id' => 45, 'type' => 'custom', 'title' => 'Custom installation']);
+    $connection->insert('invoice_item', ['invoice_id' => 46, 'type' => 'custom', 'title' => 'Manual charge']);
 
     $dbal = Mockery::mock(Doctrine\DBAL\Connection::class);
     $dbal->shouldReceive('fetchAllAssociative')->once()->andReturn([]);
@@ -3412,11 +3413,12 @@ test('cancelOpenInvoices cancels discounted renewals with usage and a gateway fe
 
     // The renewal invoice shared with order 2 (one invoice per due date) stays for order 2 alone.
     expect($connection->fetchFirstColumn('SELECT status FROM invoice ORDER BY id'))->toBe($expected)
-        ->and($connection->fetchFirstColumn('SELECT rel_id FROM invoice_item WHERE invoice_id = 41'))->toBe(['2']);
+        ->and($connection->fetchFirstColumn('SELECT rel_id FROM invoice_item WHERE invoice_id = 41'))->toBe(['2'])
+        ->and($connection->fetchFirstColumn('SELECT title FROM invoice_item WHERE invoice_id = 46'))->toBe(['Manual charge']);
 })->with([
-    'staff cancel or delete' => [true, ['canceled', 'unpaid', 'canceled', 'unpaid', 'canceled', 'unpaid']],
+    'staff cancel or delete' => [true, ['canceled', 'unpaid', 'canceled', 'unpaid', 'canceled', 'unpaid', 'unpaid']],
     // At the period end (or by the cron) the service was used: its first invoice stays due.
-    'period end' => [false, ['canceled', 'unpaid', 'unpaid', 'unpaid', 'unpaid', 'unpaid']],
+    'period end' => [false, ['canceled', 'unpaid', 'unpaid', 'unpaid', 'unpaid', 'unpaid', 'unpaid']],
 ]);
 
 test('cancelFromOrder cancels linked subscriptions before the service action', function (): void {
@@ -5108,8 +5110,8 @@ test('a first registration takes the earlier registrar day and keeps the due tim
     expect($order->getExpiresAt()->format('Y-m-d H:i:s'))->toBe($earlier ? $deadline . ' 10:11:12' : $start->modify('+1 year')->format('Y-m-d H:i:s'));
 })->with([['register', true], ['transfer', false]]);
 
-test('updateOrder changes the activation day and keeps its time when the day is the same', function (string $day, string $expected): void {
-    $order = createEntity(Order::class, ['activatedAt' => new DateTime('2026-01-05 14:30:00')]);
+test('updateOrder keeps activation and expiry times when staff resend the same day', function (string $day, string $activation, string $expiry): void {
+    $order = createEntity(Order::class, ['activatedAt' => new DateTime('2026-01-05 14:30:00'), 'expiresAt' => new DateTime('2026-01-05 14:30:00')]);
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE client_order_meta (id INTEGER PRIMARY KEY, client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT, updated_at TEXT)');
     $di = container();
@@ -5122,11 +5124,13 @@ test('updateOrder changes the activation day and keeps its time when the day is 
     $serviceMock->shouldReceive('updateOrderMeta');
     $serviceMock->setDi($di);
 
-    expect($serviceMock->updateOrder($order, ['activated_at' => $day]))->toBeTrue()
-        ->and($order->getActivatedAt()->format('Y-m-d H:i:s'))->toBe($expected);
+    expect($serviceMock->updateOrder($order, ['activated_at' => $day, 'expires_at' => $day]))->toBeTrue()
+        ->and($order->getActivatedAt()->format('Y-m-d H:i:s'))->toBe($activation)
+        ->and($order->getExpiresAt()->format('Y-m-d H:i:s'))->toBe($expiry);
 })->with([
-    'same day' => ['2026-01-05', '2026-01-05 14:30:00'],
-    'other day' => ['2025-12-01', '2025-12-01 00:00:00'],
+    'same day' => ['2026-01-05', '2026-01-05 14:30:00', '2026-01-05 14:30:00'],
+    'other day' => ['2025-12-01', '2025-12-01 00:00:00', '2025-12-01 00:00:00'],
+    'explicit expiry time' => ['2026-01-05 18:00:00', '2026-01-05 14:30:00', '2026-01-05 18:00:00'],
 ]);
 
 // CF-145: a prorata service renews on its prorata day in either Renewal Day mode, back from a short month's last day.

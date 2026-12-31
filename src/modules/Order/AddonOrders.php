@@ -37,9 +37,9 @@ final class AddonOrders
         }
         $offered = [];
         foreach ($products->getProductAddons($parent) as $addon) {
-            // ClientFence core patch: visibility(product_category) also limits new add-ons.
+            // ClientFence core patch (CF-1040): an add-on without a category has only its own site restriction.
             if (\ClientFence\ServiceTypes::isSwitchedOff($di, $addon->getType()) || !\ClientFence\Site::shows($di, 'product', $addon->getId())
-                || !\ClientFence\Site::shows($di, 'product_category', $addon->getProductCategoryId())) {
+                || ($addon->getProductCategoryId() !== null && !\ClientFence\Site::shows($di, 'product_category', $addon->getProductCategoryId()))) {
                 continue;
             }
             if (!$products->isRecurrentProductPricing($addon) || ($period !== '' ? $products->isProductPeriodEnabled($addon, $period)

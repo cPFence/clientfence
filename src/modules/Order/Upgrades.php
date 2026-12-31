@@ -719,6 +719,10 @@ final class Upgrades
                 $order->period = (string) $up['to_period'];
                 $order->expires_at = (string) $up['to_expires_at'];
                 $order->config = json_encode($config);
+                // ClientFence core patch (CF-1041): a percentage may exclude the new option prices.
+                if ($optionsOnly) {
+                    $order->discount = $di['mod_service']('product')->repricedDiscount($order, $newPrice);
+                }
                 $order->updated_at = date('Y-m-d H:i:s');
                 $di['db']->store($order);
                 if ((float) $up['amount'] < 0) {
@@ -1128,8 +1132,17 @@ final class Upgrades
             throw new InformationException($refused);
         }
 
-        $renewal = $order->promo_recurring && $order->promo_id
-            ? $di['mod_service']('Product')->getRenewalPromoAdjustment($order, $newTotal / $quantity, (float) $quantity) : null;
+        // ClientFence core patch (CF-1041): quote the new options without changing the order used for proration.
+        if ($order->promo_recurring && $order->promo_id) {
+            $products = $di['mod_service']('product');
+            $preview = new \Model_ClientOrder();
+            $preview->loadBean(clone $order->unbox());
+            $preview->config = json_encode(self::withOptions(json_decode((string) $order->config, true) ?: [], $new));
+            $preview->price = round($newTotal / $quantity, 2);
+            $newTotal = self::orderTotal($preview);
+            $preview->discount = $products->repricedDiscount($preview, $preview->price);
+            $renewal = $products->getRenewalPromoAdjustment($preview, $preview->price, (float) $quantity);
+        }
 
         return [
             'product_id' => (int) $order->product_id,
@@ -1200,6 +1213,8 @@ final class Upgrades
         }
         $note = sprintf('Options changed by staff: %s to %s', Options::summary($own['lines']) ?: 'none', Options::summary($new['lines']) ?: 'none');
         $old = round((float) $order->price, 2);
+        // ClientFence core patch (CF-1041): staff repricing needs the new option lines to calculate the discount.
+        $order->config = json_encode($config);
         if ($reprice) {
             $rate = self::rate(self::db($di), (string) $order->currency);
             if ($rate === null) {
@@ -1208,9 +1223,9 @@ final class Upgrades
             // ClientFence (QA r8 P-01): staff repricing uses today's prices and cycle for both choices too.
             $current = self::currentOptionsPrice($di, (int) $order->product_id, $own, $period, true, (string) $order->currency, $site);
             $order->price = max(0.0, round($old + ($new['price'] - $current) * $rate, 2));
+            $order->discount = $di['mod_service']('product')->repricedDiscount($order, $order->price);
             $note .= sprintf('; price %s to %s %s', number_format($old, 2, '.', ''), number_format((float) $order->price, 2, '.', ''), $order->currency);
         }
-        $order->config = json_encode($config);
         $order->updated_at = date('Y-m-d H:i:s');
         $db = self::db($di);
         $db->beginTransaction();

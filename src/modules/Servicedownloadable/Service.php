@@ -387,8 +387,8 @@ class Service implements InjectionAwareInterface
         $config = json_decode($productModel->getConfig() ?? '', true) ?? [];
         $oldStoredFilename = $config[self::STORED_FILENAME_CONFIG_KEY] ?? null;
 
-        // Check if update_orders is true and update all orders
-        if (isset($config['update_orders']) && $config['update_orders']) {
+        // ClientFence core patch (CF-1032): the product form defaults to keeping existing orders updated.
+        if ($config['update_orders'] ?? true) {
             $orderService = $this->di['mod_service']('order');
             $orders = $productService->getOrdersForProduct($productModel);
 

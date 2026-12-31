@@ -356,7 +356,7 @@ test('the invoice email names no charge when the cron\'s credit run pays the inv
     $world->balance = 10.0;
     expect($charge())->toBeNull();
 
-    // Credit does not pay an invoice in another currency, one set to "Do not apply credit", or an Add funds invoice.
+    // Credit does not pay an invoice in another currency or one set to "Do not apply credit".
     $world->db->update('client', ['currency' => 'EUR'], ['id' => 7]);
     expect($charge())->not->toBeNull();
     $world->db->update('client', ['currency' => 'USD'], ['id' => 7]);
@@ -364,7 +364,7 @@ test('the invoice email names no charge when the cron\'s credit run pays the inv
     expect($charge())->not->toBeNull();
     $world->db->executeStatement('DELETE FROM extension_meta');
     $world->db->insert('invoice_item', ['invoice_id' => 1, 'type' => Model_InvoiceItem::TYPE_DEPOSIT, 'rel_id' => 0]);
-    expect($charge())->not->toBeNull();
+    expect($charge())->toBeNull();
 });
 
 test('the invoice email warns instead of naming the charge when the saved card expires before the charge day', function (string $label, string $day, bool $expired): void {
@@ -416,6 +416,8 @@ test('the cron charges due invoices without a payment method or with Stripe, nev
     $invoice(8, 7, $day(-20));        // long overdue, tried today: the next try waits 7 days, not one cron run
     $world->db->insert('invoice_card_charge', ['invoice_id' => 8, 'attempts' => 1, 'last_attempt_at' => date('Y-m-d H:i:s')]);
     $invoice(9, 7, $day(-20), null, 'paid');
+    $invoice(10, 7, $day(0));
+    $world->db->insert('invoice_item', ['invoice_id' => 10, 'type' => Model_InvoiceItem::TYPE_DEPOSIT]);
     $invoice(11, 11, $day(0));
 
     SavedCards::runDue($world->di);

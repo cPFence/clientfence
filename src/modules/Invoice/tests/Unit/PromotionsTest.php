@@ -53,8 +53,7 @@ function promoWorld(string $status = 'unpaid', float $discount = 20.0, float $ta
     (new ReflectionProperty($world->promo, 'id'))->setValue($world->promo, 4);
     $world->promo->setCode('SAVE')->setRecurring($recurring);
 
-    $product = Mockery::mock(Product::class);
-    $product->allows('getType')->andReturn('custom');
+    $product = (new Product())->setType('custom');
     $products = Mockery::mock();
     $products->allows([
         'promoCanBeApplied' => true, 'isPromoAvailableForClientGroup' => true, 'canClientUsePromo' => true,
@@ -260,6 +259,22 @@ test('setting an order\'s promotion counts one use and records it; saving the sa
     expect($world->uses)->toBe(1)
         ->and($world->redemptions)->toHaveCount(1);
 });
+
+test('a domain promotion uses the renewal price and years even when registration was free', function (bool $onInvoice): void {
+    $world = promoWorld(discount: 50.0);
+    $world->order->price = 0;
+    $products = $world->di['mod_service']('Product');
+    $products->findProductById(2)->setType('domain');
+    if ($onInvoice) {
+        $world->db->update('invoice_item', ['task' => 'renew', 'price' => 15, 'quantity' => 2], ['type' => 'order']);
+        expect(Promotions::apply($world->di, $world->invoice, $world->promo, null))->toBe(30.0);
+    } else {
+        $products->expects('inCurrency')->with('USD', null)->andReturnSelf();
+        $products->expects('getProductRenewalLineConfig')->andReturn(['price' => 15, 'quantity' => 2]);
+        Promotions::setOnOrder($world->di, $world->order, $world->promo);
+    }
+    expect((float) $world->db->fetchOne('SELECT discount FROM client_order WHERE id = 9'))->toBe(30.0);
+})->with(['invoice' => [true], 'next renewal' => [false]]);
 
 test('a prorated order line takes the same share of the discount; the order keeps the full-period one', function (): void {
     // An add-on of 100 a month, its first invoice prorated to 50; the promotion is 50% (50 off the full price).

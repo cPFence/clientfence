@@ -201,7 +201,16 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
 
     public function cancelSubscription(string $subscriptionId): void
     {
-        $subscription = $this->stripe->subscriptions->retrieve($subscriptionId, []);
+        // ClientFence core patch (CF-1028): a subscription Stripe no longer knows cannot be cancelled again.
+        try {
+            $subscription = $this->stripe->subscriptions->retrieve($subscriptionId, []);
+        } catch (Stripe\Exception\InvalidRequestException $e) {
+            if ($e->getStripeCode() !== 'resource_missing') {
+                throw $e;
+            }
+
+            return;
+        }
         if ($subscription->status === Stripe\Subscription::STATUS_CANCELED) {
             return;
         }

@@ -375,12 +375,16 @@ test('isPeriodEnabledForProduct returns true', function (): void {
     expect($result)->toBeTrue();
 });
 
-test('removeProduct returns true', function (): void {
+test('removing a plan keeps the add-on of another line with the same plan', function (): void {
     $cartProduct = new CartProduct();
     $cartProductId = 1;
     $cartId = 10;
     $reflection = new ReflectionProperty($cartProduct, 'id');
     $reflection->setValue($cartProduct, $cartProductId);
+    $cartProduct->setProductId(5);
+    $cartProduct->setConfig(json_encode([Service::CART_FAMILY_KEY => 'a']));
+    $own = createEntity(CartProduct::class, ['id' => 2, 'config' => json_encode(['parent_id' => 5, Service::CART_FAMILY_KEY => 'a'])]);
+    $other = createEntity(CartProduct::class, ['id' => 3, 'config' => json_encode(['parent_id' => 5, Service::CART_FAMILY_KEY => 'b'])]);
 
     $cart = new Cart();
     $cartReflection = new ReflectionProperty($cart, 'id');
@@ -388,11 +392,13 @@ test('removeProduct returns true', function (): void {
 
     $cartProductRepo = Mockery::mock(CartProductRepository::class);
     $cartProductRepo->shouldReceive('findOneByCartAndId')->atLeast()->once()->with($cartId, $cartProductId)->andReturn($cartProduct);
-    $cartProductRepo->shouldReceive('findByCartId')->atLeast()->once()->with($cartId)->andReturn([$cartProduct]);
+    $cartProductRepo->shouldReceive('findByCartId')->atLeast()->once()->with($cartId)->andReturn([$cartProduct, $own, $other]);
 
     $emMock = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $emMock->shouldReceive('getRepository')->with(CartProduct::class)->andReturn($cartProductRepo);
-    $emMock->shouldReceive('remove')->atLeast()->once();
+    $emMock->shouldReceive('remove')->once()->with($own);
+    $emMock->shouldReceive('remove')->once()->with($cartProduct);
+    $emMock->shouldNotReceive('remove')->with($other);
     $emMock->shouldReceive('flush')->atLeast()->once();
 
     $di = container();

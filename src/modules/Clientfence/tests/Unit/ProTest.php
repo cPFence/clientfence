@@ -437,6 +437,23 @@ test('an update that ships fewer modules keeps the others listed, so Remove stil
         ->and(is_dir($world->root . '/site/modules/Bar'))->toBeTrue();
 });
 
+test('a later module still in use stops removal before the first module is switched off or deleted', function (): void {
+    $world = $this->world;
+    $world->pro->saveKey('KEY-123');
+    $world->pro->install();
+    $extension = Mockery::mock(ClientFence\Mod\Extension\Service::class);
+    $extension->allows('isCoreModule')->andReturnFalse();
+    $extension->allows('isExtensionActive')->andReturnTrue();
+    $extension->expects('assertModuleAdaptersUnused')->with('foo');
+    $extension->expects('assertModuleAdaptersUnused')->with('bar')->andThrow(new InformationException('Still installed'));
+    $world->di['mod_service'] = $world->di->protect(fn () => $extension);
+    $world->di['api_admin'] = Mockery::mock();
+    $world->di['api_admin']->shouldNotReceive('extension_deactivate');
+
+    expect(fn () => $world->pro->remove())->toThrow(InformationException::class, 'Still installed')
+        ->and(is_dir($world->root . '/site/modules/Foo'))->toBeTrue();
+});
+
 test('a failing activation puts the modules and the database back', function (): void {
     $world = $this->world;
     mkdir($world->root . '/site/modules/Foo');

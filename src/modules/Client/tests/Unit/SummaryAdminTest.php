@@ -155,23 +155,30 @@ test('summary adds up the active services a year by type and what renews within 
         ->and($summary['renewing'])->toBe(['count' => 3, 'total' => 40.0]);
 });
 
-test('balance deduction refuses amounts above the balance and creates a negative entry at the floor', function (float $amount, bool $allowed): void {
+test('balance deduction and deletion leave credit reserved for invoices', function (float $amount, bool $allowed, bool $delete = false): void {
     $di = container();
-    $client = createEntity(Client::class, ['id' => 7]);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $client = createEntity(Client::class, ['id' => 7, 'currency' => 'USD']);
     $di['em']->getRepository(Client::class)->shouldReceive('find')->with(7)->andReturn($client);
-    $di['em']->getRepository(ClientBalance::class)->shouldReceive('getClientBalanceSum')->with(7)->andReturn(10.0);
-    $di['em']->shouldReceive('persist')->times((int) $allowed)->with(Mockery::on(static fn (ClientBalance $entry): bool => $entry->getAmount() === '-10' && $entry->getDescription() === 'Correction'));
+    $di['em']->getRepository(ClientBalance::class)->shouldReceive('getClientBalanceSum')->with(7)->andReturn(40.0);
+    $invoices = Mockery::mock(ClientFence\Mod\Invoice\Service::class);
+    $invoices->allows('getFreeCredit')->with(7)->andReturn(10.0);
     $balance = new ServiceBalance();
     $balance->setDi($di);
-    $di['mod_service'] = $di->protect(moduleService(['client:balance' => $balance]));
+    $di['mod_service'] = $di->protect(moduleService(['client:balance' => $balance, 'invoice' => $invoices]));
     $api = clientSummaryApi($di);
 
-    if ($allowed) {
-        expect($api->balance_deduct(['id' => 7, 'amount' => $amount, 'description' => 'Correction']))->toBeTrue();
+    if ($delete) {
+        $line = createEntity(ClientBalance::class, ['id' => 2, 'client_id' => 7, 'amount' => $amount]);
+        $di['em']->getRepository(ClientBalance::class)->shouldReceive('find')->with(2)->andReturn($line);
+        $di['em']->shouldReceive('remove')->times((int) $allowed)->with($line);
+        $call = fn () => $api->balance_delete(['id' => 2]);
     } else {
-        expect(fn () => $api->balance_deduct(['id' => 7, 'amount' => $amount, 'description' => 'Correction']))->toThrow(InformationException::class);
+        $di['em']->shouldReceive('persist')->times((int) $allowed)->with(Mockery::on(static fn (ClientBalance $entry): bool => $entry->getAmount() === '-10' && $entry->getDescription() === 'Correction'));
+        $call = fn () => $api->balance_deduct(['id' => 7, 'amount' => $amount, 'description' => 'Correction']);
     }
-})->with([[11.0, false], [10.0, true], [-1.0, false]]);
+    $allowed ? expect($call())->toBeTrue() : expect($call)->toThrow(InformationException::class, $amount > 0 ? 'The client has 10.00 USD credit.' : 'Funds amount is invalid');
+})->with([[11.0, false], [10.0, true], [-1.0, false], [11.0, false, true], [-1.0, true, true]]);
 
 test('close cancels active and suspended services including addons before disabling the account', function (): void {
     $di = container();

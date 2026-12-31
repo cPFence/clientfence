@@ -284,14 +284,15 @@ final class SavedCards
 
     private static function chargeableInvoicesSql(): string
     {
+        // ClientFence core patch (CF-1027): Add Funds and Mass Pay deposits are paid only on request.
         return "FROM invoice i
                   JOIN pay_gateway_customer g ON g.client_id = i.client_id AND g.pay_gateway_id = ? AND g.test_mode = ? AND g.saved_cards = 1
                        AND g.default_payment_method IS NOT NULL AND g.default_payment_method <> ''
                   JOIN client cl ON cl.id = i.client_id AND cl.auto_charge = 1
                   LEFT JOIN invoice_card_charge c ON c.invoice_id = i.id
                  WHERE i.status = 'unpaid' AND i.approved = 1 AND i.due_at IS NOT NULL
-                   AND NOT " . PendingPayments::sql('i.id') . '
-                   AND NOT ' . MassPay::sql('i.id') . "
+                   AND NOT " . PendingPayments::sql('i.id') . "
+                   AND NOT EXISTS (SELECT 1 FROM invoice_item d WHERE d.invoice_id = i.id AND d.type = 'deposit')
                    AND NOT EXISTS (SELECT 1 FROM invoice_item ii
                          JOIN invoice_item si ON si.type = ii.type AND si.rel_id = ii.rel_id
                          JOIN subscription s ON s.rel_type = 'invoice' AND s.rel_id = si.invoice_id AND s.status = 'active'
@@ -377,15 +378,14 @@ final class SavedCards
 
     /**
      * Whether the cron's credit run (Service::doBatchPayWithCredits()) will pay the invoice from account credit before any
-     * charge: the same checks as Service::tryPayWithCredits() for a new invoice (no "Do not apply credit", not Add funds, the
+     * charge: the same checks as Service::tryPayWithCredits() for a new invoice (no "Do not apply credit", the
      * client's currency, the free balance covers it without the gateway fee).
      */
     private static function creditPays(\Pimple\Container $di, \Model_Invoice $invoice): bool
     {
         $id = (int) $invoice->id;
         $clientId = (int) $invoice->client_id;
-        if ($di['dbal']->fetchOne("SELECT 1 FROM extension_meta WHERE extension = 'mod_invoice' AND meta_key = 'no_auto_credit' AND rel_id = ?", [(string) $id]) !== false
-            || $di['dbal']->fetchOne('SELECT 1 FROM invoice_item WHERE invoice_id = ? AND type = ? LIMIT 1', [$id, \Model_InvoiceItem::TYPE_DEPOSIT]) !== false) {
+        if ($di['dbal']->fetchOne("SELECT 1 FROM extension_meta WHERE extension = 'mod_invoice' AND meta_key = 'no_auto_credit' AND rel_id = ?", [(string) $id]) !== false) {
             return false;
         }
         $client = $di['db']->load('Client', $clientId);

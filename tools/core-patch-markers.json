@@ -5956,10 +5956,6 @@
         "done": "ClientFence core patch: a client's renewals due on the same day go on one invoice, as in WHMCS. An order billed"
     },
     {
-        "file": "modules/Order/Service.php",
-        "done": "ClientFence core patch: a renewal invoice shared with other services (one invoice per due date) loses this order's lines instead, as in WHMCS."
-    },
-    {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch: the books go to the connected accounting program (Invoice/Accounting/Sync.php)."
     },
@@ -11320,10 +11316,6 @@
         "done": "ClientFence core patch: a cart in a currency the site does not offer orders only in the client's own (ClientFence\\Site::visible())."
     },
     {
-        "file": "modules/Cart/Service.php",
-        "done": "ClientFence core patch: or hold a product (add-ons too) the site does not offer (ClientFence\\Site::visible())."
-    },
-    {
         "file": "modules/Currency/Api/Guest.php",
         "done": "ClientFence core patch: only the currencies the site offers (ClientFence\\Site::visible()); get() still formats any."
     },
@@ -11402,10 +11394,6 @@
     {
         "file": "modules/Product/Repository/ProductRepository.php",
         "done": "ClientFence core patch: only the store products the site offers, before paginating (ClientFence\\Site::visible())."
-    },
-    {
-        "file": "modules/Product/Service.php",
-        "done": "ClientFence core patch: nor one the site does not offer (ClientFence\\Site::visible())."
     },
     {
         "file": "modules/Product/Service.php",
@@ -11630,10 +11618,6 @@
     {
         "file": "modules/Cart/Service.php",
         "done": "ClientFence core patch: visibility rechecks saved option and domain selections at checkout."
-    },
-    {
-        "file": "modules/Order/AddonOrders.php",
-        "done": "ClientFence core patch: visibility(product_category) also limits new add-ons."
     },
     {
         "file": "modules/Order/Upgrades.php",
@@ -15226,5 +15210,93 @@
     {
         "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
         "done": "an order set active by hand has nothing set up, so staff read why and what to do (CF-1013)"
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-1037): any renewal still unpaid also bills another order or a separate charge."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch (CF-1028): stop recurring charges before removing the gateway reference."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-1028): a subscription Stripe no longer knows cannot be cancelled again."
+    },
+    {
+        "file": "modules/Invoice/ServiceSubscription.php",
+        "done": "ClientFence core patch (CF-1035): a subscription would charge the full period again after a part payment."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-1035): offer only a one-time payment for the remaining balance."
+    },
+    {
+        "file": "modules/Client/Api/Admin.php",
+        "done": "ClientFence core patch (CF-1039): deleting a credit must leave unpaid invoices' payments intact."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-1040): only add-ons can be offered without a category on a restricted site."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch (CF-1040): add-ons are created without a category, so only their product restriction applies."
+    },
+    {
+        "file": "modules/Order/AddonOrders.php",
+        "done": "ClientFence core patch (CF-1040): an add-on without a category has only its own site restriction."
+    },
+    {
+        "file": "modules/Client/Google.php",
+        "done": "ClientFence core patch (CF-1029): the cart must follow the session even on cancellation or a two-factor challenge."
+    },
+    {
+        "file": "modules/Servicedownloadable/Service.php",
+        "done": "ClientFence core patch (CF-1032): the product form defaults to keeping existing orders updated."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-1036): the staff form omits the time when it sends the expiry day."
+    },
+    {
+        "file": "modules/Order/Upgrades.php",
+        "done": "ClientFence core patch (CF-1041): quote the new options without changing the order used for proration."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-1042): two lines of the same plan can have no domain name."
+    },
+    {
+        "file": "modules/Formbuilder/Service.php",
+        "done": "ClientFence core patch (CF-1044): checkout can drop answers named after order keys; a field that has such a name already keeps it."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-1046): a saved contact can have a blank company even when the profile has one."
+    },
+    {
+        "file": "modules/Extension/Service.php",
+        "done": "ClientFence core patch (CF-1049): Pro must check every module for installed adapters before removing any."
+    },
+    {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch (CF-1051): Custom uses today when the domain has no registration date."
+    },
+    {
+        "file": "modules/Support/templates/client/mod_support_ticket.html.twig",
+        "done": "ClientFence core patch (CF-1038): the quote goes after what is already written, on its own lines."
+    },
+    {
+        "file": "themes/palisade/html/mod_support_ticket.html.twig",
+        "done": "ClientFence core patch (CF-1038): the quote goes after what is already written, on its own lines."
+    },
+    {
+        "file": "modules/Servicedownloadable/templates/admin/mod_servicedownloadable_manage.html.twig",
+        "done": "ClientFence core patch (CF-1045): servicedownloadable/update replaces this order's file; upload wants a product."
+    },
+    {
+        "file": "modules/Servicedownloadable/templates/admin/mod_servicedownloadable_config.html.twig",
+        "done": "ClientFence core patch (CF-1032): Yes until staff choose; a saved No is false, which default() takes for empty."
     }
 ]

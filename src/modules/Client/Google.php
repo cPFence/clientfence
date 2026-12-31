@@ -420,8 +420,10 @@ final class Google
         try {
             return self::finish($di, $flow, $query, $ip);
         } finally {
-            // A restore_token in the address works no more.
+            // ClientFence core patch (CF-1029): the cart must follow the session even on cancellation or a two-factor challenge.
+            $oldSession = $session->getId();
             $session->regenerateId();
+            $di['mod_service']('cart')->transferFromOtherSession($oldSession);
         }
     }
 

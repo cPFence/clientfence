@@ -106,6 +106,27 @@ test('adds a new field', function (): void {
     expect($result)->toBeInt()->toBe($newFieldId);
 });
 
+test('order keys cannot be used as field names after slugifying', function (string $method, string $name): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('getField')->with(2)->andReturn(['id' => 2, 'form_id' => 1, 'name' => 'notes']);
+    $service->setDi(container());
+
+    expect(fn () => $service->$method(['id' => 2, 'form_id' => 1, 'type' => 'text', 'name' => $name]))
+        ->toThrow(ClientFence\InformationException::class, 'is used by ClientFence itself');
+})->with([['addNewField', 'Domain Name'], ['updateField', 'IP'], ['updateField', 'Options']]);
+
+test('a field that already has the name of an order key can be edited', function (): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $service->allows('getField')->with(2)->andReturn(['id' => 2, 'form_id' => 1, 'name' => 'notes']);
+    $service->allows('formFieldNameExists')->andReturn(false);
+    $di = container();
+    $di['dbal']->expects('update')->with('form_field', Mockery::on(fn (array $row): bool => $row['name'] === 'notes' && $row['label'] === 'Remarks'), ['id' => 2])->andReturn(1);
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service->setDi($di);
+
+    expect($service->updateField(['id' => 2, 'type' => 'text', 'name' => 'notes', 'label' => 'Remarks']))->toBe(2);
+});
+
 test('updates a field', function (string $fieldType, int|string $fieldId): void {
     $service = new Service();
     $updateFieldId = 2;
@@ -433,10 +454,7 @@ test('duplicates a form', function (): void {
     ];
 
     $newFormId = 3;
-    $newFieldId = 4;
-    $fields = [
-        'options' => [],
-    ];
+    $fields = [['id' => 4, 'name' => 'notes']];
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
     $serviceMock->shouldReceive('getForm')->with(1)->andReturn(['style' => ['type' => 'default', 'show_title' => '1']]);
@@ -448,12 +466,9 @@ test('duplicates a form', function (): void {
     $expectation2 = $serviceMock->shouldReceive('addNewForm');
     $expectation2->atLeast()->once();
     $expectation2->andReturn($newFormId);
-    /** @var Mockery\Expectation $expectation3 */
-    $expectation3 = $serviceMock->shouldReceive('addNewField');
-    $expectation3->atLeast()->once();
-    $expectation3->andReturn($newFieldId);
 
     $di = container();
+    $di['dbal']->expects('insert')->with('form_field', Mockery::on(fn (array $row): bool => $row['name'] === 'notes' && !isset($row['id'])))->andReturn(1);
     $di['logger'] = new Tests\Helpers\TestLogger();
 
     $serviceMock->setDi($di);
@@ -487,7 +502,6 @@ test('a copied form keeps its style and the choices of its fields', function ():
     $service->shouldReceive('getFormFields')->with(1)->andReturn([
         ['id' => 5, 'form_id' => 1, 'name' => 'plan', 'label' => 'Plan', 'type' => 'select', 'options' => '{"Small":"s","Large":"l"}'],
     ]);
-    $service->shouldReceive('getFormFieldsCount')->andReturn(0);
 
     $dbal = Mockery::mock(Connection::class);
     $dbal->shouldReceive('insert')->once()->with('form', Mockery::on(fn (array $row): bool => $row['style'] === '{"type":"default","show_title":"1"}'));
@@ -538,9 +552,9 @@ test('a copied form keeps the field texts of installed languages and skips those
     $service->shouldReceive('getForm')->andReturn(['style' => ['type' => 'default', 'show_title' => '1']]);
     $service->shouldReceive('getFormFields')->andReturn([['id' => 5, 'form_id' => 1, 'name' => 'plan', 'label' => 'Plan', 'type' => 'text']]);
     $service->shouldReceive('addNewForm')->andReturn(3);
-    $service->shouldReceive('addNewField')->andReturn(9);
 
     $di = container();
+    $di['dbal']->allows('lastInsertId')->andReturn(9);
     $di['em'] = $em;
     $di['logger'] = new Tests\Helpers\TestLogger();
     $service->setDi($di);

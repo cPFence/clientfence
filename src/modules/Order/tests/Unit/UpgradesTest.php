@@ -2143,29 +2143,41 @@ test('a recurring promotion credits the days left at the discounted recurring am
     expect(Upgrades::request($di, upgradesOrder($di, 3), 1, '1M', '2027-01-31 13:00:00'))->toMatchArray(['status' => 'applied', 'amount' => -31.0]);
 });
 
-test('an options quote shows the discounted renewal and stores the full order price', function (): void {
+test('client and staff option changes reprice only percentage discounts and match the quote', function (string $type, bool $includeOptions, float $discount, float $renewal): void {
     $db = upgradesDb();
     $db->executeStatement('ALTER TABLE client_order ADD COLUMN promo_id INTEGER');
     $db->executeStatement('ALTER TABLE client_order ADD COLUMN promo_recurring INTEGER');
+    $db->executeStatement('CREATE TABLE promo_option (promo_id INTEGER, include_options INTEGER)');
+    $db->insert('promo_option', ['promo_id' => 4, 'include_options' => (int) $includeOptions]);
     $di = upgradesContainer($db);
     $o = upgradesWithOptions($di);
     $db->update('currency', ['conversion_rate' => 1], ['code' => 'EUR']);
-    $db->update('client_order', ['currency' => 'EUR', 'price' => 82, 'discount' => 23, 'promo_id' => 4, 'promo_recurring' => 1], ['id' => 1]);
+    $db->update('client_order', ['currency' => 'EUR', 'price' => 82, 'discount' => $discount, 'promo_id' => 4, 'promo_recurring' => 1], ['id' => 1]);
     $db->update('client', ['currency' => 'EUR'], ['id' => 5]);
     $db->update('invoice_item', ['price' => 82], ['invoice_id' => 9001]);
     $products = $di['mod_service']('product');
-    $products->shouldReceive('getRenewalPromoAdjustment')->with(Mockery::type(Model_ClientOrder::class), 82.0, 1.0, false)->twice()->andReturn(['discount_amount' => 23.0]);
-    $products->shouldReceive('getRenewalPromoAdjustment')->with(Mockery::type(Model_ClientOrder::class), 92.0, 1.0)->twice()->andReturn(['discount_amount' => 23.0]);
+    $products->allows('findPromoById')->with(4)->andReturn(createEntity(Promo::class, ['id' => 4, 'type' => $type, 'value' => 25, 'active' => true]));
+    $products->allows('findProductById')->with(1)->andReturn((new Product())->setType('custom'));
+    $products->allows('getPromoDiscountTitle')->andReturn('Discount');
+    $di['services']['currency']->getCurrencyRepository()->allows('getRateByCode')->with('EUR')->andReturn(1.0);
     $order = upgradesOrder($di, 1);
     $choice = [$o['support'] => $o['priority']];
 
-    expect(Upgrades::optionsQuote($di, $order, $choice, UPGRADES_NOW)['price'])->toBe(69.0);
+    expect(Upgrades::optionsQuote($di, $order, $choice, UPGRADES_NOW)['price'])->toBe($renewal)
+        ->and((float) $order->discount)->toBe($discount);
     $result = Upgrades::request($di, $order, 1, '1M', UPGRADES_NOW, $choice);
     upgradesPay($db, $result['id']);
     Upgrades::onPaid($di, $result['id'], UPGRADES_NOW);
     expect((float) $db->fetchOne('SELECT price FROM client_order WHERE id = 1'))->toBe(92.0)
-        ->and((float) $db->fetchOne('SELECT price - discount FROM client_order WHERE id = 1'))->toBe(69.0);
-});
+        ->and((float) $db->fetchOne('SELECT price - discount FROM client_order WHERE id = 1'))->toBe($renewal);
+
+    Upgrades::staffSetOptions($di, 1, [$o['support'] => $o['basic']], true);
+    expect((float) $db->fetchOne('SELECT discount FROM client_order WHERE id = 1'))->toBe($discount);
+})->with([
+    'including options' => [Promo::PERCENTAGE, true, 20.5, 69.0],
+    'base price only' => [Promo::PERCENTAGE, false, 18.5, 73.5],
+    'fixed amount' => [Promo::ABSOLUTE, true, 23.0, 69.0],
+]);
 
 test('a disabled promotion counts as paid only when the last paid invoice took it off', function (bool $discountLine): void {
     $db = upgradesDb();

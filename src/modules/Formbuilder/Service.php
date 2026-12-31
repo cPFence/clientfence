@@ -117,7 +117,7 @@ class Service implements InjectionAwareInterface
         $type = $field['type'];
 
         $label = $field['label'] ?? $types[$type] . ' ' . $fieldNumber;
-        $name = $field['name'] ?? $this->slugify('new_' . $type) . '_' . $fieldNumber;
+        $name = $this->slugify($field['name'] ?? 'new_' . $type . '_' . $fieldNumber);
 
         // ClientFence core patch: sample choices only when none are given (a copied form kept losing its choices).
         if (($type == 'select' || $type == 'checkbox' || $type == 'radio') && empty($field['options'])) {
@@ -165,7 +165,7 @@ class Service implements InjectionAwareInterface
         return $fieldId;
     }
 
-    private function slugify($text): string
+    private function slugify($text, ?string $storedName = null): string
     {
         $text = preg_replace('~[^\\pL\d]+~u', '_', (string) $text);
         $text = trim((string) $text, '_');
@@ -181,6 +181,11 @@ class Service implements InjectionAwareInterface
             throw new \ClientFence\InformationException('Field name cannot be empty. Please make sure it is not empty and does not contain special characters.', null, 3502);
         }
 
+        // ClientFence core patch (CF-1044): checkout can drop answers named after order keys; a field that has such a name already keeps it.
+        if ($text !== $storedName && in_array($text, \ClientFence\Mod\Clientfence\Service::ORDER_KEYS, true)) {
+            throw new \ClientFence\InformationException('The field name ":name" is used by ClientFence itself. Choose another name.', [':name' => $text]);
+        }
+
         return $text;
     }
 
@@ -188,9 +193,9 @@ class Service implements InjectionAwareInterface
     {
         $fieldId = (int) $field['id'];
         $label = $field['label'] ?? 'New field';
-        $name = $this->slugify($field['name']);
 
         $currentField = $this->getField($fieldId);
+        $name = $this->slugify($field['name'], $currentField['name'] ?? null);
         $field['form_id'] = $currentField['form_id'] ?? null;
 
         if ($this->formFieldNameExists([
@@ -407,8 +412,11 @@ class Service implements InjectionAwareInterface
         $newFormId = $this->addNewForm(['name' => $data['name']] + $form['style']);
 
         foreach ($fields as $fieldData) {
+            // ClientFence core patch (CF-1044): copy stored names verbatim, including names no longer accepted for new fields.
             $fieldData['form_id'] = $newFormId;
-            $newFieldId = $this->addNewField($fieldData);
+            $fieldData['created_at'] = $fieldData['updated_at'] = date('Y-m-d H:i:s');
+            $this->getDbal()->insert('form_field', array_diff_key($fieldData, ['id' => true]));
+            $newFieldId = (int) $this->getDbal()->lastInsertId();
             // Texts in a language no longer installed are left out: save() refuses them, and the copy must not fail on old data.
             $texts = array_intersect_key(
                 \ClientFence\Mod\Product\Translations::forItem($this->di, 'field', (int) ($fieldData['id'] ?? 0)),

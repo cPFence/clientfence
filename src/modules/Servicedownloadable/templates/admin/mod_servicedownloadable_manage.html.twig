@@ -22,11 +22,12 @@
         <p class="text-secondary mb-0">{{ 'Use this function to replace the existing order file. The client will be able to download the new file from the client area.'|trans }}</p>
     </div>
 
-    <form method="post" action="{{ 'servicedownloadable/upload'|api_url }}" enctype="multipart/form-data" id="upload-form">
+    {# ClientFence core patch (CF-1045): servicedownloadable/update replaces this order's file; upload wants a product. #}
+    <form method="post" action="{{ 'servicedownloadable/update'|api_url }}" enctype="multipart/form-data" id="upload-form">
         <div class="row g-3">
             <div class="col-lg-6">
                 <label class="form-label">{{ 'Upload New File'|trans }}</label>
-                <input class="form-control" type="file" name="file_data" id="file_data">
+                <input class="form-control" type="file" name="file_data" id="file_data" required>
             </div>
         </div>
 
@@ -53,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const formData = new FormData(form);
-        ClientFence.api.admin.post('servicedownloadable/upload', formData,
+        ClientFence.api.admin.post('servicedownloadable/update', formData,
             function () {
                 if (submitButton) {
                     submitButton.disabled = false;

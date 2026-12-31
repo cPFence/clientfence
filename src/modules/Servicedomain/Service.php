@@ -1382,7 +1382,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         $state = (string) (empty($model->contact_state) ? $client->state : $model->contact_state);
         $phone = (string) (empty($model->contact_phone) ? $client->phone : $model->contact_phone);
         $phone_cc = (string) (empty($model->contact_phone_cc) ? $client->phone_cc : $model->contact_phone_cc);
-        $company = (string) (empty($model->contact_company) ? $client->company : $model->contact_company);
+        // ClientFence core patch (CF-1046): a saved contact can have a blank company even when the profile has one.
+        $company = (string) (empty($model->contact_address1) ? $client->company : $model->contact_company);
         $address1 = (string) (empty($model->contact_address1) ? $client->address_1 : $model->contact_address1);
         // ClientFence core patch (CF-918): line 2 goes with line 1, so a line 2 the client cleared stays empty.
         $address2 = (string) (empty($model->contact_address1) ? $client->address_2 : $model->contact_address2);
@@ -1427,6 +1428,10 @@ class Service implements \ClientFence\InjectionAwareInterface
         $d->setRegistrationPeriod($model->period);
         $d->setEpp($model->transfer_code);
 
+        // ClientFence core patch (CF-1051): Custom uses today when the domain has no registration date.
+        if ($model->registered_at) {
+            $d->setRegistrationTime(strtotime($model->registered_at));
+        }
         if ($model->expires_at) {
             $d->setExpirationTime(strtotime($model->expires_at));
         }

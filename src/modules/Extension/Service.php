@@ -552,6 +552,24 @@ class Service implements InjectionAwareInterface
         return $result;
     }
 
+    // ClientFence core patch (CF-1049): Pro must check every module for installed adapters before removing any.
+    public function assertModuleAdaptersUnused(string $mod): void
+    {
+        $inUse = [];
+        foreach (['Payment/Adapter' => 'SELECT gateway AS name FROM pay_gateway', 'Registrar/Adapter' => 'SELECT registrar AS name FROM tld_registrar', 'Server/Manager' => 'SELECT manager AS name FROM service_hosting_server'] as $dir => $sql) {
+            $names = array_filter(
+                array_map(Path::getFilenameWithoutExtension(...), glob(Path::join(PATH_MODS, ucfirst($mod), $dir, '*.php')) ?: []),
+                fn (string $name): bool => !is_file(Path::join(PATH_LIBRARY, $dir, $name . '.php')),
+            );
+            if ($names !== []) {
+                $inUse = [...$inUse, ...array_intersect($names, array_column($this->di['db']->getAll($sql), 'name'))];
+            }
+        }
+        if ($inUse !== []) {
+            throw new \ClientFence\InformationException('This module provides :list, which is still installed. Remove it first, then deactivate the module.', [':list' => implode(', ', array_unique($inUse))]);
+        }
+    }
+
     /**
      * Deactivate an extension.
      *
@@ -576,21 +594,7 @@ class Service implements InjectionAwareInterface
                 if ($this->isCoreModule($mod)) {
                     throw new \ClientFence\InformationException('Core modules are an integral part of the ClientFence system and cannot be deactivated.');
                 }
-                // ClientFence core patch: a gateway, registrar or server manager the module ships that is still installed keeps the
-                // module active; without the module its adapter is not found and the gateway list and invoice payments fail.
-                $inUse = [];
-                foreach (['Payment/Adapter' => 'SELECT gateway AS name FROM pay_gateway', 'Registrar/Adapter' => 'SELECT registrar AS name FROM tld_registrar', 'Server/Manager' => 'SELECT manager AS name FROM service_hosting_server'] as $dir => $sql) {
-                    $names = array_filter(
-                        array_map(Path::getFilenameWithoutExtension(...), glob(Path::join(PATH_MODS, ucfirst((string) $mod), $dir, '*.php')) ?: []),
-                        fn (string $name): bool => !is_file(Path::join(PATH_LIBRARY, $dir, $name . '.php')),
-                    );
-                    if ($names !== []) {
-                        $inUse = [...$inUse, ...array_intersect($names, array_column($this->di['db']->getAll($sql), 'name'))];
-                    }
-                }
-                if ($inUse !== []) {
-                    throw new \ClientFence\InformationException('This module provides :list, which is still installed. Remove it first, then deactivate the module.', [':list' => implode(', ', array_unique($inUse))]);
-                }
+                $this->assertModuleAdaptersUnused($mod);
 
                 break;
 
