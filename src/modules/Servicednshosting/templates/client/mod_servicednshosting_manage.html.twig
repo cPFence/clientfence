@@ -85,16 +85,16 @@ SPDX-License-Identifier: Apache-2.0
                 <tr{% if not editable %} class="cf-dns-ro"{% endif %}>
                     {# A long name (selector1._domainkey) may break after a dot. #}
                     <td class="cf-dns-name"><bdi dir="ltr">{{ host|e|replace({'.': '.<wbr>'})|raw }}</bdi></td>
-                    <td class="cf-dns-type"><span class="cf-dns-badge">{{ record.type }}</span></td>
+                    <td class="cf-dns-type text-nowrap"><span class="cf-dns-badge">{{ record.type }}</span>{% if record.proxied|default(false) %} <span class="bf-chip bf-chip-warn cf-dns-chip">{{ 'Proxied'|trans }}</span>{% endif %}</td>
                     <td class="cf-dns-val"><code dir="ltr" class="cf-dns-value{% if long %} is-clamped{% endif %}" id="cf-dns-value-{{ loop.index }}">{{ record.value }}</code>
                         {%- if long %}<button class="btn btn-link btn-sm p-0 cf-dns-more" type="button" aria-expanded="false" aria-controls="cf-dns-value-{{ loop.index }}" data-show="{{ 'Show all'|trans }}" data-hide="{{ 'Show less'|trans }}">{{ 'Show all'|trans }}</button>{% endif -%}
                     </td>
-                    <td class="cf-dns-ttl"><bdi>{{ record.ttl }}</bdi></td>
+                    <td class="cf-dns-ttl"><bdi>{{ record.proxied|default(false) ? 'Automatic'|trans : record.ttl }}</bdi></td>
                     {% if has_priority %}<td class="cf-dns-prio">{% if record.priority is not null %}<bdi>{{ record.priority }}</bdi>{% endif %}</td>{% endif %}
                     {% if can_manage_dns %}
                         <td class="cf-dns-actions">
                             {%- if editable -%}
-                                <button class="btn btn-sm btn-outline-secondary" type="button" title="{{ 'Edit'|trans }}" data-cf-dns-edit="{{ {id: record.id, name: host, type: record.type, value: record.value, ttl: record.ttl, priority: record.priority}|json_encode }}" aria-label="{{ 'Edit the :type record :name'|trans({':type': record.type, ':name': host}) }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#pencil"/></svg></button>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" title="{{ 'Edit'|trans }}" data-cf-dns-edit="{{ {id: record.id, name: host, type: record.type, value: record.value, ttl: record.ttl, priority: record.priority}|merge(record.proxied is defined ? {proxied: record.proxied} : {})|json_encode }}" aria-label="{{ 'Edit the :type record :name'|trans({':type': record.type, ':name': host}) }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#pencil"/></svg></button>
                                 <button class="btn btn-sm btn-outline-danger" type="button" title="{{ 'Delete'|trans }}" data-cf-dns-delete="{{ record.id }}" data-summary="{{ host }} {{ record.type }} {{ record.priority is not null ? record.priority ~ ' ' }}{{ record.value }}" aria-label="{{ 'Delete the :type record :name'|trans({':type': record.type, ':name': host}) }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#trash"/></svg></button>
                             {%- else -%}
                                 <span class="cf-dns-lock" title="{{ 'Read only'|trans }}"><svg class="icon icon-sm" aria-hidden="true"><use href="#lock"/></svg><span class="visually-hidden">{{ 'Read only'|trans }}</span></span>
@@ -140,7 +140,7 @@ SPDX-License-Identifier: Apache-2.0
                                 SRV: ['For a service such as _sip._tcp: weight, port and target host. A lower priority number is tried first.'|trans, '5 5060 sip.example.net'],
                                 CAA: ['Which certificate authorities may issue certificates for this name: flags, tag and value.'|trans, '0 issue "letsencrypt.org"'],
                             } %}
-                            {% for type in zone.types %}<option value="{{ type }}" data-hint="{{ hints[type][0]|default('') }}" data-placeholder="{{ hints[type][1]|default('') }}">{{ type }}</option>{% endfor %}
+                            {% for type in zone.types %}<option value="{{ type }}" data-hint="{{ hints[type][0]|default('') }}" data-placeholder="{{ hints[type][1]|default('') }}"{% if type in zone.proxy_types|default([]) %} data-proxy{% endif %}>{{ type }}</option>{% endfor %}
                         </select>
                     </div>
                     <div class="col-sm-8">
@@ -156,6 +156,14 @@ SPDX-License-Identifier: Apache-2.0
                         <input class="form-control font-monospace" id="cf-dns-value" name="record_value" dir="ltr" spellcheck="false" autocomplete="off" aria-describedby="cf-dns-value-hint">
                         <div class="form-text" id="cf-dns-value-hint"></div>
                     </div>
+                    <fieldset class="col-12" id="cf-dns-proxy" hidden disabled>
+                        <input type="hidden" name="record_proxied" value="0">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch" id="cf-dns-proxied" name="record_proxied" value="1" aria-describedby="cf-dns-proxied-hint">
+                            <label class="form-check-label" for="cf-dns-proxied">{{ 'Proxy through Cloudflare'|trans }}</label>
+                        </div>
+                        <div class="form-text" id="cf-dns-proxied-hint">{{ 'Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working.'|trans }}</div>
+                    </fieldset>
                     <div class="col-sm-6" data-cf-dns-priority>
                         <label class="form-label" for="cf-dns-priority">{{ 'Priority'|trans }}</label>
                         <input class="form-control" id="cf-dns-priority" name="record_priority" type="number" min="0" max="65535" dir="ltr" value="10">
@@ -163,6 +171,7 @@ SPDX-License-Identifier: Apache-2.0
                     <div class="col-sm-6">
                         <label class="form-label" for="cf-dns-ttl">{{ 'TTL (seconds)'|trans }}</label>
                         <input class="form-control" id="cf-dns-ttl" name="record_ttl" type="number" min="0" max="2147483647" dir="ltr" value="3600" required>
+                        <input class="form-control" id="cf-dns-ttl-auto" value="{{ 'Automatic'|trans }}" aria-label="{{ 'TTL'|trans }}" hidden disabled>
                     </div>
                 </div>
             </div>
@@ -288,6 +297,15 @@ SPDX-License-Identifier: Apache-2.0
         const type = form.elements.record_type, name = form.elements.record_name, value = form.elements.record_value;
         const priority = form.elements.record_priority, ttl = form.elements.record_ttl, id = form.elements.record_id;
         const hint = document.getElementById('cf-dns-value-hint');
+        const proxy = document.getElementById('cf-dns-proxy'), proxied = document.getElementById('cf-dns-proxied');
+        const autoTtl = document.getElementById('cf-dns-ttl-auto');
+        let editing = null;
+        // The provider sets the TTL of a proxied record: the field says so and is not sent.
+        const showTtl = () => {
+            ttl.hidden = ttl.disabled = !proxy.disabled && proxied.checked;
+            autoTtl.hidden = !ttl.hidden;
+        };
+        proxied.addEventListener('change', showTtl);
         const showType = () => {
             const option = type.selectedOptions[0];
             hint.textContent = option?.dataset.hint || '';
@@ -296,6 +314,9 @@ SPDX-License-Identifier: Apache-2.0
             const mx = ['MX', 'SRV'].includes(type.value);
             modal.querySelector('[data-cf-dns-priority]').hidden = !mx;
             priority.disabled = !mx;
+            // An edited record says itself whether its proxy can be changed.
+            proxy.hidden = proxy.disabled = editing ? !('proxied' in editing) : !('proxy' in (option?.dataset ?? {}));
+            showTtl();
         };
         type.addEventListener('change', showType);
 
@@ -305,6 +326,7 @@ SPDX-License-Identifier: Apache-2.0
         };
         const open = (record, opener) => {
             form.reset();
+            editing = record;
             const edit = record !== null;
             form.action = edit ? form.dataset.update : form.dataset.add;
             title.textContent = edit ? title.dataset.edit : title.dataset.add;
@@ -316,7 +338,9 @@ SPDX-License-Identifier: Apache-2.0
                 type.value = record.type;
                 name.value = record.name;
                 value.value = record.value;
-                ttl.value = record.ttl;
+                // Cloudflare reports 1 for a proxied record: the usual TTL is ready for when the proxy is switched off.
+                ttl.value = record.proxied ? ttl.defaultValue : record.ttl;
+                proxied.checked = record.proxied === true;
                 priority.value = record.priority ?? 0;
             }
             showType();

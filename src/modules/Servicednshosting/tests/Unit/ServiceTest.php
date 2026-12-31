@@ -6,10 +6,13 @@ use ClientFence\Crypt;
 use ClientFence\InformationException;
 use ClientFence\Mod\Product\Entity\Product;
 use ClientFence\Mod\Product\Service as ProductService;
+use ClientFence\Mod\Servicednshosting\Api\Admin;
 use ClientFence\Mod\Servicednshosting\Api\Client;
 use ClientFence\Mod\Servicednshosting\Entity\ServiceDns;
+use ClientFence\Mod\Servicednshosting\Provider\Cloudflare;
 use ClientFence\Mod\Servicednshosting\Provider\DigitalOcean;
 use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
+use ClientFence\Mod\Servicednshosting\Provider\ProxyProviderInterface;
 use ClientFence\Mod\Servicednshosting\Provider\ZoneSourceInterface;
 use ClientFence\Mod\Servicednshosting\Service;
 use Doctrine\DBAL\DriverManager;
@@ -306,6 +309,74 @@ test('Servicednshosting changes only a record identified in the selected zone', 
         ->and(fn () => $api->del(array_replace($data, ['record_id' => 'other-record'])))->toThrow(InformationException::class, 'DNS record not found.');
 });
 
+final class DnsTestProxyProvider extends Cloudflare implements ProxyProviderInterface
+{
+    public function proxyTypes(): array
+    {
+        return ['A'];
+    }
+
+    protected function mapRecord(string $domain, array $record): array
+    {
+        return parent::mapRecord($domain, $record) + ['proxied' => $record['proxied']];
+    }
+
+    protected function payload(string $domain, array $record): array
+    {
+        return $record;
+    }
+}
+
+test('Servicednshosting offers proxy changes only for enabled products and supported record types', function (bool $offered, string $setting, ?bool $saved): void {
+    $module = new class {
+        public function dnsProxyProvider(string $provider): ?string
+        {
+            return match ($provider) {
+                'cloudflare' => DnsTestProxyProvider::class,
+                'digitalocean' => DigitalOcean::class,
+                default => null,
+            };
+        }
+    };
+    $config = ['provider' => 'cloudflare', 'account_id' => str_repeat('a', 32), 'proxy' => $setting];
+    [, , $zone, , , $di] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class), $offered ? ['example' => $module] : [], [], $config);
+    $zone->zoneId = 'remote-zone';
+    $sent = [];
+    $di['http_client'] = new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {
+        if ($method === 'GET') {
+            return new MockResponse('{"success":true,"result":[{"id":"rec","name":"www.example.com","type":"A","content":"192.0.2.1","ttl":300,"proxied":false}]}');
+        }
+        $sent[] = json_decode($options['body'], true, flags: JSON_THROW_ON_ERROR);
+
+        return new MockResponse('{"success":true}');
+    });
+    $service = new Service();
+    $service->setDi($di);
+    $admin = new Admin();
+    $admin->setService($service);
+    $api = dnsClientApi($service, 6);
+    $data = ['order_id' => 5, 'record_id' => 'rec', 'record_name' => 'www', 'record_type' => 'A', 'record_value' => '192.0.2.2'];
+    $answer = $api->zone($data);
+    expect($admin->proxy_providers())->toBe($offered ? ['cloudflare'] : [])
+        ->and($zone->getConfig()['proxy'] ?? null)->toBe($saved)
+        ->and($answer['proxy_types'])->toBe($saved ? ['A'] : [])
+        ->and($answer['records'][0]['proxied'] ?? null)->toBe($saved ? false : null)
+        ->and($service->getZone($data, null))->toBe($answer);
+
+    $api->add($data + ['record_proxied' => true]);
+    $api->update($data + ['record_proxied' => '0']);
+    $api->update($data);
+    $api->add(['record_type' => 'TXT', 'record_proxied' => '1'] + $data);
+    expect($sent[0]['proxied'])->toBe((bool) $saved)
+        ->and($sent[1]['proxied'] ?? null)->toBe($saved ? false : null)
+        ->and($sent[2])->not->toHaveKey('proxied')
+        ->and($sent[3]['proxied'])->toBeFalse();
+})->with([
+    'enabled' => [true, '1', true],
+    'disabled' => [true, '0', false],
+    'no module' => [false, '1', null],
+]);
+
 test('Servicednshosting rejects record access for a foreign client or suspended order', function (string $operation, int $client, string $status): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
     $provider->shouldReceive('createZone')->once()->andReturn(['id' => 'remote-zone', 'nameservers' => []]);
@@ -337,7 +408,7 @@ test('Servicednshosting encrypts credentials and excludes them from order config
         ->and($service->toApiArray($zone))->toBe(['id' => $zone->getId(), 'domain_name' => 'example.com', 'nameservers' => []])
         ->and($service->toApiArray($zone, true, new Model_Admin()))->toBe(['id' => $zone->getId(), 'domain_name' => 'example.com', 'nameservers' => [], 'linked' => false])
         ->and(dnsClientApi($service, 6)->zone(['order_id' => 5]))
-        ->toBe(['nameservers' => [], 'types' => ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA'], 'records' => [], 'id' => $zone->getId(), 'domain_name' => 'example.com']);
+        ->toBe(['nameservers' => [], 'types' => ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA'], 'proxy_types' => [], 'records' => [], 'id' => $zone->getId(), 'domain_name' => 'example.com']);
 });
 
 test('Servicednshosting refuses a zone held by another order, or one above or below it, until that order is cancelled', function (): void {
@@ -466,10 +537,13 @@ test('Servicednshosting refuses a provider when no installed module offers it', 
         ->toThrow(InformationException::class, 'Choose a DNS provider.');
 });
 
-test('Servicednshosting preserves the saved cancellation policy without a zone source', function (): void {
+test('Servicednshosting keeps the cancellation policy and same-provider proxy setting without a module', function (): void {
     [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
-    $data = ['provider' => 'digitalocean', 'token' => 'test-token', 'on_cancel' => 'all'];
+    $data = ['provider' => 'digitalocean', 'token' => 'test-token', 'on_cancel' => 'all', 'proxy' => '0'];
+    $changed = $service->prepareProductConfig($data, ['provider' => 'cloudns', 'on_cancel' => 'keep', 'proxy' => true]);
 
-    expect($service->prepareProductConfig($data, ['provider' => 'cloudns', 'on_cancel' => 'keep'])['on_cancel'])->toBe('keep')
+    expect($changed['on_cancel'])->toBe('keep')
+        ->and($changed)->not->toHaveKey('proxy')
+        ->and($service->prepareProductConfig($data, ['provider' => 'digitalocean', 'proxy' => true])['proxy'])->toBeTrue()
         ->and($service->prepareProductConfig($data, []))->not->toHaveKey('on_cancel');
 });

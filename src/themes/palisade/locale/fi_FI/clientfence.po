@@ -39377,3 +39377,21 @@ msgstr "Tähän tilaukseen ei liity palvelua. Näin käy yleensä, kun tilaa muu
 #: src/modules/Formbuilder/Service.php
 msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr "Kentän nimi \":name\" on jo ClientFencen omassa käytössä. Valitse toinen nimi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr "Asiakkaat voivat ottaa Cloudflare-välityspalvelimen käyttöön tai poistaa sen käytöstä tietuekohtaisesti"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr "Välityspalvelimen kautta"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
+msgstr "Käytä Cloudflare-välityspalvelinta"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr "Tämä asetus on pidettävä pois käytöstä sähköpostipalvelimilla ja isäntänimillä, joita käytetään SSH- tai FTP-yhteyksiin tai hallintapaneeliin. Muuten ne saattavat lakata toimimasta."

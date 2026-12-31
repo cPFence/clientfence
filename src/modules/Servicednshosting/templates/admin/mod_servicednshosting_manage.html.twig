@@ -65,9 +65,9 @@ SPDX-License-Identifier: Apache-2.0
                             {% set client_record = record.type in zone.types and (record.type != 'DS' or record.name != '') %}
                             <tr{% if not client_record %} class="text-secondary"{% endif %}>
                                 <td class="text-nowrap{% if client_record %} fw-medium{% endif %}"><bdi dir="ltr">{{ record.name|length ? record.name : '@' }}</bdi></td>
-                                <td><span class="badge font-monospace {{ client_record ? 'bg-azure-lt' : 'bg-secondary-lt' }}">{{ record.type }}</span></td>
+                                <td class="text-nowrap"><span class="badge font-monospace {{ client_record ? 'bg-azure-lt' : 'bg-secondary-lt' }}">{{ record.type }}</span>{% if record.proxied|default(false) %} <span class="badge bg-orange-lt">{{ 'Proxied'|trans }}</span>{% endif %}</td>
                                 <td class="w-100 cf-dns-value"><bdi dir="ltr" class="d-block font-monospace small text-break">{{ record.value }}</bdi></td>
-                                <td><bdi>{{ record.ttl }}</bdi></td>
+                                <td><bdi>{{ record.proxied|default(false) ? 'Automatic'|trans : record.ttl }}</bdi></td>
                                 <td>{% if record.priority is not null %}<bdi>{{ record.priority }}</bdi>{% else %}<span class="text-secondary">-</span>{% endif %}</td>
                             </tr>
                         {% else %}

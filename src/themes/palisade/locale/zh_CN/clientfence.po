@@ -38368,3 +38368,21 @@ msgstr "此订单没有关联的服务。通常是因为在“编辑订单”选
 #: src/modules/Formbuilder/Service.php
 msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr "ClientFence 已在内部使用字段名称“:name”。请选择其他名称。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr "客户可以单独为每条记录开启或关闭 Cloudflare 代理"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr "已代理"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
+msgstr "通过 Cloudflare 代理"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr "对于邮件服务器以及用于 SSH、FTP 或控制面板的主机名，请保持此选项关闭，否则这些服务器和主机名可能无法正常使用。"

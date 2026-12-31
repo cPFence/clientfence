@@ -76,7 +76,21 @@
                                 </div>
                                 <div class="cf-inv-chips">
                                     {# ClientFence core patch: the status and priority chips at a larger size (cf-status-lg cf-status-md). #}
+                                    {# ClientFence core patch (CF-1053): the status chip opens the other statuses and saves the chosen one at once; an unsent reply comes back from its draft (CF-366). #}
+                                    {% if has_permission('support', 'manage_tickets') %}
+                                    {% set statuses = admin.support_ticket_get_statuses({ 'titles': true }) %}
+                                    <form class="dropdown" method="post" action="{{ 'support/ticket_update'|api_url }}" {{ fb_api_form({ reload: true }) }}>
+                                        <input type="hidden" name="id" value="{{ ticket.id }}">
+                                        <button type="button" class="cf-status-lg cf-status-md cf-status-menu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'Status: %name%'|trans({ '%name%': statuses[ticket.status]|default(ticket.status)|trans }) }}">{{ mf.status_badge(ticket.status, 'ticket') }}</button>
+                                        <div class="dropdown-menu">
+                                            {% for status, title in statuses|filter((title, status) => status != ticket.status) %}
+                                            <button type="submit" class="dropdown-item" name="status" value="{{ status }}">{{ title|trans }}</button>
+                                            {% endfor %}
+                                        </div>
+                                    </form>
+                                    {% else %}
                                     <span class="cf-status-lg cf-status-md">{{ mf.status_badge(ticket.status, 'ticket') }}</span>
+                                    {% endif %}
                                     {# ClientFence core patch: priority as WHMCS and the assignee (Support/TicketPriority.php, TicketAssign.php). #}
                                     <span class="cf-status-lg cf-status-md">{{ include('mod_support_ticket_priority.html.twig', { level: ticket.priority_level|default('medium') }) }}</span>
                                 </div>

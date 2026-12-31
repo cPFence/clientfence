@@ -36841,3 +36841,21 @@ msgstr "К этому заказу не привязана услуга. Обы�
 #: src/modules/Formbuilder/Service.php
 msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr "Имя поля «:name» уже используется самим ClientFence. Выберите другое имя."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr "Клиенты могут включать или выключать прокси Cloudflare отдельно для каждой записи"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr "Через прокси"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
+msgstr "Использовать прокси Cloudflare"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr "Оставьте эту опцию выключенной для почтовых серверов и имён хостов, используемых для SSH, FTP или панели управления. Иначе они могут перестать работать."

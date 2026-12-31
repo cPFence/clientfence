@@ -38969,3 +38969,21 @@ msgstr "Ehhez a rendeléshez nem tartozik szolgáltatás. Ez általában akkor f
 #: src/modules/Formbuilder/Service.php
 msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr "A mező neve („:name”) már foglalt, mert maga a ClientFence használja. Válasszon másik nevet."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr "Az ügyfelek rekordonként be- vagy kikapcsolhatják a Cloudflare-proxyt"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr "Proxyn keresztül"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
+msgstr "Cloudflare-proxy használata"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr "Hagyja kikapcsolva ezt a beállítást a levelezőszervereknél és az SSH-hoz, FTP-hez vagy vezérlőpulthoz használt hosztneveknél. Ellenkező esetben lehet, hogy ezek nem fognak működni."

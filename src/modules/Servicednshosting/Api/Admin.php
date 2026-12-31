@@ -45,6 +45,11 @@ final class Admin extends AbstractApi
         return $this->getService()->zoneSource() !== null;
     }
 
+    public function proxy_providers(): array
+    {
+        return array_keys($this->getService()->proxyProviders());
+    }
+
     #[RequiredParams(['product_id' => 'Product ID is required.'])]
     public function zones(array $data): array
     {

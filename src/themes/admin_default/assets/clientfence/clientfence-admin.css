@@ -1145,6 +1145,9 @@ a.bf-file-name:hover .icon { color: inherit; }
 @media (max-width: 575.98px) { .cf-status-lg > .badge { font-size: 16px; } }
 .cf-status-lg.cf-status-md > .badge { padding: 5px 12px; font-size: 16px; } /* the staff ticket header: a step smaller */
 @media (max-width: 575.98px) { .cf-status-lg.cf-status-md > .badge { font-size: 14px; } }
+/* The status chip as a menu button (the staff ticket header): the arrow inside the chip, in its colour. */
+.cf-status-menu { display: block; max-width: 100%; padding: 0; border: 0; border-radius: 999px; background: none; }
+.cf-status-menu > .badge::after { content: ""; display: inline-block; margin-inline-start: 8px; border: solid transparent; border-width: 5px 4px 0; border-top-color: currentColor; vertical-align: 2px; }
 .cf-inv-note { padding: 0 20px 14px; }
 .cf-inv-client { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-top: 1px solid var(--bf-line); }
 .cf-inv-who { display: flex; flex-direction: column; min-width: 0; }

@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Servicednshosting\Provider;
 
-final class Cloudflare extends Provider
+class Cloudflare extends Provider
 {
     private const BASE = 'https://api.cloudflare.com/client/v4/zones';
 
@@ -61,21 +61,27 @@ final class Cloudflare extends Provider
             $answer = $this->call('GET', $this->recordsPath($zone), ['query' => ['page' => $page, 'per_page' => 100]]);
             $this->require(is_array($answer['result'] ?? null));
             foreach ($answer['result'] as $record) {
-                $type = $record['type'];
-                $value = match ($type) {
-                    'TXT' => self::txtValue($record['content']),
-                    'SRV' => sprintf('%d %d %s', $record['data']['weight'], $record['data']['port'], strtolower($record['data']['target'])),
-                    'CAA' => sprintf('%d %s "%s"', $record['data']['flags'], strtolower($record['data']['tag']), $record['data']['value']),
-                    default => $record['content'],
-                };
-                $records[] = self::record(
-                    $record['id'], self::relative($record['name'], $domain), $type, $value, $record['ttl'],
-                    match ($type) { 'MX' => (int) $record['priority'], 'SRV' => (int) $record['data']['priority'], default => null },
-                );
+                $records[] = $this->mapRecord($domain, $record);
             }
         } while ($page++ < ($answer['result_info']['total_pages'] ?? 1));
 
         return $records;
+    }
+
+    protected function mapRecord(string $domain, array $record): array
+    {
+        $type = $record['type'];
+        $value = match ($type) {
+            'TXT' => self::txtValue($record['content']),
+            'SRV' => sprintf('%d %d %s', $record['data']['weight'], $record['data']['port'], strtolower($record['data']['target'])),
+            'CAA' => sprintf('%d %s "%s"', $record['data']['flags'], strtolower($record['data']['tag']), $record['data']['value']),
+            default => $record['content'],
+        };
+
+        return self::record(
+            $record['id'], self::relative($record['name'], $domain), $type, $value, $record['ttl'],
+            match ($type) { 'MX' => (int) $record['priority'], 'SRV' => (int) $record['data']['priority'], default => null },
+        );
     }
 
     public function addRecord(string $zone, string $domain, array $record): void
@@ -120,7 +126,7 @@ final class Cloudflare extends Provider
         return '/' . rawurlencode($zone) . '/dns_records' . ($id === null ? '' : '/' . rawurlencode($id));
     }
 
-    private function payload(string $domain, array $record): array
+    protected function payload(string $domain, array $record): array
     {
         $payload = ['type' => $record['type'], 'name' => self::fqdn($record['name'], $domain), 'ttl' => $record['ttl']];
         if ($record['type'] === 'DS') {

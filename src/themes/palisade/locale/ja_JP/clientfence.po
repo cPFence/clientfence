@@ -39286,3 +39286,21 @@ msgstr "この注文にはサービスが紐付いていません。通常は「
 #: src/modules/Formbuilder/Service.php
 msgid "The field name \":name\" is used by ClientFence itself. Choose another name."
 msgstr "項目名「:name」はClientFence自体が使用しています。別の名前を選んでください。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr "顧客はレコードごとに Cloudflare のプロキシをオンまたはオフにできます"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr "プロキシ済み"
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
+msgstr "Cloudflare のプロキシを使用"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr "メールサーバーや、SSH、FTP、コントロールパネルに使用するホスト名では、この設定をオフのままにしてください。オンにすると、それらが機能しなくなる可能性があります。"

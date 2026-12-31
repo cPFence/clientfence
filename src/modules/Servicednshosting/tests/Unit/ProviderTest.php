@@ -191,14 +191,18 @@ test('Servicednshosting sends a long TXT value as 255-byte strings and reads sev
         ->and($provider->records('example.com.', 'example.com')[0]['value'])->toBe('v=DKIM1; p=AB"C');
 });
 
-test('Servicednshosting Cloudflare edits a record with PATCH, keeping the fields the editor does not send', function (): void {
+test('Servicednshosting Cloudflare adds DNS-only records and keeps unsent fields on edits', function (): void {
     $sent = [];
     $provider = new Cloudflare(new MockHttpClient(static function (string $method, string $url, array $options) use (&$sent): MockResponse {
         $sent = [$method, rawurldecode($url), json_decode($options['body'], true, flags: JSON_THROW_ON_ERROR)];
 
         return new MockResponse(json_encode(['success' => true, 'result' => []], JSON_THROW_ON_ERROR));
     }), ['token' => 'test-token', 'account_id' => 'account-id']);
-    $provider->updateRecord('zone-a', 'example.com', ['id' => 'rec-1'], ['name' => 'www', 'type' => 'A', 'value' => '192.0.2.1', 'ttl' => 300]);
+    $record = ['name' => 'www', 'type' => 'A', 'value' => '192.0.2.1', 'ttl' => 300];
+    $provider->addRecord('zone-a', 'example.com', $record);
+    expect($sent[2]['proxied'])->toBeFalse();
+
+    $provider->updateRecord('zone-a', 'example.com', ['id' => 'rec-1'], $record);
 
     expect($sent)->toBe(['PATCH', 'https://api.cloudflare.com/client/v4/zones/zone-a/dns_records/rec-1', ['type' => 'A', 'name' => 'www.example.com', 'ttl' => 300, 'content' => '192.0.2.1']]);
 });

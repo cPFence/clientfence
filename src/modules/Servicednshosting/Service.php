@@ -28,6 +28,7 @@ use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
 use ClientFence\Mod\Servicednshosting\Provider\Hetzner;
 use ClientFence\Mod\Servicednshosting\Provider\PowerDNS;
 use ClientFence\Mod\Servicednshosting\Provider\Provider;
+use ClientFence\Mod\Servicednshosting\Provider\ProxyProviderInterface;
 use ClientFence\Mod\Servicednshosting\Provider\ZoneSourceInterface;
 use ClientFence\RequestCache;
 use ClientFence\SecretConfig;
@@ -122,6 +123,21 @@ class Service implements InjectionAwareInterface
         return array_map(static fn (array $provider): string => $provider['name'], $this->providers());
     }
 
+    public function proxyProviders(): array
+    {
+        $classes = [];
+        foreach ($this->moduleServices('dnsProxyProvider') as $service) {
+            foreach (array_keys($this->providers()) as $key) {
+                $class = $service->dnsProxyProvider((string) $key);
+                if (is_subclass_of($class, ProxyProviderInterface::class)) {
+                    $classes[$key] ??= $class;
+                }
+            }
+        }
+
+        return $classes;
+    }
+
     public function prepareProductConfig(mixed $data, array $saved): array
     {
         $data = is_array($data) ? $data : [];
@@ -179,6 +195,11 @@ class Service implements InjectionAwareInterface
             $config['on_cancel'] = $onCancel;
         } elseif (isset($saved['on_cancel'])) {
             $config['on_cancel'] = $saved['on_cancel'];
+        }
+        if (in_array($data['proxy'] ?? null, ['0', '1', 0, 1, false, true], true) && isset($this->proxyProviders()[$provider])) {
+            $config['proxy'] = (bool) $data['proxy'];
+        } elseif (isset($previous['proxy'])) {
+            $config['proxy'] = $previous['proxy'];
         }
 
         return SecretConfig::encryptSecretFields($config, self::SECRET_FIELDS, $this->di['crypt']);
@@ -404,11 +425,12 @@ class Service implements InjectionAwareInterface
                 $nameservers = array_column(array_filter($records, static fn (array $r): bool => $r['name'] === '' && $r['type'] === 'NS'), 'value');
             }
 
-            $publicFields = array_flip(['id', 'name', 'type', 'value', 'ttl', 'priority']);
+            $publicFields = array_flip(['id', 'name', 'type', 'value', 'ttl', 'priority', 'proxied']);
 
             return [
                 'nameservers' => array_values($nameservers),
                 'types' => $types,
+                'proxy_types' => $provider instanceof ProxyProviderInterface ? $provider->proxyTypes() : [],
                 'records' => array_map(static fn (array $record): array => array_intersect_key($record, $publicFields), $records),
             ] + $this->toApiArray($zone);
         });
@@ -418,8 +440,9 @@ class Service implements InjectionAwareInterface
     {
         return $this->manageZone((int) $data['order_id'], $clientId, function (ServiceDns $zone, DnsHostingProviderInterface $provider) use ($action, $data): bool {
             $providerName = $zone->getConfig()['provider'];
+            $proxyTypes = $provider instanceof ProxyProviderInterface ? $provider->proxyTypes() : [];
             if ($action === 'add') {
-                $record = $this->recordData($data, $zone->domain, $providerName);
+                $record = $this->recordData($data, $zone->domain, $providerName, $proxyTypes);
                 $provider->addRecord($zone->zoneId, $zone->domain, $record);
 
                 return true;
@@ -433,7 +456,7 @@ class Service implements InjectionAwareInterface
                 if ($action === 'del') {
                     $provider->deleteRecord($zone->zoneId, $zone->domain, $old);
                 } else {
-                    $record = $this->recordData(['record_name' => $old['name'], 'record_type' => $old['type']] + $data + ['record_priority' => $old['priority']], $zone->domain, $providerName);
+                    $record = $this->recordData(['record_name' => $old['name'], 'record_type' => $old['type']] + $data + ['record_priority' => $old['priority']], $zone->domain, $providerName, $proxyTypes);
                     $provider->updateRecord($zone->zoneId, $zone->domain, $old, $record);
                 }
 
@@ -498,6 +521,9 @@ class Service implements InjectionAwareInterface
     {
         $config = SecretConfig::decryptMarkedValues($config, $this->di['crypt']);
         $class = $this->providers()[$config['provider']]['class'] ?? throw new InformationException('This DNS hosting product is not configured.');
+        if (!empty($config['proxy'])) {
+            $class = $this->proxyProviders()[$config['provider']] ?? $class;
+        }
 
         return new $class($this->di['http_client'], $config);
     }
@@ -609,7 +635,7 @@ class Service implements InjectionAwareInterface
         };
     }
 
-    private function recordData(array $data, string $domain, string $provider): array
+    private function recordData(array $data, string $domain, string $provider, array $proxyTypes): array
     {
         $type = strtoupper(is_string($data['record_type'] ?? null) ? $data['record_type'] : '');
         if (!in_array($type, $this->recordTypes($provider), true)) {
@@ -703,6 +729,8 @@ class Service implements InjectionAwareInterface
             $value = implode(' ', [(int) $parts[0], (int) $parts[1], (int) $parts[2], strtolower($parts[3])]);
         }
 
-        return compact('name', 'type', 'value', 'ttl', 'priority');
+        return compact('name', 'type', 'value', 'ttl', 'priority')
+            + (in_array($type, $proxyTypes, true) && in_array($data['record_proxied'] ?? null, ['0', '1', 0, 1, false, true], true)
+                ? ['proxied' => (bool) $data['record_proxied']] : []);
     }
 }

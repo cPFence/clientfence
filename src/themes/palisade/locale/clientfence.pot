@@ -7448,6 +7448,10 @@ msgstr ""
 msgid "Clients can turn marketing email off on their profile, and every marketing Mass Mailer email gets an unsubscribe link and one-click unsubscribe headers. Mass Mailer always skips clients who opted out, also when staff turned marketing off on the client's profile. Service email (invoices, tickets, sign-in) always goes."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Clients can turn the Cloudflare proxy on or off per record"
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_settings_receipts.html.twig
 msgid "Clients can upload a payment receipt on an invoice. Each receipt opens a support ticket, so your team can confirm the payment."
 msgstr ""
@@ -16326,6 +16330,10 @@ msgstr ""
 msgid "Keep this code somewhere safe, away from your phone. If you lose your phone, it signs you in once instead of a code. It is shown only now."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Keep this off for mail servers and for names used for SSH, FTP or a control panel, or they may stop working."
+msgstr ""
+
 #: src/library/Registrar/Adapter/Namesilo.php
 msgid "Keep this off: ClientFence renews a domain when its renewal invoice is paid. On, NameSilo also renews it from your account."
 msgstr ""
@@ -24378,6 +24386,10 @@ msgstr ""
 msgid "Provides support ticket departments, helpdesk settings, knowledge base controls, and client support tools."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxied"
+msgstr ""
+
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Proxies"
 msgstr ""
@@ -24392,6 +24404,10 @@ msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
 msgid "Proxy settings saved."
+msgstr ""
+
+#: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
+msgid "Proxy through Cloudflare"
 msgstr ""
 
 #: src/library/Registrar/Adapter/Namecheap.php
@@ -29050,7 +29066,7 @@ msgstr ""
 msgid "Status and Notes"
 msgstr ""
 
-#: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig
+#: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig
 msgid "Status: %name%"
 msgstr ""
 
