@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Tests\Support\PermissiveStub;
 use Tests\Support\StrictTemplateRenderer;
 
-/** An API stub: the calls in `$answers`, anything else a permissive stub (null answers stay null). */
+/** An API stub: the calls in `$answers` (a closure gets the call's arguments), anything else a permissive stub (null answers stay null). */
 function orderManageApi(array $answers): object
 {
     return new class($answers) {
@@ -15,6 +15,10 @@ function orderManageApi(array $answers): object
 
         public function __call(string $name, array $args): mixed
         {
+            if (($this->answers[$name] ?? null) instanceof Closure) {
+                return $this->answers[$name](...$args);
+            }
+
             return array_key_exists($name, $this->answers) ? $this->answers[$name] : new PermissiveStub();
         }
 
@@ -31,10 +35,10 @@ function orderManageApi(array $answers): object
 }
 
 // ClientFence: the staff order page's Service Management tab (mod_order_manage.html.twig).
-test('the Service Management tab shows the order form answers next to a module\'s admin-only section, not next to a core type\'s', function (bool $clientSection, bool $form, string $status = 'pending_setup', string $text = 'This order does not have a provisioned service yet.'): void {
+test('the Service Management tab shows the order form answers next to a module\'s admin-only section, not next to a core type\'s', function (bool $clientSection, bool $form, string $status = 'pending_setup', string $text = 'This order does not have a provisioned service yet.', string $type = 'example'): void {
     // The order as order/get gives it: every field the order page and its partials read (unset ones null).
     preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
-    $order = ['id' => 1, 'service_type' => 'example', 'form_id' => 5, 'status' => $status, 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
+    $order = ['id' => 1, 'service_type' => $type, 'form_id' => 5, 'status' => $status, 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
         'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => []]
         + array_fill_keys($fields[1], null);
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
@@ -45,13 +49,32 @@ test('the Service Management tab shows the order form answers next to a module\'
     ]);
     $pane = substr($html, (int) strpos($html, 'id="tab-service"'), 4000);
 
-    expect($pane)->toContain($text)
+    expect($html)->toContain('href="#tab-service"')
+        ->and($pane)->toContain($text)
         ->and(str_contains($pane, 'name="config[form_id]"'))->toBe($form);
 })->with([
     'a module\'s admin-only section' => [false, true],
     'a core type with a client section too (hosting, domain)' => [true, false],
     'an order set active by hand' => [true, false, 'active', 'This order has no service, usually because its status was changed by hand'],
+    'a custom order set active by hand' => [true, false, 'active', 'This order has no service, usually because its status was changed by hand', 'custom'],
 ]);
+
+test('a custom order with a service has the Service Management tab only for its order form answers', function (?int $formId, bool $tab): void {
+    preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
+    $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
+        'order' => ['id' => 1, 'service_type' => 'custom', 'form_id' => $formId, 'status' => 'active', 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
+            'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => []]
+            + array_fill_keys($fields[1], null),
+        'admin' => orderManageApi(['system_template_exists' => static fn (array $data): bool => $data['file'] === 'mod_servicecustom_manage.html.twig', 'order_service' => ['id' => 3]]),
+        'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
+    ]);
+
+    expect(str_contains($html, 'href="#tab-service"'))->toBe($tab)
+        ->and(str_contains($html, 'name="config[form_id]"'))->toBe($tab)
+        ->and($html)->not->toContain('This order has no service')
+        ->and($html)->not->toContain('does not have a provisioned service yet')
+        ->and($html)->not->toContain('Update the custom service values');
+})->with(['no form' => [null, false], 'with form answers' => [5, true]]);
 
 // ClientFence: the order page widget slots, as the client page has (admin.client.manage.tabs/panes).
 test('the order page shows a module\'s tab and its content in its widget slots with the order and its service, and adds nothing without one', function (): void {

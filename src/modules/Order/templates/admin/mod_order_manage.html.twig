@@ -39,6 +39,8 @@
 {% set move_targets = order.status != 'canceled' ? admin.order_move_targets({ 'id': order.id }) : [] %}
 {# ClientFence core patch: the service (Service Management tab) and the product type's Module Commands (mod_service<type>_commands.html.twig). #}
 {% set order_service = service_on and admin.system_template_exists({ 'file': service_partial }) ? admin.order_service({ 'id': order.id }) : null %}
+{# ClientFence core patch: the order form's answers show as before: for every type without a client section (a module's admin-only one too). #}
+{% set form_answers = order.form_id and not guest.system_template_exists({ 'file': service_partial }) and guest.extension_is_on({ 'mod': 'formbuilder' }) %}
 {% set commands_partial = 'mod_service' ~ order.service_type ~ '_commands.html.twig' %}
 {% set command_service = order_service is not null and admin.system_template_exists({ 'file': commands_partial }) ? order_service : null %}
 
@@ -72,7 +74,8 @@
                     </li>
                     {% endif %}
                     {% endif %}
-                    {% if admin.system_template_exists({ "file": service_partial }) %}
+                    {# ClientFence core patch (CF-1013): a custom order's tab shows only with something in it: no service yet, or form answers. #}
+                    {% if admin.system_template_exists({ "file": service_partial }) and (order.service_type != 'custom' or form_answers or (service_on and order_service is null)) %}
                     <li class="nav-item" role="presentation">
                         <a class="nav-link" href="#tab-service" data-bs-toggle="tab" role="tab">{{ 'Service Management'|trans }}</a>
                     </li>
@@ -949,8 +952,8 @@
 
         <div class="tab-pane fade" id="tab-service" role="tabpanel">
             {# ClientFence core patch: the admin templates hold the section, as for its tab (a module's admin-only one showed an empty tab);
-               the custom type's old form stays out as before: its Update rewrote stored lists as text. #}
-            {% if service_on and admin.system_template_exists({ 'file': service_partial }) and order.service_type != 'custom' %}
+               the custom type's old form stays out as before (its Update rewrote stored lists as text), only the messages show. #}
+            {% if service_on and admin.system_template_exists({ 'file': service_partial }) and (order.service_type != 'custom' or order_service is null) %}
                 {% set service = order_service %}
                 {% if service is not null %}
                     {{ include(service_partial, { 'order': order, 'service': service }) }}
@@ -969,8 +972,7 @@
                     </div>
                 {% endif %}
             {% endif %}
-            {# ClientFence core patch: the order form's answers show as before: for every type without a client section (a module's admin-only one too). #}
-            {% if order.form_id and not guest.system_template_exists({ 'file': service_partial }) and guest.extension_is_on({ 'mod': 'formbuilder' }) %}
+            {% if form_answers %}
                 {{ include('mod_formbuilder_manage.html.twig', order) }}
             {% endif %}
             {# trans 'Order form was not found' #}
