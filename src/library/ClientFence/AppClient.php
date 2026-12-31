@@ -94,6 +94,14 @@ class AppClient extends \ClientFence\App
     protected function checkPermission(): ?Response
     {
         if ($this->mod !== 'api') {
+            // ClientFence core patch (CF-1014): exact route matches would miss client pages with a trailing slash.
+            if ($this->url !== '/' && str_ends_with($this->url, '/') && in_array($this->getRequest()->getMethod(), ['GET', 'HEAD'], true)) {
+                $query = array_diff_key($this->getRequest()->query->all(), ['_url' => true]);
+
+                // A custom page's public address is /page/..., its route /custompages/... (RequestFactory::normalizeRoutePath()).
+                return $this->redirectUrl($this->di['url']->link(preg_replace('#^/custompages/#', '/page/', $this->url), $query), 301);
+            }
+
             // ClientFence core patch: two-factor sign-in required and not set up yet (Client/TwoFactor.php REQUIRED): its page and sign-out only.
             // Only while signed in: a client signed out by its status keeps the key until the next sign-in.
             if ($this->di['session']->get(\ClientFence\Mod\Client\TwoFactor::REQUIRED) !== null && $this->di['session']->get('client_id') !== null) {

@@ -353,6 +353,34 @@ test('a page a switched-off module declares is not registered', function (bool $
     expect(in_array('metering', $registered, true))->toBe($on);
 })->with(['switched on' => [true], 'switched off' => [false]]);
 
+test('client GET and HEAD requests are redirected to the path without a trailing slash', function (string $uri, string $method, ?string $location): void {
+    $request = Request::create('https://clientfence.test' . $uri, $method);
+    $app = appClientWithRender(static fn (): string => '', request: $request);
+    $url = new ClientFence\Url();
+    $url->setBaseUri('https://clientfence.test/');
+    (fn () => $this->di)->call($app)['url'] = $url;
+    $app->setUrl($request->getPathInfo());
+
+    $response = (function () {
+        $this->registerModule();
+
+        return $this->checkPermission();
+    })->call($app);
+
+    expect($response?->getStatusCode())->toBe($location === null ? null : 301)
+        ->and($response?->headers->get('Location'))->toBe($location);
+})->with([
+    'order' => ['/order/', 'GET', 'https://clientfence.test/order'],
+    'query without the rewrite parameter' => ['/kb/a/?x=1&y=2&_url=/kb/a/', 'GET', 'https://clientfence.test/kb/a?x=1&y=2'],
+    'same host with a double leading slash' => ['//example.org/', 'GET', 'https://clientfence.test/example.org'],
+    'custom page at its public address' => ['/custompages/terms/', 'GET', 'https://clientfence.test/page/terms'],
+    'HEAD' => ['/order/', 'HEAD', 'https://clientfence.test/order'],
+    'root' => ['/', 'GET', null],
+    'order without a trailing slash' => ['/order', 'GET', null],
+    'POST' => ['/order/', 'POST', null],
+    'API' => ['/api/guest/system/version/', 'GET', null],
+]);
+
 test('a session that must set up two-factor sign-in opens only its page and sign-out', function (string $url, ?int $clientId, ?string $location): void {
     $app = appClientWithRender(static fn (): string => '');
     $session = (fn () => $this->di)->call($app)['session'];
