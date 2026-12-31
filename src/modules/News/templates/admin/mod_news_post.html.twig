@@ -76,7 +76,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="news-section">{{ 'Section'|trans }}</label>
-                        <input class="form-control" type="text" id="news-section" name="section" value="{{ post.section|default('') }}" maxlength="255">
+                        <input class="form-control" type="text" id="news-section" name="section" value="{{ post.section|default('') }}" maxlength="255" list="news-sections" autocomplete="off">
+                        {# ClientFence core patch (CF-1008): pick a section already in use, or type a new one. #}
+                        <datalist id="news-sections">
+                            {% for section in guest.news_get_sections %}<option value="{{ section }}"></option>{% endfor %}
+                        </datalist>
                         {# ClientFence core patch (CF-928): clients see the section now. #}
                         <div class="form-text">{{ 'Clients see the section and can filter the news by it.'|trans }}</div>
                     </div>
