@@ -327,9 +327,13 @@ export default function initCheckout(root) {
     const total = dueToday(state.promo, now);
     const taxLine = $('[data-bf-tax-line]');
     if (taxLine) {
-      taxLine.hidden = !(taxRate > 0 && due > 0);
-      $('[data-bf-tax-label]').textContent = `${data.tax?.name || t.tax} (${taxRate}%)`;
-      $('[data-bf-tax-amount]').textContent = money(total - due);
+      // An exempt client's prices lose the tax they include (CF-1016): the line shows it taken off, as the promo line.
+      const taxOff = Math.round((due - total) * 100) / 100;
+      const taxOut = $('[data-bf-tax-amount]');
+      taxLine.hidden = !(taxOff > 0 || (taxRate > 0 && due > 0));
+      $('[data-bf-tax-label]').textContent = taxOff > 0 ? t.taxExempt : `${data.tax?.name || t.tax} (${taxRate}%)`;
+      taxOut.textContent = taxOff > 0 ? `−${money(taxOff)}` : money(total - due);
+      taxOut.dir = taxOff > 0 ? 'ltr' : '';
     }
     // Each method's gateway fee on this total, as the invoice will carry it (GatewayFees::fee()).
     const feeOf = (radio) => (total > 0 && radio ? Math.round(total * Number(radio.dataset.feePercent || 0) + Number(radio.dataset.feeFixed || 0) * 100) / 100 : 0);

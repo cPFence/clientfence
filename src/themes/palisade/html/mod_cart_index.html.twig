@@ -141,6 +141,11 @@
                     {% if tax_amount > 0 %}
                         <div class="bf-line"><span>{{ tax.name ?: 'Tax'|trans }} ({{ tax.rate }}%)</span><span>{{ tax_amount|format_currency(cur.code) }}</span></div>
                     {% endif %}
+                    {# ClientFence core patch: the tax an exempt client's prices lose, so the lines add up to Due today (CF-1016). #}
+                    {% set tax_off = (total - due)|round(2) %}
+                    {% if tax_off > 0 %}
+                        <div class="bf-line"><span>{{ 'Tax Exempt'|trans }}</span><span><bdi dir="ltr">− {{ tax_off|format_currency(cur.code) }}</bdi></span></div>
+                    {% endif %}
                     {# ClientFence core patch: what the chosen method adds (its fee and the fee's tax), so the lines add up to Due today (cart.js follows the choice; CF-1015). #}
                     {% set fees = {} %}
                     {% for m in methods %}
