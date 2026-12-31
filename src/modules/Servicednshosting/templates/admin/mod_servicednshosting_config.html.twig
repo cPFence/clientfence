@@ -18,6 +18,7 @@ SPDX-License-Identifier: Apache-2.0
 {% set pro_providers = admin.clientfence_pro_choices({ 'list': 'dns_providers' }) %}
 {% set current = dns.provider|default('') %}
 {% set can_save = has_permission('product', 'manage_products') %}
+{% set can_link = admin.servicednshosting_can_link %}
 {% macro shown_for(keys, current) %} data-dns-for="{{ keys|join(' ') }}"{% if current not in keys %} hidden disabled{% endif %}{% endmacro %}
 <div class="card-body">
     <form action="{{ 'product/update_config'|api_url }}" id="cf-dns-config" {{ fb_api_form({message: 'DNS settings saved.'|trans, reload: true}) }}>
@@ -81,11 +82,24 @@ SPDX-License-Identifier: Apache-2.0
                         <label class="form-label" for="dns-nameservers">{{ 'Nameservers'|trans }}</label>
                         <textarea class="form-control font-monospace" id="dns-nameservers" name="config[dns][nameservers]" rows="4" dir="ltr" spellcheck="false" placeholder="ns1.example.com&#10;ns2.example.com">{{ dns.nameservers|default([])|join("\n") }}</textarea>
                     </div>
+                    {% if can_link or pro_providers %}
+                        <div class="col-lg-6">
+                            <label class="form-label" for="dns-on-cancel">{{ 'When an order is canceled or deleted'|trans }}{% if not can_link %} {{ pro.badge(pro_providers) }}{% endif %}</label>
+                            {% set on_cancel = dns.on_cancel|default(can_link and not current ? 'keep' : 'created') %}
+                            <select class="form-select" id="dns-on-cancel" name="config[dns][on_cancel]"{% if not can_link %} disabled{% endif %}>
+                                {% for key, label in { 'created': 'Delete only the zones ClientFence created'|trans, 'keep': 'Keep all zones'|trans, 'all': 'Delete all zones'|trans } %}
+                                    <option value="{{ key }}"{% if on_cancel == key %} selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-hint">{{ 'A kept zone stays at the DNS provider with its records.'|trans }}</div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
 
             {% if can_save %}
-                <div class="d-flex justify-content-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <button class="btn btn-outline-primary" id="dns-test" type="button" data-connected="{{ 'Connected in :seconds s'|trans }}">{{ 'Update and Test Connection'|trans }}</button>
                     <button class="btn btn-primary" type="submit">{{ 'Save DNS settings'|trans }}</button>
                 </div>
             {% endif %}
@@ -103,6 +117,23 @@ SPDX-License-Identifier: Apache-2.0
             });
             // A saved secret is kept only for the same provider (prepareProductConfig).
             secrets.forEach(([input, hint]) => { input.placeholder = provider.value === saved ? hint : ''; });
+        });
+
+        // As the registrar page: saved first, as the test reads the saved settings.
+        const test = document.getElementById('dns-test');
+        const fail = (error) => {
+            test.disabled = false;
+            ClientFence.ui.notify(error.message, 'error');
+        };
+        test?.addEventListener('click', () => {
+            if (!form.reportValidity()) return;
+            test.disabled = true;
+            ClientFence.api.admin.post('product/update_config', ClientFence.tools.serializeFormDataToJSON(new FormData(form)), () => {
+                ClientFence.api.admin.post('servicednshosting/test_connection', { id: form.elements.namedItem('id').value }, (result) => {
+                    test.disabled = false;
+                    ClientFence.ui.notify(test.dataset.connected.replace(':seconds', result.seconds), 'success');
+                }, fail);
+            }, fail);
         });
     })();
 </script>

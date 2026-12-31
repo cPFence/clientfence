@@ -38249,3 +38249,104 @@ msgstr "此主机服务器已导入，但尚未在 ClientFence 中启用，因�
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "此服务器是通过导入添加的。在您启用它之前，ClientFence 不会为任何账户向此服务器发送命令。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "保留的区域及其记录会继续留在 DNS 提供商处。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "将您已托管的区域导入 ClientFence，区域记录保持原样。"
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "请选择一款 DNS 托管产品。"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "请选择一个区域，或输入该区域的域名。"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "请从列表中选择一个账户。"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare 账户"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS 提供商，关联和导入现有 DNS 区域"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "删除所有区域"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "仅删除 ClientFence 创建的区域"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "每个区域都会成为一笔有效订单，按您设置的开始日期计算续订日期。首个计费周期不生成发票。"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "此处无法使用现有 DNS 区域或其他账户。"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "现有区域已关联"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "导入 DNS 区域"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "保留所有区域"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "关联现有区域"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "查看 DNS 提供商处的区域，并了解哪些区域已有订单。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "通过 Bunny DNS 和 Amazon Route 53 销售 DNS 托管服务。您的客户可以订购区域并管理区域记录，在 Bunny DNS 上还可以启用或停用 DNSSEC。无论使用哪家 DNS 提供商，您都可以将现有区域关联到订单、一次导入多个区域，并选择在订单取消时如何处理对应的区域。"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "找到多个名为 :domain 的区域。请从列表中选择一个。"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "产品中设置的账户"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "未在 DNS 提供商处找到区域 :domain。"
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "此 DNS 提供商不提供连接测试。"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "勾选多个区域，为每个区域选择一位客户，然后一次性导入。"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "使用 :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "订单取消或删除时"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "适用于所有 DNS 提供商，包括 Cloudflare 和 PowerDNS。"

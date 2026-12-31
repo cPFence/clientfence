@@ -5137,7 +5137,11 @@
     },
     {
         "file": "modules/Order/templates/admin/mod_order_new.html.twig",
-        "done": "ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain (and is never \"Already set up\": the module creates the zone)."
+        "done": "ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "ClientFence core patch (CF-1009): a DNS hosting order can link an existing zone and choose the Cloudflare account"
     },
     {
         "file": "modules/Cart/Service.php",
@@ -6366,6 +6370,10 @@
     {
         "file": "modules/Product/Service.php",
         "done": "ClientFence core patch: staff Add New Order keys (\"Already set up\", \"Start date\") never come from a client's cart; no form field name starts with _."
+    },
+    {
+        "file": "modules/Product/Service.php",
+        "done": "ClientFence core patch: DNS account selection is staff-only, including on products with a custom order form."
     },
     {
         "file": "modules/Servicedomain/Service.php",
@@ -10233,7 +10241,7 @@
     },
     {
         "file": "modules/Cart/Service.php",
-        "done": "ClientFence core patch: a DNS zone is checked again (another order may hold it since it was added), and once per checkout."
+        "done": "ClientFence core patch: recheck DNS zone ownership and the product's account choice at checkout."
     },
     {
         "file": ".htaccess",
@@ -13968,6 +13976,10 @@
         "done": "ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql())."
     },
     {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: staff DNS selections require validation even when other order checks are skipped."
+    },
+    {
         "file": "modules/Product/Service.php",
         "done": "ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql())."
     },
@@ -14632,6 +14644,10 @@
         "done": "ClientFence core patch: `by_staff` tells a listener that staff activate this order themselves"
     },
     {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch: a service staff bring in quietly (`_import_fields.quiet`) sends its client no message."
+    },
+    {
         "file": "modules/Servicehosting/Service.php",
         "done": "ClientFence core patch: a listener may refuse (throw) a new account before the server is asked"
     },
@@ -14788,6 +14804,10 @@
         "done": "ClientFence core patch (CF-855): nameservers corrected before a retry are checked before anything is saved."
     },
     {
+        "file": "modules/Servicedomain/Service.php",
+        "done": "ClientFence core patch: a retry uses the current profile while registration or transfer is still unaccepted."
+    },
+    {
         "file": "modules/Servicedomain/templates/admin/mod_servicedomain_manage.html.twig",
         "done": "ClientFence core patch (CF-855): a registration refused because of its nameservers is corrected here; the next Retry sends them."
     },
@@ -14802,6 +14822,10 @@
     {
         "file": "library/ClientFence/Api/Dispatcher.php",
         "done": "ClientFence core patch (CF-858): product_currency_prices_get checks the permission of each kind's own module too (a TLD: Domains)."
+    },
+    {
+        "file": "library/ClientFence/Api/Dispatcher.php",
+        "done": "ClientFence core patch: DNS setup calls check the Products or Orders permission in their own API methods."
     },
     {
         "file": "modules/Servicedomain/templates/admin/mod_servicedomain_index.html.twig",

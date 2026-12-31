@@ -34,6 +34,11 @@ final class Cloudflare extends Provider
 {
     private const BASE = 'https://api.cloudflare.com/client/v4/zones';
 
+    public function testConnection(): void
+    {
+        $this->call('GET', '', ['query' => ['per_page' => 5, 'account.id' => $this->config['account_id']]]);
+    }
+
     public function createZone(string $domain): array
     {
         $body = ['name' => $domain, 'jump_start' => false, 'account' => ['id' => $this->config['account_id']]];

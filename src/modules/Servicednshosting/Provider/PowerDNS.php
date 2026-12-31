@@ -34,6 +34,11 @@ use ClientFence\InformationException;
 
 final class PowerDNS extends Provider
 {
+    public function testConnection(): void
+    {
+        $this->call('GET', '?zone=example.com.', 200);
+    }
+
     public function createZone(string $domain): array
     {
         // A zone under another zone on this server answers for that part of it, whoever made the zone above.

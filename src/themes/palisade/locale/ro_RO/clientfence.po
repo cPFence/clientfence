@@ -38729,3 +38729,104 @@ msgstr "Acest server de găzduire a fost importat și nu a fost încă activat, 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Acest server a fost importat. ClientFence nu îi va trimite comenzi pentru niciun cont până când nu îl activați."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "O zonă păstrată rămâne la furnizorul DNS împreună cu înregistrările sale."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Aduceți în ClientFence zonele pe care le găzduiți deja, fără a le modifica înregistrările."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Selectați un produs de găzduire DNS."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Selectați o zonă sau introduceți numele domeniului ei."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Selectați un cont din listă."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cont Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "Furnizori DNS, asocierea și importul zonelor DNS existente"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Șterge toate zonele"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Șterge doar zonele create de ClientFence"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Fiecare zonă devine o comandă activă, cu reînnoiri calculate de la data de început stabilită. Pentru prima perioadă de facturare nu se emite nicio factură."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Zonele DNS existente și alte conturi nu pot fi folosite aici."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Zonă existentă asociată"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Importă zone DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Păstrează toate zonele"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Asociază o zonă existentă"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Vedeți zonele de la furnizorul dvs. DNS și verificați pentru care există deja o comandă."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Vindeți găzduire DNS prin Bunny DNS și Amazon Route 53. Clienții dvs. pot comanda o zonă și îi pot gestiona înregistrările, iar în Bunny DNS pot activa sau dezactiva DNSSEC. Indiferent de furnizorul DNS, puteți asocia o zonă existentă unei comenzi, importa mai multe zone odată și alege ce se întâmplă cu zona când se anulează comanda."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Au fost găsite mai multe zone cu numele :domain. Selectați una din listă."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Contul produsului"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Zona :domain nu a fost găsită la furnizorul DNS."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Testul de conexiune nu este disponibil pentru acest furnizor DNS."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Bifați mai multe zone, selectați câte un client pentru fiecare și importați-le pe toate odată."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Folosește :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "La anularea sau ștergerea unei comenzi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Funcționează cu toți furnizorii DNS, inclusiv Cloudflare și PowerDNS."

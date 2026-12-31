@@ -34,6 +34,11 @@ final class DigitalOcean extends Provider
 {
     private const BASE = 'https://api.digitalocean.com/v2/domains';
 
+    public function testConnection(): void
+    {
+        $this->call('GET', '', 200, ['query' => ['per_page' => 1]]);
+    }
+
     public function createZone(string $domain): array
     {
         $answer = $this->call('POST', '', 201, ['json' => ['name' => $domain]]);

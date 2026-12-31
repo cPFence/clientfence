@@ -42435,3 +42435,108 @@ msgstr "Denne hostingserveren er importert og ikke aktivert ennå, så det ble i
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Denne serveren er importert. ClientFence sender ingen kommandoer til serveren for noen konto før du aktiverer den."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "En sone du beholder, blir værende hos DNS-leverandøren med alle oppføringene sine."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Importer sonene du allerede drifter, til ClientFence. Oppføringene blir ikke endret."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Velg et produkt for DNS-hosting."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Velg en sone eller skriv inn domenenavnet."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Velg en konto fra listen."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare-konto"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS-leverandører – koble til og importer eksisterende DNS-soner"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Slett alle soner"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Slett bare soner opprettet av ClientFence"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Hver sone blir til en aktiv ordre som fornyes med utgangspunkt i startdatoen du angir. Det utstedes ingen faktura for den første faktureringsperioden."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Eksisterende DNS-soner og andre kontoer kan ikke brukes her."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Eksisterende sone (tilkoblet)"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Importer DNS-soner"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Behold alle soner"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Koble til en eksisterende sone"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr "Ordre #:id"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Se sonene hos DNS-leverandøren din og hvilke det allerede finnes en ordre for."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Selg DNS-hosting med Bunny DNS og Amazon Route 53. Kundene dine bestiller en sone og administrerer oppføringene. Hos Bunny DNS kan de også slå DNSSEC av og på. Hos alle DNS-leverandører kan du koble en eksisterende sone til en ordre, importere flere soner samtidig og velge hva som skjer med sonen når ordren kanselleres."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Det ble funnet flere soner med navnet :domain. Velg én fra listen."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Kontoen for produktet"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Fant ikke sonen :domain hos DNS-leverandøren."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Denne DNS-leverandøren støtter ikke testing av tilkoblingen."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Merk av flere soner, velg en kunde for hver sone, og importer alle samtidig."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Bruk :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Når en ordre kanselleres eller slettes"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Fungerer med alle DNS-leverandører, inkludert Cloudflare og PowerDNS."

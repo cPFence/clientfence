@@ -34,6 +34,15 @@ final class ClouDNS extends Provider
 {
     private const BASE = 'https://api.cloudns.net/dns/';
 
+    public function testConnection(): void
+    {
+        $answer = $this->request('POST', 'https://api.cloudns.net/login/login.json', ['body' => [
+            'auth-id' => $this->config['auth_id'],
+            'auth-password' => $this->config['password'],
+        ]], 200);
+        $this->require(($answer['status'] ?? '') === 'Success');
+    }
+
     public function createZone(string $domain): array
     {
         $nameservers = $this->config['nameservers'] ?? [];

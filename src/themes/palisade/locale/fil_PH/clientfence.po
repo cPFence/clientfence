@@ -39199,3 +39199,108 @@ msgstr "Na-import ang hosting server na ito at hindi pa ito naka-enable, kaya wa
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Na-import ang server na ito. Walang ipapadalang utos ang ClientFence dito para sa anumang account bago po ninyo ito i-enable."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Ang pinanatiling DNS zone at mga record nito ay mananatili sa DNS provider."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Ilipat sa ClientFence ang mga zone na naka-host na sa inyo nang hindi binabago ang mga record ng mga ito."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Pumili ng produkto para sa DNS hosting."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Pumili ng zone o i-type ang domain name nito."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Pumili ng account sa listahan."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Account sa Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "Mga DNS provider, pag-link at pag-import ng mga kasalukuyang DNS zone"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Burahin ang lahat ng zone"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Burahin lang ang mga zone na ginawa ng ClientFence"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Magiging aktibong order ang bawat zone. Ang petsa ng pagsisimula na itinakda ninyo ang batayan ng pag-renew, at walang invoice para sa unang billing period."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Hindi puwedeng gumamit dito ng mga kasalukuyang DNS zone o ibang account."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Naka-link na ang kasalukuyang zone"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "I-import ang mga DNS zone"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Panatilihin ang lahat ng zone"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "I-link ang isang kasalukuyang zone"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr "Order blg. :id"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Tingnan ang mga zone sa inyong DNS provider at kung alin ang may order na."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Magbenta ng DNS hosting sa Bunny DNS at Amazon Route 53. Makakapag-order ang inyong mga client ng zone at mapapamahalaan nila ang mga record nito. Sa Bunny DNS, maaari rin nilang i-on o i-off ang DNSSEC. Sa bawat DNS provider, puwede ninyong i-link ang kasalukuyang zone sa isang order, mag-import ng maraming zone nang sabay-sabay, at piliin kung ano ang mangyayari sa zone kapag nakansela ang order nito."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "May nakitang ilang zone na may pangalang :domain. Pumili ng isa sa listahan."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Account ng produkto"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Hindi nakita ang zone na :domain sa DNS provider."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Walang paraan dito para subukan ang koneksyon sa DNS provider na ito."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Lagyan ng tsek ang ilang zone, pumili ng client para sa bawat isa, at i-import ang mga ito nang sabay-sabay."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Gamitin ang :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Kapag kinansela o binura ang isang order"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Gumagana ito sa lahat ng DNS provider, kasama ang Cloudflare at PowerDNS."

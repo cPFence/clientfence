@@ -23,6 +23,7 @@ SPDX-License-Identifier: Apache-2.0
                 </div>
                 <div class="cf-inv-chips">
                     {{ mf.status_badge(order.status, 'order') }}
+                    {% if service.linked %}<span class="badge bg-secondary-lt">{{ 'Existing zone, linked'|trans }}</span>{% endif %}
                     {% if zone and not zone.error|default('') %}<span class="badge bg-azure-lt">{{ 'DNS records'|trans }} · <bdi>{{ zone.records|length }}</bdi></span>{% endif %}
                 </div>
             </div>

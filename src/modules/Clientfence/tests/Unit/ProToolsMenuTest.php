@@ -44,10 +44,11 @@ test('Super Administrators see a Pro teaser for each tool whose module is not sw
         ->and(array_column($nav['subpages'], 'uri', 'label'))->toBe([
             'Reminders' => '/admin/clientfence/pro?tool=reminders',
             'Bulk domain editor' => '/admin/clientfence/pro?tool=bulkdomains',
+            'Import DNS zones' => '/admin/clientfence/pro?tool=dnsproviders',
         ])
         ->and(array_unique(array_column($nav['subpages'], 'badge')))->toBe(['Pro'])
         ->and(array_unique(array_column($nav['subpages'], 'location')))->toBe(['protools']);
-    expect(array_column(proToolsMenu(true)['subpages'], 'label'))->toBe(['To-do tasks', 'Reminders', 'Bulk domain editor']);
+    expect(array_column(proToolsMenu(true)['subpages'], 'label'))->toBe(['To-do tasks', 'Reminders', 'Bulk domain editor', 'Import DNS zones']);
 });
 
 test('other staff get no teasers, so the group is left out unless a module adds a page', function (): void {

@@ -36,6 +36,11 @@ final class Desec extends Provider
 {
     private const BASE = 'https://desec.io/api/v1/domains/';
 
+    public function testConnection(): void
+    {
+        $this->call('GET', '', 200);
+    }
+
     public function createZone(string $domain): array
     {
         $answer = $this->call('POST', '', 201, ['name' => $domain]);

@@ -36883,3 +36883,104 @@ msgstr "Bu xosting serveri import qilingan va ClientFence’da hali yoqilmagan, 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Bu server import orqali qo‘shilgan. Uni yoqmaguningizcha, ClientFence hech bir akkaunt uchun bu serverga buyruq yubormaydi."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Saqlab qolingan zona yozuvlari bilan birga DNS provayderida qoladi."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Allaqachon xostingda turgan zonalaringizni yozuvlariga tegmasdan ClientFence’ga olib kiring."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "DNS xosting mahsulotini tanlang."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Zonani tanlang yoki uning domen nomini kiriting."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Ro‘yxatdan hisobni tanlang."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare hisobi"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS provayderlari, mavjud DNS zonalarini bog‘lash va import qilish"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Barcha zonalarni o‘chirish"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Faqat ClientFence yaratgan zonalarni o‘chirish"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Har bir zona faol buyurtmaga aylanadi. Yangilanish siz belgilagan boshlanish sanasidan hisoblanadi. Birinchi hisob-kitob davri uchun hisob-faktura chiqarilmaydi."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Bu yerda mavjud DNS zonalari va boshqa hisoblardan foydalanib bo‘lmaydi."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Mavjud zona bog‘langan"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "DNS zonalarini import qilish"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Barcha zonalarni saqlab qolish"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Mavjud zonani bog‘lash"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "DNS provayderingizdagi zonalarni va qaysilari uchun buyurtma borligini ko‘ring."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Bunny DNS va Amazon Route 53 orqali DNS xosting soting. Mijozlaringiz zonani buyurtma qilishi va yozuvlarini boshqarishi, Bunny DNS’da esa DNSSEC’ni yoqishi yoki o‘chirishi mumkin. Har bir DNS provayderida mavjud zonani buyurtmaga bog‘lashingiz, bir nechta zonani birdan import qilishingiz va buyurtma bekor qilinganda zonaga nima bo‘lishini tanlashingiz mumkin."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr ":domain nomli bir nechta zona topildi. Ro‘yxatdan bittasini tanlang."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Mahsulot hisobi"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "DNS provayderida :domain zonasi topilmadi."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Bu DNS provayderida ulanishni tekshirish imkoni yo‘q."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Bir nechta zonani belgilang, har biri uchun mijozni tanlang va barchasini bir yo‘la import qiling."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr ":domain domenidan foydalanish"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Buyurtma bekor qilinganda yoki o‘chirilganda"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Barcha DNS provayderlari, jumladan Cloudflare va PowerDNS bilan ishlaydi."

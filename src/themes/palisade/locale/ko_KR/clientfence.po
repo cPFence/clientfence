@@ -42399,3 +42399,108 @@ msgstr "이 호스팅 서버를 가져왔지만 아직 사용하도록 설정하
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "이 서버는 가져오기를 통해 추가되었습니다. 서버를 사용하도록 설정하기 전까지 ClientFence는 어떤 계정에 대해서도 이 서버에 명령을 보내지 않습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "유지한 영역은 레코드와 함께 DNS 제공업체에 남습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "이미 호스팅 중인 영역을 레코드 변경 없이 ClientFence로 가져옵니다."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "DNS 호스팅 상품을 선택하세요."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "영역을 선택하거나 해당 도메인 이름을 입력하세요."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "목록에서 계정을 선택하세요."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare 계정"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS 제공업체, 기존 DNS 영역 연결 및 가져오기"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "모든 영역 삭제"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "ClientFence에서 생성한 영역만 삭제"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "각 영역은 활성 주문이 되며, 지정한 시작일을 기준으로 갱신됩니다. 첫 청구 기간에는 청구서가 발행되지 않습니다."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "여기서는 기존 DNS 영역이나 다른 계정을 사용할 수 없습니다."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "기존 영역 연결됨"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "DNS 영역 가져오기"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "모든 영역 유지"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "기존 영역 연결"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr "주문 #:id"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "DNS 제공업체에 있는 영역과 이미 주문이 있는 영역을 확인할 수 있습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Bunny DNS와 Amazon Route 53에서 DNS 호스팅을 판매할 수 있습니다. 고객은 영역을 주문하고 레코드를 관리할 수 있으며, Bunny DNS에서는 DNSSEC를 켜거나 끌 수도 있습니다. 모든 DNS 제공업체에서 기존 영역을 주문에 연결하고, 여러 영역을 한 번에 가져오고, 주문이 취소될 때 영역을 어떻게 처리할지 선택할 수 있습니다."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "이름이 ‘:domain’인 영역이 여러 개 있습니다. 목록에서 하나를 선택하세요."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "상품에 설정된 계정"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "DNS 제공업체에서 :domain 영역을 찾을 수 없습니다."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "이 DNS 제공업체는 연결 테스트를 지원하지 않습니다."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "여러 영역에 체크 표시를 하고 각 영역의 고객을 선택하면 한 번에 가져올 수 있습니다."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr ":domain 사용"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "주문이 취소되거나 삭제될 때"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Cloudflare와 PowerDNS를 포함한 모든 DNS 제공업체에서 사용할 수 있습니다."

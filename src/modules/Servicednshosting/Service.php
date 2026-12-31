@@ -28,8 +28,10 @@ use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
 use ClientFence\Mod\Servicednshosting\Provider\Hetzner;
 use ClientFence\Mod\Servicednshosting\Provider\PowerDNS;
 use ClientFence\Mod\Servicednshosting\Provider\Provider;
+use ClientFence\Mod\Servicednshosting\Provider\ZoneSourceInterface;
 use ClientFence\RequestCache;
 use ClientFence\SecretConfig;
+use ClientFence\Site;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Pimple\Container;
@@ -70,15 +72,7 @@ class Service implements InjectionAwareInterface
                 'digitalocean' => ['name' => __trans('DigitalOcean'), 'class' => DigitalOcean::class],
                 'desec' => ['name' => __trans('deSEC'), 'class' => Desec::class],
             ];
-            foreach ($this->di['mod_service']('extension')->getCoreAndActiveModules() as $name) {
-                $module = $this->di['mod']($name);
-                if (!$module->hasService() || $module->cannotRun() !== null) {
-                    continue;
-                }
-                $service = $module->getService();
-                if (!method_exists($service, 'dnsHostingProviders') || !(new \ReflectionMethod($service, 'dnsHostingProviders'))->isPublic()) {
-                    continue;
-                }
+            foreach ($this->moduleServices('dnsHostingProviders') as $service) {
                 foreach ($service->dnsHostingProviders() as $key => $entry) {
                     if (isset($providers[$key]) || !preg_match('/^[a-z0-9_]{1,32}$/D', (string) $key)
                         || !is_string($entry['name'] ?? null) || !is_string($entry['class'] ?? null)
@@ -91,6 +85,36 @@ class Service implements InjectionAwareInterface
 
             return $providers;
         });
+    }
+
+    private function moduleServices(string $method): \Generator
+    {
+        foreach ($this->di['mod_service']('extension')->getCoreAndActiveModules() as $name) {
+            $module = $this->di['mod']($name);
+            if (!$module->hasService() || $module->cannotRun() !== null) {
+                continue;
+            }
+            $service = $module->getService();
+            if (method_exists($service, $method) && (new \ReflectionMethod($service, $method))->isPublic()) {
+                yield $service;
+            }
+        }
+    }
+
+    public function zoneSource(): ?ZoneSourceInterface
+    {
+        foreach ($this->moduleServices('dnsZoneSource') as $service) {
+            if (($source = $service->dnsZoneSource()) !== null) {
+                return $source;
+            }
+        }
+
+        return null;
+    }
+
+    private function requireZoneSource(): ZoneSourceInterface
+    {
+        return $this->zoneSource() ?? throw new InformationException('Existing DNS zones and other accounts cannot be used here.');
     }
 
     public function getProviderNames(): array
@@ -150,6 +174,13 @@ class Service implements InjectionAwareInterface
             throw new InformationException('Enter a numeric ClouDNS authentication ID.', null, 0, true);
         }
 
+        $onCancel = $field('on_cancel');
+        if (in_array($onCancel, ['created', 'keep', 'all'], true) && $this->zoneSource() !== null) {
+            $config['on_cancel'] = $onCancel;
+        } elseif (isset($saved['on_cancel'])) {
+            $config['on_cancel'] = $saved['on_cancel'];
+        }
+
         return SecretConfig::encryptSecretFields($config, self::SECRET_FIELDS, $this->di['crypt']);
     }
 
@@ -160,17 +191,34 @@ class Service implements InjectionAwareInterface
 
     public function attachOrderConfig(Product $product, array $data): array
     {
+        $this->productConfig($product);
+
+        return ['domain_name' => $this->normalizeDomain($data['domain_name'] ?? null)]
+            + array_intersect_key($data, array_flip(['period', 'quantity', 'options', '_start_date', 'import', '_import_fields', 'account_id']));
+    }
+
+    private function productConfig(Product $product): array
+    {
         $config = json_decode($product->getConfig() ?? '', true)['dns'] ?? [];
         if (!isset($this->providers()[$config['provider'] ?? ''])) {
             throw new InformationException('This DNS hosting product is not configured.');
         }
 
-        return ['domain_name' => $this->normalizeDomain($data['domain_name'] ?? null)]
-            + array_intersect_key($data, array_flip(['period', 'quantity', 'options', '_start_date']));
+        return $config;
     }
 
-    public function validateOrderData(array &$data): void
+    public function validateOrderData(array &$data, Product $product): void
     {
+        $account = $data['account_id'] ?? '';
+        if ($account !== '') {
+            $accounts = $this->getAccounts($product);
+            if ((!is_string($account) && !is_int($account)) || !array_key_exists($account, $accounts)) {
+                throw new InformationException('Choose an account from the list.');
+            }
+        } elseif (!empty($data['import'])) {
+            $this->requireZoneSource();
+        }
+
         // One order is one zone (the cart, staff Add New Order and checkout read the quantity from here).
         $data['quantity'] = 1;
         $this->assertDomainFree($data['domain_name']);
@@ -191,6 +239,46 @@ class Service implements InjectionAwareInterface
         return json_decode($product->getConfig() ?? '', true)['dns']['nameservers'] ?? [];
     }
 
+    public function testConnection(Product $product): void
+    {
+        $provider = $this->makeProvider($this->productConfig($product));
+        if (!is_callable([$provider, 'testConnection'])) {
+            throw new InformationException('This DNS provider has no connection test.');
+        }
+        $provider->testConnection();
+    }
+
+    public function getZones(Product $product): array
+    {
+        $source = $this->requireZoneSource();
+        $config = SecretConfig::decryptMarkedValues($this->productConfig($product), $this->di['crypt']);
+        $zones = $source->zones($config['provider'], $config);
+        $scope = Site::staffSql($this->di, 'order', 'o');
+        $orders = $this->di['dbal']->fetchAllKeyValue(
+            'SELECT z.domain_name, o.id FROM service_dnshosting z JOIN client_order o ON o.id = z.order_id WHERE (o.status <> ? OR z.zone_id IS NOT NULL) AND z.domain_name IN (?)'
+            . ($scope === null ? '' : ' AND ' . $scope) . ' ORDER BY z.zone_id IS NOT NULL, o.id',
+            [Order::STATUS_CANCELED, array_column($zones, 'name')],
+            [ParameterType::STRING, ArrayParameterType::STRING],
+        );
+        usort($zones, static fn (array $a, array $b): int => strcmp($a['name'], $b['name']));
+
+        return array_map(static fn (array $zone): array => [
+            'id' => $zone['id'],
+            'name' => $zone['name'],
+            'nameservers' => $zone['nameservers'],
+            'account' => $zone['account'],
+            'order_id' => isset($orders[$zone['name']]) ? (int) $orders[$zone['name']] : null,
+        ], $zones);
+    }
+
+    public function getAccounts(Product $product): array
+    {
+        $source = $this->requireZoneSource();
+        $config = SecretConfig::decryptMarkedValues($this->productConfig($product), $this->di['crypt']);
+
+        return $source->accounts($config['provider'], $config);
+    }
+
     public function action_create(\Model_ClientOrder $order): ServiceDns
     {
         $id = (int) $order->id;
@@ -202,6 +290,12 @@ class Service implements InjectionAwareInterface
         $product = $this->di['mod_service']('product')->findProductById((int) $order->product_id);
         $data = $this->attachOrderConfig($product, json_decode($order->config ?? '', true) ?? []);
         $config = json_decode($product->getConfig(), true, flags: JSON_THROW_ON_ERROR)['dns'];
+        if (!empty($data['import'])) {
+            $config['linked'] = $data['_import_fields']['zone'] ?? '';
+        }
+        if (($data['account_id'] ?? '') !== '') {
+            $config['order_account_id'] = (string) $data['account_id'];
+        }
 
         $this->di['dbal']->insert('service_dnshosting', [
             'order_id' => $id,
@@ -222,9 +316,27 @@ class Service implements InjectionAwareInterface
             if ($zone->zoneId === null) {
                 // Checked again here: another order may have taken the zone since this one was placed or cancelled.
                 $this->assertDomainFree($zone->domain, (int) $order->id);
-                $created = $this->provider($zone)->createZone($zone->domain);
-                $zone->zoneId = $created['id'];
-                $zone->nameservers = $created['nameservers'] ?: $zone->getConfig()['nameservers'];
+                $config = $zone->getConfig();
+                if (isset($config['linked'])) {
+                    $source = $this->requireZoneSource();
+                    $settings = SecretConfig::decryptMarkedValues($this->zoneProviderConfig($zone), $this->di['crypt']);
+                    $matches = $source->zones($settings['provider'], $settings, $zone->domain);
+                    if ($config['linked'] !== '') {
+                        $matches = array_values(array_filter($matches, static fn (array $match): bool => $match['id'] === $config['linked']));
+                    }
+                    if ($matches === []) {
+                        throw new InformationException('The zone :domain was not found at the DNS provider.', [':domain' => $zone->domain]);
+                    }
+                    if (count($matches) > 1) {
+                        throw new InformationException('Several zones named :domain were found. Choose one from the list.', [':domain' => $zone->domain]);
+                    }
+                    $zone->zoneId = $matches[0]['id'];
+                    $zone->nameservers = $matches[0]['nameservers'];
+                } else {
+                    $created = $this->provider($zone)->createZone($zone->domain);
+                    $zone->zoneId = $created['id'];
+                    $zone->nameservers = $created['nameservers'] ?: $config['nameservers'];
+                }
             }
         });
 
@@ -266,7 +378,12 @@ class Service implements InjectionAwareInterface
 
     public function toApiArray(ServiceDns $zone, $deep = true, $identity = null): array
     {
-        return ['id' => $zone->getId(), 'domain_name' => $zone->domain, 'nameservers' => $zone->nameservers];
+        $data = ['id' => $zone->getId(), 'domain_name' => $zone->domain, 'nameservers' => $zone->nameservers];
+        if ($identity instanceof \Model_Admin) {
+            $data['linked'] = isset($zone->getConfig()['linked']);
+        }
+
+        return $data;
     }
 
     public function getZone(array $data, ?int $clientId): array
@@ -353,12 +470,32 @@ class Service implements InjectionAwareInterface
 
     protected function provider(ServiceDns $zone): DnsHostingProviderInterface
     {
+        return $this->makeProvider($this->zoneProviderConfig($zone));
+    }
+
+    private function currentProductConfig(ServiceDns $zone): array
+    {
+        return json_decode((string) $this->di['dbal']->fetchOne('SELECT p.config FROM client_order o JOIN product p ON p.id = o.product_id WHERE o.id = ?', [$zone->orderId]), true)['dns'] ?? [];
+    }
+
+    private function zoneProviderConfig(ServiceDns $zone): array
+    {
         // The product's current settings, so fixed or rotated credentials reach every zone; a zone stays with its provider if the product moved.
         $config = $zone->getConfig();
-        $product = json_decode((string) $this->di['dbal']->fetchOne('SELECT p.config FROM client_order o JOIN product p ON p.id = o.product_id WHERE o.id = ?', [$zone->orderId]), true)['dns'] ?? [];
+        $product = $this->currentProductConfig($zone);
+        $account = $config['order_account_id'] ?? null;
         if (($product['provider'] ?? null) === $config['provider']) {
             $config = $product;
         }
+        if ($account !== null) {
+            $config['account_id'] = $account;
+        }
+
+        return $config;
+    }
+
+    private function makeProvider(array $config): DnsHostingProviderInterface
+    {
         $config = SecretConfig::decryptMarkedValues($config, $this->di['crypt']);
         $class = $this->providers()[$config['provider']]['class'] ?? throw new InformationException('This DNS hosting product is not configured.');
 
@@ -372,7 +509,15 @@ class Service implements InjectionAwareInterface
                 return;
             }
             if ($zone->zoneId !== null) {
-                $this->provider($zone)->deleteZone($zone->zoneId);
+                $config = $zone->getConfig();
+                $onCancel = $this->currentProductConfig($zone)['on_cancel'] ?? 'created';
+                if ($onCancel === 'all' || ($onCancel === 'created' && !isset($config['linked']))) {
+                    $this->provider($zone)->deleteZone($zone->zoneId);
+                    unset($config['linked']);
+                } else {
+                    $config['linked'] = $zone->zoneId;
+                }
+                $zone->setConfig($config);
                 $zone->zoneId = null;
                 $zone->nameservers = [];
             }
@@ -418,7 +563,7 @@ class Service implements InjectionAwareInterface
         $parents = array_map(static fn (int $i): string => implode('.', array_slice($labels, $i)), range(0, count($labels) - 2));
         $setupStatuses = [Order::STATUS_PENDING_SETUP, Order::STATUS_FAILED_SETUP];
         $taken = $this->di['dbal']->fetchOne(
-            'SELECT z.id FROM service_dnshosting z JOIN client_order o ON o.id = z.order_id WHERE o.status <> ? AND z.order_id <> ? AND (o.status NOT IN (?) OR o.unpaid_invoice_id IS NULL OR z.zone_id IS NOT NULL) AND (z.domain_name IN (?) OR z.domain_name LIKE ?)',
+            'SELECT z.id FROM service_dnshosting z JOIN client_order o ON o.id = z.order_id WHERE (o.status <> ? OR z.zone_id IS NOT NULL) AND z.order_id <> ? AND (o.status NOT IN (?) OR o.unpaid_invoice_id IS NULL OR z.zone_id IS NOT NULL) AND (z.domain_name IN (?) OR z.domain_name LIKE ?)',
             [Order::STATUS_CANCELED, $orderId, $setupStatuses, $parents, '%.' . $domain],
             [ParameterType::STRING, ParameterType::INTEGER, ArrayParameterType::STRING, ArrayParameterType::STRING, ParameterType::STRING],
         );

@@ -43282,3 +43282,104 @@ msgstr "שרת האחסון הזה יובא וטרם הופעל ב־ClientFence,
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "השרת הזה יובא. עד שתפעילו אותו, ClientFence לא ישלח אליו פקודות עבור אף חשבון."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "אזור שבוחרים לשמור נשאר אצל ספק ה-DNS עם הרשומות שלו."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "ייבאו ל-ClientFence אזורים שכבר נמצאים באחסון שלכם, בלי לשנות את הרשומות שלהם."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "בחרו מוצר אחסון DNS."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "בחרו אזור או הקלידו את שם הדומיין שלו."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "בחרו חשבון מהרשימה."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "חשבון Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "ספקי DNS, קישור וייבוא של אזורי DNS קיימים"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "מחיקת כל האזורים"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "מחיקת האזורים שנוצרו ב-ClientFence בלבד"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "כל אזור הופך להזמנה פעילה. מועדי החידוש מחושבים מתאריך ההתחלה שתגדירו. לא תופק חשבונית לתקופת החיוב הראשונה."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "אי אפשר להשתמש כאן באזורי DNS קיימים או בחשבונות אחרים."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "אזור קיים מקושר"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "ייבוא אזורי DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "שמירת כל האזורים"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "קישור אזור קיים"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "הציגו את האזורים אצל ספק ה-DNS שלכם ובדקו לאילו מהם כבר יש הזמנה."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "מכרו אחסון DNS ב-Bunny DNS וב-Amazon Route 53. הלקוחות שלכם יכולים להזמין אזור ולנהל את הרשומות שלו. ב-Bunny DNS הם יכולים גם להפעיל או להשבית את DNSSEC. עם כל ספק DNS אפשר לקשר אזור קיים להזמנה, לייבא כמה אזורים בבת אחת ולקבוע מה יקרה לאזור כשההזמנה שלו תבוטל."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "נמצאו כמה אזורים בשם :domain. בחרו אחד מהרשימה."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "החשבון שמוגדר במוצר"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "האזור :domain לא נמצא אצל ספק ה-DNS."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "לספק DNS זה אין בדיקת חיבור."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "סמנו כמה אזורים, בחרו לקוח לכל אחד וייבאו אותם בבת אחת."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "שימוש ב-:domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "בעת ביטול או מחיקה של הזמנה"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "פועל עם כל ספקי ה-DNS, כולל Cloudflare ו-PowerDNS."

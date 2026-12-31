@@ -25,7 +25,6 @@ class ServiceDns
     public string $domain;
 
     #[ORM\Column(type: Types::TEXT)]
-    /** @phpstan-ignore property.onlyRead (written by the insert in Service::action_create) */
     private string $config;
 
     #[ORM\Column(name: 'zone_id', length: 253, nullable: true)]
@@ -42,5 +41,10 @@ class ServiceDns
     public function getConfig(): array
     {
         return json_decode($this->config, true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function setConfig(array $config): void
+    {
+        $this->config = json_encode($config, JSON_THROW_ON_ERROR);
     }
 }

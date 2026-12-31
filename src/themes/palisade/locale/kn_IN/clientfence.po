@@ -42435,3 +42435,108 @@ msgstr "ಈ ಹೋಸ್ಟಿಂಗ್ ಸರ್ವರ್ ಅನ್ನು ಆ�
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "ಈ ಸರ್ವರ್ ಅನ್ನು ಆಮದು ಮಾಡಲಾಗಿದೆ. ನೀವು ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುವವರೆಗೆ ClientFence ಯಾವುದೇ ಖಾತೆಗಾಗಿ ಈ ಸರ್ವರ್‌ಗೆ ಆದೇಶಗಳನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "ಉಳಿಸಿದ ವಲಯವು ಅದರ ದಾಖಲೆಗಳೊಂದಿಗೆ DNS ಒದಗಿಸುವವರ ಬಳಿಯೇ ಇರುತ್ತದೆ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "ನೀವು ಈಗಾಗಲೇ ಹೋಸ್ಟ್ ಮಾಡುತ್ತಿರುವ ವಲಯಗಳನ್ನು ಅವುಗಳ ದಾಖಲೆಗಳನ್ನು ಬದಲಾಯಿಸದೆ ClientFence ಗೆ ಆಮದು ಮಾಡಿ."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "DNS ಹೋಸ್ಟಿಂಗ್ ಉತ್ಪನ್ನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "ವಲಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ ಅದರ ಡೊಮೇನ್ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "ಪಟ್ಟಿಯಿಂದ ಖಾತೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare ಖಾತೆ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS ಒದಗಿಸುವವರು – ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ DNS ವಲಯಗಳನ್ನು ಜೋಡಿಸಿ ಮತ್ತು ಆಮದು ಮಾಡಿ"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "ಎಲ್ಲಾ ವಲಯಗಳನ್ನು ಅಳಿಸಿ"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "ClientFence ರಚಿಸಿದ ವಲಯಗಳನ್ನು ಮಾತ್ರ ಅಳಿಸಿ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "ಪ್ರತಿ ವಲಯಕ್ಕೂ ಸಕ್ರಿಯ ಆರ್ಡರ್ ರಚಿಸಲಾಗುತ್ತದೆ. ನೀವು ನಿಗದಿಪಡಿಸಿದ ಆರಂಭ ದಿನಾಂಕದ ಆಧಾರದಲ್ಲಿ ಅದು ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. ಮೊದಲ ಬಿಲ್ಲಿಂಗ್ ಅವಧಿಗೆ ಇನ್‌ವಾಯ್ಸ್ ನೀಡಲಾಗುವುದಿಲ್ಲ."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ DNS ವಲಯಗಳು ಮತ್ತು ಇತರ ಖಾತೆಗಳನ್ನು ಇಲ್ಲಿ ಬಳಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ವಲಯ (ಜೋಡಿಸಲಾಗಿದೆ)"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "DNS ವಲಯಗಳನ್ನು ಆಮದು ಮಾಡಿ"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "ಎಲ್ಲಾ ವಲಯಗಳನ್ನು ಉಳಿಸಿ"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ವಲಯವನ್ನು ಜೋಡಿಸಿ"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr "ಆರ್ಡರ್ #:id"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "ನಿಮ್ಮ DNS ಒದಗಿಸುವವರ ಬಳಿಯಿರುವ ವಲಯಗಳನ್ನು ನೋಡಿ. ಯಾವ ವಲಯಗಳಿಗೆ ಈಗಾಗಲೇ ಆರ್ಡರ್ ಇದೆ ಎಂಬುದನ್ನೂ ನೋಡಿ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Bunny DNS ಮತ್ತು Amazon Route 53 ಮೂಲಕ DNS ಹೋಸ್ಟಿಂಗ್ ಮಾರಾಟ ಮಾಡಿ. ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳು ವಲಯವನ್ನು ಆರ್ಡರ್ ಮಾಡಬಹುದು ಮತ್ತು ಅದರ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು. Bunny DNS ನಲ್ಲಿ ಅವರು DNSSEC ಅನ್ನು ಸಕ್ರಿಯ ಅಥವಾ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಬಹುದು. ಯಾವುದೇ DNS ಒದಗಿಸುವವರಲ್ಲಿ ಈಗಿರುವ ವಲಯವನ್ನು ಆರ್ಡರ್‌ಗೆ ಜೋಡಿಸಬಹುದು, ಹಲವು ವಲಯಗಳನ್ನು ಒಟ್ಟಿಗೆ ಆಮದು ಮಾಡಬಹುದು ಮತ್ತು ಆರ್ಡರ್ ರದ್ದಾದಾಗ ಅದರ ವಲಯಕ್ಕೆ ಏನಾಗಬೇಕು ಎಂಬುದನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr ":domain ಹೆಸರಿನ ಹಲವು ವಲಯಗಳು ಕಂಡುಬಂದಿವೆ. ಪಟ್ಟಿಯಿಂದ ಒಂದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "ಉತ್ಪನ್ನದ ಖಾತೆ"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "DNS ಒದಗಿಸುವವರ ಬಳಿ :domain ವಲಯ ಕಂಡುಬಂದಿಲ್ಲ."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "ಈ DNS ಒದಗಿಸುವವರಲ್ಲಿ ಸಂಪರ್ಕ ಪರೀಕ್ಷಿಸುವ ಸೌಲಭ್ಯವಿಲ್ಲ."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "ಹಲವು ವಲಯಗಳಿಗೆ ಗುರುತು ಹಾಕಿ, ಪ್ರತಿಯೊಂದಕ್ಕೂ ಒಬ್ಬ ಕ್ಲೈಂಟ್ ಆಯ್ಕೆ ಮಾಡಿ ಮತ್ತು ಎಲ್ಲವನ್ನೂ ಒಟ್ಟಿಗೆ ಆಮದು ಮಾಡಿ."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr ":domain ಬಳಸಿ"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "ಆರ್ಡರ್ ರದ್ದಾದಾಗ ಅಥವಾ ಅಳಿಸಿದಾಗ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Cloudflare ಮತ್ತು PowerDNS ಸೇರಿದಂತೆ ಎಲ್ಲಾ DNS ಒದಗಿಸುವವರೊಂದಿಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ."

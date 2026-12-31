@@ -42435,3 +42435,108 @@ msgstr "এই হোস্টিং সার্ভারটি ইমপোর
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "এই সার্ভারটি ইমপোর্ট করা হয়েছে। আপনি এটি চালু না করা পর্যন্ত ClientFence কোনো অ্যাকাউন্টের জন্য এই সার্ভারে কমান্ড পাঠাবে না।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "রেখে দেওয়া জোনটি তার রেকর্ডসহ DNS প্রোভাইডারের কাছে থাকবে।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "ইতিমধ্যে হোস্ট করা জোনগুলো রেকর্ডে কোনো পরিবর্তন ছাড়াই ClientFence-এ ইমপোর্ট করুন।"
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "একটি DNS হোস্টিং প্রোডাক্ট বেছে নিন।"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "একটি জোন বেছে নিন, অথবা তার ডোমেইনের নাম লিখুন।"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "তালিকা থেকে একটি অ্যাকাউন্ট বেছে নিন।"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare অ্যাকাউন্ট"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS প্রোভাইডার, বিদ্যমান DNS জোন লিংক ও ইমপোর্ট"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "সব জোন মুছুন"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "শুধু ClientFence-এর তৈরি জোনগুলো মুছুন"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "প্রতিটি জোন একটি সক্রিয় অর্ডার হবে। আপনার নির্ধারিত শুরুর তারিখ থেকে নবায়নের হিসাব শুরু হবে। প্রথম বিলিং মেয়াদের জন্য কোনো ইনভয়েস তৈরি হবে না।"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "এখানে বিদ্যমান DNS জোন বা অন্য অ্যাকাউন্ট ব্যবহার করা যাবে না।"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "বিদ্যমান জোন, লিংক করা হয়েছে"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "DNS জোন ইমপোর্ট করুন"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "সব জোন রেখে দিন"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "বিদ্যমান জোন লিংক করুন"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr "অর্ডার #:id"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "আপনার DNS প্রোভাইডারের কাছে থাকা জোনগুলো দেখুন এবং কোনগুলোর জন্য ইতিমধ্যে অর্ডার আছে তা জানুন।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Bunny DNS ও Amazon Route 53-এ DNS হোস্টিং বিক্রি করুন। আপনার ক্লায়েন্টরা জোন অর্ডার করতে ও তার রেকর্ড পরিচালনা করতে পারবেন। Bunny DNS-এ তাঁরা DNSSEC চালু বা বন্ধও করতে পারবেন। যেকোনো DNS প্রোভাইডারের বিদ্যমান জোন অর্ডারের সঙ্গে লিংক করুন, একসঙ্গে একাধিক জোন ইমপোর্ট করুন এবং অর্ডার বাতিল হলে জোনটির কী হবে তা ঠিক করুন।"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr ":domain নামে একাধিক জোন পাওয়া গেছে। তালিকা থেকে একটি বেছে নিন।"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "প্রোডাক্টে নির্ধারিত অ্যাকাউন্ট"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "DNS প্রোভাইডারের কাছে :domain জোনটি পাওয়া যায়নি।"
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "এই DNS প্রোভাইডারের জন্য সংযোগ পরীক্ষার ব্যবস্থা নেই।"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "একাধিক জোনে টিক দিন, প্রতিটির জন্য একজন ক্লায়েন্ট বেছে নিন এবং সবগুলো একসঙ্গে ইমপোর্ট করুন।"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr ":domain ব্যবহার করুন"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "অর্ডার বাতিল বা মুছে ফেলা হলে"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Cloudflare ও PowerDNS-সহ সব DNS প্রোভাইডারের সঙ্গে কাজ করে।"

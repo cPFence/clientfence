@@ -5,19 +5,23 @@ declare(strict_types=1);
 use ClientFence\Crypt;
 use ClientFence\InformationException;
 use ClientFence\Mod\Product\Entity\Product;
+use ClientFence\Mod\Product\Service as ProductService;
 use ClientFence\Mod\Servicednshosting\Api\Client;
 use ClientFence\Mod\Servicednshosting\Entity\ServiceDns;
 use ClientFence\Mod\Servicednshosting\Provider\DigitalOcean;
 use ClientFence\Mod\Servicednshosting\Provider\DnsHostingProviderInterface;
+use ClientFence\Mod\Servicednshosting\Provider\ZoneSourceInterface;
 use ClientFence\Mod\Servicednshosting\Service;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 use function Tests\Helpers\container;
 
-function dnsServiceFixture(DnsHostingProviderInterface $provider, array $modules = []): array
+function dnsServiceFixture(DnsHostingProviderInterface $provider, array $modules = [], array $orderConfig = [], array $productConfig = []): array
 {
     $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $config = ORMSetup::createAttributeMetadataConfig([dirname(__DIR__, 2) . '/Entity'], true);
@@ -54,7 +58,7 @@ function dnsServiceFixture(DnsHostingProviderInterface $provider, array $modules
         'hasService' => true, 'cannotRun' => null, 'getService' => $modules[$name],
     ]));
     $di['request_cache'] = new ArrayObject();
-    $product->setConfig(json_encode(['dns' => $service->prepareProductConfig([
+    $product->setConfig(json_encode(['dns' => $service->prepareProductConfig($productConfig + [
         'provider' => 'digitalocean', 'token' => 'test-private-token',
     ], [])], JSON_THROW_ON_ERROR));
     $order = new Model_ClientOrder();
@@ -63,12 +67,26 @@ function dnsServiceFixture(DnsHostingProviderInterface $provider, array $modules
     $order->product_id = 4;
     $order->client_id = 6;
     $order->service_type = 'dnshosting';
-    $order->config = json_encode(['domain_name' => 'example.com'], JSON_THROW_ON_ERROR);
+    $order->config = json_encode($orderConfig + ['domain_name' => 'example.com'], JSON_THROW_ON_ERROR);
     $zone = $service->action_create($order);
     $db->insert('client_order', ['id' => 5, 'client_id' => 6, 'product_id' => 4, 'service_id' => $zone->getId(), 'service_type' => 'dnshosting', 'status' => 'active']);
     $db->insert('product', ['id' => 4, 'config' => $product->getConfig()]);
 
     return [$service, $order, $zone, $db, $product, $di];
+}
+
+function dnsZoneSourceModule(ZoneSourceInterface $source): object
+{
+    return new class($source) {
+        public function __construct(private readonly ZoneSourceInterface $source)
+        {
+        }
+
+        public function dnsZoneSource(): ZoneSourceInterface
+        {
+            return $this->source;
+        }
+    };
 }
 
 function dnsClientApi(Service $service, int $id): Client
@@ -94,18 +112,138 @@ test('Servicednshosting repeat activation creates the zone once', function (): v
         ->and($db->fetchOne('SELECT zone_id FROM service_dnshosting'))->toBe('remote-zone');
 });
 
-test('Servicednshosting cancellation and deletion remove the provisioned zone only once', function (string $action): void {
+test('Servicednshosting links the exact zone selected by staff', function (array $ids, string $choice, ?string $expected, ?string $error): void {
+    $source = Mockery::mock(ZoneSourceInterface::class);
+    $source->shouldReceive('zones')->once()->with('digitalocean', Mockery::subset(['token' => 'test-private-token']), 'example.com')
+        ->andReturn(array_map(static fn (string $id): array => [
+            'id' => $id, 'name' => 'example.com', 'nameservers' => $id === 'first' ? ['ns.example.org'] : [], 'account' => '',
+        ], $ids));
+    [$service, $order, $zone, $db] = dnsServiceFixture(
+        Mockery::mock(DnsHostingProviderInterface::class),
+        ['example' => dnsZoneSourceModule($source)],
+        ['import' => true, '_import_fields' => ['zone' => $choice]],
+        ['nameservers' => 'ns.product.example'],
+    );
+
+    if ($error !== null) {
+        expect(fn () => $service->action_activate($order))->toThrow(InformationException::class, $error)
+            ->and($db->fetchOne('SELECT zone_id FROM service_dnshosting'))->toBeNull();
+    } else {
+        expect($service->action_activate($order))->toBeTrue()
+            ->and($db->fetchOne('SELECT zone_id FROM service_dnshosting'))->toBe($expected)
+            ->and($service->toApiArray($zone, true, new Model_Admin())['linked'])->toBeTrue()
+            ->and($zone->nameservers)->toBe($expected === 'first' ? ['ns.example.org'] : []);
+    }
+})->with([
+    'one matching zone' => [['first'], '', 'first', null],
+    'no zone' => [[], '', null, 'The zone example.com was not found at the DNS provider.'],
+    'several zones' => [['first', 'second'], '', null, 'Several zones named example.com were found. Choose one from the list.'],
+    'chosen ID' => [['first', 'second'], 'second', 'second', null],
+    'chosen ID disappeared' => [['first'], 'second', null, 'The zone example.com was not found at the DNS provider.'],
+]);
+
+test('Servicednshosting rejects staff zone or account selections without a source', function (array $selection): void {
+    [$service, , , , $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $data = ['domain_name' => 'other.example'] + $selection;
+
+    expect(fn () => $service->validateOrderData($data, $product))
+        ->toThrow(InformationException::class, 'Existing DNS zones and other accounts cannot be used here.');
+})->with([
+    'import' => [['import' => true]],
+    'account' => [['account_id' => 'chosen-account']],
+]);
+
+test('Servicednshosting applies the current cancellation policy to created and linked zones', function (?string $policy, bool $linked, bool $deleted, string $action): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
-    $provider->shouldReceive('createZone')->once()->andReturn(['id' => 'remote-zone', 'nameservers' => []]);
-    $provider->shouldReceive('deleteZone')->once()->with('remote-zone');
-    [$service, $order, , $db] = dnsServiceFixture($provider);
+    $remote = ['id' => 'remote-zone', 'name' => 'example.com', 'nameservers' => ['ns.example.org'], 'account' => ''];
+    $provider->shouldReceive('createZone')->times((int) !$linked)->with('example.com')->andReturn($remote);
+    $provider->shouldReceive('deleteZone')->times((int) $deleted)->with($remote['id']);
+    $source = Mockery::mock(ZoneSourceInterface::class);
+    $source->shouldReceive('zones')->times((int) $linked + (int) !$deleted)->with('digitalocean', Mockery::type('array'), 'example.com')
+        ->andReturn([$remote]);
+    [$service, $order, $zone, $db, $product] = dnsServiceFixture(
+        $provider, ['example' => dnsZoneSourceModule($source)], $linked ? ['import' => true] : [],
+    );
+    if ($policy !== null) {
+        $settings = json_decode($product->getConfig(), true, flags: JSON_THROW_ON_ERROR);
+        $settings['dns'] = $service->prepareProductConfig(['provider' => 'digitalocean', 'on_cancel' => $policy], $settings['dns']);
+        $db->update('product', ['config' => json_encode($settings, JSON_THROW_ON_ERROR)], ['id' => 4]);
+    }
     $service->action_activate($order);
     $service->$action($order);
     $service->$action($order);
+    if ($action === 'action_cancel') {
+        expect($db->fetchOne('SELECT zone_id FROM service_dnshosting'))->toBeNull()
+            ->and($zone->nameservers)->toBe([]);
+        if ($deleted) {
+            expect(json_decode($db->fetchOne('SELECT config FROM service_dnshosting'), true))->not->toHaveKey('linked');
+        } else {
+            expect(json_decode($db->fetchOne('SELECT config FROM service_dnshosting'), true)['linked'])->toBe($remote['id'])
+                ->and($service->action_uncancel($order))->toBeTrue()
+                ->and($db->fetchOne('SELECT zone_id FROM service_dnshosting'))->toBe($remote['id']);
+        }
+    }
     $service->action_delete($order);
 
     expect($db->fetchOne('SELECT id FROM service_dnshosting'))->toBeFalse();
-})->with(['action_cancel', 'action_delete']);
+})->with([
+    'default deletes a created zone' => [null, false, true, 'action_delete'],
+    'created deletes a created zone' => ['created', false, true, 'action_cancel'],
+    'created keeps a linked zone' => ['created', true, false, 'action_cancel'],
+    'keep keeps a created zone' => ['keep', false, false, 'action_cancel'],
+    'keep keeps a linked zone' => ['keep', true, false, 'action_cancel'],
+    'all deletes a created zone' => ['all', false, true, 'action_cancel'],
+    'all deletes a linked zone' => ['all', true, true, 'action_cancel'],
+]);
+
+test('Servicednshosting validates the staff account against the product and uses it to create the zone', function (): void {
+    $source = Mockery::mock(ZoneSourceInterface::class);
+    $source->shouldReceive('accounts')->twice()
+        ->with('cloudflare', Mockery::subset(['token' => 'test-private-token', 'account_id' => str_repeat('a', 32)]))
+        ->andReturn(['chosen-account' => 'Chosen account']);
+    [, $order, , , $product, $di] = dnsServiceFixture(
+        Mockery::mock(DnsHostingProviderInterface::class),
+        ['example' => dnsZoneSourceModule($source)],
+        ['account_id' => 'chosen-account'],
+        ['provider' => 'cloudflare', 'account_id' => str_repeat('a', 32)],
+    );
+    $service = new Service();
+    $service->setDi($di);
+    $data = ['domain_name' => 'other.example', 'account_id' => 'unknown'];
+    expect(fn () => $service->validateOrderData($data, $product))->toThrow(InformationException::class, 'Choose an account from the list.');
+    $data['account_id'] = 'chosen-account';
+    $service->validateOrderData($data, $product);
+
+    $http = new MockHttpClient(static function (string $method, string $url, array $options): MockResponse {
+        $body = json_decode($options['body'], true, flags: JSON_THROW_ON_ERROR);
+        expect($method)->toBe('POST')
+            ->and($body['account'])->toBe(['id' => 'chosen-account']);
+
+        return new MockResponse('{"success":true,"result":{"id":"created-zone"}}');
+    });
+    $di['http_client'] = $http;
+    expect($service->action_activate($order))->toBeTrue()
+        ->and($http->getRequestsCount())->toBe(1);
+});
+
+test('Servicednshosting client cart strips staff keys even on a custom form', function (): void {
+    [$service, , , , $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $product->setFormId(2);
+    $form = new class {
+        public function getForm(int $id): array
+        {
+            return ['fields' => [['name' => 'account_id']]];
+        }
+    };
+    $di = container();
+    $di['mod_service'] = $di->protect(static fn (string $name): object => $name === 'formbuilder' ? $form : $service);
+    $products = new ProductService();
+    $products->setDi($di);
+
+    expect($products->prepareCartProductConfig($product, [
+        'domain_name' => 'other.example', 'import' => true, '_import_fields' => ['zone' => 'remote-zone'], 'account_id' => 'other-account',
+    ]))->toBe(['domain_name' => 'other.example', 'quantity' => 1]);
+});
 
 test('Servicednshosting refuses invalid record data before changing the provider', function (string $type, string $value, string $operation, string $name = 'www'): void {
     $provider = Mockery::mock(DnsHostingProviderInterface::class);
@@ -197,21 +335,22 @@ test('Servicednshosting encrypts credentials and excludes them from order config
         ->and($service->attachOrderConfig($product, ['domain_name' => 'EXAMPLE.com.', 'dns' => $ciphertext, 'token' => 'test-private-token']))
         ->toBe(['domain_name' => 'example.com'])
         ->and($service->toApiArray($zone))->toBe(['id' => $zone->getId(), 'domain_name' => 'example.com', 'nameservers' => []])
+        ->and($service->toApiArray($zone, true, new Model_Admin()))->toBe(['id' => $zone->getId(), 'domain_name' => 'example.com', 'nameservers' => [], 'linked' => false])
         ->and(dnsClientApi($service, 6)->zone(['order_id' => 5]))
         ->toBe(['nameservers' => [], 'types' => ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA'], 'records' => [], 'id' => $zone->getId(), 'domain_name' => 'example.com']);
 });
 
 test('Servicednshosting refuses a zone held by another order, or one above or below it, until that order is cancelled', function (): void {
-    [$service, , , $db] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    [$service, , , $db, $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
     $db->insert('client_order', ['id' => 9, 'client_id' => 7, 'service_type' => 'dnshosting', 'status' => 'pending_setup', 'config' => json_encode(['domain_name' => 'other.org'])]);
 
     foreach (['example.com', 'www.example.com', 'shop.other.org', 'other.org'] as $domain) {
         $data = ['domain_name' => $domain];
-        expect(fn () => $service->validateOrderData($data))->toThrow(InformationException::class, 'This DNS zone, or a zone above or below it, already has an order.');
+        expect(fn () => $service->validateOrderData($data, $product))->toThrow(InformationException::class, 'This DNS zone, or a zone above or below it, already has an order.');
     }
     $db->update('client_order', ['status' => 'canceled'], ['id' => 5]);
     $data = ['domain_name' => 'www.example.com', 'quantity' => 3];
-    $service->validateOrderData($data);
+    $service->validateOrderData($data, $product);
     // One order is one zone, so it is billed as one.
     expect($data['quantity'])->toBe(1);
 });
@@ -228,7 +367,7 @@ test('Servicednshosting activation refuses a zone another order took since this 
 });
 
 test('Servicednshosting lets another client order a zone still awaiting its first payment', function (string $status, bool $hasZone): void {
-    [$service, , , $db] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    [$service, , , $db, $product] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
     $data = ['domain_name' => 'other.org'];
     $db->insert('client_order', [
         'id' => 9, 'client_id' => 7, 'service_type' => 'dnshosting', 'status' => $status,
@@ -238,7 +377,7 @@ test('Servicednshosting lets another client order a zone still awaiting its firs
         $db->insert('service_dnshosting', ['order_id' => 9, 'domain_name' => 'other.org', 'config' => '{}', 'nameservers' => '[]']);
     }
 
-    $service->validateOrderData($data);
+    $service->validateOrderData($data, $product);
 
     expect($data['quantity'])->toBe(1);
 })->with([
@@ -251,7 +390,7 @@ test('Servicednshosting refuses a public suffix as a zone', function (string $na
     $db->insert('tld', ['tld' => '.co.uk']);
     $data = $service->attachOrderConfig($product, ['domain_name' => $name]);
 
-    expect(fn () => $service->validateOrderData($data))
+    expect(fn () => $service->validateOrderData($data, $product))
         ->toThrow(InformationException::class, 'Enter your full domain name, such as example.com, not only its ending.');
 })->with(['CO.UK.', "co.uk\u{3002}"]);
 
@@ -325,4 +464,12 @@ test('Servicednshosting refuses a provider when no installed module offers it', 
 
     expect(fn () => $service->prepareProductConfig(['provider' => 'extension_dns', 'token' => 'test-token'], []))
         ->toThrow(InformationException::class, 'Choose a DNS provider.');
+});
+
+test('Servicednshosting preserves the saved cancellation policy without a zone source', function (): void {
+    [$service] = dnsServiceFixture(Mockery::mock(DnsHostingProviderInterface::class));
+    $data = ['provider' => 'digitalocean', 'token' => 'test-token', 'on_cancel' => 'all'];
+
+    expect($service->prepareProductConfig($data, ['provider' => 'cloudns', 'on_cancel' => 'keep'])['on_cancel'])->toBe('keep')
+        ->and($service->prepareProductConfig($data, []))->not->toHaveKey('on_cancel');
 });

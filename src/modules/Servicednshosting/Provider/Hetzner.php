@@ -36,6 +36,11 @@ final class Hetzner extends Provider
 {
     private const BASE = 'https://api.hetzner.cloud/v1/zones';
 
+    public function testConnection(): void
+    {
+        $this->call('GET', '', 200, ['query' => ['per_page' => 1]]);
+    }
+
     public function createZone(string $domain): array
     {
         $answer = $this->call('POST', '', null, ['json' => ['name' => $domain, 'mode' => 'primary']]);

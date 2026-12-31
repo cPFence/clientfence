@@ -409,6 +409,9 @@ class Service implements InjectionAwareInterface
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
         $params = $event->getParameters();
+        if (!empty($params['quiet'])) {
+            return;
+        }
         $order_id = $params['id'];
         $di = $event->getDi();
         $service = $di['mod_service']('order');
@@ -1289,14 +1292,16 @@ class Service implements InjectionAwareInterface
             $config = $se->attachOrderConfig($product, $config);
         }
 
-        if (method_exists($se, 'validateOrderData')) {
-            if (!$skipValidation) {
-                // ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql()).
-                if ($se instanceof \ClientFence\Mod\Servicehosting\Service) {
-                    $se->validateOrderData($config, clientId: (int) ($client instanceof ClientEntity ? $client->getId() : $client->id));
-                } else {
-                    $se->validateOrderData($config);
-                }
+        // ClientFence core patch: staff DNS selections require validation even when other order checks are skipped.
+        $dns = $se instanceof \ClientFence\Mod\Servicednshosting\Service;
+        if (method_exists($se, 'validateOrderData') && (!$skipValidation || ($dns && (isset($config['import']) || isset($config['account_id']))))) {
+            // ClientFence core patch: a hosting domain is checked for the order's client (Panels::sameKindSql()).
+            if ($se instanceof \ClientFence\Mod\Servicehosting\Service) {
+                $se->validateOrderData($config, clientId: (int) ($client instanceof ClientEntity ? $client->getId() : $client->id));
+            } elseif ($dns) {
+                $se->validateOrderData($config, $product);
+            } else {
+                $se->validateOrderData($config);
             }
         }
         // ClientFence core patch (CF-239): the single staff order (order/create) checks the registrant details as the
@@ -1591,6 +1596,10 @@ class Service implements InjectionAwareInterface
         }
 
         $event_params = ['id' => $orderId];
+        // ClientFence core patch: a service staff bring in quietly (`_import_fields.quiet`) sends its client no message.
+        if (!empty($this->getConfig($order)['_import_fields']['quiet'])) {
+            $event_params['quiet'] = true;
+        }
         // ClientFence core patch: `by_staff` tells a listener that staff activate this order themselves (Api\Admin::activate()).
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminOrderActivate', 'params' => $event_params + ['by_staff' => !empty($data['by_staff'])]]);
         $result = $this->createFromOrder($order);

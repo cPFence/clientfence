@@ -38850,3 +38850,104 @@ msgstr "Ezt a tárhelyszervert importálták, és a ClientFence-ben még nem kap
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Ez a szerver importálással került ide. A ClientFence egyetlen fiókhoz sem küld parancsot a szervernek, amíg be nem kapcsolja."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "A megtartott zóna a rekordjaival együtt a DNS-szolgáltatónál marad."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Importálja a már üzemeltetett zónákat a ClientFence rendszerébe a rekordjaik módosítása nélkül."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Válasszon DNS-tárhelyterméket."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Válasszon egy zónát, vagy írja be a domainnevét."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Válasszon egy fiókot a listából."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare-fiók"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS-szolgáltatók, meglévő DNS-zónák összekapcsolása és importálása"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Összes zóna törlése"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Csak a ClientFence által létrehozott zónák törlése"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Minden zónából aktív megrendelés lesz. A megújítások ütemezése a megadott kezdő dátumtól indul. Az első számlázási időszakra nem készül számla."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Itt nem használhatók meglévő DNS-zónák és más fiókok."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Meglévő zóna összekapcsolva"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "DNS-zónák importálása"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Összes zóna megtartása"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Meglévő zóna összekapcsolása"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Tekintse meg a DNS-szolgáltatójánál lévő zónákat, és nézze meg, melyikhez tartozik már megrendelés."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Értékesítsen DNS-tárhelyet a Bunny DNS és az Amazon Route 53 szolgáltatásával. Ügyfelei zónát rendelhetnek, kezelhetik a rekordjait, a Bunny DNS szolgáltatásában pedig a DNSSEC-et is be- vagy kikapcsolhatják. Bármely DNS-szolgáltatónál hozzárendelhet egy meglévő zónát egy megrendeléshez, egyszerre több zónát is importálhat, és meghatározhatja, mi történjen a zónával, ha lemondják a hozzá tartozó megrendelést."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Több zóna is található :domain néven. Válasszon egyet a listából."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "A termékhez beállított fiók"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "A DNS-szolgáltatónál nem található a(z) :domain zóna."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Ennél a DNS-szolgáltatónál nincs lehetőség a kapcsolat tesztelésére."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Jelöljön be több zónát, válasszon mindegyikhez egy ügyfelet, és importálja őket egyszerre."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr ":domain használata"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Megrendelés lemondásakor vagy törlésekor"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Minden DNS-szolgáltatóval működik, a Cloudflare és a PowerDNS szolgáltatását is beleértve."

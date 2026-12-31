@@ -1552,6 +1552,10 @@ msgstr ""
 msgid "A hosting server key could not be read with this install's encryption key. Enter the server's password or API key again."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr ""
+
 #: src/modules/Product/Options.php
 msgid "A key may only have letters, digits, dots, dashes and underscores (at most :max)."
 msgstr ""
@@ -5268,6 +5272,10 @@ msgstr ""
 msgid "Bright and minimal"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_domains.html.twig
 msgid "Brings the mail here"
 msgstr ""
@@ -6288,6 +6296,10 @@ msgstr ""
 msgid "Choose Slack, Discord, Google Chat or Telegram."
 msgstr ""
 
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr ""
+
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
 msgid "Choose a DNS provider"
 msgstr ""
@@ -6444,12 +6456,20 @@ msgstr ""
 msgid "Choose a value for :option."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr ""
+
 #: src/modules/Support/TicketEscalation.php
 msgid "Choose active staff members to email."
 msgstr ""
 
 #: src/modules/Order/Upgrades.php
 msgid "Choose allow, block or default."
+msgstr ""
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
 msgstr ""
 
 #: src/modules/Invoice/Accounting/Sync.php
@@ -7676,6 +7696,10 @@ msgstr ""
 msgid "Cloudflare Turnstile, keys set."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr ""
+
 #: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
 msgid "Cloudflare account ID"
 msgstr ""
@@ -8004,7 +8028,7 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_registrar.html.twig
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_registrar.html.twig
 msgid "Connected in :seconds s"
 msgstr ""
 
@@ -9201,7 +9225,7 @@ msgid "DMARC: what to do with mail that fails the checks"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
-msgid "DNS Providers"
+msgid "DNS Providers, link and import existing DNS zones"
 msgstr ""
 
 #: src/modules/Servicednshosting/manifest.json
@@ -9796,6 +9820,10 @@ msgstr ""
 msgid "Delete Selected"
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr ""
+
 #: src/modules/Servicehosting/templates/client/mod_servicehosting_account_email.html.twig
 msgid "Delete email account"
 msgstr ""
@@ -9814,6 +9842,10 @@ msgstr ""
 
 #: src/modules/Massmailer/Service.php
 msgid "Delete mass mail messages"
+msgstr ""
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
 msgstr ""
 
 #: src/modules/Servicednshosting/templates/client/mod_servicednshosting_manage.html.twig
@@ -10762,6 +10794,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Each suspended service is unsuspended as with Unsuspend on its order page (a paid renewal waiting for it is applied instead), and the client gets the usual email."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_affiliates_page.html.twig
@@ -12428,6 +12464,10 @@ msgstr ""
 msgid "Exempt from Tax"
 msgstr ""
 
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_manage.html.twig src/modules/Client/templates/admin/mod_client_new_form.html.twig
 msgid "Existing customer ID from another system"
 msgstr ""
@@ -12438,6 +12478,10 @@ msgstr ""
 
 #: src/modules/Servicecustom/templates/admin/mod_servicecustom_config.html.twig
 msgid "Existing product-level parameters are passed to the custom service plugin when the service is provisioned or managed."
+msgstr ""
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
 msgstr ""
 
 #: src/themes/admin_default/html_custom/partial_clientfence_sidebar.html.twig src/themes/palisade/html/layout_default.html.twig
@@ -15106,6 +15150,10 @@ msgstr ""
 msgid "Import :product as"
 msgstr ""
 
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_new.html.twig
 msgid "Import an existing account from the server (do not create it)"
 msgstr ""
@@ -16166,6 +16214,10 @@ msgstr ""
 msgid "Keep Orders Updated"
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "Keep backups for"
 msgstr ""
@@ -16954,6 +17006,10 @@ msgstr ""
 msgid "Link a client, so the reminder says who it is about."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_quote.html.twig
 msgid "Link for the client (opens without signing in):"
 msgstr ""
@@ -17110,7 +17166,7 @@ msgstr ""
 msgid "Loading usage…"
 msgstr ""
 
-#: src/library/Payment/Adapter/Stripe.php src/modules/Support/templates/admin/mod_support_ticket.html.twig src/themes/palisade/html/layout_default.html.twig
+#: src/library/Payment/Adapter/Stripe.php src/modules/Order/templates/admin/mod_order_new.html.twig src/modules/Support/templates/admin/mod_support_ticket.html.twig …
 msgid "Loading..."
 msgstr ""
 
@@ -21422,6 +21478,10 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Order #:id"
+msgstr ""
+
 #: src/modules/Order/ProductMove.php
 msgid "Order #:id (:domain) is a website of this account too: two services cannot share one account."
 msgstr ""
@@ -24026,7 +24086,7 @@ msgstr ""
 msgid "Product ID is missing"
 msgstr ""
 
-#: src/modules/Servicednshosting/Api/Guest.php
+#: src/modules/Servicednshosting/Api/Admin.php src/modules/Servicednshosting/Api/Guest.php
 msgid "Product ID is required."
 msgstr ""
 
@@ -27046,6 +27106,10 @@ msgstr ""
 msgid "See the update"
 msgstr ""
 
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr ""
+
 #: src/themes/palisade/html/mod_order_index.html.twig
 msgid "Select"
 msgstr ""
@@ -27191,7 +27255,7 @@ msgid "Sell API keys: each order gets a key that your application can check, wit
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off."
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
@@ -28052,6 +28116,10 @@ msgstr ""
 
 #: src/modules/Order/ProductMove.php
 msgid "Several services of this product have this domain."
+msgstr ""
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
 msgstr ""
 
 #: src/modules/Client/templates/client/mod_client_affiliates_page.html.twig
@@ -31943,6 +32011,10 @@ msgstr ""
 msgid "The product of this service has no options now. Attach an option group on its Options tab to change them here."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr ""
+
 #: src/modules/Order/templates/admin/mod_order_bulk_prices.html.twig
 msgid "The product's current price for the service's billing period (plus its configurable options as sold)"
 msgstr ""
@@ -32487,6 +32559,10 @@ msgstr ""
 msgid "The wording of the emails clients get."
 msgstr ""
 
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr ""
+
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
 msgid "The zone's password (not the read-only one). Kept encrypted and never shown again."
 msgstr ""
@@ -32669,6 +32745,10 @@ msgstr ""
 
 #: src/modules/Servicednshosting/Provider/Provider.php
 msgid "This DNS provider does not allow changing DNSSEC."
+msgstr ""
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
 msgstr ""
 
 #: src/modules/Servicednshosting/Provider/Desec.php src/modules/Servicednshosting/Provider/Hetzner.php src/modules/Servicednshosting/Provider/PowerDNS.php
@@ -33669,6 +33749,10 @@ msgstr ""
 
 #: src/modules/Servicedomain/PriceSync.php src/modules/Servicedomain/templates/admin/mod_servicedomain_prices.html.twig
 msgid "Tick at least one TLD."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
 msgstr ""
 
 #: src/modules/Invoice/templates/admin/mod_invoice_gateway.html.twig
@@ -35259,7 +35343,7 @@ msgstr ""
 msgid "Update Transaction"
 msgstr ""
 
-#: src/modules/Servicedomain/templates/admin/mod_servicedomain_registrar.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig src/modules/Servicedomain/templates/admin/mod_servicedomain_registrar.html.twig src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "Update and Test Connection"
 msgstr ""
 
@@ -35569,6 +35653,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Use 0 to keep retrying indefinitely."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_settings_panels.html.twig
@@ -36747,6 +36835,10 @@ msgstr ""
 msgid "When allowed by permissions, staff can only update staff members below their assigned groups."
 msgstr ""
 
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr ""
+
 #: src/modules/Invoice/templates/admin/mod_invoice_settings.html.twig
 msgid "When disabled, clients cannot add funds and the Wallet link is hidden from client menus."
 msgstr ""
@@ -36973,6 +37065,10 @@ msgstr ""
 
 #: src/modules/Client/templates/admin/mod_client_settings.html.twig
 msgid "Without services and without a sign-in for 3 months"
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr ""
 
 #: src/modules/Massmailer/templates/admin/mod_massmailer_message.html.twig

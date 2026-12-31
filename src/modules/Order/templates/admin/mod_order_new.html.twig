@@ -3,6 +3,7 @@
 {% set active_menu = 'order' %}
 
 {% import "macro_functions.html.twig" as mf %}
+{% import 'mod_clientfence_pro_choices.html.twig' as pro %}
 
 {# The catalogue the page's script reads from the form's data attributes. #}
 {% set pairs = admin.product_get_pairs %}
@@ -35,8 +36,12 @@
         'periods': a.pricing.recurrent|default({})|filter(price => price.enabled)|keys,
         'servers': p.type in ['license', 'apikey'] ? a.config.addon_ip_seats|default(0) : 0,
     })) %}
-    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields, 'order_fields': order_fields, 'addons': addons }]) %}
+    {% set products = products|merge([{ 'id': p.id, 'title': p.title, 'type': p.type, 'periods': cycles, 'quantity': p.allow_quantity_select and not (service_type(p.type).single_unit ?? false), 'imports': imports, 'import_fields': import_fields, 'order_fields': order_fields, 'addons': addons, 'cloudflare': p.type == 'dnshosting' and p.config.dns.provider|default('') == 'cloudflare' }]) %}
 {% endfor %}
+{# ClientFence core patch (CF-1009): a DNS hosting order can link an existing zone and choose the Cloudflare account, with a module that lists them (Servicednshosting zoneSource()); shown disabled with the Pro label without one. #}
+{% set has_dns = products|filter(p => p.type == 'dnshosting') is not empty %}
+{% set can_link = has_dns and admin.servicednshosting_can_link %}
+{% set pro_badge = has_dns and not can_link ? pro.badge(admin.clientfence_pro_choices({ 'list': 'dns_providers' }))|trim : '' %}
 {% set tlds = [] %}
 {% for t in guest.serviceDomain_tlds %}
     {% set tlds = tlds|merge([{ 'tld': t.tld, 'min_years': t.min_years, 'periods': t.periods, 'domain_fields': t.domain_fields, 'transfer_fields': t.transfer_fields }]) %}
@@ -166,6 +171,8 @@
         </div>
     </div>
 </form>
+{# The zone list is a Tom Select, which the theme loads for its own pickers only (clientfence.ts); a preset client has none. #}
+{% if can_link and client %}<div hidden><select class="js-multi-select" multiple></select></div>{% endif %}
 {% endblock %}
 
 {% block js %}
@@ -190,8 +197,11 @@
         setup: 'Setup fee'|trans, subtotal: 'Subtotal'|trans, discount: 'Promotion (:code)'|trans, tax: 'Tax'|trans,
         taxIncluded: 'Prices include :tax'|trans, credit: 'Client credit'|trans, creditLabel: 'Apply client credit (:amount)'|trans,
         to: 'to :date'|trans, then: 'then'|trans,
-        addons: 'Addons'|trans, ips: 'IP addresses'|trans, ipsHint: 'One per line, up to :count for each one ordered. You can also add them later.'|trans
+        addons: 'Addons'|trans, ips: 'IP addresses'|trans, ipsHint: 'One per line, up to :count for each one ordered. You can also add them later.'|trans,
+        linkZone: 'Link an existing zone'|trans, zoneHint: 'Choose a zone, or type its domain name.'|trans, useDomain: 'Use :domain'|trans, zoneOrder: 'Order #:id'|trans,
+        account: 'Cloudflare account'|trans, productAccount: 'The product\'s account'|trans, loading: 'Loading...'|trans
     }|json_encode|raw }};
+    const CAN_LINK = {{ can_link|json_encode }}, PRO = {{ pro_badge|json_encode|raw }};
 
     const form = document.getElementById('cf-new-order');
     const PRODUCTS = JSON.parse(form.dataset.products), TLDS = JSON.parse(form.dataset.tlds), PERIODS = JSON.parse(form.dataset.periods), TODAY = form.dataset.today;
@@ -215,7 +225,7 @@
     function addProduct(id) {
         const p = product(id);
         if (!p) return;
-        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, orderFields: {}, addons: {}, start: TODAY });
+        state.products.push({ key: ++uid, productId: p.id, period: p.periods[0]?.code || '', qty: 1, domain: '', price: '', import: false, username: '', password: '', fields: {}, orderFields: {}, addons: {}, zone: '', account: '', start: TODAY });
         render();
     }
     function addDomain(data = {}) {
@@ -260,7 +270,47 @@
         }).join('');
     }
 
+    // A DNS product's zones or accounts at its provider: asked for once, when a card first needs them.
+    const lists = {};
+    function dnsList(kind, productId) {
+        const key = kind + productId;
+        if (!lists[key]) {
+            lists[key] = {};
+            const done = (answer) => { lists[key] = answer; redraw(document.activeElement); };
+            ClientFence.api.admin.get('servicednshosting/' + kind, { product_id: productId }, (items) => done({ items }), (e) => done({ error: e.message }), false);
+        }
+        return lists[key];
+    }
+    const listNote = (list, hint) => list.error ? `<small class="form-hint text-danger">${esc(list.error)}</small>` : `<small class="form-hint">${esc(list.items ? hint : text.loading)}</small>`;
+
+    function dnsHtml(it, p) {
+        const zones = CAN_LINK && it.import ? dnsList('zones', p.id) : null;
+        const accounts = CAN_LINK && !it.import && p.cloudflare ? dnsList('accounts', p.id) : {};
+        return `<div class="col-md-6"><label class="form-label" for="d${it.key}">${esc(text.domain)}</label>
+                ${zones?.items ? `<select class="form-control" id="d${it.key}" data-zone></select>`
+                    : `<input class="form-control" type="text" id="d${it.key}" data-f="domain" value="${esc(it.domain)}" placeholder="example.com" autocomplete="off">`}
+                ${zones ? listNote(zones, text.zoneHint) : ''}</div>
+            ${p.cloudflare && !it.import && (CAN_LINK || PRO) ? `<div class="col-md-6"><label class="form-label" for="z${it.key}">${esc(text.account)}${PRO}</label>
+                <select class="form-select" id="z${it.key}" data-f="account"${CAN_LINK ? '' : ' disabled'}><option value="">${esc(text.productAccount)}</option>${Object.entries(accounts.items || {}).map(([id, name]) => `<option value="${esc(id)}"${id === it.account ? ' selected' : ''}>${esc(name)}</option>`).join('')}</select>
+                ${CAN_LINK && !accounts.items ? listNote(accounts, '') : ''}</div>` : ''}`;
+    }
+
+    // The zones of a card in a searchable list; a domain that is not in it can be typed.
+    function zonePicker(el) {
+        const it = state.products.find((x) => x.key === Number(el.closest('.cf-order-item').dataset.key));
+        const options = lists['zones' + it.productId].items.map((z) => ({ id: z.id, name: z.name, note: z.order_id ? fill(text.zoneOrder, { id: z.order_id }) : z.account, disabled: z.order_id !== null }));
+        const value = it.zone || it.domain;
+        if (value && !options.some((z) => z.id === value)) options.push({ id: value, name: value });
+        const row = (z) => `<div${z.disabled ? ' class="disabled"' : ''}><bdi dir="ltr">${esc(z.name)}</bdi>${z.note ? ` <small class="text-secondary ms-1">${esc(z.note)}</small>` : ''}</div>`;
+        new TomSelect(el, {
+            valueField: 'id', labelField: 'name', searchField: ['name', 'note'], options, items: value ? [value] : [], maxItems: 1, maxOptions: null,
+            create: true, createOnBlur: true, placeholder: 'example.com', dropdownClass: 'dropdown-menu ts-dropdown', optionClass: 'dropdown-item',
+            render: { option: row, item: row, no_results: null, option_create: (z) => `<div class="create dropdown-item">${esc(fill(text.useDomain, { domain: z.input }))}</div>` },
+        });
+    }
+
     function render() {
+        form.querySelectorAll('[data-zone]').forEach((el) => el.tomselect?.destroy());
         $('cf-products').innerHTML = state.products.length ? state.products.map((it, i) => {
             const p = product(it.productId);
             const linked = state.domains.some((d) => d.linkedTo === it.key);
@@ -277,9 +327,9 @@
                     <input class="form-control" type="text" id="u${it.key}" data-f="username" value="${esc(it.username)}" placeholder="${esc(text.generate)}" autocomplete="off"></div>
                 <div class="col-md-6"><label class="form-label" for="w${it.key}">${esc(text.password)}</label>
                     <input class="form-control" type="text" id="w${it.key}" data-f="password" value="${esc(it.password)}" placeholder="${esc(text.generate)}" autocomplete="off"></div>`
-                // ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain (and is never "Already set up": the module creates the zone).
-                : p.type === 'dnshosting' ? `<div class="col-md-6"><label class="form-label" for="d${it.key}">${esc(text.domain)}</label>
-                    <input class="form-control" type="text" id="d${it.key}" data-f="domain" value="${esc(it.domain)}" placeholder="example.com" autocomplete="off"></div>` : '';
+                // ClientFence core patch: a DNS hosting service is one domain's zone, so its order asks for that domain.
+                : p.type === 'dnshosting' ? dnsHtml(it, p) : '';
+            const dns = p.type === 'dnshosting';
             return `<div class="cf-order-item" data-key="${it.key}">
                 <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
                     <span class="badge bg-blue-lt">${esc(text.product)} ${i + 1}</span><strong class="flex-fill text-truncate">${esc(p.title)}</strong>
@@ -297,8 +347,8 @@
                         <input class="form-control" type="text" id="o${it.key}" data-f="price" value="${esc(it.price)}">
                         <small class="form-hint">${esc(text.priceHint)}</small></div>
                     ${startHtml(it)}
-                    ${p.type === 'dnshosting' ? '' : `<div class="col-12"><label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="i${it.key}" data-f="import"${it.import ? ' checked' : ''}>
-                        <span class="form-check-label">${esc(p.type === 'hosting' ? text.import : (p.imports ? text.link : text.setUp))}</span></label></div>`}
+                    ${dns && !CAN_LINK && !PRO ? '' : `<div class="col-12"><label class="form-check d-inline-block mb-0"><input class="form-check-input" type="checkbox" id="i${it.key}" data-f="import"${it.import ? ' checked' : ''}${dns && !CAN_LINK ? ' disabled' : ''}>
+                        <span class="form-check-label">${esc(dns ? text.linkZone : p.type === 'hosting' ? text.import : (p.imports ? text.link : text.setUp))}</span></label>${dns ? PRO : ''}</div>`}
                     ${it.import ? p.import_fields.map((f) => `<div class="col-md-6"><label class="form-label" for="x${it.key}-${esc(f.key)}">${esc(f.label)}</label>
                         <input class="form-control" type="text" id="x${it.key}-${esc(f.key)}" data-field="${esc(f.key)}" value="${esc(Object.hasOwn(it.fields, f.key) ? it.fields[f.key] : '')}" autocomplete="off">
                         ${f.hint ? `<small class="form-hint">${esc(f.hint)}</small>` : ''}</div>`).join('') : ''}
@@ -308,6 +358,7 @@
                     ${addonsHtml(it)}
                 </div></div>`;
         }).join('') : `<p class="text-secondary text-center mb-0">${esc(text.noProducts)}</p>`;
+        form.querySelectorAll('[data-zone]').forEach(zonePicker);
 
         $('cf-domains').innerHTML = state.domains.length ? state.domains.map((d, i) => {
             const s = split(d.name), t = s?.info;
@@ -380,7 +431,11 @@
                 if (linked) item.domain_price = linked.price.trim();
                 Object.assign(item.config, { username: it.username.trim(), password: it.password });
             }
-            if (p.type === 'dnshosting') item.config.domain_name = it.domain.trim();
+            if (p.type === 'dnshosting') {
+                item.config.domain_name = it.domain.trim();
+                if (it.import) item.config._import_fields = { zone: it.zone };
+                else if (it.account) item.config.account_id = it.account;
+            }
             return item;
         });
         domains.filter((d) => !state.products.some((p) => p.key === d.linkedTo))
@@ -429,7 +484,7 @@
             if (mine !== seq) return;
             const message = e?.message || String(e);
             {# ClientFence core patch (CF-895): what a card still asks for (its domain, the EPP code, a declared field) is said in grey while it is empty, not as an error. #}
-            const open = [...form.querySelectorAll('[data-f="domain"], [data-f="epp"], #cf-products [data-field], [data-order-field]')].some((el) => !el.value.trim());
+            const open = [...form.querySelectorAll('[data-f="domain"], [data-zone], [data-f="epp"], #cf-products [data-field], [data-order-field]')].some((el) => !el.value.trim());
             $('cf-quote-error').textContent = message;
             $('cf-quote-error').hidden = open;
             $('cf-lines').innerHTML = open ? `<li><small class="text-secondary">${esc(message)}</small></li>` : '';
@@ -454,6 +509,14 @@
         schedule();
     }
 
+    // Draws the cards again and gives the focus back to the field it was in.
+    function redraw(field) {
+        const id = field.id, pos = field.selectionStart;
+        render();
+        const el = $(id);
+        if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); }
+    }
+
     form.addEventListener('input', (e) => {
         const card = e.target.closest('.cf-order-item');
         if (!card) return;
@@ -461,6 +524,14 @@
         const it = state.products.find((x) => x.key === key) || state.domains.find((x) => x.key === key);
         if (e.target.dataset.field) { it.fields[e.target.dataset.field] = e.target.value; schedule(); return; }
         if (e.target.dataset.orderField) { it.orderFields[e.target.dataset.orderField] = e.target.value; schedule(); return; }
+        if (e.target.matches('[data-zone]')) {
+            // One name can be a zone in two accounts, so the chosen zone's id is sent; a typed domain is looked up by its name.
+            const zone = lists['zones' + it.productId].items.find((z) => z.id === e.target.value);
+            it.zone = zone?.id ?? '';
+            it.domain = zone?.name ?? e.target.value;
+            schedule();
+            return;
+        }
         const f = e.target.dataset.f, addon = e.target.dataset.addon;
         if (!f) return;
         (addon ? it.addons[addon] ??= {} : it)[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -471,17 +542,21 @@
             it.fields = {};
             it.orderFields = {};
             it.addons = {};
+            it.zone = it.account = '';
+            if (p.type === 'dnshosting') it.import = false;
             if (p.type !== 'hosting') state.domains.forEach((d) => { if (d.linkedTo === key) d.linkedTo = null; });
         }
-        if (f === 'domain') state.domains.forEach((d) => { if (d.linkedTo === key) d.name = it.domain; });
+        if (f === 'domain') {
+            it.zone = '';
+            state.domains.forEach((d) => { if (d.linkedTo === key) d.name = it.domain; });
+        }
         // An add-on the new cycle does not offer is no longer chosen, as on the client order form.
         if (f === 'period' && !addon) it.addons = Object.fromEntries(addonsFor(it).map((a) => [a.id, it.addons[a.id]]));
+        // Ticking "Link an existing zone" again asks again after an error.
+        if (f === 'import' && lists['zones' + it.productId]?.error) delete lists['zones' + it.productId];
         // Selects, domain names, add-ons and "Already set up" change the cards; other typing only needs a new quote and keeps the focus.
         if (e.target.tagName === 'SELECT' || f === 'domain' || f === 'name' || f === 'import' || f === 'on') {
-            const id = e.target.id, pos = e.target.selectionStart;
-            render();
-            const el = $(id);
-            if (el) { el.focus(); if (pos != null && el.setSelectionRange) el.setSelectionRange(pos, pos); }
+            redraw(e.target);
         } else {
             schedule();
         }

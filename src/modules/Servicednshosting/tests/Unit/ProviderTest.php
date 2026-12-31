@@ -124,6 +124,40 @@ test('Servicednshosting provider sends the expected zone and record requests and
     expect($requests)->toBe([]);
 })->with('DNS providers');
 
+test('Servicednshosting tests saved credentials with one signed request', function (string $class, string $endpoint, ?string $header, string $response, bool $fails = false): void {
+    $http = new MockHttpClient(static function (string $method, string $url, array $options) use ($endpoint, $header, $response): MockResponse {
+        expect(rawurldecode($url))->toBe($endpoint);
+        if ($header === null) {
+            parse_str($options['body'], $body);
+            expect($method)->toBe('POST')
+                ->and($body)->toBe(['auth-id' => '12', 'auth-password' => 'test-token']);
+        } else {
+            expect($method)->toBe('GET')
+                ->and($options['headers'])->toContain($header);
+        }
+
+        return new MockResponse($response);
+    });
+    $provider = new $class($http, [
+        'token' => 'test-token', 'account_id' => 'account-id', 'auth_id' => '12', 'password' => 'test-token', 'api_url' => 'https://dns.example.org',
+    ]);
+
+    if ($fails) {
+        expect($provider->testConnection(...))->toThrow(InformationException::class, 'The DNS provider returned an unsuccessful or unreadable response.');
+    } else {
+        $provider->testConnection();
+    }
+    expect($http->getRequestsCount())->toBe(1);
+})->with([
+    'Cloudflare' => [Cloudflare::class, 'https://api.cloudflare.com/client/v4/zones?per_page=5&account.id=account-id', 'Authorization: Bearer test-token', '{"success":true,"result":[]}'],
+    'DigitalOcean' => [DigitalOcean::class, 'https://api.digitalocean.com/v2/domains?per_page=1', 'Authorization: Bearer test-token', '{"domains":[]}'],
+    'Hetzner' => [Hetzner::class, 'https://api.hetzner.cloud/v1/zones?per_page=1', 'Authorization: Bearer test-token', '{"zones":[]}'],
+    'deSEC' => [Desec::class, 'https://desec.io/api/v1/domains/', 'Authorization: Token test-token', '[]'],
+    'PowerDNS' => [PowerDNS::class, 'https://dns.example.org/api/v1/servers/localhost/zones?zone=example.com.', 'X-API-Key: test-token', '[]'],
+    'ClouDNS' => [ClouDNS::class, 'https://api.cloudns.net/login/login.json', null, '{"status":"Success"}'],
+    'ClouDNS rejected credentials' => [ClouDNS::class, 'https://api.cloudns.net/login/login.json', null, '{"status":"Failed","statusDescription":"test-token"}', true],
+]);
+
 test('ClouDNS registers a zone with the product nameservers (CF-905)', function (): void {
     $nameservers = ['ns1.example.net', 'ns2.example.net'];
     $http = new MockHttpClient(static function (string $method, string $url, array $options) use ($nameservers): MockResponse {

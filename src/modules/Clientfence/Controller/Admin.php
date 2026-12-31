@@ -23,7 +23,7 @@ use ClientFence\Mod\Clientfence\Whmcs\Run;
 class Admin implements \ClientFence\InjectionAwareInterface
 {
     /** The Pro Tools a teaser on the Pro page can open (?tool=), by the id of the paid module that brings each one. */
-    private const PRO_TOOLS = ['tasks', 'reminders', 'bulkdomains'];
+    private const PRO_TOOLS = ['tasks', 'reminders', 'bulkdomains', 'dnsproviders'];
 
     protected ?\Pimple\Container $di = null;
 
@@ -43,7 +43,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
      */
     public function fetchNavigation(): array
     {
-        $labels = [__trans('To-do tasks'), __trans('Reminders'), __trans('Bulk domain editor')];
+        $labels = [__trans('To-do tasks'), __trans('Reminders'), __trans('Bulk domain editor'), __trans('Import DNS zones')];
         $extension = $this->di['mod_service']('extension');
         $subpages = [];
         foreach ($this->isSuperAdmin() ? self::PRO_TOOLS : [] as $i => $id) {

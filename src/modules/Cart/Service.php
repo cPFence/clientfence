@@ -1418,14 +1418,14 @@ class Service implements InjectionAwareInterface
                         $item['domain']['owndomain_tld'] = (isset($item['domain']['owndomain_tld'])) ? (str_contains((string) $item['domain']['owndomain_tld'], '.') ? $item['domain']['owndomain_tld'] : '.' . $item['domain']['owndomain_tld']) : null;
                     }
 
-                    // ClientFence core patch: a DNS zone is checked again (another order may hold it since it was added), and once per checkout.
+                    // ClientFence core patch: recheck DNS zone ownership and the product's account choice at checkout.
                     if ($item['type'] === \ClientFence\Mod\Product\Service::DNS) {
                         foreach ($dnsZones as $zone) {
                             if ($zone === $item['domain_name'] || str_ends_with($zone, '.' . $item['domain_name']) || str_ends_with($item['domain_name'], '.' . $zone)) {
                                 throw new \ClientFence\InformationException('This domain is already in the cart.');
                             }
                         }
-                        $this->di['mod_service']('service' . $item['type'])->validateOrderData($item);
+                        $this->di['mod_service']('service' . $item['type'])->validateOrderData($item, $product);
                         $dnsZones[] = $item['domain_name'];
                     }
 

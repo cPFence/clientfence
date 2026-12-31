@@ -2642,7 +2642,7 @@ test('activateOrder throws for non-pending order', function (): void {
         ->toThrow(ClientFence\Exception::class, 'Only pending setup or failed orders can be activated');
 });
 
-test('activateOrder activates pending order', function (array $data, bool $byStaff): void {
+test('activateOrder activates pending order', function (array $data, bool $byStaff, ?string $config, array $quiet): void {
     $clientOrderModel = createEntity(Order::class);
     $clientOrderModel->status = Order::STATUS_PENDING_SETUP;
     $clientOrderModel->group_master = 1;
@@ -2662,8 +2662,9 @@ test('activateOrder activates pending order', function (array $data, bool $bySta
     $emMock->shouldIgnoreMissing();
 
     $eventMock = Mockery::mock(\ClientFence\EventManager::class);
-    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onBeforeAdminOrderActivate', 'params' => ['id' => 1, 'by_staff' => $byStaff]]);
-    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onAfterAdminOrderActivate', 'params' => ['id' => 1]]);
+    (new ReflectionProperty($orderEntity, 'config'))->setValue($orderEntity, $config);
+    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onBeforeAdminOrderActivate', 'params' => ['id' => 1] + $quiet + ['by_staff' => $byStaff]]);
+    $eventMock->shouldReceive('fire')->once()->with(['event' => 'onAfterAdminOrderActivate', 'params' => ['id' => 1] + $quiet]);
 
     $di = container();
     $di['em'] = $emMock;
@@ -2680,7 +2681,20 @@ test('activateOrder activates pending order', function (array $data, bool $bySta
     $result = $serviceMock->activateOrder($clientOrderModel, $data);
 
     expect($result)->toBeTrue();
-})->with(['a payment or a retry' => [[], false], 'staff press Activate' => [['by_staff' => true], true]]);
+})->with([
+    'a payment or a retry' => [[], false, null, []],
+    'staff press Activate' => [['by_staff' => true], true, null, []],
+    'a service brought in quietly' => [['by_staff' => true], true, '{"import":1,"_import_fields":{"quiet":1}}', ['quiet' => true]],
+]);
+
+test('a service brought in quietly sends its client neither the activation email nor a notification', function (): void {
+    $event = Mockery::mock(\ClientFence\Event::class);
+    $event->shouldReceive('getParameters')->andReturn(['id' => 1, 'quiet' => true]);
+    $event->shouldNotReceive('getDi');
+
+    Service::onAfterAdminOrderActivate($event);
+    ClientFence\Mod\Clientfence\Service::onAfterAdminOrderActivate($event);
+});
 
 test('activateOrder is a no-op when order was already activated by a stale reference', function (): void {
     $staleOrderModel = createEntity(Order::class, [

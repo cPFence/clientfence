@@ -39050,3 +39050,104 @@ msgstr "Ten serwer hostingowy został zaimportowany i nie jest jeszcze włączon
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Ten serwer został zaimportowany. Do czasu jego włączenia ClientFence nie wyśle do niego poleceń dotyczących żadnego konta."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Zachowana strefa pozostaje u dostawcy DNS wraz ze swoimi rekordami."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Przenieś do ClientFence strefy, które już hostujesz, bez zmieniania ich rekordów."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Wybierz produkt do hostingu DNS."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Wybierz strefę lub wpisz jej nazwę domeny."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Wybierz konto z listy."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Konto Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "Dostawcy DNS, powiązanie i import istniejących stref DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Usuń wszystkie strefy"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Usuń tylko strefy utworzone przez ClientFence"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Każda strefa staje się aktywnym zamówieniem. Terminy odnowienia są liczone od ustawionej daty rozpoczęcia. Za pierwszy okres rozliczeniowy nie wystawia się faktury."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Nie można tu używać istniejących stref DNS ani innych kont."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Powiązano istniejącą strefę"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Importuj strefy DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Zachowaj wszystkie strefy"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Powiąż istniejącą strefę"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Sprawdź, jakie strefy są u Twojego dostawcy DNS i dla których istnieją już zamówienia."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Sprzedawaj hosting DNS za pośrednictwem Bunny DNS i Amazon Route 53. Twoi klienci mogą zamawiać strefy i zarządzać ich rekordami, a w Bunny DNS także włączać i wyłączać DNSSEC. U każdego dostawcy DNS możesz powiązać istniejącą strefę z zamówieniem, zaimportować kilka stref naraz i wybrać, co stanie się ze strefą po anulowaniu jej zamówienia."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Znaleziono kilka stref o nazwie :domain. Wybierz jedną z listy."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Konto produktu"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Nie znaleziono strefy :domain u dostawcy DNS."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Dla tego dostawcy DNS test połączenia jest niedostępny."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Zaznacz kilka stref, wybierz klienta dla każdej z nich i zaimportuj je za jednym razem."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Użyj domeny :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Po anulowaniu lub usunięciu zamówienia"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Działa ze wszystkimi dostawcami DNS, w tym z Cloudflare i PowerDNS."

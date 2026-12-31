@@ -39258,3 +39258,104 @@ msgstr "Tämä webhotellipalvelin tuotiin, eikä sitä ole vielä otettu käytt�
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Tämä palvelin lisättiin tuonnissa. ClientFence ei lähetä sille komentoja minkään tilin osalta ennen kuin otatte sen käyttöön."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Säilytetty vyöhyke jää tietueineen DNS-palveluntarjoajalle."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Tuo jo ylläpitämäsi vyöhykkeet ClientFence-järjestelmään muuttamatta niiden tietueita."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Valitse DNS-hostingtuote."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Valitse vyöhyke tai kirjoita sen verkkotunnus."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Valitse tili luettelosta."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Cloudflare-tili"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "DNS-palveluntarjoajat, olemassa olevien DNS-vyöhykkeiden liittäminen ja tuonti"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Poista kaikki vyöhykkeet"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Poista vain vyöhykkeet, jotka ClientFence on luonut"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Jokaisesta vyöhykkeestä tulee aktiivinen tilaus, jonka uusinnat lasketaan valitsemastasi aloituspäivästä. Ensimmäisestä laskutusjaksosta ei luoda laskua."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Tässä ei voi käyttää olemassa olevia DNS-vyöhykkeitä eikä muita tilejä."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Olemassa oleva vyöhyke liitetty"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Tuo DNS-vyöhykkeitä"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Säilytä kaikki vyöhykkeet"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Liitä olemassa oleva vyöhyke"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Katso DNS-palveluntarjoajallasi olevat vyöhykkeet ja tarkista, mille niistä on jo tilaus."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Myy DNS-hostingia Bunny DNS- ja Amazon Route 53 -palveluissa. Asiakkaasi voivat tilata vyöhykkeen ja hallita sen tietueita. Bunny DNS -palvelussa he voivat myös ottaa DNSSEC-suojauksen käyttöön tai poistaa sen käytöstä. Voit liittää olemassa olevan vyöhykkeen tilaukseen, tuoda useita vyöhykkeitä kerralla ja valita, mitä vyöhykkeelle tapahtuu, kun sen tilaus perutaan. Nämä toiminnot ovat käytettävissä kaikilla DNS-palveluntarjoajilla."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Löytyi useita vyöhykkeitä nimellä :domain. Valitse yksi luettelosta."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Tuotteelle määritetty tili"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Vyöhykettä :domain ei löytynyt DNS-palveluntarjoajalta."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Tällä DNS-palveluntarjoajalla ei ole yhteystestiä."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Rastita useita vyöhykkeitä, valitse kullekin asiakas ja tuo ne kerralla."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Käytä verkkotunnusta :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Kun tilaus perutaan tai poistetaan"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Toimii kaikkien DNS-palveluntarjoajien kanssa, mukaan lukien Cloudflare ja PowerDNS."

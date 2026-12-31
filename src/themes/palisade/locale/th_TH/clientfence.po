@@ -36546,3 +36546,104 @@ msgstr "เซิร์ฟเวอร์โฮสติ้งนี้ถูก
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "เซิร์ฟเวอร์นี้ถูกเพิ่มผ่านการนำเข้า ClientFence จะไม่ส่งคำสั่งไปยังเซิร์ฟเวอร์นี้สำหรับบัญชีใด ๆ จนกว่าคุณจะเปิดใช้งาน"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "โซนที่เก็บไว้จะยังอยู่กับผู้ให้บริการ DNS พร้อมระเบียนเดิม"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "นำเข้าโซนที่คุณโฮสต์อยู่แล้วมายัง ClientFence โดยไม่เปลี่ยนแปลงระเบียน"
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "เลือกผลิตภัณฑ์โฮสติ้ง DNS"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "เลือกโซนหรือพิมพ์ชื่อโดเมนของโซน"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "เลือกบัญชีจากรายการ"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "บัญชี Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "ผู้ให้บริการ DNS การเชื่อมโยงและนำเข้าโซน DNS ที่มีอยู่"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "ลบโซนทั้งหมด"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "ลบเฉพาะโซนที่ ClientFence สร้าง"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "แต่ละโซนจะกลายเป็นคำสั่งซื้อที่ใช้งานอยู่ โดยนับรอบต่ออายุจากวันที่เริ่มต้นที่คุณกำหนด และไม่มีการออกใบแจ้งหนี้สำหรับรอบการเรียกเก็บเงินแรก"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "ไม่สามารถใช้โซน DNS ที่มีอยู่หรือบัญชีอื่นที่นี่ได้"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "โซนเดิมที่เชื่อมโยงแล้ว"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "นำเข้าโซน DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "เก็บโซนทั้งหมด"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "เชื่อมโยงโซนที่มีอยู่"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "ดูโซนที่มีอยู่กับผู้ให้บริการ DNS ของคุณ และดูว่าโซนใดมีคำสั่งซื้อแล้ว"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "ขายโฮสติ้ง DNS ผ่าน Bunny DNS และ Amazon Route 53 ลูกค้าของคุณสามารถสั่งซื้อโซนและจัดการระเบียนได้ สำหรับ Bunny DNS ลูกค้ายังเปิดหรือปิด DNSSEC ได้ด้วย คุณสามารถเชื่อมโยงโซนที่มีอยู่กับคำสั่งซื้อ นำเข้าหลายโซนพร้อมกัน และเลือกวิธีจัดการโซนเมื่อคำสั่งซื้อถูกยกเลิกได้กับผู้ให้บริการ DNS ทุกราย"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "พบหลายโซนที่ชื่อ :domain เลือกหนึ่งโซนจากรายการ"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "บัญชีที่ตั้งค่าไว้ในผลิตภัณฑ์"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "ไม่พบโซน :domain ในระบบของผู้ให้บริการ DNS"
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "ผู้ให้บริการ DNS รายนี้ไม่มีการทดสอบการเชื่อมต่อ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "ทำเครื่องหมายเลือกหลายโซน เลือกลูกค้าสำหรับแต่ละโซน แล้วนำเข้าพร้อมกัน"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "ใช้ :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "เมื่อคำสั่งซื้อถูกยกเลิกหรือถูกลบ"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "ใช้ได้กับผู้ให้บริการ DNS ทุกราย รวมถึง Cloudflare และ PowerDNS"

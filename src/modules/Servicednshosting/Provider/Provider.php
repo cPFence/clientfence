@@ -16,6 +16,11 @@ abstract class Provider implements DnsHostingProviderInterface
     ) {
     }
 
+    public function testConnection(): void
+    {
+        throw new InformationException('This DNS provider has no connection test.');
+    }
+
     public function dnssec(string $zone): array
     {
         return ['supported' => false];

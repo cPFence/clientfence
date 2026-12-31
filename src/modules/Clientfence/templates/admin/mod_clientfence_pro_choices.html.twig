@@ -17,6 +17,11 @@
     {% endif %}
 {% endmacro %}
 
+{# The label next to a disabled control. #}
+{% macro badge(names) %}
+    {% if names %}<a class="cf-mod-badge" href="{{ 'clientfence/pro'|url }}" target="_blank">Pro</a>{% endif %}
+{% endmacro %}
+
 {# The fold under a table of adapters. #}
 {% macro fold(names) %}
     {% if names %}

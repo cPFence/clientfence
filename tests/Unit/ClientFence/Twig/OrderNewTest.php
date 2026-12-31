@@ -8,6 +8,7 @@ test('Add New Order marks the products whose type links an existing service on "
         new Twig\Loader\ArrayLoader([
             'layout_default.html.twig' => '{% block content %}{% endblock %}{% block js %}{% endblock %}',
             'macro_functions.html.twig' => '{% macro selectbox(name, options, selected, required, placeholder) %}{% endmacro %}',
+            'mod_clientfence_pro_choices.html.twig' => '{% macro badge(names) %}{% endmacro %}',
         ]),
         new Twig\Loader\FilesystemLoader(PATH_MODS . '/Order/templates/admin'),
     ]));

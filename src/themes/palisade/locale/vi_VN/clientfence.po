@@ -38871,3 +38871,104 @@ msgstr "Máy chủ hosting này đã được nhập và chưa được bật tr
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Máy chủ này được thêm qua thao tác nhập. ClientFence sẽ không gửi lệnh nào đến máy chủ này cho bất kỳ tài khoản nào cho đến khi quý vị bật máy chủ."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Vùng được giữ lại vẫn nằm tại nhà cung cấp DNS cùng với các bản ghi của vùng đó."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Nhập các vùng bạn đang lưu trữ vào ClientFence và giữ nguyên các bản ghi."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Chọn một sản phẩm hosting DNS."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Chọn một vùng hoặc nhập tên miền của vùng đó."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Chọn một tài khoản trong danh sách."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Tài khoản Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "Nhà cung cấp DNS – liên kết và nhập các vùng DNS hiện có"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Xóa tất cả các vùng"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Chỉ xóa các vùng do ClientFence tạo"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Mỗi vùng trở thành một đơn hàng đang hoạt động, được gia hạn dựa trên ngày bắt đầu bạn đặt. Không lập hóa đơn cho chu kỳ thanh toán đầu tiên."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Không thể dùng vùng DNS hiện có hoặc tài khoản khác tại đây."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Vùng hiện có (đã liên kết)"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Nhập vùng DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Giữ tất cả các vùng"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Liên kết một vùng hiện có"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Xem các vùng tại nhà cung cấp DNS của bạn và kiểm tra vùng nào đã có đơn hàng."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Bán dịch vụ hosting DNS qua Bunny DNS và Amazon Route 53. Khách hàng của bạn có thể đặt mua một vùng và quản lý các bản ghi của vùng đó. Trên Bunny DNS, họ cũng có thể bật hoặc tắt DNSSEC. Với mọi nhà cung cấp DNS, bạn có thể liên kết vùng hiện có với một đơn hàng, nhập nhiều vùng cùng lúc và chọn cách xử lý vùng khi đơn hàng của vùng đó bị hủy."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Tìm thấy nhiều vùng có tên :domain. Chọn một vùng trong danh sách."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Tài khoản của sản phẩm"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Không tìm thấy vùng :domain tại nhà cung cấp DNS."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Nhà cung cấp DNS này không hỗ trợ kiểm tra kết nối."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Đánh dấu nhiều vùng, chọn một khách hàng cho từng vùng rồi nhập tất cả cùng lúc."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Dùng :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Khi đơn hàng bị hủy hoặc bị xóa"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Hoạt động với mọi nhà cung cấp DNS, kể cả Cloudflare và PowerDNS."

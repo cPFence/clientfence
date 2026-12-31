@@ -447,6 +447,10 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: staff Add New Order keys ("Already set up", "Start date") never come from a client's cart; no form field name starts with _.
         if (!$staff) {
             unset($config['import'], $config['_start_date'], $config['_import_fields']);
+            // ClientFence core patch: DNS account selection is staff-only, including on products with a custom order form.
+            if ($product->getType() === self::DNS) {
+                unset($config['account_id']);
+            }
             // ClientFence core patch (CF-426): nor do staff-only order form fields (Form Builder "hidden"), whatever the product type.
             $config = array_diff_key($config, array_flip(\ClientFence\Mod\Clientfence\Service::staffFormKeys($this->di, (int) $product->getFormId())));
         }

@@ -801,6 +801,9 @@ class Service implements InjectionAwareInterface, WidgetProviderInterface
 
     public static function onAfterAdminOrderActivate(\ClientFence\Event $event): void
     {
+        if (!empty($event->getParameters()['quiet'])) {
+            return;
+        }
         self::notify($event, static fn (\Pimple\Container $di, int $id) => Notifications::orderChanged($di, $id, 'order_active'));
     }
 

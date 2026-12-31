@@ -38941,3 +38941,104 @@ msgstr "Αυτός ο διακομιστής φιλοξενίας εισήχθη
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_server.html.twig
 msgid "This server came from an import. ClientFence does not contact it for any account until you switch it on."
 msgstr "Αυτός ο διακομιστής εισήχθη. Το ClientFence δεν στέλνει εντολές σε αυτόν για κανέναν λογαριασμό μέχρι να τον ενεργοποιήσετε."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "A kept zone stays at the DNS provider with its records."
+msgstr "Όταν διατηρείτε μια ζώνη, αυτή παραμένει στον πάροχο DNS μαζί με τις εγγραφές της."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Bring the zones you already host into ClientFence, without touching their records."
+msgstr "Εισαγάγετε στο ClientFence τις ζώνες που ήδη φιλοξενείτε, χωρίς να αλλάξετε τις εγγραφές τους."
+
+#: src/modules/Servicednshosting/Api/Admin.php
+msgid "Choose a DNS hosting product."
+msgstr "Επιλέξτε ένα προϊόν hosting DNS."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Choose a zone, or type its domain name."
+msgstr "Επιλέξτε μια ζώνη ή πληκτρολογήστε το όνομα χώρου της."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Choose an account from the list."
+msgstr "Επιλέξτε έναν λογαριασμό από τη λίστα."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Cloudflare account"
+msgstr "Λογαριασμός Cloudflare"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig src/modules/System/templates/admin/mod_system_index.html.twig
+msgid "DNS Providers, link and import existing DNS zones"
+msgstr "Πάροχοι DNS – σύνδεση και εισαγωγή υπαρχουσών ζωνών DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete all zones"
+msgstr "Διαγραφή όλων των ζωνών"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Delete only the zones ClientFence created"
+msgstr "Διαγραφή μόνο των ζωνών που δημιούργησε το ClientFence"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Each zone becomes an active order that renews from the start date you set, with no invoice for the first period."
+msgstr "Για κάθε ζώνη δημιουργείται μια ενεργή παραγγελία με ανανεώσεις βάσει της ημερομηνίας έναρξης που ορίζετε. Για την πρώτη περίοδο χρέωσης δεν εκδίδεται παραστατικό."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Existing DNS zones and other accounts cannot be used here."
+msgstr "Εδώ δεν μπορείτε να χρησιμοποιήσετε υπάρχουσες ζώνες DNS ή άλλους λογαριασμούς."
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_manage.html.twig
+msgid "Existing zone, linked"
+msgstr "Υπάρχουσα ζώνη (συνδεδεμένη)"
+
+#: src/modules/Clientfence/Controller/Admin.php src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Import DNS zones"
+msgstr "Εισαγωγή ζωνών DNS"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "Keep all zones"
+msgstr "Διατήρηση όλων των ζωνών"
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Link an existing zone"
+msgstr "Σύνδεση υπάρχουσας ζώνης"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "See the zones at your DNS provider, and which ones already have an order."
+msgstr "Δείτε τις ζώνες στον πάροχο DNS και για ποιες υπάρχει ήδη παραγγελία."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Sell DNS hosting at Bunny DNS and Amazon Route 53: your clients order a zone and manage its records, and at Bunny DNS turn DNSSEC on or off. With every DNS provider, link an existing zone to an order, import many at once, and choose what happens to a zone when its order is canceled."
+msgstr "Προσφέρετε hosting DNS μέσω Bunny DNS και Amazon Route 53. Οι πελάτες σας παραγγέλνουν μια ζώνη και διαχειρίζονται τις εγγραφές της. Στο Bunny DNS μπορούν επίσης να ενεργοποιούν και να απενεργοποιούν το DNSSEC. Με κάθε πάροχο DNS μπορείτε να συνδέετε μια υπάρχουσα ζώνη με μια παραγγελία, να εισάγετε πολλές ζώνες ταυτόχρονα και να επιλέγετε τι συμβαίνει στη ζώνη όταν ακυρώνεται η παραγγελία της."
+
+#: src/modules/Servicednshosting/Service.php
+msgid "Several zones named :domain were found. Choose one from the list."
+msgstr "Βρέθηκαν πολλές ζώνες με το όνομα :domain. Επιλέξτε μία από τη λίστα."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "The product's account"
+msgstr "Ο λογαριασμός του προϊόντος"
+
+#: src/modules/Servicednshosting/Service.php
+msgid "The zone :domain was not found at the DNS provider."
+msgstr "Η ζώνη :domain δεν βρέθηκε στον πάροχο DNS."
+
+#: src/modules/Servicednshosting/Provider/Provider.php src/modules/Servicednshosting/Service.php
+msgid "This DNS provider has no connection test."
+msgstr "Αυτός ο πάροχος DNS δεν υποστηρίζει δοκιμή σύνδεσης."
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Tick many zones, choose a client for each and import them in one go."
+msgstr "Τσεκάρετε πολλές ζώνες, επιλέξτε έναν πελάτη για καθεμία και εισαγάγετέ τες όλες μαζί."
+
+#: src/modules/Order/templates/admin/mod_order_new.html.twig
+msgid "Use :domain"
+msgstr "Χρήση του :domain"
+
+#: src/modules/Servicednshosting/templates/admin/mod_servicednshosting_config.html.twig
+msgid "When an order is canceled or deleted"
+msgstr "Κατά την ακύρωση ή τη διαγραφή μιας παραγγελίας"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
+msgstr "Λειτουργεί με όλους τους παρόχους DNS, συμπεριλαμβανομένων των Cloudflare και PowerDNS."
