@@ -263,6 +263,18 @@ final class MimeMessage
         $html = preg_replace('#<br\s*/?>#i', "\n", $html) ?? $html;
         $html = preg_replace('#</(p|div|li|tr|h[1-6]|blockquote|pre|table)\s*>#i', "\n", $html) ?? $html;
         $html = preg_replace('#<li\b[^>]*>#i', '- ', $html) ?? $html;
+        // ClientFence core patch (CF-1043): a label like "Download" alone leaves staff without the link.
+        $html = preg_replace_callback('~<a\b[^>]*?\shref\s*=\s*(["\']?)\s*(https?://[^\s"\'<>]+)\s*\1[^>]*>(.*?)</a\s*>~is', static function (array $m): string {
+            $label = html_entity_decode(strip_tags($m[3]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $label = trim(str_replace("\u{00A0}", ' ', $label));
+            if ($label === '') {
+                return $m[2];
+            }
+            $address = html_entity_decode($m[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            [$shown, $target] = preg_replace('~^https?://|/$~i', '', [$label, $address]);
+
+            return $shown === $target ? $m[3] : $m[3] . ' (' . $m[2] . ')';
+        }, $html) ?? $html;
         $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = str_replace("\u{00A0}", ' ', $text);
         $text = preg_replace("/[ \t]+\n/", "\n", $text) ?? $text;
@@ -313,23 +325,39 @@ final class MimeMessage
         [$type, $typeParams] = self::params($headers['content-type'][0] ?? 'text/plain');
         [$disposition, $dispositionParams] = self::params($headers['content-disposition'][0] ?? '');
         if (str_starts_with($type, 'multipart/') && ($typeParams['boundary'] ?? '') !== '') {
+            // ClientFence core patch (CF-1031): only the first rendering of each format in an alternative group belongs in the body.
+            $textStart = strlen($this->text);
+            $htmlStart = strlen($this->html);
             foreach (self::multipart($body, $typeParams['boundary']) as $part) {
                 [$partHeaders, $partBody] = self::split($part);
                 $this->walk($partHeaders, $partBody, $depth + 1);
+                if ($type === 'multipart/alternative') {
+                    if (strlen($this->text) > $textStart) {
+                        $firstText ??= $this->text;
+                    }
+                    if (strlen($this->html) > $htmlStart) {
+                        $firstHtml ??= $this->html;
+                    }
+                }
             }
+            $this->text = $firstText ?? $this->text;
+            $this->html = $firstHtml ?? $this->html;
 
             return;
         }
         $content = self::decodeBody($body, strtolower(trim($headers['content-transfer-encoding'][0] ?? '')));
         $name = $dispositionParams['filename'] ?? $typeParams['name'] ?? '';
         $isAttachment = $disposition === 'attachment' || $name !== '' || $type === 'message/rfc822';
-        if (!$isAttachment && $type === 'text/plain' && $this->text === '') {
-            $this->text = trim(self::utf8($content, $typeParams['charset'] ?? 'UTF-8'));
+        if (!$isAttachment && $type === 'text/plain') {
+            $text = trim(self::utf8($content, $typeParams['charset'] ?? 'UTF-8'));
+            if ($text !== '') {
+                $this->text .= ($this->text === '' ? '' : "\n\n") . $text;
+            }
 
             return;
         }
-        if (!$isAttachment && $type === 'text/html' && $this->html === '') {
-            $this->html = self::utf8($content, $typeParams['charset'] ?? 'UTF-8');
+        if (!$isAttachment && $type === 'text/html') {
+            $this->html .= ($this->html === '' ? '' : '<br><br>') . self::utf8($content, $typeParams['charset'] ?? 'UTF-8');
 
             return;
         }

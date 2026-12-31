@@ -1248,7 +1248,8 @@ class Service implements \ClientFence\InjectionAwareInterface
         };
     }
 
-    public function ticketReply(SupportTicket $ticket, \Model_Admin|\Model_Client|\ClientFence\Identity\Guest $identity, string $content): int
+    // ClientFence core patch (CF-1030): an automatic reply is sent as staff but must not start the auto-close timer.
+    public function ticketReply(SupportTicket $ticket, \Model_Admin|\Model_Client|\ClientFence\Identity\Guest $identity, string $content, bool $automatic = false): int
     {
         if (!$identity instanceof \Model_Admin && !$this->ticketsEnabled()) {
             throw new InformationException('Support tickets are turned off.');
@@ -1270,7 +1271,7 @@ class Service implements \ClientFence\InjectionAwareInterface
         // ClientFence core patch (CF-948): a staff update during work must not start the auto-close timer.
         if (!$identity instanceof \Model_Admin) {
             $ticket->setStatus(SupportTicket::STATUS_OPEN);
-        } elseif ($ticket->getStatus() !== SupportTicket::STATUS_INPROGRESS) {
+        } elseif (!$automatic && $ticket->getStatus() !== SupportTicket::STATUS_INPROGRESS) {
             $ticket->setStatus(SupportTicket::STATUS_ONHOLD);
         }
         $ticket->setUpdatedAt(new \DateTime());
@@ -1645,7 +1646,7 @@ class Service implements \ClientFence\InjectionAwareInterface
             $admin = $staffService->getCronAdmin();
 
             if (isset($canned['content']) && $admin instanceof \Model_Admin) {
-                $this->ticketReply($ticket, $admin, $canned['content']);
+                $this->ticketReply($ticket, $admin, $canned['content'], true);
             }
         } catch (\Exception $e) {
             $this->di['logger']->error('Autoresponder canned reply failed: %s', $e->getMessage());

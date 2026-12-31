@@ -282,6 +282,9 @@ window.ClientFence.editor.registerAdapter('ckeditor', {
     if (typing) {
       editor.focus();
     }
+    // ClientFence (CF-1033): text typed in the Source view reaches the box as soon as the view loses the focus, so before a
+    // click on a send button; CKEditor writes it back only when the view is left or getData() is called.
+    editor.ui.view.element.addEventListener('change', () => editor.plugins.get('SourceEditing').updateEditorData());
     return editor;
   },
 });

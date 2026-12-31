@@ -272,12 +272,17 @@
                 reply.addEventListener('click', (e) => {
                     e.preventDefault();
                     let quote = e.currentTarget.getAttribute('message-quote');
-                    quote = quote.replace(/^\s*$(?:\r\n?|\n)/gm, '');
+                    // ClientFence core patch (CF-1038): the quote goes after what is already written, on its own lines. The macro's indent goes: below other text it would make a code block.
+                    quote = quote.replace(/^\s+/gm, '');
+                    const written = (ticketReplyTextArea.editor ? ticketReplyTextArea.editor.getData() : ticketReplyTextArea.value).trimEnd();
+                    if (written) {
+                        quote = `${written}\n\n${quote}`;
+                    }
                     if (ticketReplyTextArea.editor) {
                         ticketReplyTextArea.editor.setData(quote);
                         ticketReplyTextArea.editor.focus();
                     } else {
-                        ticketReplyTextArea.textContent = quote;
+                        ticketReplyTextArea.value = quote;
                         ticketReplyTextArea.focus();
                     }
                 });

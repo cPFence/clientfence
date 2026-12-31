@@ -2171,12 +2171,13 @@ dataset('ticketReplyProvider', function () {
 
     return [
         'with admin' => [$admin, 'open', 'on_hold'],
+        'automatic staff reply' => [$admin, 'open', 'open', true],
         'with admin while in progress' => [$admin, 'in_progress', 'in_progress'],
         'with client while in progress' => [$client, 'in_progress', 'open'],
     ];
 });
 
-test('ticket reply', function (Model_Admin|Model_Client $identity, string $status, string $expected): void {
+test('ticket reply', function (Model_Admin|Model_Client $identity, string $status, string $expected, bool $automatic = false): void {
     $service = new Service();
     $message = new SupportTicketMessage();
     setEntityId($message, 1);
@@ -2212,7 +2213,7 @@ test('ticket reply', function (Model_Admin|Model_Client $identity, string $statu
     setEntityId($ticket, 1);
     $ticket->setStatus($status);
 
-    $result = $service->ticketReply($ticket, $identity, 'Content');
+    $result = $service->ticketReply($ticket, $identity, 'Content', $automatic);
     expect($result)->toBeInt();
     expect($result)->toEqual($randId);
     expect($ticket->getStatus())->toBe($expected);

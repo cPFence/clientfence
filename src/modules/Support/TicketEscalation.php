@@ -285,7 +285,7 @@ final class TicketEscalation
         $lang = (string) self::db($di)->fetchOne('SELECT c.lang FROM support_ticket t JOIN client c ON c.id = t.client_id WHERE t.id = ?', [$ticketId]);
         $reply = (string) \ClientFence\i18n::text($rule, 'reply', $lang);
         if ($reply !== '') {
-            $support->ticketReply($ticket, $di['mod_service']('staff')->getCronAdmin(), self::mergeFields($di, $ticketId, $reply));
+            $support->ticketReply($ticket, $di['mod_service']('staff')->getCronAdmin(), self::mergeFields($di, $ticketId, $reply), true);
         }
         // A help desk deleted after the rule was saved: the ticket is not moved (ticketUpdate refuses it), the rest still applies.
         $moveTo = $rule['new_helpdesk_id'];

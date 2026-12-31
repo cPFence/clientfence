@@ -95,8 +95,9 @@ function ticketEscalationContainer(Connection $db, array &$mails, array &$calls)
             return (object) ['id' => $id];
         }
 
-        public function ticketReply(object $ticket, string $admin, string $content): int
+        public function ticketReply(object $ticket, string $admin, string $content, bool $automatic = false): int
         {
+            expect($automatic)->toBeTrue();
             $this->calls[] = ['reply', $ticket->id, $admin, $content];
             // As the system's own reply, it is not a reply the time counts from.
             $this->db->insert('support_ticket_message', ['support_ticket_id' => $ticket->id, 'admin_id' => 2, 'content' => $content, 'created_at' => date('Y-m-d H:i:s')]);

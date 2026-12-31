@@ -109,6 +109,24 @@ test('the reader decodes headers, parameters, parts and HTML', function (): void
     expect(MimeMessage::parse($deep . "Content-Type: text/plain\r\n\r\ndeep")->text)->toBe('');
 });
 
+test('the body continues after an inline picture without including text attachments', function (): void {
+    $raw = "Content-Type: multipart/mixed; boundary=b\r\n\r\n"
+        . "--b\r\nContent-Type: multipart/alternative; boundary=a\r\n\r\n"
+        . "--a\r\nContent-Type: text/plain\r\n\r\nBefore\r\n"
+        . "--a\r\nContent-Type: text/plain; format=flowed\r\n\r\nOther version\r\n"
+        . "--a\r\nContent-Type: text/html\r\n\r\n<b>Before</b><img src=\"cid:picture\">\r\n--a--\r\n"
+        . "--b\r\nContent-Type: image/png\r\nContent-ID: <picture>\r\n\r\nimage\r\n"
+        . "--b\r\nContent-Type: text/plain\r\n\r\nAfter\r\n"
+        . "--b\r\nContent-Type: text/html\r\n\r\n<b>After</b>\r\n"
+        . "--b\r\nContent-Type: text/plain; name=notes.txt\r\n\r\nNotes\r\n"
+        . "--b\r\nContent-Type: text/html\r\nContent-Disposition: attachment\r\n\r\nFile\r\n--b--\r\n";
+    $message = MimeMessage::parse($raw);
+
+    expect($message->text)->toBe("Before\n\nAfter")
+        ->and(MimeMessage::htmlToText($message->html))->toBe("Before\n\nAfter")
+        ->and(array_column($message->attachments, 'content'))->toBe(['image', 'Notes', 'File']);
+});
+
 test('only images referenced by Content-ID in the body are inline', function (): void {
     ob_start();
     imagepng(imagecreatetruecolor(16, 16));
@@ -140,6 +158,18 @@ test('the reader preserves text after unclosed HTML tags and removes closed bloc
     $invoice = MimeMessage::parse($header . '<head><meta charset=utf-8><body><p>My invoice is missing.</p>');
     expect($normal->text)->toBe("Hi\nthere")
         ->and($invoice->text)->toBe('My invoice is missing.');
+});
+
+test('HTML-only replies keep web addresses once and still cut the quoted email', function (): void {
+    $message = MimeMessage::parse("Content-Type: text/html\r\n\r\n"
+        . '<a href="https://files.test/log?a=1&amp;b=2"><b>Download</b></a><br>'
+        . "<a href='http://files.test/image'><img src='cid:photo'></a><br>"
+        . '<a href="https://files.test/">files.test</a> <a href="mailto:me@example.test">Email</a><br>'
+        . 'On Tuesday, <a href="mailto:help@example.test">Support</a> wrote:<br>'
+        . '<a href="https://example.test/old">Old message</a>');
+
+    expect(MailImport::stripQuoted($message->text, MailImport::BREAK_LINES))
+        ->toBe("Download (https://files.test/log?a=1&b=2)\nhttp://files.test/image\nfiles.test Email");
 });
 
 test('quoted earlier messages are cut', function (): void {
