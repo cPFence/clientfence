@@ -1076,6 +1076,7 @@ function whmcsMoneyTarget(): Connection
         'CREATE TABLE invoice_item (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, type TEXT, rel_id TEXT, task TEXT, status TEXT, title TEXT, period TEXT, quantity INTEGER, unit TEXT, price REAL, charged INTEGER, taxed INTEGER, attempts INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE "transaction" (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER, gateway_id INTEGER, txn_id TEXT, txn_status TEXT, s_id TEXT, s_period TEXT, amount TEXT, currency TEXT, type TEXT, status TEXT, ip TEXT, error TEXT, error_code INTEGER, validate_ipn INTEGER, ipn TEXT, ipn_hash TEXT, output TEXT, note TEXT, client_id INTEGER, created_at TEXT, updated_at TEXT)',
         'CREATE TABLE client_balance (id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER, type TEXT, rel_id TEXT, invoice_item_id INTEGER, amount REAL, description TEXT, created_at TEXT, updated_at TEXT)',
+        'CREATE TABLE invoice_card_charge (invoice_id INTEGER PRIMARY KEY, attempts INTEGER, last_attempt_at TEXT, last_error TEXT)',
         'CREATE TABLE pay_gateway (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, gateway TEXT, enabled INTEGER DEFAULT 0)',
         'CREATE TABLE setting (id INTEGER PRIMARY KEY AUTOINCREMENT, param TEXT UNIQUE, value TEXT, public INTEGER, category TEXT, hash TEXT, created_at TEXT, updated_at TEXT)',
     ] as $sql) {
@@ -1102,6 +1103,18 @@ function whmcsMoneyAll(Connection $source, Connection $target, int $batch = 2): 
 
     return $money;
 }
+
+test('an invoice whose payment was still pending is never charged to a saved method automatically (CF-1025)', function (): void {
+    $source = whmcsMoneySource();
+    $source->update('tblinvoices', ['status' => 'Payment Pending'], ['id' => 16]);
+    $target = whmcsMoneyTarget();
+    whmcsCatalogueAll($source, $target, Cipher::withKey(WHMCS_CATALOGUE_KEY));
+    whmcsServicesAll($source, $target);
+    whmcsMoneyAll($source, $target);
+
+    expect($target->fetchOne('SELECT status FROM invoice WHERE id = 16'))->toBe('unpaid')
+        ->and($target->fetchAllKeyValue('SELECT invoice_id, attempts FROM invoice_card_charge'))->toBe([16 => \ClientFence\Mod\Invoice\SavedCards::HELD]);
+});
 
 test('invoices keep their ids, numbers and lines; unpaid ones renew their orders when paid', function (): void {
     $source = whmcsMoneySource();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ClientFence\Mod\Clientfence\Whmcs;
 
+use ClientFence\Mod\Invoice\SavedCards;
 use Doctrine\DBAL\Connection;
 
 /**
@@ -432,6 +433,10 @@ final class Money
             'updated_at' => $this->now,
             'hash_expires_at' => $this->hashExpiry(),
         ]);
+        if ($whmcsStatus === 'payment pending') {
+            // Its payment may still clear in WHMCS: a saved method is never charged for it automatically (SavedCards::hold()).
+            $this->db->insert('invoice_card_charge', ['invoice_id' => $id, 'attempts' => SavedCards::HELD, 'last_attempt_at' => $this->now, 'last_error' => 'Its payment was still pending in ' . $this->system . '.']);
+        }
         $lines = $taxedLines = 0.0;
         foreach ($items as $item) {
             if ((int) ($item['taxed'] ?? 0) === 1) {

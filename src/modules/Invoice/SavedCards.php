@@ -25,7 +25,7 @@ use ClientFence\Site;
 final class SavedCards
 {
     /** invoice_card_charge.attempts of an invoice that is never charged automatically again (hold()). */
-    private const HELD = 99;
+    public const HELD = 99;
 
     /** {days_before, debit_days_before, every, retries, try_others} from the Invoices settings page. */
     public static function settings(\Pimple\Container $di): array
