@@ -97,7 +97,7 @@
                 </div>
                 <div class="col-12">
                     <label class="form-label" for="issue-description">{{ 'Description'|trans }}</label>
-                    <textarea class="form-control" id="issue-description" name="description" rows="8" maxlength="20000" dir="auto">{{ issue.description }}</textarea>
+                    <textarea class="form-control editor-textarea" id="issue-description" name="description" rows="8" maxlength="20000" dir="auto">{{ issue.description }}</textarea>
                     <div class="form-hint">{{ 'Add updates here as the work goes on; clients see the latest text. Times are in your time zone (%zone%).'|trans({ '%zone%': 'now'|date('e') }) }}</div>
                 </div>
             </div>
@@ -112,3 +112,5 @@
     </div>
 </form>
 {% endblock %}
+
+{% block head %}{{ wysiwyg('.editor-textarea') }}{% endblock %}

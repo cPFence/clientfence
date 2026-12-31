@@ -54,7 +54,7 @@
             {% if issue.end_at %}<div><dt>{{ 'End'|trans }}</dt><dd>{{ issue.end_at|format_datetime }}</dd></div>{% endif %}
         </dl>
         {% if issue.description %}
-            <p class="ns-text" dir="auto">{{ issue.description|nl2br }}</p>
+            <div class="ns-text" dir="auto">{{ issue.description|markdown_to_html }}</div>
         {% endif %}
         <footer class="ns-updated">{{ 'Last updated'|trans }}: {{ issue.updated_at|format_datetime }}</footer>
     </article>
