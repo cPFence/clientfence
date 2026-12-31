@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.0.73-beta.3 (2026-12-31)
+
+**Bring your existing DNS zones into ClientFence.** ClientFence Pro links them to orders or imports many at once, at all 8 DNS providers.
+
+### New in ClientFence Pro
+
+- **Link an existing DNS zone.** On **Add New Order**, use a zone that is already at your DNS provider instead of creating it. Pick it from a list or type its name. [Guide](https://clientfence.com/docs/pro/dns-providers/#use-zones-that-already-exist)
+- **Import DNS zones.** Tick many zones, choose a client for each, and they become active orders, with no invoice for the first period and no message to the client.
+- **Keep or delete zones on cancel.** Each DNS product can keep all zones, delete all, or delete only the ones ClientFence created. Your existing products work as before. [Guide](https://clientfence.com/docs/pro/dns-providers/#choose-what-happens-to-zones-on-cancel)
+- **Cloudflare account per order.** Choose the account on **Add New Order**, so one product can serve several Cloudflare accounts.
+
+### New
+
+- **Test the DNS connection.** **Update and Test Connection** on a DNS product checks your API access. [Guide](https://clientfence.com/docs/hosting-and-domains/dns-hosting/#create-the-product)
+- **Formatting and links in network issues.** The description takes bold text, lists and links, on the status page and in the email. ([#226](https://github.com/cPFence/clientfence/issues/226))
+- **News sections.** The **Section** field suggests the sections you already use. ([#225](https://github.com/cPFence/clientfence/issues/225))
+
+### Fixed
+
+- **Spaceship and clients in India.** Registrations and transfers failed with "Invalid contact data", because Spaceship wants the state as a code. ClientFence now sends the code, and the error names the refused field.
+- **Retrying a failed domain order.** A retry now sends the client's current details. Before, it sent the old ones, so correcting the profile did not help.
+- **House numbers at Openprovider.** Addresses like "324, Main St" or "No.324" are no longer refused.
+
+### Action needed
+
+- **ClientFence Pro 1.0.45 needs ClientFence 1.0.73-beta.3.** Update ClientFence first, then the Pro modules.
+- **Your own copy of the network issue email.** If you changed this template, replace `{{ issue.description }}` with `{{ issue.description|markdown_to_html }}`, or clients see the formatting marks.
+- **DNS Providers (Pro).** If it shows **Off** on the ClientFence Pro page, switch it on to use existing zones, the import and the cancel setting.
+- **Amazon Route 53 (Pro).** For the connection test and existing zones, add two permissions to your IAM policy: `route53:ListHostedZonesByName` and `route53:GetHostedZone`. [Guide](https://clientfence.com/docs/pro/dns-providers/#set-up-an-amazon-route-53-product)
+
 ## 1.0.73-beta.2 (2026-12-30)
 
 **A new start page for your visitors.** People who are not signed in get quick links to your store and support, and your latest news.
