@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.0.73 (2026-12-31)
+
+**15 more control panels and 16 more payment gateways in ClientFence Pro, and your existing DNS zones brought in.** Sell hosting on Virtualmin, ISPConfig, Webuzo, aaPanel, ispmanager and 10 more. Take payments with Checkout.com, Viva.com, Przelewy24, PayTR, CoinPayments and 11 more. In the free version: a start page for visitors, add-ons on staff orders, and a WHMCS import that brings saved cards and PayPal accounts.
+
+### Check after updating
+
+- **ClientFence Pro 1.0.46 needs ClientFence 1.0.73.** Update ClientFence first, then the Pro modules.
+- **Servers you imported from WHMCS earlier.** If such a hosting server is still off, ClientFence does not suspend, cancel or change its accounts anymore. If you already run it from ClientFence, switch it on.
+- **MXroute accounts you imported earlier (Pro).** If the MXroute account has more domains, the client now sees all of them, with their mailboxes. Check that they all belong to this client.
+- **DNS Providers (Pro).** If it shows **Off** on the ClientFence Pro page, switch it on to use existing zones, the import and the cancel setting.
+- **Amazon Route 53 (Pro).** For the connection test and existing zones, add two permissions to your IAM policy: `route53:ListHostedZonesByName` and `route53:GetHostedZone`. [Guide](https://clientfence.com/docs/pro/dns-providers/#set-up-an-amazon-route-53-product)
+- **Your own copy of the network issue email.** If you changed this template, replace `{{ issue.description }}` with `{{ issue.description|markdown_to_html }}`, or clients see the formatting marks.
+- **Email changed: DNS hosting canceled.** It now says the order was canceled, because the zone may be kept. If you customized `mod_servicednshosting_canceled`, open it in Settings > Email > Email Templates and click **Reset** to use the new version.
+
+### New in ClientFence Pro
+
+- **Hosting Panels: 15 more control panels.** Sell hosting on 20i, aaPanel, AdminBolt, ApisCP, Froxlor, InterWorx, ISPConfig, ispmanager, KeyHelp, LiveConfig, PanelAlpha, SolidCP, SPanel, Virtualmin and Webuzo. ClientFence creates, suspends, upgrades and cancels the accounts from the order. [Hosting panels guide](https://clientfence.com/docs/pro/hosting-panels/)
+- **Payment Gateways: 16 more.** Barion, Billplz, Blockonomics, Checkout.com, CoinPayments, Duitku, Nexi Checkout, PayMongo, Payrexx, Paysera, PayTR, Pesapal, Przelewy24, Webpay Plus (Transbank), Viva.com and wallee with PostFinance Checkout. [Payment gateways guide](https://clientfence.com/docs/pro/payment-gateways/)
+- **Link an existing DNS zone.** On **Add New Order**, use a zone that is already at your DNS provider instead of creating it. Pick it from a list or type its name. Works with all 8 DNS providers. [Guide](https://clientfence.com/docs/pro/dns-providers/#use-zones-that-already-exist)
+- **Import DNS zones.** Tick many zones, choose a client for each, and they become active orders, with no invoice for the first period and no message to the client.
+- **Keep or delete zones on cancel.** Each DNS product can keep all zones, delete all, or delete only the ones ClientFence created. Your existing products work as before. [Guide](https://clientfence.com/docs/pro/dns-providers/#choose-what-happens-to-zones-on-cancel)
+- **Cloudflare account per order.** Choose the account on **Add New Order**, so one product can serve several Cloudflare accounts.
+- **MXroute accounts with several domains.** When you import an MXroute account that has more than one domain, the client can choose each of them on the **Email** and **Mail DNS** tabs. [Email hosting guide](https://clientfence.com/docs/pro/email-hosting/#mxroute) ([#220](https://github.com/cPFence/clientfence/issues/220))
+
+### New in the free version
+
+- **Start page for visitors.** A welcome box with **Sign in** and **Register**, small cards for the store, a new ticket, the knowledge base and the network status, and your four latest posts. Each card shows only while that part is open to visitors. To use it, set **Enable Dashboard for Guests** to **Yes** in the theme settings. [Client theme guide](https://clientfence.com/docs/getting-started/client-theme/#the-start-page-for-visitors)
+- **Add-ons on Add New Order.** Staff can choose a product's add-ons while they create an order for a client, with the billing cycle and quantity. [Add-ons guide](https://clientfence.com/docs/products-and-orders/addons-and-promotions/#add-ons-on-a-new-order-staff-create)
+- **WHMCS import: PayPal Payments and Stripe Dynamic Payments.** Their services, invoices and payments now go to your PayPal and Stripe gateways by themselves. [Import from WHMCS](https://clientfence.com/docs/getting-started/import-from-whmcs/)
+- **WHMCS import: saved payment methods.** With the new option **Saved payment methods**, the accounts your clients saved in PayPal Payments and the cards they saved in WHMCS's **Stripe** gateway come over too, so their renewals are paid without saving them again. [Guide](https://clientfence.com/docs/getting-started/import-from-whmcs/#saved-paypal-accounts-and-stripe-cards)
+- **Test the DNS connection.** **Update and Test Connection** on a DNS product checks your API access. [Guide](https://clientfence.com/docs/hosting-and-domains/dns-hosting/#create-the-product)
+- **Formatting and links in network issues.** The description takes bold text, lists and links, on the status page and in the email. ([#226](https://github.com/cPFence/clientfence/issues/226))
+- **News sections.** The **Section** field suggests the sections you already use. ([#225](https://github.com/cPFence/clientfence/issues/225))
+
+### Changed
+
+- **Pro choices in the staff lists.** Without a Pro licence, Super Administrators also see the control panels, payment gateways, registrars, product types and DNS providers of ClientFence Pro, greyed out. Clients and visitors never see them. [ClientFence Pro guide](https://clientfence.com/docs/pro/clientfence-pro/#pro-choices-in-the-usual-lists)
+- **WHMCS import plan.** It now names the panels, gateways and registrars you use that need ClientFence Pro.
+
+### Fixed
+
+- **Payment fee in the order summary.** The cart and the checkout show the payment method's fee on its own line, so clients see why the total went up. [Guide](https://clientfence.com/docs/clients-and-billing/gateway-fees/#what-clients-see) ([#227](https://github.com/cPFence/clientfence/issues/227))
+- **Tax-exempt clients.** When your prices include tax, the summary shows the amount taken off as **Tax Exempt**. [Guide](https://clientfence.com/docs/clients-and-billing/taxes-and-credit-notes/#set-up-tax)
+- **Account credit and unfinished payments.** When a client left the payment page, or the payment was still pending, that attempt could make ClientFence pay the invoice from the client's account credit. An unfinished payment no longer does that.
+- **Servers from a WHMCS import.** Until you switch an imported hosting server on, ClientFence no longer creates, suspends, cancels or changes any account on it. Before, overdue services could still be suspended on it, also from a test site.
+- **WHMCS import: Authorize.net, 2Checkout and TPP Wholesale.** The import now matches them with the ones in ClientFence Pro, for services, invoices, payments and domains.
+- **Import page in other languages.** The warning about existing data and the step names are now translated, and the numbers read correctly in Arabic.
+- **Spaceship and clients in India.** Registrations and transfers no longer fail with "Invalid contact data" because of the state. If Spaceship refuses another field, the error names it.
+- **Retrying a failed domain order.** A retry now sends the client's current details, so correcting the profile helps.
+- **House numbers at Openprovider, and at TransIP in Pro.** Addresses like "324, Main St" or "No.324" now work.
+- **Orders without a service.** If staff set an order to Active by hand, its page now says why nothing was set up and what to do. [Guide](https://clientfence.com/docs/products-and-orders/orders/#edit-order)
+- **Generated hosting passwords.** They no longer contain a hyphen, which some control panels misread.
+- **Addresses with a slash at the end.** Client area pages and your own redirects open with it too, for example `/tos/`. ([#228](https://github.com/cPFence/clientfence/issues/228))
+- **Country names.** Visitors see the country names in their own language again, also after staff save the **Countries** tab in the system settings. If yours are in the wrong language now, open that tab in that same language and save it once. ([#222](https://github.com/cPFence/clientfence/issues/222))
+- **Ticket, order and transaction lists.** After you click one of the numbers at the top, the status in the filter panel now matches the list.
+- **News on the client dashboard.** The preview no longer shows formatting marks such as `**`.
+- **Live Chat (Pro).** When you answer from the Live Chat page, a ticket that is **In Progress** stays In Progress.
+- **WhatsApp template texts (Pro).** Each suggested text now ends with a full sentence, because Meta refuses a text that ends with a variable or has too many variables for its length. [Guide](https://clientfence.com/docs/pro/sms-whatsapp/)
+
 ## 1.0.73-beta.4 (2026-12-31)
 
 **The order summary now explains the whole amount.** Clients see the payment fee and the tax taken off before they place the order.
