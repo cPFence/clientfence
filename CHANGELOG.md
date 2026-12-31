@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.0.74-beta.1 (2027-01-01)
+
+**In-depth review of the whole code, two billing fixes to install soon, a Cloudflare proxy switch for your DNS clients, and ticket status right from the ticket.** We went through the code of ClientFence and ClientFence Pro, nearly 2,000 files, and fixed 24 problems. Wallet top-ups are no longer charged to a saved card by themselves, and deleting a Stripe or PayPal subscription now stops it there too.
+
+### Check after updating
+
+- **Subscriptions you deleted earlier.** Before this version, **Delete** removed a subscription only from ClientFence. Look in Stripe and PayPal for subscriptions that should have ended, and cancel them there.
+- **Keep Orders Updated on downloadable products.** If you never chose an answer, the page showed **Yes** but nothing was updated. It now works as **Yes**: a new file also goes to the existing orders. Choose **No** on the products where you do not want that; a saved **No** now shows as **No**.
+- **ClientFence Pro 1.0.47 needs ClientFence 1.0.74-beta.1 or later.** Update ClientFence first, then the Pro modules.
+
+### New in ClientFence Pro
+
+- **Cloudflare proxy per DNS record.** On DNS hosting products at Cloudflare, clients can turn the proxy (orange cloud) on or off for each A, AAAA and CNAME record, and the list shows which ones use it. You turn this on per product. [Guide](https://clientfence.com/docs/pro/dns-providers/#let-clients-turn-the-cloudflare-proxy-on-or-off) ([#232](https://github.com/cPFence/clientfence/issues/232))
+
+### New in the free version
+
+- **Ticket status from the ticket itself.** Select the status at the top of a ticket and choose another one. A reply you are still typing stays in the box. [Guide](https://clientfence.com/docs/support/tickets/#ticket-statuses) ([#233](https://github.com/cPFence/clientfence/issues/233))
+
+### Fixed
+
+Invoices and payments
+
+- **Wallet top-ups.** An unpaid **Add Funds** invoice is no longer charged to the client's saved card on its due date.
+- **Deleting a subscription.** ClientFence first cancels it at Stripe or PayPal, and keeps it when they refuse. [Guide](https://clientfence.com/docs/clients-and-billing/subscriptions/)
+- **Part-paid invoices.** The client can pay only what is left. Before, choosing a subscription asked for the full price again.
+- **Credit already used for an invoice.** Staff can no longer remove credit that is set aside for an unpaid invoice.
+- **Canceled services.** When a service is canceled, its renewal line also goes from an invoice that has other charges on it.
+- **PDF documents.** Invoices, quotes and account statements are made with version 7 of the PDF library TCPDF, the version its maker still updates. Custom PDF layouts are not affected. An SVG logo that has its colors in a style sheet is now shown on invoices. In the notes of a right-to-left invoice, a bold word inside a sentence is printed as normal text and a link with its address.
+- **Promotions.** A percentage discount follows the new price when the options of an order change, and a promotion that staff add to a domain renewal uses the renewal price.
+- **WHMCS import: Payment Pending invoices.** They are not charged to a saved card or PayPal account by themselves, because the first payment may still arrive. [Guide](https://clientfence.com/docs/getting-started/import-from-whmcs/)
+
+Cart and orders
+
+- **Cart and Google sign-in.** A visitor who signs in with Google keeps their cart.
+- **Two plans of the same kind in the cart.** Removing one no longer removes the add-ons of the other.
+- **Order expiry time.** Saving an order without changing its expiry date keeps the time too.
+- **Order form fields.** Form Builder refuses a new field name that orders use themselves. Before, the client's answer was lost.
+- **Upload New File for This Order.** The button on downloadable orders works.
+- **Company name at the registrar.** A company the client removed from the domain contact is no longer sent.
+- **Domains on the Custom registrar.** Renewing or syncing a domain keeps its registration date.
+
+Tickets
+
+- **Automatic replies.** An auto responder or escalation reply no longer sets the ticket to **On Hold**, so it does not close before your team has answered.
+- **Email import.** Text after a picture is kept, and links in emails that are HTML only show their address.
+- **Quote Reply.** The quote is added below what the client already wrote.
+- **Source view.** Text typed in the editor's Source view is sent with the ticket.
+
+ClientFence Pro
+
+- **MXroute.** A plan change the account cannot take is refused before the client pays.
+- **vCenter.** A second server with a name that is already taken gets a short ending, so it no longer fails.
+- **Multi-Brand.** A brand limited to some product categories shows its add-ons again.
+- **Removing ClientFence Pro.** While a Pro gateway, registrar or control panel is still in use, nothing is switched off.
+
 ## 1.0.73 (2026-12-31)
 
 **15 more control panels and 16 more payment gateways in ClientFence Pro, and your existing DNS zones brought in.** Sell hosting on Virtualmin, ISPConfig, Webuzo, aaPanel, ispmanager and 10 more. Take payments with Checkout.com, Viva.com, Przelewy24, PayTR, CoinPayments and 11 more. In the free version: a start page for visitors, add-ons on staff orders, and a WHMCS import that brings saved cards and PayPal accounts.
