@@ -513,6 +513,18 @@ class Service implements \ClientFence\InjectionAwareInterface
         // An order with its own nameservers keeps them: one placed before ns5 existed must not get the default fifth.
         $model->ns5 = !empty($c['ns1']) ? ($c['ns5'] ?? null) : $ns['nameserver_5'];
 
+        $this->copyClientContact($model);
+
+        $model->created_at = date('Y-m-d H:i:s');
+        $model->updated_at = date('Y-m-d H:i:s');
+
+        $this->di['db']->store($model);
+
+        return $model;
+    }
+
+    private function copyClientContact(\Model_ServiceDomain $model): void
+    {
         $client = $this->di['db']->getExistingModelById('Client', $model->client_id, 'Client not found');
 
         $model->contact_first_name = $client->first_name;
@@ -527,13 +539,6 @@ class Service implements \ClientFence\InjectionAwareInterface
         $model->contact_postcode = $client->postcode;
         $model->contact_phone_cc = $client->phone_cc;
         $model->contact_phone = $client->phone;
-
-        $model->created_at = date('Y-m-d H:i:s');
-        $model->updated_at = date('Y-m-d H:i:s');
-
-        $this->di['db']->store($model);
-
-        return $model;
     }
 
     /**
@@ -554,9 +559,10 @@ class Service implements \ClientFence\InjectionAwareInterface
             return $model;
         }
 
+        $config = $orderService->getConfig($order);
         // ClientFence core patch: an existing domain (staff Add New Order "Already set up") gets no registrar action. Its expiry
         // is read from the registrar as the daily sync does (DomainSync.php); a registrar that cannot tell leaves start + period.
-        if (!empty($orderService->getConfig($order)['import'])) {
+        if (!empty($config['import'])) {
             $model->action = null;
             $model->expires_at = date('Y-m-d H:i:s', $orderService->periodEnd($model->period . 'Y', $orderService->startTime($order)));
             $this->di['db']->store($model);
@@ -567,6 +573,11 @@ class Service implements \ClientFence\InjectionAwareInterface
             }
 
             return $model;
+        }
+
+        // ClientFence core patch: a retry uses the current profile while registration or transfer is still unaccepted.
+        if (in_array($model->action, ['register', 'transfer'], true) && $order->status !== \Model_ClientOrder::STATUS_ACTIVE && !isset($config['whmcs_domain_id'])) {
+            $this->copyClientContact($model);
         }
 
         // @adapterAction

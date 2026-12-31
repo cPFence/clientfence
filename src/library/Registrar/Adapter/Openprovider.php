@@ -595,10 +595,14 @@ class Registrar_Adapter_Openprovider extends Registrar_AdapterAbstract implement
         }
         // Openprovider requires the house number apart: the last one in line 1 ("12 Main St", "Hauptstr. 12", "Via Roma 29/C", "12-14 Main St"), else in line 2.
         $pattern = '/^(.*)(?<!\S)(\d+[[:alpha:]]?(?:[\/-](?:\d+[[:alpha:]]?|[[:alpha:]]))?)(?!\S)(.*)$/su';
+        // Nothing stands alone: the first number next to a comma, dot or # ("324, Main St", "House No.324", "#324");
+        // on line 1 only at its start, as "Flat #2" there leaves the house number to line 2.
+        $loose = '/^(.*?)(?<![^\s.,#])(\d+[[:alpha:]]?(?:[\/-](?:\d+[[:alpha:]]?|[[:alpha:]]))?)(?![^\s,])(.*)$/su';
         [$line1, $line2] = [trim((string) $c->getAddress1()), trim((string) $c->getAddress2())];
-        if (preg_match($pattern, $line1, $m)) {
+        $lines = implode(', ', array_filter([$line1, $line2]));
+        if (preg_match($pattern, $line1, $m) || (preg_match($loose, $line1, $m) && $m[1] === '')) {
             $m[3] .= $line2 === '' ? '' : ', ' . $line2;
-        } elseif (!preg_match($pattern, implode(', ', array_filter([$line1, $line2])), $m)) {
+        } elseif (!preg_match($pattern, $lines, $m) && !preg_match($loose, $lines, $m)) {
             throw new Registrar_Exception(':registrar needs a house number in the client\'s address.', [':registrar' => 'Openprovider']);
         }
         [$street, $number] = [trim((string) preg_replace(['/\s+/u', '/ ,/'], [' ', ','], $m[1] . $m[3]), ' ,'), $m[2]];

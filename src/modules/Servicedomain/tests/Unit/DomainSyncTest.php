@@ -419,6 +419,8 @@ function domainSyncActivation(bool $track, ?string $action = 'transfer', bool $c
     $service->shouldReceive('_getD')->andReturn([new Registrar_Domain(), $adapter, $order]);
     $di = container();
     $di['mod_service'] = $di->protect(fn (string $name) => $name === 'system' ? $system : $orders);
+    $di['db']->shouldReceive('getExistingModelById')->times((int) in_array($action, ['register', 'transfer'], true))
+        ->andReturn(Tests\Helpers\model(Model_Client::class));
     $di['db']->shouldReceive('store')->andReturn(1);
     $service->setDi($di);
 

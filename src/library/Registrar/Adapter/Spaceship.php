@@ -25,6 +25,44 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
     private const PRICE_SLICE = 25;
     /** The contact fields the adapter sends (Save contact details). */
     private const DETAILS = ['firstName', 'lastName', 'organization', 'email', 'address1', 'address2', 'city', 'country', 'stateProvince', 'postalCode', 'phone'];
+    private const IN_STATES = [
+        'ANDHRAPRADESH' => 'AP',
+        'ARUNACHALPRADESH' => 'AR',
+        'ASSAM' => 'AS',
+        'BIHAR' => 'BR',
+        'CHHATTISGARH' => 'CT', 'CHATTISGARH' => 'CT', 'CG' => 'CT',
+        'GOA' => 'GA',
+        'GUJARAT' => 'GJ',
+        'HARYANA' => 'HR',
+        'HIMACHALPRADESH' => 'HP',
+        'JHARKHAND' => 'JH',
+        'KARNATAKA' => 'KA',
+        'KERALA' => 'KL',
+        'MADHYAPRADESH' => 'MP',
+        'MAHARASHTRA' => 'MH',
+        'MANIPUR' => 'MN',
+        'MEGHALAYA' => 'ML',
+        'MIZORAM' => 'MZ',
+        'NAGALAND' => 'NL',
+        'ORISSA' => 'OR', 'ODISHA' => 'OR', 'OD' => 'OR',
+        'PUNJAB' => 'PB',
+        'RAJASTHAN' => 'RJ',
+        'SIKKIM' => 'SK',
+        'TAMILNADU' => 'TN',
+        'TELANGANA' => 'TG', 'TS' => 'TG',
+        'TRIPURA' => 'TR',
+        'UTTARPRADESH' => 'UP',
+        'UTTARAKHAND' => 'UT', 'UTTARANCHAL' => 'UT', 'UK' => 'UT',
+        'WESTBENGAL' => 'WB',
+        'ANDAMANANDNICOBARISLANDS' => 'AN', 'ANDAMANNICOBARISLANDS' => 'AN',
+        'CHANDIGARH' => 'CH',
+        'DADRAANDNAGARHAVELIANDDAMANANDDIU' => 'DH', 'DADRAANDNAGARHAVELI' => 'DH', 'DAMANANDDIU' => 'DH',
+        'DELHI' => 'DL', 'NEWDELHI' => 'DL', 'NCTOFDELHI' => 'DL',
+        'JAMMUANDKASHMIR' => 'JK', 'JAMMUKASHMIR' => 'JK',
+        'LADAKH' => 'LA',
+        'LAKSHADWEEP' => 'LD',
+        'PONDICHERRY' => 'PY', 'PUDUCHERRY' => 'PY',
+    ];
 
     public $config = [
         'api_key' => null,
@@ -400,8 +438,20 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
         }
         $reply = $content === '' ? [] : json_decode($content, true);
         if ($code >= 400) {
-            // problem+json: "detail", and for 422 a "data" list of {field, details}.
-            $fields = is_array($reply['data'] ?? null) ? array_map(static fn (mixed $f): string => is_array($f) ? trim(($f['field'] ?? '') . ': ' . ($f['details'] ?? ''), ': ') : '', $reply['data']) : [];
+            $errors = $reply['data']['errors'] ?? $reply['data'] ?? [];
+            $fields = [];
+            foreach (is_array($errors) ? $errors : [] as $field) {
+                if (!is_array($field)) {
+                    continue;
+                }
+                $details = $field['details'] ?? null;
+                $message = $field['message'] ?? (is_string($details) ? $details : '');
+                $values = $details['Values'] ?? null;
+                if (is_string($values) && $values !== '') {
+                    $message .= ' (' . $values . ')';
+                }
+                $fields[] = trim(($field['field'] ?? '') . ': ' . $message, ': ');
+            }
             $error = trim(implode(' ', array_filter([is_string($reply['detail'] ?? null) ? $reply['detail'] : '', ...$fields]))) ?: 'HTTP ' . $code;
             $this->getLog()->err(sprintf('Spaceship %s %s refused (HTTP %d %s): %s', $method, $path, $code, $headers['spaceship-error-code'][0] ?? '', $error));
 
@@ -474,6 +524,15 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
         $ascii = static fn (mixed $v, string $allowed = '\x20-\x7E'): string => trim((string) preg_replace(['~[^' . $allowed . ']~', '~\s+~'], ' ',
             (string) transliterator_transliterate('Any-Latin; Latin-ASCII; [:^ASCII:] Remove', (string) $v)), " `");
         $name = "A-Za-z'`\\s-";
+        $country = strtoupper(trim((string) $c->getCountry()));
+        $state = (string) $c->getState();
+        if ($country === 'IN') {
+            $key = (string) preg_replace('/[^A-Z]/', '', strtoupper($state));
+            $state = self::IN_STATES[$key] ?? (in_array($key, self::IN_STATES, true) ? $key : $state);
+        } else {
+            $state = $ascii($state, $name);
+        }
+
         return array_filter([
             'firstName' => $ascii($c->getFirstName(), $name),
             'lastName' => $ascii($c->getLastName(), $name),
@@ -482,8 +541,8 @@ class Registrar_Adapter_Spaceship extends Registrar_AdapterAbstract implements R
             'address1' => $ascii($c->getAddress1(), "\\d#&'()./:;A-Za-z\\s,\\\\-"),
             'address2' => $ascii($c->getAddress2(), "\\d#&'()./:;A-Za-z\\s,\\\\-"),
             'city' => $ascii($c->getCity(), "A-Za-z'.\\s-"),
-            'country' => strtoupper(trim((string) $c->getCountry())),
-            'stateProvince' => $ascii($c->getState(), $name),
+            'country' => $country,
+            'stateProvince' => $state,
             'postalCode' => $ascii($c->getZip(), '\\dA-Za-z\\s-'),
             'phone' => '+' . preg_replace('/\D/', '', (string) $c->getTelCc()) . '.' . preg_replace('/\D/', '', (string) $c->getTel()),
         ], static fn (string $v): bool => $v !== '');

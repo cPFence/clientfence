@@ -197,6 +197,16 @@ test('the house number comes from either address line; an address without one is
     $adapter->registerDomain($domain);
     expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Main St, Suite 200', 'number' => '123']);
 
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setAddress1('324, Main St')->setAddress2('Flat 2');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Main St, Flat 2', 'number' => '324']);
+
+    $GLOBALS['openprovider_calls'] = [];
+    $domain->getContactRegistrar()->setAddress1('Flat #2')->setAddress2('324 Main St');
+    $adapter->registerDomain($domain);
+    expect(openproviderCall('POST /customers')[1]['address'])->toMatchArray(['street' => 'Flat #2, Main St', 'number' => '324']);
+
     $domain->getContactRegistrar()->setAddress1('Rose Cottage')->setAddress2('High Street');
     expect(fn () => $adapter->registerDomain($domain))->toThrow(Registrar_Exception::class, 'house number');
 });
@@ -215,6 +225,10 @@ test('a house number with a slash or hyphen part is the house number (CF-381, Gi
     'plain' => ['12 Main St', 'Main St', '12'],
     'number last' => ['Hauptstr. 12', 'Hauptstr.', '12'],
     'letter' => ['12A Main St', 'Main St', '12A'],
+    'comma after' => ['324, Main St', 'Main St', '324'],
+    'No. before' => ['House No.324, Main St', 'House No., Main St', '324'],
+    'hash before' => ['#324 Main St', '# Main St', '324'],
+    'a number that stands alone wins' => ['Flat 3, 12 Main St', 'Flat 3, Main St', '12'],
 ]);
 
 test('a lost registration reply or a duplicate checks the status of the registration for this order (CF-382, CF-903)', function (MockResponse|array $reply, string $error): void {

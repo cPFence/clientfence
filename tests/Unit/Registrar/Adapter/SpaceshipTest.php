@@ -114,6 +114,27 @@ test('a registration saves the contact, registers with auto-renewal off for ever
         ->and(spaceshipBody($adapter, 'PUT /v1/domains/example.com/nameservers'))->toBe(['provider' => 'custom', 'hosts' => ['ns1.example.net', 'ns2.example.net']]);
 });
 
+test('Spaceship sends the state code for known Indian states', function (string $country, string $state, string $expected): void {
+    $adapter = spaceshipAdapter();
+    $domain = spaceshipDomain();
+    $domain->getContactRegistrar()->setCountry($country)->setState($state);
+    $adapter->registerDomain($domain);
+
+    expect(spaceshipBody($adapter, 'PUT /v1/contacts')['stateProvince'])->toBe($expected);
+})->with([
+    ['IN', 'Haryana', 'HR'],
+    ['IN', 'orissa', 'OR'],
+    ['IN', 'HR', 'HR'],
+    ['IN', 'hr', 'HR'],
+    ['IN', 'jammu & kashmir', 'JK'],
+    ['IN', 'OD', 'OR'],
+    ['IN', 'UK', 'UT'],
+    ['IN', 'CG', 'CT'],
+    ['IN', 'TS', 'TG'],
+    ['IN', 'Unknown & State', 'Unknown & State'],
+    ['US', 'New York', 'New York'],
+]);
+
 test('a failed registration operation fails the order with Spaceship\'s details', function (): void {
     $adapter = spaceshipAdapter(['GET /v1/async-operations/op1' => [['status' => 'pending', 'type' => 'domains_Create'], ['status' => 'failed', 'type' => 'domains_Create', 'details' => ['reason' => 'Insufficient funds']]]]);
 
@@ -352,6 +373,19 @@ test('an API error is a registrar error with the detail and field messages, logg
     expect(fn () => $adapter->modifyNs(spaceshipDomain()))->toThrow(Registrar_Exception::class, 'Validation failed. hosts: Unknown host');
     expect(json_encode($adapter->getLog()->calls))->toContain('business.validation')->not->toContain('ship-secret');
 });
+
+test('a contact refusal shows the field, its message and any allowed values', function (array $error, string $suffix): void {
+    $field = ['rule' => 'oneOf', 'field' => 'contactInfo.stateProvince', 'message' => 'Invalid format'] + $error;
+    $adapter = spaceshipAdapter(['PUT /v1/contacts' => [422, ['detail' => 'Invalid contact data', 'data' => ['errors' => [$field]]]]]);
+
+    expect(fn () => $adapter->registerDomain(spaceshipDomain()))
+        ->toThrow(Registrar_Exception::class, 'Invalid contact data contactInfo.stateProvince: Invalid format' . $suffix);
+})->with([
+    'allowed values' => [['details' => ['Path' => 'stateProvince', 'Values' => 'AP, AR, HR', 'Resolved' => ['AP', 'AR', 'HR']]], ' (AP, AR, HR)'],
+    'details without values' => [['details' => ['Path' => 'stateProvince']], ''],
+    'details as text' => [['details' => 'Unknown state'], ''],
+    'no details' => [[], ''],
+]);
 
 test('with a default contact, admin, tech and billing get its saved contact ID and the registrant the client\'s (CF-240)', function (): void {
     $adapter = spaceshipAdapter(['PUT /v1/contacts' => [['contactId' => 'ct1'], ['contactId' => 'ct2']]]);

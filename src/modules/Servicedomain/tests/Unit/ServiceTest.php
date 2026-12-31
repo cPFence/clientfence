@@ -772,6 +772,7 @@ test('activates action', function (string $action, string $registerDomainCalled,
     $dbMock->shouldReceive('store')
         ->atLeast()->once()
         ->andReturn(1);
+    $dbMock->shouldReceive('getExistingModelById')->andReturn(model(Model_Client::class));
 
     $di = container();
     $di['mod_service'] = $di->protect(fn ($name) => $orderServiceMock);
@@ -806,12 +807,47 @@ test('rejected domain activation keeps its registrar action for retry', function
 
     $di = container();
     $di['mod_service'] = $di->protect(fn (string $name): OrderService => $orderService);
+    $di['db']->shouldReceive('getExistingModelById')->andReturn(model(Model_Client::class));
     $di['db']->shouldNotReceive('store');
     $service->setDi($di);
 
     expect(fn () => $service->action_activate($order))->toThrow(Registrar_Exception::class)
         ->and($domainModel->action)->toBe($action);
 })->with(['register', 'transfer']);
+
+test('a registration retry sends the corrected client profile to the registrar', function (): void {
+    $order = model(Model_ClientOrder::class, ['status' => Model_ClientOrder::STATUS_FAILED_SETUP]);
+    $domain = model(Model_ServiceDomain::class, ['client_id' => 1, 'tld_registrar_id' => 2, 'action' => 'register', 'contact_state' => 'Haryana']);
+    $client = model(Model_Client::class, ['state' => 'Haryana']);
+    $registrar = model(Model_TldRegistrar::class);
+    $orders = Mockery::mock(OrderService::class)->makePartial();
+    $orders->shouldReceive('getOrderService')->with($order)->andReturn($domain);
+    $orders->shouldReceive('getServiceOrder')->with($domain)->andReturn($order);
+    $adapter = Mockery::mock(Registrar_Adapter_Custom::class);
+    $adapter->shouldReceive('registerDomain')->once()
+        ->with(Mockery::on(fn (Registrar_Domain $request): bool => $request->getContactRegistrar()->getState() === 'Haryana'))
+        ->andThrow(new Registrar_Exception('Invalid contact data'));
+    $adapter->shouldReceive('registerDomain')->once()
+        ->with(Mockery::on(fn (Registrar_Domain $request): bool => $request->getContactRegistrar()->getState() === 'HR'))
+        ->andReturn(true);
+    $service = Mockery::mock(Service::class)->makePartial()->shouldAllowMockingProtectedMethods();
+    $service->shouldReceive('registrarGetRegistrarAdapter')->with($registrar, $order)->andReturn($adapter);
+    $service->shouldReceive('syncWhois')->once();
+    $di = container();
+    $services = $di['mod_service'];
+    $di['mod_service'] = $di->protect(fn (string $name): object => $name === 'order' ? $orders : $services($name));
+    $di['db']->shouldReceive('getExistingModelById')->with('Client', 1, 'Client not found')->andReturn($client);
+    $di['db']->shouldReceive('load')->with('Client', 1)->andReturn($client);
+    $di['db']->shouldReceive('load')->with('TldRegistrar', 2)->andReturn($registrar);
+    $di['db']->shouldReceive('store')->once()->with($domain);
+    $service->setDi($di);
+
+    expect(fn () => $service->action_activate($order))->toThrow(Registrar_Exception::class, 'Invalid contact data');
+    $client->state = 'HR';
+
+    expect($service->action_activate($order))->toBe($domain)
+        ->and($domain->contact_state)->toBe('HR');
+});
 
 test('throws exception when activating without order service', function (): void {
     $service = new Service();
