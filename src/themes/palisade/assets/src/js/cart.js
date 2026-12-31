@@ -39,6 +39,8 @@ export default function initCart(root) {
   const labels = JSON.parse(payButton?.dataset.labels || '{}');
   const dueOut = root.querySelector('[data-bf-cart-due]');
   const dues = JSON.parse(dueOut?.dataset.dues || '{}');
+  const feeLine = root.querySelector('[data-bf-fee-line]');
+  const fees = JSON.parse(feeLine?.dataset.fees || '{}');
   const showMethod = (id) => {
     const key = `m${id}`;
     if (labels[key]) {
@@ -46,6 +48,11 @@ export default function initCart(root) {
     }
     if (dues[key]) {
       dueOut.textContent = dues[key];
+    }
+    if (feeLine) {
+      feeLine.hidden = !fees[key];
+      feeLine.firstElementChild.textContent = fees[key]?.label ?? '';
+      feeLine.lastElementChild.textContent = fees[key]?.amount ?? '';
     }
   };
   root.querySelector('[data-bf-pay-list]')?.addEventListener('change', (event) => showMethod(event.target.value));

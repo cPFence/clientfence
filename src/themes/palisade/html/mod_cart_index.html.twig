@@ -141,6 +141,14 @@
                     {% if tax_amount > 0 %}
                         <div class="bf-line"><span>{{ tax.name ?: 'Tax'|trans }} ({{ tax.rate }}%)</span><span>{{ tax_amount|format_currency(cur.code) }}</span></div>
                     {% endif %}
+                    {# ClientFence core patch: what the chosen method adds (its fee and the fee's tax), so the lines add up to Due today (cart.js follows the choice; CF-1015). #}
+                    {% set fees = {} %}
+                    {% for m in methods %}
+                        {% set charge = ((m.total ?? due) - due|round(2))|round(2) %}
+                        {% set fees = fees|merge({ ('m' ~ m.id): charge > 0 ? { label: ':gateway fee'|trans({ ':gateway': m.title|trans }), amount: charge|format_currency(cur.code) } : null }) %}
+                    {% endfor %}
+                    {% set fee = fees|first %}
+                    <div class="bf-line" data-bf-fee-line data-fees="{{ fees|json_encode }}"{% if not fee %} hidden{% endif %}><span>{{ fee.label|default('') }}</span><span>{{ fee.amount|default('') }}</span></div>
                 </div>
                 {# ClientFence: as the Place order button, what the chosen method takes (its gateway fee and the fee's tax included). #}
                 {% set dues = {} %}

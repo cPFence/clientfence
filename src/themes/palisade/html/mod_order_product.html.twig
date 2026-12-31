@@ -145,6 +145,7 @@
         once: 'One-time payment'|trans,
         free: 'Free'|trans,
         tax: 'Tax'|trans,
+        fee: ':gateway fee'|trans,
         each: ':amount :per each, billed with the plan.'|trans,
         eachOnce: ':amount each, charged once.'|trans,
         notOffered: 'Not offered for this billing cycle'|trans,
@@ -417,6 +418,8 @@
                 <div class="bf-lines" data-bf-lines></div>
                 <div class="bf-line bf-line-promo" data-bf-promo-line hidden><span data-bf-promo-label></span><bdi dir="ltr" data-bf-promo-amount></bdi></div>
                 <div class="bf-line" data-bf-tax-line hidden><span data-bf-tax-label></span><span data-bf-tax-amount></span></div>
+                {# ClientFence core patch: what the chosen method adds (its fee and the fee's tax), so the lines add up to Due today (CF-1015). #}
+                <div class="bf-line" data-bf-fee-line hidden><span data-bf-fee-label></span><span data-bf-fee-amount></span></div>
                 <div class="bf-total">
                     <span>{{ 'Due today'|trans }}</span>
                     <strong data-bf-due></strong>

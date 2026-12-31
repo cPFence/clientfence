@@ -402,9 +402,16 @@ export default function initCheckout(root) {
     const methods = $('[data-bf-methods]');
     methods.hidden = free || fromBalance;
     const method = selectedMethod();
-    // Due today as the Pay button: with the chosen method's fee (none when the balance pays).
-    $$('[data-bf-due]').forEach((el) => { el.textContent = money(total + (free || fromBalance ? 0 : chargeOf(method))); });
     const methodName = method?.dataset.title ?? '';
+    // Due today as the Pay button: with the chosen method's fee (none when the balance pays), which has its own line.
+    const charge = free || fromBalance ? 0 : chargeOf(method);
+    const feeLine = $('[data-bf-fee-line]');
+    if (feeLine) {
+      feeLine.hidden = !(charge > 0);
+      $('[data-bf-fee-label]').textContent = fill(t.fee, { gateway: methodName });
+      $('[data-bf-fee-amount]').textContent = money(charge);
+    }
+    $$('[data-bf-due]').forEach((el) => { el.textContent = money(total + charge); });
     const manual = method?.dataset.manual === '1';
 
     let label;
