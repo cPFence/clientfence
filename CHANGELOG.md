@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.73-beta.4 (2026-12-31)
+
+**The order summary now explains the whole amount.** Clients see the payment fee and the tax taken off before they place the order.
+
+### Fixed
+
+- **Payment fee in the summary.** The cart and the checkout show the payment method's fee on its own line, so clients see why the total went up. [Guide](https://clientfence.com/docs/clients-and-billing/gateway-fees/#what-clients-see) ([#227](https://github.com/cPFence/clientfence/issues/227))
+- **Tax-exempt clients.** When your prices include tax, the summary shows the amount taken off as **Tax Exempt**. [Guide](https://clientfence.com/docs/clients-and-billing/taxes-and-credit-notes/#set-up-tax)
+- **Addresses with a slash at the end.** Client area pages and your own redirects open with it too, for example `/tos/`. ([#228](https://github.com/cPFence/clientfence/issues/228))
+- **Orders without a service.** If staff set an order to Active by hand, its page now says why nothing was set up and what to do. [Guide](https://clientfence.com/docs/products-and-orders/orders/#edit-order)
+
 ## 1.0.73-beta.3 (2026-12-31)
 
 **Bring your existing DNS zones into ClientFence.** ClientFence Pro links them to orders or imports many at once, at all 8 DNS providers.
