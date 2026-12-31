@@ -44,11 +44,10 @@ final class StatementPdf
             }
             $pdf = RtlPdf::document($di, $locale, __trans('Account statement'));
             if (isset($presentation['logo'])) {
-                $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
-                $pdf->Ln(3);
+                RtlPdf::logo($pdf, $presentation['logo']);
             }
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $statement['currency']);
-            $pdf->writeHTML(self::html($statement, $company, $money, RtlPdf::isRtl($locale), RtlPdf::day($locale)), true, false, true, false, '');
+            RtlPdf::write($pdf, self::html($statement, $company, $money, RtlPdf::isRtl($locale), RtlPdf::day($locale)));
 
             return $pdf->Output('statement.pdf', 'S');
         }));
@@ -61,7 +60,7 @@ final class StatementPdf
 
     private static function html(array $statement, array $company, callable $money, bool $rtl, callable $day): string
     {
-        // In right-to-left documents TCPDF mirrors the columns; the amounts keep to the end side.
+        // In right-to-left documents RtlPdf::write() mirrors the columns; the amounts keep to the end side.
         $end = $rtl ? 'left' : 'right';
         $start = $rtl ? 'right' : 'left';
         $text = RtlPdf::text($rtl);

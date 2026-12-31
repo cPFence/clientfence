@@ -248,6 +248,8 @@ function preInit(): void
 
     // Define global paths.
     define('PATH_LIBRARY', Path::join(PATH_ROOT, 'library'));
+    // ClientFence: TCPDF 7 ships no fonts; set before anything uses it.
+    define('K_PATH_FONTS', Path::join(PATH_LIBRARY, 'ClientFence', 'PdfFonts') . '/');
     define('PATH_THEMES', Path::join(PATH_ROOT, 'themes'));
     define('PATH_MODS', Path::join(PATH_ROOT, 'modules'));
     define('PATH_LANGS', Path::join(PATH_ROOT, 'locale'));

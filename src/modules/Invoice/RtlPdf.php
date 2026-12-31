@@ -9,8 +9,8 @@ namespace ClientFence\Mod\Invoice;
  * of the reader, right to left for Arabic and Hebrew.
  *
  * TCPDF, not Dompdf (which invoice PDFs use): TCPDF joins Arabic letters and lays out right-to-left
- * text with the Unicode bidirectional algorithm. The font is DejaVu Sans (shipped with TCPDF),
- * which has Latin, Arabic and Hebrew letters, or a TCPDF font from SCRIPT_FONTS for a script it lacks.
+ * text with the Unicode bidirectional algorithm. The font is DejaVu Sans (library/ClientFence/PdfFonts),
+ * which has Latin, Arabic and Hebrew letters, or a font from SCRIPT_FONTS for a script it lacks.
  */
 final class RtlPdf
 {
@@ -18,7 +18,7 @@ final class RtlPdf
     public const RTL_LANGUAGES = \ClientFence\Twig\Extension\RtlDateExtension::RTL_LANGUAGES;
 
     /**
-     * Fonts shipped with TCPDF for scripts DejaVu Sans lacks, by locale or language: FreeSans (Devanagari, Bengali, for
+     * Fonts for scripts DejaVu Sans lacks, by locale or language: FreeSans (Devanagari, Bengali, for
      * names in a PDF labelled in English), FreeSerif (Thai, and Urdu's own letters) and the CID fonts whose letters the PDF reader supplies.
      */
     public const SCRIPT_FONTS = [
@@ -80,6 +80,47 @@ final class RtlPdf
         $pdf->AddPage();
 
         return $pdf;
+    }
+
+    /** The logo at the start side, 15 mm high, with the text below it. */
+    public static function logo(\TCPDF $pdf, string $logo, bool $svg = false): void
+    {
+        $side = $pdf->getRTL() ? 'R' : 'L';
+        if ($svg) {
+            $pdf->ImageSVG($logo, null, null, 0, 15, '', 'N', $side);
+            // Drawing an SVG leaves the library's own font selected.
+            $pdf->SetFont($pdf->getFontFamily(), '', 9);
+        } else {
+            $pdf->Image($logo, null, null, 0, 15, '', '', 'N', false, 300, $side);
+        }
+        $pdf->Ln(3);
+    }
+
+    /**
+     * Writes the document's HTML. In a right-to-left document TCPDF 7 neither mirrors tables nor keeps the order of a line
+     * made of several pieces (bold, a link) in a box or table, so the cells are turned around here, a link becomes its
+     * text and address, and a piece inside a sentence of a note becomes plain text. The <b> labels stay; only their space needs help.
+     */
+    public static function write(\TCPDF $pdf, string $html): void
+    {
+        if ($pdf->getRTL()) {
+            $dom = new \DOMDocument();
+            $dom->loadHTML('<?xml encoding="UTF-8"?><body>' . $html . '</body>', LIBXML_NOERROR | LIBXML_NOWARNING);
+            foreach ($dom->getElementsByTagName('tr') as $row) {
+                $row->replaceChildren(...array_reverse(iterator_to_array($row->childNodes)));
+            }
+            foreach (iterator_to_array($dom->getElementsByTagName('a')) as $link) {
+                $address = $link->getAttribute('href');
+                $link->replaceWith($link->textContent . (str_ends_with($address, str_replace(["\u{202A}", "\u{200E}", "\u{202C}"], '', $link->textContent)) ? '' : ' (' . $address . ')'));
+            }
+            $others = static fn (string $axis): string => $axis . '-sibling::node()[normalize-space()]';
+            /** @var \DOMElement $piece */
+            foreach ((new \DOMXPath($dom))->query('//*[self::strong or self::em or self::s or self::del or self::code][' . $others('preceding') . ' or ' . $others('following') . ']') as $piece) {
+                $piece->replaceWith($piece->textContent);
+            }
+            $html = str_replace('</b> ', '</b>&nbsp;', implode('', array_map($dom->saveHTML(...), iterator_to_array($dom->getElementsByTagName('body')->item(0)->childNodes))));
+        }
+        $pdf->writeHTML($html, true, false, true, false, '');
     }
 
     /** A word of Latin letters or digits, with its punctuation ("UI", "LNK-308", "-$80.00"). */

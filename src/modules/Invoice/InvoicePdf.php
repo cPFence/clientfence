@@ -20,17 +20,10 @@ final class InvoicePdf
                 if (str_starts_with($logo, 'data:')) {
                     $logo = '@' . base64_decode(explode(',', $logo, 2)[1]);
                 }
-                // The PDF library ignores <style> sheets and would draw such a logo black, so it is left out.
-                if (!$svg) {
-                    $pdf->Image($logo, null, null, 0, 15, '', '', 'N');
-                    $pdf->Ln(3);
-                } elseif (!str_contains($logo, '<style')) {
-                    $pdf->ImageSVG($logo, null, null, 0, 15, '', 'N');
-                    $pdf->Ln(3);
-                }
+                RtlPdf::logo($pdf, $logo, $svg);
             }
             $money = static fn (mixed $amount): string => RtlPdf::money($di, (float) $amount, $data['currency_code']);
-            $pdf->writeHTML(self::html($di, $data, $money, $locale), true, false, true, false, '');
+            RtlPdf::write($pdf, self::html($di, $data, $money, $locale));
 
             return $pdf->Output('invoice.pdf', 'S');
         } finally {
@@ -51,7 +44,7 @@ final class InvoicePdf
      * header row with the company and title, the facts with a coloured status cell, seller and buyer
      * side by side, a tinted lines table, the totals in a bordered panel on the end side, notes and
      * payment details in tinted boxes, a quiet footer. Every tint carries a border or dark text, so it
-     * reads in black and white. TCPDF mirrors table columns in right-to-left documents itself.
+     * reads in black and white. RtlPdf::write() mirrors table columns in right-to-left documents.
      */
     private static function html(\Pimple\Container $di, array $data, callable $money, string $locale): string
     {
@@ -68,7 +61,7 @@ final class InvoicePdf
         $muted = '#5b6779';
         $hair = '#dde3ec';
         $soft = '#f4f6fb';
-        $box = static fn (string $content): string => '<table cellpadding="6"><tr><td style="background-color:' . $soft . ';border:0.3px solid ' . $hair . ';border-' . $start . ':1.5px solid ' . $teal . ';">' . $content . '</td></tr></table>';
+        $box = static fn (string $content): string => '<div style="padding:6px;background-color:' . $soft . ';border:0.3px solid ' . $hair . ';border-' . $start . ':1.5px solid ' . $teal . ';">' . $content . '</div>';
         [$statusBg, $statusInk] = match ($invoice['status']) {
             \Model_Invoice::STATUS_PAID => ['#dcf3e4', '#0f6b3a'],
             \Model_Invoice::STATUS_UNPAID => ['#fff0d4', '#7a4600'],
@@ -81,7 +74,7 @@ final class InvoicePdf
             . '<td width="50%" align="' . $start . '" style="font-size:13pt;font-weight:bold;color:' . $ink . ';border-bottom:1.5px solid ' . $teal . ';">' . $text($data['footer']['company_name'] ?? '') . '</td>'
             . '<td width="50%" align="' . $end . '" style="border-bottom:1.5px solid ' . $teal . ';"><h1 style="font-size:16pt;color:' . $ink . ';">' . $text(self::heading($data)) . '</h1></td>'
             . '</tr></table><br><br>'
-            . '<table cellpadding="4" width="60%">'
+            . '<table cellpadding="4" width="60%"' . ($rtl ? ' style="margin-left:40%;"' : '') . '>'
             . $fact($text(__trans('Invoice Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['created_at']))))
             . (empty($invoice['due_at']) ? '' : $fact($text(__trans('Due Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['due_at'])))))
             . $fact($text(__trans('Invoice Status')), $text(__trans(ucfirst($invoice['status']))), 'background-color:' . $statusBg . ';color:' . $statusInk . ';border:0.5px solid ' . $statusInk . ';')
@@ -165,7 +158,7 @@ final class InvoicePdf
         $html .= '</table>';
         // ClientFence (CF-759): how the invoice was paid (InvoicePayments.php), in the lines table's look.
         if (($invoice['payments'] ?? []) !== []) {
-            $html .= '<br><br><table cellpadding="4" nobr="true"><tr><td width="100%" colspan="4" align="' . $start . '"><b style="color:' . $ink . ';">' . $text(__trans('Payments')) . '</b></td></tr><tr>'
+            $html .= '<br><br><div style="padding:4px;color:' . $ink . ';"><b>' . $text(__trans('Payments')) . '</b></div><table cellpadding="4" nobr="true"><tr>'
                 . '<td width="17%" align="' . $start . '" ' . $th . '>' . $text(__trans('Date')) . '</td>'
                 . '<td width="27%" align="' . $start . '" ' . $th . '>' . $text(__trans('Payment method')) . '</td>'
                 . '<td width="38%" align="' . $start . '" ' . $th . '>' . $text(__trans('Transaction ID')) . '</td>'
@@ -196,7 +189,7 @@ final class InvoicePdf
             }
             $html .= '<br>' . $box($bank);
         }
-        $html .= '<br><br><table cellpadding="4"><tr><td align="center" style="font-size:7pt;color:' . $muted . ';border-top:0.3px solid ' . $hair . ';">';
+        $html .= '<br><br><div align="center" style="padding:4px;font-size:7pt;color:' . $muted . ';border-top:0.3px solid ' . $hair . ';">';
         $address = array_filter([$footer['address_1'], $footer['address_2'], $footer['address_3']], static fn ($line): bool => (string) $line !== '');
         $html .= '<b>' . $text($footer['company_name']) . '</b> ' . $text(implode(', ', $address)) . '<br>'
             . '<b>' . $text(__trans('Email')) . ':</b> ' . $text($footer['email']) . '<br>';
@@ -207,6 +200,6 @@ final class InvoicePdf
         }
 
         return $html . '<b>' . $text(__trans('Website')) . ':</b> ' . $text($footer['www'])
-            . '<br><span style="color:#656665;">' . $text($footer['signature']) . '</span></td></tr></table>';
+            . '<br><span style="color:#656665;">' . $text($footer['signature']) . '</span></div>';
     }
 }

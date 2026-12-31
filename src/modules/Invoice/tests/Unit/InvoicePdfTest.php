@@ -213,3 +213,10 @@ test('in a right-to-left PDF a title with an option in brackets stays whole', fu
     expect($html)->toContain(ClientFence\Mod\Invoice\RtlPdf::text(true)($title));
 })->with(['Arabic' => ['ar_SA', 'بريد - أعمال (أرشيف ٢٤ ساعة)'], 'Persian' => ['fa_IR', "میزبانی وب نیمه\u{200C}اختصاصی (بایگانی ۲۴ ساعته)"], 'Arabic number range' => ['ar_SA', 'رصيد الرسائل (١٠ - ٢٠)'], 'Persian number range' => ['fa_IR', 'بسته پیامک (۱۰۰ - ۲۰۰)']]);
 
+test('an SVG logo coloured by a style sheet is drawn in its colours', function (): void {
+    [$di, $data] = invoicePdfFixture();
+    $data['logo_source'] = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="10" viewBox="0 0 40 10"><style>.a{fill:#336699}</style><rect class="a" width="40" height="10"/></svg>');
+    preg_match_all('/stream\r?\n(.*?)\r?\n?endstream/s', InvoicePdf::render($di, $data, 'ar_SA'), $streams);
+
+    expect(implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1])))->toContain('0.200000 0.400000 0.600000 rg');
+});

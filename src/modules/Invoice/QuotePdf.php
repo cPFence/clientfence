@@ -59,11 +59,10 @@ final class QuotePdf
             $title = __trans('Quote #:id', [':id' => $quote['number']]);
             $pdf = RtlPdf::document($di, $locale, $title);
             if (isset($presentation['logo'])) {
-                $pdf->Image($presentation['logo'], null, null, 0, 15, 'PNG', '', 'N');
-                $pdf->Ln(3);
+                RtlPdf::logo($pdf, $presentation['logo']);
             }
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $quote['currency']);
-            $pdf->writeHTML(self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link, RtlPdf::day($locale)), true, false, true, false, '');
+            RtlPdf::write($pdf, self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link, RtlPdf::day($locale)));
 
             return $pdf->Output(self::fileName($quote), 'S');
         } finally {
@@ -74,7 +73,7 @@ final class QuotePdf
     private static function html(array $quote, array $company, callable $money, bool $rtl, string $title, string $link, callable $day): string
     {
         $text = RtlPdf::text($rtl);
-        // In right-to-left documents TCPDF mirrors the columns; the amounts keep to the end side.
+        // In right-to-left documents RtlPdf::write() mirrors the columns; the amounts keep to the end side.
         $end = $rtl ? 'left' : 'right';
         $start = $rtl ? 'right' : 'left';
         $lines = static fn (string $value): string => implode('<br>', array_map($text, explode("\n", $value)));

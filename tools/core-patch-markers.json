@@ -456,6 +456,10 @@
         "done": "require __DIR__ . '/clientfence-security-headers.php';"
     },
     {
+        "file": "load.php",
+        "done": "define('K_PATH_FONTS', Path::join(PATH_LIBRARY, 'ClientFence', 'PdfFonts') . '/');"
+    },
+    {
         "file": "modules/Servicecustom/Service.php",
         "done": "ClientFence core patch: PHP method names are case-insensitive"
     },

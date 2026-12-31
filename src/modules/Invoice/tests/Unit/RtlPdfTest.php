@@ -16,9 +16,13 @@ test('RTL PDF glyphs keep numbers, invoice IDs and signed amounts in order', fun
         $pdf->AddPage();
         $pdf->Cell(0, 10, html_entity_decode($text($line), ENT_QUOTES, 'UTF-8'));
 
-        $commands = (new ReflectionMethod(TCPDF::class, 'getPageBuffer'))->invoke($pdf, 1);
-        preg_match('/\[\((.*?)\)\] TJ/s', $commands, $match);
-        $glyphs = mb_convert_encoding(strtr($match[1], ['\\(' => '(', '\\)' => ')', '\\\\' => '\\', '\\r' => "\r"]), 'UTF-8', 'UTF-16BE');
+        preg_match_all('/stream\r?\n(.*?)\r?\n?endstream/s', $pdf->Output('test.pdf', 'S'), $streams);
+        $commands = implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1]));
+        expect(preg_match('/ Td \((.*?)\) Tj/s', $commands, $match))->toBe(1);
+        // The text is written as glyph numbers; the font's .ctg.z file has the glyph number of each letter.
+        $letters = array_flip(unpack('n*', gzuncompress(file_get_contents(K_PATH_FONTS . 'dejavusans.ctg.z'))));
+        $numbers = unpack('n*', strtr($match[1], ['\\(' => '(', '\\)' => ')', '\\\\' => '\\', '\\r' => "\r"]));
+        $glyphs = implode('', array_map(static fn (int $number): string => mb_chr($letters[$number] - 1), $numbers));
         if ($joinsLetters) {
             expect($glyphs)->toMatch('/[\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFC}]/u');
         }
@@ -35,3 +39,23 @@ test('RTL PDF glyphs keep numbers, invoice IDs and signed amounts in order', fun
     'Hebrew' => ['7440 – רחוב הרצל – תל אביב', 'מספר מס', 'רפסמ', false],
     'Persian' => ['7440 – خیابان آزادی – تهران', 'شماره مالیاتی', 'هرامش', true],
 ]);
+
+test('a right-to-left document gets its table cells turned around and each note line in one piece', function (): void {
+    $html = '<table><tr><td width="60%">أ</td><td>2</td></tr></table>'
+        . '<div><p><strong>كله</strong></p><p>قبل <strong>وسط</strong> <strong>ثم <a href="https://example.com/a">هنا</a></strong> بعد <a href="mailto:a@example.com">' . RtlPdf::text(true)('a@example.com') . '</a></p><b>البنك:</b> Bank</div>';
+    $write = static function (bool $rtl) use ($html): string {
+        $written = '';
+        $pdf = Mockery::mock(TCPDF::class);
+        $pdf->shouldReceive('getRTL')->andReturn($rtl);
+        $pdf->shouldReceive('writeHTML')->once()->andReturnUsing(static function (string $html) use (&$written): void {
+            $written = $html;
+        });
+        RtlPdf::write($pdf, $html);
+
+        return $written;
+    };
+
+    expect($write(false))->toBe($html)
+        ->and($write(true))->toBe('<table><tr><td>2</td><td width="60%">أ</td></tr></table>'
+            . '<div><p><strong>كله</strong></p><p>قبل وسط ثم هنا (https://example.com/a) بعد ' . RtlPdf::text(true)('a@example.com') . '</p><b>البنك:</b>&nbsp;Bank</div>');
+});
