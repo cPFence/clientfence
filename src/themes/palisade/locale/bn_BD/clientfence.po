@@ -42540,3 +42540,16 @@ msgstr "অর্ডার বাতিল বা মুছে ফেলা হ�
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Cloudflare ও PowerDNS-সহ সব DNS প্রোভাইডারের সঙ্গে কাজ করে।"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "অ্যাকাউন্ট বা ডোমেইন নতুন হলে, «অর্ডার সম্পাদনা করুন» ট্যাবে অবস্থা বদলে «সেটআপের অপেক্ষায়» করুন, তারপর «তৈরি করুন» নির্বাচন করুন।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "অ্যাকাউন্ট বা ডোমেইন আগে থেকেই থাকলে, এই অর্ডারটি মুছে দিন। তারপর «নতুন অর্ডার» দিয়ে আবার যোগ করার সময় অ্যাকাউন্ট বা ডোমেইনটি আগে থেকেই আছে বলে উল্লেখ করুন।"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "এই অর্ডারের সঙ্গে কোনো সার্ভিস যুক্ত নেই। সাধারণত «অর্ডার সম্পাদনা করুন» ট্যাবে হাতে অবস্থা বদলালে এমন হয়। এতে শুধু অবস্থা বদলায়, কিছুই সেটআপ হয় না।"

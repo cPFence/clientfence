@@ -42504,3 +42504,16 @@ msgstr "取消或刪除訂單時"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "適用於所有 DNS 供應商，包括 Cloudflare 及 PowerDNS。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "如果是新帳戶或新域名，請在「編輯訂單」分頁將狀態改為「待設定」，然後選擇「建立」。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "如果帳戶或域名已存在，請刪除此訂單，再透過「新訂單」重新加入，並指明使用現有帳戶或域名。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "此訂單未有關聯的服務。這通常是因為在「編輯訂單」分頁中手動更改了狀態。這樣只會更改狀態，不會設定任何服務。"

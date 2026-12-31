@@ -36647,3 +36647,16 @@ msgstr "เมื่อคำสั่งซื้อถูกยกเลิก
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "ใช้ได้กับผู้ให้บริการ DNS ทุกราย รวมถึง Cloudflare และ PowerDNS"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "หากเป็นบัญชีหรือโดเมนใหม่ ให้เปลี่ยนสถานะเป็น “กำลังดำเนินการ” ในแท็บ “แก้ไขคำสั่งซื้อ” แล้วเลือก “สร้าง”"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "หากมีบัญชีหรือโดเมนอยู่แล้ว ให้ลบคำสั่งซื้อนี้แล้วเพิ่มใหม่ผ่าน “สั่งซื้อใหม่” โดยระบุว่าเป็นบัญชีหรือโดเมนที่มีอยู่แล้ว"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "คำสั่งซื้อนี้ไม่มีบริการที่เชื่อมโยงอยู่ มักเกิดขึ้นเมื่อมีการเปลี่ยนสถานะด้วยตนเองในแท็บ “แก้ไขคำสั่งซื้อ” การทำเช่นนี้จะเปลี่ยนเฉพาะสถานะและไม่มีการตั้งค่าใด ๆ"

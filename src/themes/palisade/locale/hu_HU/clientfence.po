@@ -38951,3 +38951,16 @@ msgstr "Megrendelés lemondásakor vagy törlésekor"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Minden DNS-szolgáltatóval működik, a Cloudflare és a PowerDNS szolgáltatását is beleértve."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Ha a fiók vagy a domain új, állítsa az állapotot „Függőben lévő beállítás” értékre a „Megrendelés szerkesztése” lapon, majd válassza a „Hozzon létre” gombot."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Ha a fiók vagy a domain már létezik, törölje ezt a rendelést, majd adja hozzá újra az „Új rendelés” gombbal. Adja meg, hogy a fiók vagy a domain már létezik."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "Ehhez a rendeléshez nem tartozik szolgáltatás. Ez általában akkor fordul elő, ha a rendelés állapotát kézzel módosították a „Megrendelés szerkesztése” lapon. Ilyenkor csak az állapot változik, és semmi sem lesz beállítva."

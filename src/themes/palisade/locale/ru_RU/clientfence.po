@@ -36823,3 +36823,16 @@ msgstr "При отмене или удалении заказа"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Работает со всеми DNS-провайдерами, включая Cloudflare и PowerDNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Если нужно создать учётную запись или домен, на вкладке «Редактировать заказ» измените статус на «Ожидает настройки», затем выберите «Создать»."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Если учётная запись или домен уже существует, удалите этот заказ и добавьте его заново через «Новый заказ». Укажите, что учётная запись или домен уже существует."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "К этому заказу не привязана услуга. Обычно это происходит, когда статус меняют вручную на вкладке «Редактировать заказ». При этом меняется только статус, а настройка не выполняется."

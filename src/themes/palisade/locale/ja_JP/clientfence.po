@@ -39268,3 +39268,16 @@ msgstr "注文がキャンセルまたは削除された場合"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Cloudflare や PowerDNS を含む、すべての DNS プロバイダーに対応しています。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "新しいアカウントまたはドメインの場合は、「注文を編集」タブでステータスを「設定待ち」に変更し、「作成」を選択してください。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "アカウントまたはドメインがすでにある場合は、この注文を削除し、「注文を作成」から既存のアカウントまたはドメインとして追加し直してください。"
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "この注文にはサービスが紐付いていません。通常は「注文を編集」タブでステータスを手動で変更した場合に起こります。この操作ではステータスだけが変わり、設定は行われません。"

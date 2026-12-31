@@ -39359,3 +39359,16 @@ msgstr "Kun tilaus perutaan tai poistetaan"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Toimii kaikkien DNS-palveluntarjoajien kanssa, mukaan lukien Cloudflare ja PowerDNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Jos kyseessä on uusi tili tai verkkotunnus, vaihtakaa tilaksi ”Käyttöönotto odottaa” välilehdellä ”Muokkaa tilausta” ja valitkaa sitten ”Luo”."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Jos tili tai verkkotunnus on jo olemassa, poistakaa tämä tilaus ja lisätkää se uudelleen painikkeella ”Uusi tilaus”. Ilmoittakaa, että tili tai verkkotunnus on jo olemassa."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "Tähän tilaukseen ei liity palvelua. Näin käy yleensä, kun tilaa muutetaan käsin välilehdellä ”Muokkaa tilausta”. Vain tila muuttuu, eikä mitään oteta käyttöön."

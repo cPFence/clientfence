@@ -856,7 +856,7 @@ msgstr ""
 msgid ":gateway (disabled)"
 msgstr ""
 
-#: src/modules/Cart/Service.php src/modules/Invoice/GatewayFees.php
+#: src/modules/Cart/Service.php src/modules/Invoice/GatewayFees.php src/themes/palisade/html/mod_cart_index.html.twig …
 msgid ":gateway fee"
 msgstr ""
 
@@ -14998,6 +14998,10 @@ msgstr ""
 msgid "If it has an invoice to pay, you will receive it by email and find it in your client area. Setup starts as usual."
 msgstr ""
 
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr ""
+
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "If none of the available options exactly meet your needs, you can define a custom DSN. Please keep in mind that usernames, passwords, and hostnames with special characters need to be URL-encoded."
 msgstr ""
@@ -15008,6 +15012,10 @@ msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings.html.twig
 msgid "If set, users must wait this many hours between consecutive ticket submissions."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
 msgstr ""
 
 #: src/modules/System/templates/admin/mod_system_settings.html.twig
@@ -33293,6 +33301,10 @@ msgstr ""
 
 #: src/modules/Client/Affiliates/Link.php
 msgid "This order has no affiliate."
+msgstr ""
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
 msgstr ""
 
 #: src/modules/Order/ActionFailures.php

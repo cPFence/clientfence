@@ -31,10 +31,10 @@ function orderManageApi(array $answers): object
 }
 
 // ClientFence: the staff order page's Service Management tab (mod_order_manage.html.twig).
-test('the Service Management tab shows the order form answers next to a module\'s admin-only section, not next to a core type\'s', function (bool $clientSection, bool $form): void {
+test('the Service Management tab shows the order form answers next to a module\'s admin-only section, not next to a core type\'s', function (bool $clientSection, bool $form, string $status = 'pending_setup', string $text = 'This order does not have a provisioned service yet.'): void {
     // The order as order/get gives it: every field the order page and its partials read (unset ones null).
     preg_match_all('/\border\.([a-z_]+)/', implode('', array_map('file_get_contents', glob(PATH_MODS . '/Order/templates/admin/mod_order_*.html.twig'))), $fields);
-    $order = ['id' => 1, 'service_type' => 'example', 'form_id' => 5, 'status' => 'pending_setup', 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
+    $order = ['id' => 1, 'service_type' => 'example', 'form_id' => 5, 'status' => $status, 'title' => 'Example', 'created_at' => '2026-11-24 10:00:00',
         'currency' => 'USD', 'price' => 5, 'total' => 5, 'quantity' => 1, 'client' => ['id' => 7, 'first_name' => 'Jane', 'last_name' => 'Doe', 'email' => 'jane@example.com', 'company' => null], 'meta' => []]
         + array_fill_keys($fields[1], null);
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Order/templates/admin/mod_order_manage.html.twig', [
@@ -45,11 +45,12 @@ test('the Service Management tab shows the order form answers next to a module\'
     ]);
     $pane = substr($html, (int) strpos($html, 'id="tab-service"'), 4000);
 
-    expect($pane)->toContain('This order does not have a provisioned service yet.')
+    expect($pane)->toContain($text)
         ->and(str_contains($pane, 'name="config[form_id]"'))->toBe($form);
 })->with([
     'a module\'s admin-only section' => [false, true],
     'a core type with a client section too (hosting, domain)' => [true, false],
+    'an order set active by hand' => [true, false, 'active', 'This order has no service, usually because its status was changed by hand'],
 ]);
 
 // ClientFence: the order page widget slots, as the client page has (admin.client.manage.tabs/panes).

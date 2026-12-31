@@ -42504,3 +42504,16 @@ msgstr "주문이 취소되거나 삭제될 때"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Cloudflare와 PowerDNS를 포함한 모든 DNS 제공업체에서 사용할 수 있습니다."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "새 계정이나 도메인이라면 ‘주문 편집’ 탭에서 상태를 ‘설정 대기 중’으로 바꾼 다음 ‘만들기’를 선택하세요."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "계정이나 도메인이 이미 있다면 이 주문을 삭제하고 ‘새 주문’을 통해 다시 추가하세요. 이때 기존 계정이나 도메인으로 지정하세요."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "이 주문에 연결된 서비스가 없습니다. 보통 ‘주문 편집’ 탭에서 상태를 수동으로 변경했을 때 발생합니다. 이 경우 상태만 바뀌고 설정은 이루어지지 않습니다."

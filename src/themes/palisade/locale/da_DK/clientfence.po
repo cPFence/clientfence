@@ -42540,3 +42540,16 @@ msgstr "Når en ordre annulleres eller slettes"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Virker med alle DNS-udbydere, inklusive Cloudflare og PowerDNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Hvis det er en ny konto eller et nyt domæne, skal status ændres til »Afventer opsætning« på fanen »Rediger ordre«. Vælg derefter »Opret«."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Hvis kontoen eller domænet allerede findes, skal ordren slettes og tilføjes igen via »Ny ordre«. Angiv, at kontoen eller domænet allerede findes."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "Der er ingen tjeneste knyttet til denne ordre. Det sker som regel, når status er ændret manuelt på fanen »Rediger ordre«. Det ændrer kun status og sætter intet op."

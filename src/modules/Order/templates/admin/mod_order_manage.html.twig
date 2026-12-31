@@ -957,7 +957,14 @@
                 {% else %}
                     <div class="p-3">
                         <div class="alert alert-info mb-0" role="alert">
+                            {# ClientFence core patch: an order set active by hand has nothing set up, so staff read why and what to do (CF-1013). #}
+                            {% if order.status in ['active', 'suspended', 'failed_renew'] %}
+                            <p>{{ 'This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up.'|trans }}</p>
+                            <p>{{ 'If the account or domain already exists, delete this order and add it again with New Order as an existing one.'|trans }}</p>
+                            <p class="mb-0">{{ 'If it is new, change the status to Pending Setup on the Edit Order tab, then select Create.'|trans }}</p>
+                            {% else %}
                             {{ 'This order does not have a provisioned service yet.'|trans }}
+                            {% endif %}
                         </div>
                     </div>
                 {% endif %}

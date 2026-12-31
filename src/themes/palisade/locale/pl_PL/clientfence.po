@@ -39151,3 +39151,16 @@ msgstr "Po anulowaniu lub usunięciu zamówienia"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Działa ze wszystkimi dostawcami DNS, w tym z Cloudflare i PowerDNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Jeśli konto lub domena ma dopiero powstać, należy zmienić status na „Oczekuje na konfigurację” na karcie „Edytuj zamówienie”, a następnie wybrać „Utwórz”."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Jeśli konto lub domena już istnieje, należy usunąć to zamówienie i dodać je ponownie przyciskiem „Nowe zamówienie”, wskazując, że konto lub domena już istnieje."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "Z tym zamówieniem nie jest powiązana żadna usługa. Zwykle dzieje się tak po ręcznej zmianie statusu na karcie „Edytuj zamówienie”. Zmienia się wtedy tylko status, a konfiguracja nie jest wykonywana."

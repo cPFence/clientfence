@@ -42540,3 +42540,16 @@ msgstr "När en beställning avbryts eller tas bort"
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
 msgid "Works with all DNS providers, Cloudflare and PowerDNS included."
 msgstr "Fungerar med alla DNS-leverantörer, inklusive Cloudflare och PowerDNS."
+
+# To translate (tools/locales.py starter).
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If it is new, change the status to Pending Setup on the Edit Order tab, then select Create."
+msgstr "Om det gäller ett nytt konto eller en ny domän, ändra statusen till ”Väntar på konfiguration” på fliken ”Redigera beställning” och välj sedan ”Skapa”."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "If the account or domain already exists, delete this order and add it again with New Order as an existing one."
+msgstr "Om kontot eller domänen redan finns, ta bort den här beställningen och lägg till den igen via ”Ny beställning”. Ange att kontot eller domänen redan finns."
+
+#: src/modules/Order/templates/admin/mod_order_manage.html.twig
+msgid "This order has no service, usually because its status was changed by hand on the Edit Order tab. That changes only the status and sets nothing up."
+msgstr "Ingen tjänst är kopplad till den här beställningen. Det beror oftast på att statusen ändrats manuellt på fliken ”Redigera beställning”. Då ändras bara statusen och ingenting konfigureras."
