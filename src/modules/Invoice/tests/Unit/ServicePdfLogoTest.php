@@ -45,7 +45,7 @@ test('PDF logo rejects unsafe response content', function (string $body, string 
     'IPv6 loopback' => [pdfLogoPng(), 'image/png', 200, 'http://[::1]/logo.png'],
     'HTML' => ['<html>secret</html>', 'text/html', 200],
     'invalid image' => ['secret', 'image/png', 200],
-    'remote SVG' => ['<svg xmlns="http://www.w3.org/2000/svg"/>', 'image/svg+xml', 200],
+    'remote SVG' => ['<svg xmlns="http://www.w3.org/2000/svg" width="3" height="1"/>', 'image/svg+xml', 200],
     'too large' => [str_repeat('x', 2 * 1024 * 1024 + 1), 'image/png', 200],
     'error response' => ['error', 'image/png', 500],
 ]);

@@ -4822,10 +4822,10 @@ class Service implements InjectionAwareInterface
         } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface) {
             return '';
         }
-        // Raster images only: a remote SVG could load further resources.
+        // ClientFence core patch (CF-1071): raster images only, a remote SVG could load further resources (PHP 8.5 reads SVG too).
         $image = @getimagesizefromstring($bytes);
 
-        return $image === false ? '' : 'data:' . $image['mime'] . ';base64,' . base64_encode($bytes);
+        return $image === false || $image['mime'] === 'image/svg+xml' ? '' : 'data:' . $image['mime'] . ';base64,' . base64_encode($bytes);
     }
 
     private function getSellerData(array $invoice, int &$lines): array
