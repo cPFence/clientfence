@@ -1293,6 +1293,10 @@ test('a hosting upgrade moves the panel plan; a panel failure is retried by staf
 
     // Staff retry from Orders > Failed actions once the panel is back.
     $di['services']['servicehosting']->fail = null;
+    // The retry applies with the real clock: order 5 must not have expired by then.
+    $expires = date('Y-m-d H:i:s', time() + 20 * 86400);
+    $db->update('client_order', ['expires_at' => $expires], ['id' => 5]);
+    $db->update(Upgrades::TABLE, ['from_expires_at' => $expires, 'to_expires_at' => $expires], ['id' => $result['id']]);
     $entry = (int) $db->fetchOne('SELECT id FROM ' . ActionFailures::TABLE);
     expect(ActionFailures::retry($di, $entry, 9))->toBeTrue()
         ->and($di['db']->planChanges)->toBe([[5, 8]])
