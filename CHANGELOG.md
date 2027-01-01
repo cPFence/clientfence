@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.74-beta.3 (2027-01-01)
+
+**Clients choose how to pay when they order a free trial, your logo is on quotes and account statements, and staff see only the buttons they can use.** A service that is set to end now says so in the client area. ClientFence Pro stays at 1.0.48.
+
+### Check after updating
+
+- **Your own PDF layout for quotes or statements.** If it already has a fixed logo, open one PDF and check that the logo does not show twice.
+
+### Added
+
+- **Payment choice with a free trial.** A client who orders a free trial and has no saved payment method now chooses one when more than one gateway can set up automatic payments. Before, the client always went to the first gateway.
+- **Company logo on quotes and account statements.** Their PDFs show the same logo as your invoices. Brands keep their own PDF logos. [Guide](https://clientfence.com/docs/getting-started/company-and-branding/)
+
+### Fixed
+
+- **Services that are set to end.** The client area shows the end date and no longer offers **Renew Now** for them.
+- **Staff with few permissions.** Buttons, menu entries and links that only answered "no permission" are no longer shown. Staff who can manage promotions but not view products can now open orders and invoices.
+- **Staff API.** `order/create` and `order/update` accept numbers and true or false in `meta`.
+
 ## 1.0.74-beta.2 (2027-01-01)
 
 **Three more integrations in ClientFence Pro: the Pay.nl payment gateway, and the domain registrars mijn.host and Oxxa.** They come with ClientFence Pro 1.0.48, together with a way to stop a scheduled cancellation. This beta also corrects the tax line on invoice PDFs.
