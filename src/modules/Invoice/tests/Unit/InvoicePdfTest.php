@@ -221,6 +221,28 @@ test('an SVG logo coloured by a style sheet is drawn in its colours', function (
     expect(implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1])))->toContain('0.200000 0.400000 0.600000 rg');
 });
 
+test('an SVG logo passes only its outer presentation attributes to a group around the drawing', function (): void {
+    $draw = static function (string $svg): string {
+        $pdf = Mockery::mock(TCPDF::class)->shouldIgnoreMissing();
+        $pdf->shouldReceive('getFontFamily')->andReturn('dejavusans');
+        $pdf->shouldReceive('ImageSVG')->once()->with(Mockery::capture($image), Mockery::andAnyOtherArgs());
+        ClientFence\Mod\Invoice\RtlPdf::logo($pdf, 'data:image/svg+xml;base64,' . base64_encode($svg));
+
+        return $image;
+    };
+    $start = '<?xml version="1.0"?><!-- logo --><!DOCTYPE svg><svg viewBox="0 0 24 24"';
+    $attributes = ' fill="none" fill-rule="evenodd" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" style=\'opacity:0.8\'';
+    $drawing = '<path d="M3 21l18 0"/><circle cx="12" cy="12" r="3" fill="red"/>';
+    $plain = $start . '>' . $drawing . '</svg>';
+
+    expect($draw($start . $attributes . '>' . $drawing . '</svg>'))
+        ->toBe('@' . $start . $attributes . '><g' . $attributes . '>' . $drawing . '</g></svg>')
+        ->and($draw($plain))->toBe('@' . $plain)
+        ->and($draw('<svg fill="none" stroke="currentColor">' . $drawing . '</svg>'))
+        ->toBe('@<svg fill="none" stroke="currentColor"><g fill="none" stroke="#000000">' . $drawing . '</g></svg>')
+        ->and($draw('<svg fill="none"/>'))->toBe('@<svg fill="none"/>');
+});
+
 test('an ordinary paid invoice with notes and bank details stays on one page', function (): void {
     [$di, $data] = invoicePdfFixture();
     $data['seller'] = ['Name' => 'Example Hosting', 'Address 1' => '1 Example Street', 'Address 2' => 'Example City', 'Address 3' => 'Example Country', 'Phone' => '1 5550100', 'Email' => 'billing@example.com', 'VAT Number' => 'VAT-1', 'Company Number' => 'REG-1'];

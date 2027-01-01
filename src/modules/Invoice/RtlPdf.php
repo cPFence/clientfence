@@ -94,13 +94,35 @@ final class RtlPdf
         }
         $side = $pdf->getRTL() ? 'R' : 'L';
         if ($svg) {
-            $pdf->ImageSVG($logo, null, null, 0, 15, '', 'N', $side);
+            $pdf->ImageSVG(self::groupSvgLogo($logo), null, null, 0, 15, '', 'N', $side);
             // Drawing an SVG leaves the library's own font selected.
             $pdf->SetFont($pdf->getFontFamily(), '', 9);
         } else {
             $pdf->Image($logo, null, null, 0, 15, '', '', 'N', false, 300, $side);
         }
         $pdf->Ln(3);
+    }
+
+    // ClientFence: ImageSVG honours presentation attributes on a group but ignores them on the outer svg.
+    private static function groupSvgLogo(string $logo): string
+    {
+        $quoted = '(?:"[^"]*"|\'[^\']*\')';
+        if (!preg_match("~<!--.*?-->(*SKIP)(*F)|<svg(?=[\s>])(?:$quoted|[^>\"']++)*>~s", $logo, $tag, PREG_OFFSET_CAPTURE)) {
+            return $logo;
+        }
+        [$opening, $start] = $tag[0];
+        $end = strrpos($logo, '</svg');
+        if ($end === false || $end < $start || str_ends_with($opening, '/>')) {
+            return $logo;
+        }
+        if (!preg_match_all("~$quoted(*SKIP)(*F)|\s+(?:(?:fill|stroke)(?:-[\w-]+)?|style)\s*=\s*$quoted~", $opening, $attributes)) {
+            return $logo;
+        }
+        // The library draws nothing in currentColor, which is black in a picture on its own.
+        $group = '<g' . str_ireplace('currentColor', '#000000', implode('', $attributes[0])) . '>';
+        $logo = substr_replace($logo, '</g>', $end, 0);
+
+        return substr_replace($logo, $group, $start + strlen($opening), 0);
     }
 
     /**
