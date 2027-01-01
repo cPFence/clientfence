@@ -15594,5 +15594,17 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_promo_modal.html.twig",
         "done": "ClientFence core patch (CF-885): the list of promotions needs the right to view products."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1067): no Invoices or Support tab without the right to view them; an empty list there was not true."
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1068): a service already set to end with its period is not offered that choice again."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1068): a service already set to end with its period is not offered that choice again."
     }
 ]

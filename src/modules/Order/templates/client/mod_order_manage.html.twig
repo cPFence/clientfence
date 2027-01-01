@@ -266,7 +266,8 @@
                                     <label for="cancel-type" class="form-label">{{ 'Cancellation Type'|trans }}</label>
                                     <select class="form-select" id="cancel-type" name="type">
                                         <option value="immediate">{{ 'Immediate'|trans }}</option>
-                                        {% if order.expires_at %}<option value="end_of_period">{{ 'End of billing period'|trans }} ({{ order.expires_at|format_date }})</option>{% endif %}
+                                        {# ClientFence core patch (CF-1068): a service already set to end with its period is not offered that choice again. #}
+                                        {% if order.expires_at and not ending %}<option value="end_of_period">{{ 'End of billing period'|trans }} ({{ order.expires_at|format_date }})</option>{% endif %}
                                     </select>
                                 </div>
                                 <div class="mb-3">

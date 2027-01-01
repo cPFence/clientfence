@@ -86,7 +86,7 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         'order' => $order,
         'admin' => orderManageApi(['system_template_exists' => false]),
         'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
-    ], hasPermission: static fn (string $module, ?string $permission): bool => [$module, $permission] === ['order', 'manage'] || [$module, $permission] === ['client', 'view'], widgets: $widgets);
+    ], hasPermission: static fn (string $module, ?string $permission): bool => [$module, $permission] === ['order', 'manage'] || [$module, $permission] === ['client', 'view'] || [$module, $permission] === ['support', 'view'], widgets: $widgets);
     $slots = ['admin.order.manage.tabs' => '<li id="module-tab"></li>', 'admin.order.manage.panes' => '<div id="module-pane"></div>', 'admin.order.manage.move_client' => '<p id="module-note"></p>'];
     $seen = $orders = [];
     $html = $render(static function (string $slot, array $context = []) use ($slots, &$seen, &$orders): string {
@@ -100,6 +100,8 @@ test('the order page shows a module\'s tab and its content in its widget slots w
     expect($seen)->toMatchArray(['admin.order.manage.tabs' => true, 'admin.order.manage.panes' => true])
         ->and(strpos($html, 'id="module-tab"'))->toBeLessThan(strpos($html, 'class="tab-content'))
         ->and(strpos($html, 'id="tab-support"'))->toBeLessThan(strpos($html, 'id="module-pane"'))
+        // CF-1067: the Support tab with the right to view tickets, no Invoices tab without the right to view invoices.
+        ->and($html)->toContain('href="#tab-support"', 'id="tab-support"')->not->toContain('tab-invoices')
         ->and($orders['admin.order.manage.move_client'] ?? null)->toBe(1)
         ->and(preg_match('#id="moveClientId".*</p><p id="module-note"></p>\s*</div>\s*<div class="modal-footer">#s', $html))->toBe(1)
         // The module's note replaces the general text about servers; everything else stays the same.

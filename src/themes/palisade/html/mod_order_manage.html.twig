@@ -308,7 +308,7 @@
                     {% if order.status == 'active' and not cancel_request %}
                         <button class="list-row is-danger" type="button" id="request-cancel" data-bs-toggle="modal" data-bs-target="#cancel-request-modal">
                             <span class="clientfence-hosting-tile-icon"><svg class="icon icon-sm" aria-hidden="true"><use href="#x"/></svg></span>
-                            <span class="min-w-0"><span class="list-row-title d-block">{{ 'Request Cancellation'|trans }}</span><span class="list-row-meta d-block">{{ 'Now or at the end of the period'|trans }}</span></span>
+                            <span class="min-w-0"><span class="list-row-title d-block">{{ 'Request Cancellation'|trans }}</span><span class="list-row-meta d-block">{{ order.expires_at and not ending ? 'Now or at the end of the period'|trans : 'Immediate'|trans }}</span></span>
                             <svg class="icon icon-sm bf-chev" aria-hidden="true"><use href="#chevron-right"/></svg>
                         </button>
                     {% endif %}
@@ -334,7 +334,8 @@
                                     <label for="cancel-type" class="form-label">{{ 'Cancellation Type'|trans }}</label>
                                     <select class="form-select" id="cancel-type" name="type">
                                         <option value="immediate">{{ 'Immediate'|trans }}</option>
-                                        {% if order.expires_at %}<option value="end_of_period">{{ 'End of billing period'|trans }} ({{ order.expires_at|format_date }})</option>{% endif %}
+                                        {# ClientFence core patch (CF-1068): a service already set to end with its period is not offered that choice again. #}
+                                        {% if order.expires_at and not ending %}<option value="end_of_period">{{ 'End of billing period'|trans }} ({{ order.expires_at|format_date }})</option>{% endif %}
                                     </select>
                                 </div>
                                 <div class="mb-3">
