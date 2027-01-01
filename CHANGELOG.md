@@ -15,8 +15,9 @@
 
 ### Fixed
 
-- **Services that are set to end.** The client area shows the end date and no longer offers **Renew Now** for them.
-- **Staff with few permissions.** Buttons, menu entries and links that only answered "no permission" are no longer shown. Staff who can manage promotions but not view products can now open orders and invoices.
+- **Services that are set to end.** The client area shows the end date and no longer offers **Renew Now** for them. They are not offered the same cancellation again.
+- **Staff with few permissions.** Buttons, menu entries and links that only answered "no permission" are no longer shown. Staff who can manage promotions but not view products can now open orders and invoices. The order page shows the **Invoices** and **Support** tabs only to staff who may view them.
+- **SVG logos on PDFs.** Some SVG logos came out black. They now keep their colors.
 - **Staff API.** `order/create` and `order/update` accept numbers and true or false in `meta`.
 
 ## 1.0.74-beta.2 (2027-01-01)
