@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.74-beta.2 (2027-01-01)
+
+**Three more integrations in ClientFence Pro: the Pay.nl payment gateway, and the domain registrars mijn.host and Oxxa.** They come with ClientFence Pro 1.0.48. This beta also corrects the tax line on invoice PDFs.
+
+### Check after updating
+
+- **ClientFence Pro 1.0.48 needs ClientFence 1.0.74-beta.1 or later.** Update ClientFence first, then the Pro modules.
+
+### New in ClientFence Pro
+
+- **Pay.nl.** Take iDEAL, Wero, cards and the other methods of your Pay.nl account, with refunds from the invoice. [Guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-paynl)
+- **mijn.host.** Register and transfer domains from ClientFence, with name servers, contacts, lock and transfer code. mijn.host renews the domains by itself. [Guide](https://clientfence.com/docs/pro/domain-registrars/#mijnhost)
+- **Oxxa.** Register, transfer and renew domains, and bring in your Oxxa prices with the price import. [Guide](https://clientfence.com/docs/pro/domain-registrars/#oxxa)
+
+### Fixed
+
+- **Tax on invoice PDFs.** The tax line names the tax once, for example **VAT 21%**. Before, it said **VAT 21% Tax**.
+
 ## 1.0.74-beta.1 (2027-01-01)
 
 **In-depth review of the whole code, two billing fixes to install soon, a Cloudflare proxy switch for your DNS clients, and ticket status right from the ticket.** We went through the code of ClientFence and ClientFence Pro, nearly 2,000 files, and fixed 24 problems. Wallet top-ups are no longer charged to a saved card by themselves, and deleting a Stripe or PayPal subscription now stops it there too.
