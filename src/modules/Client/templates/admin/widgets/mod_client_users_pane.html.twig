@@ -6,8 +6,9 @@
    access, and switch off two-factor sign-in of the owner or a user (TwoFactor.php) or remove its passkeys (Passkeys.php). Every change is in the activity log (filtered by this client).
    The other accounts this client can sign in to are listed below, read-only. Users.php. #}
 {% set users_page = admin.client_user_page({ client_id: client.id }) %}
-{% set can_twofactor = has_permission('client', 'edit_profile') %}
-{% set can_manage = can_twofactor %}
+{# ClientFence core patch (CF-885): inviting a user, switching off two-factor and removing passkeys also need the password right (client/user_invite, twofactor_disable, passkeys_remove). #}
+{% set can_manage = has_permission('client', 'edit_profile') %}
+{% set can_twofactor = can_manage and has_permission('client', 'change_password') %}
 {% set reload = { reload: true } %}
 {# ClientFence core patch: the users list pages like the other client page lists (users_page, users_per_page). #}
 {% set usersPage = request.users_page matches '/^[1-9]\\d*$/' ? request.users_page : 1 %}
@@ -20,17 +21,19 @@
         card_class: 'm-3'
     } %}
         {% block section_action %}
+            {% if has_permission('activity', 'view') %}
             <a class="btn btn-outline-secondary" href="{{ 'activity'|url(query: { client_id: client.id }) }}">
                 <svg class="icon"><use href="#notes" /></svg>{{ 'Activity log'|trans }}
             </a>
-            {% if can_manage %}
+            {% endif %}
+            {% if can_twofactor %}
                 <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#clientfence-staff-invite" aria-expanded="false" aria-controls="clientfence-staff-invite">
                     <svg class="icon"><use href="#plus" /></svg>{{ 'Invite user'|trans }}
                 </button>
             {% endif %}
         {% endblock %}
         {% block section_content %}
-            {% if can_manage %}
+            {% if can_twofactor %}
                 <div class="collapse border-top" id="clientfence-staff-invite">
                     <form class="card-body" method="post" action="{{ 'client/user_invite'|api_url }}" {{ fb_api_form(reload) }}>
                         <input type="hidden" name="client_id" value="{{ client.id }}">
@@ -82,7 +85,7 @@
                     {% if not users_page.owner_own_password %}
                         <span class="badge bg-yellow-lt" data-clientfence-owner-no-password>{{ 'No password of their own (account made with Google)'|trans }}</span>
                     {% endif %}
-                    {% if can_twofactor %}
+                    {% if can_manage %}
                         <a class="btn btn-sm btn-outline-warning" {{ fb_api_link({ href: 'client/google_unlink'|api_url(query: { client_id: client.id }), modal: { type: 'confirm', title: users_page.owner_own_password ? 'Unlink the Google account of this login? It then signs in with its password.'|trans : 'Unlink the Google account of this login? Google is its only way to sign in: the client then sets a password with "Forgot password".'|trans }, reload: true }) }}>{{ 'Unlink Google'|trans }}</a>
                     {% endif %}
                 {% else %}
@@ -143,10 +146,10 @@
                                             {% else %}
                                                 <a class="btn btn-sm btn-outline-success" {{ fb_api_link({ href: 'client/user_update'|api_url(query: { user_id: user.id, client_id: client.id, status: 'active' }), reload: true }) }}>{{ 'Switch on'|trans }}</a>
                                             {% endif %}
-                                            {% if user.twofactor %}
+                                            {% if user.twofactor and can_twofactor %}
                                                 <a class="btn btn-sm btn-outline-warning" {{ fb_api_link({ href: 'client/twofactor_disable'|api_url(query: { client_id: client.id, user_id: user.id }), modal: { type: 'confirm', title: 'Switch off two-factor sign-in for this login? Its password alone will sign in. Do this only when you are sure who is asking.'|trans }, reload: true }) }}>{{ 'Switch off two-factor'|trans }}</a>
                                             {% endif %}
-                                            {% if user.passkeys %}
+                                            {% if user.passkeys and can_twofactor %}
                                                 <a class="btn btn-sm btn-outline-warning" {{ fb_api_link({ href: 'client/passkeys_remove'|api_url(query: { client_id: client.id, user_id: user.id }), modal: { type: 'confirm', title: 'Remove every passkey of this login? Its password then signs in. Do this only when you are sure who is asking.'|trans }, reload: true }) }}>{{ 'Remove passkeys'|trans }}</a>
                                             {% endif %}
                                             {% if user.google %}

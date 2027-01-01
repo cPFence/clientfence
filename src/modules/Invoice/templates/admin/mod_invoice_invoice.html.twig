@@ -5,6 +5,8 @@
 {% block meta_title %}{{ 'Invoice'|trans }} {{ invoice.serie }}{{ "%05s"|format(invoice.nr) }}{% endblock %}
 
 {% set active_menu = 'invoice' %}
+{# ClientFence core patch (CF-885): an Add Funds invoice is marked paid or reversed only with the client balance right too (invoice/mark_as_paid, reverse_payment), and a client or an order is a link only for staff who may open it. #}
+{% set can_settle = has_permission('invoice', 'manage_invoices') and (has_permission('client', 'manage_balance') or 'deposit' not in invoice.lines|map(l => l.type)) %}
 
 {% block breadcrumbs %}
     <ol class="breadcrumb">
@@ -86,7 +88,7 @@
                                 {% if invoice.client %}
                                     <span class="cf-avatar" aria-hidden="true">{{ (invoice.client.first_name|first ~ invoice.client.last_name|first)|upper }}</span>
                                     <div class="cf-inv-who">
-                                        <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{{ invoice.client.first_name }} {{ invoice.client.last_name }}</a>
+                                        {% if has_permission('client', 'view') %}<a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{% endif %}{{ invoice.client.first_name }} {{ invoice.client.last_name }}{% if has_permission('client', 'view') %}</a>{% endif %}
                                         {% if invoice.client.company|default('') %}<span class="text-secondary"><bdi>{{ invoice.client.company }}</bdi></span>{% endif %}
                                         <span class="text-secondary small">{{ invoice.client.email }}</span>
                                     </div>
@@ -175,7 +177,7 @@
                         </a>
                         {% endif %}
                         {# ClientFence core patch: a draft is approved before it is marked paid (Service::markAsPaidByAdmin()). #}
-                        {% if invoice.approved %}
+                        {% if invoice.approved and can_settle %}
                         <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#transactionModal">
                             <svg class="icon" width="24" height="24">
                                 <use href="#check" />
@@ -277,7 +279,7 @@
                         {% endif %}
 
                         {# ClientFence core patch (CF-144): undo a payment staff recorded by mistake (Invoice/PaymentReversal.php); a gateway payment needs Refund. #}
-                        {% if invoice.payment_reversible|default(false) and has_permission('invoice', 'manage_invoices') %}
+                        {% if invoice.payment_reversible|default(false) and can_settle %}
                         <a href="#" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#reversePaymentModal">
                             <svg class="icon" width="24" height="24">
                                 <use href="#arrow-left" />
@@ -543,7 +545,7 @@
                             <td>{{ i + 1 }}</td>
                             <td>
                             {% if item.order_id %}
-                            <a href='{{ "order/manage/#{item.order_id}"|url }}'>{{ item.title }} {% if item.quantity > 1 %} x {{ item.quantity }} {# item.unit #}{% endif %}</a>
+                            {% if has_permission('order', 'view') %}<a href='{{ "order/manage/#{item.order_id}"|url }}'>{% endif %}{{ item.title }} {% if item.quantity > 1 %} x {{ item.quantity }} {# item.unit #}{% endif %}{% if has_permission('order', 'view') %}</a>{% endif %}
                             {# ClientFence core patch (CF-182): a Mass Pay line links to the invoice it pays (Invoice/MassPay.php). #}
                             {% elseif item.type == 'deposit' and item.task starts with 'mass_pay:' %}
                             <a href='{{ "invoice/manage/#{item.task|slice(9)}"|url }}'>{{ item.title }}</a>
@@ -620,7 +622,7 @@
                             <td>{{ tx.created_at|format_datetime }}</td>
                             <td>
                                 {# ClientFence core patch (CF-177): take back a payment staff recorded on this unpaid invoice (Invoice/PaymentReversal.php). #}
-                                {% if tx.id in invoice.reversible_payments|default([]) and has_permission('invoice', 'manage_invoices') %}
+                                {% if tx.id in invoice.reversible_payments|default([]) and can_settle %}
                                 <a class="btn btn-icon" title="{{ 'Reverse'|trans }}" {{ fb_api_link({href: 'invoice/reverse_part_payment'|api_url(query: {id: invoice.id, transaction_id: tx.id}), modal: {type: 'confirm', title: 'Reverse this payment of :amount? It no longer counts as paid and its credit is taken back from the client. No money is sent anywhere.'|trans({':amount': (tx.amount ?? 0)|format_currency(tx.currency ?? default_currency)})}, reload: true}) }}>
                                     <svg class="icon">
                                         <use href="#arrow-left" />

@@ -5,6 +5,9 @@
    commissions, add manual entries and pay or decline payout requests. Affiliates/. #}
 {% set affiliate = admin.client_affiliate_get({ client_id: client.id }) %}
 {% set can_manage_affiliate = has_permission('client', 'manage_affiliates') %}
+{# ClientFence core patch (CF-885): an order or an invoice is a link only for staff who may open it. #}
+{% set can_view_order = has_permission('order', 'view') %}
+{% set can_view_invoice = has_permission('invoice', 'view') %}
 {% set reload = { reload: true } %}
 <div class="tab-pane fade" id="tab-clientfence-affiliate" role="tabpanel">
 {% if not affiliate %}
@@ -133,7 +136,7 @@
                         {% for referral in referrals.list %}
                             <tr>
                                 <td>{{ referral.created_at|format_date }}</td>
-                                <td><a href="{{ ('order/manage/' ~ referral.client_order_id)|url }}">#{{ referral.client_order_id }} {{ referral.title }}</a></td>
+                                <td>{% if can_view_order %}<a href="{{ ('order/manage/' ~ referral.client_order_id)|url }}">{% endif %}#{{ referral.client_order_id }} {{ referral.title }}{% if can_view_order %}</a>{% endif %}</td>
                                 <td>{% if referral.first_name is not null %}<a href="{{ ('client/manage/' ~ referral.client_id)|url }}">{{ referral.first_name }} {{ referral.last_name }}</a>{% else %}#{{ referral.client_id }}{% endif %}</td>
                                 <td>{{ referral.status ? mf.status_badge(referral.status, 'order') : '-' }}</td>
                                 <td>{{ referral.earned|format_currency(currency) }}</td>
@@ -227,8 +230,8 @@
                                 </td>
                                 <td>{{ entry.amount|format_currency(entry.currency) }}{% if entry.source_currency and entry.source_currency != entry.currency %}<div class="small text-secondary">{{ 'Paid :amount'|trans({ ':amount': entry.source_amount|format_currency(entry.source_currency) }) }}</div>{% endif %}</td>
                                 <td class="text-wrap">
-                                    {% if entry.invoice_id %}<a href="{{ ('invoice/manage/' ~ entry.invoice_id)|url }}">{{ 'Invoice'|trans }} #{{ entry.invoice_id }}</a>{% endif %}
-                                    {% if entry.client_order_id %}<a class="ms-1" href="{{ ('order/manage/' ~ entry.client_order_id)|url }}">{{ 'Order'|trans }} #{{ entry.client_order_id }}</a>{% endif %}
+                                    {% if entry.invoice_id %}{% if can_view_invoice %}<a href="{{ ('invoice/manage/' ~ entry.invoice_id)|url }}">{% endif %}{{ 'Invoice'|trans }} #{{ entry.invoice_id }}{% if can_view_invoice %}</a>{% endif %}{% endif %}
+                                    {% if entry.client_order_id %}{% if can_view_order %}<a class="ms-1" href="{{ ('order/manage/' ~ entry.client_order_id)|url }}">{% endif %}{{ 'Order'|trans }} #{{ entry.client_order_id }}{% if can_view_order %}</a>{% endif %}{% endif %}
                                     {% if entry.payout_id %}{{ 'Payout'|trans }} #{{ entry.payout_id }}{% endif %}
                                     {% if entry.note %}<div class="text-secondary">{{ entry.note }}</div>{% endif %}
                                 </td>

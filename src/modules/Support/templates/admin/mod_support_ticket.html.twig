@@ -99,7 +99,7 @@
                                 <span class="cf-avatar" aria-hidden="true">{{ (who|first|first ~ (who|length > 1 ? who|last|first : ''))|upper }}</span>
                                 <div class="cf-inv-who">
                                     {% if ticket.author.role|default('') == 'client' %}
-                                        <a href='{{ "client/manage/#{ticket.author.id }"|url }}'>{{ ticket.author.name }}</a>
+                                        {% if has_permission('client', 'view') %}<a href='{{ "client/manage/#{ticket.author.id }"|url }}'>{% endif %}{{ ticket.author.name }}{% if has_permission('client', 'view') %}</a>{% endif %}
                                         <span class="text-secondary small"><bdi>#{{ ticket.author.id }}</bdi>{% if ticket.author.email|default('') %} · {{ ticket.author.email }}{% endif %}</span>
                                     {% else %}
                                         <span class="fw-semibold">{{ ticket.author.name }} <span class="badge bg-orange-lt ms-1">{{ 'Guest' |trans }}</span></span>
@@ -107,6 +107,7 @@
                                     {% endif %}
                                 </div>
                             </div>
+                            {# ClientFence core patch (CF-885): a client, an order, a product or a staff member is a link only for staff who may open it, here and in the notes. #}
                             <dl class="cf-facts">
                                 <div><dt>{{ 'Ticket ID'|trans }}</dt><dd><bdi>#{{ ticket.id }}</bdi></dd></div>
                                 <div><dt>{{ 'Helpdesk'|trans }}</dt><dd>{{ admin.support_helpdesk_get_pairs[ticket.support_helpdesk_id]|trans }}</dd></div>
@@ -114,8 +115,8 @@
                                 <div><dt>{{ 'Time Opened'|trans }}</dt><dd>{{ ticket.created_at|format_date }}</dd></div>
                                 <div><dt>{{ 'Updated'|trans }}</dt><dd>{{ ticket.updated_at|format_datetime }}</dd></div>
                                 {% if task.task %}<div><dt>{{ 'Task'|trans }}</dt><dd>{{ mf.status_name(task.task) }}</dd></div>{% endif %}
-                                {% if task.type == 'order' %}<div><dt>{{ 'Related To'|trans }}</dt><dd><a href='{{ "order/manage/#{task.id}"|url }}'>{{ 'Order'|trans }} <bdi>#{{ task.id }}</bdi></a></dd></div>{% endif %}
-                                {% if task.task == 'upgrade' %}<div><dt>{{ 'Upgrade To'|trans }}</dt><dd><a href='{{ "product/manage/#{task.new_value}"|url }}'>{{ has_permission('product', 'view') ? admin.product_get_pairs[task.new_value] : '#' ~ task.new_value }}</a></dd></div>{% endif %}
+                                {% if task.type == 'order' %}<div><dt>{{ 'Related To'|trans }}</dt><dd>{% if has_permission('order', 'view') %}<a href='{{ "order/manage/#{task.id}"|url }}'>{% endif %}{{ 'Order'|trans }} <bdi>#{{ task.id }}</bdi>{% if has_permission('order', 'view') %}</a>{% endif %}</dd></div>{% endif %}
+                                {% if task.task == 'upgrade' %}<div><dt>{{ 'Upgrade To'|trans }}</dt><dd>{% if has_permission('product', 'view') %}<a href='{{ "product/manage/#{task.new_value}"|url }}'>{% endif %}{{ has_permission('product', 'view') ? admin.product_get_pairs[task.new_value] : '#' ~ task.new_value }}{% if has_permission('product', 'view') %}</a>{% endif %}</dd></div>{% endif %}
                                 {# ClientFence core patch: the tickets merged into this one (Support/TicketMerge.php). #}
                                 {% if ticket.merged_tickets|default([]) is not empty %}
                                     <div class="cf-facts-wide"><dt>{{ 'Merged Tickets'|trans }}</dt><dd>{% for merged in ticket.merged_tickets %}<bdi>#{{ merged.id }}</bdi> <bdi>{{ merged.subject|truncate(40) }}</bdi> ({{ merged.merged_at|format_date }}){% if not loop.last %}<br>{% endif %}{% endfor %}</dd></div>
@@ -142,7 +143,8 @@
                             <svg class="icon"><use href="#trash" /></svg>
                             {{ 'Delete'|trans }}
                         </a>
-                        {% if task.status == 'pending' %}
+                        {# ClientFence core patch (CF-885): completing a domain request also saves the domain, which needs its own right (support/task_complete). #}
+                        {% if task.status == 'pending' and (task.task != 'domain' or has_permission('servicedomain', 'manage_domains')) %}
                         <a class="btn btn-primary" href="{{ 'support/task_complete'|api_url(query: { 'id': ticket.id }) }}" {{ fb_api_link({ reload: true }) }}>
                             <svg class="icon"><use href="#check" /></svg>
                             {{ 'Set Task Complete'|trans }}
@@ -554,7 +556,7 @@
                             <table class="table card-table table-vcenter table-striped text-nowrap">
                             {% for note in ticket.notes|default([]) %}
                                 <tr>
-                                    <td class="w-1"><a href='{{ "staff/manage/#{note.admin_id}"|url }}'>{{ note.author.name }}</a></td>
+                                    <td class="w-1">{% if has_permission('staff', 'view') %}<a href='{{ "staff/manage/#{note.admin_id}"|url }}'>{% endif %}{{ note.author.name }}{% if has_permission('staff', 'view') %}</a>{% endif %}</td>
                                     {# ClientFence core patch: a note keeps its line breaks. #}
                                     <td>{{ note.note|nl2br }}</td>
                                     <td class="w-1">
@@ -610,7 +612,8 @@
             } %}
                 {% block section_action %}
                     {# ClientFence core patch: staff who may only view tickets get no New Support Ticket (the API refuses it). #}
-                    {% if has_permission('support', 'manage_tickets') %}
+                    {# ClientFence core patch (CF-885): the page it opens reads the client, so it needs that right too. #}
+                    {% if has_permission('support', 'manage_tickets') and has_permission('client', 'view') %}
                     <a href="{{ 'support'|url(query: { 'client_id': ticket.author.id}) }}#tab-new" class="btn btn-primary">
                         <svg class="icon"><use href="#plus" /></svg>
                         {{ 'New Support Ticket'|trans }}

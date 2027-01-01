@@ -3,6 +3,10 @@
 {% import 'macro_functions.html.twig' as mf %}
 
 {% set active_menu = 'products' %}
+{# ClientFence core patch (CF-885): staff who may only view products get no new, delete or priority buttons (the API refuses them). #}
+{% set can_manage_products = has_permission('product', 'manage_products') %}
+{% set can_manage_categories = has_permission('product', 'manage_categories') %}
+{% if can_manage_products %}
 {% set product_toolbar_actions %}
     <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newProductModal">
         <svg class="icon">
@@ -11,6 +15,7 @@
         {{ 'New Product'|trans }}
     </button>
 {% endset %}
+{% endif %}
 
 {% block meta_title %}{{ 'Products'|trans }}{% endblock %}
 
@@ -39,7 +44,7 @@
                 </div>
                 <div class="tab-content border-top">
         <div class="tab-pane fade show active" id="tab-index" role="tabpanel" aria-labelledby="index-tab">
-            {{ include('partial_search.html.twig', { search_toolbar_actions: product_toolbar_actions }) }}
+            {{ include('partial_search.html.twig', { search_toolbar_actions: product_toolbar_actions|default('') }) }}
             <div class="table-responsive">
                 <form method="post" action="{{ 'product/update_priority'|api_url }}" {{ fb_api_form({reload: true}) }}>
                     {# ClientFence core patch: a product tile beside the title, the type as a chip, a narrow priority field (CF-135 redesign). #}
@@ -86,12 +91,14 @@
                                             <use href="#edit" />
                                         </svg>
                                     </a>
+                                    {% if can_manage_products %}
                                     <a class="btn btn-icon" href="{{ 'product/delete'|api_url({'id' : product.id }) }}"
                                         {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'product'|url}) }}>
                                         <svg class="icon">
                                             <use href="#trash" />
                                         </svg>
                                     </a>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% else %}
@@ -106,6 +113,7 @@
                         {{ include('partial_pagination.html.twig', { 'list': products, 'url': 'product', 'split_footer_controls': true }) }}
                     </div>
 
+                    {% if can_manage_products %}
                     <div class="card-footer text-end">
                         <button type="submit" class="btn btn-primary">
                             <svg class="icon">
@@ -114,11 +122,13 @@
                             {{ 'Update Priority'|trans }}
                         </button>
                     </div>
+                    {% endif %}
                 </form>
             </div>
         </div>
 
         <div class="tab-pane fade" id="tab-categories" role="tabpanel" aria-labelledby="categories-tab">
+            {% if can_manage_categories %}
             <div class="p-3 border-bottom d-flex justify-content-end">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newCategoryModal">
                     <svg class="icon">
@@ -127,6 +137,7 @@
                     {{ 'New Category'|trans }}
                 </button>
             </div>
+            {% endif %}
             <div class="table-responsive">
             <table class="table card-table table-vcenter table-striped text-nowrap">
                 <thead>
@@ -149,12 +160,14 @@
                                     <use href="#edit" />
                                 </svg>
                             </a>
+                            {% if can_manage_categories %}
                             <a class="btn btn-icon" href="{{ 'product/category_delete'|api_url(query: { 'id': cat_id }) }}"
                                 {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'product#tab-categories'|url}) }}>
                                 <svg class="icon">
                                     <use href="#trash" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
@@ -171,10 +184,12 @@
         <div class="tab-pane fade" id="tab-options" role="tabpanel" aria-labelledby="options-tab">
             <div class="p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <span class="text-secondary">{{ 'Priced choices on a product, such as more memory or extra IPs. Make a group, add its options, then attach it to products on their Options tab.'|trans }}</span>
+                {% if can_manage_products %}
                 <a class="btn btn-primary" href="{{ 'product/option-group/0'|url }}">
                     <svg class="icon"><use href="#plus" /></svg>
                     {{ 'New option group'|trans }}
                 </a>
+                {% endif %}
             </div>
             {% set option_products = admin.product_get_pairs %}
             <div class="table-responsive">
@@ -197,8 +212,10 @@
                         </td>
                         <td class="text-nowrap">
                             <a class="btn btn-icon" href="{{ ('product/option-group/' ~ group.id)|url }}" aria-label="{{ 'Edit'|trans }}"><svg class="icon"><use href="#edit" /></svg></a>
+                            {% if can_manage_products %}
                             <a class="btn btn-icon" href="{{ 'product/option_group_delete'|api_url(query: { 'id': group.id }) }}" aria-label="{{ 'Delete'|trans }}"
                                 {{ fb_api_link({modal: {type: 'confirm', title: 'Delete this group and its options? Services keep the options they have.'|trans}, redirect: 'product#tab-options'|url}) }}><svg class="icon"><use href="#trash" /></svg></a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
@@ -214,6 +231,7 @@
             </div>
         </div>
 
+        {% if can_manage_products %}
         <div class="modal modal-blur fade" id="newProductModal" tabindex="-1" aria-labelledby="newProductModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content" method="post" action="{{ 'product/prepare'|api_url }}" {{ fb_api_form({reload: true}) }}>
@@ -251,7 +269,9 @@
                 </form>
             </div>
         </div>
+        {% endif %}
 
+        {% if can_manage_categories %}
         <div class="modal modal-blur fade" id="newCategoryModal" tabindex="-1" aria-labelledby="newCategoryModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <form class="modal-content" method="post" action="{{ 'product/category_create'|api_url }}" {{ fb_api_form({redirect: 'product#tab-categories'|url}) }}>
@@ -297,6 +317,7 @@
                 </form>
             </div>
         </div>
+        {% endif %}
     </div>
 {% endblock %}
 

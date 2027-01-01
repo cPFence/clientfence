@@ -42,6 +42,8 @@
                             <td><span class="bf-chip">{{ item.task }}</span></td>
                             <td><span class="bf-chip bf-tone-bad">{{ item.attempts }}</span></td>
                             <td>
+                                {# ClientFence core patch (CF-885): Re-queue only for staff who may manage invoices (the API refuses the others). #}
+                                {% if has_permission('invoice', 'manage_invoices') %}
                                 <a class="btn btn-icon" href="{{ 'invoice/item_requeue'|api_url(query: { 'id': item.id }) }}"
                                     title="{{ 'Re-queue'|trans }}"
                                     {{ fb_api_link({message: 'Re-queued'|trans, reload: true}) }}>
@@ -49,6 +51,7 @@
                                         <use href="#refresh" />
                                     </svg>
                                 </a>
+                                {% endif %}
                             </td>
                         </tr>
                         {% else %}

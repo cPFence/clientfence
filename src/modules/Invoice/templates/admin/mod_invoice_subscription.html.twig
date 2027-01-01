@@ -60,7 +60,8 @@
                                 <div class="cf-inv-client">
                                     <span class="cf-avatar" aria-hidden="true">{{ (subscription.client.first_name|first ~ subscription.client.last_name|first)|upper }}</span>
                                     <div class="cf-inv-who">
-                                        <a href='{{ "client/manage/#{subscription.client.id}"|url }}'>{{ subscription.client.first_name }} {{ subscription.client.last_name }}</a>
+                                        {# ClientFence core patch (CF-885): the client's name is a link only for staff who may open the client. #}
+                                        {% if has_permission('client', 'view') %}<a href='{{ "client/manage/#{subscription.client.id}"|url }}'>{% endif %}{{ subscription.client.first_name }} {{ subscription.client.last_name }}{% if has_permission('client', 'view') %}</a>{% endif %}
                                     </div>
                                 </div>
                                 <dl class="cf-facts">

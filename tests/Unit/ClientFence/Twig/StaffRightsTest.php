@@ -62,3 +62,15 @@ test('a choice from a list the staff member may not see keeps its saved value', 
         [], ['msg' => new PermissiveStub(['id' => 1, 'filter' => ['client_groups' => ['3'], 'has_order' => ['7']]])],
         ['name="filter[client_groups]" value="3" checked', 'name="filter[has_order]" value="7" checked']],
 ]);
+
+// CF-885: a button the API refuses for want of a right is not offered.
+test('staff who may only view see no button to change', function (string $template, string $module, string $right, string $button): void {
+    $page = static fn (array $rights): string => (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . "/{$template}.html.twig", ['admin' => new PermissiveStub(), 'guest' => new PermissiveStub(['extension_is_on' => false])],
+        hasPermission: static fn (string $asked, ?string $key = null): bool => $asked === $module && ($key === null || in_array($key, $rights, true)));
+
+    expect($page(['view']))->not->toContain($button)
+        ->and($page(['view', $right]))->toContain($button);
+})->with([
+    'quotes: New Quote' => ['Invoice/templates/admin/mod_invoice_quotes', 'invoice', 'manage_invoices', 'New Quote'],
+    'products: New Product' => ['Product/templates/admin/mod_product_index', 'product', 'manage_products', 'New Product'],
+]);

@@ -125,10 +125,13 @@
                             <label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="send_email" checked> <span class="form-check-label">{{ 'Send invoice email'|trans }}</span></label>
                             {% if has_permission('invoice') %}
                             <label class="form-check mb-0" id="cf-credit-wrap" hidden><input class="form-check-input" type="checkbox" id="use_credit" checked> <span class="form-check-label" id="cf-credit-label"></span></label>
+                            {% endif %}
+                            {# ClientFence core patch (CF-885): paying the invoice here needs the right order/create checks for it. #}
+                            {% if has_permission('invoice', 'manage_invoices') %}
                             <label class="form-check mb-0"><input class="form-check-input" type="checkbox" id="mark_invoice_paid"> <span class="form-check-label">{{ 'Mark the invoice as paid'|trans }}</span></label>
                             {% endif %}
                         </div>
-                        {% if has_permission('invoice') %}
+                        {% if has_permission('invoice', 'manage_invoices') %}
                         <div class="col-md-6" id="cf-paid-fields" hidden>
                             <label class="form-label" for="transaction-id">{{ 'Transaction ID'|trans }}</label>
                             <input class="form-control" type="text" id="transaction-id" name="transactionId">

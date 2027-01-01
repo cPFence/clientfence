@@ -3,6 +3,8 @@
    service's seats), `order`, `api` (servicelicense or serviceapikey). Staff edit the list in the form below it.
    Staff may set the servers of this one order (ip_seats_update, CF-559); empty follows the product. #}
 {% set p = seats.pending %}
+{# ClientFence core patch (CF-885): staff without the type's "manage" right get no Save, Approve, Refuse or Clear (its API refuses them). #}
+{% set can_manage_seats = has_permission(api, 'manage') %}
 <div class="card-body border-top">
     {# ClientFence core patch: the section heading with the navy-to-teal mark and a meter for the servers used (CF-135 redesign). #}
     <h4 class="card-title mb-1">{{ 'Client IP Addresses'|trans }}</h4>
@@ -11,7 +13,9 @@
         <label class="form-label" for="cf-order-ip-seats">{{ 'Servers for this order'|trans }}</label>
         <div class="d-flex flex-wrap gap-2">
             <input type="number" class="form-control w-auto" id="cf-order-ip-seats" name="ip_seats" min="1" max="100000" step="1" value="{{ seats.ip_seats_order }}" placeholder="{{ seats.ip_seats_product ?: '' }}" aria-describedby="cf-order-ip-seats-hint">
+            {% if can_manage_seats %}
             <button class="btn btn-outline-primary" type="submit">{{ 'Save'|trans }}</button>
+            {% endif %}
         </div>
         <div class="form-hint" id="cf-order-ip-seats-hint">{{ seats.ip_seats_product ? 'Leave empty to use the server limit set on the product (:count).'|trans({':count': seats.ip_seats_product}) : "Leave empty to use the product's setting (no server limit)."|trans }}</div>
     </form>
@@ -24,6 +28,7 @@
                 {% if p.type == 'add' %}{{ 'Waiting for approval: add :ip'|trans_html({}, {':ip': ip}) }}{% elseif p.type == 'remove' %}{{ 'Waiting for approval: remove :ip'|trans_html({}, {':ip': ip}) }}{% else %}{{ 'Waiting for approval: reset the license'|trans }}{% endif %}
                 <span class="text-secondary">(<bdi>{{ p.at|format_datetime }}</bdi>)</span>
             </p>
+            {% if can_manage_seats %}
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-success" {{ fb_api_link({href: (api ~ '/ip_request_approve')|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Approve this IP change?'|trans}, reload: true}) }}>{{ 'Approve'|trans }}</a>
                 <form class="d-flex flex-wrap gap-2" method="post" action="{{ (api ~ '/ip_request_refuse')|api_url }}" {{ fb_api_form({reload: true}) }}>
@@ -32,6 +37,7 @@
                     <button class="btn btn-outline-danger" type="submit">{{ 'Refuse'|trans }}</button>
                 </form>
             </div>
+            {% endif %}
         </div>
     {% endif %}
 
@@ -60,7 +66,7 @@
 
     <div class="d-flex flex-wrap align-items-center gap-2">
         <span>{{ seats.changes is null ? 'Client IP changes in the last 30 days: :used (no limit)'|trans({':used': seats.changes_used}) : 'Client IP changes in the last 30 days: :used of :count'|trans({':used': seats.changes_used, ':count': seats.changes}) }}</span>
-        {% if seats.changes_used %}
+        {% if seats.changes_used and can_manage_seats %}
             <a class="btn btn-outline-secondary btn-sm" {{ fb_api_link({href: (api ~ '/ip_changes_clear')|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Clear the IP change count?'|trans, content: 'The client can make the full number of IP changes again.'|trans}, reload: true}) }}>{{ 'Clear'|trans }}</a>
         {% endif %}
     </div>

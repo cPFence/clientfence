@@ -37,11 +37,13 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'uri' => $this->di['url']->adminLink('invoice'),
                 'class' => 'receipt',
             ],
+            // ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it.
             'subpages' => [
                 [
                     'location' => 'invoice',
                     'label' => __trans('Overview'),
                     'uri' => $this->di['url']->adminLink('invoice'),
+                    'permission' => 'view',
                     'index' => 100,
                     'class' => '',
                 ],
@@ -65,6 +67,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'invoice',
                     'label' => __trans('Failed Items'),
                     'uri' => $this->di['url']->adminLink('invoice/failed-items'),
+                    'permission' => 'view',
                     'index' => 500,
                     'class' => '',
                 ],
@@ -73,6 +76,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'invoice',
                     'label' => __trans('Quotes'),
                     'uri' => $this->di['url']->adminLink('invoice/quotes'),
+                    'permission' => 'view',
                     'index' => 550,
                     'class' => '',
                 ],
@@ -81,6 +85,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'invoice',
                     'label' => __trans('Reports'),
                     'uri' => $this->di['url']->adminLink('invoice/reports'),
+                    'permission' => 'view',
                     'index' => 600,
                     'class' => '',
                 ],

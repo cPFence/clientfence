@@ -4,6 +4,8 @@
    year-month-day as on the invoice list, so they read the same in Arabic and English. #}
 
 {% set active_menu = 'invoice' %}
+{# ClientFence core patch (CF-885): a row links to a client, an invoice or an order only for staff who may open it; else its name stays as text. #}
+{% set can_open = { 'client': has_permission('client', 'view'), 'invoice': has_permission('invoice', 'view'), 'order': has_permission('order', 'view') } %}
 {% set query = report.filters|filter(v => v is not same as('') and v is not null) %}
 
 {% block meta_title %}{{ report.title }}{% endblock %}
@@ -72,7 +74,7 @@
         <div class="card-body py-2 border-bottom d-flex align-items-center gap-2">
             <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (report.client.company ?: report.client.name)|first|upper }}</span>
             <div>
-                <a href="{{ ('client/manage/' ~ report.client.id)|url }}" class="fw-medium"><bdi>{{ report.client.company ?: report.client.name }}</bdi></a>
+                {% if can_open.client %}<a href="{{ ('client/manage/' ~ report.client.id)|url }}" class="fw-medium">{% endif %}<bdi>{{ report.client.company ?: report.client.name }}</bdi>{% if can_open.client %}</a>{% endif %}
                 {% if report.client.company and report.client.name %}<span class="text-secondary"> · {{ report.client.name }}</span>{% endif %}
                 <span class="text-secondary"> · {{ report.client.email }} · <bdi>#{{ report.client.id }}</bdi></span>
             </div>
@@ -97,7 +99,7 @@
                 {% for row in report.rows %}
                     <tr>
                         {% for column in report.columns %}
-                            {{ _self.cell(row[loop.index0], column.type, report.currency) }}
+                            {{ _self.cell(row[loop.index0], column.type, report.currency, can_open) }}
                         {% endfor %}
                     </tr>
                 {% else %}
@@ -112,7 +114,7 @@
                             {% if value is not null and column.type not in ['int', 'money'] %}
                                 <td>{{ value }}</td>
                             {% else %}
-                                {{ _self.cell(value, column.type, report.currency) }}
+                                {{ _self.cell(value, column.type, report.currency, can_open) }}
                             {% endif %}
                         {% endfor %}
                     </tr>
@@ -123,7 +125,7 @@
 </div>
 {% endblock %}
 
-{% macro cell(value, type, currency) %}
+{% macro cell(value, type, currency, can_open) %}
     {% if value is null %}
         <td></td>
     {% elseif type == 'money' %}
@@ -137,7 +139,7 @@
     {% elseif type == 'country' %}
         <td>{{ value ? value|country_name : 'No country'|trans }}</td>
     {% elseif type == 'link' %}
-        <td dir="auto">{% if value is iterable %}<a href="{{ value[1]|url }}">{{ value[0] }}</a>{% else %}{{ value }}{% endif %}</td>
+        <td dir="auto">{% if value is iterable and (can_open[value[1]|split('/')|first] ?? true) %}<a href="{{ value[1]|url }}">{{ value[0] }}</a>{% else %}{{ value is iterable ? value[0] : value }}{% endif %}</td>
     {% else %}
         <td dir="auto">{{ value }}</td>
     {% endif %}

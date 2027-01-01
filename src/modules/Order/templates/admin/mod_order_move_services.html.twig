@@ -5,6 +5,8 @@
    product. `filters` is the posted form. #}
 
 {% set active_menu = 'order' %}
+{# ClientFence core patch (CF-885): a client's name is a link only for staff who may open the client. #}
+{% set can_view_clients = has_permission('client', 'view') %}
 {% set options = admin.order_move_services_options %}
 {% set can_manage = admin.system_is_allowed({ 'mod': 'order', 'f': 'manage' }) %}
 {% set sent = filters.preview|default('') ? true : false %}
@@ -124,7 +126,7 @@
                 {% for row in preview.rows %}
                     <tr class="{{ row.reason is null ? 'cf-row-change' : 'text-secondary' }}">
                         <td><a href="{{ 'order/manage'|url }}/{{ row.id }}" dir="auto"><bdi>#{{ row.id }}</bdi> {{ row.title }}</a></td>
-                        <td><a href="{{ 'client/manage'|url }}/{{ row.client_id }}" dir="auto">{{ row.client }}</a></td>
+                        <td>{% if can_view_clients %}<a href="{{ 'client/manage'|url }}/{{ row.client_id }}" dir="auto">{% endif %}{{ row.client }}{% if can_view_clients %}</a>{% endif %}</td>
                         <td class="text-nowrap"><span class="bf-chip">{{ status_names[row.status]|default(row.status) }}</span></td>
                         <td dir="ltr">{{ row.domain|default('-') }}</td>
                         <td class="small" data-cf-move-result="{{ row.id }}">

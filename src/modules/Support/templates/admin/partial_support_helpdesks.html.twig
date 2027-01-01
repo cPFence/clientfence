@@ -1,6 +1,8 @@
 {# ClientFence: the help desks list and its New Helpdesk button (Support settings and the help desks page). #}
+{# ClientFence core patch (CF-885): New Helpdesk and Delete only for staff who may manage help desks (the API refuses the others). #}
+{% set can_manage_helpdesks = has_permission('support', 'manage_helpdesk') %}
 {{ include('partial_search.html.twig', {
-    search_toolbar_actions: '<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#mod-support-new-helpdesk"><svg class="icon"><use href="#plus" /></svg><span>' ~ ('New Helpdesk'|trans) ~ '</span></button>'
+    search_toolbar_actions: not can_manage_helpdesks ? '' : '<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#mod-support-new-helpdesk"><svg class="icon"><use href="#plus" /></svg><span>' ~ ('New Helpdesk'|trans) ~ '</span></button>'
 }) }}
 <div class="table-responsive">
     <table class="table card-table table-vcenter table-striped text-nowrap">
@@ -31,6 +33,7 @@
                             <use href="#edit" />
                         </svg>
                     </a>
+                    {% if can_manage_helpdesks %}
                     <a class="btn btn-icon" href="{{ 'support/helpdesk_delete'|api_url(query: { 'id': helpdesk.id }) }}"
                         data-bs-toggle="tooltip" data-bs-title="{{ 'Delete'|trans }}"
                         {{ fb_api_link({ message: 'Are you sure?'|trans, modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: back }) }}>
@@ -38,6 +41,7 @@
                             <use href="#trash" />
                         </svg>
                     </a>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

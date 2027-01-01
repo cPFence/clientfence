@@ -1,6 +1,8 @@
 {% extends 'layout_default.html.twig' %}
 
 {% set active_menu = 'products' %}
+{# ClientFence core patch (CF-885): staff who may only view products get no new or delete buttons (the API refuses them). #}
+{% set can_manage_products = has_permission('product', 'manage_products') %}
 
 {% block meta_title %}{{ 'Addons'|trans }}{% endblock %}
 
@@ -28,6 +30,7 @@
             </div>
         </div>
         <div class="card-body p-0">
+            {% if can_manage_products %}
             <div class="p-3 border-bottom d-flex justify-content-end">
                 <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newAddonModal">
                     <svg class="icon">
@@ -36,6 +39,7 @@
                     {{ 'New Addon'|trans }}
                 </button>
             </div>
+            {% endif %}
             <div class="table-responsive">
             {# ClientFence core patch: each addon with its tile, description and status (the columns were empty) (CF-135 redesign). #}
             <table class="table card-table table-vcenter table-striped text-nowrap">
@@ -69,12 +73,14 @@
                                     <use href="#edit" />
                                 </svg>
                             </a>
+                            {% if can_manage_products %}
                             <a class="btn btn-icon" href="{{ 'product/addon_delete'|api_url(query: { 'id': addon_id }) }}"
                                 {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'product/addons'|url}) }}>
                                 <svg class="icon">
                                     <use href="#trash" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
@@ -87,6 +93,7 @@
             </div>
         </div>
 
+        {% if can_manage_products %}
         <div class="modal modal-blur fade" id="newAddonModal" tabindex="-1" aria-labelledby="newAddonModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-lg">
                 <form class="modal-content" method="post" action="{{ 'product/addon_create'|api_url }}" {{ fb_api_form({callback: 'onAfterAddonCreate'}) }}>
@@ -142,6 +149,7 @@
                 </form>
             </div>
         </div>
+        {% endif %}
     </div>
 {% endblock %}
 

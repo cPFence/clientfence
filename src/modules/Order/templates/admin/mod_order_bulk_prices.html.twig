@@ -5,6 +5,9 @@
    result. `filters` is the query. #}
 
 {% set active_menu = 'order' %}
+{# ClientFence core patch (CF-885): a client or an invoice is a link only for staff who may open it. #}
+{% set can_view_clients = has_permission('client', 'view') %}
+{% set can_view_invoices = has_permission('invoice', 'view') %}
 {% set options = admin.order_bulk_price_options %}
 {% set can_manage = admin.system_is_allowed({ 'mod': 'order', 'f': 'manage' }) %}
 {% set sent = filters.preview|default('') ? true : false %}
@@ -166,7 +169,7 @@
                 {% for row in preview.rows %}
                     <tr class="{{ row.state == 'change' ? 'cf-row-change' : 'text-secondary' }}">
                         <td><a href="{{ 'order/manage'|url }}/{{ row.id }}" dir="auto"><bdi>#{{ row.id }}</bdi> {{ row.title }}</a>{% if row.quantity > 1 %} <span class="text-secondary">× {{ row.quantity }}</span>{% endif %}</td>
-                        <td><a href="{{ 'client/manage'|url }}/{{ row.client_id }}" dir="auto">{{ row.client }}</a></td>
+                        <td>{% if can_view_clients %}<a href="{{ 'client/manage'|url }}/{{ row.client_id }}" dir="auto">{% endif %}{{ row.client }}{% if can_view_clients %}</a>{% endif %}</td>
                         <td class="text-nowrap">{{ row.period|period_title }}</td>
                         <td class="text-nowrap"><span class="bf-chip">{{ status_names[row.status]|default(row.status) }}</span></td>
                         <td class="text-end text-nowrap">{{ row.old_price|format_currency(row.currency) }}</td>
@@ -175,7 +178,7 @@
                             {% if row.state == 'unchanged' %}{{ 'Already at this price'|trans }}
                             {% elseif row.state == 'skipped' %}{{ skip_names[row.skip]|default(row.skip) }}
                             {% else %}
-                                {% if row.unpaid_invoice_id %}<a href="{{ 'invoice/manage'|url }}/{{ row.unpaid_invoice_id }}">{{ 'Invoice #%id% keeps the old price'|trans({ '%id%': row.unpaid_invoice_id }) }}</a><br>{% endif %}
+                                {% if row.unpaid_invoice_id %}{% if can_view_invoices %}<a href="{{ 'invoice/manage'|url }}/{{ row.unpaid_invoice_id }}">{% endif %}{{ 'Invoice #%id% keeps the old price'|trans({ '%id%': row.unpaid_invoice_id }) }}{% if can_view_invoices %}</a>{% endif %}<br>{% endif %}
                                 {% if row.subscription %}{{ 'Gateway subscription at the old price'|trans }}<br>{% endif %}
                                 {% if row.recurring_discount > 0 %}{{ 'Recurring discount of %amount% still applies'|trans({ '%amount%': row.recurring_discount|format_currency(row.currency) }) }}{% endif %}
                             {% endif %}

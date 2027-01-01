@@ -15404,7 +15404,195 @@
         "done": "ClientFence core patch (CF-1066): the company logo, as on invoices; a brand's page promises none without its own PDF logo."
     },
     {
+        "file": "modules/Client/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_login_history.html.twig",
+        "done": "ClientFence core patch (CF-885): the client is a link only for staff who may open the client page."
+    },
+    {
+        "file": "modules/Client/templates/admin/mod_client_summary_cards.html.twig",
+        "done": "ClientFence core patch (CF-885): not for staff who may only view tickets (support/ticket_create refuses it)."
+    },
+    {
+        "file": "modules/Client/templates/admin/widgets/mod_client_affiliate_pane.html.twig",
+        "done": "ClientFence core patch (CF-885): an order or an invoice is a link only for staff who may open it."
+    },
+    {
+        "file": "modules/Client/templates/admin/widgets/mod_client_users_pane.html.twig",
+        "done": "ClientFence core patch (CF-885): inviting a user, switching off two-factor and removing passkeys also need the password right (client/user_invite, twofactor_disable, passkeys_remove)."
+    },
+    {
+        "file": "modules/Invoice/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_failed_items.html.twig",
+        "done": "ClientFence core patch (CF-885): Re-queue only for staff who may manage invoices (the API refuses the others)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_index.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view invoices get no delete or \"With Selected\" buttons, and no client links without the client right (the API refuses them)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_invoice.html.twig",
+        "done": "ClientFence core patch (CF-885): an Add Funds invoice is marked paid or reversed only with the client balance right too (invoice/mark_as_paid, reverse_payment), and a client or an order is a link only for staff who may open it."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_quote.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view invoices read a quote: no editing, sending, accepting or deleting (the API refuses them)."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_quotes.html.twig",
+        "done": "ClientFence core patch (CF-885): New Quote only for staff who may save one (invoice/quote_save); a client's name is a link only for staff who may open the client."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_report.html.twig",
+        "done": "ClientFence core patch (CF-885): a row links to a client, an invoice or an order only for staff who may open it; else its name stays as text."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_subscription.html.twig",
+        "done": "ClientFence core patch (CF-885): the client's name is a link only for staff who may open the client."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_subscriptions.html.twig",
+        "done": "ClientFence core patch (CF-885): a client's name is a link only for staff who may open the client."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transaction.html.twig",
+        "done": "ClientFence core patch (CF-885): the invoice is a link only for staff who may view invoices."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_transactions.html.twig",
+        "done": "ClientFence core patch (CF-885): a client or an invoice is a link only for staff who may open it."
+    },
+    {
+        "file": "modules/Order/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_bulk_prices.html.twig",
+        "done": "ClientFence core patch (CF-885): a client or an invoice is a link only for staff who may open it."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_failed_actions.html.twig",
+        "done": "ClientFence core patch (CF-885): a client's name is a link only for staff who may open the client."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_hold_notice.html.twig",
+        "done": "ClientFence core patch (CF-885): only for staff who may decide it (order/hold_approve, hold_refuse)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view orders get no delete, accept, stop, approve or refuse buttons, and a client or an invoice is a link only for staff who may open it (the API refuses them)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_ip_seats.html.twig",
+        "done": "ClientFence core patch (CF-885): staff without the type's \"manage\" right get no Save, Approve, Refuse or Clear (its API refuses them)."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-885): the product and the client are links only for staff who may open them."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_move_services.html.twig",
+        "done": "ClientFence core patch (CF-885): a client's name is a link only for staff who may open the client."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_new.html.twig",
+        "done": "ClientFence core patch (CF-885): paying the invoice here needs the right order/create checks for it."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_upgrades.html.twig",
+        "done": "ClientFence core patch (CF-885): a link only for staff who may view invoices."
+    },
+    {
+        "file": "modules/Product/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_addon_manage.html.twig",
+        "done": "ClientFence core patch (CF-885): no Update for staff who may only view products (product/addon_update refuses it)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_addons.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view products get no new or delete buttons (the API refuses them)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_category.html.twig",
+        "done": "ClientFence core patch (CF-885): no Update for staff who may not manage categories (product/category_update refuses it)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_index.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view products get no new, delete or priority buttons (the API refuses them)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_manage.html.twig",
+        "done": "ClientFence core patch (CF-885): the form builder's page only for staff it lets in (hasManagePermission())."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_option.html.twig",
+        "done": "ClientFence core patch (CF-885): no Save for staff who may only view products (product/option_save refuses it)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_option_group.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view products get no save, add or delete buttons (the API refuses them)."
+    },
+    {
+        "file": "modules/Product/templates/admin/mod_product_promos.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view promotions get no new, duplicate or delete buttons (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/Controller/Admin.php",
+        "done": "ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_canned_category.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view canned responses get no Update or Delete (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_canned_response.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view canned responses get no Update (support/canned_update refuses it)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_canned_responses.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view canned responses get no new or delete buttons (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_helpdesk.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view help desks get no Delete or Update (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_network_issue.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view tickets read a network issue: no Save or Delete (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_network_issues.html.twig",
+        "done": "ClientFence core patch (CF-885): New Issue only for staff who may save one (support/network_issue_save)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
+        "done": "ClientFence core patch (CF-885): a client, an order, a product or a staff member is a link only for staff who may open it, here and in the notes."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets.html.twig",
+        "done": "ClientFence core patch (CF-885): staff who may only view tickets get no delete or \"With Selected\" buttons, and no client links without the client right (the API refuses them)."
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_tickets_bulk.html.twig",
+        "done": "ClientFence core patch (CF-885): blocking a sender changes a Support setting, so it needs that right too (support/batch_block_delete)."
+    },
+    {
+        "file": "modules/Support/templates/admin/partial_support_helpdesks.html.twig",
+        "done": "ClientFence core patch (CF-885): New Helpdesk and Delete only for staff who may manage help desks (the API refuses the others)."
+    },
+    {
         "file": "modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig",
         "done": "ClientFence core patch (CF-466): a client sent here after a free order goes on to the service once the payment method is set up."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_promo_modal.html.twig",
+        "done": "ClientFence core patch (CF-885): the list of promotions needs the right to view products."
     }
 ]

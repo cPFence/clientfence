@@ -35,12 +35,14 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'uri' => $this->di['url']->adminLink('products'),
                 'class' => 'photo',
             ],
+            // ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it.
             'subpages' => [
                 [
                     'location' => 'products',
                     'index' => 110,
                     'label' => __trans('Products & Services'),
                     'uri' => $this->di['url']->adminLink('product'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
                 [
@@ -48,6 +50,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 120,
                     'label' => __trans('Product Addons'),
                     'uri' => $this->di['url']->adminLink('product/addons'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
                 [
@@ -55,6 +58,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 130,
                     'label' => __trans('Product Promotions'),
                     'uri' => $this->di['url']->adminLink('product/promos'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
             ],

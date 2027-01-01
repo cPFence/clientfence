@@ -53,7 +53,10 @@
             {% endblock %}
 
             {% block form_actions %}
+                {# ClientFence core patch (CF-885): staff who may only view canned responses get no Update (support/canned_update refuses it). #}
+                {% if has_permission('support', 'manage_canned') %}
                 <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+                {% endif %}
             {% endblock %}
         {% endembed %}
     </form>

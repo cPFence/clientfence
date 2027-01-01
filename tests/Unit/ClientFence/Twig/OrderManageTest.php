@@ -86,7 +86,7 @@ test('the order page shows a module\'s tab and its content in its widget slots w
         'order' => $order,
         'admin' => orderManageApi(['system_template_exists' => false]),
         'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
-    ], hasPermission: static fn (string $module, ?string $permission): bool => $module === 'order' && $permission === 'manage', widgets: $widgets);
+    ], hasPermission: static fn (string $module, ?string $permission): bool => [$module, $permission] === ['order', 'manage'] || [$module, $permission] === ['client', 'view'], widgets: $widgets);
     $slots = ['admin.order.manage.tabs' => '<li id="module-tab"></li>', 'admin.order.manage.panes' => '<div id="module-pane"></div>', 'admin.order.manage.move_client' => '<p id="module-note"></p>'];
     $seen = $orders = [];
     $html = $render(static function (string $slot, array $context = []) use ($slots, &$seen, &$orders): string {
@@ -117,7 +117,7 @@ test('the move window of a hosting or domain order shows the general text about 
             + array_fill_keys($fields[1], null),
         'admin' => orderManageApi(['system_template_exists' => false, 'order_service' => null]),
         'guest' => orderManageApi(['system_template_exists' => false, 'extension_is_on' => true]),
-    ], hasPermission: static fn (string $module, ?string $permission): bool => $module === 'order' && $permission === 'manage', widgets: static fn (string $slot): string => $slot === 'admin.order.manage.move_client' ? '<p id="module-note"></p>' : '');
+    ], hasPermission: static fn (string $module, ?string $permission): bool => [$module, $permission] === ['order', 'manage'] || [$module, $permission] === ['client', 'view'], widgets: static fn (string $slot): string => $slot === 'admin.order.manage.move_client' ? '<p id="module-note"></p>' : '');
 
     expect(preg_match('#Nothing changes on servers[^<]*</p>\s*<p id="module-note"></p>#', $html))->toBe(1);
 })->with(['hosting', 'domain']);

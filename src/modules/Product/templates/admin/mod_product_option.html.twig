@@ -145,7 +145,10 @@
         </div>
         <div class="card-footer d-flex justify-content-between">
             <a class="btn" href="{{ ('product/option-group/' ~ group.id)|url }}">{{ 'Back to the group'|trans }}</a>
+            {# ClientFence core patch (CF-885): no Save for staff who may only view products (product/option_save refuses it). #}
+            {% if has_permission('product', 'manage_products') %}
             <button class="btn btn-primary" type="submit">{{ 'Save option'|trans }}</button>
+            {% endif %}
         </div>
     </div>
 </form>

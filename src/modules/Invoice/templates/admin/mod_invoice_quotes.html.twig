@@ -16,9 +16,12 @@
             <h3 class="card-title">{{ 'Quotes'|trans }}</h3>
             <p class="card-subtitle">{{ 'Send a quote to a client or a prospect. When it is accepted, the prospect gets an account and the invoice is made and emailed.'|trans }}</p>
         </div>
+        {# ClientFence core patch (CF-885): New Quote only for staff who may save one (invoice/quote_save); a client's name is a link only for staff who may open the client. #}
+        {% if has_permission('invoice', 'manage_invoices') %}
         <div class="card-actions">
             <a class="btn btn-primary" href="{{ 'invoice/quote/0'|url }}"><svg class="icon"><use href="#plus" /></svg> {{ 'New Quote'|trans }}</a>
         </div>
+        {% endif %}
     </div>
     <div class="card-header">
         <ul class="nav nav-pills card-header-pills me-auto">
@@ -56,7 +59,7 @@
                             {% if quote.recipient.deleted %}
                                 {{ quote.recipient.name }}
                             {% elseif quote.client_id %}
-                                <a href="{{ ('client/manage/' ~ quote.client_id)|url }}"><bdi>{{ quote.recipient.company ?: quote.recipient.name }}</bdi></a>
+                                {% if has_permission('client', 'view') %}<a href="{{ ('client/manage/' ~ quote.client_id)|url }}">{% endif %}<bdi>{{ quote.recipient.company ?: quote.recipient.name }}</bdi>{% if has_permission('client', 'view') %}</a>{% endif %}
                             {% else %}
                                 <bdi>{{ quote.recipient.company ?: quote.recipient.name }}</bdi> <span class="badge bg-purple-lt">{{ 'Prospect'|trans }}</span>
                             {% endif %}

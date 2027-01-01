@@ -68,7 +68,8 @@
                         <td class="text-nowrap">
                             <span class="badge {{ status_classes[up.status]|default('bg-secondary-lt') }}">{{ up.status|capitalize|trans }}</span>
                             {# ClientFence core patch: the invoice number isolated for right-to-left languages (CF-135 redesign). #}
-                            {% if up.invoice_id %}<a class="ms-1" href="{{ "invoice/manage/#{up.invoice_id}"|url }}"><bdi>#{{ up.invoice_id }}</bdi></a>{% endif %}
+                            {# ClientFence core patch (CF-885): a link only for staff who may view invoices. #}
+                            {% if up.invoice_id %}{% if has_permission('invoice', 'view') %}<a class="ms-1" href="{{ "invoice/manage/#{up.invoice_id}"|url }}">{% endif %}<bdi>#{{ up.invoice_id }}</bdi>{% if has_permission('invoice', 'view') %}</a>{% endif %}{% endif %}
                         </td>
                     </tr>
                     {% else %}

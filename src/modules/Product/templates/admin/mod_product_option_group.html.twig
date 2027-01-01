@@ -4,6 +4,8 @@
    `products` is product_get_pairs. #}
 
 {% set active_menu = 'products' %}
+{# ClientFence core patch (CF-885): staff who may only view products get no save, add or delete buttons (the API refuses them). #}
+{% set can_manage_products = has_permission('product', 'manage_products') %}
 {% set kinds = { 'select': 'Dropdown'|trans, 'radio': 'Radio buttons'|trans, 'yesno': 'Yes/no'|trans, 'quantity': 'Quantity'|trans } %}
 {% set title = group ? group.title : 'New option group'|trans %}
 
@@ -39,9 +41,11 @@
                 <textarea class="form-control" id="cf-group-description" name="description" rows="2" maxlength="2000">{{ group.description|default('') }}</textarea>
             </div>
         </div>
+        {% if can_manage_products %}
         <div class="card-footer d-flex justify-content-end">
             <button class="btn btn-primary" type="submit">{{ group ? 'Save'|trans : 'Create group'|trans }}</button>
         </div>
+        {% endif %}
     </div>
 </form>
 
@@ -51,12 +55,14 @@
         <div>
             <h3 class="card-title">{{ 'Options'|trans }}</h3>
         </div>
+        {% if can_manage_products %}
         <div class="card-actions btn-list">
             <a class="btn btn-primary" href="{{ 'product/option/0'|url({ 'group_id': group.id }) }}">
                 <svg class="icon"><use href="#plus" /></svg>
                 {{ 'Add option'|trans }}
             </a>
         </div>
+        {% endif %}
     </div>
     <div class="table-responsive">
         {# ClientFence core patch: the kind and each value as chips (CF-135 redesign). #}
@@ -89,8 +95,10 @@
                     </td>
                     <td class="text-nowrap">
                         <a class="btn btn-icon" href="{{ ('product/option/' ~ option.id)|url }}" aria-label="{{ 'Edit'|trans }}"><svg class="icon"><use href="#edit" /></svg></a>
+                        {% if can_manage_products %}
                         <a class="btn btn-icon" href="{{ 'product/option_delete'|api_url(query: { 'id': option.id }) }}" aria-label="{{ 'Delete'|trans }}"
                             {{ fb_api_link({ modal: { type: 'confirm', title: 'Delete this option? Services keep it as they have it.'|trans }, reload: true }) }}><svg class="icon"><use href="#trash" /></svg></a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}

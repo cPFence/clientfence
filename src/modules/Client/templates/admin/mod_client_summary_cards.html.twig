@@ -228,7 +228,10 @@
             <div class="cf-row"><span>{{ 'Opened in the last 3 months'|trans }}</span><b>{{ ticket_counts.recent }}</b></div>
             <div class="cf-row"><span>{{ 'Total'|trans }}</span><b>{{ ticket_counts.total }}</b></div>
             <div class="card-footer d-flex flex-wrap gap-2">
+                {# ClientFence core patch (CF-885): not for staff who may only view tickets (support/ticket_create refuses it). #}
+                {% if has_permission('support', 'manage_tickets') %}
                 <a class="btn btn-sm btn-primary" href="{{ 'support'|url(query: { 'client_id': client.id }) }}#tab-new">{{ 'Open New Ticket'|trans }}</a>
+                {% endif %}
                 <a class="btn btn-sm btn-outline-secondary" href="#tab-support" role="button" data-tab-jump>{{ 'View All Tickets'|trans }}</a>
             </div>
         </div>

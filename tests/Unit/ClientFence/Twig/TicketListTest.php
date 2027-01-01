@@ -28,7 +28,7 @@ test('the staff ticket list has the WHMCS columns, the last reply time and a nam
     $html = (new StrictTemplateRenderer())->renderTemplate(PATH_MODS . '/Support/templates/admin/mod_support_tickets.html.twig', [
         'request' => new PermissiveStub(['ajax' => true]),
         'admin' => $admin,
-    ]);
+    ], hasPermission: static fn (): bool => true);
     $document = new DOMDocument();
     @$document->loadHTML($html, LIBXML_NONET);
     $xpath = new DOMXPath($document);

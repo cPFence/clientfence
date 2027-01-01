@@ -34,11 +34,13 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'label' => __trans('Support'),
                 'class' => 'headset',
             ],
+            // ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it.
             'subpages' => [
                 [
                     'location' => 'support',
                     'label' => __trans('Support Tickets'),
                     'uri' => $this->di['url']->adminLink('support', ['status' => 'open']),
+                    'permission' => 'view',
                     'index' => 100,
                     'class' => '',
                 ],
@@ -46,6 +48,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'support',
                     'label' => __trans('Canned Responses'),
                     'uri' => $this->di['url']->adminLink('support/canned-responses'),
+                    'permission' => 'view',
                     'index' => 400,
                     'class' => '',
                 ],
@@ -54,6 +57,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'support',
                     'label' => __trans('Email import log'),
                     'uri' => $this->di['url']->adminLink('support/email-import'),
+                    'permission' => 'view',
                     'index' => 450,
                     'class' => '',
                 ],
@@ -62,6 +66,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'location' => 'support',
                     'label' => __trans('Ratings & Feedback'),
                     'uri' => $this->di['url']->adminLink('support/ratings'),
+                    'permission' => 'view',
                     'index' => 460,
                     'class' => '',
                 ],
@@ -74,6 +79,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'location' => 'support',
                 'label' => __trans('Network Issues'),
                 'uri' => $this->di['url']->adminLink('support/network-issues'),
+                'permission' => 'view',
                 'index' => 470,
                 'class' => '',
             ];
@@ -88,6 +94,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'index' => 350,
                 'label' => __trans('Helpdesks'),
                 'uri' => $this->di['url']->adminLink('support/helpdesks'),
+                'permission' => 'view',
                 'class' => '',
             ];
         }
@@ -99,6 +106,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 500,
                     'label' => __trans('Knowledge Base'),
                     'uri' => $this->di['url']->adminLink('support/kb'),
+                    'permission' => 'view',
                     'class' => '',
                 ];
         }

@@ -172,6 +172,8 @@
                                     {% else %}
                                         <div class="input-group">
                                             {{ mf.selectbox('form_id', admin.formbuilder_get_pairs, product.form_id, 0, 'None'|trans) }}
+                                            {# ClientFence core patch (CF-885): the form builder's page only for staff it lets in (hasManagePermission()). #}
+                                            {% if has_permission('formbuilder', 'manage_settings') %}
                                             <a href="{{ 'extension/settings/formbuilder'|url }}{% if product.form_id %}?id={{ product.form_id }}{% endif %}" class="btn" id="formbuilder_btn">
                                                 {% if product.form_id %}
                                                 <svg class="icon">
@@ -185,6 +187,7 @@
                                                 {{ 'Add New'|trans }}
                                                 {% endif %}
                                             </a>
+                                            {% endif %}
                                         </div>
                                     {% endif %}
                                 </div>
@@ -655,7 +658,7 @@
         });
     })();
     document.addEventListener('DOMContentLoaded', function() {
-        if (document.querySelector("[name='form_id']")) {
+        if (document.getElementById("formbuilder_btn")) {
             const formId = document.querySelector("[name='form_id']").value;
             const btn = document.getElementById("formbuilder_btn");
 

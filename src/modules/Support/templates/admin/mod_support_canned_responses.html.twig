@@ -3,9 +3,12 @@
 {% import 'macro_functions.html.twig' as mf %}
 
 {% set active_menu = 'support' %}
+{# ClientFence core patch (CF-885): staff who may only view canned responses get no new or delete buttons (the API refuses them). #}
+{% set can_manage_canned = has_permission('support', 'manage_canned') %}
 {% set has_filter_panel = true %}
 {% set filter_panel_id = 'page-search-filters' %}
 {% set filter_panel_open = request_has_filters %}
+{% if can_manage_canned %}
 {% set new_canned_response_action %}
     <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newCannedResponseModal">
         <svg class="icon">
@@ -22,6 +25,7 @@
         {{ 'New Category'|trans }}
     </button>
 {% endset %}
+{% endif %}
 
 {% block breadcrumbs %}
     <ol class="breadcrumb">
@@ -64,7 +68,7 @@
                     <div class="tab-pane fade show active" id="tab-index" role="tabpanel">
             {{ include('partial_search.html.twig', {
                 search_body_class: filter_panel_open ? 'pb-2 border-bottom-0' : '',
-                search_toolbar_actions: new_canned_response_action
+                search_toolbar_actions: new_canned_response_action|default('')
             }) }}
             <section id="{{ filter_panel_id }}" class="card-body pt-0 px-3 pb-3 border-bottom collapse{% if filter_panel_open %} show{% endif %}">
                 <form method="get" class="border border-top-0 rounded-top-0 rounded-bottom-3 bg-body-tertiary p-3">
@@ -127,12 +131,14 @@
                                 <use href="#edit" />
                             </svg>
                         </a>
+                        {% if can_manage_canned %}
                         <a class="btn btn-icon" href="{{ 'support/canned_delete'|api_url(query: { 'id': response.id }) }}"
                             {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'support/canned-responses'|url}) }}>
                             <svg class="icon">
                                 <use href="#trash" />
                             </svg>
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% else %}
@@ -149,11 +155,13 @@
         </div>
 
         <div class="tab-pane fade" id="tab-categories" role="tabpanel">
+            {% if can_manage_canned %}
             <div class="card-body border-bottom py-3">
                 <div class="d-flex justify-content-end">
                     {{ new_canned_category_action|raw }}
                 </div>
             </div>
+            {% endif %}
             <div class="table-responsive">
             <table class="table card-table table-vcenter table-striped text-nowrap">
                 <thead>
@@ -175,12 +183,14 @@
                                     <use href="#edit" />
                                 </svg>
                             </a>
+                            {% if can_manage_canned %}
                             <a class="btn btn-icon" href="{{ 'support/canned_category_delete'|api_url(query: { 'id': cat_id }) }}"
                                 {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'support/canned-responses#tab-categories'|url}) }}>
                                 <svg class="icon">
                                     <use href="#trash" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
@@ -196,6 +206,7 @@
             </div>
         </div>
 
+        {% if can_manage_canned %}
         <div class="modal modal-blur fade" id="newCannedResponseModal" tabindex="-1" aria-labelledby="newCannedResponseModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down modal-lg">
                 <form class="modal-content fb-modal-form" method="post" action="{{ 'support/canned_create'|api_url }}" {{ fb_api_form({redirect: 'support/canned-responses'|url}) }}>
@@ -234,7 +245,9 @@
                 </form>
             </div>
         </div>
+        {% endif %}
 
+        {% if can_manage_canned %}
         <div class="modal modal-blur fade" id="newCannedCategoryModal" tabindex="-1" aria-labelledby="newCannedCategoryModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <form class="modal-content" method="post" action="{{ 'support/canned_category_create'|api_url }}" {{ fb_api_form({redirect: 'support/canned-responses#tab-categories'|url}) }}>
@@ -253,6 +266,7 @@
                 </form>
             </div>
         </div>
+        {% endif %}
     </div>
 {% endblock %}
 

@@ -5,6 +5,9 @@
 {% block meta_title %}{{ 'Product Promotions'|trans }}{% endblock %}
 
 {% set active_menu = 'products' %}
+{# ClientFence core patch (CF-885): staff who may only view promotions get no new, duplicate or delete buttons (the API refuses them). #}
+{% set can_manage_promos = has_permission('product', 'manage_promos') %}
+{% if can_manage_promos %}
 {% set promo_toolbar_actions %}
     <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newPromoModal">
         <svg class="icon">
@@ -13,6 +16,7 @@
         {{ 'New Promotion'|trans }}
     </button>
 {% endset %}
+{% endif %}
 
 {% block breadcrumbs %}
     <ol class="breadcrumb">
@@ -38,7 +42,7 @@
             </div>
         </div>
         <div class="card-body p-0">
-            {{ include('partial_search.html.twig', { search_toolbar_actions: promo_toolbar_actions }) }}
+            {{ include('partial_search.html.twig', { search_toolbar_actions: promo_toolbar_actions|default('') }) }}
                 <div class="table-responsive">
                 {# ClientFence core patch: the code as a coupon chip, the discount in bold and a use meter under the limit (CF-135 redesign). #}
                 <table class="table card-table table-vcenter table-striped">
@@ -107,6 +111,7 @@
                                 </svg>
                             </a>
                             {% endif %}
+                            {% if can_manage_promos %}
                             <a class="btn btn-icon" href="{{ 'product/promo_duplicate'|api_url(query: { 'id': promo.id }) }}" title="{{ 'Duplicate'|trans }}"
                                 {{ fb_api_link({redirect: 'product/promos'|url}) }}>
                                 <svg class="icon">
@@ -127,6 +132,7 @@
                                     </svg>
                                 </button>
                             {% endif %}
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
@@ -142,6 +148,7 @@
                     {{ include('partial_pagination.html.twig', { 'list': promos, 'url': 'product/promos', 'split_footer_controls': true }) }}
                 </div>
 
+        {% if can_manage_promos %}
         <div class="modal modal-blur fade" id="newPromoModal" tabindex="-1" aria-labelledby="newPromoModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down modal-xl">
                 <form class="modal-content fb-modal-form" method="post" action="{{ 'product/promo_create'|api_url }}" {{ fb_api_form({redirect: 'product/promos'|url}) }}>
@@ -394,6 +401,7 @@
                 </form>
             </div>
         </div>
+        {% endif %}
     </div>
 {% endblock %}
 

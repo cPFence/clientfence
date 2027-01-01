@@ -158,7 +158,10 @@
             {% endblock %}
 
             {% block form_actions %}
+                {# ClientFence core patch (CF-885): no Update for staff who may only view products (product/addon_update refuses it). #}
+                {% if has_permission('product', 'manage_products') %}
                 <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+                {% endif %}
             {% endblock %}
         {% endembed %}
     </form>

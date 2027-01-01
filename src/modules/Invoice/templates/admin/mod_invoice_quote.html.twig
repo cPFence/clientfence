@@ -5,7 +5,9 @@
 
 {% import 'macro_functions.html.twig' as mf %}
 {% set active_menu = 'invoice' %}
-{% set editable = quote is null or quote.stage != 'accepted' %}
+{# ClientFence core patch (CF-885): staff who may only view invoices read a quote: no editing, sending, accepting or deleting (the API refuses them). #}
+{% set can_manage_invoices = has_permission('invoice', 'manage_invoices') %}
+{% set editable = can_manage_invoices and (quote is null or quote.stage != 'accepted') %}
 {% set stages = { 'draft': 'Draft'|trans, 'delivered': 'Delivered'|trans, 'on_hold': 'On Hold'|trans, 'lost': 'Lost'|trans, 'dead': 'Dead'|trans } %}
 {% set badges = { 'draft': 'bg-secondary-lt', 'delivered': 'bg-blue-lt', 'on_hold': 'bg-yellow-lt', 'accepted': 'bg-green-lt', 'lost': 'bg-red-lt', 'dead': 'bg-dark-lt' } %}
 {% set for_client = quote ? quote.client_id is not null : request.client_id|default('') != '' %}
@@ -28,14 +30,16 @@
             <a class="btn" href="{{ 'invoice/quotes'|url }}">{{ 'All quotes'|trans }}</a>
             {% if quote %}
                 <a class="btn" href="{{ ('invoice/quote/' ~ quote.id ~ '/pdf')|url }}">{{ 'Download PDF'|trans }}</a>
-                {% if quote.open %}
+                {% if quote.open and can_manage_invoices %}
                     <a class="btn btn-primary" href="{{ 'invoice/quote_send'|api_url(query: { 'id': quote.id }) }}"
                        {{ fb_api_link({ message: 'Quote sent'|trans, modal: { type: 'confirm', title: 'Send the quote by email?'|trans }, reload: true }) }}>{{ 'Send by email'|trans }}</a>
                     <a class="btn btn-success" href="{{ 'invoice/quote_accept'|api_url(query: { 'id': quote.id }) }}"
                        {{ fb_api_link({ message: 'Quote accepted: the invoice is made and emailed.'|trans, modal: { type: 'confirm', title: 'Accept the quote for the client? The invoice is made and emailed.'|trans }, reload: true }) }}>{{ 'Accept for the client'|trans }}</a>
                 {% endif %}
+                {% if can_manage_invoices %}
                 <a class="btn btn-icon" href="{{ 'invoice/quote_delete'|api_url(query: { 'id': quote.id }) }}" aria-label="{{ 'Delete'|trans }}" data-bs-toggle="tooltip" data-bs-title="{{ 'Delete'|trans }}"
                    {{ fb_api_link({ message: 'Quote deleted'|trans, modal: { type: 'confirm', title: 'Delete this quote?'|trans }, redirect: 'invoice/quotes'|url }) }}><svg class="icon"><use href="#trash" /></svg></a>
+                {% endif %}
             {% endif %}
         </div>
     </div>
@@ -66,7 +70,7 @@
                     {% if quote.recipient.deleted %}
                         <span class="fw-semibold">{{ quote.recipient.name }}</span>
                     {% elseif quote.client_id %}
-                        <a href="{{ ('client/manage/' ~ quote.client_id)|url }}">{{ quote.recipient.name }}</a>
+                        {% if has_permission('client', 'view') %}<a href="{{ ('client/manage/' ~ quote.client_id)|url }}">{% endif %}{{ quote.recipient.name }}{% if has_permission('client', 'view') %}</a>{% endif %}
                     {% else %}
                         <span class="fw-semibold">{{ quote.recipient.name }} <span class="badge bg-purple-lt">{{ 'Prospect'|trans }}</span></span>
                     {% endif %}
@@ -237,9 +241,11 @@
             </div>
         </div>
     </div>
+    {% if can_manage_invoices %}
     <div class="d-flex justify-content-end mb-3">
         <button type="submit" class="btn btn-primary">{{ quote ? 'Save quote'|trans : 'Create quote'|trans }}</button>
     </div>
+    {% endif %}
 </form>
 {% endblock %}
 

@@ -4,6 +4,8 @@
    and end, the description, and emailing the affected clients on saving. `issue` is null for a new one. #}
 
 {% set active_menu = 'support' %}
+{# ClientFence core patch (CF-885): staff who may only view tickets read a network issue: no Save or Delete (the API refuses them). #}
+{% set can_manage_tickets = has_permission('support', 'manage_tickets') %}
 {% set options = admin.support_network_issue_options %}
 {% set issue = issue ?: { 'id': 0, 'title': '', 'description': '', 'type': 'server', 'affecting': '', 'server_id': options.servers|keys|first|default(''), 'priority': 'medium', 'status': 'reported', 'start_at': null, 'end_at': null, 'emailed_at': null, 'emailed_count': 0 } %}
 {% set title = issue.id ? 'Network issue #%id%'|trans({ '%id%': issue.id }) : 'New Issue'|trans %}
@@ -29,7 +31,7 @@
             </div>
             <div class="card-actions btn-list">
                 <a class="btn" href="{{ 'support/network-issues'|url }}">{{ 'All issues'|trans }}</a>
-                {% if issue.id %}
+                {% if issue.id and can_manage_tickets %}
                     <a class="btn btn-icon" href="{{ 'support/network_issue_delete'|api_url(query: { 'id': issue.id }) }}" aria-label="{{ 'Delete'|trans }}" data-bs-toggle="tooltip" data-bs-title="{{ 'Delete'|trans }}"
                        {{ fb_api_link({ message: 'Issue deleted'|trans, modal: { type: 'confirm', title: 'Delete this issue?'|trans }, redirect: 'support/network-issues'|url }) }}><svg class="icon"><use href="#trash" /></svg></a>
                 {% endif %}
@@ -102,6 +104,7 @@
                 </div>
             </div>
         </div>
+        {% if can_manage_tickets %}
         <div class="card-footer d-flex flex-wrap gap-3 align-items-center justify-content-between">
             <label class="form-check mb-0">
                 <input class="form-check-input" type="checkbox" name="email" value="1">
@@ -109,6 +112,7 @@
             </label>
             <button class="btn btn-primary" type="submit">{{ issue.id ? 'Save issue'|trans : 'Create issue'|trans }}</button>
         </div>
+        {% endif %}
     </div>
 </form>
 {% endblock %}

@@ -35,12 +35,14 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'uri' => $this->di['url']->adminLink('order'),
                 'class' => 'package',
             ],
+            // ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it.
             'subpages' => [
                 [
                     'location' => 'order',
                     'index' => 100,
                     'label' => __trans('Overview'),
                     'uri' => $this->di['url']->adminLink('order'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
                 // ClientFence core patch: failed order actions (ActionFailures).
@@ -49,6 +51,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 200,
                     'label' => __trans('Failed actions'),
                     'uri' => $this->di['url']->adminLink('order/failed-actions'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
                 // ClientFence core patch: bulk price update, as WHMCS (BulkPrices).
@@ -57,6 +60,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 300,
                     'label' => __trans('Bulk price update'),
                     'uri' => $this->di['url']->adminLink('order/bulk-prices'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
                 // ClientFence core patch: move services to another product, linking existing hosting accounts (ProductMove).
@@ -65,6 +69,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 400,
                     'label' => __trans('Move services'),
                     'uri' => $this->di['url']->adminLink('order/move-services'),
+                    'permission' => 'view',
                     'class' => '',
                 ],
             ],

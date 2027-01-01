@@ -61,7 +61,7 @@ test('product settings only load forms when staff can view them', function (bool
         $twig->addFunction(new TwigFunction($function, static fn (mixed ...$arguments): string => ''));
     }
     $twig->addFunction(new TwigFunction('has_permission', function (string $module, ?string $permission = null) use ($allowed): bool {
-        expect($module)->toBe('formbuilder')->and($permission)->toBe('view');
+        expect($module)->toBe('formbuilder')->and($permission)->toBeIn(['view', 'manage_settings']);
 
         return $allowed;
     }));

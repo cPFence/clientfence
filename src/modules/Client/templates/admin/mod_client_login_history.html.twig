@@ -2,6 +2,8 @@
 
 {% import 'macro_functions.html.twig' as mf %}
 {% set can_view_client_login_history = has_permission('client', 'view_login_history') %}
+{# ClientFence core patch (CF-885): the client is a link only for staff who may open the client page. #}
+{% set can_view_clients = has_permission('client', 'view') %}
 
 {% block meta_title %}{{ 'Clients Login History'|trans }}{% endblock %}
 
@@ -34,6 +36,7 @@
                         <input class="form-control" type="text" id="client-login-history-id" name="id" value="{{ request.id }}" placeholder="{{ 'Login Event ID'|trans }}">
                     </div>
                 </div>
+                {% if can_view_clients %}
                 <div class="col-md-6 col-xl-5">
                     <div>
                         <label class="form-label text-muted small mb-1" for="client-login-history-client">{{ 'Client'|trans }}</label>
@@ -49,6 +52,7 @@
                         </select>
                     </div>
                 </div>
+                {% endif %}
                 <div class="col-md-6 col-xl-4">
                     <div>
                         <label class="form-label text-muted small mb-1" for="client-login-history-ip">{{ 'IP Address'|trans }}</label>
@@ -110,18 +114,20 @@
                 <td>{{ event.id }}</td>
                 {# ClientFence core patch: initials avatars instead of the drawn identicons, an empty list under the tray icon (CF-135 redesign). #}
                 <td>
-                    <a href='{{ "client/manage/#{event.client.id}"|url }}'>
+                    {% if can_view_clients %}<a href='{{ "client/manage/#{event.client.id}"|url }}'>{% endif %}
                         <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (event.client.first_name|first ~ event.client.last_name|first)|upper }}</span>
-                    </a>
+                    {% if can_view_clients %}</a>{% endif %}
                 </td>
                 <td>
-                    <a href='{{ "client/manage/#{event.client.id}"|url }}'>{{ event.client.first_name }} {{ event.client.last_name }}</a>
+                    {% if can_view_clients %}<a href='{{ "client/manage/#{event.client.id}"|url }}'>{% endif %}{{ event.client.first_name }} {{ event.client.last_name }}{% if can_view_clients %}</a>{% endif %}
                     {% if event.user_email %}<span class="text-muted">({{ 'authorized user %email%'|trans({'%email%': event.user_email}) }})</span>{% endif %}
+                    {% if can_view_clients %}
                     <a href="{{ request_path|url(query: request_query|merge({ 'client_id': event.client.id, 'page': null })) }}" class="ms-1" data-bs-toggle="tooltip" data-bs-title="{{ 'Show all login events for this client'|trans }}">
                         <svg class="icon icon-sm text-muted">
                             <use href="#filter" />
                         </svg>
                     </a>
+                    {% endif %}
                 </td>
                 <td class="text-nowrap">
                     <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
@@ -132,9 +138,11 @@
                                 <use href="#filter" />
                             </svg>
                         </a>
+                        {% if has_permission('antispam', 'manage') %}
                         <a href="{{ 'antispam/block_ip'|api_url(query: { 'ip': event.ip }) }}" {{ fb_api_link({ modal: {type: 'confirm', title: 'Block IP'|trans, content: ('Are you sure you want to block IP address %ip%?'|trans({'%ip%': event.ip}))}, reload: true }) }} title="{{ 'Block IP'|trans }}">
                             <svg class="icon icon-sm text-danger"><use href="#ban" /></svg>
                         </a>
+                        {% endif %}
                         {% endif %}
                     </div>
                 </td>

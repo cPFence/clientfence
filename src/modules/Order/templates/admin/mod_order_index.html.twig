@@ -3,6 +3,9 @@
 {% import 'macro_functions.html.twig' as mf %}
 
 {% set active_menu = 'order' %}
+{# ClientFence core patch (CF-885): staff who may only view orders get no delete, accept, stop, approve or refuse buttons, and a client or an invoice is a link only for staff who may open it (the API refuses them). #}
+{% set can_manage_orders = has_permission('order', 'manage') %}
+{% set can_view_clients = has_permission('client', 'view') %}
 {% set has_filter_panel = true %}
 {% set filter_panel_id = 'page-search-filters' %}
 {# ClientFence core patch: a status filter alone keeps the counter cards (the ClientFence admin frame filters the list in place). #}
@@ -233,9 +236,11 @@
                     <table class="table card-table table-vcenter table-striped text-nowrap sortable">
                         <thead>
                             <tr>
+                                {% if can_manage_orders %}
                                 <th class="w-1 no-sort">
                                     <input class="form-check-input m-0 align-middle batch-delete-master-checkbox" type="checkbox">
                                 </th>
+                                {% endif %}
                                 <th class="w-1">#</th>
                                 <th class="w-1"></th>
                                 <th>{{ 'Name'|trans }}</th>
@@ -250,17 +255,19 @@
                             {% set orders = admin.order_get_list({ 'per_page': 25, 'page': request.page }|merge(request)) %}
                             {% for i, order in orders.list %}
                             <tr>
+                                {% if can_manage_orders %}
                                 <td>
                                     <input class="form-check-input m-0 align-middle batch-delete-checkbox" type="checkbox" data-item-id="{{ order.id }}">
                                 </td>
+                                {% endif %}
                                 <td><a href='{{ "order/manage/#{order.id}"|url }}'>#{{ order.id }}</a></td>
                                 <td>
-                                    <a href='{{ "client/manage/#{order.client_id}"|url }}'>
+                                    {% if can_view_clients %}<a href='{{ "client/manage/#{order.client_id}"|url }}'>{% endif %}
                                         <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (order.client.first_name|first ~ order.client.last_name|first)|upper }}</span>
-                                    </a>
+                                    {% if can_view_clients %}</a>{% endif %}
                                 </td>
                                 <td>
-                                    <a href='{{ "client/manage/#{order.client_id}"|url }}'>{{ order.client.first_name }} {{ order.client.last_name }}</a>
+                                    {% if can_view_clients %}<a href='{{ "client/manage/#{order.client_id}"|url }}'>{% endif %}{{ order.client.first_name }} {{ order.client.last_name }}{% if can_view_clients %}</a>{% endif %}
                                 </td>
                                 <td>
                                     <a href='{{ "order/manage/#{order.id}"|url }}'>{{ order.title }}</a>
@@ -276,12 +283,14 @@
                                             <use href="#edit" />
                                         </svg>
                                     </a>
+                                    {% if can_manage_orders %}
                                     <a class="btn btn-icon" href="{{ 'order/delete'|api_url(query: { 'id': order.id }) }}"
                                         {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'order'|url}) }}>
                                         <svg class="icon">
                                             <use href="#trash" />
                                         </svg>
                                     </a>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% else %}
@@ -295,7 +304,9 @@
 
                 <div class="card-footer d-flex align-items-center justify-content-between">
                     <div>
+                        {% if can_manage_orders %}
                         {% include 'partial_batch_delete.html.twig' with { 'action': 'order/batch_delete' } %}
+                        {% endif %}
                     </div>
                     <div class="d-flex align-items-center gap-2 flex-grow-1">
                         {% include 'partial_pagination.html.twig' with { 'list': orders, 'url': 'order' } %}
@@ -338,13 +349,15 @@
                         {% for request in cancel_requests %}
                         <tr>
                             <td class="text-nowrap">{{ request.created_at|format_datetime }}</td>
-                            <td><a href="{{ ('client/manage/' ~ request.client_id)|url }}">{{ request.client_first_name }} {{ request.client_last_name }}</a></td>
+                            <td>{% if can_view_clients %}<a href="{{ ('client/manage/' ~ request.client_id)|url }}">{% endif %}{{ request.client_first_name }} {{ request.client_last_name }}{% if can_view_clients %}</a>{% endif %}</td>
                             <td><a href="{{ ('order/manage/' ~ request.client_order_id)|url }}">#{{ request.client_order_id }} {{ request.order_title }}</a></td>
                             <td class="text-nowrap">{{ request.type == 'end_of_period' ? 'End of billing period'|trans ~ (request.expires_at ? ' (' ~ request.expires_at|format_date ~ ')' : '') : 'Immediate'|trans }}</td>
                             <td class="text-wrap">{{ request.reason }}</td>
                             <td class="text-nowrap">
+                                {% if can_manage_orders %}
                                 <a class="btn btn-primary btn-sm" {{ fb_api_link({href: 'order/cancel_request_accept'|api_url(query: {id: request.id}), modal: {type: 'confirm', title: 'Accept the cancellation request?'|trans, content: (request.type == 'end_of_period' ? 'The service is cancelled at the end of its paid period.'|trans : 'The service is cancelled now.'|trans)}, reload: true}) }}>{{ 'Accept'|trans }}</a>
                                 <a class="btn btn-secondary btn-sm" {{ fb_api_link({href: 'order/cancel_request_stop'|api_url(query: {id: request.id}), modal: {type: 'confirm', title: 'Stop the cancellation request?'|trans, content: 'The service is not cancelled. Tell the client if needed.'|trans}, reload: true}) }}>{{ 'Stop'|trans }}</a>
+                                {% endif %}
                             </td>
                         </tr>
                         {% else %}
@@ -378,7 +391,7 @@
                     <tbody>
                         {% for scheduled in scheduled_cancellations %}
                         <tr>
-                            <td><a href="{{ ('client/manage/' ~ scheduled.client_id)|url }}">{{ scheduled.client_first_name }} {{ scheduled.client_last_name }}</a></td>
+                            <td>{% if can_view_clients %}<a href="{{ ('client/manage/' ~ scheduled.client_id)|url }}">{% endif %}{{ scheduled.client_first_name }} {{ scheduled.client_last_name }}{% if can_view_clients %}</a>{% endif %}</td>
                             <td><a href="{{ ('order/manage/' ~ scheduled.id)|url }}">#{{ scheduled.id }} {{ scheduled.title }}</a></td>
                             <td class="text-nowrap">{{ scheduled.expires_at|format_date }}</td>
                             <td class="text-nowrap">{{ include('mod_order_scheduled_stop.html.twig', { 'order_id': scheduled.id, 'pro_stop': pro_stop }) }}</td>
@@ -413,19 +426,21 @@
                         {% for hold in holds %}
                         <tr>
                             <td class="text-nowrap">{{ hold.created_at|format_datetime }}</td>
-                            <td><a href="{{ ('client/manage/' ~ hold.client_id)|url }}">{{ hold.client_first_name }} {{ hold.client_last_name }}</a></td>
+                            <td>{% if can_view_clients %}<a href="{{ ('client/manage/' ~ hold.client_id)|url }}">{% endif %}{{ hold.client_first_name }} {{ hold.client_last_name }}{% if can_view_clients %}</a>{% endif %}</td>
                             <td>
                                 <a href="{{ ('order/manage/' ~ hold.client_order_id)|url }}">#{{ hold.client_order_id }} {{ hold.order_title }}</a>
-                                {% if hold.invoice_id %}<div class="small"><a href="{{ ('invoice/manage/' ~ hold.invoice_id)|url }}">{{ 'Invoice #:id'|trans({ ':id': hold.invoice_id }) }}</a></div>{% endif %}
+                                {% if hold.invoice_id %}<div class="small">{% if has_permission('invoice', 'view') %}<a href="{{ ('invoice/manage/' ~ hold.invoice_id)|url }}">{% endif %}{{ 'Invoice #:id'|trans({ ':id': hold.invoice_id }) }}{% if has_permission('invoice', 'view') %}</a>{% endif %}</div>{% endif %}
                             </td>
                             {# ClientFence: a checkout held by several checks names the others in its note as [reason] (Order\Holds::combine()). #}
                             {% set hold_reasons = { 'network': 'Hosting network'|trans, 'fraud': 'Fraud check'|trans, 'new_client': 'New client'|trans, 'id_document': 'ID document'|trans } %}
                             <td class="text-wrap">{{ hold_reasons[hold.reason]|default(hold.reason) }}{% if hold.note %}: {{ hold.note|replace({ '[network]': '· ' ~ hold_reasons.network ~ ':', '[fraud]': '· ' ~ hold_reasons.fraud ~ ':', '[new_client]': '· ' ~ hold_reasons.new_client, '[id_document]': '· ' ~ hold_reasons.id_document }) }}{% endif %}</td>
                             <td class="text-nowrap">
+                                {% if can_manage_orders %}
                                 <a class="btn btn-primary btn-sm" {{ fb_api_link({href: 'order/hold_approve'|api_url(query: {id: hold.id}), modal: {type: 'confirm', title: 'Approve the order?'|trans, content: 'The invoice is issued to the client (paid from their credit when it covers it) and setup carries on.'|trans}, reload: true}) }}>{{ 'Approve'|trans }}</a>
                                 <a class="btn btn-secondary btn-sm" {{ fb_api_link({href: 'order/hold_refuse'|api_url(query: {id: hold.id}), modal: {type: 'confirm', title: 'Refuse the order?'|trans, content: 'The orders and their invoice are cancelled.'|trans}, reload: true}) }}>{{ 'Refuse'|trans }}</a>
                                 {% if has_permission('antispam', 'manage_settings') %}
                                 <a class="btn btn-danger btn-sm" {{ fb_api_link({href: 'order/hold_refuse'|api_url(query: {id: hold.id, ban: 1}), modal: {type: 'confirm', title: 'Refuse and ban the email?'|trans, content: 'The orders and their invoice are cancelled, and :email is added to the banned emails.'|trans({ ':email': hold.client_email }) }, reload: true}) }}>{{ 'Refuse and ban'|trans }}</a>
+                                {% endif %}
                                 {% endif %}
                             </td>
                         </tr>

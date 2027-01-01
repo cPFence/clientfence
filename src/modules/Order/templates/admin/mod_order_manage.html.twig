@@ -21,6 +21,7 @@
 {% endblock %}
 
 {% set active_menu = 'order' %}
+{# ClientFence core patch (CF-885): the product and the client are links only for staff who may open them. #}
 
 {% set service_partial = 'mod_service' ~ order.service_type ~ '_manage.html.twig' %}
 {# ClientFence core patch: a switched-off type module's sections and commands are left out (its API refuses, so the page failed). #}
@@ -132,7 +133,7 @@
                         <div class="cf-inv">
                             <div class="cf-inv-hero">
                                 <div>
-                                    <div class="cf-client-name"><a href='{{ "product/manage/#{order.product_id}"|url }}'>{{ order.title }}</a></div>
+                                    <div class="cf-client-name">{% if has_permission('product', 'view') %}<a href='{{ "product/manage/#{order.product_id}"|url }}'>{% endif %}{{ order.title }}{% if has_permission('product', 'view') %}</a>{% endif %}</div>
                                     {# ClientFence core patch: a renewing domain's summary shows its next renewal amount and term instead of the order total. #}
                                     {% if renewal %}
                                     <div class="cf-inv-figure cf-tone-{{ tone }}">{{ renew_amount }}</div>
@@ -163,7 +164,7 @@
                             <div class="cf-inv-client flex-wrap">
                                 <span class="cf-avatar" aria-hidden="true">{{ (order.client.first_name|default('')|first ~ order.client.last_name|default('')|first)|upper }}</span>
                                 <div class="cf-inv-who">
-                                    <a href='{{ "client/manage/#{order.client.id}"|url }}'>{{ order.client.first_name }} {{ order.client.last_name }}</a>
+                                    {% if has_permission('client', 'view') %}<a href='{{ "client/manage/#{order.client.id}"|url }}'>{% endif %}{{ order.client.first_name }} {{ order.client.last_name }}{% if has_permission('client', 'view') %}</a>{% endif %}
                                     {% if order.client.company|default('') %}<span class="text-secondary"><bdi>{{ order.client.company }}</bdi></span>{% endif %}
                                     {% if order.client.email|default('') %}<span class="text-secondary small">{{ order.client.email }}</span>{% endif %}
                                 </div>
@@ -172,8 +173,8 @@
                                     <a class="btn btn-sm btn-outline-primary ms-auto" href="{{ ('client/manage/' ~ order.client.id)|url }}#tab-orders">{{ 'View Products & Services'|trans }}</a>
                                 {% endif %}
                                 {# ClientFence core patch: staff move the service to another client (Order/ClientMove.php, CF-183). #}
-                                {% if has_permission('order', 'manage') %}
-                                    <button type="button" class="btn btn-sm btn-outline-primary{{ has_permission('client', 'view') ? '' : ' ms-auto' }}" data-bs-toggle="modal" data-bs-target="#moveClientModal">{{ 'Move to Another Client'|trans }}</button>
+                                {% if has_permission('order', 'manage') and has_permission('client', 'view') %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#moveClientModal">{{ 'Move to Another Client'|trans }}</button>
                                 {% endif %}
                             </div>
                             <dl class="cf-facts">
@@ -204,7 +205,9 @@
                                     {# ClientFence core patch: each module's data only for staff with that module (the page crashed for the others). #}
                                     {% if order.promo_id %}{{ has_permission('product', 'view') ? admin.product_promo_get({ 'id': order.promo_id }).code : '#' ~ order.promo_id }}{% else %}-{% endif %}
                                     {% if promo_staff %}
+                                        {% if has_permission('product', 'view') %}
                                         <button type="button" class="btn btn-sm btn-outline-primary ms-1" data-bs-toggle="modal" data-bs-target="#orderPromoModal">{{ 'Change'|trans }}</button>
+                                        {% endif %}
                                         {% if order.promo_id and order.promo_recurring %}
                                             <a class="btn btn-sm btn-outline-danger ms-1" {{ fb_api_link({ href: 'order/promo_set'|api_url(query: { id: order.id }), modal: { type: 'confirm', title: 'Remove the promotion? The next renewals are charged in full, unless an automatic promotion applies to the client. Invoices already issued do not change.'|trans }, reload: true }) }}>{{ 'Remove'|trans }}</a>
                                         {% endif %}
@@ -334,7 +337,7 @@
                     {% if has_permission('invoice', 'manage_invoices') %}
                     <a class="dropdown-item" {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>{{ 'Issue Invoice'|trans }}</a>
                     {% endif %}
-                    {% elseif has_permission('invoice', 'manage_invoices') and has_permission('product', 'manage_promos') %}
+                    {% elseif has_permission('invoice', 'manage_invoices') and has_permission('product', 'manage_promos') and has_permission('product', 'view') %}
                     {# ClientFence core patch: a promotion for this order goes on its unpaid invoice (Invoice/Promotions.php). #}
                     <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#promoModal">{{ 'Apply Promotion'|trans }}</button>
                     {% endif %}
@@ -434,7 +437,7 @@
             </div>
         {% endif %}
         {# ClientFence core patch: the promotion for the next renewals (Invoice/Promotions.php setOnOrder()). #}
-        {% if has_permission('order', 'manage') and has_permission('product', 'manage_promos') %}
+        {% if has_permission('order', 'manage') and has_permission('product', 'manage_promos') and has_permission('product', 'view') %}
             <div class="modal modal-blur fade" id="orderPromoModal" tabindex="-1" aria-labelledby="orderPromoModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
@@ -488,7 +491,7 @@
                 </div>
             </div>
         {% endif %}
-        {% if has_permission('order', 'manage') %}
+        {% if has_permission('order', 'manage') and has_permission('client', 'view') %}
             <div class="modal modal-blur fade" id="moveClientModal" tabindex="-1" aria-labelledby="moveClientModalLabel" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">

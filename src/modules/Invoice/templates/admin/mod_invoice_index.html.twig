@@ -11,7 +11,10 @@
 {% set filter_panel_open = request_has_filters and request_query|filter((v, k) => k not in ['status', 'page', 'per_page', 'search'])|length > 0 %}
 {# ClientFence core patch: the New Invoice popup comes from the admin layout (mod_invoice_new_form.html.twig); ?client_id= picks that client. #}
 {% set bf_new_client = request.client_id ? admin.client_get({ 'id': request.client_id }) : null %}
-{% if has_permission('invoice', 'manage_invoices') %}
+{# ClientFence core patch (CF-885): staff who may only view invoices get no delete or "With Selected" buttons, and no client links without the client right (the API refuses them). #}
+{% set can_manage_invoices = has_permission('invoice', 'manage_invoices') %}
+{% set can_view_clients = has_permission('client', 'view') %}
+{% if can_manage_invoices %}
 {% set new_invoice_action %}
     <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#newInvoiceModal">
         <svg class="icon">
@@ -218,9 +221,11 @@
                 <table class="table card-table table-vcenter table-striped text-nowrap sortable">
                     <thead>
                         <tr>
+                            {% if can_manage_invoices %}
                             <th class="w-1 no-sort">
                                 <input type="checkbox" class="form-check-input m-0 align-middle batch-delete-master-checkbox">
                             </th>
+                            {% endif %}
                             <th class="w-1">#</th>
                             <th class="w-1 no-sort"></th>
                             <th>{{ 'Name'|trans }}</th>
@@ -236,21 +241,23 @@
                         {% set invoices = admin.invoice_get_list({ 'per_page': 25, 'page': request.page }|merge(request)|merge({ 'summary': 1 })) %}
                         {% for invoice in invoices.list %}
                         <tr>
+                            {% if can_manage_invoices %}
                             <td>
                                 <input type="checkbox" class="form-check-input m-0 align-middle batch-delete-checkbox" data-item-id="{{ invoice.id }}">
                             </td>
+                            {% endif %}
                             <td>
                                 <a href="{{ 'invoice/manage'|url }}/{{ invoice.id }}">{{ invoice.serie_nr }}</a>
                                 {# ClientFence core patch: the invoice's site, only with a site module (ClientFence\Site::named()). #}
                                 {% if invoice.site_name is defined %}<span class="badge bg-secondary-lt ms-1">{{ invoice.site_name }}</span>{% endif %}
                             </td>
                             <td>
-                                <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>
+                                {% if can_view_clients %}<a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{% endif %}
                                     <span class="cf-avatar cf-avatar-sm" aria-hidden="true">{{ (invoice.buyer.first_name|first ~ invoice.buyer.last_name|first)|upper }}</span>
-                                </a>
+                                {% if can_view_clients %}</a>{% endif %}
                             </td>
                             <td>
-                                <a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{{ invoice.buyer.first_name }} {{ invoice.buyer.last_name }}</a>
+                                {% if can_view_clients %}<a href='{{ "client/manage/#{invoice.client.id}"|url }}'>{% endif %}{{ invoice.buyer.first_name }} {{ invoice.buyer.last_name }}{% if can_view_clients %}</a>{% endif %}
                             </td>
                             <td class="text-end" data-sort="{{ invoice.total }}">{{ invoice.total|format_currency(invoice.currency ?? default_currency) }}</td>
                             {# ClientFence core patch (CF-403): the invoice dates in the site's date format when one is chosen, else Y-m-d as before; the table sorts by the dates, not their shown text (data-sort). #}
@@ -265,17 +272,19 @@
                                         <use href="#edit" />
                                     </svg>
                                 </a>
+                                {% if can_manage_invoices %}
                                 <a class="btn btn-icon" href="{{ 'invoice/delete'|api_url(query: { 'id': invoice.id }) }}"
                                     {{ fb_api_link({modal: {type: 'confirm', title: 'Are you sure?'|trans}, reload: true}) }}>
                                     <svg class="icon">
                                         <use href="#trash" />
                                     </svg>
                                 </a>
+                                {% endif %}
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td class="text-muted" colspan="10">{{ 'The list is empty'|trans }}</td>
+                            <td class="text-muted" colspan="{{ can_manage_invoices ? 10 : 9 }}">{{ 'The list is empty'|trans }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -284,6 +293,7 @@
                 <div class="card-footer d-flex align-items-center justify-content-between gap-3 flex-wrap">
                     {# ClientFence core patch: the "With Selected" bar, as WHMCS (Invoice Api batch_mark_paid() and the others, clientfence-admin.js). #}
                     {# ClientFence core patch: after the reload the bar says how many invoices were processed. #}
+                    {% if can_manage_invoices %}
                     <div class="bf-bulk" data-bf-bulk
                         data-bf-none-title="{{ 'No invoices selected'|trans }}"
                         data-bf-none-text="{{ 'Tick the invoices first.'|trans }}"
@@ -312,6 +322,7 @@
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="remind" data-bf-bulk-call="invoice/batch_send_reminder" data-bf-bulk-ask="Remind">{{ 'Send Reminder'|trans }}</button>
                         <button type="button" class="btn btn-sm btn-danger" data-bf-bulk-action="delete" data-bf-bulk-call="invoice/batch_delete" data-bf-bulk-ask="Delete">{{ 'Delete'|trans }}</button>
                     </div>
+                    {% endif %}
                     <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
                         {% include "partial_pagination.html.twig" with { 'list': invoices, 'url': 'invoice' } %}
                     </div>

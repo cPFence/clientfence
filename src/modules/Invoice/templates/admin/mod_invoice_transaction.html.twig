@@ -72,7 +72,8 @@
                             {% endif %}
                             <dl class="cf-facts">
                                 <div><dt>{{ 'ID'|trans }}</dt><dd>{{ transaction.id }}</dd></div>
-                                <div><dt>{{ 'Invoice ID'|trans }}</dt><dd><a href='{{ "invoice/manage/#{transaction.invoice_id}"|url }}'>{{ transaction.invoice_id|default('-') }}</a></dd></div>
+                                {# ClientFence core patch (CF-885): the invoice is a link only for staff who may view invoices. #}
+                                <div><dt>{{ 'Invoice ID'|trans }}</dt><dd>{% if has_permission('invoice', 'view') %}<a href='{{ "invoice/manage/#{transaction.invoice_id}"|url }}'>{% endif %}{{ transaction.invoice_id|default('-') }}{% if has_permission('invoice', 'view') %}</a>{% endif %}</dd></div>
                                 <div><dt>{{ 'Payment Gateway'|trans }}</dt><dd>{{ transaction.gateway|default('-') }}</dd></div>
                                 <div><dt>{{ 'Transaction ID on Payment Gateway'|trans }}</dt><dd>{{ transaction.txn_id|default('-') }}</dd></div>
                                 <div><dt>{{ 'Transaction Status on Payment Gateway'|trans }}</dt><dd>

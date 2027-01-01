@@ -21,6 +21,9 @@
 {% endblock %}
 
 {% set active_menu = 'support' %}
+{# ClientFence core patch (CF-885): staff who may only view tickets get no delete or "With Selected" buttons, and no client links without the client right (the API refuses them). #}
+{% set can_manage_tickets = has_permission('support', 'manage_tickets') %}
+{% set can_view_clients = has_permission('client', 'view') %}
 {% set has_filter_panel = true %}
 {% set filter_panel_id = 'page-search-filters' %}
 {# ClientFence core patch: a status filter alone keeps the counter cards (the ClientFence admin frame filters the list in place). #}
@@ -276,18 +279,22 @@
             </section>
             {# ClientFence core patch: the "With Selected" bar above and below the list, as WHMCS (TicketBulk). #}
             {% set bf_pins = admin.support_ticket_pinned_ids() %}
+            {% if can_manage_tickets %}
             <div class="card-body bf-bulk-top">
                 {{ include('mod_support_tickets_bulk.html.twig') }}
             </div>
+            {% endif %}
             <div class="table-responsive">
             {# ClientFence core patch: initials avatars instead of the drawn identicons (CF-135 redesign). #}
             <table class="table card-table table-vcenter table-striped sortable">
                 {# ClientFence core patch: the columns in the WHMCS order (Helpdesk, Subject, Author, Status). #}
                 <thead>
                     <tr>
+                        {% if can_manage_tickets %}
                         <th class="w-1 no-sort">
                             <input class="form-check-input m-0 align-middle batch-delete-master-checkbox" type="checkbox">
                         </th>
+                        {% endif %}
                         <th>{{ 'Helpdesk'|trans }}</th>
                         <th>{{ 'Subject'|trans }}</th>
                         <th>{{ 'Author'|trans }}</th>
@@ -302,9 +309,11 @@
                     {% for i, ticket in tickets.list %}
                     <tr class="priority_{{ ticket.priority|default(100) }}">
                         {% set bf_initials = ticket.author.name|default('')|split(' ')|slice(0, 2)|map(w => w|first)|join|upper %}
+                        {% if can_manage_tickets %}
                         <td>
                             <input class="form-check-input m-0 align-middle batch-delete-checkbox" type="checkbox" data-item-id="{{ ticket.id }}">
                         </td>
+                        {% endif %}
                         {# ClientFence core patch: the ticket's site, only with a site module (ClientFence\Site::named()). #}
                         <td>{{ ticket.helpdesk.name|default('-') }}{% if ticket.site_name is defined %} <span class="badge bg-secondary-lt ms-1">{{ ticket.site_name }}</span>{% endif %}</td>
                         <td>
@@ -328,12 +337,12 @@
                         <td>
                             {% if ticket.author.role|default('') == 'client' %}
                                 <div class="d-flex py-1 align-items-center">
-                                    <a href='{{ "client/manage/#{ticket.author.id}"|url }}'>
+                                    {% if can_view_clients %}<a href='{{ "client/manage/#{ticket.author.id}"|url }}'>{% endif %}
                                         <span class="cf-avatar cf-avatar-sm me-2" aria-hidden="true">{{ bf_initials }}</span>
-                                    </a>
+                                    {% if can_view_clients %}</a>{% endif %}
                                     <div class="flex-fill">
                                         <div class="font-weight-medium">
-                                            <a href='{{ "client/manage/#{ticket.author.id}"|url }}'>{{ ticket.author.name }}</a>
+                                            {% if can_view_clients %}<a href='{{ "client/manage/#{ticket.author.id}"|url }}'>{% endif %}{{ ticket.author.name }}{% if can_view_clients %}</a>{% endif %}
                                         </div>
                                         <div class="text-muted">{{ ticket.author.email }}</div>
                                     </div>
@@ -360,17 +369,19 @@
                                     <use href="#edit" />
                                 </svg>
                             </a>
+                            {% if can_manage_tickets %}
                             <a class="btn btn-icon" href="{{ 'support/ticket_delete'|api_url(query: { 'id': ticket.id }) }}"
                                 {{ fb_api_link({ message: 'Are you sure?'|trans, modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: 'support'|url }) }}>
                                 <svg class="icon">
                                     <use href="#trash" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td class="text-muted" colspan="8">{{ 'The list is empty'|trans }}</td>
+                        <td class="text-muted" colspan="{{ can_manage_tickets ? 8 : 7 }}">{{ 'The list is empty'|trans }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -378,7 +389,9 @@
             </div>
 
             <div class="card-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+                {% if can_manage_tickets %}
                 {{ include('mod_support_tickets_bulk.html.twig') }}
+                {% endif %}
                 {% include 'partial_pagination.html.twig' with { 'list': tickets, 'url': 'support' } %}
             </div>
         </div>

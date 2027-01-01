@@ -37,11 +37,13 @@ class Admin implements \ClientFence\InjectionAwareInterface
                 'uri' => $this->di['url']->adminLink('client'),
                 'class' => 'address-book',
             ],
+            // ClientFence core patch (CF-885): every page reads its list with the right named here, so the menu leaves it out without it.
             'subpages' => [
                 [
                     'location' => 'client',
                     'label' => __trans('Overview'),
                     'uri' => $this->di['url']->adminLink('client'),
+                    'permission' => 'view',
                     'index' => 100,
                     'class' => '',
                 ],
@@ -50,6 +52,7 @@ class Admin implements \ClientFence\InjectionAwareInterface
                     'index' => 900,
                     'label' => __trans('Client Login History'),
                     'uri' => $this->di['url']->adminLink('client/logins'),
+                    'permission' => 'view_login_history',
                     'class' => '',
                 ],
             ],

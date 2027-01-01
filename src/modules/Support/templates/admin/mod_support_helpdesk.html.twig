@@ -16,7 +16,7 @@
             </a>
         </li>
         <li class="breadcrumb-item">
-            <a href="{{ 'system'|url }}">{{ 'Settings'|trans }}</a>
+            {% if has_permission('system') %}<a href="{{ 'system'|url }}">{% endif %}{{ 'Settings'|trans }}{% if has_permission('system') %}</a>{% endif %}
         </li>
         <li class="breadcrumb-item">
             <a href="{{ helpdesks_url }}#tab-helpdesks">{{ 'Support'|trans }}</a>
@@ -152,6 +152,8 @@
                     </svg>
                     {{ 'Go Back'|trans }}
                 </a>
+                {# ClientFence core patch (CF-885): staff who may only view help desks get no Delete or Update (the API refuses them). #}
+                {% if has_permission('support', 'manage_helpdesk') %}
                 <a class="btn btn-danger" href="{{ 'support/helpdesk_delete'|api_url(query: { 'id': helpdesk.id }) }}"
                     {{ fb_api_link({ message: 'Are you sure?'|trans, modal: {type: 'confirm', title: 'Are you sure?'|trans}, redirect: helpdesks_url }) }}>
                     <svg class="icon">
@@ -160,6 +162,7 @@
                     {{ 'Delete'|trans }}
                 </a>
                 <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+                {% endif %}
             {% endblock %}
         {% endembed %}
     </form>

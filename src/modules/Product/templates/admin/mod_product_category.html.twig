@@ -161,7 +161,10 @@
                     </svg>
                     {{ 'Go Back'|trans }}
                 </a>
+                {# ClientFence core patch (CF-885): no Update for staff who may not manage categories (product/category_update refuses it). #}
+                {% if has_permission('product', 'manage_categories') %}
                 <button class="btn btn-primary" type="submit">{{ 'Update'|trans }}</button>
+                {% endif %}
             {% endblock %}
         {% endembed %}
     </form>

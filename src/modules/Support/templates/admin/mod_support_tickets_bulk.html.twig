@@ -28,5 +28,8 @@
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="merge">{{ 'Merge'|trans }}</button>
     <button type="button" class="btn btn-sm btn-outline-secondary" data-bf-bulk-action="close">{{ 'Close'|trans }}</button>
     <button type="button" class="btn btn-sm btn-danger" data-bf-bulk-action="delete">{{ 'Delete'|trans }}</button>
+    {# ClientFence core patch (CF-885): blocking a sender changes a Support setting, so it needs that right too (support/batch_block_delete). #}
+    {% if has_permission('support', 'manage_settings') %}
     <button type="button" class="btn btn-sm btn-danger" data-bf-bulk-action="block">{{ 'Block Sender & Delete'|trans }}</button>
+    {% endif %}
 </div>

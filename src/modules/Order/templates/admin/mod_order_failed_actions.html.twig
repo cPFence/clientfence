@@ -2,6 +2,8 @@
 {# ClientFence: failed order actions (ClientFence\Mod\Order\ActionFailures). #}
 
 {% set active_menu = 'order' %}
+{# ClientFence core patch (CF-885): a client's name is a link only for staff who may open the client. #}
+{% set can_view_clients = has_permission('client', 'view') %}
 {% set status = request.status|default('open') in ['open', 'resolved', 'dismissed', 'all'] ? request.status|default('open') : 'open' %}
 {% set can_manage = admin.system_is_allowed({ 'mod': 'order', 'f': 'manage' }) %}
 {% set action_names = {
@@ -66,7 +68,7 @@
                     </td>
                     <td class="text-nowrap">
                         {% if failure.client_id %}
-                            <a href="{{ 'client/manage'|url }}/{{ failure.client_id }}">{{ failure.client_name|default('#' ~ failure.client_id) }}</a>
+                            {% if can_view_clients %}<a href="{{ 'client/manage'|url }}/{{ failure.client_id }}">{% endif %}{{ failure.client_name|default('#' ~ failure.client_id) }}{% if can_view_clients %}</a>{% endif %}
                         {% else %}
                             <span class="text-muted">-</span>
                         {% endif %}
