@@ -2,21 +2,27 @@
 
 ## 1.0.74-beta.2 (2027-01-01)
 
-**Three more integrations in ClientFence Pro: the Pay.nl payment gateway, and the domain registrars mijn.host and Oxxa.** They come with ClientFence Pro 1.0.48. This beta also corrects the tax line on invoice PDFs.
+**Three more integrations in ClientFence Pro: the Pay.nl payment gateway, and the domain registrars mijn.host and Oxxa.** They come with ClientFence Pro 1.0.48, together with a way to stop a scheduled cancellation. This beta also corrects the tax line on invoice PDFs.
 
 ### Check after updating
 
-- **ClientFence Pro 1.0.48 needs ClientFence 1.0.74-beta.1 or later.** Update ClientFence first, then the Pro modules.
+- **ClientFence Pro 1.0.48 needs ClientFence 1.0.74-beta.2 or later.** Update ClientFence first, then the Pro modules.
 
 ### New in ClientFence Pro
 
 - **Pay.nl.** Take iDEAL, Wero, cards and the other methods of your Pay.nl account, with refunds from the invoice. [Guide](https://clientfence.com/docs/pro/payment-gateways/#set-up-paynl)
 - **mijn.host.** Register and transfer domains from ClientFence, with name servers, contacts, lock and transfer code. mijn.host renews the domains by itself. [Guide](https://clientfence.com/docs/pro/domain-registrars/#mijnhost)
 - **Oxxa.** Register, transfer and renew domains, and bring in your Oxxa prices with the price import. [Guide](https://clientfence.com/docs/pro/domain-registrars/#oxxa)
+- **Stop a scheduled cancellation.** A client who changes their mind keeps the service with one click until its end date, and staff can stop the cancellation too. [Guide](https://clientfence.com/docs/products-and-orders/cancellation-requests/#keep-a-service-after-the-cancellation-is-accepted)
+
+### Added
+
+- **Scheduled cancellations in view.** **Orders → Cancellation Requests** lists the services that end with their current period, and the order page shows the end date.
 
 ### Fixed
 
 - **Tax on invoice PDFs.** The tax line names the tax once, for example **VAT 21%**. Before, it said **VAT 21% Tax**.
+- **Accepted Currencies on a payment gateway.** Clear the whole selection to accept every currency again. Before, the old selection stayed.
 
 ## 1.0.74-beta.1 (2027-01-01)
 
