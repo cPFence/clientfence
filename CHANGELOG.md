@@ -27,7 +27,6 @@ Invoices and payments
 - **Part-paid invoices.** The client can pay only what is left. Before, choosing a subscription asked for the full price again.
 - **Credit already used for an invoice.** Staff can no longer remove credit that is set aside for an unpaid invoice.
 - **Canceled services.** When a service is canceled, its renewal line also goes from an invoice that has other charges on it.
-- **PDF documents.** Invoices, quotes and account statements are made with version 7 of the PDF library TCPDF, the version its maker still updates. Custom PDF layouts are not affected. An SVG logo that has its colors in a style sheet is now shown on invoices. In the notes of a right-to-left invoice, a bold word inside a sentence is printed as normal text and a link with its address.
 - **Promotions.** A percentage discount follows the new price when the options of an order change, and a promotion that staff add to a domain renewal uses the renewal price.
 - **WHMCS import: Payment Pending invoices.** They are not charged to a saved card or PayPal account by themselves, because the first payment may still arrive. [Guide](https://clientfence.com/docs/getting-started/import-from-whmcs/)
 
