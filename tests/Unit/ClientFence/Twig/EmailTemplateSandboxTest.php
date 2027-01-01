@@ -33,7 +33,7 @@ function emailSandboxEnvironment(?Closure $trans = null, bool $markdown = false)
     }
     foreach (array_diff([
         'format_currency', 'format_date', 'format_datetime', 'format_number', 'format_time', 'currency_name',
-        'currency_symbol', 'country_name', 'url', 'daysleft', 'trans', 'trans_html', 'period_title', 'markdown_to_html', 'ticket_to_html',
+        'currency_symbol', 'country_name', 'url', 'daysleft', 'trans', 'trans_html', 'trans_plural', 'period_title', 'markdown_to_html', 'ticket_to_html',
     ], $markdown ? ['markdown_to_html', 'ticket_to_html'] : []) as $filter) {
         $twig->addFilter(new TwigFilter($filter, $filter === 'trans' && $trans ? $trans : static fn (mixed $value, mixed ...$options): mixed => $value, ['is_variadic' => true]));
     }

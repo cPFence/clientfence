@@ -15606,5 +15606,21 @@
     {
         "file": "themes/palisade/html/mod_order_manage.html.twig",
         "done": "ClientFence core patch (CF-1068): a service already set to end with its period is not offered that choice again."
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_settings.html.twig",
+        "done": "ClientFence core patch (CF-621): the renewal reminder fields (slot admin.invoice.settings.renewal_reminders); shown disabled with the Pro label without a module that fills it."
+    },
+    {
+        "file": "modules/Client/Contacts.php",
+        "done": "ClientFence core patch (CF-621): a notice before a renewal has its price and may link its unpaid invoice."
+    },
+    {
+        "file": "library/ClientFence/Twig/EmailPolicy.php",
+        "done": "ClientFence core patch: trans_plural, for a sentence with a number."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-1071): raster images only, a remote SVG could load further resources (PHP 8.5 reads SVG too)."
     }
 ]

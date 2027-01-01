@@ -38,7 +38,8 @@ final class EmailPolicy
             // ClientFenceExtension
             // ClientFence core patch: trans_html, for a translated sentence with a link or bold part.
             // ClientFence core patch: ticket_to_html, a ticket message with its line breaks.
-            'url', 'daysleft', 'trans', 'trans_html', 'ticket_to_html',
+            // ClientFence core patch: trans_plural, for a sentence with a number.
+            'url', 'daysleft', 'trans', 'trans_html', 'trans_plural', 'ticket_to_html',
             // LegacyExtension
             'period_title',
             // MarkdownExtension

@@ -66,6 +66,14 @@
                             <small class="form-hint">{{ 'Comma-separated day intervals. Leave empty to disable automatic reminders after the invoice due date.'|trans }}</small>
                         </div>
                     </div>
+                    {# ClientFence core patch (CF-621): the renewal reminder fields (slot admin.invoice.settings.renewal_reminders); shown disabled with the Pro label without a module that fills it. #}
+                    {% set renewal_reminders %}{{ render_widgets('admin.invoice.settings.renewal_reminders', { params: params }) }}{% endset %}
+                    {% set pro_names = admin.clientfence_pro_choices({ 'list': 'invoices' }) %}
+                    {% if renewal_reminders|trim %}
+                        {{ renewal_reminders }}
+                    {% elseif pro_names %}
+                        {{ include('mod_invoice_settings_renewals.html.twig') }}
+                    {% endif %}
                     <div class="mt-3">
                         {# ClientFence core patch (forum #181): the note in other languages; an invoice gets its client's. #}
                         {% embed 'mod_system_text_versions.html.twig' with { fields: [{ key: 'invoice_default_note', label: 'Default Invoice Note'|trans, textarea: true, rows: 5 }], values: params } %}

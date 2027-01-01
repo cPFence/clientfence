@@ -7476,6 +7476,10 @@ msgstr ""
 msgid "Clients find the program on the Affiliates page of the client area. Staff can make any client an affiliate on the client's Affiliate tab."
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Clients get an email before a domain expires or a service renews. Separate the days with commas; an empty field sends nothing."
+msgstr ""
+
 #: src/modules/Invoice/ServicePayGateway.php
 msgid "Clients have saved payment methods on this gateway. Disable it instead of deleting it."
 msgstr ""
@@ -10576,6 +10580,14 @@ msgstr ""
 msgid "Domains are not sold in this store."
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Domains: days after expiry"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Domains: days before expiry"
+msgstr ""
+
 #: src/modules/Client/templates/client/mod_client_twofactor_settings.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_setup.html.twig src/modules/Clientfence/templates/admin/mod_clientfence_whmcs_panel.html.twig …
 msgid "Done"
 msgstr ""
@@ -11294,6 +11306,10 @@ msgstr ""
 
 #: src/modules/Email/templates/admin/mod_email_settings.html.twig
 msgid "Emails that have been sent or that failed to be sent will not be listed here."
+msgstr ""
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Emails to clients before a domain expires, after it has expired, and before a service or add-on renews."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_helpdesk_mail.html.twig
@@ -13184,6 +13200,10 @@ msgstr ""
 
 #: src/modules/Order/templates/admin/mod_order_manage.html.twig
 msgid "For an add-on that adds IP addresses to this licence or API key: one per line, optional. They are added when the add-on is activated."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "For example :days"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_backups_panel.html.twig
@@ -18592,6 +18612,10 @@ msgstr ""
 
 #: src/themes/admin_default/html_custom/mod_index_dashboard.html.twig
 msgid "Monthly recurring revenue"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Monthly services: days before renewal"
 msgstr ""
 
 #: src/modules/Servicehosting/templates/admin/mod_servicehosting_config.html.twig
@@ -25738,6 +25762,10 @@ msgstr ""
 msgid "Renewal Price Override"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Renewal Reminders"
+msgstr ""
+
 #: src/modules/Invoice/templates/email/mod_invoice_card_failed.html.twig src/modules/Invoice/templates/email/mod_invoice_created.html.twig src/modules/Invoice/templates/email/mod_invoice_due_after.html.twig …
 msgid "Renewal date"
 msgstr ""
@@ -27882,6 +27910,14 @@ msgstr ""
 msgid "Services and domains"
 msgstr ""
 
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services billed for longer than a month."
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services billed monthly or more often."
+msgstr ""
+
 #: src/modules/Client/templates/admin/mod_client_summary_cards.html.twig
 msgid "Services changed: :count"
 msgstr ""
@@ -27908,6 +27944,10 @@ msgstr ""
 
 #: src/modules/Index/templates/client/mod_index_dashboard.html.twig src/themes/palisade/html/mod_index_dashboard.html.twig
 msgid "Services to renew"
+msgstr ""
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services: days before renewal"
 msgstr ""
 
 #: src/modules/Security/templates/admin/mod_security_settings.html.twig
@@ -27991,7 +28031,7 @@ msgid "Set priority"
 msgstr ""
 
 #: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
-msgid "Set reminders for yourself or your team and get an alert when one is due."
+msgid "Set reminders for yourself or your team and get an alert when one is due. Clients can get an email before a domain expires or a service renews."
 msgstr ""
 
 #: src/modules/Support/templates/admin/mod_support_settings_escalation.html.twig

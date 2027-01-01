@@ -38403,3 +38403,48 @@ msgstr "这些服务将在各自的计费周期结束时取消。如需保留服
 #: src/modules/Order/templates/admin/mod_order_scheduled_notice.html.twig
 msgid "This service will be cancelled on :date."
 msgstr "此服务将于 :date 取消。"
+
+# To translate (tools/locales.py starter).
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Clients get an email before a domain expires or a service renews. Separate the days with commas; an empty field sends nothing."
+msgstr "域名到期或服务续费前，客户会收到邮件。请用逗号分隔天数，留空则不发送邮件。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Domains: days after expiry"
+msgstr "域名：到期后天数"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Domains: days before expiry"
+msgstr "域名：到期前天数"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Emails to clients before a domain expires, after it has expired, and before a service or add-on renews."
+msgstr "在域名到期前后，以及服务或附加项续费前，向客户发送邮件。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "For example :days"
+msgstr "例如 :days"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Monthly services: days before renewal"
+msgstr "按月计费的服务：续费前天数"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Renewal Reminders"
+msgstr "续费提醒"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services billed for longer than a month."
+msgstr "计费周期超过一个月的服务。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services billed monthly or more often."
+msgstr "每月或更频繁计费的服务。"
+
+#: src/modules/Invoice/templates/admin/mod_invoice_settings_renewals.html.twig
+msgid "Services: days before renewal"
+msgstr "服务：续费前天数"
+
+#: src/modules/Clientfence/templates/admin/mod_clientfence_pro.html.twig
+msgid "Set reminders for yourself or your team and get an alert when one is due. Clients can get an email before a domain expires or a service renews."
+msgstr "为自己或团队设置提醒，到时即可收到通知。客户可在域名到期或服务续费前收到邮件。"

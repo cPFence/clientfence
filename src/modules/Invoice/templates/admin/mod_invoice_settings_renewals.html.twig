@@ -1,0 +1,27 @@
+{# ClientFence core patch (CF-621): the renewal reminder fields of the Invoices settings page, saved with its form. Used by the module that fills the slot admin.invoice.settings.renewal_reminders; with pro_names they are disabled and show the Pro label. #}
+{% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+{% set pro_names = pro_names|default([]) %}
+<div class="border-top border-bottom py-3 mt-3">
+    <h5 class="card-title mb-1">{{ 'Renewal Reminders'|trans }}{{ pro.badge(pro_names) }}</h5>
+    <div class="form-hint mb-3">{{ 'Clients get an email before a domain expires or a service renews. Separate the days with commas; an empty field sends nothing.'|trans }}</div>
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <label class="form-label" for="renewal_reminder_domain_before">{{ 'Domains: days before expiry'|trans }}</label>
+            <input class="form-control" id="renewal_reminder_domain_before" type="text" name="renewal_reminder_domain_before" value="{{ params.renewal_reminder_domain_before|default('') }}" placeholder="{{ 'For example :days'|trans({ ':days': '30, 7' }) }}"{{ pro_names ? ' disabled' }}>
+        </div>
+        <div class="col-lg-6">
+            <label class="form-label" for="renewal_reminder_domain_after">{{ 'Domains: days after expiry'|trans }}</label>
+            <input class="form-control" id="renewal_reminder_domain_after" type="text" name="renewal_reminder_domain_after" value="{{ params.renewal_reminder_domain_after|default('') }}" placeholder="{{ 'For example :days'|trans({ ':days': '3' }) }}"{{ pro_names ? ' disabled' }}>
+        </div>
+        <div class="col-lg-6">
+            <label class="form-label" for="renewal_reminder_service_before">{{ 'Services: days before renewal'|trans }}</label>
+            <input class="form-control" id="renewal_reminder_service_before" type="text" name="renewal_reminder_service_before" value="{{ params.renewal_reminder_service_before|default('') }}" placeholder="{{ 'For example :days'|trans({ ':days': '30, 7' }) }}"{{ pro_names ? ' disabled' }}>
+            <small class="form-hint">{{ 'Services billed for longer than a month.'|trans }}</small>
+        </div>
+        <div class="col-lg-6">
+            <label class="form-label" for="renewal_reminder_monthly_before">{{ 'Monthly services: days before renewal'|trans }}</label>
+            <input class="form-control" id="renewal_reminder_monthly_before" type="text" name="renewal_reminder_monthly_before" value="{{ params.renewal_reminder_monthly_before|default('') }}" placeholder="{{ 'For example :days'|trans({ ':days': '3' }) }}"{{ pro_names ? ' disabled' }}>
+            <small class="form-hint">{{ 'Services billed monthly or more often.'|trans }}</small>
+        </div>
+    </div>
+</div>
