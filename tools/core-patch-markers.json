@@ -15622,5 +15622,13 @@
     {
         "file": "modules/Invoice/Service.php",
         "done": "ClientFence core patch (CF-1071): raster images only, a remote SVG could load further resources (PHP 8.5 reads SVG too)."
+    },
+    {
+        "file": "modules/System/Service.php",
+        "done": "ClientFence core patch (CF-1072): the invoice settings also send the next number they showed. Unchanged, it is not"
+    },
+    {
+        "file": "modules/Invoice/templates/admin/mod_invoice_settings.html.twig",
+        "done": "ClientFence core patch (CF-1072): an unchanged number is not saved over the counter."
     }
 ]

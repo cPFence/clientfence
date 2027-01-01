@@ -27,7 +27,7 @@
     {# ClientFence core patch: each section is its own glass card under a ruled heading, choices as tiles, the Save row stays in view (CF-135 redesign). #}
     <div class="cf-set">
         <h2 class="bf-h mb-0">{{ 'Invoice Settings'|trans }}</h2>
-        <form class="cf-set" method="post" action="{{ 'system/update_params'|api_url }}" {{ fb_api_form({message: 'Settings Updated'|trans}) }}>
+        <form class="cf-set" method="post" action="{{ 'system/update_params'|api_url }}" {{ fb_api_form({callback: 'cfInvoiceSettingsSaved'}) }}>
             <div class="card">
                 <div class="card-body">
                     <h4 class="card-title mb-3">{{ 'Invoice Timing'|trans }}</h4>
@@ -112,7 +112,9 @@
                         </div>
                         <div class="col-lg-4">
                             <label class="form-label" for="invoice_starting_number">{{ 'Next Paid Invoice Number'|trans }}</label>
-                            <input class="form-control" id="invoice_starting_number" type="number" min="1" step="1" max="{{ constant('PHP_INT_MAX') - 1 }}" required name="invoice_starting_number" value="{{ params.invoice_starting_number|default('') }}">
+                            <input class="form-control" id="invoice_starting_number" type="number" min="1" step="1" max="{{ constant('PHP_INT_MAX') - 1 }}" required name="invoice_starting_number" autocomplete="off" value="{{ params.invoice_starting_number|default('') }}">
+                            {# ClientFence core patch (CF-1072): an unchanged number is not saved over the counter. #}
+                            <input type="hidden" id="invoice_starting_number_shown" name="invoice_starting_number_shown" autocomplete="off" value="{{ params.invoice_starting_number|default('') }}">
                         </div>
                     </div>
                 </div>
@@ -242,4 +244,14 @@
         {# ClientFence: the accounting sync, saved on its own (invoice/accounting_save). #}
         {{ include('mod_invoice_settings_accounting.html.twig') }}
     </div>
+{% endblock %}
+
+{% block js %}
+<script nonce="{{ csp_nonce }}">
+    // A saved number is the shown one from here on, so the next save leaves the counter alone (CF-1072).
+    window.cfInvoiceSettingsSaved = () => {
+        document.getElementById('invoice_starting_number_shown').value = document.getElementById('invoice_starting_number').value;
+        ClientFence.ui.notify({{ 'Settings Updated'|trans|json_encode|raw }}, 'success');
+    };
+</script>
 {% endblock %}

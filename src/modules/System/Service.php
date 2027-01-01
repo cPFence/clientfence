@@ -389,6 +389,15 @@ class Service
 
     public function updateParams($data): bool
     {
+        // ClientFence core patch (CF-1072): the invoice settings also send the next number they showed. Unchanged, it is not
+        // saved: an invoice issued while the page was open has moved the counter on, and two would share a number.
+        if (isset($data['invoice_starting_number_shown'])) {
+            if ((string) $data['invoice_starting_number_shown'] === (string) ($data['invoice_starting_number'] ?? '')) {
+                unset($data['invoice_starting_number']);
+            }
+            unset($data['invoice_starting_number_shown']);
+        }
+
         $this->di['events_manager']->fire(['event' => 'onBeforeAdminSettingsUpdate', 'params' => $data]);
 
         foreach ($data as $key => $val) {

@@ -690,6 +690,26 @@ test('updateParams rejects invalid invoice counters before writing any settings'
     'overflow' => [PHP_INT_MAX . '0'],
 ]);
 
+test('updateParams saves the next invoice number only when it was changed on the page (CF-1072)', function (string $number, array $saved): void {
+    $service = Mockery::mock(Service::class)->makePartial();
+    $di = container();
+    $di['events_manager'] = Mockery::mock()->shouldIgnoreMissing();
+    $di['logger'] = Mockery::mock()->shouldIgnoreMissing();
+    $service->setDi($di);
+    $written = [];
+    $service->allows('setParamValue')->andReturnUsing(function ($param, $value) use (&$written): bool {
+        $written[$param] = $value;
+
+        return true;
+    });
+
+    $service->updateParams(['invoice_series' => 'BN-', 'invoice_starting_number' => $number, 'invoice_starting_number_shown' => '2562']);
+    expect($written)->toBe($saved);
+})->with([
+    'unchanged' => ['2562', ['invoice_series' => 'BN-']],
+    'changed' => ['5000', ['invoice_series' => 'BN-', 'invoice_starting_number' => '5000']],
+]);
+
 test('updateParams refuses the accounting sync settings to staff without the invoice settings permission', function (bool $allowed): void {
     $di = container();
     $staff = Mockery::mock();
