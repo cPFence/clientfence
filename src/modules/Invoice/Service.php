@@ -3333,23 +3333,32 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: the tax of the renewal invoice, made on the order's site (ServiceTax::siteSettings()).
         // ClientFence core patch: an unavailable site hides the renewal preview without blocking the domain page.
         try {
-            $amount = \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $years): float {
-                // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
-                $taxService = $this->di['mod_service']('Invoice', 'Tax');
-                $inclusive = $this->pricesIncludeTax((int) $client->id);
-                if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
-                    [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
-                }
-                $amount = max(0.0, $unit * $years - $off);
-
-                // Prices without tax: the invoice adds it on the line total (taxOf()).
-                return $inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0);
-            });
+            $amount = $this->renewalTotal($order, $client, $unit, $off, $years);
         } catch (\ClientFence\SiteUnavailableException) {
             return null;
         }
 
-        return ['amount' => round($amount, 2), 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
+        return ['amount' => $amount, 'years' => $years, 'free' => $productService->hasFreeDomainRenewal((int) $order->id)];
+    }
+
+    /**
+     * ClientFence core patch (CF-621): what the client pays for a renewal of the order, with the tax of its renewal invoice:
+     * the price per unit and the discount, both without the tax a shop adds on top.
+     */
+    public function renewalTotal(\Model_ClientOrder $order, \Model_Client $client, float $unit, float $off, float $quantity): float
+    {
+        return \ClientFence\Site::on($this->di, 'order', (int) $order->id, function () use ($client, $unit, $off, $quantity): float {
+            // Prices that include tax lose it for a client exempt from tax (applyInclusiveTax()).
+            $taxService = $this->di['mod_service']('Invoice', 'Tax');
+            $inclusive = $this->pricesIncludeTax((int) $client->id);
+            if ($inclusive && (float) $taxService->getTaxRateForClient($client) <= 0 && ($rate = (float) $taxService->getLocationTaxRate($client)) > 0) {
+                [$unit, $off] = [round($unit * 100 / (100 + $rate), 2), round($off * 100 / (100 + $rate), 2)];
+            }
+            $amount = max(0.0, $unit * $quantity - $off);
+
+            // Prices without tax: the invoice adds it on the line total (taxOf()).
+            return round($inclusive ? $amount : $amount + self::taxOf($amount, (float) $taxService->getTaxRateForClient($client), 0.0), 2);
+        });
     }
 
     protected function generateForOrderLocked(\Model_ClientOrder $order, $due_days = null, ?\Model_Invoice $into = null, bool $finish = true)
