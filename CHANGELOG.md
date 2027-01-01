@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- **Invoice numbers.** Saving the invoice settings while a new invoice was being issued could give two invoices the same number. The next number now only changes when you change it.
+- **New email templates.** Templates of a module you switch on are in the **Email Templates** list right away, so you can edit or switch them off before the first email goes out.
 - **Invoice PDFs on PHP 8.5.** An SVG logo loaded from another website is left out of the PDF again. Logos uploaded to your portal are not affected.
 
 ## 1.0.74-beta.3 (2027-01-01)
