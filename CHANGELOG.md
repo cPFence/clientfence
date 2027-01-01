@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.74-beta.4 (2027-01-01)
+
+**Renewal Reminders in ClientFence Pro: clients get an email before a domain expires or a service renews.** You choose the days; it is off until you do. It comes with ClientFence Pro 1.0.49.
+
+### New in ClientFence Pro
+
+- **Renewal Reminders.** Emails to clients before a domain expires, after it has expired, and before a service or add-on renews. Set the days in the invoice settings; an empty field sends nothing. [Guide](https://clientfence.com/docs/pro/renewal-reminders/) ([#158](https://github.com/cPFence/clientfence/issues/158), [#236](https://github.com/cPFence/clientfence/issues/236))
+
+### Fixed
+
+- **Invoice PDFs on PHP 8.5.** An SVG logo loaded from another website is left out of the PDF again. Logos uploaded to your portal are not affected.
+
 ## 1.0.74-beta.3 (2027-01-01)
 
 **Clients choose how to pay when they order a free trial, your logo is on quotes and account statements, and staff see only the buttons they can use.** A service that is set to end now says so in the client area. ClientFence Pro stays at 1.0.48.
