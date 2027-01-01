@@ -47,6 +47,10 @@ Tickets
 - **Quote Reply.** The quote is added below what the client already wrote.
 - **Source view.** Text typed in the editor's Source view is sent with the ticket.
 
+Libraries
+
+- **TCPDF.** Updated to the latest version for stronger security.
+
 ClientFence Pro
 
 - **MXroute.** A plan change the account cannot take is refused before the client pays.
