@@ -547,6 +547,12 @@ class Service implements InjectionAwareInterface
         // ClientFence core patch: modules can be switched on or off before cron connects event listeners.
         if ($ext->getType() === Extension::TYPE_MOD) {
             $this->di['mod_service']('Widgets')->invalidateCache();
+            // ClientFence core patch (CF-1073): and its email templates are in the list before the first email is sent.
+            try {
+                $this->di['mod_service']('email')->templateBatchGenerate();
+            } catch (\Throwable $e) {
+                $this->di['logger']->warning('New built-in email templates were not listed: ' . $e->getMessage());
+            }
         }
 
         return $result;

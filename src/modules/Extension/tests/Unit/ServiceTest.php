@@ -541,6 +541,8 @@ test('activating a module refreshes widgets even before hooks are connected', fu
     $modMock->shouldReceive('install')
         ->atLeast()
         ->once();
+    // A list that cannot be refreshed never stops the activation.
+    $staffService->shouldReceive('templateBatchGenerate')->once()->andThrow(new RuntimeException('no table'));
     $modMock->shouldReceive('cannotRun')->andReturn(null);
 
     $em = extensionBuildEm();

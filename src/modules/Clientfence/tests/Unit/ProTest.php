@@ -103,6 +103,13 @@ final class ProTestWorld
 
                 return true;
             }
+
+            public function templateBatchGenerate(): bool
+            {
+                $this->world->pro->calls[] = 'list email templates';
+
+                return true;
+            }
         };
         $staff = new class {
             public function isSuperAdministrator(int $id): bool
@@ -345,7 +352,7 @@ test('an install writes only the modules pro.json names and switches each on', f
         ->and(is_dir($world->root . '/site/modules/Other'))->toBeFalse()
         ->and(is_file($world->root . '/site/pro.json'))->toBeFalse()
         ->and(is_file($world->root . '/site/.update-lock'))->toBeFalse()
-        ->and($world->pro->calls)->toBe(['dump', 'activate Foo', 'activate Bar'])
+        ->and($world->pro->calls)->toBe(['dump', 'activate Foo', 'activate Bar', 'list email templates'])
         ->and($world->pro->progress())->toBe(['step' => Pro::STEPS + 1, 'error' => null])
         ->and(glob($world->root . '/backups/update-*-to-pro-1.0.3-*/database.sql.gz'))->toHaveCount(1)
         ->and(array_column($world->pro->view()['modules'], 'version', 'name'))->toBe(['Foo' => '1.0.3', 'Bar' => '1.0.3']);
@@ -361,7 +368,7 @@ test('a first install switches on only the modules the pack marks default_on; th
     $world->pro->saveKey('KEY-123');
 
     expect($world->pro->install()['modules'])->toBe(['Alpha', 'Beta', 'Gamma'])
-        ->and($world->pro->calls)->toBe(['dump', ...$calls])
+        ->and($world->pro->calls)->toBe(['dump', ...$calls, 'list email templates'])
         ->and(is_file($world->root . '/site/modules/Beta/manifest.json'))->toBeTrue()
         // The page also lists the release on offer (Foo and Bar, not installed here).
         ->and(array_column($world->pro->view()['modules'], 'on', 'name'))->toMatchArray($on);
@@ -383,7 +390,7 @@ test('an update upgrades the modules that are on, and leaves off a module staff 
         'modules/Baz/manifest.json' => '{"name": "Baz", "version": "1.0.4"}']);
 
     expect($world->pro->install()['modules'])->toBe(['Foo', 'Bar', 'Baz'])
-        ->and($world->pro->calls)->toBe(['dump', 'activate Foo'])
+        ->and($world->pro->calls)->toBe(['dump', 'activate Foo', 'list email templates'])
         ->and(file_get_contents($world->root . '/site/modules/Bar/manifest.json'))->toContain('1.0.4')
         ->and(is_file($world->root . '/site/modules/Baz/manifest.json'))->toBeTrue()
         ->and(array_column($world->pro->view()['modules'], 'on', 'name'))->toBe(['Foo' => true, 'Bar' => false, 'Baz' => false]);

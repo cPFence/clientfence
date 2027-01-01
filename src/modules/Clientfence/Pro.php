@@ -537,6 +537,12 @@ class Pro
         // Modules an older release installed stay listed, so Remove still finds them.
         $state['installed'] = ['version' => $info['version'], 'modules' => array_values(array_unique([...(array) ($state['installed']['modules'] ?? []), ...array_keys($modules)]))];
         $this->write('state.json', (string) json_encode($state));
+        // ClientFence core patch (CF-1073): the new modules' email templates are listed right away, as after a core update (UpdateFinalization).
+        try {
+            $this->di['mod_service']('email')->templateBatchGenerate();
+        } catch (\Throwable $e) {
+            $this->di['logger']->warning('New built-in email templates were not listed: ' . $e->getMessage());
+        }
         $this->progress(self::STEPS + 1);
 
         return $state['installed'];
