@@ -83,8 +83,15 @@ final class RtlPdf
     }
 
     /** The logo at the start side, 15 mm high, with the text below it. */
-    public static function logo(\TCPDF $pdf, string $logo, bool $svg = false): void
+    public static function logo(\TCPDF $pdf, string $logo): void
     {
+        if ($logo === '') {
+            return;
+        }
+        $svg = str_starts_with($logo, 'data:image/svg+xml;');
+        if (str_starts_with($logo, 'data:')) {
+            $logo = '@' . base64_decode(explode(',', $logo, 2)[1]);
+        }
         $side = $pdf->getRTL() ? 'R' : 'L';
         if ($svg) {
             $pdf->ImageSVG($logo, null, null, 0, 15, '', 'N', $side);

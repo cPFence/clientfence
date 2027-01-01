@@ -14,14 +14,7 @@ final class InvoicePdf
         (new \ClientFence\Translate())->setLocale(RtlPdf::labels($locale))->setup();
         try {
             $pdf = RtlPdf::document($di, $locale, self::heading($data));
-            $logo = $data['logo_source'];
-            if ($logo !== '') {
-                $svg = str_starts_with($logo, 'data:image/svg+xml;');
-                if (str_starts_with($logo, 'data:')) {
-                    $logo = '@' . base64_decode(explode(',', $logo, 2)[1]);
-                }
-                RtlPdf::logo($pdf, $logo, $svg);
-            }
+            RtlPdf::logo($pdf, $data['logo_source']);
             $money = static fn (mixed $amount): string => RtlPdf::money($di, (float) $amount, $data['currency_code']);
             RtlPdf::write($pdf, self::html($di, $data, $money, $locale));
 

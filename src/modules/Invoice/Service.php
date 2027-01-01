@@ -4230,11 +4230,6 @@ class Service implements InjectionAwareInterface
 
         $sellerLines = 0;
         $buyerLines = 0;
-        $logoSource = $presentation['logo'] ?? '';
-
-        if ($logoSource === '' && !empty($c['logo_url'])) {
-            [$logoSource] = $this->getPdfLogoSource($c['logo_url']);
-        }
 
         // ClientFence core patch (forum #172): the tax rule's name in the PDF's language (staff download it in the client's).
         $invoice['taxname'] = $this->di['mod_service']('Invoice', 'Tax')->displayName($invoiceModel, $locale);
@@ -4242,7 +4237,7 @@ class Service implements InjectionAwareInterface
         $invoice['payments'] = InvoicePayments::rows($this->di, $invoiceModel);
         $vars = [
             'currency_code' => $currencyCode,
-            'logo_source' => $logoSource,
+            'logo_source' => $this->pdfLogo($presentation, $c),
             'seller' => $this->getSellerData($invoice, $sellerLines),
             'seller_lines' => $sellerLines,
             'footer' => $this->getFooterInfo($c, $invoice['seller'] ?? []),
@@ -4739,6 +4734,21 @@ class Service implements InjectionAwareInterface
         }
 
         return 'default-invoice.twig';
+    }
+
+    // ClientFence core patch (CF-1066): the site's own PDF logo, otherwise the company logo.
+    public function pdfLogo(array $presentation, array $company): string
+    {
+        $logo = $presentation['logo'] ?? '';
+        if ($logo !== '' || empty($company['logo_url'])) {
+            return $logo;
+        }
+
+        try {
+            return $this->getPdfLogoSource($company['logo_url'])[0];
+        } catch (\Symfony\Component\Filesystem\Exception\IOExceptionInterface) {
+            return '';
+        }
     }
 
     protected function getPdfLogoSource(string $originalUrl): array

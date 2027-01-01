@@ -48,19 +48,19 @@ final class QuotePdf
             $presentation = PdfPresentation::resolve($di, 'quote', $locale);
             // The seller name and address in the quote client's language (GitHub #51).
             $company = $di['mod_service']('system')->getCompany(Quotes::recipientLocale($di, $quote));
+            // ClientFence core patch (CF-1066): the company logo, as on invoices; a brand's page promises none without its own PDF logo.
+            $logo = \ClientFence\Site::current($di)->key === null ? $di['mod_service']('invoice')->pdfLogo($presentation, $company) : ($presentation['logo'] ?? '');
             $link = $quote['open'] ? Quotes::link($di, $quote) : '';
             $quote['taxname'] = Quotes::taxName($di, $quote, $locale);
             if (CustomPdf::wanted('quote', $presentation)) {
                 // Labels in $locale, as custom invoices.
                 (new \ClientFence\Translate())->setLocale($locale)->setup();
 
-                return CustomPdf::render($di, 'quote', ['quote' => Quotes::forViewer($quote), 'company' => $company, 'link' => $link, 'logo_source' => $presentation['logo'] ?? '', 'locale' => $locale]);
+                return CustomPdf::render($di, 'quote', ['quote' => Quotes::forViewer($quote), 'company' => $company, 'link' => $link, 'logo_source' => $logo, 'locale' => $locale]);
             }
             $title = __trans('Quote #:id', [':id' => $quote['number']]);
             $pdf = RtlPdf::document($di, $locale, $title);
-            if (isset($presentation['logo'])) {
-                RtlPdf::logo($pdf, $presentation['logo']);
-            }
+            RtlPdf::logo($pdf, $logo);
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $quote['currency']);
             RtlPdf::write($pdf, self::html($quote, $company, $money, RtlPdf::isRtl($locale), $title, $link, RtlPdf::day($locale)));
 

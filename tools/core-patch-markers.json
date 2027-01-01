@@ -4933,7 +4933,7 @@
     },
     {
         "file": "modules/Cart/Service.php",
-        "done": "ClientFence core patch: as WHMCS's PayPal billing agreement gateways, a free order that renews sends a client"
+        "done": "ClientFence core patch (CF-466): let the client choose when several providers offer automatic payments for a free order."
     },
     {
         "file": "library/Payment/Adapter/PayPalEmail.php",
@@ -15386,5 +15386,25 @@
     {
         "file": "modules/Index/Service.php",
         "done": "ClientFence core patch (CF-1064): a service set to end at its period end is not one to renew."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-1065): JSON numbers and booleans are text in order metadata, with false stored as zero."
+    },
+    {
+        "file": "modules/Invoice/Service.php",
+        "done": "ClientFence core patch (CF-1066): the site's own PDF logo, otherwise the company logo."
+    },
+    {
+        "file": "modules/Invoice/QuotePdf.php",
+        "done": "ClientFence core patch (CF-1066): the company logo, as on invoices; a brand's page promises none without its own PDF logo."
+    },
+    {
+        "file": "modules/Invoice/StatementPdf.php",
+        "done": "ClientFence core patch (CF-1066): the company logo, as on invoices; a brand's page promises none without its own PDF logo."
+    },
+    {
+        "file": "modules/Invoice/templates/client/mod_invoice_payment_methods.html.twig",
+        "done": "ClientFence core patch (CF-466): a client sent here after a free order goes on to the service once the payment method is set up."
     }
 ]

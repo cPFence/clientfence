@@ -12,6 +12,9 @@
 {# ClientFence (CF-470): the badge on the primary method and the button on the others, named once here. #}
 {% set primary_badge = 'Primary'|trans %}
 {% set primary_button = 'Set as primary'|trans %}
+{# ClientFence core patch (CF-466): a client sent here after a free order goes on to the service once the payment method is set up. #}
+{% set asked_next = request.next|default('') %}
+{% set setup_query = asked_next is not iterable and asked_next matches '#^order/service/manage/\\d+\\z#' ? { 'next': asked_next } : {} %}
 {# ClientFence core patch: the shared page head; each saved method as a row with its icon tile, the one that pays invoices lit in the accent (CF-135 redesign). #}
 <div class="bf-page-head mb-4">
     <div>
@@ -83,7 +86,7 @@
         {% else %}
             <div class="card-body">
                 <p class="text-secondary">{{ 'Agree once at PayPal and your invoices are then paid from your PayPal account automatically.'|trans }}</p>
-                <a class="btn btn-primary" href="{{ 'payment-methods/paypal-autopay'|url }}">{{ 'Set up automatic payments with PayPal'|trans }}</a>
+                <a class="btn btn-primary" href="{{ 'payment-methods/paypal-autopay'|url(query: setup_query) }}">{{ 'Set up automatic payments with PayPal'|trans }}</a>
             </div>
         {% endif %}
     </div>
@@ -109,7 +112,7 @@
         {% else %}
             <div class="card-body">
                 <p class="text-secondary">{{ 'Save a card at PayTabs and your invoices are then charged to it automatically.'|trans }}</p>
-                <a class="btn btn-primary" href="{{ 'payment-methods/paytabs'|url }}">{{ 'Save a card for automatic payments'|trans }}</a>
+                <a class="btn btn-primary" href="{{ 'payment-methods/paytabs'|url(query: setup_query) }}">{{ 'Save a card for automatic payments'|trans }}</a>
                 {% if cards.paytabs.trust %}{{ include('mod_invoice_card_trust.html.twig', { trust: cards.paytabs.trust }) }}{% endif %}
             </div>
         {% endif %}
@@ -136,7 +139,7 @@
         {% else %}
             <div class="card-body">
                 <p class="text-secondary">{{ 'Save a card at eWAY and your invoices are then charged to it automatically.'|trans }}</p>
-                <a class="btn btn-primary" href="{{ 'payment-methods/eway'|url }}">{{ 'Save a card for automatic payments'|trans }}</a>
+                <a class="btn btn-primary" href="{{ 'payment-methods/eway'|url(query: setup_query) }}">{{ 'Save a card for automatic payments'|trans }}</a>
                 {% if cards.eway.trust %}{{ include('mod_invoice_card_trust.html.twig', { trust: cards.eway.trust }) }}{% endif %}
             </div>
         {% endif %}
@@ -163,7 +166,7 @@
         {% else %}
             <div class="card-body">
                 <p class="text-secondary">{{ 'Set up a Direct Debit with GoCardless and your invoices are then collected from your bank account automatically.'|trans }}</p>
-                <a class="btn btn-primary" href="{{ 'payment-methods/gocardless'|url }}">{{ 'Set up a Direct Debit'|trans }}</a>
+                <a class="btn btn-primary" href="{{ 'payment-methods/gocardless'|url(query: setup_query) }}">{{ 'Set up a Direct Debit'|trans }}</a>
             </div>
         {% endif %}
     </div>
@@ -189,7 +192,7 @@
         {% else %}
             <div class="card-body">
                 <p class="text-secondary">{{ 'Save a card or PayPal account at Mollie and your invoices are then charged to it automatically.'|trans }}</p>
-                <a class="btn btn-primary" href="{{ 'payment-methods/mollie'|url }}">{{ 'Save a payment method for automatic payments'|trans }}</a>
+                <a class="btn btn-primary" href="{{ 'payment-methods/mollie'|url(query: setup_query) }}">{{ 'Save a payment method for automatic payments'|trans }}</a>
             </div>
         {% endif %}
     </div>

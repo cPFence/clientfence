@@ -36,16 +36,16 @@ final class StatementPdf
             $presentation = PdfPresentation::resolve($di, 'statement', $locale);
             // The seller name and address in the statement client's language (GitHub #51).
             $company = $di['mod_service']('system')->getCompany($statement['client']['lang'] ?: null);
+            // ClientFence core patch (CF-1066): the company logo, as on invoices; a brand's page promises none without its own PDF logo.
+            $logo = \ClientFence\Site::current($di)->key === null ? $di['mod_service']('invoice')->pdfLogo($presentation, $company) : ($presentation['logo'] ?? '');
             if (CustomPdf::wanted('statement', $presentation)) {
                 // Dompdf has the fonts for every language: labels in $locale, as custom invoices.
                 return \ClientFence\Translate::with($locale, static fn (): string => CustomPdf::render($di, 'statement', [
-                    'statement' => $statement, 'company' => $company, 'logo_source' => $presentation['logo'] ?? '', 'locale' => $locale, 'today' => date('Y-m-d'),
+                    'statement' => $statement, 'company' => $company, 'logo_source' => $logo, 'locale' => $locale, 'today' => date('Y-m-d'),
                 ]));
             }
             $pdf = RtlPdf::document($di, $locale, __trans('Account statement'));
-            if (isset($presentation['logo'])) {
-                RtlPdf::logo($pdf, $presentation['logo']);
-            }
+            RtlPdf::logo($pdf, $logo);
             $money = static fn (float $amount): string => RtlPdf::money($di, $amount, $statement['currency']);
             RtlPdf::write($pdf, self::html($statement, $company, $money, RtlPdf::isRtl($locale), RtlPdf::day($locale)));
 

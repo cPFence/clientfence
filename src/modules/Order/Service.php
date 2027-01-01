@@ -1408,20 +1408,8 @@ class Service implements InjectionAwareInterface
             $this->di['em']->flush();
             $orderId = $order->getId();
 
-            if (isset($data['meta']) && is_array($data['meta'])) {
-                foreach ($data['meta'] as $k => $v) {
-                    $mm = $this->getOrderMetaRepository()->findOneByOrderIdAndName($orderId, $k);
-                    if (!$mm instanceof OrderMeta) {
-                        $mm = new OrderMeta();
-                        $mm->setClientOrderId($orderId);
-                        $mm->setName($k);
-                        $mm->setCreatedAt(new \DateTime());
-                    }
-                    $mm->setValue($v);
-                    $mm->setUpdatedAt(new \DateTime());
-                    $this->di['em']->persist($mm);
-                }
-                $this->di['em']->flush();
+            if (!empty($data['meta'])) {
+                $this->updateOrderMeta($order, $data['meta']);
             }
 
             return $orderId;
@@ -1877,6 +1865,13 @@ class Service implements InjectionAwareInterface
             return 1;
         }
         foreach ($meta as $k => $v) {
+            // ClientFence core patch (CF-1065): JSON numbers and booleans are text in order metadata, with false stored as zero.
+            $v = match (true) {
+                $v === null => null,
+                $v === false => '0',
+                is_scalar($v) => (string) $v,
+                default => throw new InformationException('Invalid value for field ":field"', [':field' => $k]),
+            };
             $mm = $order instanceof Order
                 ? $this->getOrderMetaRepository()->findOneByOrderIdAndName($orderId, $k)
                 : $this->di['db']->findOne('ClientOrderMeta', 'client_order_id = :id AND name = :name', [':id' => $orderId, ':name' => $k]);

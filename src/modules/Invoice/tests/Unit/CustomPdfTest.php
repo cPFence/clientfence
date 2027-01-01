@@ -19,7 +19,7 @@ function customPdfContainer(): Pimple\Container
     $system = new class {
         public function getCompany(?string $lang = null): array
         {
-            return ['name' => 'Northstar Hosting Ltd', 'address_1' => '12 Harbour Road', 'email' => 'billing@northstar.example'];
+            return ['name' => 'Northstar Hosting Ltd', 'address_1' => '12 Harbour Road', 'email' => 'billing@northstar.example', 'logo_url' => SYSTEM_URL . 'public/branding/logo.png'];
         }
 
         public function getParamValue(string $key, mixed $default = null): mixed
@@ -45,8 +45,10 @@ function customPdfContainer(): Pimple\Container
             return [];
         }
     };
+    $invoice = new ClientFence\Mod\Invoice\Service();
+    $invoice->setDi($di);
     $di['mod_service'] = $di->protect(static fn (string $module, string $sub = ''): object => match (strtolower($module)) {
-        'system' => $system, 'currency' => $currency, 'extension' => $extension, 'invoice' => $tax,
+        'system' => $system, 'currency' => $currency, 'extension' => $extension, 'invoice' => $sub === 'Tax' ? $tax : $invoice,
     });
     $di['twig'] = new class(new Twig\Loader\ArrayLoader(), ['strict_variables' => true]) extends Twig\Environment {
         public array $rendered = [];
@@ -88,7 +90,7 @@ test('quotes and statements use their installed custom layout, else the built-in
 
     // Without the file: the built-in TCPDF layout, no template.
     $di = customPdfContainer();
-    expect($render($di))->toStartWith('%PDF-')->toContain('TCPDF')
+    expect($render($di))->toStartWith('%PDF-')->toContain('TCPDF')->toMatch('#/Subtype\s*/Image\b#')
         ->and($di['twig']->rendered)->toBe([]);
 
     // The shipped starting file copied as the custom layout.
@@ -99,6 +101,7 @@ test('quotes and statements use their installed custom layout, else the built-in
         expect($pdf)->toStartWith('%PDF-')->not->toContain('TCPDF')
             ->and(array_keys($di['twig']->rendered))->toBe(["custom-{$document}.twig"])
             ->and($di['twig']->rendered["custom-{$document}.twig"])->toContain(...$shown)
+            ->and($di['twig']->vars["custom-{$document}.twig"]['logo_source'])->toBe(PATH_ROOT . '/public/branding/logo.png')
             ->and(PdfPresentation::allowsTemplate($document, 'custom'))->toBeTrue()
             // The other document, and a site that picks the default layout, are unchanged.
             ->and(PdfPresentation::allowsTemplate($document === 'quote' ? 'statement' : 'quote', 'custom'))->toBeFalse()

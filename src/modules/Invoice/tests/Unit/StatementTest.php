@@ -109,6 +109,7 @@ function statementContainer(Connection $db): Pimple\Container
     $di['mod_service'] = $di->protect(fn (string $mod): ?object => match (strtolower($mod)) {
         'system' => $system,
         'currency' => $currency,
+        'invoice' => Mockery::mock(['pdfLogo' => '']),
         default => null,
     });
 

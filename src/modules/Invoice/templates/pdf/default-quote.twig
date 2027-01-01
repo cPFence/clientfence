@@ -2,7 +2,7 @@
  # The built-in quote PDF as a template. Copy this file to 'custom-quote.twig' (and default-quote.css to
  # 'custom-quote.css') to change the layout; the quote PDF then comes from your copy (Dompdf).
  # Variables: quote, company (the seller, in the client's language), link (to accept it, empty once closed),
- # logo_source (the site's PDF logo, or empty), locale, css.
+ # logo_source (the site's PDF logo, otherwise the company logo on the main site, or empty), locale, css.
  #}
 {% set seller = [
 	company.name|default(''),

@@ -2,8 +2,8 @@
  # The built-in account statement PDF as a template. Copy this file to 'custom-statement.twig' (and
  # default-statement.css to 'custom-statement.css') to change the layout; the statement PDF then comes from your
  # copy (Dompdf).
- # Variables: statement, company (the seller, in the client's language), logo_source (the site's PDF logo, or
- # empty), locale, css.
+ # Variables: statement, company (the seller, in the client's language), logo_source (the site's PDF logo,
+ # otherwise the company logo on the main site, or empty), locale, css.
  #}
 {% set seller = [
 	company.name|default(''),

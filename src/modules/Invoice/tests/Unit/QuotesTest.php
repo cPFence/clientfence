@@ -148,6 +148,11 @@ function quotesContainer(Connection $db, float $clientTax = 0.0): array
             {
             }
 
+            public function pdfLogo(): string
+            {
+                return '';
+            }
+
             public function prepareInvoice(Model_Client $client, array $data): Model_Invoice
             {
                 $invoice = new Model_Invoice();

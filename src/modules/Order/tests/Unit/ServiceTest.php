@@ -3824,31 +3824,37 @@ test('updateOrderMeta clears the existing meta of the order when empty', functio
         ->and((int) $dbal->fetchOne('SELECT COUNT(*) FROM client_order_meta WHERE client_order_id = 2'))->toBe(1);
 });
 
-test('updateOrderMeta stores new meta entries', function (): void {
-    $meta = ['key' => 'value'];
+// ClientFence core patch (CF-1065): the staff API can send JSON values for a text field.
+test('updateOrderMeta stores scalar entries as text and rejects nested values', function (mixed $value, ?string $expected): void {
+    $meta = ['key' => $value];
+    $svc = new Service();
+    $clientOrder = createEntity(Order::class, ['id' => 1]);
+    if ($expected === ClientFence\InformationException::class) {
+        expect(fn () => $svc->updateOrderMeta($clientOrder, $meta))->toThrow($expected);
+
+        return;
+    }
 
     $metaRepoMock = Mockery::mock(ClientFence\Mod\Order\Repository\OrderMetaRepository::class)->shouldIgnoreMissing();
     $metaRepoMock->shouldReceive('findOneByOrderIdAndName')->with(1, 'key')->once()->andReturn(null);
 
     $emMock = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class);
     $emMock->shouldReceive('getRepository')->with(ClientFence\Mod\Order\Entity\OrderMeta::class)->andReturn($metaRepoMock);
-    $emMock->shouldReceive('persist')->once();
+    $emMock->shouldReceive('persist')->once()->with(Mockery::on(fn ($entry): bool => $entry->getValue() === $expected));
     $emMock->shouldReceive('flush')->once();
     $emMock->shouldIgnoreMissing();
 
     $di = container();
     $di['em'] = $emMock;
-
-    $svc = new Service();
     $svc->setDi($di);
-
-    $clientOrder = createEntity(Order::class);
-    $clientOrder->id = 1;
 
     $result = $svc->updateOrderMeta($clientOrder, $meta);
 
     expect($result)->toEqual(2);
-});
+})->with([
+    ['value', 'value'], [null, null], [0, '0'], [1.25, '1.25'], [true, '1'], [false, '0'],
+    [[], ClientFence\InformationException::class], [new stdClass(), ClientFence\InformationException::class],
+]);
 
 test('updateOrderConfig succeeds when no form id is set', function (): void {
     $di = container();

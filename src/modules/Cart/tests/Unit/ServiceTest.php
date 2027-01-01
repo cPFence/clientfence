@@ -709,27 +709,31 @@ test('getCartProducts returns array of cart products', function (): void {
     expect($result[0])->toBeInstanceOf(CartProduct::class);
 });
 
-test('checkoutCart returns array with expected keys', function (): void {
+test('checkoutCart returns the order details and payment setup link for a free order that renews', function (bool $payTabs, string $path): void {
     $cart = createEntity(Cart::class);
     $cart->promo_id = 1;
 
-    $order = new Order();
-    $orderIdReflection = new ReflectionProperty($order, 'id');
-    $orderIdReflection->setValue($order, 99);
+    $order = createEntity(Order::class, ['id' => 99, 'period' => '1M']);
 
     $serviceMock = Mockery::mock(Service::class)->makePartial();
-    $serviceMock->shouldReceive('createFromCart')->atLeast()->once()->andReturn([$order, 1, [99, 100]]);
+    $serviceMock->shouldReceive('createFromCart')->atLeast()->once()->andReturn([$order, null, [99, 100]]);
     $serviceMock->shouldReceive('isClientAbleToUsePromo')->atLeast()->once()->andReturn(true);
     $serviceMock->shouldReceive('rm')->atLeast()->once()->andReturn(true);
     $serviceMock->shouldReceive('isPromoAvailableForClientGroup')->atLeast()->once()->andReturn(true);
 
-    $invoice = new Model_Invoice();
-    $invoice->loadBean(new Tests\Helpers\DummyBean());
-    $invoice->hash = sha1('str');
-
     $promo = new Promo();
 
     $dbMock = Mockery::mock(\ClientFence\Database::class)->shouldIgnoreMissing();
+    // ClientFence core patch (CF-466): a second eligible provider makes the setup link a choice.
+    $gateways = Mockery::mock();
+    foreach (['PayPalAutoPay' => true, 'PayTabs' => $payTabs] as $code => $freeOrders) {
+        $gateway = new Model_PayGateway();
+        $dbMock->allows('findOne')->with('PayGateway', Mockery::any(), [$code])->andReturn($gateway);
+        $adapter = Mockery::mock('Payment_Adapter_' . $code);
+        $adapter->allows('option')->andReturnUsing(fn (string $key): bool => $key !== 'free_orders' || $freeOrders);
+        $adapter->allows('savedCard')->andReturnNull();
+        $gateways->allows('getPaymentAdapter')->with($gateway)->andReturn($adapter);
+    }
 
     $client = createEntity(Client::class);
 
@@ -740,7 +744,8 @@ test('checkoutCart returns array with expected keys', function (): void {
     $di['db'] = $dbMock;
     $di['logger'] = new Tests\Helpers\TestLogger();
     $di['request'] = new Request();
-    $di['mod_service'] = $di->protect(fn () => $productService);
+    $di['url'] = new ClientFence\Url();
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['product' => $productService, 'invoice:paygateway' => $gateways]));
     // ClientFence: ID documents off (Client/IdDocuments.php); the fraud check is off in config.php.
     $di['mod_config'] = $di->protect(fn (): array => []);
 
@@ -752,12 +757,16 @@ test('checkoutCart returns array with expected keys', function (): void {
     expect($result)->toHaveKey('invoice_hash');
     expect($result)->toHaveKey('order_id');
     expect($result)->toHaveKey('orders');
+    expect($result['redirect'])->toBe($path . '?next=order%2Fservice%2Fmanage%2F99');
     // ClientFence: the client's checkout event once, and each order's own event (ClientFence\Site).
     $events = array_column($di['events_manager']->events, 'event');
     expect(array_count_values($events)['onAfterClientOrderCreate'] ?? 0)->toBe(1)
         ->and(array_values(array_filter($di['events_manager']->events, static fn (array $e): bool => $e['event'] === 'onAfterOrderCreate')))
         ->toBe([['event' => 'onAfterOrderCreate', 'params' => ['id' => 99, 'client_id' => 0], 'isolated' => true], ['event' => 'onAfterOrderCreate', 'params' => ['id' => 100, 'client_id' => 0], 'isolated' => true]]);
-});
+})->with([
+    'one provider' => [false, 'payment-methods/paypal-autopay'],
+    'two providers' => [true, 'payment-methods'],
+]);
 
 test('checkout uses the offered category methods and the final balance to decide whether to take payment', function (int $total, float $credit, array $categoryGateways, string $gatewayCurrency, ?int $gatewayId, ?string $error): void {
     $cart = createEntity(Cart::class, ['id' => 3, 'currency_id' => 2]);

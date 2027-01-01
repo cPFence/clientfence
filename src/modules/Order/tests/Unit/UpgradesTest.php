@@ -226,6 +226,7 @@ function upgradesContainer(Connection $db, array $orderConfig = [], array $fail 
     $currency = Mockery::mock(CurrencyService::class);
     $currency->allows('getCurrencyRepository')->andReturn($rates);
     $services = [
+        'extension' => Mockery::mock(['getCoreAndActiveModules' => []]),
         'product' => $productService,
         'currency' => $currency,
         'invoice_subscription' => Mockery::mock(ClientFence\Mod\Invoice\ServiceSubscription::class),
