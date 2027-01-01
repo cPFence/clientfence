@@ -236,6 +236,27 @@ test('updates a gateway', function (): void {
     expect($result)->toBeTrue();
 });
 
+test('no currency selected saves a gateway for all currencies', function (array $sent, ?string $saved): void {
+    $payGatewayModel = new Model_PayGateway();
+    $payGatewayModel->loadBean(new Tests\Helpers\DummyBean());
+    $payGatewayModel->accepted_currencies = '["GBP"]';
+    $dbMock = Mockery::mock('ClientFence\Database');
+    $dbMock->shouldReceive('store')->once();
+    $di = container();
+    $di['db'] = $dbMock;
+    $di['logger'] = new Tests\Helpers\TestLogger();
+    $service = new ServicePayGateway();
+    $service->setDi($di);
+
+    $service->update($payGatewayModel, ['accepted_currencies' => $sent]);
+
+    expect($payGatewayModel->accepted_currencies)->toBe($saved);
+})->with([
+    'the form with none selected' => [[''], null],
+    'the form with two selected' => [['', 'EUR', 'USD'], '["EUR","USD"]'],
+    'an empty list' => [[], null],
+]);
+
 test('turning a gateway off moves its unpaid invoices to an enabled replacement, and needs one', function (?int $replacementId, bool $moves): void {
     $service = new ServicePayGateway();
     $payGatewayModel = new Model_PayGateway();

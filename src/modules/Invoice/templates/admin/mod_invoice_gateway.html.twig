@@ -67,6 +67,8 @@
                             <label class="form-label" for="gateway_accepted_currencies">{{ 'Accepted Currencies'|trans }}</label>
                             <div class="form-text mb-2">{{ 'Select which currencies can accept this payment gateway. Leave all unselected to allow all currencies.'|trans }}</div>
                             {% set currencies = guest.currency_get_pairs %}
+                            {# ClientFence core patch (CF-1062): sent when nothing is selected too. #}
+                            <input type="hidden" name="accepted_currencies[]" value="">
                             <select class="form-select" id="gateway_accepted_currencies" name="accepted_currencies[]" multiple size="{{ currencies|length > 8 ? 8 : currencies|length }}">
                                 {% for id, currency in currencies %}
                                 <option value="{{ id }}"{% if id in gateway.accepted_currencies %} selected{% endif %}>{{ currency }}</option>

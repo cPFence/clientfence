@@ -382,7 +382,9 @@ class ServicePayGateway implements InjectionAwareInterface
         }
 
         if (isset($data['accepted_currencies']) && is_array($data['accepted_currencies'])) {
-            $model->accepted_currencies = json_encode($data['accepted_currencies']);
+            // ClientFence core patch (CF-1062): none selected allows all currencies, as the page says.
+            $currencies = array_values(array_filter($data['accepted_currencies']));
+            $model->accepted_currencies = $currencies === [] ? null : json_encode($currencies);
         }
 
         // ClientFence core patch: turning a gateway off moves its unpaid invoices to a replacement, as deleting does.
