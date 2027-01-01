@@ -234,3 +234,11 @@ test('an ordinary paid invoice with notes and bank details stays on one page', f
 
     expect(preg_match_all('#/Type\s*/Page\b#', InvoicePdf::render($di, $data, 'en_US')))->toBe(1);
 });
+
+test('the PDF names the tax once: the rule name and its rate, or Tax when the invoice has no tax name (CF-1057)', function (): void {
+    [$di, $data] = invoicePdfFixture('en_US');
+    $html = static fn (?string $name): string => (new ReflectionMethod(InvoicePdf::class, 'html'))->invoke(null, $di, ['invoice' => ['taxname' => $name, 'taxrate' => 21, 'tax' => 21] + $data['invoice']] + $data, static fn (mixed $amount): string => (string) $amount, 'en_US');
+
+    expect($html('VAT'))->toContain('VAT 21%')->not->toContain('21% Tax')
+        ->and($html(null))->toContain('Tax 21%');
+});

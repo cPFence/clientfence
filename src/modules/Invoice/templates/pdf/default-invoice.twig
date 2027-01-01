@@ -108,8 +108,8 @@
 				</tr>
 				{% if invoice.tax != 0 %}
 					<tr>
-						<th style='text-align: right' colspan='3'>{{ invoice.taxname }}
-							{{ invoice.taxrate }}% Tax:</th>
+						<th style='text-align: right' colspan='3'>{{ invoice.taxname ?: 'Tax'|trans }}
+							{{ invoice.taxrate }}%:</th>
 						<th style='text-align: right'>{{ invoice.tax|format_currency(currency_code) }}</th>
 					</tr>
 				{% endif %}

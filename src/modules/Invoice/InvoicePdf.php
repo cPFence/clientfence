@@ -138,7 +138,7 @@ final class InvoicePdf
         // The totals panel on the end side: label and amount cells inside one border.
         $totals = [];
         if ($invoice['tax'] != 0) {
-            $totals[] = [$invoice['taxname'] . ' ' . $invoice['taxrate'] . '% ' . __trans('Tax'), $invoice['tax'], false];
+            $totals[] = [($invoice['taxname'] ?: __trans('Tax')) . ' ' . $invoice['taxrate'] . '%', $invoice['tax'], false];
         }
         if (($invoice['discount'] ?? 0) > 0) {
             $totals[] = [__trans('Discount'), $invoice['discount'], false];
