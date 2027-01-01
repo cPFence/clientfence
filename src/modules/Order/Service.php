@@ -2908,7 +2908,9 @@ class Service implements InjectionAwareInterface
                         return;
                     }
                     $this->di['em']->refresh($order);
+                    // ClientFence core patch (CF-1063): the cancellation may have been stopped while the cron waited for the lock.
                     if (!in_array($order->getStatus(), [Order::STATUS_ACTIVE, Order::STATUS_SUSPENDED], true) || $order->getExpiresAt() === null || $order->getExpiresAt() > new \DateTime()
+                        || $this->di['dbal']->fetchOne('SELECT value FROM client_order_meta WHERE client_order_id = ? AND name = ?', [$id, self::META_CANCEL_AT_PERIOD_END]) !== '1'
                         || $this->hasUnexecutedPaidOrderItem((int) $order->getId())) {
                         return;
                     }

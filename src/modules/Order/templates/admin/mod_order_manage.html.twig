@@ -53,6 +53,8 @@
 {% endif %}
 {# ClientFence core patch: the order's waiting cancellation request. #}
 {{ include('mod_order_cancel_request_notice.html.twig') }}
+{# ClientFence core patch (CF-1063): the service's scheduled cancellation, with its end date and the Stop button. #}
+{{ include('mod_order_scheduled_notice.html.twig') }}
 {# ClientFence core patch: the order waits for review (Order/Holds.php): why, with the fraud score if any. #}
 {{ include('mod_order_hold_notice.html.twig') }}
 {% embed 'partial_admin_detail_tabs.html.twig' with {

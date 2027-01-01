@@ -50,6 +50,7 @@ test('Super Administrators without a Pro key see what Pro adds', function (): vo
     expect(proChoices('panels'))->toBe(ProChoices::PANELS)
         ->and(proChoices('gateways'))->toBe(ProChoices::GATEWAYS)
         ->and(proChoices('registrars'))->toBe(ProChoices::REGISTRARS)
+        ->and(proChoices('orders'))->toBe(['stop_cancellation' => 'Stop'])
         ->and(proChoices('unknown'))->toBe([]);
 });
 

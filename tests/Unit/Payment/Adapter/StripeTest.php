@@ -120,6 +120,21 @@ test('does not reschedule a Stripe subscription already ending at period end', f
     $this->adapter->cancelSubscriptionAtPeriodEnd('sub_123');
 });
 
+test('resumes a Stripe subscription only if it can continue', function (string $status, bool $scheduled, int $updates, bool $result): void {
+    $stripe = Mockery::mock(StripeClient::class);
+    $stripe->subscriptions = Mockery::mock();
+    $stripe->subscriptions->shouldReceive('retrieve')->once()->with('sub_123', [])
+        ->andReturn((object) ['status' => $status, 'cancel_at_period_end' => $scheduled]);
+    $stripe->subscriptions->shouldReceive('update')->times($updates)->with('sub_123', ['cancel_at_period_end' => false]);
+    setPrivateProperty($this->adapter, 'stripe', $stripe);
+
+    expect($this->adapter->resumeSubscription('sub_123'))->toBe($result);
+})->with([
+    'scheduled' => ['active', true, 1, true],
+    'active' => ['active', false, 0, true],
+    'canceled' => ['canceled', true, 0, false],
+]);
+
 test('refunds a Stripe payment', function (string $transactionId, float $amount, string $currency, array $params, string $status, ?array $invoicePayment = null): void {
     $stripeMock = Mockery::mock(StripeClient::class);
     $stripeMock->refunds = Mockery::mock();

@@ -1,0 +1,11 @@
+{# ClientFence core patch (CF-1063): the Stop button of a scheduled cancellation (slot admin.order.scheduled_cancellation.stop); shown disabled with the Pro label without a module that fills it. #}
+{% if admin.system_is_allowed({ 'mod': 'order', 'f': 'manage' }) %}
+    {% set stop %}{{ render_widgets('admin.order.scheduled_cancellation.stop', { order_id: order_id }) }}{% endset %}
+    {% if stop|trim %}
+        {{ stop }}
+    {% elseif pro_stop %}
+        {% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+        <button class="btn btn-secondary btn-sm" type="button" disabled>{{ 'Stop'|trans }}</button>
+        {{ pro.badge(pro_stop) }}
+    {% endif %}
+{% endif %}

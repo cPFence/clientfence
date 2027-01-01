@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClientFence\Mod\Order;
 
 use ClientFence\InformationException;
+use ClientFence\Mod\Order\Entity\Order;
 use ClientFence\Tools;
 use Doctrine\DBAL\Connection;
 
@@ -94,6 +95,32 @@ final class CancelRequests
              WHERE r.status = ?' . ($site === null ? '' : ' AND o.id IS NOT NULL AND ' . $site) . ' ORDER BY r.id',
             [self::STATUS_PENDING],
         );
+    }
+
+    /** ClientFence core patch (CF-1063): show a scheduled add-on separately only when its main service is absent (the same main service as getOrderAddonsList()). */
+    public static function scheduledList(\Pimple\Container $di, ?int $orderId = null): array
+    {
+        $site = \ClientFence\Site::staffSql($di, 'order', 'o');
+        $statuses = [Order::STATUS_ACTIVE, Order::STATUS_SUSPENDED, Order::STATUS_FAILED_RENEW];
+        $params = [Service::META_CANCEL_AT_PERIOD_END, '1', ...$statuses, 'domain', ...$statuses];
+        $sql = "SELECT o.id, o.client_id, o.title, o.status, o.expires_at, m.created_at AS scheduled_at,
+                       c.first_name AS client_first_name, c.last_name AS client_last_name
+                FROM client_order_meta m JOIN client_order o ON o.id = m.client_order_id LEFT JOIN client c ON c.id = o.client_id
+                WHERE m.name = ? AND m.value = ? AND o.status IN (?, ?, ?)
+                  AND (o.group_master = 1 OR NOT EXISTS (
+                      SELECT 1 FROM client_order p JOIN client_order_meta pm ON pm.client_order_id = p.id
+                      WHERE p.client_id = o.client_id AND p.group_master = 1
+                        AND p.id = COALESCE(NULLIF(JSON_EXTRACT(CASE WHEN JSON_VALID(o.config) THEN o.config END, '$.addon_for'), 0),
+                            (SELECT g.id FROM client_order g WHERE g.group_id = o.group_id AND g.client_id = o.client_id AND g.group_master = 1
+                             ORDER BY CASE WHEN g.service_type = ? THEN 1 ELSE 0 END, g.id LIMIT 1))
+                        AND pm.name = m.name AND pm.value = m.value AND p.status IN (?, ?, ?)"
+                . ($site === null ? '' : ' AND ' . \ClientFence\Site::staffSql($di, 'order', 'p')) . '))';
+        if ($orderId !== null) {
+            $sql .= ' AND o.id = ?';
+            $params[] = $orderId;
+        }
+
+        return self::db($di)->fetchAllAssociative($sql . ($site === null ? '' : ' AND ' . $site) . ' ORDER BY o.expires_at, o.id', $params);
     }
 
     /** The client takes back the waiting request of their order. */

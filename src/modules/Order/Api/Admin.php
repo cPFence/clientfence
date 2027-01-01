@@ -308,6 +308,9 @@ class Admin extends \ClientFence\Api\AbstractApi
             return $this->activate($data);
         }
 
+        // ClientFence core patch (CF-1063): extensions can refuse a staff renewal before either renewal path runs.
+        $this->getDi()['events_manager']->fire(['event' => 'onBeforeStaffOrderRenew', 'params' => ['id' => (int) $order->getId()]]);
+
         // ClientFence core patch: a waiting paid renewal line is applied instead (Service::applyPaidRenewal).
         if ($this->getService()->applyPaidRenewal((int) $order->getId())) {
             return true;
@@ -909,6 +912,15 @@ class Admin extends \ClientFence\Api\AbstractApi
         $this->checkPermissions('order', 'view');
 
         return \ClientFence\Mod\Order\CancelRequests::pendingList($this->getDi());
+    }
+
+    /** ClientFence core patch (CF-1063): scheduled cancellations include those staff scheduled without a request. */
+    public function scheduled_cancellation_list($data): array
+    {
+        $this->checkPermissions('order', 'view');
+        $orderId = isset($data['order_id']) && $data['order_id'] !== '' ? (int) $data['order_id'] : null;
+
+        return \ClientFence\Mod\Order\CancelRequests::scheduledList($this->getDi(), $orderId);
     }
 
     /** ClientFence: the waiting cancellation request of an order, or null. */

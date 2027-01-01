@@ -238,6 +238,8 @@ $paths = [
     'modules/Invoice/templates/email/mod_invoice_refunded.html.twig',
     'modules/Order/CancelRequests.php',
     'modules/Order/templates/admin/mod_order_cancel_request_notice.html.twig',
+    'modules/Order/templates/admin/mod_order_scheduled_notice.html.twig',
+    'modules/Order/templates/admin/mod_order_scheduled_stop.html.twig',
     'modules/Order/templates/email/mod_order_cancel_request.html.twig',
     'modules/Order/templates/email/mod_order_subscription_stopped.html.twig',
     'modules/Order/Holds.php',

@@ -348,7 +348,8 @@ test('renew applies a waiting paid renewal line instead of renewing again', func
     $serviceMock->shouldNotReceive('renewOrder');
     $apiMock->setService($serviceMock);
 
-    expect($apiMock->renew([]))->toBeTrue();
+    expect($apiMock->renew([]))->toBeTrue()
+        ->and($apiMock->getDi()['events_manager']->events)->toBe([['event' => 'onBeforeStaffOrderRenew', 'params' => ['id' => 7]]]);
 });
 
 test('renews an order', function (): void {
@@ -388,7 +389,8 @@ test('renewing a pending setup order delegates to activate', function (): void {
     $data = [];
     $result = $apiMock->renew($data);
 
-    expect($result)->toBeTrue();
+    expect($result)->toBeTrue()
+        ->and($apiMock->getDi()['events_manager']->events)->toBeEmpty();
 });
 
 test('suspends an order', function (): void {

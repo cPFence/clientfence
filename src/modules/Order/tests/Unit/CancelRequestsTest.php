@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use ClientFence\InformationException;
 use ClientFence\Mod\Order\CancelRequests;
+use ClientFence\Mod\Order\Service;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 
@@ -103,6 +104,27 @@ test('a request is refused without a reason, with a bad type, for an inactive se
     'no period end' => [CancelRequests::END_OF_PERIOD, 'Moving', 'active', false, false, 'cannot be cancelled at the end of its period'],
     'already waiting' => [CancelRequests::IMMEDIATE, 'Moving', 'active', true, true, 'already received'],
 ]);
+
+test('scheduled cancellations show a main service once and keep add-ons whose parent is absent', function (): void {
+    $db = cancelRequestDb();
+    $di = cancelRequestContainer($db, Mockery::mock());
+    $db->executeStatement('CREATE TABLE client (id INTEGER PRIMARY KEY, first_name TEXT, last_name TEXT)');
+    $db->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, expires_at TEXT, group_id TEXT, group_master INTEGER, service_type TEXT, config TEXT)');
+    $db->executeStatement('CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT, created_at TEXT)');
+    $db->executeStatement("INSERT INTO client_order (id, client_id, status, group_id, group_master, service_type, config) VALUES
+        (1, 5, 'active', 'a', 1, 'hosting', NULL),
+        (2, 5, 'active', 'a', 0, 'license', NULL),
+        (3, 5, 'canceled', 'b', 1, 'hosting', NULL),
+        (4, 5, 'suspended', 'b', 0, 'license', NULL),
+        (5, 5, 'failed_renew', 'a', 0, 'license', '{\"addon_for\":6}'),
+        (6, 5, 'active', 'a', 1, 'domain', NULL),
+        (7, 5, 'active', 'c', 1, 'domain', NULL),
+        (8, 5, 'active', 'c', 0, 'license', NULL)");
+    $db->executeStatement("INSERT INTO client_order_meta (client_order_id, name, value) SELECT id, ?, '1' FROM client_order", [Service::META_CANCEL_AT_PERIOD_END]);
+
+    expect(array_column(CancelRequests::scheduledList($di), 'id'))->toBe([1, 4, 6, 7])
+        ->and(CancelRequests::scheduledList($di, 2))->toBe([]);
+});
 
 test('the client withdraws only their own waiting request; staff stop one', function (): void {
     $db = cancelRequestDb();

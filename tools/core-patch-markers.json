@@ -15318,5 +15318,37 @@
     {
         "file": "modules/Invoice/templates/admin/mod_invoice_gateway.html.twig",
         "done": "ClientFence core patch (CF-1062): sent when nothing is selected too."
+    },
+    {
+        "file": "modules/Order/CancelRequests.php",
+        "done": "ClientFence core patch (CF-1063): show a scheduled add-on separately only when its main service is absent (the same main service as getOrderAddonsList())."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch (CF-1063): scheduled cancellations include those staff scheduled without a request."
+    },
+    {
+        "file": "modules/Order/Api/Admin.php",
+        "done": "ClientFence core patch (CF-1063): extensions can refuse a staff renewal before either renewal path runs."
+    },
+    {
+        "file": "library/Payment/Adapter/Stripe.php",
+        "done": "ClientFence core patch (CF-1063): only a subscription that still exists and has not ended can resume."
+    },
+    {
+        "file": "modules/Order/Service.php",
+        "done": "ClientFence core patch (CF-1063): the cancellation may have been stopped while the cron waited for the lock."
+    },
+    {
+        "file": "modules/Clientfence/ProChoices.php",
+        "done": "ClientFence core patch (CF-1063): the scheduled cancellation list also shows the disabled staff action."
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_index.html.twig",
+        "done": "ClientFence core patch (CF-1063): cancellations scheduled for the end of the period"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1063): the service's scheduled cancellation, with its end date and the Stop button."
     }
 ]

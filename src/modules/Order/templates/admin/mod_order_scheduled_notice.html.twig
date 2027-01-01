@@ -1,0 +1,12 @@
+{# ClientFence core patch (CF-1063): the order's scheduled cancellation, on the order page (ClientFence\Mod\Order\CancelRequests). #}
+{% if order.meta.cancel_at_period_end|default('') == '1' %}
+    {% set scheduled = admin.order_scheduled_cancellation_list({ 'order_id': order.id })|first %}
+    {% if scheduled %}
+        <div class="cf-notice alert alert-warning" role="alert">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h4 class="alert-title mb-0">{{ 'This service will be cancelled on :date.'|trans({ ':date': scheduled.expires_at|format_date }) }}</h4>
+                {{ include('mod_order_scheduled_stop.html.twig', { 'order_id': order.id, 'pro_stop': admin.clientfence_pro_choices({ 'list': 'orders' }) }) }}
+            </div>
+        </div>
+    {% endif %}
+{% endif %}

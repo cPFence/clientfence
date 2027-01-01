@@ -240,6 +240,28 @@ class Payment_Adapter_Stripe implements ClientFence\InjectionAwareInterface
         $this->stripe->subscriptions->update($subscriptionId, ['cancel_at_period_end' => true]);
     }
 
+    /** ClientFence core patch (CF-1063): only a subscription that still exists and has not ended can resume. */
+    public function resumeSubscription(string $subscriptionId): bool
+    {
+        try {
+            $subscription = $this->stripe->subscriptions->retrieve($subscriptionId, []);
+            if ($subscription->status === Stripe\Subscription::STATUS_CANCELED) {
+                return false;
+            }
+            if ($subscription->cancel_at_period_end) {
+                $this->stripe->subscriptions->update($subscriptionId, ['cancel_at_period_end' => false]);
+            }
+        } catch (Stripe\Exception\InvalidRequestException $e) {
+            if ($e->getStripeCode() !== 'resource_missing') {
+                throw $e;
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
     /** ClientFence core patch: sends money of a payment back (staff refunds): Stripe's refund ID. */
     public function refundPayment(string $transactionId, float $amount, string $currency): string
     {

@@ -354,6 +354,41 @@
                 </table>
             </div>
         </div>
+        {# ClientFence core patch (CF-1063): cancellations scheduled for the end of the period (Order\CancelRequests::scheduledList()). #}
+        {% set scheduled_cancellations = admin.order_scheduled_cancellation_list %}
+        {% if scheduled_cancellations %}
+        {% set pro_stop = admin.clientfence_pro_choices({ 'list': 'orders' }) %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">{{ 'Scheduled Cancellations'|trans }}</h3>
+                    <p class="card-subtitle">{{ 'These services will be cancelled at the end of their period. Stop a cancellation to keep the service.'|trans }}</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Client'|trans }}</th>
+                            <th>{{ 'Service'|trans }}</th>
+                            <th>{{ 'End date'|trans }}</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for scheduled in scheduled_cancellations %}
+                        <tr>
+                            <td><a href="{{ ('client/manage/' ~ scheduled.client_id)|url }}">{{ scheduled.client_first_name }} {{ scheduled.client_last_name }}</a></td>
+                            <td><a href="{{ ('order/manage/' ~ scheduled.id)|url }}">#{{ scheduled.id }} {{ scheduled.title }}</a></td>
+                            <td class="text-nowrap">{{ scheduled.expires_at|format_date }}</td>
+                            <td class="text-nowrap">{{ include('mod_order_scheduled_stop.html.twig', { 'order_id': scheduled.id, 'pro_stop': pro_stop }) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
     </div>
     <div class="tab-pane fade" id="tab-holds" role="tabpanel">
         <div class="card">

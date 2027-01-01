@@ -132,6 +132,8 @@ class ProChoices
             'registrars' => [self::REGISTRARS, $adapters('Registrar/Adapter')],
             'product_types' => [self::PRODUCT_TYPES, $di['mod_service']('product')->getTypes()],
             'dns_providers' => [self::DNS_PROVIDERS, $di['mod_service']('servicednshosting')->getProviderNames()],
+            // ClientFence core patch (CF-1063): the scheduled cancellation list also shows the disabled staff action.
+            'orders' => [['stop_cancellation' => 'Stop'], []],
             default => [[], []],
         };
 

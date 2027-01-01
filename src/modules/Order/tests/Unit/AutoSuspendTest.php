@@ -146,14 +146,14 @@ test('batchSuspendExpired waits the configured days past the expiry and skips ex
     'on the due date' => ['0', 0],
 ]);
 
-test('a cancellation scheduled at the period end ends the service on its expiry date, also with auto-suspend overridden', function (): void {
+test('a scheduled cancellation ends the service on expiry despite an override unless stopped after the cron read the ids', function (bool $stopped): void {
     $orders = [
         createEntity(Order::class, ['id' => 1, 'serviceType' => 'hosting', 'status' => Order::STATUS_ACTIVE, 'expiresAt' => new DateTime('-1 hour')]),
         createEntity(Order::class, ['id' => 2, 'serviceType' => 'hosting', 'status' => Order::STATUS_ACTIVE, 'expiresAt' => new DateTime('-1 year')]),
     ];
     $repository = Mockery::mock(OrderRepository::class);
     $repository->shouldReceive('getExpired')->once()->andReturn([$orders[1]]);
-    $repository->shouldReceive('find')->andReturnUsing(fn (int $id): Order => $orders[$id - 1]);
+    $repository->shouldReceive('find')->with(2)->andReturn($orders[1]);
     $service = autoSuspendService(['batch_suspend_reason' => 'Overdue'], $repository, [1 => [Service::META_CANCEL_AT_PERIOD_END => '1', ...autoSuspendOverride()]]);
     $dbal = Doctrine\DBAL\DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
     $dbal->executeStatement('CREATE TABLE client_order (id INTEGER PRIMARY KEY, status TEXT, expires_at TEXT)');
@@ -167,7 +167,14 @@ test('a cancellation scheduled at the period end ends the service on its expiry 
     $dbal->insert('client_order', ['id' => 2, 'status' => 'active', 'expires_at' => date('Y-m-d H:i:s', strtotime('-1 year'))]);
     $dbal->insert('client_order_meta', ['client_order_id' => 1, 'name' => Service::META_CANCEL_AT_PERIOD_END, 'value' => '1']);
     $service->getDi()['dbal'] = $dbal;
-    $service->shouldReceive('cancelFromOrder')->once()->with($orders[0], 'Cancellation scheduled at the end of the period')->andReturnUsing(function (Order $order): bool {
+    $repository->shouldReceive('find')->once()->with(1)->andReturnUsing(function () use ($stopped, $dbal, $orders): Order {
+        if ($stopped) {
+            $dbal->delete('client_order_meta', ['client_order_id' => 1]);
+        }
+
+        return $orders[0];
+    });
+    $service->shouldReceive('cancelFromOrder')->times($stopped ? 0 : 1)->with($orders[0], 'Cancellation scheduled at the end of the period')->andReturnUsing(function (Order $order): bool {
         $order->setStatus(Order::STATUS_CANCELED);
 
         return true;
@@ -175,7 +182,7 @@ test('a cancellation scheduled at the period end ends the service on its expiry 
     $service->shouldReceive('suspendFromOrder')->once()->with($orders[1], 'Overdue')->andReturn(true);
 
     expect($service->batchSuspendExpired())->toBeTrue();
-});
+})->with(['scheduled' => [false], 'stopped' => [true]]);
 
 test('batchSuspendExpired waits while the renewal invoice is a draft', function (int $approved, bool $suspended): void {
     // Staff set the renewal back to draft: the client cannot see or pay it, so the service stays on.
