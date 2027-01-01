@@ -35,7 +35,9 @@
 {# ClientFence core patch: cancellation requests in their own list, as WHMCS (Order\CancelRequests); the client can withdraw one while it waits. #}
 {% set cancel_request = order.status == 'active' ? client.order_cancel_request_get({ 'id': order.id }) : null %}
 {# ClientFence core patch: an unpaid renewal invoice is paid here; Renew Now would only open it again (Invoice Service generateForOrder()). #}
-{% set can_renew = order.period and order.status in ['active', 'suspended'] %}
+{# ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end and offers no Renew Now (the server refuses it). #}
+{% set ending = order.meta.cancel_at_period_end|default('') == '1' and order.expires_at %}
+{% set can_renew = order.period and order.status in ['active', 'suspended'] and not ending %}
 {% set tickets_on = guest.support_tickets_enabled %}
 
 {# The order form answers (Formbuilder), each with its question in the client's language. Deleting a form clears it from its orders.
@@ -65,7 +67,7 @@
 {# ClientFence core patch: a Back link to the list this page belongs to. #}
 <a class="bf-linkbtn" href="{{ back_url }}"><span class="flip-rtl d-inline-block" aria-hidden="true">←</span> {{ 'Back'|trans }}</a>
     {# Inside the block: the layout sets clientfence_user (an authorized user's permissions). #}
-    {% set open_invoice = can_renew and order.unpaid_invoice_id and (not clientfence_user or clientfence_user.owner or 'invoices' in clientfence_user.permissions) ? client.invoice_get_list({ 'id': order.unpaid_invoice_id, 'status': 'unpaid', 'per_page': 1 }).list|first : null %}
+    {% set open_invoice = (can_renew or ending) and order.unpaid_invoice_id and (not clientfence_user or clientfence_user.owner or 'invoices' in clientfence_user.permissions) ? client.invoice_get_list({ 'id': order.unpaid_invoice_id, 'status': 'unpaid', 'per_page': 1 }).list|first : null %}
     {{ render_widgets('client.order.manage.content.start', { 'order': order }) }}
 
     {% set icon = { 'hosting': 'server', 'domain': 'world', 'license': 'key', 'apikey': 'key', 'downloadable': 'folder' }[order.service_type]|default(service_type(order.service_type).icon ?? 'apps') %}
@@ -116,16 +118,16 @@
                     </div>
                     {% if order.status != 'canceled' %}
                     <div class="cf-svc-renew mt-0">
-                        <svg class="icon icon-sm" aria-hidden="true"><use href="#file-invoice"/></svg>
-                        <span>{{ 'Next Due Date'|trans }}</span>
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="#{{ ending ? 'x' : 'file-invoice' }}"/></svg>
+                        <span>{{ ending ? 'End date'|trans : 'Next Due Date'|trans }}</span>
                         <strong>{{ order.expires_at ? order.expires_at|format_date : '-' }}</strong>
                     </div>
                     {% endif %}
                 </div>
             {% else %}
             <div class="cf-svc-renew{% if expires_at and expires_at|daysleft <= 14 %} is-soon{% endif %}">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>
-                <span>{{ 'Next renewal'|trans }}</span>
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#{{ ending ? 'x' : 'refresh' }}"/></svg>
+                <span>{{ ending ? 'End date'|trans : 'Next renewal'|trans }}</span>
                 <strong>{{ expires_at ? expires_at|format_date : '-' }}</strong>
                 {# ClientFence core patch: no number of days once the renewal date has passed. #}
                 {% if not expires_at or date(expires_at) > date() %}<span class="cf-svc-sub">{{ expires_at ? 'in :count day'|trans_plural('in :count days', expires_at|daysleft) : 'Does not renew'|trans }}</span>{% endif %}

@@ -20,7 +20,7 @@ function hostingHooksDi(callable $listener, ?Mailboxes $mailboxes = null, ?Serve
     $di['mod_config'] = $di->protect(fn (string $name): array => $name === 'servicehosting' ? ['panel_enhance' => '1'] : []);
     $connection = Mockery::mock(Doctrine\DBAL\Connection::class);
     $connection->shouldReceive('fetchAssociative')->andReturn(['id' => 7, 'client_id' => 1, 'product_id' => 2, 'status' => 'active', 'service_id' => 3, 'service_type' => 'hosting', 'title' => 'Hosting']);
-    $connection->shouldReceive('fetchAllAssociative')->andReturn([['id' => 7, 'title' => 'Hosting', 'status' => 'active', 'expires_at' => null, 'domain' => 'example.com', 'plan' => 'Basic', 'max_pop' => '5', 'manager' => 'Enhance']]);
+    $connection->shouldReceive('fetchAllAssociative')->andReturn([['id' => 7, 'title' => 'Hosting', 'status' => 'active', 'expires_at' => null, 'ending' => 0, 'domain' => 'example.com', 'plan' => 'Basic', 'max_pop' => '5', 'manager' => 'Enhance']]);
     $connection->shouldReceive('fetchOne')->andReturn('Enhance');
     $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class)->shouldReceive('getConnection')->andReturn($connection)->getMock();
     $service = new Model_ServiceHosting();

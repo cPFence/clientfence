@@ -178,6 +178,7 @@ class Service implements InjectionAwareInterface
         $systemService = $this->di['mod_service']('system');
         $daysUntilExpiration = $systemService->getParamValue('invoice_issue_days_before_expire', 14);
 
+        // ClientFence core patch (CF-1064): a service set to end at its period end is not one to renew.
         $expiringSql = "SELECT COUNT(*) as total
                         FROM client_order
                         WHERE client_id = :client_id
@@ -187,6 +188,7 @@ class Service implements InjectionAwareInterface
                         AND period IS NOT NULL
                         AND expires_at IS NOT NULL
                         AND unpaid_invoice_id IS NULL
+                        AND NOT EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = client_order.id AND m.name = 'cancel_at_period_end' AND m.value = '1')
                         AND DATEDIFF(expires_at, NOW()) <= :days" . $this->siteScope;
 
         $expiringResult = $this->di['db']->getCell($expiringSql, [

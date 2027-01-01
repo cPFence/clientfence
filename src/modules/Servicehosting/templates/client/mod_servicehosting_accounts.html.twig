@@ -44,7 +44,8 @@
                         </div>
                         <div class="clientfence-hosting-card-foot mt-auto">
                             <span>
-                                {% if account.expires_at %}{{ 'Renews :date'|trans({ ':date': account.expires_at|format_date }) }}{% endif %}
+                                {# ClientFence core patch (CF-1064): a service set to end at its period end does not renew (Panels::clientAccounts() `ending`). #}
+                                {% if account.expires_at %}{{ account.ending|default(false) ? 'End date'|trans ~ ' ' ~ account.expires_at|format_date : 'Renews :date'|trans({ ':date': account.expires_at|format_date }) }}{% endif %}
                             </span>
                             <span class="clientfence-hosting-card-open">
                                 {{ 'View account'|trans }}

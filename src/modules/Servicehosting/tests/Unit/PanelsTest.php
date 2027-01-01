@@ -20,6 +20,7 @@ function modulePanelsDi(array $orders = [], ?array $added = ['post' => ['label' 
     $db->getNativeConnection()->sqliteCreateFunction('CONCAT', static fn (...$parts): string => implode('', $parts));
     foreach ([
         'CREATE TABLE client_order (id INTEGER PRIMARY KEY, client_id INTEGER, title TEXT, status TEXT, service_type TEXT, service_id INTEGER, expires_at TEXT)',
+        'CREATE TABLE client_order_meta (client_order_id INTEGER, name TEXT, value TEXT)',
         'CREATE TABLE service_hosting (id INTEGER PRIMARY KEY, service_hosting_server_id INTEGER, service_hosting_hp_id INTEGER, sld TEXT, tld TEXT)',
         'CREATE TABLE service_hosting_hp (id INTEGER PRIMARY KEY, name TEXT, max_pop TEXT)',
         'CREATE TABLE service_hosting_server (id INTEGER PRIMARY KEY, manager TEXT)',
@@ -98,6 +99,13 @@ test('a suspended account is told that new mail still arrives on a mail server o
     'a hosting panel' => [4, [], false],
     'no panel' => [1, [], false],
 ]);
+
+test('a hosting account says when its service is set to end', function (): void {
+    $di = modulePanelsDi([[2, 'active'], [2, 'active']]);
+    $di['em']->getConnection()->executeStatement("INSERT INTO client_order_meta VALUES (1, 'cancel_at_period_end', '1'), (2, 'cancel_at_period_end', '0')");
+
+    expect(array_column(Panels::clientAccounts($di, 1), 'ending', 'order_id'))->toBe([1 => true, 2 => false]);
+});
 
 test('the order form asks for our nameservers, except for a product on a mail server', function (?string $config, bool $mail): void {
     $di = modulePanelsDi();

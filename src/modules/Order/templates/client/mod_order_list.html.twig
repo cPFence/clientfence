@@ -55,7 +55,8 @@
                         <a class="cf-svc-title" href="{{ href }}">{{ order.title }}</a>
                         <span class="cf-svc-meta">{% if domain %}<bdi dir="ltr">{{ domain }}</bdi> · {% endif %}<bdi>#{{ order.id }}</bdi></span>
                     </div>
-                    <div class="cf-svc-cell cf-svc-due"><span class="cf-label">{{ 'Next Due Date'|trans }}</span>{{ order.expires_at ? order.expires_at|format_date : '-' }}</div>
+                    {# ClientFence core patch (CF-1064): a service set to end at its period end has an end date, not a due date. #}
+                    <div class="cf-svc-cell cf-svc-due"><span class="cf-label">{{ order.meta.cancel_at_period_end|default('') == '1' ? 'End date'|trans : 'Next Due Date'|trans }}</span>{{ order.expires_at ? order.expires_at|format_date : '-' }}</div>
                     <div class="cf-svc-cell cf-svc-price"><span class="cf-label">{{ 'Price'|trans }}</span><span><strong>{{ order.total|format_currency(order.currency ?? default_currency) }}</strong> {% if order.period %}{{ order.period|period_title }}{% endif %}</span></div>
                     <div class="cf-svc-status">{{ mf.status_badge(order.status, 'order') }}</div>
                     <a class="btn btn-sm btn-outline-primary" href="{{ href }}">{{ 'Manage'|trans }}</a>

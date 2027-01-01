@@ -204,7 +204,8 @@
                                 <div class="min-w-0">
                                     <div class="list-row-title text-truncate">{{ order.title|truncate(48) }}</div>
                                     {# ClientFence core patch: a domain's order date is its billing date, not the domain's expiry. #}
-                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ order.service_type|default('') == 'domain' ? 'Next Due Date'|trans : 'Expires'|trans }} {{ order.expires_at|format_date }}{% endif %}</div>
+                                    {# ClientFence core patch (CF-1064): a service set to end at its period end has an end date, not a due date. #}
+                                    <div class="list-row-meta">#{{ order.id }}{% if order.expires_at is defined and order.expires_at %} · {{ order.meta.cancel_at_period_end|default('') == '1' ? 'End date'|trans : (order.service_type|default('') == 'domain' ? 'Next Due Date'|trans : 'Expires'|trans) }} {{ order.expires_at|format_date }}{% endif %}</div>
                                 </div>
                                 {{ mf.status_badge(order.status, 'order') }}
                             </a>

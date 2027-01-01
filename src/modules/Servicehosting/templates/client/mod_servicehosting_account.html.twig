@@ -45,8 +45,9 @@
         </div>
         {% if account.expires_at %}
             <div class="cf-svc-renew{% if account.expires_at|daysleft <= 14 %} is-soon{% endif %}">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="#refresh"/></svg>
-                <span>{{ 'Next renewal'|trans }}</span>
+                {# ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end (Panels::clientAccounts() `ending`). #}
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#{{ account.ending|default(false) ? 'x' : 'refresh' }}"/></svg>
+                <span>{{ account.ending|default(false) ? 'End date'|trans : 'Next renewal'|trans }}</span>
                 <strong>{{ account.expires_at|format_date }}</strong>
                 {# ClientFence core patch: no number of days once the renewal date has passed. #}
                 {% if date(account.expires_at) > date() %}<span class="cf-svc-sub">{{ 'in :count day'|trans_plural('in :count days', account.expires_at|daysleft) }}</span>{% endif %}

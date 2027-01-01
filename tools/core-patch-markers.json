@@ -2753,11 +2753,11 @@
     },
     {
         "file": "modules/Order/templates/client/mod_order_manage.html.twig",
-        "done": "{% if order.period and order.status in ['active', 'suspended'] %}"
+        "done": "{% if order.period and order.status in ['active', 'suspended'] and not ending %}"
     },
     {
         "file": "themes/palisade/html/mod_order_manage.html.twig",
-        "done": "{% set can_renew = order.period and order.status in ['active', 'suspended'] %}"
+        "done": "{% set can_renew = order.period and order.status in ['active', 'suspended'] and not ending %}"
     },
     {
         "file": "modules/Order/Service.php",
@@ -15350,5 +15350,41 @@
     {
         "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
         "done": "ClientFence core patch (CF-1063): the service's scheduled cancellation, with its end date and the Stop button."
+    },
+    {
+        "file": "themes/palisade/html/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end and offers no Renew Now"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end and offers no Renew Now"
+    },
+    {
+        "file": "modules/Order/templates/client/mod_order_list.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end has an end date, not a due date."
+    },
+    {
+        "file": "themes/palisade/html/mod_index_dashboard.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end has an end date, not a due date."
+    },
+    {
+        "file": "themes/palisade/html/mod_servicelicense_manage.html.twig",
+        "done": "ClientFence core patch (CF-1064): no next price for a service set to end"
+    },
+    {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_account.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end"
+    },
+    {
+        "file": "modules/Servicehosting/templates/client/mod_servicehosting_accounts.html.twig",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end does not renew"
+    },
+    {
+        "file": "modules/Servicehosting/Panel/Panels.php",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end does not renew on that date."
+    },
+    {
+        "file": "modules/Index/Service.php",
+        "done": "ClientFence core patch (CF-1064): a service set to end at its period end is not one to renew."
     }
 ]

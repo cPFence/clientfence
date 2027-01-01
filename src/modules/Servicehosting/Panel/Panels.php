@@ -251,20 +251,22 @@ final class Panels
      * The client's active and suspended hosting orders (no panel calls): the order title, the
      * domain, the hosting plan's name, when the order renews (null: never), whether the plan allows
      * email accounts (its email accounts limit is not 0), the order's features (orderFeatures()) and whether it is on a
-     * mail server, and on one that takes new mail while the account is suspended (`suspended_mail`). Which orders: orders().
+     * mail server, and on one that takes new mail while the account is suspended (`suspended_mail`), and whether the
+     * service is set to end on that date (`ending`). Which orders: orders().
      *
-     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, email: bool, mail_server: bool, suspended_mail: bool, features: list<string>}>
+     * @return list<array{order_id: int, title: string, domain: string, plan: string, status: string, expires_at: ?string, ending: bool, email: bool, mail_server: bool, suspended_mail: bool, features: list<string>}>
      */
     public static function clientAccounts(\Pimple\Container $di, int $clientId): array
     {
-        $rows = self::orders($di, $clientId, "o.id, o.title, o.status, o.expires_at, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop, COALESCE(s.manager, '') AS manager", 'ORDER BY o.id');
+        // ClientFence core patch (CF-1064): a service set to end at its period end does not renew on that date.
+        $rows = self::orders($di, $clientId, "o.id, o.title, o.status, o.expires_at, EXISTS (SELECT 1 FROM client_order_meta m WHERE m.client_order_id = o.id AND m.name = 'cancel_at_period_end' AND m.value = '1') AS ending, CONCAT(COALESCE(h.sld, ''), COALESCE(h.tld, '')) AS domain, COALESCE(hp.name, '') AS plan, hp.max_pop, COALESCE(s.manager, '') AS manager", 'ORDER BY o.id');
 
         return array_map(static function (array $r) use ($di): array {
             $panel = self::panelNamed($di, (string) $r['manager']);
             $mailServer = self::mailServer($di, $panel);
 
             return ['order_id' => (int) $r['id'], 'title' => (string) $r['title'], 'domain' => (string) $r['domain'],
-                'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null,
+                'plan' => (string) $r['plan'], 'status' => (string) $r['status'], 'expires_at' => $r['expires_at'] !== null ? (string) $r['expires_at'] : null, 'ending' => (bool) $r['ending'],
                 'email' => (string) $r['max_pop'] !== '0', 'mail_server' => $mailServer, 'suspended_mail' => $mailServer && (self::get($di, (string) $panel)['suspended_mail'] ?? true), 'features' => self::orderFeatures($di, (int) $r['id'], $panel)];
         }, $rows);
     }

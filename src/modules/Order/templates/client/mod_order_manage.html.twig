@@ -15,6 +15,8 @@
 
 {% set service_partial = "mod_service" ~ order.service_type ~ "_manage.html.twig" %}
 {% set upgradables = client.order_upgradables({ 'id': order.id }) %}
+{# ClientFence core patch (CF-1064): a service set to end at its period end shows that date as its end and offers no Renew Now (the server refuses it). #}
+{% set ending = order.meta.cancel_at_period_end|default('') == '1' and order.expires_at %}
 {# ClientFence core patch: cancellation requests in their own list, as WHMCS (Order\CancelRequests); the client can withdraw one while it waits. #}
 {% set cancel_request = order.status == 'active' ? client.order_cancel_request_get({ 'id': order.id }) : null %}
 
@@ -100,14 +102,14 @@
 
                             {% if order.status != 'canceled' %}
                             <tr>
-                                <td><label>{{ 'Next Due Date'|trans }}</label></td>
+                                <td><label>{{ ending ? 'End date'|trans : 'Next Due Date'|trans }}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
                             </tr>
                             {% endif %}
                         {% elseif order.period %}
                             {# ClientFence core patch: no number of days once the renewal date has passed. #}
                             <tr>
-                                <td><label>{{ 'Renewal Date'|trans }}{% if order.expires_at and date(order.expires_at) > date() %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
+                                <td><label>{{ ending ? 'End date'|trans : 'Renewal Date'|trans }}{% if order.expires_at and date(order.expires_at) > date() %} {{ 'in :count day'|trans_plural('in :count days', order.expires_at|daysleft) }}{% endif %}</label></td>
                                 <td>{% if order.expires_at %}{{ order.expires_at|format_date }}{% else %}-{% endif %}</td>
                             </tr>
                         {% endif %}
@@ -131,7 +133,7 @@
                     {{ render_widgets('client.order.manage.details.after', { 'order': order }) }}
                 </div>
                 <div class="card-footer">
-                    {% if order.period and order.status in ['active', 'suspended'] %}
+                    {% if order.period and order.status in ['active', 'suspended'] and not ending %}
                         <a class="btn btn-primary btn-sm{% if order.renewal_waits_until ?? null %} d-none{% endif %}"
                            {{ fb_api_link({href: 'invoice/renewal_invoice'|api_url(query: {order_id: order.id}), modal: {type: 'confirm', title: 'Are you sure?'|trans, content: 'This will generate new invoice. Are you sure you want to continue?'|trans}, callback: 'onRenewalInvoiceCreated'}) }}>{{ 'Renew Now'|trans }}</a>
                         <script nonce="{{ csp_nonce|raw }}">window.onRenewalInvoiceCreated = (hash) => { window.location = "{{ 'invoice'|url }}/" + hash; };</script>
@@ -187,7 +189,7 @@
                                 <th>{{ 'Product/Service'|trans }}</th>
                                 <th>{{ 'Price'|trans }}</th>
                                 <th>{{ 'Billing Cycle'|trans }}</th>
-                                <th>{{ 'Next Due Date'|trans }}</th>
+                                <th>{{ ending ? 'End date'|trans : 'Next Due Date'|trans }}</th>
                                 <th>{{ 'Status'|trans }}</th>
                                 <th>{{ 'Actions'|trans }}</th>
                             </tr>
