@@ -61,7 +61,9 @@ final class InvoicePdf
         $muted = '#5b6779';
         $hair = '#dde3ec';
         $soft = '#f4f6fb';
-        $box = static fn (string $content): string => '<div style="padding:6px;background-color:' . $soft . ';border:0.3px solid ' . $hair . ';border-' . $start . ':1.5px solid ' . $teal . ';">' . $content . '</div>';
+        // Without the outer space of its first and last paragraph, which TCPDF 7 keeps inside the box.
+        $box = static fn (string $content): string => '<div style="padding:6px;background-color:' . $soft . ';border:0.3px solid ' . $hair . ';border-' . $start . ':1.5px solid ' . $teal . ';">'
+            . str_replace('<p>', '<p style="margin-top:0;">', (string) preg_replace('#<p>(?!.*<p>)(?=.*</p>$)#s', '<p style="margin:0;">', trim($content))) . '</div>';
         [$statusBg, $statusInk] = match ($invoice['status']) {
             \Model_Invoice::STATUS_PAID => ['#dcf3e4', '#0f6b3a'],
             \Model_Invoice::STATUS_UNPAID => ['#fff0d4', '#7a4600'],
@@ -73,14 +75,14 @@ final class InvoicePdf
         $html = '<table cellpadding="2"><tr>'
             . '<td width="50%" align="' . $start . '" style="font-size:13pt;font-weight:bold;color:' . $ink . ';border-bottom:1.5px solid ' . $teal . ';">' . $text($data['footer']['company_name'] ?? '') . '</td>'
             . '<td width="50%" align="' . $end . '" style="border-bottom:1.5px solid ' . $teal . ';"><h1 style="font-size:16pt;color:' . $ink . ';">' . $text(self::heading($data)) . '</h1></td>'
-            . '</tr></table><br><br>'
+            . '</tr></table><br>'
             . '<table cellpadding="4" width="60%"' . ($rtl ? ' style="margin-left:40%;"' : '') . '>'
             . $fact($text(__trans('Invoice Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['created_at']))))
             . (empty($invoice['due_at']) ? '' : $fact($text(__trans('Due Date')), $text($date->format(new \DateTimeImmutable((string) $invoice['due_at'])))))
             . $fact($text(__trans('Invoice Status')), $text(__trans(ucfirst($invoice['status']))), 'background-color:' . $statusBg . ';color:' . $statusInk . ';border:0.5px solid ' . $statusInk . ';')
             // ClientFence (GitHub #31): the purchase order number, when the invoice has one.
             . (($invoice['po_number'] ?? '') !== '' ? $fact($text(__trans('PO number')), $text((string) $invoice['po_number'])) : '')
-            . '</table><br><br>'
+            . '</table><br>'
             . '<table cellpadding="6"><tr>';
 
         foreach ([['Company', $data['seller'], 'Name'], ['Client', $data['buyer'], 'Company']] as $i => [$heading, $fields, $bold]) {
@@ -96,7 +98,7 @@ final class InvoicePdf
             }
             $html .= '</td>';
         }
-        $html .= '</tr></table><br><br>';
+        $html .= '</tr></table><br>';
 
         // ClientFence (CF-575): invoice notes keep their line breaks, as on the invoice page.
         $markdown = new ClientFenceMarkdown($di, hardBreaks: true);
@@ -131,7 +133,7 @@ final class InvoicePdf
                 . '<td align="' . $end . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($item['quantity'] . 'x ' . $money($item['price'])) . '</td>'
                 . '<td align="' . $end . '" style="border-bottom:0.3px solid ' . $hair . ';">' . $text($money($item['total'])) . '</td></tr>';
         }
-        $html .= '</table><br><br>';
+        $html .= '</table><br>';
 
         // The totals panel on the end side: label and amount cells inside one border.
         $totals = [];
@@ -158,7 +160,7 @@ final class InvoicePdf
         $html .= '</table>';
         // ClientFence (CF-759): how the invoice was paid (InvoicePayments.php), in the lines table's look.
         if (($invoice['payments'] ?? []) !== []) {
-            $html .= '<br><br><div style="padding:4px;color:' . $ink . ';"><b>' . $text(__trans('Payments')) . '</b></div><table cellpadding="4" nobr="true"><tr>'
+            $html .= '<br><div style="padding:4px;color:' . $ink . ';"><b>' . $text(__trans('Payments')) . '</b></div><table cellpadding="4" nobr="true"><tr>'
                 . '<td width="17%" align="' . $start . '" ' . $th . '>' . $text(__trans('Date')) . '</td>'
                 . '<td width="27%" align="' . $start . '" ' . $th . '>' . $text(__trans('Payment method')) . '</td>'
                 . '<td width="38%" align="' . $start . '" ' . $th . '>' . $text(__trans('Transaction ID')) . '</td>'
@@ -189,7 +191,7 @@ final class InvoicePdf
             }
             $html .= '<br>' . $box($bank);
         }
-        $html .= '<br><br><div align="center" style="padding:4px;font-size:7pt;color:' . $muted . ';border-top:0.3px solid ' . $hair . ';">';
+        $html .= '<br><div align="center" style="padding:4px;font-size:7pt;color:' . $muted . ';border-top:0.3px solid ' . $hair . ';">';
         $address = array_filter([$footer['address_1'], $footer['address_2'], $footer['address_3']], static fn ($line): bool => (string) $line !== '');
         $html .= '<b>' . $text($footer['company_name']) . '</b> ' . $text(implode(', ', $address)) . '<br>'
             . '<b>' . $text(__trans('Email')) . ':</b> ' . $text($footer['email']) . '<br>';

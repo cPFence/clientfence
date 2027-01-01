@@ -220,3 +220,17 @@ test('an SVG logo coloured by a style sheet is drawn in its colours', function (
 
     expect(implode("\n", array_map(static fn (string $stream): string => (string) @gzuncompress($stream), $streams[1])))->toContain('0.200000 0.400000 0.600000 rg');
 });
+
+test('an ordinary paid invoice with notes and bank details stays on one page', function (): void {
+    [$di, $data] = invoicePdfFixture();
+    $data['seller'] = ['Name' => 'Example Hosting', 'Address 1' => '1 Example Street', 'Address 2' => 'Example City', 'Address 3' => 'Example Country', 'Phone' => '1 5550100', 'Email' => 'billing@example.com', 'VAT Number' => 'VAT-1', 'Company Number' => 'REG-1'];
+    $data['invoice'] = array_replace($data['invoice'], [
+        'status' => 'paid',
+        'text_1' => 'Thank you, **Alice**.',
+        'text_2' => 'Please quote the invoice number.',
+        'lines' => array_fill(0, 6, ['title' => 'Web hosting', 'quantity' => 1, 'price' => 10.0, 'total' => 10.0]),
+        'payments' => array_fill(0, 2, ['date' => '2026-10-02 10:00:00', 'method' => 'Stripe', 'transaction' => 'pi_1', 'amount' => 30.0]),
+    ]);
+
+    expect(preg_match_all('#/Type\s*/Page\b#', InvoicePdf::render($di, $data, 'en_US')))->toBe(1);
+});
