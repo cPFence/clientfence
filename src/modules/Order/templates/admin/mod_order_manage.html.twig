@@ -193,6 +193,8 @@
                                 <div><dt>{{ 'Order'|trans }}</dt><dd><bdi>#{{ order.id }}</bdi></dd></div>
                                 <div><dt>{{ 'Order Group ID'|trans }}</dt><dd>{{ order.group_id|default('-') }}</dd></div>
                                 <div><dt>{{ 'Order Date'|trans }}</dt><dd>{{ order.created_at|format_date }}</dd></div>
+                                {# ClientFence core patch (CF-1074): the terms the client agreed to at checkout (slot admin.order.terms_agreement). #}
+                                {{ include('mod_order_terms_agreement.html.twig') }}
                                 <div><dt>{{ 'Activation Date'|trans }}</dt><dd>{% if order.activated_at %}{{ order.activated_at|format_date }} <span class="text-secondary">({{ order.activated_at|timeago }} {{ 'ago'|trans }})</span>{% else %}-{% endif %}</dd></div>
                                 {% if order.service_type != 'domain' %}
                                 {# ClientFence core patch: no number of days once the renewal date has passed. #}

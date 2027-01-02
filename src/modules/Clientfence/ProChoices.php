@@ -135,6 +135,8 @@ class ProChoices
             // ClientFence core patch (CF-1063): the scheduled cancellation list also shows the disabled staff action.
             'orders' => [['stop_cancellation' => 'Stop'], []],
             'invoices' => [['renewal_reminders' => 'Renewal Reminders'], []],
+            'order_terms' => [['terms_agreement' => 'Terms agreement'], []],
+            'ticket_reply' => [['reply_status' => 'Ticket reply options'], []],
             default => [[], []],
         };
 

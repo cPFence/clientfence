@@ -880,6 +880,10 @@ export default function initCheckout(root) {
       if (due > 0 && !fromBalance && method) {
         checkout.gateway_id = method.value;
       }
+      // CF-1074: the ticked terms box goes with the order.
+      if ($('#bf-tos')?.checked) {
+        checkout.terms = 1;
+      }
       const result = await api('client', 'cart/checkout', checkout);
       // CF-425: a free order that renews goes on to set up automatic payments (Cart\Service::createFromCart(), "Free orders"), as on the cart page.
       if (result?.redirect) {

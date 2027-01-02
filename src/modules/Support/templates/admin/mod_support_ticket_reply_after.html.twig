@@ -1,0 +1,21 @@
+{# ClientFence core patch (CF-1075): the two lists next to Post on a ticket. Used by the module that fills the slot admin.support.ticket.reply.after; with pro_names they are disabled and show the Pro label. Without a name they are not sent with the reply. #}
+{% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+{% set pro_names = pro_names|default([]) %}
+<div class="d-flex flex-wrap align-items-end gap-2 flex-fill">
+    <div class="col-12 col-sm-auto" style="min-width: min(15rem, 100%)">
+        <label class="form-label text-secondary small mb-1" for="reply-status">{{ 'Set status to'|trans }}{{ pro.badge(pro_names) }}</label>
+        <select class="form-select" id="reply-status" autocomplete="off"{{ pro_names ? ' disabled' }}>
+            {# Chosen: what a reply sets by itself (Support Service ticketReply). #}
+            {% for status, title in { 'on_hold': '', 'in_progress': '' }|merge(statuses) %}
+            <option value="{{ status }}"{{ status == (ticket.status == 'in_progress' ? 'in_progress' : 'on_hold') ? ' selected' }}>{{ title|trans }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12 col-sm-auto" style="min-width: min(15rem, 100%)">
+        <label class="form-label text-secondary small mb-1" for="reply-next">{{ 'After posting'|trans }}</label>
+        <select class="form-select" id="reply-next" autocomplete="off"{{ pro_names ? ' disabled' }}>
+            <option value="list">{{ 'Go to open tickets'|trans }}</option>
+            <option value="stay">{{ 'Stay on this ticket'|trans }}</option>
+        </select>
+    </div>
+</div>

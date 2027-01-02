@@ -20,16 +20,19 @@ class Client extends \ClientFence\Api\AbstractApi
      * Checkout a shopping cart that has products in it.
      *
      * @param array $data Checkout data
+     *
+     * @optional int $terms - 1 when the client ticked the terms and privacy checkbox.
      */
     public function checkout($data)
     {
         $this->getDi()['rate_limiter']->consumeOrThrow('order_generation_ip', (string) $this->getIp());
 
         $gateway_id = $data['gateway_id'] ?? null;
+        $terms = in_array($data['terms'] ?? null, [1, '1'], true);
         $cart = $this->getService()->getSessionCart();
         $client = $this->getIdentity();
 
-        return $this->getService()->checkoutCart($cart, $client, $gateway_id);
+        return $this->getService()->checkoutCart($cart, $client, $gateway_id, $terms);
     }
 
     /**

@@ -1041,7 +1041,7 @@ class Service implements InjectionAwareInterface
         return \ClientFence\Mod\Invoice\ServicePayGateway::categoryGateways($this->di, $products);
     }
 
-    public function checkoutCart(Cart|\Model_Cart $cart, Client|\Model_Client $client, $gateway_id = null): array
+    public function checkoutCart(Cart|\Model_Cart $cart, Client|\Model_Client $client, $gateway_id = null, bool $terms = false): array
     {
         $promoId = $this->cartPromoId($cart);
         if ($promoId) {
@@ -1085,6 +1085,13 @@ class Service implements InjectionAwareInterface
             \ClientFence\Mod\Client\IdDocuments::hold($this->di, $this->clientId($client), (int) $this->cartId($cart)),
         );
 
+        // ClientFence core patch (CF-1074): only a theme with a checkbox can report explicit agreement.
+        if ($terms) {
+            $themes = $this->di['mod_service']('theme');
+            $settings = $themes->getThemeSettings($themes->getCurrentClientAreaTheme());
+            $terms = ($settings['checkout_tos'] ?? null) === 'explicit';
+        }
+
         // ClientFence core patch: the client's credit lock is held until the orders are committed and the
         // cart is gone, so a double submit finds an empty cart and two checkouts cannot spend the same credit.
         [$order, $invoice, $orders] = \ClientFence\Tools::withLock($this->di, 'fb:credit_payment:client:' . $this->clientId($client), function () use ($client, $gateway_id, $cart, $hold): array {
@@ -1105,6 +1112,8 @@ class Service implements InjectionAwareInterface
                     'ip' => $this->di['request']->getClientIp(),
                     'client_id' => $this->clientId($client),
                     'id' => $order->getId(),
+                    'orders' => $orders,
+                    'terms_accepted' => $terms,
                 ],
             ]
         );

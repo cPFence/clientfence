@@ -15642,5 +15642,29 @@
     {
         "file": "modules/Extension/Service.php",
         "done": "ClientFence core patch (CF-1073): and its email templates are in the list before the first email is sent."
+    },
+    {
+        "file": "modules/Cart/Api/Client.php",
+        "done": "@optional int $terms - 1 when the client ticked the terms and privacy checkbox."
+    },
+    {
+        "file": "modules/Cart/Service.php",
+        "done": "ClientFence core patch (CF-1074): only a theme with a checkbox can report explicit agreement."
+    },
+    {
+        "file": "modules/Clientfence/ProChoices.php",
+        "done": "'order_terms' => [['terms_agreement' => 'Terms agreement'], []]"
+    },
+    {
+        "file": "modules/Order/templates/admin/mod_order_manage.html.twig",
+        "done": "ClientFence core patch (CF-1074): the terms the client agreed to at checkout (slot admin.order.terms_agreement)."
+    },
+    {
+        "file": "modules/Clientfence/ProChoices.php",
+        "done": "'ticket_reply' => [['reply_status' => 'Ticket reply options'], []]"
+    },
+    {
+        "file": "modules/Support/templates/admin/mod_support_ticket.html.twig",
+        "done": "ClientFence core patch (CF-1075): the ticket's status and the next page after a reply (slot admin.support.ticket.reply.after)"
     }
 ]

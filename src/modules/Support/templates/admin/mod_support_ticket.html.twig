@@ -395,7 +395,15 @@
                             {{ include('mod_support_ticket_reply_files.html.twig', { ticket: ticket }) }}
                             {% endif %}
                         </div>
-                        <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+                        {# ClientFence core patch (CF-1075): the ticket's status and the next page after a reply (slot admin.support.ticket.reply.after); shown disabled with the Pro label without a module that fills it. #}
+                        {% set reply_after %}{{ render_widgets('admin.support.ticket.reply.after', { ticket: ticket }) }}{% endset %}
+                        {% set pro_names = reply_after|trim ? [] : admin.clientfence_pro_choices({ 'list': 'ticket_reply' }) %}
+                        <div class="card-footer d-flex flex-wrap {{ reply_after|trim or pro_names ? 'align-items-end gap-2 row-gap-4' : 'align-items-center gap-2' }}">
+                            {% if reply_after|trim %}
+                                {{ reply_after }}
+                            {% elseif pro_names %}
+                                {{ include('mod_support_ticket_reply_after.html.twig', { statuses: admin.support_ticket_get_statuses({ 'titles': true }) }) }}
+                            {% endif %}
                             <input type="hidden" name="id" value="{{ ticket.id }}">
                             {# ClientFence core patch (CF-579): the newest message shown, so a reply written while another came in is held (Support Api ticket_reply). #}
                             {% if ticket.messages|column('id') %}

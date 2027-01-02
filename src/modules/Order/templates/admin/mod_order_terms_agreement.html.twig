@@ -1,0 +1,9 @@
+{# ClientFence core patch (CF-1074): the "Terms agreement" fact of the order page (slot admin.order.terms_agreement); shown greyed with the Pro label without a module that fills it. #}
+{% set terms %}{{ render_widgets('admin.order.terms_agreement', { order_id: order.id }) }}{% endset %}
+{% set pro_terms = terms|trim ? [] : admin.clientfence_pro_choices({ 'list': 'order_terms' }) %}
+{% if terms|trim %}
+    <div><dt>{{ 'Terms agreement'|trans }}</dt><dd>{{ terms }}</dd></div>
+{% elseif pro_terms %}
+    {% import 'mod_clientfence_pro_choices.html.twig' as pro %}
+    <div><dt>{{ 'Terms agreement'|trans }}</dt><dd><span class="text-secondary">{{ 'Date, IP address and terms link'|trans }}</span>{{ pro.badge(pro_terms) }}</dd></div>
+{% endif %}

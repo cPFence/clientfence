@@ -49,3 +49,32 @@ test('checkout processes cart and returns result array', function (): void {
 
     expect($result)->toBeArray();
 });
+
+test('checkout reports agreement for all orders only with an explicit checkbox and a tick', function (array $data, string $setting, bool $accepted): void {
+    $di = container();
+    $theme = Mockery::mock(ClientFence\Mod\Theme\Model\Theme::class);
+    $themes = Mockery::mock(ClientFence\Mod\Theme\Service::class);
+    $themes->allows('getCurrentClientAreaTheme')->andReturn($theme);
+    $themes->allows('getThemeSettings')->with($theme)->andReturn(['checkout_tos' => $setting]);
+    $di['mod_service'] = $di->protect(Tests\Helpers\moduleService(['theme' => $themes]));
+
+    $service = Mockery::mock(ClientFence\Mod\Cart\Service::class)->makePartial();
+    $service->setDi($di);
+    $service->allows('getSessionCart')->andReturn(new ClientFence\Mod\Cart\Entity\Cart());
+    $service->allows('createFromCart')->andReturn([createEntity(ClientFence\Mod\Order\Entity\Order::class, ['id' => 99]), null, [99, 100]]);
+    $service->allows('rm')->andReturnTrue();
+    $api = new ClientFence\Mod\Cart\Api\Client();
+    $api->setDi($di);
+    $api->setService($service);
+    $api->setIdentity(createEntity(ClientFence\Mod\Client\Entity\Client::class));
+    $api->checkout($data);
+
+    $params = array_column($di['events_manager']->events, 'params', 'event')['onAfterClientOrderCreate'];
+    expect($params['orders'])->toBe([99, 100])->and($params['terms_accepted'])->toBe($accepted);
+})->with([
+    'checked in form' => [['terms' => '1'], 'explicit', true],
+    'checked in JSON' => [['terms' => 1], 'explicit', true],
+    'unchecked' => [['terms' => 0], 'explicit', false],
+    'omitted' => [[], 'explicit', false],
+    'implicit' => [['terms' => 1], 'implicit', false],
+]);

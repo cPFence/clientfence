@@ -88,7 +88,12 @@ export default function initCart(root) {
           }
         }
       }
-      const result = await api('client', 'cart/checkout', method ? { gateway_id: method.value } : {});
+      const order = method ? { gateway_id: method.value } : {};
+      // CF-1074: the ticked terms box goes with the order.
+      if (checkout.querySelector('#bf-tos')?.checked) {
+        order.terms = 1;
+      }
+      const result = await api('client', 'cart/checkout', order);
       if (result?.redirect) {
         window.location.assign(result.redirect);
       } else if (result?.invoice_hash && method && method.dataset.manual !== '1') {
