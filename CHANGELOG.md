@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.74-beta.5 (2027-01-02)
+
+**Two new features in ClientFence Pro: proof that a client agreed to your terms, and faster ticket replies.** They come with ClientFence Pro 1.0.50.
+
+### Check after updating
+
+- **ClientFence Pro 1.0.50 needs ClientFence 1.0.74-beta.5 or later.** Update ClientFence first, then the Pro modules.
+
+### New in ClientFence Pro
+
+- **Terms agreement on the order.** When a client ticks your Terms of Service box at checkout, the order page shows the date, the IP address and the links to your terms and privacy policy. Useful in a payment dispute. [Guide](https://clientfence.com/docs/pro/terms-agreement/) ([#212](https://github.com/cPFence/clientfence/issues/212))
+- **Status and next page after a ticket reply.** Two lists next to **Post**: choose the status the ticket gets with your reply, and go straight back to the open tickets. [Guide](https://clientfence.com/docs/support/tickets/#status-and-next-page-after-a-reply)
+
 ## 1.0.74-beta.4 (2027-01-01)
 
 **Renewal Reminders in ClientFence Pro: clients get an email before a domain expires or a service renews.** You choose the days; it is off until you do. It comes with ClientFence Pro 1.0.49.
