@@ -11,7 +11,7 @@
 ### New in ClientFence Pro
 
 - **Terms agreement on the order.** When a client ticks your Terms of Service box at checkout, the order page shows the date, the IP address and the links to your terms and privacy policy. Useful in a payment dispute. [Guide](https://clientfence.com/docs/pro/terms-agreement/) ([#212](https://github.com/cPFence/clientfence/issues/212))
-- **Status and next page after a ticket reply.** Two lists next to **Post**: choose the status the ticket gets with your reply, and go straight back to the open tickets. [Guide](https://clientfence.com/docs/support/tickets/#status-and-next-page-after-a-reply)
+- **Status and next page after a ticket reply.** Two lists next to **Post**: choose the status the ticket gets with your reply, and where you go next, such as the open tickets, the next open ticket or the client's page. [Guide](https://clientfence.com/docs/support/tickets/#status-and-next-page-after-a-reply)
 
 ## 1.0.74-beta.4 (2027-01-01)
 
