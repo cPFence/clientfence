@@ -157,6 +157,12 @@ body {
   min-height: 100%;
 }
 
+// ClientFence core patch (CF-1076): a field the browser focuses (a required one left empty) comes into view above the
+// phone pay bar. --bf-paybar is the bar's height (js/checkout.js); other pages have none, and so no padding.
+html {
+  scroll-padding-bottom: calc(var(--bf-paybar) + 1rem);
+}
+
 body {
   -webkit-font-smoothing: antialiased;
 }
@@ -1224,7 +1230,7 @@ dd {
 .bf-to-top {
   --bf-top-progress: 0;
   position: fixed;
-  inset-block-end: 1.5rem;
+  inset-block-end: calc(var(--bf-paybar, 0px) + 1.5rem); // CF-1076: clear of the phone pay bar, as the toasts are
   inset-inline-end: 1.5rem;
   z-index: 1030;
   display: inline-grid;
@@ -1351,7 +1357,7 @@ dd {
 
 @include media-breakpoint-down(sm) {
   .bf-to-top {
-    inset-block-end: 1rem;
+    inset-block-end: calc(var(--bf-paybar, 0px) + 1rem);
     inset-inline-end: 1rem;
     width: 2.75rem;
     height: 2.75rem;
@@ -1708,7 +1714,7 @@ a.list-group-item {
 // restarts the countdown afterwards, and so does the bar). Errors stay 8 s, the others 5 s.
 .toast-container.cf-toasts {
   position: fixed;
-  inset-block-end: 1.25rem;
+  inset-block-end: calc(var(--bf-paybar, 0px) + 1.25rem);
   inset-inline-end: 1.25rem;
   z-index: 1090;
   display: flex;
@@ -1857,7 +1863,7 @@ a.list-group-item {
 @include media-breakpoint-down(sm) {
   .toast-container.cf-toasts {
     inset-inline: .75rem;
-    inset-block-end: .75rem;
+    inset-block-end: calc(var(--bf-paybar, 0px) + .75rem);
     width: auto;
   }
 }

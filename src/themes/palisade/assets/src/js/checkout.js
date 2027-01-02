@@ -21,6 +21,9 @@ export default function initCheckout(root) {
   const form = root.querySelector('[data-bf-checkout-form]');
   const $ = (selector) => root.querySelector(selector);
   const $$ = (selector) => [...root.querySelectorAll(selector)];
+  // ClientFence core patch (CF-1076): the height of the phone pay bar (0 while it is not shown), for what stays clear of it in palisade.scss.
+  const payBar = $('[data-bf-paybar]');
+  new ResizeObserver(() => document.documentElement.style.setProperty('--bf-paybar', `${payBar.offsetHeight}px`)).observe(payBar);
   // Configurable options (Product/Options.php), priced per product unit for the cycle.
   const options = readOptions(root);
   // CF-146: a hosting plan's domain. A change of its price acts as a change of choice (and may apply a link's promo code).

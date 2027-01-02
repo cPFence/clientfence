@@ -13,6 +13,10 @@
 - **Terms agreement on the order.** When a client ticks your Terms of Service box at checkout, the order page shows the date, the IP address and the links to your terms and privacy policy. Useful in a payment dispute. [Guide](https://clientfence.com/docs/pro/terms-agreement/) ([#212](https://github.com/cPFence/clientfence/issues/212))
 - **Status and next page after a ticket reply.** Two lists next to **Post**: choose the status the ticket gets with your reply, and where you go next, such as the open tickets, the next open ticket or the client's page. [Guide](https://clientfence.com/docs/support/tickets/#status-and-next-page-after-a-reply)
 
+### Fixed
+
+- **Ordering on a phone.** The **Back to Top** button no longer covers the end of the **Place order** button. When a required field or the Terms of Service box is missed, the page now scrolls to it instead of leaving it hidden behind the bottom bar.
+
 ## 1.0.74-beta.4 (2027-01-01)
 
 **Renewal Reminders in ClientFence Pro: clients get an email before a domain expires or a service renews.** You choose the days; it is off until you do. It comes with ClientFence Pro 1.0.49.
