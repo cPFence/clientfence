@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.74-beta.6 (2027-01-02)
+
+**Fixes cloud backups to Google Drive and OneDrive that could switch themselves off.**
+
+### Check after updating
+
+- **If you use cloud backups to Google Drive or OneDrive,** go to **System → Settings → System**, open the **Backups** tab and check that they are still on. If they are off, enter and save the settings again, click **Connect**, then **Save & turn on**.
+
+### Fixed
+
+- **Cloud backups.** If the database connection dropped while a copy was being sent, the backup settings could be reset and the backups turned off. The settings now stay as you saved them.
+
 ## 1.0.74-beta.5 (2027-01-02)
 
 **Two new features in ClientFence Pro: proof that a client agreed to your terms, and faster ticket replies.** They come with ClientFence Pro 1.0.50.
