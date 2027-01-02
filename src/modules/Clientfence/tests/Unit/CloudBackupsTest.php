@@ -119,6 +119,29 @@ test('saving the same storage keeps the copies on, whatever order the saved keys
         ->and(CloudBackups::sameTarget(CloudBackups::from($di, ['key' => 'other-app'] + $form, $old), $old))->toBeFalse();
 });
 
+test('renewing an expired token keeps the saved settings when the connection is lost', function (bool $recovers): void {
+    $saved = ['enabled' => true, 'provider' => 'gdrive', 'key' => 'app-id', 'secret' => 'enc:terces', 'db_every' => 'hourly', 'files_every' => 'weekly'];
+    $saved['tokens'] = 'enc:' . strrev('{"access_token":"old","refresh_token":"refresh","expires_at":0}');
+    $di = cloudBackupsContainer([CloudBackups::SETTINGS => $saved]);
+    $di['crypt']->shouldReceive('decrypt')->andReturnUsing(fn (string $value): string => strrev(substr($value, 4)));
+    $settings = ['files_every' => 'daily'] + $saved;
+    $di['http_client'] = new Symfony\Component\HttpClient\MockHttpClient(new Symfony\Component\HttpClient\Response\MockResponse('{"access_token":"new"}'));
+    $di['logger'] = Mockery::mock();
+    $di['logger']->shouldReceive('warning')->times($recovers ? 0 : 1);
+
+    $db = $di['em']->getConnection();
+    $connection = Mockery::mock($db);
+    $lost = static fn () => throw (new ReflectionClass(Doctrine\DBAL\Exception\ConnectionLost::class))->newInstanceWithoutConstructor();
+    $connection->shouldReceive('fetchOne')->twice()->andReturnUsing($lost, $recovers ? $db->fetchOne(...) : $lost);
+    $di['em'] = Mockery::mock(Doctrine\ORM\EntityManagerInterface::class, ['getConnection' => $connection]);
+
+    $token = (new ReflectionMethod(CloudBackups::class, 'accessToken'))->invokeArgs(null, [$di, &$settings]);
+    $row = $db->fetchOne('SELECT value FROM mod_clientfence_state WHERE name = ?', [CloudBackups::SETTINGS]);
+    expect($token)->toBe('new')
+        ->and(json_decode($di['crypt']->decrypt($settings['tokens']), true)['access_token'])->toBe('new')
+        ->and(json_decode($row, true))->toBe($recovers ? array_replace($saved, ['tokens' => $settings['tokens']]) : $saved);
+})->with(['the next read succeeds' => [true], 'both reads fail' => [false]]);
+
 test('a transport error keeps only the host of the URL (resumable upload URLs carry a credential)', function (): void {
     $di = cloudBackupsContainer();
     $di['http_client'] = new Symfony\Component\HttpClient\MockHttpClient(fn () => throw new Symfony\Component\HttpClient\Exception\TransportException('Idle timeout reached for "https://up.example.test/upload/session?tempauth=SECRET-TOKEN".'));

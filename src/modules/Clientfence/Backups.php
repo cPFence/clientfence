@@ -772,6 +772,20 @@ final class Backups
         return is_array($value) ? $value : null;
     }
 
+    /** Changes only these keys of a saved state. A failed read is an error here: state() answers null, and defaults would replace the row (CF-1077). */
+    public static function updateState(\Pimple\Container $di, string $name, array $changes): void
+    {
+        $db = $di['em']->getConnection();
+        $saved = json_decode((string) $db->fetchOne('SELECT value FROM mod_clientfence_state WHERE name = ?', [$name]), true);
+        if (!is_array($saved)) {
+            throw new InformationException('An unexpected error occurred. Please try again later.');
+        }
+        $db->update('mod_clientfence_state', [
+            'value' => json_encode(array_replace($saved, $changes), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ], ['name' => $name]);
+    }
+
     public static function saveState(\Pimple\Container $di, string $name, array $value): void
     {
         Service::ensureTables($di, true);

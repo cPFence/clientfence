@@ -107,7 +107,7 @@ final class CloudBackups
 
     public static function deactivate(\Pimple\Container $di): void
     {
-        Backups::saveState($di, self::SETTINGS, ['enabled' => false] + self::settings($di));
+        Backups::updateState($di, self::SETTINGS, ['enabled' => false]);
     }
 
     /**
@@ -272,7 +272,17 @@ final class CloudBackups
         $new = self::token($di, $settings, ['grant_type' => 'refresh_token', 'refresh_token' => (string) $tokens['refresh_token']]);
         $new['refresh_token'] = $new['refresh_token'] !== '' ? $new['refresh_token'] : (string) $tokens['refresh_token'];
         $settings['tokens'] = (string) $di['crypt']->encrypt((string) json_encode($new));
-        Backups::saveState($di, self::SETTINGS, ['tokens' => $settings['tokens']] + self::settings($di));
+        for ($attempt = 1; $attempt <= 2; ++$attempt) {
+            try {
+                Backups::updateState($di, self::SETTINGS, ['tokens' => $settings['tokens']]);
+            } catch (\Throwable $e) {
+                if ($attempt === 1 && $e instanceof \Doctrine\DBAL\Exception\ConnectionLost) {
+                    continue;
+                }
+                $di['logger']->warning('ClientFence: could not save the renewed cloud backup token.');
+            }
+            break;
+        }
 
         return $new['access_token'];
     }
